@@ -108,8 +108,10 @@
     document.addEventListener("mouseup", function () {
       if (!isDragging) return;
       isDragging = false;
-      var container = overlay.querySelector(".diagram-zoom-container");
-      if (container) container.style.cursor = "grab";
+      if (overlay) {
+        var c = overlay.querySelector(".diagram-zoom-container");
+        if (c) c.style.cursor = "grab";
+      }
     });
 
     document.body.appendChild(overlay);
@@ -117,8 +119,9 @@
   }
 
   function applyTransform() {
+    if (!overlay) return;
     var container = overlay.querySelector(".diagram-zoom-container");
-    var svg = container.querySelector("svg");
+    var svg = container ? container.querySelector("svg") : null;
     if (svg) {
       svg.style.transform = "translate(" + translateX + "px, " + translateY + "px) scale(" + currentScale + ")";
     }
@@ -136,8 +139,10 @@
 
     var clone = svgElement.cloneNode(true);
     clone.removeAttribute("style");
-    clone.style.maxWidth = "none";
-    clone.style.maxHeight = "none";
+    clone.removeAttribute("width");
+    clone.removeAttribute("height");
+    clone.style.maxWidth = "90vw";
+    clone.style.maxHeight = "80vh";
     clone.style.width = "auto";
     clone.style.height = "auto";
     clone.style.transformOrigin = "center center";
@@ -165,26 +170,64 @@
     }
   });
 
-  function addZoomHints() {
-    var diagrams = document.querySelectorAll("pre.mermaid, .mermaid");
-    diagrams.forEach(function (el) {
-      if (el.getAttribute("data-zoom-ready")) return;
-      el.setAttribute("data-zoom-ready", "true");
-      el.style.cursor = "zoom-in";
-      el.setAttribute("title", "Click to zoom");
-
-      el.addEventListener("click", function (e) {
-        var svg = el.querySelector("svg");
-        if (!svg) return;
-        e.preventDefault();
-        e.stopPropagation();
-        openOverlay(svg);
-      });
+  function attachZoom(el) {
+    if (el.getAttribute("data-zoom-ready")) return;
+    var svg = el.querySelector("svg");
+    if (!svg) return;
+    el.setAttribute("data-zoom-ready", "true");
+    el.style.cursor = "zoom-in";
+    el.setAttribute("title", "Click to zoom diagram");
+    el.addEventListener("click", function (e) {
+      var s = el.querySelector("svg");
+      if (!s) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openOverlay(s);
     });
   }
 
+  function scanAndAttach() {
+    var diagrams = document.querySelectorAll("pre.mermaid, .mermaid");
+    diagrams.forEach(function (el) {
+      if (el.querySelector("svg")) {
+        attachZoom(el);
+      }
+    });
+  }
+
+  function observeMermaid() {
+    scanAndAttach();
+
+    var observer = new MutationObserver(function (mutations) {
+      var dominated = false;
+      for (var i = 0; i < mutations.length; i++) {
+        for (var j = 0; j < mutations[i].addedNodes.length; j++) {
+          var node = mutations[i].addedNodes[j];
+          if (node.nodeType === 1 && (node.tagName === "svg" || node.querySelector && node.querySelector("svg"))) {
+            dominated = true;
+            break;
+          }
+        }
+        if (dominated) break;
+      }
+      if (dominated) {
+        scanAndAttach();
+      }
+    });
+
+    var content = document.querySelector(".md-content") || document.body;
+    observer.observe(content, { childList: true, subtree: true });
+
+    return observer;
+  }
+
+  var currentObserver = null;
+
   function init() {
-    setTimeout(addZoomHints, 500);
+    if (currentObserver) {
+      currentObserver.disconnect();
+    }
+    currentObserver = observeMermaid();
   }
 
   if (document.readyState === "loading") {
@@ -194,8 +237,6 @@
   }
 
   if (typeof document$ !== "undefined" && typeof document$.subscribe === "function") {
-    document$.subscribe(function () {
-      setTimeout(addZoomHints, 500);
-    });
+    document$.subscribe(init);
   }
 })();

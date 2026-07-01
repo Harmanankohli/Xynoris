@@ -23,6 +23,8 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.top
     - navigation.indexes
@@ -120,61 +122,63 @@ extra_javascript:
   - assets/javascripts/diagram-zoom.js
 
 nav:
-  - Home: index.md
-  - How to Use: how-to-use.md
-  - Study Plans:
-    - study-plans/index.md
-    - 4-Week Plan: study-plans/4-week-plan.md
-    - 8-Week Plan: study-plans/8-week-plan.md
-    - 12-Week Plan: study-plans/12-week-plan.md
-  - Math Foundations:
-    - math-foundations/index.md
-    - Linear Algebra:
-      - math-foundations/linear-algebra/vectors-matrices.md
-      - math-foundations/linear-algebra/eigendecomposition.md
-      - math-foundations/linear-algebra/svd.md
-      - math-foundations/linear-algebra/matrix-calculus.md
-    - Calculus:
-      - math-foundations/calculus/derivatives-gradients.md
-      - math-foundations/calculus/multivariable-calculus.md
-      - math-foundations/calculus/computational-graphs.md
-    - Probability & Statistics:
-      - math-foundations/probability-statistics/probability-fundamentals.md
-      - math-foundations/probability-statistics/distributions.md
-      - math-foundations/probability-statistics/estimation-theory.md
-      - math-foundations/probability-statistics/hypothesis-testing.md
-      - math-foundations/probability-statistics/bayesian-inference.md
-    - Information Theory:
-      - math-foundations/information-theory/entropy-kl-divergence.md
-      - math-foundations/information-theory/information-theoretic-ml.md
-  - ML Fundamentals:
-    - ml-fundamentals/index.md
-    - Supervised Learning:
-      - ml-fundamentals/supervised-learning/linear-regression.md
-      - ml-fundamentals/supervised-learning/logistic-regression.md
-      - ml-fundamentals/supervised-learning/decision-trees-random-forests.md
-      - ml-fundamentals/supervised-learning/svms.md
-      - ml-fundamentals/supervised-learning/gradient-boosting.md
-      - ml-fundamentals/supervised-learning/naive-bayes.md
-    - Unsupervised Learning:
-      - ml-fundamentals/unsupervised-learning/clustering.md
-      - ml-fundamentals/unsupervised-learning/dimensionality-reduction.md
-      - ml-fundamentals/unsupervised-learning/anomaly-detection.md
-    - Evaluation Metrics:
-      - ml-fundamentals/evaluation-metrics/classification-metrics.md
-      - ml-fundamentals/evaluation-metrics/regression-metrics.md
-      - ml-fundamentals/evaluation-metrics/ranking-metrics.md
-      - ml-fundamentals/evaluation-metrics/calibration.md
-    - Feature Engineering:
-      - ml-fundamentals/feature-engineering/feature-selection.md
-      - ml-fundamentals/feature-engineering/feature-transformation.md
-      - ml-fundamentals/feature-engineering/handling-missing-data.md
-      - ml-fundamentals/feature-engineering/encoding-categorical.md
-    - ml-fundamentals/bias-variance-tradeoff.md
-    - ml-fundamentals/regularization.md
-    - ml-fundamentals/cross-validation.md
-    - ml-fundamentals/hyperparameter-tuning.md
-    - ml-fundamentals/probabilistic-foundations.md
+  - Home:
+    - index.md
+    - How to Use: how-to-use.md
+    - Study Plans:
+      - study-plans/index.md
+      - 4-Week Plan: study-plans/4-week-plan.md
+      - 8-Week Plan: study-plans/8-week-plan.md
+      - 12-Week Plan: study-plans/12-week-plan.md
+  - Foundations:
+    - Math Foundations:
+      - math-foundations/index.md
+      - Linear Algebra:
+        - math-foundations/linear-algebra/vectors-matrices.md
+        - math-foundations/linear-algebra/eigendecomposition.md
+        - math-foundations/linear-algebra/svd.md
+        - math-foundations/linear-algebra/matrix-calculus.md
+      - Calculus:
+        - math-foundations/calculus/derivatives-gradients.md
+        - math-foundations/calculus/multivariable-calculus.md
+        - math-foundations/calculus/computational-graphs.md
+      - Probability & Statistics:
+        - math-foundations/probability-statistics/probability-fundamentals.md
+        - math-foundations/probability-statistics/distributions.md
+        - math-foundations/probability-statistics/estimation-theory.md
+        - math-foundations/probability-statistics/hypothesis-testing.md
+        - math-foundations/probability-statistics/bayesian-inference.md
+      - Information Theory:
+        - math-foundations/information-theory/entropy-kl-divergence.md
+        - math-foundations/information-theory/information-theoretic-ml.md
+    - ML Fundamentals:
+      - ml-fundamentals/index.md
+      - Supervised Learning:
+        - ml-fundamentals/supervised-learning/linear-regression.md
+        - ml-fundamentals/supervised-learning/logistic-regression.md
+        - ml-fundamentals/supervised-learning/decision-trees-random-forests.md
+        - ml-fundamentals/supervised-learning/svms.md
+        - ml-fundamentals/supervised-learning/gradient-boosting.md
+        - ml-fundamentals/supervised-learning/naive-bayes.md
+      - Unsupervised Learning:
+        - ml-fundamentals/unsupervised-learning/clustering.md
+        - ml-fundamentals/unsupervised-learning/dimensionality-reduction.md
+        - ml-fundamentals/unsupervised-learning/anomaly-detection.md
+      - Evaluation Metrics:
+        - ml-fundamentals/evaluation-metrics/classification-metrics.md
+        - ml-fundamentals/evaluation-metrics/regression-metrics.md
+        - ml-fundamentals/evaluation-metrics/ranking-metrics.md
+        - ml-fundamentals/evaluation-metrics/calibration.md
+      - Feature Engineering:
+        - ml-fundamentals/feature-engineering/feature-selection.md
+        - ml-fundamentals/feature-engineering/feature-transformation.md
+        - ml-fundamentals/feature-engineering/handling-missing-data.md
+        - ml-fundamentals/feature-engineering/encoding-categorical.md
+      - ml-fundamentals/bias-variance-tradeoff.md
+      - ml-fundamentals/regularization.md
+      - ml-fundamentals/cross-validation.md
+      - ml-fundamentals/hyperparameter-tuning.md
+      - ml-fundamentals/probabilistic-foundations.md
   - Deep Learning:
     - deep-learning/index.md
     - Neural Network Basics:
@@ -202,30 +206,30 @@ nav:
       - deep-learning/training-practices/mixed-precision.md
       - deep-learning/training-practices/distributed-training.md
     - deep-learning/debugging-dl-models.md
-  - NLP:
-    - nlp/index.md
-    - Text Preprocessing:
-      - nlp/text-preprocessing/tokenization.md
-      - nlp/text-preprocessing/embeddings.md
-      - nlp/text-preprocessing/subword-methods.md
-    - Classical NLP:
-      - nlp/classical-nlp/tfidf-bow.md
-      - nlp/classical-nlp/named-entity-recognition.md
-      - nlp/classical-nlp/text-classification.md
-    - Language Models:
-      - nlp/language-models/bert-family.md
-      - nlp/language-models/gpt-family.md
-      - nlp/language-models/t5-encoder-decoder.md
-      - nlp/language-models/scaling-laws.md
-    - Fine-Tuning:
-      - nlp/fine-tuning/full-fine-tuning.md
-      - nlp/fine-tuning/lora-peft.md
-      - nlp/fine-tuning/instruction-tuning.md
-      - nlp/fine-tuning/rlhf-dpo.md
-    - Evaluation:
-      - nlp/evaluation/perplexity.md
-      - nlp/evaluation/bleu-rouge.md
-      - nlp/evaluation/llm-as-judge.md
+    - NLP:
+      - nlp/index.md
+      - Text Preprocessing:
+        - nlp/text-preprocessing/tokenization.md
+        - nlp/text-preprocessing/embeddings.md
+        - nlp/text-preprocessing/subword-methods.md
+      - Classical NLP:
+        - nlp/classical-nlp/tfidf-bow.md
+        - nlp/classical-nlp/named-entity-recognition.md
+        - nlp/classical-nlp/text-classification.md
+      - Language Models:
+        - nlp/language-models/bert-family.md
+        - nlp/language-models/gpt-family.md
+        - nlp/language-models/t5-encoder-decoder.md
+        - nlp/language-models/scaling-laws.md
+      - Fine-Tuning:
+        - nlp/fine-tuning/full-fine-tuning.md
+        - nlp/fine-tuning/lora-peft.md
+        - nlp/fine-tuning/instruction-tuning.md
+        - nlp/fine-tuning/rlhf-dpo.md
+      - Evaluation:
+        - nlp/evaluation/perplexity.md
+        - nlp/evaluation/bleu-rouge.md
+        - nlp/evaluation/llm-as-judge.md
   - GenAI:
     - genai/index.md
     - LLM Internals:
@@ -566,37 +570,38 @@ nav:
       - coding/sql-for-ml/window-functions.md
       - coding/sql-for-ml/aggregation-patterns.md
       - coding/sql-for-ml/data-manipulation.md
-  - Behavioral:
-    - behavioral/index.md
-    - behavioral/star-method.md
-    - behavioral/common-questions.md
-    - behavioral/leadership-principles.md
-    - behavioral/ml-specific-behavioral.md
-    - Company-Specific:
-      - behavioral/company-specific/google.md
-      - behavioral/company-specific/meta.md
-      - behavioral/company-specific/amazon.md
-      - behavioral/company-specific/apple.md
-      - behavioral/company-specific/microsoft.md
-      - behavioral/company-specific/startups.md
-  - Company Guides:
-    - company-guides/index.md
-    - company-guides/google.md
-    - company-guides/meta.md
-    - company-guides/amazon.md
-    - company-guides/apple.md
-    - company-guides/microsoft.md
-    - company-guides/netflix.md
-    - company-guides/openai.md
-    - company-guides/anthropic.md
-    - company-guides/deepmind.md
-  - Resources:
-    - resources/index.md
-    - resources/cheat-sheets.md
-    - resources/papers-to-read.md
-    - resources/recommended-books.md
-    - resources/youtube-channels.md
-    - resources/practice-platforms.md
-  - Progress: progress.md
-  - Tags: tags.md
-  - Contributing: contributing.md
+  - Interview Prep:
+    - Behavioral:
+      - behavioral/index.md
+      - behavioral/star-method.md
+      - behavioral/common-questions.md
+      - behavioral/leadership-principles.md
+      - behavioral/ml-specific-behavioral.md
+      - Company-Specific:
+        - behavioral/company-specific/google.md
+        - behavioral/company-specific/meta.md
+        - behavioral/company-specific/amazon.md
+        - behavioral/company-specific/apple.md
+        - behavioral/company-specific/microsoft.md
+        - behavioral/company-specific/startups.md
+    - Company Guides:
+      - company-guides/index.md
+      - company-guides/google.md
+      - company-guides/meta.md
+      - company-guides/amazon.md
+      - company-guides/apple.md
+      - company-guides/microsoft.md
+      - company-guides/netflix.md
+      - company-guides/openai.md
+      - company-guides/anthropic.md
+      - company-guides/deepmind.md
+    - Resources:
+      - resources/index.md
+      - resources/cheat-sheets.md
+      - resources/papers-to-read.md
+      - resources/recommended-books.md
+      - resources/youtube-channels.md
+      - resources/practice-platforms.md
+    - Progress: progress.md
+    - Tags: tags.md
+    - Contributing: contributing.md
