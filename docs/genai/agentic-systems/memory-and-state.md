@@ -394,7 +394,7 @@ A: Three patterns: (1) shared state object (LangGraph) — all agents read/write
 - **Tool Use**: Memory retrieval can be implemented as a tool (`search_memory(query)`). The agent decides when to recall, just like any other tool.
 - **Agent Architectures**: Deep Agents depend heavily on long-term memory for self-reflection across iterations. Plan-and-Execute needs structured state to track plan progress.
 - **Multi-Agent Orchestration**: Shared state is the backbone of multi-agent coordination. LangGraph's state graph is a memory management pattern.
-- **MCP & A2A**: MCP resources can expose memory systems. A2A tasks carry state through their lifecycle. Both protocols need state management patterns.
+- **MCP & A2A**: MCP resources can expose memory systems as standardized data sources. A2A tasks carry state through their lifecycle. Both protocols need state management patterns. See [MCP Deep Dive](mcp-deep-dive.md) for MCP resources and [A2A Deep Dive](a2a-deep-dive.md) for task state management.
 - **RAG**: RAG is a memory retrieval pattern — the vector store is long-term memory, the retrieval step is recall. Agent memory generalizes RAG to include episodic and procedural memory.
 
 ## Knowledge Check

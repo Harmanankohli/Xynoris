@@ -276,6 +276,9 @@ nav:
       - genai/agentic-systems/agent-architectures.md
       - genai/agentic-systems/multi-agent-orchestration.md
       - genai/agentic-systems/mcp-a2a-protocols.md
+      - genai/agentic-systems/mcp-deep-dive.md
+      - genai/agentic-systems/a2a-deep-dive.md
+      - genai/agentic-systems/mcp-a2a-integration.md
       - genai/agentic-systems/memory-and-state.md
     - Production Patterns:
       - genai/production-patterns/index.md
@@ -401,6 +404,7 @@ nav:
       - ml-system-design/genai-production-systems/fine-tuning-platform.md
       - ml-system-design/genai-production-systems/guardrail-system.md
       - ml-system-design/genai-production-systems/multi-agent-orchestration-system.md
+      - ml-system-design/genai-production-systems/agent-interoperability-platform.md
       - ml-system-design/genai-production-systems/semantic-data-pipeline.md
       - ml-system-design/genai-production-systems/conversational-ai-platform.md
       - ml-system-design/genai-production-systems/ai-powered-search-rewrite.md
@@ -476,6 +480,8 @@ nav:
       - coding/genai-from-scratch/rope-encoding.md
       - coding/genai-from-scratch/lora-layer.md
       - coding/genai-from-scratch/vector-search.md
+      - coding/genai-from-scratch/mcp-server.md
+      - coding/genai-from-scratch/a2a-server.md
     - DSA Patterns:
       - coding/dsa-patterns/index.md
       - Arrays & Hashing:

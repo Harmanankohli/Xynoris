@@ -271,7 +271,7 @@ A: You accumulate the streamed JSON chunks and parse once complete. With constra
 
 ## Connections
 
-- **Tool Use / Function Calling**: Structured output and function calling share the same underlying mechanism — schema-constrained token generation. Function calling adds execution semantics.
+- **Tool Use / Function Calling**: Structured output and function calling share the same underlying mechanism — schema-constrained token generation. Function calling adds execution semantics. MCP's tool definitions use JSON Schema for structured tool arguments — see [MCP Deep Dive](../agentic-systems/mcp-deep-dive.md).
 - **Streaming Architecture**: Streaming structured output requires accumulating partial JSON. Constrained decoding ensures each partial stream is a valid prefix.
 - **Inference Optimization**: Constrained decoding adds overhead (grammar compilation, logit masking). Trade off latency for reliability.
 - **Evaluation**: Measuring structured output quality requires parsing success rates and schema compliance metrics, not just BLEU/ROUGE.

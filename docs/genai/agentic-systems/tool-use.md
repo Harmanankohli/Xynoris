@@ -250,7 +250,7 @@ A: Validate the function name against the registered tools list. Validate argume
 
 - **ReAct pattern**: Tool use is the "Act" step in ReAct (Reason + Act). The model reasons about which tool to call, then acts by calling it.
 - **Multi-agent systems**: Each agent in a multi-agent system has its own tool palette. Tool use is the primitive that gives agents capabilities.
-- **MCP (Model Context Protocol)**: MCP is a standardized way to register and discover tools across systems. It's the protocol layer on top of tool use.
+- **MCP (Model Context Protocol)**: MCP is a standardized way to register and discover tools across systems. It's the protocol layer on top of tool use. For a deep dive into MCP as the standardized implementation of tool use, see [MCP Deep Dive](mcp-deep-dive.md).
 - **RAG vs. Tool Use**: RAG can be implemented as a tool (`search_documents(query)`). Many agent systems treat retrieval as just another tool.
 - **Structured outputs**: Constrained decoding that powers both structured responses and strict tool argument generation.
 

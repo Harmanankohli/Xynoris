@@ -19,7 +19,7 @@ The definitive GenAI interview prep section — from LLM internals to production
 | [Multimodal AI](multimodal/index.md) | Vision-language models, diffusion models, text-to-image, speech, video understanding, multimodal RAG | 7 |
 | [RAG](rag/rag-fundamentals.md) | Retrieval-augmented generation: fundamentals, chunking, embeddings, vector DBs, retrieval, reranking, advanced RAG | 7 |
 | [Prompt Engineering](prompt-engineering/prompting-techniques.md) | Prompting techniques, chain-of-thought, few-shot, prompt security | 4 |
-| [Agentic Systems](agentic-systems/tool-use.md) | Tool use, agent architectures, multi-agent orchestration, MCP/A2A protocols, memory & state | 5 |
+| [Agentic Systems](agentic-systems/tool-use.md) | Tool use, agent architectures, multi-agent orchestration, MCP/A2A protocols (with deep dives), memory & state | 8 |
 | [Production Patterns](production-patterns/index.md) | Structured output, streaming, LLM observability, model routing, caching strategies | 6 |
 | [Synthetic Data](synthetic-data/index.md) | Synthetic data generation, LLM data labeling, self-improvement & data flywheels | 4 |
 | [Guardrails & Safety](guardrails-safety/hallucination-detection.md) | Hallucination detection, content filtering, alignment, red teaming, bias, copyright, regulation | 7 |

@@ -33,6 +33,8 @@ Coding rounds now ask candidates to implement BPE tokenizers, KV-cache, sampling
 | [RoPE Encoding](rope-encoding.md) | Rotary Position Embedding | Linear algebra, rotation matrices |
 | [LoRA Layer](lora-layer.md) | Low-Rank Adaptation adapter | PyTorch, parameter efficiency |
 | [Vector Search](vector-search.md) | LSH and HNSW approximate NN | Data structures, approximation algorithms |
+| [MCP Server](mcp-server.md) | MCP server with JSON-RPC over stdio | Protocol design, JSON-RPC, capability negotiation |
+| [A2A Server](a2a-server.md) | A2A agent server with SSE streaming | HTTP servers, state machines, SSE protocol |
 
 ## Recommended Implementation Order
 
@@ -43,3 +45,5 @@ Coding rounds now ask candidates to implement BPE tokenizers, KV-cache, sampling
 5. **RoPE Encoding** — requires linear algebra
 6. **LoRA Layer** — requires PyTorch, builds on transformer knowledge
 7. **Vector Search** — independent, data structures focus
+8. **MCP Server** — protocol design, JSON-RPC, stdio transport
+9. **A2A Server** — HTTP servers, state machines, SSE streaming

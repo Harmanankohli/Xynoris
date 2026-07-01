@@ -205,6 +205,8 @@ graph LR
 
 Benefits: standardized interface, permission management, tool discovery.
 
+For comprehensive coverage of MCP, see [MCP Deep Dive](../../genai/agentic-systems/mcp-deep-dive.md).
+
 ### Sandboxed Code Execution
 
 ```python
@@ -234,7 +236,7 @@ Security constraints:
 
 ### A2A Protocol
 
-Agent-to-Agent communication for direct collaboration:
+Agent-to-Agent communication for direct collaboration. For comprehensive coverage of A2A, see [A2A Deep Dive](../../genai/agentic-systems/a2a-deep-dive.md). For a full system design focused on these protocols, see [Agent Interoperability Platform](agent-interoperability-platform.md).
 
 ```python
 # Agent A needs data from Agent B

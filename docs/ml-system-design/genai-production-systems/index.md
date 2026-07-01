@@ -141,6 +141,7 @@ Start with foundational patterns, then move to specific applications:
 6. [Semantic Data Pipeline](./semantic-data-pipeline.md) — unstructured to structured extraction
 7. [AI-Powered Search](./ai-powered-search-rewrite.md) — search enhancement with LLMs
 8. [Personalized AI Assistant](./personalized-ai-assistant.md) — user-specific adaptation
+9. [Agent Interoperability Platform](./agent-interoperability-platform.md) — MCP + A2A protocol-based agent platform design
 
 ### By Interview Frequency
 
@@ -154,6 +155,7 @@ Start with foundational patterns, then move to specific applications:
 | Semantic Data Pipeline | Medium | Medium | Scale, cost optimization |
 | AI-Powered Search | Medium | Medium | Latency, integration |
 | Personalized AI Assistant | Lower | High | Memory, privacy, context mgmt |
+| Agent Interoperability Platform | Medium | High | MCP/A2A protocols, agent discovery, delegation |
 
 ---
 
