@@ -1,0 +1,179 @@
+# Vector Databases
+
+## TL;DR
+
+A vector database stores high-dimensional vectors (embeddings) and supports fast approximate nearest neighbor (ANN) search. In RAG, it's the retrieval engine: you embed your documents, store them, and at query time find the most similar vectors. The main systems are **Pinecone** (managed SaaS), **Weaviate** (hybrid search built-in), **Qdrant** (open-source, high-performance), **pgvector** (Postgres extension), and **FAISS** (Meta's in-memory library, not a database). Key tradeoffs: latency, cost, filtering capability, and operational complexity.
+
+## Intuition
+
+A vector database is like a library organized by meaning rather than alphabetically. In a regular library (SQL database), you find books by exact title or author. In a vector library, you walk in and say "I'm looking for something like *this*" — and the librarian shows you the closest matches. The challenge is doing this fast when the library has millions of books in a 1536-dimensional space. Vector databases use clever indexing tricks (like locality-sensitive hashing or graph-based search) to avoid checking every single book.
+
+## How It Works
+
+### ANN Algorithms
+
+Exact nearest neighbor search is $O(N \cdot D)$ — too slow for millions of vectors. Vector databases use **approximate nearest neighbor (ANN)** algorithms:
+
+**HNSW (Hierarchical Navigable Small World)**
+- Build a multi-layer graph where nodes are vectors and edges connect nearby vectors.
+- Search starts at the top (coarse) layer and descends to finer layers.
+- **Pros**: Fast query (~1ms for 1M vectors), high recall (>95%).
+- **Cons**: High memory (stores graph + vectors), slow index build.
+- **Used by**: Qdrant, Weaviate, pgvector (as index type).
+
+**IVF (Inverted File Index)**
+- Partition vectors into $k$ clusters (via k-means). At query time, only search the nearest clusters.
+- **Pros**: Memory-efficient, fast index build.
+- **Cons**: Lower recall than HNSW, needs training.
+- **Used by**: FAISS, pgvector.
+
+**Scalar/Product Quantization (SQ/PQ)**
+- Compress vectors by quantizing each dimension (SQ) or splitting into sub-vectors and quantizing (PQ).
+- **Pros**: Dramatic memory reduction (4-8x).
+- **Cons**: Lossy — reduces recall.
+- **Used by**: FAISS (often combined with IVF: `IVF-PQ`).
+
+### Filtering
+
+Most vector databases support **metadata filtering** — combine vector similarity with attribute filters (e.g., `source = "wiki" AND date > "2024-01-01"`). The implementation varies:
+
+- **Pre-filtering**: Filter first, then search (reduces search space but may miss results).
+- **Post-filtering**: Search first, then filter (may return fewer than $k$ results).
+- **In-filtering**: Interleave filtering with graph traversal (Qdrant's approach, best quality).
+
+### Comparison
+
+| Feature | Pinecone | Weaviate | Qdrant | pgvector | FAISS |
+|---------|----------|----------|--------|----------|-------|
+| Type | Managed SaaS | Open-source / Cloud | Open-source / Cloud | Postgres extension | Library (in-memory) |
+| ANN Algorithm | Proprietary | HNSW | HNSW | IVFFlat / HNSW | IVF, HNSW, PQ |
+| Filtering | Pre-filter | Post-filter | In-filter (best) | SQL WHERE | Manual |
+| Hybrid Search | Sparse + Dense | BM25 + Dense | Sparse + Dense | Via SQL | No |
+| Max Vectors | Billions | Billions | Billions | Millions (practical) | Billions |
+| Latency (1M vectors) | ~5-15ms | ~5-20ms | ~2-10ms | ~10-50ms | ~1-5ms |
+| Cost | Pay-per-query + storage | Self-host free / Cloud $$ | Self-host free / Cloud $$ | Free (existing Postgres) | Free (library) |
+| Operational | Zero | Moderate | Moderate | Low (if you have Postgres) | N/A (library) |
+| Multi-tenancy | Namespace-based | Native | Collection-based | Schema/row-based | Manual |
+
+## Key Equations
+
+**HNSW search complexity**:
+
+$$O(\log N) \text{ per query (average case)}$$
+
+with an edge factor $M$ (number of connections per node, typically 16-64).
+
+**IVF search complexity**:
+
+$$O\left(\frac{N}{k} \cdot D + k \cdot D\right)$$
+
+where $k$ is the number of clusters searched (nprobe), $N$ is total vectors, $D$ is dimensionality.
+
+**Recall@k** (measures ANN quality vs. exact search):
+
+$$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
+
+**PQ compression ratio**: If each sub-vector is quantized to 8 bits and there are $M$ sub-vectors:
+
+$$\text{compressed size} = M \text{ bytes per vector (vs. } 4D \text{ bytes for float32)}$$
+
+## Code Implementation
+
+```python
+# --- Qdrant (open-source, recommended for self-hosted) ---
+from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, VectorParams, PointStruct
+
+client = QdrantClient(":memory:")  # In-memory for demo; use URL for production
+
+client.create_collection(
+    collection_name="docs",
+    vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+)
+
+# Insert vectors with metadata
+client.upsert(
+    collection_name="docs",
+    points=[
+        PointStruct(id=1, vector=[0.1] * 384, payload={"source": "wiki", "text": "RAG overview"}),
+        PointStruct(id=2, vector=[0.9] * 384, payload={"source": "paper", "text": "Attention is all you need"}),
+    ],
+)
+
+# Search with metadata filter
+from qdrant_client.models import Filter, FieldCondition, MatchValue
+
+results = client.query_points(
+    collection_name="docs",
+    query=[0.1] * 384,
+    query_filter=Filter(must=[FieldCondition(key="source", match=MatchValue(value="wiki"))]),
+    limit=3,
+)
+for point in results.points:
+    print(point.id, point.score, point.payload)
+
+# --- pgvector (for teams already on Postgres) ---
+# CREATE EXTENSION vector;
+# CREATE TABLE docs (id SERIAL, embedding vector(384), content TEXT, source TEXT);
+# CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops);
+# SELECT * FROM docs ORDER BY embedding <=> '[0.1, 0.2, ...]'::vector LIMIT 5;
+```
+
+## Interview Angle
+
+- **"Which vector database would you choose?"** — Start with constraints: team already has Postgres? Use pgvector. Need managed service? Pinecone. Need hybrid search + open-source? Weaviate or Qdrant. Need maximum performance? Qdrant or FAISS (if in-memory is OK).
+- **"How does ANN search work?"** — Explain HNSW: multi-layer graph, greedy search from top layer down, $O(\log N)$ query time. Mention the quality/speed knob (`ef_search`).
+- **"How do you handle filtering?"** — Discuss pre vs. post vs. in-filtering tradeoffs. Pre-filtering can miss results; post-filtering may return fewer than $k$; in-filtering (Qdrant) is best quality but more complex.
+
+## Common Follow-Up Questions
+
+1. How do you tune HNSW parameters (`M`, `ef_construction`, `ef_search`)?
+2. How do you handle vector database scaling as the corpus grows?
+3. What's the difference between cosine similarity, dot product, and L2 distance? When do you use each?
+4. How do you handle embedding model upgrades in the vector DB?
+5. How would you implement multi-tenancy in a vector database?
+
+## Common Mistakes
+
+- **Using exact search for production.** FAISS flat index gives perfect recall but is $O(N)$. Use HNSW or IVF for anything over 100K vectors.
+- **Ignoring metadata filtering.** Pure vector search without filters often returns irrelevant results from the wrong document set or time period.
+- **Not measuring recall.** ANN is *approximate* — measure Recall@k against a brute-force baseline to ensure your index parameters are good enough.
+- **Over-provisioning dimensions.** Using 3072-dimensional embeddings when 1024 would suffice wastes storage and increases latency. Test the quality/speed tradeoff.
+- **Treating the vector DB as the source of truth.** The vector DB is a search index. Store raw documents and metadata in a primary database (Postgres, S3). The vector DB can always be rebuilt.
+
+## System Design Angle
+
+The vector database is a critical component in the retrieval layer of any RAG system. Design decisions:
+
+**Choice of engine**: 
+- Early-stage / small team: pgvector (piggyback on existing Postgres, zero extra infra).
+- Mid-stage / need hybrid search: Qdrant or Weaviate (open-source, self-hostable, good filtering).
+- Enterprise / managed: Pinecone (zero ops, but vendor lock-in and per-query cost).
+
+**Index architecture**:
+- **Collection per tenant** (strong isolation, more collections to manage) vs. **shared collection with metadata filter** (simpler, but filter performance varies).
+- For multi-tenant SaaS: shared collection with tenant_id filter + HNSW index. Test filter performance at your tenant count.
+
+**Scaling**:
+- Horizontal: Shard by tenant or document category. Each shard is an independent vector index.
+- Vertical: Increase `ef_search` for better recall at the cost of latency.
+- Replication: 2-3 replicas for read-heavy workloads.
+
+**Freshness**:
+- Batch indexing (nightly): simple, consistent, but stale.
+- Real-time (CDC): Embed on write, upsert to vector DB immediately. Higher cost, but current.
+- Hybrid: Real-time for hot data, batch for cold archival data.
+
+**Cost model**:
+- Pinecone: ~$70/month per 1M vectors (p1 pod) + per-query cost.
+- Qdrant Cloud: ~$30-100/month depending on RAM/CPU.
+- Self-hosted Qdrant/Weaviate: compute cost only (~$200-500/month for 10M vectors on a dedicated machine).
+- pgvector: Marginal cost if you already run Postgres.
+
+## Connections
+
+- **→ [RAG Fundamentals](rag-fundamentals.md)**: The vector DB is the retrieval engine in the RAG pipeline.
+- **→ [Embedding Models](embedding-models.md)**: The embedding dimension determines vector DB index configuration.
+- **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense search uses vector similarity; hybrid search adds BM25.
+- **→ [Reranking](reranking.md)**: Retrieve from vector DB with top-20, then rerank to top-5.
+- **→ [Advanced RAG](advanced-rag.md)**: Multi-hop RAG and graph RAG may use the vector DB as one of several retrieval sources.

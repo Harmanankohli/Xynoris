@@ -1,0 +1,361 @@
+# Transformers
+
+The attention-based architecture that replaced recurrent networks for sequence processing, enabling parallel computation over all positions and scaling to billions of parameters.
+
+## TL;DR
+
+Transformers process sequences by computing attention weights between every pair of positions, allowing direct information flow regardless of distance. The architecture stacks self-attention and feed-forward layers with residual connections, using positional encoding to inject sequence order information. This design enables massive parallelism during training and has become the foundation for GPT, BERT, and virtually all modern large language models.
+
+## Intuition
+
+Imagine a cocktail party where everyone can hear everyone else simultaneously. Each person (token) decides how much attention to pay to every other person based on relevance — asking "who here has information useful for what I'm trying to understand?" This is self-attention: every position directly queries every other position, with no sequential bottleneck.
+
+Contrast this with an RNN, where information from position 1 must pass through every intermediate position to reach position 100. The Transformer creates direct connections between all positions in a single layer. Stacking layers builds increasingly abstract representations, just like in CNNs, but with global context from the very first layer.
+
+## How It Works
+
+### Architecture Overview
+
+```mermaid
+graph TD
+    subgraph Input
+        A[Input Tokens] --> B[Token Embedding]
+        A --> C[Positional Encoding]
+        B --> D[Add & Norm]
+        C --> D
+    end
+
+    subgraph Encoder Block ×N
+        D --> E[Multi-Head Self-Attention]
+        E --> F[Add & Norm]
+        F --> G[Feed-Forward Network]
+        G --> H[Add & Norm]
+    end
+
+    subgraph Output
+        H --> I[Encoder Output]
+    end
+
+    subgraph Decoder Block ×N
+        J[Masked Multi-Head Self-Attention] --> K[Add & Norm]
+        K --> L[Multi-Head Cross-Attention]
+        L --> M[Add & Norm]
+        M --> N[Feed-Forward Network]
+        N --> O[Add & Norm]
+    end
+
+    I --> L
+    P[Output Tokens] --> Q[Token Embedding]
+    P --> R[Positional Encoding]
+    Q --> S[Add & Norm]
+    R --> S
+    S --> J
+    O --> T[Linear + Softmax]
+    T --> U[Output Probabilities]
+```
+
+The original Transformer has an encoder-decoder structure. The encoder processes the input sequence; the decoder generates the output sequence autoregressively, attending to both the encoder output and previously generated tokens.
+
+### Positional Encoding
+
+Since self-attention is permutation-invariant (it treats the input as a set, not a sequence), we must inject position information. The original Transformer uses sinusoidal encodings:
+
+$$PE_{(pos, 2i)} = \sin\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
+
+$$PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
+
+**Variables:**
+- $pos$: Position in the sequence (0, 1, 2, ...)
+- $i$: Dimension index (0, 1, ..., $d_{\text{model}}/2 - 1$)
+- $d_{\text{model}}$: Model dimension
+
+**Why sinusoidal?** Each dimension oscillates at a different frequency, so each position gets a unique encoding. Relative positions are encoded linearly: $PE_{pos+k}$ can be represented as a linear function of $PE_{pos}$, allowing the model to learn relative position patterns.
+
+**Modern alternative**: Learned positional embeddings (used in GPT, BERT) simply learn an embedding table $P \in \mathbb{R}^{L \times d_{\text{model}}}$ where $L$ is the maximum sequence length. These work equally well in practice.
+
+**Rotary Position Embeddings (RoPE)**: Used in LLaMA and modern LLMs. Encodes position by rotating query and key vectors in 2D subspaces, making attention scores naturally depend on relative positions.
+
+### Multi-Head Self-Attention
+
+This is the core mechanism. For input $X \in \mathbb{R}^{n \times d_{\text{model}}}$:
+
+**Step 1 — Project to Q, K, V:**
+$$Q = XW^Q, \quad K = XW^K, \quad V = XW^V$$
+
+where $W^Q, W^K \in \mathbb{R}^{d_{\text{model}} \times d_k}$ and $W^V \in \mathbb{R}^{d_{\text{model}} \times d_v}$.
+
+**Step 2 — Compute scaled dot-product attention:**
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+
+**Step 3 — Multi-head attention runs $h$ parallel attention operations:**
+$$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) W^O$$
+
+where each $\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$
+
+**Variables:**
+- $n$: Sequence length
+- $d_{\text{model}}$: Model dimension (e.g., 512)
+- $d_k = d_v = d_{\text{model}} / h$: Dimension per head
+- $h$: Number of heads (e.g., 8)
+- $W^O \in \mathbb{R}^{d_{\text{model}} \times d_{\text{model}}}$: Output projection
+
+**Why multiple heads?** Each head can attend to different types of relationships — one head might track syntactic dependencies, another semantic similarity, another positional patterns. The concatenated output combines all these perspectives.
+
+**Why scale by $\sqrt{d_k}$?** Without scaling, when $d_k$ is large, the dot products grow in magnitude, pushing the softmax into regions with extremely small gradients. Dividing by $\sqrt{d_k}$ keeps the variance of the dot products at approximately 1.
+
+### Feed-Forward Network
+
+After attention, each position is independently processed by a two-layer MLP:
+
+$$\text{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2$$
+
+Typically $W_1 \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ where $d_{\text{ff}} = 4 \cdot d_{\text{model}}$. This expands to a higher dimension, applies non-linearity, then projects back.
+
+Modern variants use **SwiGLU** (LLaMA, PaLM) instead of ReLU:
+
+$$\text{SwiGLU}(x) = (\text{Swish}(xW_1)) \odot (xW_3)) W_2$$
+
+### Layer Normalization & Residual Connections
+
+Each sub-layer (attention, FFN) has a residual connection and layer normalization:
+
+$$\text{output} = \text{LayerNorm}(x + \text{SubLayer}(x))$$
+
+**LayerNorm** normalizes across the feature dimension for each token independently:
+
+$$\text{LayerNorm}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta$$
+
+where $\mu$ and $\sigma^2$ are computed per token over the $d_{\text{model}}$ dimensions.
+
+**Pre-norm vs Post-norm**: The original Transformer uses post-norm (LayerNorm after the residual). Modern LLMs use **pre-norm** (LayerNorm before the sub-layer), which stabilizes training for very deep models:
+
+$$\text{output} = x + \text{SubLayer}(\text{LayerNorm}(x))$$
+
+### Decoder Masking
+
+In the decoder, each position can only attend to previous positions (and the encoder output). This is enforced with a causal mask applied before softmax:
+
+$$\text{MaskedAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\right) V$$
+
+where $M_{ij} = 0$ if $i \geq j$ (allowed) and $M_{ij} = -\infty$ if $i < j$ (masked). The $-\infty$ values become 0 after softmax, preventing information leakage from future tokens.
+
+### Encoder-Decoder Cross-Attention
+
+In the decoder, cross-attention layers attend to the encoder output:
+- **Q** comes from the decoder (previous layer)
+- **K, V** come from the encoder output
+
+This is how the decoder "reads" the input sequence while generating the output.
+
+### KV-Cache for Inference
+
+During autoregressive generation, re-computing keys and values for all previous tokens at each step is wasteful. The **KV-cache** stores previously computed K and V tensors, so each new token only needs to compute its own Q, K, V and attend to the cached K, V. This reduces inference from $O(n^2)$ to $O(n)$ per token.
+
+## Key Equations
+
+### Scaled Dot-Product Attention
+
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+
+**Matrix dimensions:**
+- $Q \in \mathbb{R}^{n \times d_k}$: $n$ queries (one per position)
+- $K \in \mathbb{R}^{m \times d_k}$: $m$ keys (in self-attention, $m = n$; in cross-attention, $m$ = encoder length)
+- $V \in \mathbb{R}^{m \times d_v}$: $m$ values
+- $QK^T \in \mathbb{R}^{n \times m}$: attention scores
+- $\text{softmax}(\cdot) \in \mathbb{R}^{n \times m}$: attention weights (each row sums to 1)
+- Output $\in \mathbb{R}^{n \times d_v}$: weighted combination of values
+
+### Complexity Analysis
+
+| Operation | Time Complexity | Space Complexity |
+|---|---|---|
+| Self-attention | $O(n^2 \cdot d)$ | $O(n^2 + n \cdot d)$ |
+| Recurrent (RNN) | $O(n \cdot d^2)$ | $O(d)$ |
+| FFN layer | $O(n \cdot d^2)$ | $O(n \cdot d)$ |
+
+Self-attention is quadratic in sequence length — the main bottleneck for long sequences. This motivates efficient attention variants (sparse, linear, sliding window).
+
+### Total Parameters per Transformer Layer
+
+$$\text{Params} = \underbrace{4d^2}_{\text{attention (Q,K,V,O)}} + \underbrace{2 \cdot d \cdot d_{\text{ff}}}_{\text{FFN}} + \underbrace{4d}_{\text{LayerNorm (2 layers)}}$$
+
+For $d = 512$, $d_{\text{ff}} = 2048$: approximately $4 \cdot 512^2 + 2 \cdot 512 \cdot 2048 + 4 \cdot 512 \approx 3.1\text{M}$ parameters per layer.
+
+## Code Implementation
+
+### PyTorch
+
+```python
+import torch
+import torch.nn as nn
+import math
+
+class MultiHeadAttention(nn.Module):
+    def __init__(self, d_model, num_heads):
+        super().__init__()
+        assert d_model % num_heads == 0
+        self.d_k = d_model // num_heads
+        self.num_heads = num_heads
+
+        self.W_q = nn.Linear(d_model, d_model, bias=False)
+        self.W_k = nn.Linear(d_model, d_model, bias=False)
+        self.W_v = nn.Linear(d_model, d_model, bias=False)
+        self.W_o = nn.Linear(d_model, d_model, bias=False)
+
+    def forward(self, x, mask=None):
+        B, N, D = x.shape
+
+        Q = self.W_q(x).view(B, N, self.num_heads, self.d_k).transpose(1, 2)
+        K = self.W_k(x).view(B, N, self.num_heads, self.d_k).transpose(1, 2)
+        V = self.W_v(x).view(B, N, self.num_heads, self.d_k).transpose(1, 2)
+        # Q, K, V: (B, heads, N, d_k)
+
+        scores = (Q @ K.transpose(-2, -1)) / math.sqrt(self.d_k)
+        if mask is not None:
+            scores = scores.masked_fill(mask == 0, float('-inf'))
+        attn = torch.softmax(scores, dim=-1)  # (B, heads, N, N)
+
+        out = attn @ V  # (B, heads, N, d_k)
+        out = out.transpose(1, 2).contiguous().view(B, N, D)
+        return self.W_o(out)
+
+
+class TransformerBlock(nn.Module):
+    def __init__(self, d_model, num_heads, d_ff, dropout=0.1):
+        super().__init__()
+        self.attn = MultiHeadAttention(d_model, num_heads)
+        self.ffn = nn.Sequential(
+            nn.Linear(d_model, d_ff),
+            nn.ReLU(),
+            nn.Linear(d_ff, d_model),
+        )
+        self.norm1 = nn.LayerNorm(d_model)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x, mask=None):
+        # Pre-norm style
+        x = x + self.dropout(self.attn(self.norm1(x), mask))
+        x = x + self.dropout(self.ffn(self.norm2(x)))
+        return x
+
+
+class PositionalEncoding(nn.Module):
+    def __init__(self, d_model, max_len=5000):
+        super().__init__()
+        pe = torch.zeros(max_len, d_model)
+        position = torch.arange(0, max_len).unsqueeze(1).float()
+        div_term = torch.exp(
+            torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model)
+        )
+        pe[:, 0::2] = torch.sin(position * div_term)
+        pe[:, 1::2] = torch.cos(position * div_term)
+        self.register_buffer('pe', pe.unsqueeze(0))  # (1, max_len, d_model)
+
+    def forward(self, x):
+        return x + self.pe[:, :x.size(1)]
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+def softmax(x, axis=-1):
+    e_x = np.exp(x - np.max(x, axis=axis, keepdims=True))
+    return e_x / np.sum(e_x, axis=axis, keepdims=True)
+
+def scaled_dot_product_attention(Q, K, V, mask=None):
+    """
+    Q: (heads, n, d_k)
+    K: (heads, m, d_k)
+    V: (heads, m, d_v)
+    Returns: (heads, n, d_v), (heads, n, m) — output and attention weights
+    """
+    d_k = Q.shape[-1]
+    scores = Q @ K.transpose(0, 2, 1) / np.sqrt(d_k)
+
+    if mask is not None:
+        scores = np.where(mask, scores, -1e9)
+
+    attn_weights = softmax(scores, axis=-1)
+    output = attn_weights @ V
+    return output, attn_weights
+
+
+def multi_head_attention(x, W_q, W_k, W_v, W_o, num_heads):
+    """
+    x: (batch, seq_len, d_model)
+    W_q, W_k, W_v: (d_model, d_model)
+    W_o: (d_model, d_model)
+    """
+    B, N, D = x.shape
+    d_k = D // num_heads
+
+    Q = x @ W_q  # (B, N, D)
+    K = x @ W_k
+    V = x @ W_v
+
+    # Reshape to (B, heads, N, d_k)
+    Q = Q.reshape(B, N, num_heads, d_k).transpose(0, 2, 1, 3)
+    K = K.reshape(B, N, num_heads, d_k).transpose(0, 2, 1, 3)
+    V = V.reshape(B, N, num_heads, d_k).transpose(0, 2, 1, 3)
+
+    out, _ = scaled_dot_product_attention(Q, K, V)
+
+    # Reshape back: (B, N, D)
+    out = out.transpose(0, 2, 1, 3).reshape(B, N, D)
+    return out @ W_o
+
+
+def layer_norm(x, gamma, beta, eps=1e-5):
+    mean = np.mean(x, axis=-1, keepdims=True)
+    var = np.var(x, axis=-1, keepdims=True)
+    return gamma * (x - mean) / np.sqrt(var + eps) + beta
+
+
+def positional_encoding(seq_len, d_model):
+    pe = np.zeros((seq_len, d_model))
+    for pos in range(seq_len):
+        for i in range(0, d_model, 2):
+            pe[pos, i] = np.sin(pos / (10000 ** (i / d_model)))
+            if i + 1 < d_model:
+                pe[pos, i + 1] = np.cos(pos / (10000 ** (i / d_model)))
+    return pe
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Why does attention use $\sqrt{d_k}$ scaling?" — Without it, dot products grow with $d_k$, causing softmax to saturate and gradients to vanish. Scaling keeps variance at 1.
+- "What's the complexity of self-attention?" — $O(n^2 d)$ in time, $O(n^2)$ in space. This is the bottleneck for long sequences.
+- "Why does the Transformer need positional encoding?" — Self-attention is permutation-equivariant. Without position information, the model cannot distinguish "the cat sat on the mat" from "the mat sat on the cat."
+- "Explain the difference between encoder-only, decoder-only, and encoder-decoder models." — Encoder-only (BERT): bidirectional, for understanding. Decoder-only (GPT): causal, for generation. Encoder-decoder (T5): for sequence-to-sequence tasks.
+
+**What they look for:**
+- Deep understanding of why scaling is necessary (not just "it works better")
+- Ability to trace data flow through the full architecture
+- Knowledge of the computational trade-offs vs RNNs
+- Understanding of pre-norm vs post-norm and its impact on training stability
+
+## Common Follow-Up Questions
+
+1. **Why does multi-head attention help?** — Different heads can specialize in different relationship types (syntactic, semantic, positional). A single head with the same total dimension would be forced to average these.
+2. **What is flash attention?** — An IO-aware algorithm that computes exact attention by tiling the computation to fit in GPU SRAM, avoiding the $O(n^2)$ memory cost of materializing the full attention matrix. Same result, much faster.
+3. **How does BERT's attention differ from GPT's?** — BERT uses bidirectional self-attention (no mask). GPT uses causal (left-to-right) masking. This makes BERT better for understanding tasks and GPT for generation.
+4. **What are efficient attention variants?** — Linear attention ($O(n)$ via kernel approximation), sparse attention (fixed patterns like Longformer), sliding window attention (Mistral), and grouped-query attention (GQA in LLaMA).
+
+## Common Mistakes & Misconceptions
+
+- **Forgetting that self-attention is permutation-equivariant**: Without positional encoding, the model treats the input as a bag of tokens. The positional encoding is not optional — it's what gives the model sequence awareness.
+- **Confusing the mask in the encoder vs decoder**: The encoder typically has no causal mask (bidirectional). The decoder uses a causal mask to prevent attending to future tokens. Padding masks are used in both.
+- **Thinking attention weights are probabilities**: They are softmax-normalized weights, but they don't have the semantic meaning of probabilities. They're better understood as "how much does position $i$ care about position $j$."
+- **Not understanding why $QK^T$ and not $QKV$**: Attention is a soft lookup mechanism. $QK^T$ computes relevance scores; these scores then weight the values $V$. The query asks "what do I need?", keys answer "what do I have?", values are "here's the actual content."
+- **Assuming more heads is always better**: There are diminishing returns. Beyond a point, individual heads become redundant. The total dimension $d_{\text{model}}$ matters more than the number of heads.
+
+## Connections
+
+- **[Attention Mechanisms](attention-mechanisms.md)**: Deep dive into the different types of attention (dot-product, additive, cross, self) with matrix dimension walkthroughs.
+- **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: The predecessor architectures that Transformers replaced, with explanation of why the sequential bottleneck motivated the Transformer design.
+- **[CNNs](cnns.md)**: Vision Transformers (ViT) apply Transformer architecture to images by splitting into patches, challenging CNN dominance.
+- **[Distributed Training](../training-practices/distributed-training.md)**: Training large Transformers requires model parallelism and techniques like tensor/pipeline parallelism.

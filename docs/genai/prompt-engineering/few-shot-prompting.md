@@ -1,0 +1,204 @@
+# Few-Shot Prompting
+
+## TL;DR
+
+Few-shot prompting provides $k$ input-output examples in the prompt to teach the model a task at inference time — no gradient updates, no training data pipeline. It works via in-context learning: the model infers the task pattern from demonstrations. Success depends heavily on example selection, ordering, and formatting. Few-shot is the bridge between zero-shot simplicity and fine-tuning permanence.
+
+## Intuition
+
+Imagine you're tutoring a student who's never seen a particular type of word problem. You wouldn't just describe the problem format abstractly — you'd show them two or three worked examples, then let them try one. Few-shot prompting is the same idea. The model has seen billions of tokens during pre-training and has a general capability for pattern matching, but it needs a few concrete demonstrations to lock onto your specific task format. The examples aren't "training" the model — they're *activating* a capability that already exists in the weights.
+
+## How It Works
+
+### The Mechanics
+
+A $k$-shot prompt consists of $k$ demonstration pairs $(x_i, y_i)$ followed by the query $x_{k+1}$:
+
+```
+Input: "This movie was fantastic!" -> Output: positive
+Input: "Terrible waste of time." -> Output: negative
+Input: "The cinematography was stunning but the plot was thin." -> Output:
+```
+
+The model generates a continuation that follows the established pattern. Under the hood, this is autoregressive language modeling — the model predicts the most likely next tokens given the full context, which includes the demonstrations.
+
+### Example Selection Strategies
+
+The choice of which examples to include is the single most impactful decision in few-shot prompting.
+
+**Random sampling**: Select $k$ examples uniformly from a pool. Simple baseline, often surprisingly effective when the pool is high-quality.
+
+**Similarity-based selection**: Choose examples most similar to the query using embedding distance. Compute embeddings for all candidate examples, then select the $k$ nearest neighbors to the query:
+
+$$\text{selected} = \text{top-}k_{x_i \in D} \left[ \cos(\mathbf{e}_{x_i}, \mathbf{e}_{x_{k+1}}) \right]$$
+
+This is the most common production strategy. Tools like `sentence-transformers` make embedding computation cheap.
+
+**Diversity-based selection**: Choose examples that cover the input space. Use Maximal Marginal Relevance (MMR) to balance similarity and diversity:
+
+$$\text{MMR}(x_i) = \lambda \cdot \text{sim}(x_i, x_{\text{query}}) - (1 - \lambda) \cdot \max_{x_j \in S} \text{sim}(x_i, x_j)$$
+
+where $S$ is the set of already-selected examples and $\lambda \in [0, 1]$ controls the similarity-diversity trade-off.
+
+**Stratified sampling**: Ensure balanced representation of classes or categories. If the task has 3 output classes, include examples from each class proportionally.
+
+### Ordering Effects
+
+Example order significantly impacts performance. The **recency bias** in transformer attention means later tokens receive disproportionate weight.
+
+- **Best-to-last**: Place the most similar or highest-quality example last. This consistently improves results.
+- **Chronological**: Random order is a weaker baseline than any intentional ordering.
+- **Anti-hierarchical**: Liu et al. (2022) showed that putting the most representative example first and the most similar example last outperforms other orderings.
+
+### Formatting
+
+The format of demonstrations matters as much as content:
+
+```
+# Good: clear delimiter, consistent structure
+Review: "Great product!" -> Sentiment: positive
+Review: "Awful experience." -> Sentiment: negative
+
+# Bad: ambiguous boundaries, inconsistent formatting
+"Great product!" is positive.
+negative for "Awful experience."
+```
+
+Best practices:
+- Use consistent delimiters (arrows, colons, XML tags)
+- Include a task prefix before the examples
+- Separate examples with newlines
+- Match the output format exactly — if you want JSON, demonstrate JSON
+
+## Key Equations
+
+Few-shot prompting performs **in-context learning** (ICL). The model computes the conditional probability:
+
+$$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1}) = \prod_{t=1}^{|y_{k+1}|} P(y_{k+1,t} \mid \text{context}, y_{k+1,<t})$$
+
+where the context includes all demonstration pairs. Each output token is generated autoregressively.
+
+The effective "learning" happens through attention. The query tokens attend to demonstration tokens, and the attention pattern implicitly performs a form of gradient-free adaptation. Min et al. (2022) showed that the *format* of demonstrations matters more than the *correctness* — even with random labels, ICL performs reasonably if the input distribution matches.
+
+For similarity-based example selection, the embedding model computes:
+
+$$\mathbf{e}_x = f_{\text{enc}}(x) \in \mathbb{R}^d$$
+
+and example relevance is measured by cosine similarity:
+
+$$\text{sim}(x_i, x_j) = \frac{\mathbf{e}_{x_i} \cdot \mathbf{e}_{x_j}}{||\mathbf{e}_{x_i}|| \cdot ||\mathbf{e}_{x_j}||}$$
+
+## Code Implementation
+
+```python
+import numpy as np
+from openai import OpenAI
+from sentence_transformers import SentenceTransformer
+
+client = OpenAI()
+
+
+class FewShotPrompter:
+    def __init__(
+        self,
+        examples: list[tuple[str, str]],
+        embed_model: str = "all-MiniLM-L6-v2",
+    ):
+        self.examples = examples
+        self.encoder = SentenceTransformer(embed_model)
+        self.embeddings = self.encoder.encode([x for x, _ in examples])
+
+    def select_by_similarity(self, query: str, k: int = 3) -> list[tuple[str, str]]:
+        """Select k most similar examples to the query."""
+        query_emb = self.encoder.encode([query])
+        sims = np.dot(self.embeddings, query_emb.T).squeeze()
+        top_k = np.argsort(sims)[-k:][::-1]
+        return [self.examples[i] for i in top_k]
+
+    def select_diverse(self, query: str, k: int = 3, lambda_: float = 0.7) -> list[tuple[str, str]]:
+        """Select k examples balancing similarity and diversity (MMR)."""
+        query_emb = self.encoder.encode([query])
+        sims = np.dot(self.embeddings, query_emb.T).squeeze()
+        selected = []
+        remaining = list(range(len(self.examples)))
+        for _ in range(k):
+            if not remaining:
+                break
+            if not selected:
+                # First pick: most similar
+                best = remaining[np.argmax(sims[remaining])]
+            else:
+                # MMR: balance similarity to query vs. diversity from selected
+                best_idx = -1
+                best_score = -float("inf")
+                selected_embs = self.embeddings[[s[0] for s in selected]]
+                for idx in remaining:
+                    sim_to_query = sims[idx]
+                    sim_to_selected = np.max(
+                        np.dot(selected_embs, self.embeddings[idx])
+                    )
+                    score = lambda_ * sim_to_query - (1 - lambda_) * sim_to_selected
+                    if score > best_score:
+                        best_score = score
+                        best_idx = idx
+                best = best_idx
+            selected.append((best, self.examples[best]))
+            remaining.remove(best)
+        return [ex for _, ex in selected]
+
+    def build_prompt(
+        self,
+        query: str,
+        k: int = 3,
+        task_prefix: str = "Classify the sentiment.",
+        strategy: str = "similarity",
+    ) -> str:
+        if strategy == "similarity":
+            selected = self.select_by_similarity(query, k)
+        else:
+            selected = self.select_diverse(query, k)
+        # Place most similar example last (recency bias)
+        parts = [task_prefix, ""]
+        for inp, out in selected:
+            parts.append(f"Input: \"{inp}\" -> Output: {out}")
+        parts.append(f"Input: \"{query}\" -> Output:")
+        return "\n".join(parts)
+```
+
+## Interview Angle
+
+Few-shot prompting is the most frequently tested prompting topic in ML interviews because it connects theory (in-context learning) with engineering (example selection, formatting, cost optimization):
+
+- **Why does ICL work without gradient updates?** The transformer's attention mechanism effectively performs a lookup over demonstrations. Min et al. (2022) showed the model uses demonstrations to identify the label space and input distribution, not to "learn" the input-output mapping.
+- **How do you select examples in production?** Embedding-based similarity search with a vector index. Pre-compute embeddings for your example pool, retrieve top-$k$ at query time.
+- **What's the cost trade-off?** Each example costs ~50-200 tokens. With $k = 5$ examples and a 100-token query, your prompt is 350+ tokens before the model generates anything. At scale, example selection is a cost optimization problem.
+
+## Common Follow-Up Questions
+
+**Q: Few-shot vs. fine-tuning — when to use which?**
+Few-shot: when the task may change, you have limited labeled data, or you need to iterate quickly. Fine-tuning: when the task is stable, you have thousands of labeled examples, and you need consistent behavior or smaller models.
+
+**Q: Does the correctness of examples matter?**
+Partially. Min et al. (2022) showed that even randomly labeled examples help with format recognition. But correct labels improve performance by 5-15% on most benchmarks. The input distribution matters more than label correctness.
+
+**Q: How do you handle long examples that eat the context window?**
+Three strategies: (1) select shorter examples, (2) summarize or truncate examples, (3) use RAG to dynamically retrieve compressed examples. In extreme cases, switch to fine-tuning.
+
+**Q: What if my task has no labeled examples?**
+Use LLM-generated examples (LLM-as-judge). Have the model generate candidate examples, filter by quality, and use those as few-shot demonstrations. This bootstraps few-shot from zero-shot.
+
+## Common Mistakes
+
+- **Using too many examples.** Diminishing returns hit fast. 3-5 examples typically outperform 10+ because later examples get less attention weight and the context window cost grows linearly.
+- **Unbalanced examples.** If all 5 examples are positive sentiment, the model will have a strong positive bias. Always balance class representation.
+- **Inconsistent formatting.** If example outputs are sometimes "positive" and sometimes "Positive" and sometimes "POSITIVE", the model's output format becomes unpredictable. Pick one and stick to it.
+- **Ignoring order.** Random ordering leaves 2-5% accuracy on the table. Place the most similar or most instructive example last.
+- **Embedding model mismatch.** Using a general-purpose embedding model for domain-specific similarity (e.g., medical text) gives poor retrieval. Fine-tune or choose a domain-appropriate encoder.
+
+## Connections
+
+- **Prompting Techniques**: Few-shot is one of three foundational prompting strategies. It's the natural next step when zero-shot fails on format or task ambiguity.
+- **Chain of Thought**: Few-shot CoT combines example demonstrations with reasoning chains, yielding the strongest prompting-only approach for complex tasks.
+- **Retrieval-Augmented Generation (RAG)**: RAG systems are essentially dynamic few-shot systems where examples (documents) are retrieved at query time from a knowledge base rather than hardcoded in the prompt.
+- **In-Context Learning Theory**: The theoretical foundation for why few-shot works. Key papers: Garg et al. (2022) showed transformers can learn linear functions in-context; Akyürek et al. (2023) showed attention heads implement gradient descent implicitly.
+- **Embeddings and Vector Search**: The infrastructure layer that powers production few-shot systems. Similarity-based example selection requires fast nearest-neighbor search over embedding spaces.

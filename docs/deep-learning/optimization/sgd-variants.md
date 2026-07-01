@@ -1,0 +1,167 @@
+# SGD Variants
+
+## TL;DR
+
+Vanilla SGD takes noisy, inefficient steps through the loss landscape. Momentum smooths out those steps by accumulating a velocity vector, letting the optimizer accelerate in consistent directions and dampen oscillations. Nesterov Accelerated Gradient (NAG) improves on momentum by looking ahead before computing the gradient, yielding faster convergence in theory and practice.
+
+## Intuition
+
+Imagine pushing a heavy ball down a hilly terrain. Vanilla SGD is like giving the ball a push in the steepest downhill direction at every step — it zigzags back and forth across narrow valleys because each push only cares about the local slope. Momentum is what happens when the ball actually has mass: it builds up speed in the downhill direction and its inertia carries it through shallow bumps, reducing the zigzagging. NAG is a smarter ball — instead of computing the gradient where it currently stands, it peeks at where it's *about to be* and corrects its course based on that lookahead. This small change prevents the ball from overshooting at the bottom of a valley.
+
+## How It Works
+
+### Vanilla SGD
+
+At each step, SGD updates parameters by moving in the negative gradient direction scaled by a learning rate $\eta$:
+
+$$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
+
+**Problem**: In high-curvature directions (narrow valleys), the gradient is large, causing oscillations. In low-curvature directions (flat plains), the gradient is small, causing slow progress. The optimizer can't simultaneously move fast along the floor of a valley and slowly across its walls.
+
+### Momentum (Polyak, 1964)
+
+Momentum addresses oscillation by maintaining an exponentially decaying moving average of past gradients — a velocity vector:
+
+$$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
+$$\theta_{t+1} = \theta_t - \eta v_t$$
+
+where $\beta \in [0, 1)$ is the momentum coefficient (typically 0.9). The velocity accumulates gradients that point in the same direction and cancels out gradients that oscillate. In the valley analogy: the component along the valley floor keeps accumulating, while the across-wall component flips sign each step and averages toward zero.
+
+**Unrolled view**: Expanding the recurrence, $v_t = \sum_{k=0}^{t} \beta^{t-k} \nabla_\theta J(\theta_k)$. This is a weighted sum of all past gradients with exponential decay — recent gradients matter more.
+
+### Nesterov Accelerated Gradient (NAG)
+
+Standard momentum computes the gradient at the current position, then applies the velocity. NAG reverses the order conceptually: it first takes a tentative step using the current velocity, then computes the gradient at that lookahead position:
+
+$$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
+$$\theta_{t+1} = \theta_t - \eta v_t$$
+
+The gradient is evaluated at the "lookahead" position $\theta_t - \eta \beta v_{t-1}$ rather than $\theta_t$. This corrective term is the key difference. If the velocity is about to carry us past the optimum, the lookahead gradient pulls us back. NAG has provably better convergence on convex functions ($O(1/t^2)$ vs $O(1/t)$ for standard momentum).
+
+### Mini-Batch SGD
+
+In practice, we don't use the full dataset gradient (expensive) or a single sample (too noisy). Mini-batch SGD estimates the gradient from a random subset of $B$ samples:
+
+$$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
+
+The noise in this estimate acts as implicit regularization but also means the learning rate and batch size interact: larger batches → less noise → you can (and should) use a larger learning rate. The linear scaling rule suggests $\eta \propto B$ for small batches, though this breaks down for very large batches.
+
+## Key Equations
+
+**SGD update:**
+$$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
+- $\theta$: model parameters
+- $\eta$: learning rate
+- $\nabla_\theta J(\theta_t)$: gradient of loss at step $t$
+
+**Momentum update:**
+$$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
+$$\theta_{t+1} = \theta_t - \eta v_t$$
+- $v_t$: velocity (momentum buffer)
+- $\beta$: momentum coefficient (typically 0.9)
+
+**Nesterov update:**
+$$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
+$$\theta_{t+1} = \theta_t - \eta v_t$$
+
+**Mini-batch gradient:**
+$$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
+- $B$: batch size
+
+## Code Implementation
+
+### PyTorch
+
+```python
+import torch
+import torch.nn as nn
+
+# Vanilla SGD
+optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+
+# SGD with Momentum
+optimizer = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
+
+# SGD with Nesterov Momentum
+optimizer = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9, nesterov=True)
+
+# Training loop
+for epoch in range(num_epochs):
+    for batch_x, batch_y in dataloader:
+        optimizer.zero_grad()
+        loss = loss_fn(model(batch_x), batch_y)
+        loss.backward()
+        optimizer.step()
+```
+
+### From Scratch (Python + NumPy)
+
+```python
+import numpy as np
+
+class SGDMomentum:
+    def __init__(self, lr=0.1, momentum=0.9, nesterov=False):
+        self.lr = lr
+        self.momentum = momentum
+        self.nesterov = nesterov
+        self.velocity = {}
+
+    def step(self, params, grads):
+        for key in params:
+            if key not in self.velocity:
+                self.velocity[key] = np.zeros_like(params[key])
+
+            v_prev = self.velocity[key]
+            self.velocity[key] = self.momentum * v_prev + grads[key]
+
+            if self.nesterov:
+                # Lookahead gradient: use current grad but apply
+                # momentum-corrected velocity
+                params[key] -= self.lr * (
+                    self.momentum * self.velocity[key] + grads[key]
+                )
+            else:
+                params[key] -= self.lr * self.velocity[key]
+```
+
+> **Note on NAG implementation**: The PyTorch-style NAG above applies the "lookahead" via a modified velocity combination. The original formulation evaluates the gradient at the lookahead position $\theta - \eta\beta v_{t-1}$, which requires a separate forward pass. In practice, the simplified form (applying $\beta v_t + \nabla J$ instead of just $v_t$) is a common approximation that works well.
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Why does momentum help in SGD?" — They want you to explain oscillation reduction and acceleration in consistent gradient directions.
+- "What's the difference between momentum and NAG?" — The lookahead gradient computation and its correction effect.
+- "How does batch size affect SGD?" — Noise-variance tradeoff, implicit regularization, linear scaling rule.
+- "Why would you choose SGD+momentum over Adam?" — Generalization gap; SGD often finds flatter minima that generalize better.
+
+**What they look for:**
+- Physical intuition (ball-on-hill analogy) combined with math
+- Understanding that the velocity is an exponential moving average, not a simple sum
+- Awareness that NAG's lookahead prevents overshooting
+- Knowledge of the linear scaling rule for batch size / learning rate
+
+## Common Follow-Up Questions
+
+1. **Why not set momentum $\beta$ very close to 1 (e.g., 0.999)?** — Too high a value over-smooths the velocity, making the optimizer sluggish to respond to gradient changes. It also amplifies the effective learning rate (the accumulated velocity becomes very large).
+
+2. **How does momentum relate to the condition number of the loss landscape?** — Momentum effectively reduces the condition number by damping high-frequency (high-curvature) components of the gradient. The effective condition number drops from $\kappa$ to roughly $\kappa / (1-\beta)$.
+
+3. **Can momentum cause divergence?** — Yes. The effective learning rate with momentum is $\eta / (1-\beta)$. With $\eta=0.1, \beta=0.9$, the effective rate is 1.0 — much larger than the base rate. If $\eta$ is already large, momentum can cause instability.
+
+4. **When is vanilla SGD (no momentum) actually preferred?** — In some fine-tuning scenarios or when the loss landscape is already smooth, momentum can overshoot. Sparse gradient problems (like embeddings) also sometimes work better with plain SGD + higher learning rate.
+
+## Common Mistakes & Misconceptions
+
+- **"Momentum is just averaging gradients"**: It's an *exponentially decaying* average, not a uniform average. Recent gradients are weighted much more heavily. The decay factor $\beta$ controls the effective window.
+- **Confusing NAG with standard momentum**: NAG's gradient is evaluated at the lookahead position, not the current one. This is not just a cosmetic difference — it provides provably faster convergence.
+- **Ignoring the effective learning rate**: With momentum $\beta=0.9$ and $\eta=0.01$, the effective learning rate is $0.01 / (1-0.9) = 0.1$. Many people set $\eta$ without accounting for this.
+- **Assuming mini-batch noise is always beneficial**: While noise provides regularization, too-small batches (e.g., batch size 1) create so much noise that training barely converges. The sweet spot depends on the problem.
+
+## Connections
+
+- **[Adam & Beyond](./adam-and-beyond.md)**: Adam combines momentum with adaptive per-parameter learning rates. Understanding SGD+momentum is prerequisite to understanding Adam's first-moment estimate.
+- **[Learning Rate Schedules](./learning-rate-schedules.md)**: Momentum and learning rate interact directly — schedules need to account for the effective rate.
+- **[Backpropagation](../neural-network-basics/backpropagation.md)**: The gradients that momentum accumulates come from backprop.
+- **[Batch Normalization](./batch-normalization.md)**: BatchNorm smooths the loss landscape, which reduces the benefit of momentum but makes SGD more stable.
+- **[Weight Initialization](../neural-network-basics/weight-initialization.md)**: Poor initialization creates exploding/vanishing gradients that momentum alone cannot fix.
+- **[Derivatives & Gradients](../../math-foundations/calculus/derivatives-gradients.md)**: Gradient computation, chain rule, and directional derivatives — the mathematical foundation that SGD builds on.

@@ -1,0 +1,312 @@
+---
+title: Debugging Deep Learning Models
+tags:
+  - debugging
+  - "difficulty: advanced"
+  - "company: google"
+  - "company: meta"
+  - "company: openai"
+---
+
+# Debugging Deep Learning Models
+
+## TL;DR
+
+Deep learning models fail silently — they do not crash, they just give bad predictions. Debugging requires a systematic approach: verify the data pipeline, overfit a tiny batch, check gradient flow, inspect activations, and isolate each component. The key skill is knowing which failure mode you are seeing and having a checklist to diagnose it.
+
+## Intuition
+
+Imagine your car will not start. You do not randomly replace parts — you check the battery, then the fuel, then the ignition, then the starter. You follow a diagnostic sequence from most likely to least likely cause.
+
+Debugging neural networks is the same. When a model does not train, the problem is almost always in one of a few places: the data (wrong labels, wrong preprocessing), the loss function (wrong reduction, wrong targets), the optimizer (learning rate too high/low), or the architecture (shape mismatches, vanishing gradients). A systematic approach eliminates each possibility in order.
+
+!!! tip "Analogy"
+    Debugging a neural network is like debugging any complex system: divide and conquer. Test each component in isolation, starting from the simplest possible case.
+
+## How It Works
+
+### The Debugging Checklist
+
+**Phase 1: Sanity Checks (before training)**
+
+1. **Verify data shapes and types.** Print the shape of one batch from your data loader. Confirm it matches what the model expects.
+2. **Verify labels.** Print a few samples and their labels. Are they correct? Are they in the right range (e.g., 0-indexed for cross-entropy)?
+3. **Verify the loss function.** Compute the loss on a known input-output pair by hand and compare.
+4. **Verify the model outputs.** Run one forward pass with `torch.no_grad()` and check the output shape and range.
+
+**Phase 2: Overfit a Tiny Batch**
+
+5. **Take 2-10 samples.** The model should be able to memorize them perfectly. If training loss does not go to zero on a tiny batch, something is fundamentally wrong (bad loss, bad gradients, bad architecture).
+6. **Check for NaN/Inf.** Monitor loss and gradient values. NaN means numerical instability (bad loss computation, exploding gradients, or division by zero).
+
+**Phase 3: Gradient Diagnostics**
+
+7. **Check gradient norms.** Gradients should be nonzero (not vanishing) and finite (not exploding). Plot gradient norms per layer over time.
+8. **Check for frozen parameters.** Verify that all parameters you expect to be trainable actually have `requires_grad=True`.
+
+**Phase 4: Scale Up**
+
+9. **Train on the full dataset.** Monitor both training and validation loss. If training loss decreases but validation loss increases, you are overfitting.
+10. **Check for data leakage.** If validation accuracy is suspiciously high, training samples may have leaked into validation.
+
+**Phase 5: Hyperparameter Tuning**
+
+11. **Learning rate sweep.** Try learning rates from $10^{-5}$ to $10^{-1}$ on a log scale. The optimal LR is typically where the loss decreases fastest in the first few epochs.
+12. **Batch size.** Smaller batches add regularization noise; larger batches give smoother gradients. Both affect convergence.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    A[Model Not Training] --> B{Sanity Checks Pass?}
+    B -->|No| C[Fix Data/Loss/Architecture]
+    B -->|Yes| D{Overfits Tiny Batch?}
+    D -->|No| E[Check Gradients, Loss, Forward Pass]
+    D -->|Yes| F{Training Loss Decreases on Full Data?}
+    F -->|No| G[LR too high/low, Data issues]
+    F -->|Yes| H{Val Loss Decreases?}
+    H -->|No| I[Overfitting: Regularize, Augment, Reduce Model]
+    H -->|Yes| J[Model is Working! Tune Hyperparameters]
+```
+
+## Key Equations
+
+1. **Gradient Norm Diagnostic:**
+   $$\|\nabla_\theta L\|_2 = \sqrt{\sum_{i} \left(\frac{\partial L}{\partial \theta_i}\right)^2}$$
+   - Should be $\sim 10^{-3}$ to $10^{1}$ for healthy training
+   - $\|\nabla\| \to 0$: vanishing gradients (dead neurons, too-deep network, bad activation)
+   - $\|\nabla\| \to \infty$: exploding gradients (LR too high, no gradient clipping)
+
+2. **Weight Update Ratio:**
+   $$r = \frac{\|\Delta \theta\|}{\|\theta\|}$$
+   - $\Delta \theta = \eta \cdot \nabla_\theta L$: the weight update magnitude
+   - Healthy range: $r \approx 10^{-3}$
+   - $r \gg 10^{-1}$: updates are too large, training is unstable
+   - $r \ll 10^{-5}$: updates are too small, training stalls
+
+3. **Activation Statistics:**
+   $$\text{Mean} = \frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} a(x), \quad \text{Std} = \sqrt{\frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} (a(x) - \text{Mean})^2}$$
+   - Monitor per-layer mean and std of activations
+   - Mean should be ~0, std should be stable across layers
+   - Exploding or collapsing std indicates poor initialization or normalization
+
+4. **Loss Baseline Comparison:**
+   $$L_{\text{random}} = -\log\left(\frac{1}{C}\right) = \log(C)$$
+   - $C$: number of classes
+   - If your model's loss is worse than $\log(C)$ at the start, something is wrong with initialization or the loss function
+
+## Code Implementation
+
+### PyTorch Diagnostic Toolkit
+
+```python
+import torch
+import torch.nn as nn
+import numpy as np
+from collections import defaultdict
+
+class ModelDiagnostics:
+    """Comprehensive diagnostic toolkit for debugging deep learning models."""
+
+    def __init__(self, model):
+        self.model = model
+        self.hooks = []
+        self.activation_stats = defaultdict(list)
+        self.gradient_stats = defaultdict(list)
+
+    def register_hooks(self):
+        """Register forward and backward hooks to track activations and gradients."""
+        for name, module in self.model.named_modules():
+            if isinstance(module, (nn.Linear, nn.Conv2d)):
+                module.register_forward_hook(
+                    lambda mod, inp, out, name=name:
+                        self._log_activation(name, out)
+                )
+                module.register_full_backward_hook(
+                    lambda mod, grad_in, grad_out, name=name:
+                        self._log_gradient(name, grad_out[0])
+                )
+
+    def _log_activation(self, name, output):
+        with torch.no_grad():
+            self.activation_stats[f"{name}_mean"].append(output.mean().item())
+            self.activation_stats[f"{name}_std"].append(output.std().item())
+            self.activation_stats[f"{name}_dead"].append(
+                (output == 0).float().mean().item()
+            )
+
+    def _log_gradient(self, name, grad):
+        with torch.no_grad():
+            self.gradient_stats[f"{name}_norm"].append(grad.norm().item())
+            self.gradient_stats[f"{name}_mean"].append(grad.mean().item())
+
+    def overfit_tiny_batch(self, dataset, n_samples=10, n_steps=500, lr=1e-3):
+        """Verify the model can memorize a tiny batch."""
+        tiny_x = torch.stack([dataset[i][0] for i in range(n_samples)])
+        tiny_y = torch.tensor([dataset[i][1] for i in range(n_samples)])
+
+        optimizer = torch.optim.SGD(self.model.parameters(), lr=lr)
+        criterion = nn.CrossEntropyLoss()
+
+        self.model.train()
+        for step in range(n_steps):
+            logits = self.model(tiny_x)
+            loss = criterion(logits, tiny_y)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            if step % 100 == 0:
+                acc = (logits.argmax(1) == tiny_y).float().mean()
+                print(f"Step {step}: loss={loss.item():.4f}, acc={acc.item():.2%}")
+
+        final_acc = (self.model(tiny_x).argmax(1) == tiny_y).float().mean()
+        assert final_acc > 0.99, f"Cannot overfit tiny batch! Acc={final_acc:.2%}"
+        print("Tiny batch overfitting: PASSED")
+
+    def check_loss_baseline(self, num_classes):
+        """Compare initial loss to random-guess baseline."""
+        baseline = np.log(num_classes)
+        print(f"Random baseline loss: {baseline:.4f}")
+        return baseline
+
+    def check_weight_update_ratio(self, lr=1e-3):
+        """Check if weight updates are in a healthy range."""
+        for name, param in self.model.named_parameters():
+            if param.grad is not None:
+                update = lr * param.grad.norm()
+                ratio = update / (param.norm() + 1e-8)
+                if ratio > 0.1:
+                    print(f"WARNING: {name} update ratio={ratio:.4f} (too large)")
+                elif ratio < 1e-5:
+                    print(f"WARNING: {name} update ratio={ratio:.6f} (too small)")
+
+    def print_summary(self):
+        """Print activation and gradient statistics."""
+        print("\n=== Gradient Norms (last step) ===")
+        for name, vals in self.gradient_stats.items():
+            if name.endswith("_norm"):
+                print(f"  {name}: {vals[-1]:.6f}")
+
+        print("\n=== Activation Stats (last step) ===")
+        for name, vals in self.activation_stats.items():
+            if name.endswith("_std"):
+                print(f"  {name}: {vals[-1]:.6f}")
+```
+
+### Common Failure Modes and Fixes
+
+```python
+import torch
+
+def diagnose_loss_not_decreasing(loss_history):
+    """Diagnose why loss is not decreasing."""
+    if len(loss_history) < 3:
+        return "Not enough data to diagnose"
+
+    if torch.isnan(torch.tensor(loss_history[-1])):
+        return "NaN loss → check for log(0), division by zero, or exploding gradients"
+
+    if loss_history[-1] > loss_history[0] * 0.9:
+        return ("Loss barely decreased → "
+                "LR too low, data not normalized, or labels are wrong")
+
+    return "Loss is decreasing. Check validation loss for overfitting."
+
+
+def diagnose_gradient_flow(model):
+    """Check for vanishing or exploding gradients."""
+    total_norm = 0.0
+    layer_norms = {}
+    for name, param in model.named_parameters():
+        if param.grad is not None:
+            norm = param.grad.norm().item()
+            layer_norms[name] = norm
+            total_norm += norm ** 2
+    total_norm = total_norm ** 0.5
+
+    print(f"Total gradient norm: {total_norm:.6f}")
+    for name, norm in layer_norms.items():
+        status = "OK"
+        if norm < 1e-7:
+            status = "VANISHING"
+        elif norm > 1e3:
+            status = "EXPLODING"
+        if status != "OK":
+            print(f"  {name}: {norm:.6f} ← {status}")
+
+    return total_norm, layer_norms
+
+
+def check_data_leakage(train_dataset, val_dataset):
+    """Check if any training samples appear in the validation set."""
+    train_hashes = set()
+    for x, y in train_dataset:
+        train_hashes.add(hash(x.numpy().tobytes()))
+    leakage = 0
+    for x, y in val_dataset:
+        if hash(x.numpy().tobytes()) in train_hashes:
+            leakage += 1
+    if leakage > 0:
+        print(f"WARNING: {leakage} samples found in both train and val!")
+    else:
+        print("No data leakage detected.")
+    return leakage
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - A systematic debugging process, not random trial-and-error
+    - The "tiny batch" test as the first real diagnostic step
+    - Knowledge of common failure modes and their signatures (NaN loss, flat loss, oscillating loss)
+    - Understanding of gradient flow diagnostics (vanishing/exploding)
+    - How to detect and prevent data leakage
+    - Practical experience: "I once had a model that wouldn't train and the issue was X"
+
+**Common question phrasings:**
+
+- "Your model's loss is NaN. How do you debug?"
+- "You trained a model and get 99% validation accuracy on a medical imaging task. Is this good?"
+- "Your training loss is flat from the first epoch. What could be wrong?"
+- "Walk me through how you would debug a model that is not converging."
+
+## Common Follow-Up Questions
+
+- **Q: Loss is NaN. What do you check first?**
+  A: (1) Learning rate too high (try 10x smaller). (2) Loss function taking log of zero (add epsilon). (3) Exploding gradients (add gradient clipping). (4) Bad data (check for NaN/Inf in inputs).
+
+- **Q: Training loss decreases but validation loss increases. What do you do?**
+  A: Classic overfitting. Options: add regularization (dropout, weight decay), use data augmentation, reduce model capacity, get more data, use early stopping.
+
+- **Q: Validation accuracy is suspiciously high (e.g., 99% on a hard task). What do you check?**
+  A: Data leakage. Check if training samples leaked into validation. Check if labels encode information about the split (e.g., filenames containing class names that differ between splits). Check if a data preprocessing step accidentally uses validation statistics.
+
+- **Q: The model trains well but performs poorly on a specific subgroup. What is happening?**
+  A: Likely a distribution shift or class imbalance issue. Check per-class accuracy, per-subgroup performance, and training data distribution. This may require rebalancing, targeted augmentation, or fairness-aware training.
+
+- **Q: How do you debug a model in production that performs worse than expected?**
+  A: Check for train-serve skew (different preprocessing, different data distributions), verify the model version is correct, check for data drift, and compare online metrics to offline evaluation metrics.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Randomly changing hyperparameters without a diagnostic process. Always form a hypothesis first ("the LR is too high because loss oscillates"), then test it.
+    - **Mistake:** Not verifying data before blaming the model. Most bugs are data bugs: wrong labels, missing normalization, data leakage.
+    - **Mistake:** Ignoring NaN/Inf values and continuing training. NaN propagates through all subsequent computations; the model is unrecoverable once NaN appears.
+    - **Mistake:** Only looking at loss, not accuracy. Loss can decrease while accuracy plateaus if the model is becoming more confident on already-correct predictions.
+    - **Mistake:** Not checking gradient flow. A model with dead neurons in every layer will show decreasing loss but terrible performance.
+    - **Mistake:** Comparing to a weak baseline. If your model achieves 85% accuracy but a simple heuristic gets 83%, the model may not be learning meaningful features.
+
+## Connections
+
+- **Prerequisite:** [Backpropagation](./neural-network-basics/backpropagation.md), [Loss Functions](./neural-network-basics/loss-functions.md), [Activation Functions](./neural-network-basics/activation-functions.md)
+- **Related:** [Weight Initialization](./neural-network-basics/weight-initialization.md), [Learning Rate Schedules](./optimization/learning-rate-schedules.md), [Batch Normalization](./optimization/batch-normalization.md)
+- **Next:** [Distributed Training](./training-practices/distributed-training.md), [Mixed Precision Training](./training-practices/mixed-precision.md)
+
+## References
+
+- [A Recipe for Training Neural Networks](https://karpathy.github.io/2019/04/25/recipe/) — Andrej Karpathy, 2019
+- [Practical Recommendations for Gradient-Based Training of Deep Architectures](https://arxiv.org/abs/1206.5533) — Bengio, 2012
+- [Efficient BackProp](https://link.springer.com/chapter/10.1007/978-3-642-35289-8_3) — LeCun et al., 2012
+- [Debugging Machine Learning Models](https://openreview.net/forum?id=SkMoQERKQr) — Chen et al., 2019
+

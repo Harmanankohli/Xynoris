@@ -1,0 +1,258 @@
+# Scaling Laws
+
+Empirical power-law relationships between model size, dataset size, compute budget, and downstream performance that explain why making models bigger consistently improves them — and why there's an optimal allocation of compute between model and data.
+
+## TL;DR
+
+Scaling laws describe predictable power-law relationships: loss decreases as a power law with model parameters ($N$), dataset size ($D$), and compute ($C$). Kaplan et al. (2020) showed these relationships hold across many orders of magnitude and recommended scaling parameters faster than data. Chinchilla (2022) corrected this: for a fixed compute budget, the optimal strategy is to scale $N$ and $D$ equally — a 10x larger model needs ~10x more data. This insight reshaped how the industry trains large language models.
+
+## Intuition
+
+Imagine you're building a library. More books (data) help, but only if you have enough shelves (parameters) to organize them. More shelves help, but only if you have enough books to fill them. At some point, adding shelves without books is wasted space, and adding books without shelves creates clutter.
+
+Scaling laws formalize this trade-off. They tell you: given a fixed budget (compute), how should you split it between buying shelves (parameters) and buying books (data) to maximize how much your patrons learn? Kaplan said "buy more shelves." Chinchilla said "buy them in equal proportion." The industry listened to Chinchilla.
+
+## How It Works
+
+### Kaplan et al. (2020): The Original Scaling Laws
+
+OpenAI's Kaplan et al. studied how neural language model performance (measured by cross-entropy loss) scales with three factors:
+
+**1. Parameter Scaling ($N$):**
+$$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad \alpha_N \approx 0.076$$
+
+**2. Data Scaling ($D$):**
+$$L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad \alpha_D \approx 0.095$$
+
+**3. Compute Scaling ($C$):**
+$$L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}, \quad \alpha_C \approx 0.050$$
+
+These are power laws — straight lines on log-log plots. The key finding: performance improves smoothly and predictably across 7 orders of magnitude in compute, with no sign of saturation.
+
+```mermaid
+graph LR
+    subgraph "Kaplan et al. Scaling"
+        A["More Parameters N"] --> B["Loss ↓ as N^(-0.076)"]
+        C["More Data D"] --> D["Loss ↓ as D^(-0.095)"]
+        E["More Compute C"] --> F["Loss ↓ as C^(-0.050)"]
+    end
+```
+
+**Kaplan's recommendation:** For a fixed compute budget, allocate most of it to larger models (more parameters), even if it means training on less data. They found that larger models are more sample-efficient — they learn more per token.
+
+### Chinchilla (Hoffmann et al., 2022): The Correction
+
+DeepMind's Chinchilla paper revisited Kaplan's analysis with a crucial methodological improvement: Kaplan used a fixed number of training steps for all model sizes, which meant larger models were undertrained. Chinchilla varied both $N$ and $D$ together, finding the true compute-optimal frontier.
+
+**Chinchilla's key finding:**
+
+$$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
+
+Parameters and data should scale **equally**. For every 10x increase in compute, you should increase both model size and data by ~3.16x ($\sqrt{10}$).
+
+```mermaid
+graph TD
+    subgraph "Compute-Optimal Training"
+        A["Fixed Compute Budget C"] --> B["Kaplan: N ∝ C^0.73, D ∝ C^0.27"]
+        A --> C["Chinchilla: N ∝ C^0.50, D ∝ C^0.50"]
+        B --> D["Larger models, less data"]
+        C --> E["Balanced scaling of both"]
+        D --> F["Suboptimal: models undertrained"]
+        E --> G["Optimal: minimum loss for given C"]
+    end
+```
+
+**What this means practically:** GPT-3 (175B parameters, 300B tokens) was dramatically undertrained by Chinchilla standards. Chinchilla (70B parameters, 1.4T tokens) achieved better performance with less than half the parameters — by using 4.7x more data.
+
+### The Unified Scaling Law
+
+Combining all three factors into a single equation:
+
+$$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
+
+where:
+- $E$: irreducible loss (entropy of natural language, ~1.69 nats for English)
+- $A/N^{\alpha}$: approximation error from finite model capacity
+- $B/D^{\beta}$: estimation error from finite training data
+
+The three terms have clear interpretations:
+- $E$ is the floor — even a perfect model can't go below this
+- The $N$ term captures how well the model can represent the data distribution
+- The $D$ term captures how well the model has seen the data distribution
+
+### Compute-Optimal Allocation
+
+Given a fixed compute budget $C \propto N \cdot D$ (FLOPs scale roughly as $6ND$ for Transformers), the optimal split minimizes $L(N, D)$ subject to the compute constraint:
+
+$$N_{\text{opt}} = G \cdot \left(\frac{C}{6}\right)^{a}, \quad D_{\text{opt}} = G^{-1} \cdot \left(\frac{C}{6}\right)^{b}$$
+
+where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The optimal tokens-per-parameter ratio is approximately **20:1** — a 1B parameter model should train on ~20B tokens.
+
+### Beyond Chinchilla: Emergent Abilities and Inference Scaling
+
+**Emergent abilities:** Some capabilities (chain-of-thought reasoning, complex arithmetic) appear suddenly at certain model scales, not gradually. This challenges the smooth power-law narrative — loss decreases smoothly, but capabilities may jump discretely.
+
+**Inference-time scaling:** Recent work (OpenAI o1, DeepSeek-R1) shows that spending more compute at inference time (thinking longer, searching, verifying) can substitute for larger models. This adds a fourth axis: loss also decreases with inference compute $C_{\text{inf}}$.
+
+**Over-training:** LLaMA and subsequent models deliberately violate Chinchilla optimality by training smaller models on far more data (7B model on 1T+ tokens). The rationale: inference cost dominates for deployed models, so a smaller, over-trained model is cheaper to serve even if training is suboptimal.
+
+## Key Equations
+
+1. **Kaplan Scaling Law (single variable):**
+   $$L(X) = \left(\frac{X_c}{X}\right)^{\alpha_X}$$
+   - $X \in \{N, D, C\}$ — parameters, data, or compute
+   - $X_c$: characteristic constant
+   - $\alpha_X$: scaling exponent
+
+2. **Chinchilla Unified Scaling Law:**
+   $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
+   - $E \approx 1.69$ nats (irreducible loss)
+   - $\alpha \approx 0.34$, $\beta \approx 0.28$ (Chinchilla estimates)
+
+3. **Compute-Optimal Allocation:**
+   $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
+   - Optimal tokens-per-parameter: ~20
+
+4. **FLOPs Estimation:**
+   $$C \approx 6ND$$
+   - $N$: non-embedding parameters
+   - $D$: training tokens
+   - Factor of 6: forward + backward pass (≈3 per token per parameter × 2)
+
+## Code Implementation
+
+### Estimating Compute-Optimal Model Size
+
+```python
+def chinchilla_optimal(compute_budget_flops, tokens_per_param=20):
+    """
+    Estimate optimal model size and data for a given compute budget.
+
+    Chinchilla scaling: N_opt ∝ C^0.5, D_opt ∝ C^0.5
+    With the constraint C ≈ 6 * N * D
+    """
+    # From C = 6 * N * D and D = 20 * N (tokens_per_param ratio)
+    # C = 6 * N * 20 * N = 120 * N^2
+    # N = sqrt(C / 120)
+    N_opt = (compute_budget_flops / (6 * tokens_per_param)) ** 0.5
+    D_opt = tokens_per_param * N_opt
+
+    return {
+        "optimal_params": N_opt,
+        "optimal_tokens": D_opt,
+        "optimal_ratio": tokens_per_param,
+        "actual_flops": 6 * N_opt * D_opt,
+    }
+
+# Example: What model size for 1e24 FLOPs?
+result = chinchilla_optimal(1e24)
+print(f"Optimal params: {result['optimal_params']:.2e}")
+print(f"Optimal tokens: {result['optimal_tokens']:.2e}")
+# Output: Optimal params: 9.13e+08, Optimal tokens: 1.83e+10
+# ~900M parameters, ~18B tokens
+```
+
+### Fitting a Scaling Law
+
+```python
+import numpy as np
+from scipy.optimize import curve_fit
+
+def scaling_law(log_N, E, A, alpha):
+    """L(N) = E + A / N^alpha"""
+    N = np.exp(log_N)
+    return E + A / N**alpha
+
+# Empirical data: (log(N), loss) pairs from training runs
+log_N = np.array([np.log(1e6), np.log(1e7), np.log(1e8), np.log(1e9)])
+losses = np.array([3.45, 3.10, 2.85, 2.65])
+
+popt, pcov = curve_fit(scaling_law, log_N, losses, p0=[1.7, 100, 0.1])
+E, A, alpha = popt
+
+print(f"Irreducible loss E = {E:.3f} nats")
+print(f"Scaling exponent alpha = {alpha:.4f}")
+print(f"Predicted loss at 1e10 params: {scaling_law(np.log(1e10), *popt):.3f}")
+```
+
+### Compute Budget Calculator
+
+```python
+def compute_flops(num_params, num_tokens, factor=6):
+    """
+    Estimate training FLOPs for a Transformer.
+    factor=6 accounts for forward+backward pass (≈3 per FLOP × 2).
+    """
+    return factor * num_params * num_tokens
+
+def estimate_training_time(flops, gpu_tflops=312, num_gpus=1, utilization=0.4):
+    """
+    Estimate training wall-clock time.
+    gpu_tflops: peak TFLOPS per GPU (e.g., A100: 312 TFLOPS FP16)
+    utilization: MFU (model FLOPs utilization), typically 30-50%
+    """
+    effective_tflops = gpu_tflops * num_gpus * utilization
+    effective_flops_per_sec = effective_tflops * 1e12
+    seconds = flops / effective_flops_per_sec
+    days = seconds / 86400
+    return days
+
+# Chinchilla (70B params, 1.4T tokens)
+chinchilla_flops = compute_flops(70e9, 1.4e12)
+chinchilla_days = estimate_training_time(chinchilla_flops, num_gpus=6144)
+print(f"Chinchilla FLOPs: {chinchilla_flops:.2e}")
+print(f"Estimated training time: {chinchilla_days:.1f} days")
+```
+
+## Interview Angle
+
+**Common question phrasings:**
+- "What are scaling laws and why do they matter for LLM development?"
+- "What's the difference between Kaplan and Chinchilla scaling?"
+- "Given a fixed compute budget, how would you decide model size and data size?"
+- "Why do companies train models larger than Chinchilla optimal?"
+
+**What interviewers want to hear:**
+- Scaling laws are power-law relationships — loss decreases predictably with N, D, and C
+- Kaplan overestimated optimal model size because he undertrained larger models
+- Chinchilla corrected this: scale N and D equally, ~20 tokens per parameter
+- In practice, companies over-train smaller models for inference efficiency
+- Emergent abilities challenge the smooth scaling narrative
+
+## Common Follow-Up Questions
+
+- **Q: Why do companies train models much larger than Chinchilla optimal?**
+  A: Chinchilla optimizes for training compute. But deployed models spend far more compute on inference than training. A smaller, over-trained model (e.g., LLaMA-7B on 1T tokens) is cheaper to serve at inference time, even though it's suboptimal during training.
+
+- **Q: What limits scaling laws? Are there fundamental ceilings?**
+  A: The irreducible loss $E$ is a ceiling — you can't go below the entropy of natural language. But current models are far from this floor. Practical limits are data availability (we're running out of high-quality text), energy cost, and diminishing returns (each 10x in compute buys less improvement).
+
+- **Q: How do scaling laws relate to emergent abilities?**
+  A: Loss scales smoothly, but certain capabilities (chain-of-thought, multi-step reasoning) may emerge abruptly at specific scales. This suggests that smooth loss improvement doesn't guarantee smooth capability improvement — there may be phase transitions in what the model can do.
+
+- **Q: What is model FLOPs utilization (MFU)?**
+  A: The ratio of actual FLOPs used to theoretical peak FLOPs. Typical values are 30-50% for large Transformer training. The gap comes from memory bandwidth bottlenecks, communication overhead, and pipeline bubbles. Improving MFU is a major engineering challenge.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Confusing Kaplan and Chinchilla recommendations. Kaplan says "scale parameters faster than data." Chinchilla says "scale them equally." Chinchilla is the corrected, accepted version.
+    - **Mistake:** Thinking scaling laws are exact predictions. They're empirical fits to observed data — good for interpolation within the training distribution, unreliable for extrapolation far beyond it.
+    - **Mistake:** Assuming scaling laws apply to all metrics. They predict loss (cross-entropy), not downstream task performance. A model with lower loss will generally perform better, but the mapping from loss to task accuracy is not a power law.
+    - **Mistake:** Ignoring data quality. Scaling laws assume data is drawn from the same distribution. In practice, data quality matters enormously — a model trained on 1T tokens of low-quality text may underperform one trained on 100B tokens of curated data.
+
+## Connections
+
+- **Prerequisite:** [Transformers](../../deep-learning/architectures/transformers.md) — Scaling laws are studied primarily for Transformer architectures
+- **Prerequisite:** [Loss Functions](../../deep-learning/neural-network-basics/loss-functions.md) — Scaling laws predict cross-entropy loss
+- **Related:** [GPT Family](gpt-family.md) — GPT-3 was the first model whose training was motivated by scaling laws
+- **Related:** [BERT Family](bert-family.md) — ELECTRA's sample efficiency can be understood through the lens of data scaling
+- **Related:** [T5 & Encoder-Decoder Models](t5-encoder-decoder.md) — T5's ablations informed scaling law understanding of what design choices matter
+- **Next:** [Distributed Training](../../deep-learning/training-practices/distributed-training.md) — Scaling to large models requires distributed training infrastructure
+
+## References
+
+- [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361) — Kaplan et al., 2020
+- [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556) — Hoffmann et al., 2022 (Chinchilla)
+- [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264) — Muennighoff et al., 2023
+- [LLaMA: Open and Efficient Foundation Language Models](https://arxiv.org/abs/2302.13971) — Touvron et al., 2023

@@ -1,0 +1,353 @@
+---
+title: "KV Cache for Transformer Inference"
+tags:
+  - genai
+  - inference
+  - "difficulty: medium"
+---
+
+# KV Cache for Transformer Inference
+
+## TL;DR
+
+A KV cache stores previously computed key and value tensors during autoregressive generation, avoiding redundant recomputation. Without it, generating $T$ tokens requires $O(T^3)$ attention compute; with it, each new token costs $O(T)$ — making it the single most important optimization for LLM inference.
+
+## Intuition
+
+When generating text one token at a time, each new token needs to attend to all previous tokens. Recomputing all keys and values from scratch for every new token is enormously wasteful — the keys and values for past tokens don't change. The KV cache stores them once and reuses them.
+
+!!! tip "Analogy"
+    Imagine reading a book and taking notes on each page. Without a notebook (no cache), you'd re-read every previous page each time you turn to a new one. With a notebook (KV cache), you just glance at your notes and read the new page.
+
+## How It Works
+
+### Prefill Phase
+
+Process the entire prompt in one forward pass. Store all key and value tensors:
+
+$$K_{\text{cache}} = K_{\text{prompt}}, \quad V_{\text{cache}} = V_{\text{prompt}}$$
+
+### Decode Phase
+
+For each new token, compute only the new token's query, key, and value. Append the new key and value to the cache, then attend against the full cached context:
+
+$$q_t = x_t W_Q, \quad k_t = x_t W_K, \quad v_t = x_t W_V$$
+$$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
+$$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
+$$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}}\right) V_{\text{cache}}$$
+
+## Key Equations
+
+**Without KV cache** — total attention compute for $T$ tokens:
+
+$$\sum_{t=1}^{T} O(t \cdot d) = O(T^2 \cdot d)$$
+
+**With KV cache** — prefill + decode:
+
+$$O(P^2 \cdot d) + \sum_{t=1}^{T} O(t \cdot d) = O(P^2 \cdot d + T \cdot P \cdot d)$$
+
+where $P$ is the prompt length and $T$ is the number of generated tokens.
+
+**Memory per layer** for the KV cache:
+
+$$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq\_len} \times \text{precision\_bytes}$$
+
+The factor of 2 is for both K and V.
+
+## Code Implementation
+
+```python
+import numpy as np
+
+
+def softmax(x, axis=-1):
+    """Numerically stable softmax."""
+    shifted = x - np.max(x, axis=axis, keepdims=True)
+    exp_x = np.exp(shifted)
+    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+
+
+def attention_full(Q, K, V):
+    """
+    Full (non-cached) scaled dot-product attention.
+    Q, K, V: (seq_len, d_k)
+    Returns: (seq_len, d_k)
+    """
+    d_k = Q.shape[-1]
+    scores = Q @ K.T / np.sqrt(d_k)       # (seq_len, seq_len)
+    weights = softmax(scores, axis=-1)     # (seq_len, seq_len)
+    return weights @ V                     # (seq_len, d_k)
+
+
+class KVCache:
+    """
+    Key-Value cache for a single attention layer.
+
+    Stores keys and values from previous tokens so that each new token
+    only needs to compute its own Q, K, V and attend against the cache.
+    """
+
+    def __init__(self, n_heads, d_k, max_seq_len):
+        """
+        Args:
+            n_heads: number of attention heads
+            d_k: dimension per head
+            max_seq_len: maximum sequence length (for pre-allocation)
+        """
+        self.n_heads = n_heads
+        self.d_k = d_k
+        self.max_seq_len = max_seq_len
+        self.cur_len = 0
+
+        # Pre-allocate contiguous memory for K and V
+        # Shape: (n_heads, max_seq_len, d_k)
+        self.k = np.zeros((n_heads, max_seq_len, d_k), dtype=np.float32)
+        self.v = np.zeros((n_heads, max_seq_len, d_k), dtype=np.float32)
+
+    def append(self, k_new, v_new):
+        """
+        Append new key/value vectors to the cache.
+
+        Args:
+            k_new: (n_heads, 1, d_k) or (n_heads, d_k) -- new key(s)
+            v_new: (n_heads, 1, d_k) or (n_heads, d_k) -- new value(s)
+        """
+        if k_new.ndim == 2:
+            k_new = k_new[:, np.newaxis, :]  # (n_heads, 1, d_k)
+        if v_new.ndim == 2:
+            v_new = v_new[:, np.newaxis, :]
+
+        n_new = k_new.shape[1]
+        assert self.cur_len + n_new <= self.max_seq_len, \
+            f"Cache overflow: {self.cur_len} + {n_new} > {self.max_seq_len}"
+
+        self.k[:, self.cur_len:self.cur_len + n_new, :] = k_new
+        self.v[:, self.cur_len:self.cur_len + n_new, :] = v_new
+        self.cur_len += n_new
+
+    def get(self):
+        """
+        Return all cached keys and values up to current length.
+
+        Returns:
+            k: (n_heads, cur_len, d_k)
+            v: (n_heads, cur_len, d_k)
+        """
+        return self.k[:, :self.cur_len, :], self.v[:, :self.cur_len, :]
+
+
+class CachedAttention:
+    """
+    Multi-head attention with KV cache support.
+
+    Supports two modes:
+    1. Prefill: process the full prompt at once (cache everything)
+    2. Decode: process one token at a time (append to cache)
+    """
+
+    def __init__(self, d_model, n_heads, max_seq_len=512):
+        assert d_model % n_heads == 0
+        self.d_model = d_model
+        self.n_heads = n_heads
+        self.d_k = d_model // n_heads
+        self.max_seq_len = max_seq_len
+
+        # Projection weights (random init for demo)
+        scale = np.sqrt(2.0 / d_model)
+        self.W_Q = np.random.randn(d_model, d_model) * scale
+        self.W_K = np.random.randn(d_model, d_model) * scale
+        self.W_V = np.random.randn(d_model, d_model) * scale
+        self.W_O = np.random.randn(d_model, d_model) * scale
+
+        # One KV cache per head
+        self.cache = KVCache(n_heads, self.d_k, max_seq_len)
+
+    def _split_heads(self, X):
+        """(seq_len, d_model) -> (n_heads, seq_len, d_k)"""
+        seq_len = X.shape[0]
+        X = X.reshape(seq_len, self.n_heads, self.d_k)
+        return X.transpose(1, 0, 2)
+
+    def _merge_heads(self, X):
+        """(n_heads, seq_len, d_k) -> (seq_len, d_model)"""
+        X = X.transpose(1, 0, 2)
+        return X.reshape(X.shape[0], self.d_model)
+
+    def _attention_with_cache(self, Q_h, K_h, V_h):
+        """
+        Compute attention for one head using cached K, V.
+
+        Q_h: (1, d_k) -- single query token
+        K_h: (cur_len, d_k) -- all cached keys
+        V_h: (cur_len, d_k) -- all cached values
+
+        Returns: (1, d_k)
+        """
+        d_k = Q_h.shape[-1]
+        scores = Q_h @ K_h.T / np.sqrt(d_k)   # (1, cur_len)
+        weights = softmax(scores, axis=-1)      # (1, cur_len)
+        return weights @ V_h                    # (1, d_k)
+
+    def forward_prefill(self, X):
+        """
+        Prefill phase: process the entire prompt, populate the cache.
+
+        X: (prompt_len, d_model)
+
+        Returns: (prompt_len, d_model) -- attention output
+        """
+        seq_len = X.shape[0]
+
+        # Compute Q, K, V for all tokens
+        Q = X @ self.W_Q  # (prompt_len, d_model)
+        K = X @ self.W_K
+        V = X @ self.W_V
+
+        # Split heads
+        Q_h = self._split_heads(Q)  # (n_heads, prompt_len, d_k)
+        K_h = self._split_heads(K)
+        V_h = self._split_heads(V)
+
+        # Populate cache with all prompt keys/values
+        self.cache.append(K_h, V_h)
+
+        # Compute full attention (all tokens attend to each other)
+        outputs = []
+        for i in range(self.n_heads):
+            d_k = Q_h[i].shape[-1]
+            scores = Q_h[i] @ K_h[i].T / np.sqrt(d_k)
+            weights = softmax(scores, axis=-1)
+            outputs.append(weights @ V_h[i])
+
+        output = self._merge_heads(np.stack(outputs, axis=0))
+        return output @ self.W_O
+
+    def forward_decode(self, x):
+        """
+        Decode phase: process a single new token, append to cache.
+
+        x: (d_model,) -- single token embedding
+
+        Returns: (d_model,) -- attention output for this token
+        """
+        # Compute Q, K, V for just this one token
+        q = x @ self.W_Q   # (d_model,)
+        k = x @ self.W_K
+        v = x @ self.W_V
+
+        # Split into heads: (n_heads, d_k)
+        q_h = q.reshape(self.n_heads, self.d_k)
+        k_h = k.reshape(self.n_heads, self.d_k)
+        v_h = v.reshape(self.n_heads, self.d_k)
+
+        # Append new K, V to cache
+        self.cache.append(k_h, v_h)
+
+        # Get all cached K, V
+        K_cached, V_cached = self.cache.get()  # (n_heads, cur_len, d_k)
+
+        # Compute attention for each head
+        outputs = []
+        for i in range(self.n_heads):
+            out = self._attention_with_cache(q_h[i], K_cached[i], V_cached[i])
+            outputs.append(out)
+
+        output = np.concatenate(outputs)  # (d_model,)
+        return output @ self.W_O
+
+    def reset(self):
+        """Clear the cache for a new sequence."""
+        self.cache.cur_len = 0
+
+
+# --- Demo ---
+if __name__ == "__main__":
+    d_model, n_heads, max_len = 64, 4, 128
+    attn = CachedAttention(d_model, n_heads, max_len)
+
+    # Simulate a prompt of 5 tokens
+    prompt = np.random.randn(5, d_model).astype(np.float32)
+
+    # Prefill: process entire prompt
+    out_prefill = attn.forward_prefill(prompt)
+    print(f"Prefill output shape: {out_prefill.shape}")
+    print(f"Cache length after prefill: {attn.cache.cur_len}")
+
+    # Decode: generate 3 tokens one at a time
+    for step in range(3):
+        new_token = np.random.randn(d_model).astype(np.float32)
+        out_decode = attn.forward_decode(new_token)
+        print(f"Decode step {step + 1}: output shape {out_decode.shape}, "
+              f"cache length {attn.cache.cur_len}")
+```
+
+## Step-by-Step Walkthrough
+
+### 1. Pre-allocation
+
+The `KVCache` allocates arrays of shape `(n_heads, max_seq_len, d_k)` upfront. This avoids repeated memory allocation during generation, which would cause latency spikes. The `cur_len` pointer tracks how much of the buffer is used.
+
+### 2. Prefill
+
+The entire prompt is processed in one forward pass. All keys and values are computed and appended to the cache. This is the only time we compute K, V for the prompt tokens — they're never recomputed.
+
+### 3. Decode
+
+For each new token, we compute only its Q, K, V (a single row, not a matrix). The new K, V get appended to the cache. The query attends against the full cache (all previous tokens plus the new one).
+
+### 4. Why This Works
+
+In causal (autoregressive) attention, token $t$ only attends to tokens $1, \ldots, t$. The keys and values for tokens $1, \ldots, t-1$ are identical whether we compute them from scratch or read them from the cache. The cache just avoids the redundant work.
+
+## Complexity Analysis
+
+| Metric | Without Cache | With Cache |
+|--------|---------------|------------|
+| Prefill compute | $O(P^2 d)$ | $O(P^2 d)$ |
+| Decode per token | $O(t \cdot d)$ | $O(t \cdot d)$ |
+| Total decode ($T$ tokens) | $O(T^2 d)$ (recompute all) | $O(T \cdot P \cdot d)$ |
+| Memory per layer | $O(1)$ | $O(P + T) \cdot n_h \cdot d_k$ |
+
+!!! warning "Memory is the Bottleneck"
+    For a 70B model with 80 layers, 64 heads, $d_k = 128$, sequence length 4096, FP16: $80 \times 2 \times 64 \times 128 \times 4096 \times 2 \text{ bytes} \approx 10.7 \text{ GB}$. This is why techniques like GQA (Grouped Query Attention) and MQA (Multi-Query Attention) exist — they reduce the number of KV heads.
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - The KV cache trades memory for compute — a classic space-time tradeoff
+    - Without it, generation is $O(T^3)$ total; with it, $O(T^2)$
+    - Preffill is compute-bound (matrix ops); decode is memory-bound (bandwidth to read cache)
+    - Memory grows linearly with sequence length, which is why long-context models need special handling
+    - GQA/MQA reduce KV heads to shrink cache size
+
+**Common question phrasings:**
+
+- "Explain the KV cache and why it matters for inference."
+- "What's the difference between the prefill and decode phases?"
+- "How much memory does the KV cache use for a given model?"
+
+## Common Follow-Up Questions
+
+- **Q: What happens when the cache fills up?**
+  A: You either truncate (drop oldest tokens), use sliding window attention, or implement more complex eviction strategies (e.g., H2O, StreamingLLM).
+
+- **Q: Can you use the KV cache during training?**
+  A: Not for standard training — all tokens are processed in parallel. But during RLHF/online RL where you generate sequences and then score them, you can cache KVs during generation.
+
+- **Q: What is paged attention (vLLM)?**
+  A: PagedAttention divides the KV cache into fixed-size blocks (like OS pages) and uses a block table for indirection. This eliminates memory fragmentation and enables dynamic memory sharing across requests.
+
+## Common Mistakes & Bugs
+
+!!! warning "Watch Out"
+    - **Wrong dimension for append**: K, V should be `(n_heads, seq_len, d_k)`, not `(seq_len, n_heads, d_k)`. The head dimension must be first for per-head indexing.
+    - **Forgetting to append before attend**: The new token's K, V must be appended to the cache BEFORE computing attention, so it can attend to itself (in non-causal setups) or so the next token can attend to it.
+    - **Not resetting between sequences**: If you reuse the cache object across different prompts without resetting `cur_len`, you get cross-contamination.
+    - **Cache memory blowup**: For long sequences, the cache can exceed GPU memory. Always calculate the expected cache size: $2 \times L \times n_h \times d_k \times S \times 2$ bytes (FP16).
+    - **Inconsistent causal mask**: With a cache, the mask shape changes each step. Token $t$ attends to positions $0, \ldots, t$ (length $t+1$), not the full sequence length.
+
+## Connections
+
+- **Prerequisite:** [Attention Mechanism](../../coding/implement-from-scratch/attention-mechanism.md) — KV cache is an optimization of standard attention
+- **Related:** [BPE Tokenizer](bpe-tokenizer.md) — tokenization feeds into the model that uses the KV cache
+- **Next:** [RoPE Encoding](rope-encoding.md) — position encoding must be applied correctly with cached keys

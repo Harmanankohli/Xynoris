@@ -1,0 +1,274 @@
+---
+title: "Attention Variants"
+tags:
+  - genai
+  - llm-internals
+  - "difficulty: intermediate"
+---
+
+# Attention Variants
+
+## TL;DR
+
+Standard Multi-Head Attention (MHA) is memory-bound due to the KV-cache that grows linearly with batch size and sequence length. **Multi-Query Attention (MQA)** shares one key-value head across all query heads, cutting KV-cache by $n_{heads}$. **Grouped-Query Attention (GQA)** is the practical middle ground — groups of query heads share a KV head. **Flash Attention** makes standard attention IO-aware by tiling computation to fit in SRAM, achieving 2-4x speedups without approximation. **Ring Attention** distributes attention across GPUs for extremely long sequences. **Sliding Window Attention** (Mistral) limits each layer's attention to a fixed local window, trading global context for constant memory.
+
+## Intuition
+
+Attention is like a library lookup: each token (query) searches through all other tokens (keys) to find relevant information (values). MHA gives each query its own lookup table (KV head), which is flexible but expensive. MQA makes all queries share one table — fast but potentially less expressive. GQA is the Goldilocks: groups of queries share tables. Flash Attention doesn't change *what* you compute — it changes *how* you compute it by keeping data in fast memory (SRAM) instead of constantly shuttling to slow memory (HBM).
+
+!!! tip "Key Insight"
+    The KV-cache is the dominant memory bottleneck for inference. GQA reduces it by 8x compared to MHA (LLaMA 2 70B: 8 KV heads instead of 64). Flash Attention reduces the *training* memory footprint by eliminating the $O(N^2)$ attention matrix from HBM.
+
+## How It Works
+
+### MHA (Multi-Head Attention) Recap
+
+For input $X \in \mathbb{R}^{N \times d}$:
+
+$$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
+
+$$\text{head}_i = \text{softmax}\left(\frac{Q_i K_i^T}{\sqrt{d_k}}\right) V_i$$
+
+$$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
+
+Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and $h = 32$, each head has $d_k = 128$.
+
+### MQA (Multi-Query Attention)
+
+All query heads share the same key and value:
+
+$$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
+
+$$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
+
+**KV-cache reduction**: From $2 \times h \times N \times d_k$ to $2 \times 1 \times N \times d_k$. For $h = 32$, that's a **32x reduction** in KV-cache size.
+
+**Used by**: Falcon, PaLM, StarCoder.
+
+**Trade-off**: Slight quality degradation, especially on tasks requiring diverse attention patterns. The shared KV head limits the model's ability to attend differently from different perspectives.
+
+### GQA (Grouped-Query Attention)
+
+The middle ground: divide $h$ query heads into $g$ groups, each group sharing one KV head:
+
+$$Q_i = XW_i^Q, \quad K_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^K, \quad V_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^V$$
+
+**Common configurations**:
+
+| Model | Query Heads | KV Heads | Groups | KV-Cache Reduction |
+|-------|-------------|----------|--------|-------------------|
+| LLaMA 2 7B | 32 | 32 | 32 | 1x (standard MHA) |
+| LLaMA 2 70B | 64 | 8 | 8 | 8x |
+| Mistral 7B | 32 | 8 | 8 | 4x |
+| Qwen 2.5 72B | 64 | 8 | 8 | 8x |
+| Gemma 2 27B | 32 | 16 | 16 | 2x |
+
+### Flash Attention (IO-Aware)
+
+Standard attention materializes the full $N \times N$ attention matrix in HBM (high-bandwidth memory), which is slow. Flash Attention tiles the computation to run entirely in SRAM (fast on-chip memory):
+
+**Key idea**: Instead of computing $QK^T$ for all pairs at once, process blocks of $Q$ and blocks of $K, V$:
+
+1. Divide $Q$ into blocks $Q_1, Q_2, \ldots$ of size $B_r$.
+2. For each $Q$ block, iterate over $K, V$ blocks of size $B_c$.
+3. Compute the partial attention for this tile in SRAM.
+4. Accumulate results using the online softmax trick (maintain running max and sum).
+
+**Online softmax trick**: For numerical stability, track the running maximum $m$ and sum $l$:
+
+$$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+$$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
+**Complexity**: Same $O(N^2 d)$ FLOPs, but HBM accesses drop from $O(N^2 + Nd)$ to $O(N^2 d^2 / M)$ where $M$ is SRAM size.
+
+### Flash Attention 2 & 3
+
+**Flash Attention 2** improvements:
+- Better parallelism: parallelize over sequence length instead of batch/head dimensions.
+- Reduce non-matmul FLOPs (softmax rescaling) by 50%.
+- ~2x speedup over Flash Attention 1.
+
+**Flash Attention 3** (Hopper GPUs):
+- Exploits FP8 tensor cores and asynchronous execution.
+- Overlaps GEMM (matrix multiply) with softmax computation.
+- Targets near-peak throughput on H100 GPUs.
+
+### Ring Attention
+
+Distributes attention computation across multiple GPUs for very long sequences:
+
+1. Partition the sequence across $P$ GPUs, each holding $N/P$ tokens.
+2. Each GPU computes attention for its local $Q$ block against all $K, V$ blocks.
+3. Pass $K, V$ blocks in a ring: GPU $i$ sends its block to GPU $i+1$ while computing with the received block from GPU $i-1$.
+4. Overlap communication with computation — no idle time.
+
+**Result**: Linear memory scaling — each GPU holds $O(N/P)$ of the KV-cache. Enables training on sequences of 1M+ tokens.
+
+### Sliding Window Attention
+
+Each token attends only to a fixed window of $w$ neighboring tokens:
+
+$$\text{Attention}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
+
+Information propagates across layers: layer $l$ can access tokens within $l \times w$ positions. With 32 layers and $w = 4096$, effective context is $32 \times 4096 = 131072$ tokens.
+
+**Used by**: Mistral 7B ($w = 4096$), Gemma 2 (interleaved sliding + global).
+
+## Key Equations
+
+**Standard attention**:
+
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+
+**KV-cache memory** (for one layer):
+
+$$\text{KV-cache} = 2 \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times \text{bytes}$$
+
+For GQA with 8 KV heads, head dimension 128, sequence length 4096, FP16:
+
+$$2 \times 8 \times 4096 \times 128 \times 2 \text{ bytes} = 16 \text{ MB per layer}$$
+
+For a 32-layer model: **512 MB total KV-cache per sequence**.
+
+**Flash Attention HBM accesses**:
+
+$$\text{Standard: } O(N^2 + Nd) \quad \text{Flash: } O\left(\frac{N^2 d^2}{M}\right)$$
+
+where $M$ is SRAM size (~20 MB on A100).
+
+## Code Implementation
+
+### GQA Implementation
+
+```python
+import torch
+import torch.nn as nn
+
+class GroupedQueryAttention(nn.Module):
+    def __init__(self, d_model: int, n_heads: int, n_kv_heads: int):
+        super().__init__()
+        self.n_heads = n_heads
+        self.n_kv_heads = n_kv_heads
+        self.n_groups = n_heads // n_kv_heads
+        self.head_dim = d_model // n_heads
+
+        self.W_q = nn.Linear(d_model, n_heads * self.head_dim, bias=False)
+        self.W_k = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
+        self.W_v = nn.Linear(d_model, n_kv_heads * self.head_dim, bias=False)
+        self.W_o = nn.Linear(n_heads * self.head_dim, d_model, bias=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        B, N, _ = x.shape
+
+        Q = self.W_q(x).view(B, N, self.n_heads, self.head_dim)
+        K = self.W_k(x).view(B, N, self.n_kv_heads, self.head_dim)
+        V = self.W_v(x).view(B, N, self.n_kv_heads, self.head_dim)
+
+        # Repeat KV heads to match query heads
+        K = K.repeat_interleave(self.n_groups, dim=2)
+        V = V.repeat_interleave(self.n_groups, dim=2)
+
+        # Transpose to (B, n_heads, N, head_dim)
+        Q, K, V = Q.transpose(1, 2), K.transpose(1, 2), V.transpose(1, 2)
+
+        # Standard attention
+        scores = Q @ K.transpose(-2, -1) / (self.head_dim ** 0.5)
+        attn = scores.softmax(dim=-1)
+        out = (attn @ V).transpose(1, 2).reshape(B, N, -1)
+        return self.W_o(out)
+```
+
+### Flash Attention with PyTorch
+
+```python
+import torch
+import torch.nn.functional as F
+
+# PyTorch 2.0+ has built-in Flash Attention
+def efficient_attention(Q, K, V, is_causal=True):
+    """Use PyTorch's memory-efficient attention (dispatches to Flash Attention)."""
+    return F.scaled_dot_product_attention(
+        Q, K, V,
+        is_causal=is_causal,
+        # PyTorch auto-selects: Flash Attention, memory-efficient, or math backend
+    )
+
+# Usage
+B, H, N, D = 2, 32, 4096, 128
+Q = torch.randn(B, H, N, D, device="cuda", dtype=torch.float16)
+K = torch.randn(B, H, N, D, device="cuda", dtype=torch.float16)
+V = torch.randn(B, H, N, D, device="cuda", dtype=torch.float16)
+
+out = efficient_attention(Q, K, V)  # 2-4x faster, O(N) memory for attention
+```
+
+### KV-Cache for Autoregressive Generation
+
+```python
+import torch
+
+class KVCache:
+    def __init__(self, max_len: int, n_kv_heads: int, head_dim: int, device="cuda"):
+        self.max_len = max_len
+        self.n_kv_heads = n_kv_heads
+        self.head_dim = head_dim
+        # Pre-allocate cache
+        self.key_cache = torch.zeros(1, n_kv_heads, max_len, head_dim, device=device)
+        self.value_cache = torch.zeros(1, n_kv_heads, max_len, head_dim, device=device)
+        self.current_len = 0
+
+    def update(self, new_k: torch.Tensor, new_v: torch.Tensor):
+        """Append new KV pairs to cache."""
+        seq_len = new_k.shape[2]
+        self.key_cache[:, :, self.current_len:self.current_len + seq_len] = new_k
+        self.value_cache[:, :, self.current_len:self.current_len + seq_len] = new_v
+        self.current_len += seq_len
+
+    def get(self) -> tuple[torch.Tensor, torch.Tensor]:
+        """Return cached KV up to current length."""
+        return (
+            self.key_cache[:, :, :self.current_len],
+            self.value_cache[:, :, :self.current_len],
+        )
+
+# Memory calculation
+def kv_cache_memory(n_layers, n_kv_heads, head_dim, seq_len, dtype_bytes=2):
+    """Calculate total KV-cache memory in bytes."""
+    per_layer = 2 * n_kv_heads * seq_len * head_dim * dtype_bytes
+    return n_layers * per_layer
+
+# LLaMA 2 70B: 80 layers, 8 KV heads, 128 head_dim, 4096 seq_len
+mem = kv_cache_memory(80, 8, 128, 4096)
+print(f"KV-cache memory: {mem / 1e9:.2f} GB")  # ~0.84 GB per sequence
+```
+
+## Interview Angle
+
+- **"What is GQA and why is it better than MHA?"** — GQA groups query heads to share KV heads, reducing KV-cache memory by a factor of (n_heads / n_kv_heads) with minimal quality loss. LLaMA 2 70B uses 8 KV heads instead of 64, cutting KV-cache by 8x.
+- **"How does Flash Attention work?"** — It tiles the attention computation to run in SRAM instead of HBM. Uses online softmax to accumulate results across tiles. Same FLOPs, fewer memory accesses, 2-4x wall-clock speedup.
+- **"MQA vs GQA vs MHA?"** — MHA is most expressive (each head has its own KV). MQA is most memory-efficient (shared KV) but loses quality. GQA is the sweet spot — 8-16 KV heads for 32-64 query heads.
+
+## Common Follow-Up Questions
+
+- **Q: How does GQA affect model quality compared to MHA?**
+  A: Minimal. LLaMA 2 70B with GQA matches or slightly outperforms MHA variants on most benchmarks. The key insight: different query heads don't need fully independent KV perspectives — groups can share effectively.
+
+- **Q: Does Flash Attention change the output of attention?**
+  A: No — it's mathematically identical (up to floating-point ordering). The difference is purely in how memory is accessed. It's an exact algorithm, not an approximation.
+
+- **Q: When would you choose sliding window over full attention?**
+  A: When you need to handle very long sequences with limited memory. Mistral's sliding window (4096 tokens) with 32 layers gives effective context of 131K tokens while each layer's attention is constant-memory.
+
+## Common Mistakes
+
+!!! warning "Watch Out"
+    - **Mistake:** Thinking Flash Attention reduces FLOPs. It doesn't — it reduces HBM accesses. The total computation is identical to standard attention.
+    - **Mistake:** Confusing KV-heads with query-heads in GQA. In GQA, you have many query heads (e.g., 64) but few KV heads (e.g., 8). The KV-cache size depends on KV heads, not query heads.
+    - **Mistake:** Assuming MQA always degrades quality. For many practical tasks, MQA performs nearly as well as MHA while being significantly faster. The degradation is task-dependent.
+
+## Connections
+
+- **→ [KV-Cache](kv-cache.md)**: GQA and MQA directly reduce KV-cache size. Flash Attention optimizes the compute path. The KV-cache is the primary memory bottleneck during inference.
+- **→ [Positional Encodings](positional-encodings.md)**: RoPE is applied to Q and K before attention. GQA groups affect how RoPE is applied across heads.
+- **→ [Context Windows](context-windows.md)**: Sliding window and Ring Attention enable longer context by modifying the attention pattern.
+- **→ [Mixture of Experts](mixture-of-experts.md)**: MoE replaces the FFN layer, not attention. But combined with GQA, it creates models that are both memory-efficient in attention (GQA) and compute-efficient in FFN (MoE).

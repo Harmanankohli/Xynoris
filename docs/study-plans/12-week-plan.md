@@ -1,0 +1,256 @@
+# 12-Week Relaxed Study Plan
+
+For candidates who want to build from fundamentals, have limited daily study time, or prefer a deeper learning pace. Week-by-week structure with extra time for reading papers, building projects, and reinforcing concepts.
+
+**Time commitment:** 2-3 hours/day, 5-6 days/week
+
+---
+
+## Before You Start: Self-Assessment
+
+Rate yourself (1-5) on each area. This plan assumes lower starting familiarity — if you rate 4+ in most areas, consider the [8-week plan](8-week-plan.md).
+
+| Area | Topics to Check | Your Rating (1-5) |
+|---|---|---|
+| ML Basics | Have you taken an ML course or worked with scikit-learn? | ___ |
+| Deep Learning | Have you trained a neural network? Do you understand backprop? | ___ |
+| NLP/GenAI | Have you used transformers, embeddings, or LLM APIs? | ___ |
+| System Design | Have you designed any production ML system? | ___ |
+| Coding | Can you solve easy LeetCode problems? Comfortable with Python? | ___ |
+| Behavioral | Have you done a technical behavioral interview before? | ___ |
+| **Math** | Can you derive gradients, explain eigendecomposition, apply Bayes' theorem? | ___ |
+
+!!! tip "Math Foundations"
+    This plan has room for a proper math review. If you rate yourself 3 or below on Math, spend the first 3-5 days working through the [Math Foundations](../math-foundations/index.md) section in order: [Linear Algebra](../math-foundations/linear-algebra/vectors-matrices.md) → [Calculus](../math-foundations/calculus/derivatives-gradients.md) → [Probability](../math-foundations/probability-statistics/probability-fundamentals.md). This investment pays off across every subsequent week.
+
+---
+
+## Weeks 1-3: ML Fundamentals
+
+### Week 1 — Supervised Learning Core
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 1** | Linear Regression | [Linear Regression](../ml-fundamentals/supervised-learning/linear-regression.md), [NumPy Essentials](../coding/python-for-ml/numpy-essentials.md) |
+| **Day 2** | Logistic Regression | [Logistic Regression](../ml-fundamentals/supervised-learning/logistic-regression.md), implement linear regression from scratch ([guide](../coding/implement-from-scratch/linear-regression.md)) |
+| **Day 3** | Evaluation | [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md), [Regression Metrics](../ml-fundamentals/evaluation-metrics/regression-metrics.md) |
+| **Day 4** | Decision Trees | [Decision Trees & Random Forests](../ml-fundamentals/supervised-learning/decision-trees-random-forests.md) |
+| **Day 5** | Ensemble Methods | [Gradient Boosting](../ml-fundamentals/supervised-learning/gradient-boosting.md), implement decision tree from scratch ([guide](../coding/implement-from-scratch/decision-tree.md)) |
+| **Day 6** | Practice & Review | 3 LeetCode easy problems, review the week's material from memory |
+
+**Week 1 Checkpoint:** Can you explain linear vs logistic regression and when to use each? Can you implement gradient descent for linear regression?
+
+### Week 2 — More Supervised + Feature Engineering
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 7** | SVMs | [SVMs](../ml-fundamentals/supervised-learning/svms.md), practice explaining the kernel trick |
+| **Day 8** | Naive Bayes | [Naive Bayes](../ml-fundamentals/supervised-learning/naive-bayes.md), [Probabilistic Foundations](../ml-fundamentals/probabilistic-foundations.md) |
+| **Day 9** | Feature Engineering I | [Feature Selection](../ml-fundamentals/feature-engineering/feature-selection.md), [Feature Transformation](../ml-fundamentals/feature-engineering/feature-transformation.md) |
+| **Day 10** | Feature Engineering II | [Handling Missing Data](../ml-fundamentals/feature-engineering/handling-missing-data.md), [Encoding Categorical](../ml-fundamentals/feature-engineering/encoding-categorical.md) |
+| **Day 11** | Model Selection | [Bias-Variance Tradeoff](../ml-fundamentals/bias-variance-tradeoff.md), [Regularization](../ml-fundamentals/regularization.md) |
+| **Day 12** | Cross-Validation | [Cross-Validation](../ml-fundamentals/cross-validation.md), [Hyperparameter Tuning](../ml-fundamentals/hyperparameter-tuning.md) |
+
+**Practice this week:** 2 LeetCode easy problems per day, focus on arrays and strings.
+
+**Week 2 Checkpoint:** Can you explain the bias-variance tradeoff and how regularization addresses it? Can you list 3 ways to handle missing data and when each is appropriate?
+
+### Week 3 — Unsupervised + Python for ML
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 13** | Clustering | [Clustering](../ml-fundamentals/unsupervised-learning/clustering.md), implement k-means from scratch ([guide](../coding/implement-from-scratch/kmeans.md)) |
+| **Day 14** | Dimensionality Reduction | [Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md), [Anomaly Detection](../ml-fundamentals/unsupervised-learning/anomaly-detection.md) |
+| **Day 15** | Python for ML | [Pandas Essentials](../coding/python-for-ml/pandas-essentials.md), [Scikit-learn Patterns](../coding/python-for-ml/scikit-learn-patterns.md) |
+| **Day 16** | Ranking & Calibration | [Ranking Metrics](../ml-fundamentals/evaluation-metrics/ranking-metrics.md), [Calibration](../ml-fundamentals/evaluation-metrics/calibration.md) |
+| **Day 17** | DSA Basics | [Arrays & Strings](../coding/dsa-for-ml/arrays-strings.md), [Sorting & Searching](../coding/dsa-for-ml/sorting-searching.md) |
+| **Day 18** | Review & Practice | 3 LeetCode easy/medium problems, review all ML fundamentals from memory |
+
+**Week 3 Checkpoint:** Can you explain k-means, PCA, and when to use clustering vs dimensionality reduction? Are you comfortable with pandas and scikit-learn basics?
+
+---
+
+## Weeks 4-5: Deep Learning
+
+### Week 4 — Neural Network Fundamentals
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 19** | NN Basics | [Perceptrons & MLPs](../deep-learning/neural-network-basics/perceptrons-mlps.md), [Activation Functions](../deep-learning/neural-network-basics/activation-functions.md) |
+| **Day 20** | Backpropagation | [Backpropagation](../deep-learning/neural-network-basics/backpropagation.md), implement a neural network from scratch ([guide](../coding/implement-from-scratch/neural-network.md)) |
+| **Day 21** | Loss & Initialization | [Loss Functions](../deep-learning/neural-network-basics/loss-functions.md), [Weight Initialization](../deep-learning/neural-network-basics/weight-initialization.md) |
+| **Day 22** | Optimization | [SGD Variants](../deep-learning/optimization/sgd-variants.md), [Adam and Beyond](../deep-learning/optimization/adam-and-beyond.md) |
+| **Day 23** | LR Schedules & BN | [Learning Rate Schedules](../deep-learning/optimization/learning-rate-schedules.md), [Batch Normalization](../deep-learning/optimization/batch-normalization.md) |
+| **Day 24** | Training Loop | Implement training loop from scratch ([guide](../coding/implement-from-scratch/training-loop.md)), [PyTorch Essentials](../coding/python-for-ml/pytorch-essentials.md) |
+
+**Practice this week:** 2 LeetCode easy/medium problems per day.
+
+**Week 4 Checkpoint:** Can you derive backpropagation for a 2-layer network? Can you implement a basic training loop in PyTorch?
+
+### Week 5 — Architectures & Training Practices
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 25** | Regularization | [Dropout & Regularization](../deep-learning/training-practices/dropout-regularization.md), [Data Augmentation](../deep-learning/training-practices/data-augmentation.md) |
+| **Day 26** | CNNs | [CNNs](../deep-learning/architectures/cnns.md), sketch a CNN architecture for image classification |
+| **Day 27** | RNNs | [RNNs, LSTMs, GRUs](../deep-learning/architectures/rnns-lstms-grus.md), practice explaining vanishing gradients |
+| **Day 28** | Attention & Transformers | [Attention Mechanisms](../deep-learning/architectures/attention-mechanisms.md), [Transformers](../deep-learning/architectures/transformers.md) |
+| **Day 29** | Advanced Architectures | [Graph Neural Networks](../deep-learning/architectures/graph-neural-networks.md), [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md) |
+| **Day 30** | Transfer Learning & Debugging | [Transfer Learning](../deep-learning/training-practices/transfer-learning.md), [Debugging DL Models](../deep-learning/debugging-dl-models.md), implement attention from scratch ([guide](../coding/implement-from-scratch/attention-mechanism.md)) |
+
+**Week 5 Checkpoint:** Can you draw the transformer architecture from memory? Can you explain when to use CNNs vs RNNs vs transformers? Can you list 3 ways to debug a failing neural network?
+
+---
+
+## Weeks 6-8: NLP & GenAI
+
+### Week 6 — NLP Foundations & Language Models
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 31** | Tokenization & Embeddings | [Tokenization](../nlp/text-preprocessing/tokenization.md), [Embeddings](../nlp/text-preprocessing/embeddings.md) |
+| **Day 32** | Subword Methods & Classical NLP | [Subword Methods](../nlp/text-preprocessing/subword-methods.md), [TF-IDF & BoW](../nlp/classical-nlp/tfidf-bow.md) |
+| **Day 33** | NLP Applications | [Named Entity Recognition](../nlp/classical-nlp/named-entity-recognition.md), [Text Classification](../nlp/classical-nlp/text-classification.md) |
+| **Day 34** | BERT | [BERT Family](../nlp/language-models/bert-family.md), practice explaining masked language modeling |
+| **Day 35** | GPT & T5 | [GPT Family](../nlp/language-models/gpt-family.md), [T5 & Encoder-Decoder](../nlp/language-models/t5-encoder-decoder.md) |
+| **Day 36** | Scaling & Review | [Scaling Laws](../nlp/language-models/scaling-laws.md), compare BERT vs GPT vs T5 on paper |
+
+**Practice this week:** 2 LeetCode medium problems per day.
+
+**Week 6 Checkpoint:** Can you explain the difference between BERT, GPT, and T5 architectures and their training objectives?
+
+### Week 7 — Fine-Tuning & GenAI Core
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 37** | Fine-Tuning Methods | [Full Fine-Tuning](../nlp/fine-tuning/full-fine-tuning.md), [LoRA & PEFT](../nlp/fine-tuning/lora-peft.md) |
+| **Day 38** | Instruction Tuning & RLHF | [Instruction Tuning](../nlp/fine-tuning/instruction-tuning.md), [RLHF & DPO](../nlp/fine-tuning/rlhf-dpo.md) |
+| **Day 39** | NLP Evaluation | [Perplexity](../nlp/evaluation/perplexity.md), [BLEU & ROUGE](../nlp/evaluation/bleu-rouge.md), [LLM as Judge](../nlp/evaluation/llm-as-judge.md) |
+| **Day 40** | RAG Fundamentals | [RAG Fundamentals](../genai/rag/rag-fundamentals.md), [Chunking Strategies](../genai/rag/chunking-strategies.md), [Embedding Models](../genai/rag/embedding-models.md) |
+| **Day 41** | RAG Advanced | [Vector Databases](../genai/rag/vector-databases.md), [Retrieval Strategies](../genai/rag/retrieval-strategies.md), [Reranking](../genai/rag/reranking.md), [Advanced RAG](../genai/rag/advanced-rag.md) |
+| **Day 42** | Prompt Engineering | [Prompting Techniques](../genai/prompt-engineering/prompting-techniques.md), [Chain of Thought](../genai/prompt-engineering/chain-of-thought.md), [Few-Shot Prompting](../genai/prompt-engineering/few-shot-prompting.md), [Prompt Security](../genai/prompt-engineering/prompt-security.md) |
+
+**Week 7 Checkpoint:** Can you explain when to use RAG vs fine-tuning vs prompt engineering? Can you design a basic RAG pipeline?
+
+### Week 8 — Agentic Systems, Safety & GenAI Evaluation
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 43** | Agentic Systems | [Agent Architectures](../genai/agentic-systems/agent-architectures.md), [Tool Use](../genai/agentic-systems/tool-use.md), [MCP & A2A Protocols](../genai/agentic-systems/mcp-a2a-protocols.md) |
+| **Day 44** | Multi-Agent & Memory | [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md), [Memory & State](../genai/agentic-systems/memory-and-state.md) |
+| **Day 45** | Safety & Guardrails | [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [Alignment Techniques](../genai/guardrails-safety/alignment-techniques.md) |
+| **Day 46** | GenAI Evaluation | [LLM Evaluation Frameworks](../genai/evaluation/llm-evaluation-frameworks.md), [Human Evaluation](../genai/evaluation/human-evaluation.md), [Benchmarks](../genai/evaluation/benchmarks.md) |
+| **Day 47** | DSA Trees & Graphs | [Trees & Graphs](../coding/dsa-for-ml/trees-graphs.md), 2 LeetCode medium problems |
+| **Day 48** | DSA DP & Patterns | [Dynamic Programming](../coding/dsa-for-ml/dynamic-programming.md), [Common Patterns](../coding/dsa-for-ml/common-patterns.md), 2 LeetCode medium problems |
+
+**Week 8 Checkpoint:** Can you explain the RLHF training pipeline end-to-end? Can you design an agentic system with tool use? Can you solve a medium LeetCode tree problem in under 25 minutes?
+
+---
+
+## Weeks 9-10: ML System Design
+
+### Week 9 — System Design Framework & Case Studies
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 49** | Framework | [Design Framework](../ml-system-design/design-framework.md), practice the framework structure aloud |
+| **Day 50** | Data Engineering | [Data Pipelines](../ml-system-design/data-engineering/data-pipelines.md), [Feature Stores](../ml-system-design/data-engineering/feature-stores.md), [Data Quality](../ml-system-design/data-engineering/data-quality.md) |
+| **Day 51** | Case Study: Recommendation | [Recommendation System](../ml-system-design/case-studies/recommendation-system.md), walk through the design aloud (40 min) |
+| **Day 52** | Case Study: Search | [Search Ranking](../ml-system-design/case-studies/search-ranking.md), walk through the design aloud (40 min) |
+| **Day 53** | Case Study: Fraud | [Fraud Detection](../ml-system-design/case-studies/fraud-detection.md), walk through the design aloud (40 min) |
+| **Day 54** | Review | Review all 3 case studies from memory, identify gaps |
+
+**Practice this week:** 2 LeetCode medium problems per day.
+
+**Week 9 Checkpoint:** Can you walk through the design framework from memory? Can you design a recommendation system in 40 minutes with minimal notes?
+
+### Week 10 — More Case Studies & Serving Infrastructure
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 55** | Case Study: Content Moderation | [Content Moderation](../ml-system-design/case-studies/content-moderation.md), practice aloud |
+| **Day 56** | Case Study: Ad Click | [Ad Click Prediction](../ml-system-design/case-studies/ad-click-prediction.md), practice aloud |
+| **Day 57** | Case Study: Document Intelligence | [Document Intelligence](../ml-system-design/case-studies/document-intelligence.md), practice aloud |
+| **Day 58** | Case Study: Chatbot | [Chatbot System](../ml-system-design/case-studies/chatbot-system.md), practice aloud |
+| **Day 59** | Model Serving | [Serving Architectures](../ml-system-design/model-serving/serving-architectures.md), [Latency Optimization](../ml-system-design/model-serving/latency-optimization.md), [A/B Testing](../ml-system-design/model-serving/ab-testing.md), [Model Monitoring](../ml-system-design/model-serving/model-monitoring.md) |
+| **Day 60** | MLOps | [Experiment Tracking](../ml-system-design/mlops/experiment-tracking.md), [CI/CD for ML](../ml-system-design/mlops/ci-cd-for-ml.md), [Model Registry](../ml-system-design/mlops/model-registry.md), [Observability](../ml-system-design/mlops/observability.md) |
+
+**Week 10 Checkpoint:** Can you design any of the 7 case studies in under 40 minutes? Can you explain the difference between online and offline evaluation, and when to use each?
+
+---
+
+## Weeks 11-12: Coding, Behavioral & Mock Interviews
+
+### Week 11 — Coding Polish & Behavioral Prep
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 61** | SQL | [Window Functions](../coding/sql-for-ml/window-functions.md), [Aggregation Patterns](../coding/sql-for-ml/aggregation-patterns.md), [Data Manipulation](../coding/sql-for-ml/data-manipulation.md), 3 SQL practice problems |
+| **Day 62** | Coding — Mixed | [Common Patterns](../coding/dsa-for-ml/common-patterns.md), 3 LeetCode medium problems (timed, 25 min each) |
+| **Day 63** | Coding — Hard | 2 LeetCode medium-hard problems (timed), focus on weakest topic |
+| **Day 64** | Behavioral — STAR | [STAR Method](../behavioral/star-method.md), [Common Behavioral Questions](../behavioral/common-questions.md), write out 6 STAR stories |
+| **Day 65** | Behavioral — ML & Company | [ML-Specific Behavioral](../behavioral/ml-specific-behavioral.md), [Leadership Principles](../behavioral/leadership-principles.md), read your target [Company Guide](../company-guides/index.md) |
+| **Day 66** | Behavioral — Company Specific | Read [company-specific behavioral page](../behavioral/company-specific/google.md) (replace with your target), adapt your STAR stories to the company's values |
+
+**Week 11 Checkpoint:** Can you solve a medium LeetCode problem in under 25 minutes? Do you have 6 polished STAR stories that cover different competencies?
+
+### Week 12 — Mock Interviews & Final Review
+
+| Day | Focus | Activities |
+|---|---|---|
+| **Day 67** | Mock — System Design #1 | Pick a case study at random, set a 35-min timer, design on paper. Review [Design Framework](../ml-system-design/design-framework.md) after |
+| **Day 68** | Mock — Coding #1 | 2 medium LeetCode problems back-to-back (45 min total, no hints). Review [Common Patterns](../coding/dsa-for-ml/common-patterns.md) after |
+| **Day 69** | Mock — Behavioral #1 | Practice 5 behavioral questions aloud (record yourself or use a friend). Review [STAR Method](../behavioral/star-method.md) for improvements |
+| **Day 70** | Mock — System Design #2 | Different case study than Day 67. Time yourself. Compare your design to the reference on the site |
+| **Day 71** | Mock — Coding & Behavioral #2 | 2 medium-hard LeetCode problems (45 min). Then practice 3 more behavioral questions |
+| **Day 72** | Final Review | Review all self-assessment areas. Revisit your weakest 2 topics. Skim [Cheat Sheets](../resources/cheat-sheets.md). Read 2-3 key papers from [Papers to Read](../resources/papers-to-read.md). Rest well |
+
+**Week 12 Checkpoint:** Can you design a system in 35 minutes? Can you solve medium coding problems in 20 minutes? Can you deliver STAR stories fluently without notes?
+
+---
+
+## Final Self-Assessment
+
+Rate yourself after completing the 12 weeks.
+
+| Area | Week 1 (1-5) | Week 12 (1-5) |
+|---|---|---|
+| ML Fundamentals | ___ | ___ |
+| Deep Learning | ___ | ___ |
+| NLP/GenAI | ___ | ___ |
+| System Design | ___ | ___ |
+| Coding | ___ | ___ |
+| Behavioral | ___ | ___ |
+
+**Target:** All areas rated 4+ before your interview.
+
+## Papers to Read Alongside This Plan
+
+Spread these across your study weeks. Aim for 1-2 papers per week.
+
+| When | Paper | Topic |
+|---|---|---|
+| Week 1 | "A Few Useful Things to Know About Machine Learning" (Domingos) | ML fundamentals overview |
+| Week 2 | "Random Forests" (Breiman) | Ensemble methods |
+| Week 3 | "Batch Normalization" (Ioffe & Szegedy) | Training practices |
+| Week 4 | "Attention Is All You Need" (Vaswani et al.) | Transformers |
+| Week 5 | "BERT" (Devlin et al.) | Language models |
+| Week 6 | "GPT-3: Language Models are Few-Shot Learners" (Brown et al.) | In-context learning |
+| Week 7 | "LoRA" (Hu et al.) | Parameter-efficient fine-tuning |
+| Week 7 | "Retrieval-Augmented Generation" (Lewis et al.) | RAG |
+| Week 8 | "Training language models to follow instructions with human feedback" (Ouyang et al.) | RLHF |
+| Week 9 | "Hidden Technical Debt in Machine Learning Systems" (Sculley et al.) | System design |
+| Week 10 | "System Design for ML" (Huyen) | ML systems |
+| Week 11 | "Constitutional AI" (Bai et al.) | Safety & alignment |
+| Week 12 | Review 2-3 papers you found most relevant | Any |
+
+See the full [Papers to Read](../resources/papers-to-read.md) list for more.
+
+## Tips for the 12-Week Plan
+
+- **Consistency beats intensity.** 2 hours every day is better than 8 hours on weekends.
+- **Read papers actively.** Don't just highlight — write a 3-sentence summary of each paper's key contribution.
+- **Build something.** If you have extra time, build a small project (RAG chatbot, fine-tuned classifier) to solidify your understanding.
+- **Join a study group.** 12 weeks is long — having accountability partners helps maintain momentum.
+- **Use the extra time for depth.** This plan gives you room to truly understand concepts, not just memorize them. Take advantage of that.
+- **Don't over-study on rest days.** Your brain needs downtime to consolidate. Take your rest days seriously.

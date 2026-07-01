@@ -1,0 +1,246 @@
+# Tool Use & Function Calling
+
+## TL;DR
+
+Tool use lets LLMs invoke external functions instead of generating answers purely from parametric knowledge. The model outputs structured function calls (name + arguments), the runtime executes them, and results feed back into the context. This bridges the gap between language understanding and real-world action — databases, APIs, calculators, code interpreters.
+
+**Interview key**: Tool use is the foundation of every agentic system. If you understand function calling deeply, you understand the primitive that ReAct, multi-agent, and MCP all build on.
+
+---
+
+## Intuition — The Skilled Librarian Analogy
+
+Imagine a brilliant librarian who has read every book but cannot leave the desk. Without tools, they can only answer from memory — sometimes wrong, never current. Now give them a phone (API calls), a calculator (computation), and a filing cabinet (database queries). Suddenly they can look up real data, compute exact results, and retrieve documents on demand.
+
+The LLM is the librarian's judgment — deciding *when* to use *which* tool and *how* to interpret the result. The tools are the librarian's hands. Function calling is the protocol between brain and hands.
+
+---
+
+## How It Works
+
+### 1. Tool Registration
+
+Tools are defined as JSON Schema objects describing the function name, description, and parameter types:
+
+```json
+{
+  "name": "get_weather",
+  "description": "Get current weather for a city",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "city": { "type": "string", "description": "City name" },
+      "units": { "type": "string", "enum": ["celsius", "fahrenheit"] }
+    },
+    "required": ["city"]
+  }
+}
+```
+
+These schemas are injected into the system prompt or passed as a separate `tools` parameter to the API.
+
+### 2. Model Decision
+
+During inference, the model can either:
+- **Respond normally** — text generation
+- **Call a tool** — output a structured JSON object with `name` and `arguments`
+
+The model decides based on context. If you ask "What's 2+2?" it answers directly. If you ask "What's the weather in Tokyo?" it calls `get_weather({city: "Tokyo"})`.
+
+### 3. Execution Loop
+
+```
+User → LLM → [tool_call] → Runtime executes → [tool_result] → LLM → Final response
+```
+
+This is a **round-trip**. The runtime (not the model) executes the function. The model never sees raw API keys or executes code — it only describes what to call.
+
+### 4. Structured Outputs
+
+A related concept: forcing the model to respond in a specific JSON schema (not tool calling, but output formatting). Useful for extraction tasks, classification, and programmatic consumption.
+
+```python
+from pydantic import BaseModel
+
+class SentimentResult(BaseModel):
+    sentiment: str  # "positive" | "negative" | "neutral"
+    confidence: float
+    reasoning: str
+```
+
+Structured outputs use constrained decoding — the model's token probabilities are masked to only allow tokens that produce valid JSON matching the schema.
+
+---
+
+## Architecture
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant LLM as LLM
+    participant RT as Runtime
+    participant DB as External Service
+
+    U->>LLM: "What's the weather in Paris?"
+    Note over LLM: Schema injected at init<br/>Model decides to call tool
+    LLM->>RT: tool_call: get_weather({city:"Paris"})
+    RT->>DB: HTTP GET /weather?city=Paris
+    DB-->>RT: {temp: 18, condition: "cloudy"}
+    RT-->>LLM: tool_result: {temp: 18, condition: "cloudy"}
+    LLM->>U: "It's 18°C and cloudy in Paris."
+```
+
+```mermaid
+flowchart LR
+    A[User Message] --> B{LLM Decision}
+    B -->|No tool needed| C[Text Response]
+    B -->|Tool needed| D[Structured Tool Call]
+    D --> E[Runtime Execution]
+    E --> F[Tool Result]
+    F --> G[LLM with Result]
+    G --> H{More tools needed?}
+    H -->|Yes| D
+    H -->|No| C
+```
+
+---
+
+## Code Implementation
+
+### Basic Tool Use with OpenAI
+
+```python
+import json
+import openai
+
+# 1. Define tools
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "get_stock_price",
+            "description": "Get current stock price for a ticker symbol",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "ticker": {
+                        "type": "string",
+                        "description": "Stock ticker, e.g. AAPL"
+                    }
+                },
+                "required": ["ticker"]
+            }
+        }
+    }
+]
+
+# 2. Simulated tool implementation
+def get_stock_price(ticker: str) -> dict:
+    prices = {"AAPL": 189.50, "GOOGL": 141.20, "MSFT": 378.90}
+    return {"ticker": ticker, "price": prices.get(ticker, "Unknown")}
+
+# 3. Execution loop
+def chat_with_tools(user_message: str):
+    messages = [{"role": "user", "content": user_message}]
+
+    while True:
+        response = openai.chat.completions.create(
+            model="gpt-4o",
+            messages=messages,
+            tools=tools,
+            tool_choice="auto"
+        )
+
+        msg = response.choices[0].message
+
+        # If no tool call, return the text response
+        if not msg.tool_calls:
+            return msg.content
+
+        # Execute each tool call
+        messages.append(msg)
+        for tc in msg.tool_calls:
+            fn = tc.function
+            args = json.loads(fn.arguments)
+            result = get_stock_price(**args)
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tc.id,
+                "content": json.dumps(result)
+            })
+
+# Usage
+print(chat_with_tools("What's AAPL trading at?"))
+```
+
+### Forced Structured Output
+
+```python
+from pydantic import BaseModel
+from openai import OpenAI
+
+class ExtractionResult(BaseModel):
+    name: str
+    email: str
+    sentiment: str
+
+client = OpenAI()
+completion = client.beta.chat.completions.parse(
+    model="gpt-4o",
+    messages=[
+        {"role": "system", "content": "Extract contact info and sentiment."},
+        {"role": "user", "content": "Hi, I'm Jane (jane@example.com). I'm frustrated with the service."}
+    ],
+    response_format=ExtractionResult
+)
+
+result = completion.choices[0].message.parsed
+# ExtractionResult(name="Jane", email="jane@example.com", sentiment="frustrated")
+```
+
+---
+
+## Interview Angle
+
+**Q: How does function calling work under the hood?**
+A: The model is fine-tuned to output special tokens (e.g., `<tool_call>` ... `</tool_call>`) when it decides to invoke a tool. The JSON arguments are generated token-by-token with schema constraints. The runtime intercepts these tokens, executes the function, and feeds results back as a new message with role `tool`.
+
+**Q: What's the difference between tool use and RAG?**
+A: RAG retrieves documents and injects them as context — the model still generates the answer. Tool use delegates *computation* to an external function. RAG is for knowledge retrieval; tool use is for action execution. They're complementary.
+
+**Q: How do you prevent hallucinated tool calls?**
+A: Validate the function name against the registered tools list. Validate arguments against the JSON Schema. Use `strict: true` mode (OpenAI) to enforce schema compliance at the decoding level. Log and monitor for repeated invalid calls.
+
+---
+
+## Common Follow-Up Questions
+
+1. **What happens when a tool call fails?** — You pass the error back as the tool result. The model sees the error and can retry with different arguments or explain the failure to the user.
+
+2. **Can the model call multiple tools in parallel?** — Yes, most APIs support parallel tool calls in a single response (multiple `tool_calls` objects). The runtime executes them concurrently and returns all results.
+
+3. **How do you handle tool calls that the model invents?** — Validate against registered tool names. Reject unknown tools. Use system prompts to constrain when tools should be used.
+
+4. **What about token costs with many tools?** — Each tool definition consumes context window tokens. With 50+ tools, consider dynamic tool selection — use a lightweight classifier to pick relevant tools per query, or group tools into categories.
+
+5. **Streaming and tool calls?** — Tool calls are streamed as deltas. You accumulate the partial JSON, then execute once complete. Some libraries handle this automatically.
+
+---
+
+## Common Mistakes
+
+- **Vague tool descriptions**: The model chooses tools based on descriptions. "Queries data" is useless; "Returns the last 30 days of stock prices for a given ticker symbol" is actionable.
+- **No error handling in the loop**: If the tool throws, you must catch it and return an error message as the tool result. An unhandled exception crashes the conversation.
+- **Trusting model-generated arguments blindly**: Always validate and sanitize. The model can generate SQL injection, invalid paths, or out-of-range values.
+- **Too many tools**: More tools = more tokens in context + more decision surface. Start with 5-10 essential tools, expand only as needed.
+- **Confusing structured outputs with tool calling**: Structured outputs constrain *response format*. Tool calling delegates *computation*. Different mechanisms, different use cases.
+
+---
+
+## Connections
+
+- **ReAct pattern**: Tool use is the "Act" step in ReAct (Reason + Act). The model reasons about which tool to call, then acts by calling it.
+- **Multi-agent systems**: Each agent in a multi-agent system has its own tool palette. Tool use is the primitive that gives agents capabilities.
+- **MCP (Model Context Protocol)**: MCP is a standardized way to register and discover tools across systems. It's the protocol layer on top of tool use.
+- **RAG vs. Tool Use**: RAG can be implemented as a tool (`search_documents(query)`). Many agent systems treat retrieval as just another tool.
+- **Structured outputs**: Constrained decoding that powers both structured responses and strict tool argument generation.

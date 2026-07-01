@@ -1,0 +1,305 @@
+# Anomaly Detection
+
+## TL;DR
+
+Anomaly detection identifies data points that deviate significantly from the majority. Common unsupervised approaches include **Isolation Forest** (anomalies are easy to isolate), **Local Outlier Factor** (anomalies have lower local density than their neighbors), and **statistical methods** (z-scores, Gaussian modeling). The key challenge is that anomalies are rare by definition, making evaluation difficult without labeled data.
+
+## Intuition
+
+Imagine a classroom where everyone is seated quietly. A student standing on a desk is clearly anomalous. But what about a student who's just slightly taller than average? The distinction between "unusual" and "truly anomalous" depends on context — and that's what anomaly detection algorithms formalize.
+
+**Isolation Forest** works like a game of 20 Questions: to isolate a normal point in a dense region, you need many questions (splits). To isolate an anomaly that sits far from everyone else, just a few splits do the job. Anomalies have short path lengths in random trees.
+
+**Local Outlier Factor (LOF)** is the "weird relative to your neighbors" detector. A house price of $500K is normal in San Francisco but anomalous in rural Kansas. LOF compares each point's local density to the densities of its $k$ nearest neighbors.
+
+**Statistical methods** assume the "normal" data follows a known distribution (often Gaussian). Points in the low-probability tails are flagged. Simple but brittle when the assumption breaks.
+
+## How It Works
+
+### Isolation Forest
+
+1. Build an ensemble of **isolation trees** (iTrees). For each tree:
+   - Randomly select a feature.
+   - Randomly select a split value uniformly between the feature's min and max.
+   - Recursively partition until each point is isolated (or max depth is reached).
+2. For each data point, compute the **average path length** across all trees.
+3. Anomalies have shorter average path lengths (they're isolated quickly).
+4. Normalize the path length into an anomaly score between 0 and 1.
+
+The core insight: anomalies are "few and different," so random partitioning isolates them in fewer steps.
+
+**Key hyperparameters:**
+- `n_estimators`: number of trees (100–300 is typical).
+- `max_samples`: subsample size per tree (often `min(256, n)` — small subsamples improve isolation).
+- `contamination`: expected proportion of anomalies (used for thresholding).
+
+### Local Outlier Factor (LOF)
+
+For each point $p$:
+
+1. Find the $k$ nearest neighbors of $p$.
+2. Compute the **local reachability density** (LRD) of $p$ and its neighbors:
+
+   $$\text{lrd}_k(p) = \frac{1}{\frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \text{reach-dist}_k(p, o)}$$
+
+   where $\text{reach-dist}_k(p, o) = \max(\text{k-distance}(o), d(p, o))$.
+
+3. Compute the LOF score:
+
+   $$\text{LOF}_k(p) = \frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \frac{\text{lrd}_k(o)}{\text{lrd}_k(p)}$$
+
+An LOF near 1 means the point's density matches its neighbors (normal). An LOF much greater than 1 means the point is in a sparser region than its neighbors (anomalous).
+
+### Statistical Methods
+
+- **Z-Score**: flag points where $|z_i| = \left| \frac{x_i - \mu}{\sigma} \right| > \tau$ (commonly $\tau = 3$).
+- **Gaussian Mixture Model**: fit a GMM, compute the log-likelihood of each point, flag low-likelihood points.
+- **Mahalanobis Distance**: accounts for correlations between features:
+
+  $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
+
+```mermaid
+graph TD
+    A[Incoming Data] --> B{Labeled anomalies available?}
+    B -->|Yes| C[Supervised Classification]
+    B -->|No| D{Data distribution known?}
+    D -->|Yes, Gaussian-like| E[Statistical: Z-Score / Mahalanobis]
+    D -->|No / Complex| F{High-dimensional?}
+    F -->|No| G[Isolation Forest / LOF]
+    F -->|Yes| H[Isolation Forest / Autoencoder]
+```
+
+## Key Equations
+
+### Isolation Forest Anomaly Score
+
+$$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
+
+- $h(x)$: path length of point $x$ in a single isolation tree (number of edges from root to leaf)
+- $E[h(x)]$: average path length across all trees
+- $c(n)$: average path length of unsuccessful search in a BST, used as normalization: $c(n) = 2H(n-1) - \frac{2(n-1)}{n}$, where $H(i) \approx \ln(i) + 0.5772$ (Euler's constant)
+- $s \to 1$: highly anomalous (very short path)
+- $s \approx 0.5$: normal (average path length)
+- $s \to 0$: not anomalous at all (very deep path)
+
+### LOF (recap)
+
+$$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{lrd of } p}$$
+
+- $\text{LOF} \approx 1$: normal density
+- $\text{LOF} \gg 1$: lower density than neighbors → anomaly
+- $\text{LOF} < 1$: higher density than neighbors → very normal
+
+### Mahalanobis Distance
+
+$$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
+
+- $x$: data point (vector)
+- $\mu$: mean of the distribution
+- $\Sigma^{-1}$: inverse covariance matrix (accounts for feature correlations and scales)
+- Under multivariate normality, $D_M^2 \sim \chi^2_d$ — so you can set a threshold using the chi-squared distribution.
+
+### Z-Score
+
+$$z_i = \frac{x_i - \mu}{\sigma}$$
+
+- $x_i$: individual value
+- $\mu$: mean of the feature
+- $\sigma$: standard deviation
+- Threshold: $|z_i| > 3$ flags the point as anomalous (covers 99.7% of a Gaussian).
+
+## Code Implementation
+
+### Scikit-Learn
+
+```python
+import numpy as np
+from sklearn.ensemble import IsolationForest
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.datasets import make_blobs
+from sklearn.covariance import EllipticEnvelope
+from sklearn.metrics import classification_report
+
+# Generate data with injected anomalies
+np.random.seed(42)
+X_normal, _ = make_blobs(n_samples=300, centers=2, cluster_std=0.5, random_state=42)
+X_anomalies = np.random.uniform(low=-6, high=6, size=(20, 2))
+X = np.vstack([X_normal, X_anomalies])
+y_true = np.array([1] * 300 + [-1] * 20)  # 1=normal, -1=anomaly
+
+# --- Isolation Forest ---
+iso_forest = IsolationForest(n_estimators=200, contamination=0.06, random_state=42)
+y_pred_iso = iso_forest.fit_predict(X)
+print("Isolation Forest:")
+print(classification_report(y_true, y_pred_iso, target_names=["Anomaly", "Normal"]))
+
+# --- LOF ---
+lof = LocalOutlierFactor(n_neighbors=20, contamination=0.06)
+y_pred_lof = lof.fit_predict(X)
+scores_lof = lof.negative_outlier_factor_  # lower = more anomalous
+
+# --- Elliptic Envelope (Gaussian assumption) ---
+ee = EllipticEnvelope(contamination=0.06, random_state=42)
+y_pred_ee = ee.fit_predict(X)
+```
+
+### From Scratch (Isolation Forest)
+
+```python
+import numpy as np
+
+class IsolationTree:
+    def __init__(self, max_depth=10):
+        self.max_depth = max_depth
+        self.split_feature = None
+        self.split_value = None
+        self.left = None
+        self.right = None
+        self.size = 0
+
+    def fit(self, X, depth=0):
+        self.size = len(X)
+        if depth >= self.max_depth or len(X) <= 1:
+            return self
+        n_features = X.shape[1]
+        self.split_feature = np.random.randint(n_features)
+        feat_min, feat_max = X[:, self.split_feature].min(), X[:, self.split_feature].max()
+        if feat_min == feat_max:
+            return self
+        self.split_value = np.random.uniform(feat_min, feat_max)
+        left_mask = X[:, self.split_feature] < self.split_value
+        self.left = IsolationTree(self.max_depth).fit(X[left_mask], depth + 1)
+        self.right = IsolationTree(self.max_depth).fit(X[~left_mask], depth + 1)
+        return self
+
+    def path_length(self, x, depth=0):
+        if self.left is None and self.right is None:
+            return depth + c_factor(self.size)
+        if x[self.split_feature] < self.split_value:
+            return self.left.path_length(x, depth + 1)
+        else:
+            return self.right.path_length(x, depth + 1)
+
+def c_factor(n):
+    """Average path length of unsuccessful BST search."""
+    if n <= 1:
+        return 0
+    return 2.0 * (np.log(n - 1) + 0.5772156649) - 2.0 * (n - 1) / n
+
+class IsolationForestScratch:
+    def __init__(self, n_estimators=100, max_samples=256, max_depth=10):
+        self.n_estimators = n_estimators
+        self.max_samples = max_samples
+        self.max_depth = max_depth
+        self.trees = []
+
+    def fit(self, X):
+        n = len(X)
+        for _ in range(self.n_estimators):
+            sample_idx = np.random.choice(n, size=min(self.max_samples, n), replace=False)
+            tree = IsolationTree(self.max_depth).fit(X[sample_idx])
+            self.trees.append(tree)
+        return self
+
+    def score_samples(self, X):
+        avg_lengths = np.array([
+            np.mean([tree.path_length(x) for tree in self.trees])
+            for x in X
+        ])
+        return 2 ** (-avg_lengths / c_factor(self.max_samples))
+
+    def predict(self, X, threshold=None):
+        scores = self.score_samples(X)
+        if threshold is None:
+            threshold = np.percentile(scores, 94)  # ~6% contamination
+        return np.where(scores >= threshold, -1, 1)
+
+iso = IsolationForestScratch(n_estimators=100, max_samples=256)
+iso.fit(X)
+y_pred = iso.predict(X)
+```
+
+### From Scratch (LOF)
+
+```python
+import numpy as np
+
+def lof(X, k=20):
+    """LOF from scratch."""
+    from sklearn.neighbors import NearestNeighbors
+    n = X.shape[0]
+
+    # Step 1: k-distance and k-NN for each point
+    nn = NearestNeighbors(n_neighbors=k + 1).fit(X)
+    distances, indices = nn.kneighbors(X)
+    k_distances = distances[:, -1]  # k-th distance for each point
+    neighbors = indices[:, 1:]       # exclude self
+
+    # Step 2: reachability distance
+    reach_dist = np.zeros((n, k))
+    for i in range(n):
+        for j_idx, j in enumerate(neighbors[i]):
+            reach_dist[i, j_idx] = max(k_distances[j], distances[i, j_idx + 1])
+
+    # Step 3: local reachability density
+    lrd = np.zeros(n)
+    for i in range(n):
+        lrd[i] = k / reach_dist[i].sum()
+
+    # Step 4: LOF score
+    lof_scores = np.zeros(n)
+    for i in range(n):
+        lof_scores[i] = lrd[neighbors[i]].mean() / lrd[i]
+
+    return lof_scores
+
+scores = lof(X, k=20)
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "You're building a fraud detection system. The dataset has 0.1% fraud. How do you approach it?" → Anomaly detection (unsupervised) as a first pass, then active learning or semi-supervised refinement as labels accumulate. Emphasize that Isolation Forest scales well and handles high dimensions.
+- "What's the difference between novelty detection and outlier detection?" → Outlier detection fits on data that *contains* anomalies (and flags them). Novelty detection fits on *clean* training data and flags anomalies at inference time. Scikit-learn makes this distinction explicit (`novelty=True` in LOF).
+- "Your anomaly detector flags too many false positives. What do you do?" → Tune the threshold/contamination parameter, ensemble multiple methods, engineer better features, or use domain knowledge to define what "anomalous" means.
+
+**What they look for:**
+- You understand the evaluation challenge: without labels, you can't compute precision/recall. You rely on domain expert review, precision@k, or labeled holdout sets.
+- You know that high-dimensional anomaly detection is hard — distances concentrate, and methods like Isolation Forest handle it better than distance-based methods.
+- You can discuss the tradeoff between sensitivity (catching all anomalies) and specificity (not flagging normal points as anomalous).
+
+## Common Follow-Up Questions
+
+1. **"Why does Isolation Forest use `max_samples=256` by default?"**
+   Subsampling serves two purposes: it introduces diversity across trees (like bagging), and it limits the depth needed to isolate points. Empirical results show that 256 samples are sufficient to get stable anomaly scores, even for large datasets. Larger subsamples don't improve performance significantly.
+
+2. **"How do you evaluate anomaly detection without labels?"**
+   - Manual inspection of top-ranked anomalies by domain experts.
+   - Precision@k: if you flag the top $k$ most anomalous points, what fraction are truly anomalous?
+   - Use synthetic anomalies: inject known outliers and check if the detector finds them.
+   - Track downstream metrics (e.g., fraud loss prevented) as a proxy.
+
+3. **"Can you use autoencoders for anomaly detection?"**
+   Yes. Train an autoencoder on normal data. At inference, compute reconstruction error — anomalies will have higher error because the model hasn't learned to represent them. This is a deep learning approach that scales to high-dimensional data like images or sequences.
+
+4. **"What's the difference between Isolation Forest and Random Forest?"**
+   Both use random trees, but with fundamentally different goals. Random Forest builds trees that *classify* each point correctly (deep trees, information gain splits). Isolation Forest builds trees that *isolate* each point as quickly as possible (random splits, shallow trees). Anomalies have shorter paths in iTrees; normal points have shorter error in RFs.
+
+5. **"How does LOF handle clusters of different densities?"**
+   That's its strength. LOF compares each point's density to its *local* neighbors, not to a global baseline. A point in a sparse region that's normal relative to its sparse neighbors will have LOF near 1, even if a dense cluster exists elsewhere.
+
+## Common Mistakes & Misconceptions
+
+- **Treating anomaly detection as a classification problem with imbalanced classes.** Anomaly detection is fundamentally unsupervised — you don't have anomaly labels. Framing it as oversampling/undersampling a minority class assumes you have labels, which you usually don't.
+- **Using accuracy as a metric.** If 99.9% of data is normal, a model that predicts "normal" for everything gets 99.9% accuracy. Use precision@k, recall@k, or AUPRC instead.
+- **Not accounting for feature scale.** Distance-based methods (LOF, Mahalanobis) are sensitive to feature scaling. Always standardize.
+- **Setting contamination too high.** If you set contamination=0.2 but only 1% of data is anomalous, you'll flood results with false positives. Start with a conservative estimate and adjust.
+- **Assuming anomalies are always extreme values.** Some anomalies are subtle — a combination of individually normal values can be anomalous (e.g., a purchase that's normal in amount, time, and location, but unusual for *that specific* customer).
+- **Ignoring temporal context.** A sudden spike in server CPU usage is anomalous at 3 AM but expected at 3 PM. Time-series anomaly detection requires accounting for seasonality and trends.
+
+## Connections
+
+- **[Clustering](./clustering.md)** — DBSCAN explicitly labels noise points; cluster-based anomaly detection flags points that don't belong to any cluster.
+- **[Dimensionality Reduction](./dimensionality-reduction.md)** — Reducing dimensions before anomaly detection can help combat the curse of dimensionality, but may also remove subtle anomalous signals.
+- **[Classification Metrics](../evaluation-metrics/classification-metrics.md)** — When you do have labels, evaluate anomaly detection using precision, recall, F1, and AUPRC (not accuracy).
+- **[Feature Engineering](../feature-engineering/feature-transformation.md)** — Good features are often more important than the algorithm. Domain-specific ratios, rolling statistics, and interaction features can make anomalies more separable.

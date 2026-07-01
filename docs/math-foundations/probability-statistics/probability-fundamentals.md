@@ -1,0 +1,328 @@
+---
+title: Probability Fundamentals
+tags:
+  - category: math-foundations
+  - difficulty: intermediate
+---
+
+# Probability Fundamentals
+
+## TL;DR
+
+Probability theory provides the mathematical language for reasoning about uncertainty. This page builds from Kolmogorov's axioms through conditional probability, Bayes' theorem, and joint/marginal/conditional distributions — the foundational toolkit every ML practitioner must internalize before tackling estimation, inference, or learning.
+
+## Intuition
+
+!!! tip "Think of Probability as a Consistent Betting System"
+    Imagine you're placing bets on uncertain events. The axioms of probability are simply the rules that prevent a clever adversary from constructing a "Dutch book" — a series of bets that guarantees you lose money no matter what happens. Any assignment of probabilities that violates these rules is *incoherent*: you're leaving money on the table. This perspective (de Finetti's coherence theorem) shows that probability isn't just a mathematical formalism — it's the *only* consistent way to reason about uncertainty.
+
+## How It Works
+
+### Axioms and Sample Spaces
+
+A **sample space** $\Omega$ is the set of all possible outcomes of a random experiment. An **event** $A$ is a subset of $\Omega$ ($A \subseteq \Omega$). A **probability measure** $P$ is a function $P: \mathcal{F} \to [0, 1]$ defined on a $\sigma$-algebra $\mathcal{F}$ of events, satisfying Kolmogorov's axioms:
+
+1. **Non-negativity**: $P(A) \geq 0$ for all $A \in \mathcal{F}$
+2. **Normalization**: $P(\Omega) = 1$
+3. **Countable additivity**: For disjoint events $A_1, A_2, \ldots$ (i.e., $A_i \cap A_j = \emptyset$ for $i \neq j$):
+
+$$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
+
+From these axioms, key properties follow immediately:
+
+- $P(\emptyset) = 0$
+- $P(A^c) = 1 - P(A)$ (complement rule)
+- $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ (inclusion-exclusion)
+- If $A \subseteq B$ then $P(A) \leq P(B)$ (monotonicity)
+
+### Conditional Probability and Independence
+
+The **conditional probability** of $A$ given $B$ is defined as:
+
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0$$
+
+This quantifies how observing $B$ changes our belief about $A$. Two events are **independent** iff:
+
+$$P(A \cap B) = P(A) \cdot P(B)$$
+
+Equivalently, $A$ and $B$ are independent iff $P(A \mid B) = P(A)$. **Conditional independence** extends this: $A$ and $B$ are conditionally independent given $C$ iff $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$, written $A \perp\!\!\!\perp B \mid C$.
+
+!!! warning "Independence Does Not Imply Conditional Independence (and Vice Versa)"
+    Marginal independence can be destroyed by conditioning, and conditional independence does not imply marginal independence. For example, if $X, Y$ are independent fair coin flips and $Z = X \oplus Y$ (XOR), then $X \perp\!\!\!\perp Y$ but $X \not\!\!{\perp\!\!\!\perp} Y \mid Z$.
+
+### Bayes' Theorem
+
+**Derivation from first principles.** Starting from the definition of conditional probability:
+
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad \text{and} \quad P(B \mid A) = \frac{P(A \cap B)}{P(A)}$$
+
+Equating the two expressions for $P(A \cap B)$:
+
+$$P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A)$$
+
+Solving for $P(A \mid B)$:
+
+$$\boxed{P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}}$$
+
+In the Bayesian context, we relabel:
+- **Prior** $P(\theta)$: belief about $\theta$ before observing data
+- **Likelihood** $P(D \mid \theta)$: probability of data given parameter
+- **Posterior** $P(\theta \mid D)$: updated belief after observing data
+- **Evidence** $P(D)$: marginal likelihood (normalizing constant)
+
+$$P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$$
+
+### Law of Total Probability and Marginalization
+
+If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive):
+
+$$P(A) = \sum_{i=1}^{n} P(A \mid B_i) \, P(B_i)$$
+
+For continuous variables, marginalization integrates out nuisance variables:
+
+$$p(x) = \int p(x, y) \, dy = \int p(x \mid y) \, p(y) \, dy$$
+
+This is the denominator in Bayes' theorem and is often the hardest quantity to compute.
+
+### Joint, Marginal, and Conditional Distributions
+
+The **joint distribution** $P(X, Y)$ fully describes the relationship between two random variables. From it, everything else derives:
+
+**Marginal** (recover single-variable behavior):
+
+$$P(X = x) = \sum_{y} P(X = x, Y = y)$$
+
+**Conditional** (how one variable constrains the other):
+
+$$P(X = x \mid Y = y) = \frac{P(X = x, Y = y)}{P(Y = y)}$$
+
+**Chain rule** (decompose joints recursively):
+
+$$P(X_1, X_2, \ldots, X_n) = P(X_1) \prod_{i=2}^{n} P(X_i \mid X_1, \ldots, X_{i-1})$$
+
+This factorization is the foundation of probabilistic graphical models.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    subgraph "Kolmogorov Axioms"
+        A1["Non-negativity: P(A) ≥ 0"]
+        A2["Normalization: P(Ω) = 1"]
+        A3["Countable Additivity"]
+    end
+
+    subgraph "Core Theorems"
+        B1["Conditional Probability<br/>P(A|B) = P(A∩B) / P(B)"]
+        B2["Bayes' Theorem<br/>P(θ|D) = P(D|θ)P(θ) / P(D)"]
+        B3["Total Probability<br/>P(A) = Σ P(A|Bi)P(Bi)"]
+        B4["Chain Rule<br/>P(X,Y) = P(X|Y)P(Y)"]
+    end
+
+    subgraph "Distributions"
+        C1["Joint P(X,Y)"]
+        C2["Marginal P(X) = Σ_y P(X,y)"]
+        C3["Conditional P(X|Y)"]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A3 --> B3
+    B1 --> B2
+    B3 --> B2
+    B1 --> B4
+    C1 -->|"sum/integrate out Y"| C2
+    C1 -->|"fix Y=y"| C3
+    B1 --> C3
+```
+
+## Key Equations
+
+1. **Kolmogorov axioms**: $P(A) \geq 0$, $P(\Omega) = 1$, $P(\bigcup_i A_i) = \sum_i P(A_i)$ for disjoint $A_i$
+2. **Complement**: $P(A^c) = 1 - P(A)$
+3. **Inclusion-exclusion**: $P(A \cup B) = P(A) + P(B) - P(A \cap B)$
+4. **Conditional probability**: $P(A \mid B) = \frac{P(A \cap B)}{P(B)}$, where $P(B) > 0$
+5. **Independence**: $P(A \cap B) = P(A) \cdot P(B) \iff A \perp\!\!\!\perp B$
+6. **Bayes' theorem**: $P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$
+7. **Law of total probability**: $P(A) = \sum_i P(A \mid B_i) \, P(B_i)$ for partition $\{B_i\}$
+8. **Chain rule**: $P(X_1, \ldots, X_n) = \prod_{i=1}^n P(X_i \mid X_1, \ldots, X_{i-1})$
+9. **Marginalization**: $p(x) = \int p(x, y) \, dy$ (continuous) or $P(x) = \sum_y P(x, y)$ (discrete)
+
+## Code Implementation
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+from typing import Dict, List, Tuple
+
+
+def bayes_theorem_discrete(
+    prior: Dict[str, float],
+    likelihood: Dict[str, Dict[str, float]],
+    evidence_event: str,
+) -> Dict[str, float]:
+    """Compute posterior P(hypothesis | evidence) using Bayes' theorem.
+
+    Args:
+        prior: P(H) for each hypothesis
+        likelihood: P(E | H) for each evidence-hypothesis pair
+        evidence_event: the observed evidence key
+
+    Returns:
+        Posterior distribution P(H | E) for each hypothesis
+    """
+    # Compute evidence P(E) via law of total probability
+    evidence = sum(
+        likelihood[h][evidence_event] * prior[h]
+        for h in prior
+    )
+
+    # Apply Bayes' theorem
+    posterior = {}
+    for h in prior:
+        posterior[h] = (likelihood[h][evidence_event] * prior[h]) / evidence
+
+    return posterior
+
+
+def medical_diagnosis_example():
+    """Worked example: disease screening with Bayes' theorem."""
+    # Disease prevalence: 1% prior
+    prior = {"disease": 0.01, "healthy": 0.99}
+
+    # Test sensitivity and specificity
+    likelihood = {
+        "disease": {"positive": 0.95, "negative": 0.05},   # sensitivity
+        "healthy": {"positive": 0.05, "negative": 0.95},   # specificity
+    }
+
+    posterior = bayes_theorem_discrete(prior, likelihood, "positive")
+    print("P(Disease | Positive Test) =", f"{posterior['disease']:.4f}")
+    # ≈ 0.1610 — surprisingly low despite 95% sensitivity!
+    return posterior
+
+
+def visualize_bayesian_updating(
+    successes: int = 7,
+    failures: int = 3,
+    prior_alpha: float = 1,
+    prior_beta: float = 1,
+) -> None:
+    """Visualize sequential Bayesian updating for a coin flip.
+
+    Uses Beta-Binomial conjugate model.
+    """
+    fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+    x = np.linspace(0, 1, 1000)
+
+    observations = []
+    for i in range(successes):
+        observations.append(1)
+    for i in range(failures):
+        observations.append(0)
+
+    # Show 4 snapshots: prior, after 3 obs, after 7 obs, after all
+    snapshots = [0, 3, 7, len(observations)]
+    titles = ["Prior: Beta(1,1)", "After 3 flips", "After 7 flips",
+              f"After {len(observations)} flips"]
+
+    for idx, (ax, n_obs, title) in enumerate(zip(axes.flat, snapshots, titles)):
+        alpha = prior_alpha + sum(observations[:n_obs])
+        beta_param = prior_beta + n_obs - sum(observations[:n_obs])
+
+        posterior = stats.beta(alpha, beta_param)
+        ax.plot(x, posterior.pdf(x), 'b-', lw=2)
+        ax.fill_between(x, posterior.pdf(x), alpha=0.3)
+        ax.set_title(f"{title}: Beta({alpha},{beta_param})")
+        ax.set_xlabel("θ (coin bias)")
+        ax.set_ylabel("Density")
+        ax.axvline(x=0.7, color='r', linestyle='--', alpha=0.5, label='true θ=0.7')
+        ax.legend()
+
+    plt.tight_layout()
+    plt.savefig("bayesian_updating.png", dpi=150)
+    plt.show()
+
+
+def joint_marginal_conditional_demo():
+    """Demonstrate joint → marginal → conditional extraction."""
+    # Joint distribution P(X, Y) for two discrete variables
+    # X ∈ {0, 1, 2}, Y ∈ {0, 1}
+    joint = np.array([
+        [0.10, 0.05],  # P(X=0, Y=0), P(X=0, Y=1)
+        [0.20, 0.15],  # P(X=1, Y=0), P(X=1, Y=1)
+        [0.15, 0.35],  # P(X=2, Y=0), P(X=2, Y=1)
+    ])
+
+    assert np.isclose(joint.sum(), 1.0), "Joint must sum to 1"
+
+    # Marginal: P(X) = Σ_y P(X, y)
+    marginal_x = joint.sum(axis=1)
+    # Marginal: P(Y) = Σ_x P(X, y)
+    marginal_y = joint.sum(axis=0)
+
+    # Conditional: P(X | Y=1) = P(X, Y=1) / P(Y=1)
+    conditional_x_given_y1 = joint[:, 1] / marginal_y[1]
+
+    print("Joint P(X,Y):\n", joint)
+    print("Marginal P(X):", marginal_x)
+    print("Marginal P(Y):", marginal_y)
+    print("P(X | Y=1):", conditional_x_given_y1)
+    print("Sum check P(X|Y=1):", conditional_x_given_y1.sum())
+
+    return joint, marginal_x, marginal_y, conditional_x_given_y1
+
+
+if __name__ == "__main__":
+    medical_diagnosis_example()
+    visualize_bayesian_updating()
+    joint_marginal_conditional_demo()
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Look For"
+    - **Derive Bayes' theorem from the definition of conditional probability** — this is a gate question. You should be able to do it in 30 seconds.
+    - **Intuitive explanation of posterior updating**: "How does observing data change our beliefs?" Walk through a concrete example (medical test, spam filter).
+    - **Law of total probability**: When and why do you need it? Explain marginalization as "averaging out" the conditioning variable.
+    - **Independence vs conditional independence**: Give a real-world example where marginal independence breaks upon conditioning (e.g., Simpson's paradox).
+    - **Joint distributions**: How do you go from joint → marginal → conditional? What information is lost at each step?
+
+## Common Follow-Up Questions
+
+!!! question "Q1: If two events A and B are independent, are they conditionally independent given C?"
+    Not necessarily. Example: let $X, Y$ be independent fair coin flips, and $Z = X \text{ AND } Y$. Then $P(X=1, Y=1) = 0.25 = P(X=1)P(Y=1)$, so $X \perp\!\!\!\perp Y$. But conditioning on $Z=1$ forces $X=1$ and $Y=1$, so $P(X=1 \mid Z=1) = 1 \neq P(X=1 \mid Y=1, Z=1)$. The converse also fails.
+
+!!! question "Q2: Why is P(D) = ∫ P(D|θ)P(θ)dθ so hard to compute in practice?"
+    The integral is over the full parameter space, which is often high-dimensional. For complex models, there's no closed form, and naive Monte Carlo is exponentially expensive in the dimension. This motivates MCMC (Markov Chain Monte Carlo), variational inference, and Laplace approximations — all covered in the Bayesian inference page.
+
+!!! question "Q3: What's the difference between P(A|B) and P(B|A)? Why do people confuse them?"
+    $P(A|B)$ is the probability of $A$ given that $B$ is known to be true; $P(B|A)$ is the reverse. People confuse them because they don't commute — $P(A|B) \neq P(B|A)$ in general. The **prosecutor's fallacy** is a famous example: confusing $P(\text{evidence} \mid \text{innocent})$ with $P(\text{innocent} \mid \text{evidence})$.
+
+!!! question "Q4: When does the chain rule simplify to a product of independent terms?"
+    When $X_1, \ldots, X_n$ are mutually independent, $P(X_1, \ldots, X_n) = \prod_i P(X_i)$. In graphical models, conditional independence assumptions (encoded in the graph structure) determine which terms simplify.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Common Pitfalls"
+    - **Confusing $P(A|B)$ with $P(B|A)$**: This is the transposed conditional fallacy. Bayes' theorem exists precisely because these differ.
+    - **Assuming independence from intuition**: Two uncorrelated variables are not necessarily independent (uncorrelation $\not\Rightarrow$ independence for non-Gaussian distributions).
+    - **Ignoring base rates**: The medical diagnosis example shows that a 95% accurate test can still give a low posterior probability of disease when the prior is 1%.
+    - **Treating $p$-values as $P(H_0 \mid \text{data})$**: A $p$-value is $P(\text{data} \mid H_0)$, not $P(H_0 \mid \text{data})$. This is the frequentist/Bayesian distinction.
+    - **Confusing marginal and conditional independence**: In Bayesian networks, $X \perp\!\!\!\perp Y \mid Z$ does not imply $X \perp\!\!\!\perp Y$ (and vice versa).
+
+## Connections
+
+- **[Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)**: This page provides a deeper, more rigorous treatment of topics introduced there.
+- **[Distributions](distributions.md)**: Joint, marginal, and conditional distributions are concretely instantiated for specific distribution families.
+- **[Bayesian Inference](bayesian-inference.md)**: Bayes' theorem is the engine of Bayesian inference; this page provides the mathematical foundation.
+- **[Estimation Theory](estimation-theory.md)**: MLE and MAP estimation both build on conditional probability and likelihood.
+- **[Hypothesis Testing](hypothesis-testing.md)**: $p$-values and confidence intervals rely on probability axioms and conditional reasoning.
+
+## References
+
+1. Kolmogorov, A.N. (1933). *Foundations of the Theory of Probability*. Chelsea Publishing.
+2. Jaynes, E.T. (2003). *Probability Theory: The Logic of Science*. Cambridge University Press.
+3. Bishop, C.M. (2006). *Pattern Recognition and Machine Learning*, Chapter 1–2. Springer.
+4. Blitzstein, J.K. & Hwang, J. (2014). *Introduction to Probability*. CRC Press.

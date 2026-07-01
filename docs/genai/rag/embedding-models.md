@@ -1,0 +1,155 @@
+# Embedding Models
+
+## TL;DR
+
+An embedding model maps text (or images, code, etc.) into a dense vector in a high-dimensional space where semantic similarity corresponds to geometric proximity. In RAG, both documents and queries are embedded, and retrieval is done by finding the nearest vectors. Key properties: dimensionality, max input length, domain specificity, and speed. Popular models range from lightweight (`all-MiniLM-L6-v2`, 384d) to frontier (`text-embedding-3-large`, 3072d).
+
+## Intuition
+
+Imagine a giant library where every book is placed on a shelf based on its *meaning*, not its title. Books about cooking are near each other, far from books about quantum physics. An embedding model is the librarian that reads each book and decides where to shelve it. When you ask a question, the librarian reads your question and walks to the shelf where books on that topic live. The "distance" the librarian walks is the similarity score. A better librarian (better embedding model) places books more accurately, so you find relevant books faster.
+
+## How It Works
+
+### Architecture
+
+Modern text embedding models are typically **encoder-only Transformers** (BERT-style) with a pooling head:
+
+1. **Tokenization**: Text is split into subword tokens.
+2. **Transformer encoder**: Multiple self-attention layers produce contextualized token embeddings.
+3. **Pooling**: Token embeddings are aggregated into a single vector. Common strategies:
+   - **CLS token**: Use the `[CLS]` token's hidden state.
+   - **Mean pooling**: Average all token hidden states (most common for modern models).
+   - **Max pooling**: Element-wise max across tokens.
+4. **Normalization**: The output vector is L2-normalized so cosine similarity equals dot product.
+
+### Training
+
+Embedding models are trained with **contrastive learning**: pull semantically similar pairs close, push dissimilar pairs apart. The InfoNCE loss:
+
+$$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau)}{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau) + \sum_{j=1}^{N} \exp(\text{sim}(\mathbf{q}, \mathbf{d}_j^-) / \tau)}$$
+
+where $\mathbf{d}^+$ is a positive (relevant) document, $\mathbf{d}_j^-$ are negatives, and $\tau$ is a temperature parameter.
+
+Modern models (e.g., E5, GTE, BGE) use **instruction-tuned embeddings**: the input is prefixed with a task instruction like `"query: "` or `"passage: "` to improve task-specific performance.
+
+### Key Model Families
+
+| Model | Dimensions | Max Tokens | Notes |
+|-------|-----------|------------|-------|
+| `all-MiniLM-L6-v2` | 384 | 256 | Fast, good baseline, open-source |
+| `bge-large-en-v1.5` | 1024 | 512 | Strong open-source, instruction-tuned |
+| `text-embedding-3-small` | 1536 | 8191 | OpenAI, good cost/quality tradeoff |
+| `text-embedding-3-large` | 3072 | 8191 | OpenAI, best quality, supports dimensionality reduction |
+| `voyage-3` | 1024 | 32000 | Voyage AI, strong on code and long-context |
+| `cohere-embed-v3` | 1024 | 512 | Supports search_document / search_query prefixes |
+
+### Dimensionality Tradeoff
+
+Higher dimensions capture more semantic nuance but cost more to store and search:
+
+| Dimensions | Storage per 1M vectors | Search latency (approx) |
+|-----------|----------------------|------------------------|
+| 384 | ~1.5 GB | ~5ms |
+| 1024 | ~4 GB | ~15ms |
+| 3072 | ~12 GB | ~45ms |
+
+`text-embedding-3-large` supports **Matryoshka embeddings** — you can truncate to 256, 512, or 1024 dimensions with graceful quality degradation, enabling storage/speed tradeoffs without re-embedding.
+
+## Key Equations
+
+**Cosine similarity** (default for normalized embeddings):
+
+$$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{||\mathbf{a}|| \cdot ||\mathbf{b}||}$$
+
+For L2-normalized vectors, this simplifies to dot product:
+
+$$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$$
+
+**InfoNCE loss** (contrastive training objective):
+
+$$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathbf{q} \cdot \mathbf{d}^+ / \tau)}{\sum_{i=0}^{N} \exp(\mathbf{q} \cdot \mathbf{d}_i / \tau)}$$
+
+**Asymmetric embedding** (query vs. passage encoding):
+
+$$\mathbf{q} = f_{\text{query}}(\text{"query: "} + x), \quad \mathbf{d} = f_{\text{passage}}(\text{"passage: "} + y)$$
+
+This allows the model to learn different representations for queries (short, often ambiguous) and documents (long, typically more precise).
+
+## Code Implementation
+
+```python
+from sentence_transformers import SentenceTransformer
+import numpy as np
+
+# --- Using a local open-source model ---
+model = SentenceTransformer("BAAI/bge-large-en-v1.5")
+
+queries = ["What is retrieval-augmented generation?"]
+documents = [
+    "RAG combines retrieval with generation to reduce hallucination in LLMs.",
+    "The capital of France is Paris.",
+    "Vector databases store high-dimensional embeddings for similarity search.",
+]
+
+# Encode with instruction prefixes
+query_emb = model.encode(["query: " + q for q in queries], normalize_embeddings=True)
+doc_emb = model.encode(["passage: " + d for d in documents], normalize_embeddings=True)
+
+# Similarity search
+scores = query_emb @ doc_emb.T
+ranked = np.argsort(-scores[0])
+for idx in ranked:
+    print(f"Score: {scores[0][idx]:.4f} | {documents[idx]}")
+
+# --- Using OpenAI's API ---
+from openai import OpenAI
+client = OpenAI()
+
+response = client.embeddings.create(
+    model="text-embedding-3-large",
+    input=["What is RAG?", "RAG grounds LLMs in external knowledge."],
+    dimensions=1024,  # Matryoshka: use fewer dims to save storage
+)
+for item in response.data:
+    print(f"Index {item.index}: dim={len(item.embedding)}")
+```
+
+## Interview Angle
+
+- **"How do you choose an embedding model?"** — Consider: (1) domain (general vs. code vs. biomedical), (2) latency budget (local small model vs. API call), (3) max input length (need to embed long docs?), (4) dimensions (storage cost), (5) benchmark performance on MTEB leaderboard.
+- **"What's the difference between query and document embeddings?"** — Asymmetric encoding. Queries are short and ambiguous; documents are long and precise. Models like BGE and E5 use instruction prefixes to learn separate representations.
+- **"How do you handle embedding model upgrades?"** — You must re-embed the entire corpus. Design your pipeline to support dual-index (old + new) during migration and A/B test retrieval quality before cutting over.
+
+## Common Follow-Up Questions
+
+1. How do you evaluate embedding quality beyond cosine similarity?
+2. What is the MTEB leaderboard and how reliable is it?
+3. How do you handle multilingual embeddings?
+4. Can you use the same embedding model for text and images?
+5. What's the tradeoff between fine-tuning an embedding model vs. using a larger pre-trained one?
+
+## Common Mistakes
+
+- **Query-document asymmetry.** Using the same encoding for queries and documents when the model expects different prefixes (e.g., BGE uses `"query: "` and `"passage: "`).
+- **Ignoring max token length.** Passing 8000 tokens to a model with a 512-token limit silently truncates. Check your model's limit and chunk accordingly.
+- **Mixing embedding models.** Embedding the index with one model and querying with another produces meaningless similarity scores. Always use the same model for both.
+- **Not normalizing.** If embeddings aren't L2-normalized, cosine similarity and dot product give different results. Normalize or use the right metric.
+- **Over-trusting benchmarks.** MTEB scores are averages across diverse tasks. A model that scores well overall may underperform on your specific domain. Always evaluate on your own data.
+
+## System Design Angle
+
+Embedding model choice is a foundational system design decision:
+
+- **Latency**: A local model (e.g., `bge-base` on GPU) embeds in ~5ms. An API call (OpenAI, Cohere) takes 50-200ms + network. For real-time query embedding, local is preferred. For batch indexing, API is fine.
+- **Cost**: At scale, embedding billions of tokens via API adds up. $0.00013/1K tokens for `text-embedding-3-small` × 1B tokens = $130K. Self-hosted inference on a single A100 can reduce this 10-50x.
+- **Versioning**: Embedding model upgrades require full re-embedding. Design a migration pipeline: dual-write to old + new index, evaluate, then cut over. Store the model version alongside each vector.
+- **Dimensionality reduction**: Use Matryoshka embeddings or PCA to reduce dimensions for storage-constrained scenarios. 1024 → 256 dimensions saves 75% storage with ~2-5% quality loss.
+- **Multi-modal**: If your system handles images + text, consider a multi-modal embedding model (e.g., CLIP, Voyage Multimodal) so both modalities share a vector space.
+
+## Connections
+
+- **→ [RAG Fundamentals](rag-fundamentals.md)**: Embeddings power the retrieval step of RAG.
+- **→ [Chunking Strategies](chunking-strategies.md)**: Chunk size must fit within the embedding model's max input length.
+- **→ [Vector Databases](vector-databases.md)**: The embedding dimension determines vector DB storage and index configuration.
+- **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense retrieval uses embeddings; sparse retrieval uses token overlap. Hybrid combines both.
+- **→ [Reranking](reranking.md)**: Rerankers use cross-encoders (not bi-encoders like embeddings) for higher accuracy at higher cost.

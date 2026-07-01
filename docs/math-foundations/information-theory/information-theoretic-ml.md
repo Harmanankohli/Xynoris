@@ -1,0 +1,487 @@
+---
+title: "Information-Theoretic ML"
+tags:
+  - category: math-foundations
+  - difficulty: intermediate
+---
+
+# Information-Theoretic ML
+
+## TL;DR
+
+Information theory isn't just a mathematical curiosity — it directly shapes the objectives we optimize in modern ML. Cross-entropy loss *is* KL divergence (up to a constant). The VAE's ELBO decomposes into reconstruction + KL regularization. InfoNCE learns by maximizing a lower bound on mutual information. This page connects the abstract math to concrete ML objectives you'll encounter in interviews.
+
+## Intuition
+
+!!! tip "The Compression Lens"
+    Every ML model is a compressor. A good classifier compresses an image into a label, losing only the "irrelevant" information (background, lighting). A good generative model compresses data into a latent code, then decompresses. Information theory gives us the language to ask: *how many bits does this model need?* The best model is the one that achieves the best compression — it has learned the true structure of the data.
+
+## How It Works
+
+### Cross-Entropy Loss = KL Divergence + Constant
+
+This is the single most important information-theoretic fact for ML practitioners.
+
+Given true distribution $p$ and model distribution $q_\theta$, the cross-entropy loss is:
+
+$$H(p, q_\theta) = -\sum_x p(x) \log q_\theta(x)$$
+
+We can decompose this as:
+
+$$H(p, q_\theta) = -\sum_x p(x) \log p(x) + \sum_x p(x) \log \frac{p(x)}{q_\theta(x)} = H(p) + D_{\text{KL}}(p \| q_\theta)$$
+
+Since $H(p)$ is a constant with respect to $\theta$:
+
+$$\arg\min_\theta H(p, q_\theta) = \arg\min_\theta D_{\text{KL}}(p \| q_\theta)$$
+
+**In classification:** $p$ is the empirical label distribution (often one-hot), $q_\theta$ is the softmax output. Minimizing cross-entropy pushes the model distribution toward the true label distribution.
+
+**In language modeling:** $p$ is the true next-token distribution, $q_\theta$ is the model's predicted distribution. Perplexity $= 2^{H(p, q_\theta)}$ measures how "surprised" the model is.
+
+### ELBO and VAE: Full Derivation
+
+The **Evidence Lower Bound (ELBO)** is the core objective of variational autoencoders. Here's the complete derivation.
+
+**Goal:** Maximize the log-likelihood $\log p_\theta(x)$ of data $x$, but the marginal likelihood requires integrating over latent variables $z$:
+
+$$\log p_\theta(x) = \log \int p_\theta(x, z) \, dz$$
+
+This integral is intractable. We introduce a variational distribution $q_\phi(z|x)$ to approximate the true posterior $p_\theta(z|x)$.
+
+**Step 1:** Multiply and divide by $q_\phi(z|x)$:
+
+$$\log p_\theta(x) = \log \int p_\theta(x, z) \frac{q_\phi(z|x)}{q_\phi(z|x)} \, dz = \log \mathbb{E}_{z \sim q_\phi}\left[\frac{p_\theta(x, z)}{q_\phi(z|x)}\right]$$
+
+**Step 2:** Apply Jensen's inequality ($\log$ is concave):
+
+$$\log p_\theta(x) \geq \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x, z)}{q_\phi(z|x)}\right] = \text{ELBO}(\theta, \phi)$$
+
+**Step 3:** Decompose the ELBO:
+
+$$\text{ELBO} = \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x|z) p_\theta(z)}{q_\phi(z|x)}\right]$$
+
+$$= \mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)] + \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(z)}{q_\phi(z|x)}\right]$$
+
+$$= \underbrace{\mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)]}_{\text{Reconstruction}} - \underbrace{D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z))}_{\text{Regularization}}$$
+
+**Step 4:** Relate to log-likelihood:
+
+$$\log p_\theta(x) = \text{ELBO} + D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z|x))$$
+
+Since KL $\geq 0$, the ELBO is indeed a *lower bound*. Tightening the bound (reducing the gap) means $q_\phi$ better approximates the true posterior.
+
+**Interpretation of each term:**
+- **Reconstruction:** How well can we recover $x$ from the latent code $z$? (Expected log-likelihood under the encoder's distribution)
+- **Regularization:** How close is our approximate posterior $q_\phi(z|x)$ to the prior $p_\theta(z)$? (Usually $\mathcal{N}(0, I)$)
+
+**Reparameterization trick:** To backpropagate through the sampling step, write $z = \mu_\phi(x) + \sigma_\phi(x) \odot \epsilon$ where $\epsilon \sim \mathcal{N}(0, I)$. This moves the randomness outside the computation graph.
+
+### InfoNCE Loss and Mutual Information
+
+**InfoNCE** (Noise-Contrastive Estimation) is the objective behind contrastive learning methods like SimCLR, CLIP, and MoCo.
+
+Given a positive pair $(x, x^+)$ and $N-1$ negative pairs $\{x^-_i\}$, the InfoNCE loss is:
+
+$$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(f(x), f(x^+)) / \tau)}{\sum_{k=1}^{N} \exp(\text{sim}(f(x), f(x_k)) / \tau)}$$
+
+where $x_k$ ranges over the positive and all negatives, and $\tau$ is a temperature parameter.
+
+**Information-theoretic interpretation:** Minimizing InfoNCE maximizes a lower bound on mutual information:
+
+$$I(X; Y) \geq \log N - \mathcal{L}_{\text{InfoNCE}}$$
+
+**Proof sketch:** The InfoNCE loss is a cross-entropy for an $(N+1)$-way classification problem. The optimal classifier assigns probability proportional to $\frac{p(y|x)}{p(y)}$, and at optimality, the cross-entropy equals $\log N - I(X; Y)$. Therefore, minimizing the loss maximizes the MI lower bound.
+
+**Why this matters:**
+- The bound becomes tighter as $N$ increases (more negatives)
+- CLIP uses $N = \text{batch size}$ (tens of thousands), making the bound very tight
+- Temperature $\tau$ controls the sharpness of the similarity distribution
+
+### Information Bottleneck Principle
+
+The **information bottleneck** (Tishby et al., 2000) provides a framework for understanding what a neural network learns.
+
+Given input $X$, target $Y$, and learned representation $T$:
+
+$$\min_{p(t|x)} I(X; T) - \beta \, I(T; Y)$$
+
+- $I(X; T)$: compress the input (forget irrelevant details)
+- $I(T; Y)$: retain information about the target
+- $\beta$: trade-off between compression and prediction
+
+**Interpretation:** The optimal representation $T^*$ is the most compressed version of $X$ that still predicts $Y$ well. This is formalized rate-distortion theory applied to supervised learning.
+
+**Phase transition claim (controversial):** Tishby et al. hypothesized that deep networks undergo an "information bottleneck" phase transition — first fitting (increasing $I(T;Y)$), then compressing (decreasing $I(X;T)$). This was debated but remains influential.
+
+### Minimum Description Length (MDL)
+
+The **MDL principle** states that the best model is the one that gives the shortest total description:
+
+$$\text{Total code length} = \underbrace{L(\theta)}_{\text{model description}} + \underbrace{L(D|\theta)}_{\text{data given model}}$$
+
+**Connection to Bayesian inference:**
+
+$$-\log p(\theta|D) \propto -\log p(D|\theta) - \log p(\theta) = L(D|\theta) + L(\theta)$$
+
+where $L(\theta) = -\log p(\theta)$ is the code length for the parameters (prior) and $L(D|\theta) = -\log p(D|\theta)$ is the negative log-likelihood.
+
+MDL is formally equivalent to MAP estimation. It provides an information-theoretic justification for Occam's razor: simpler models (shorter $L(\theta)$) are preferred unless the data strongly supports complexity.
+
+### Rate-Distortion Theory
+
+**Rate-distortion theory** (Shannon, 1959) addresses: what is the minimum number of bits needed to represent data with at most a given distortion?
+
+$$R(D) = \min_{p(\hat{x}|x): \mathbb{E}[d(x,\hat{x})] \leq D} I(X; \hat{X})$$
+
+- $R(D)$: rate-distortion function (minimum bits for distortion $\leq D$)
+- $d(x, \hat{x})$: distortion measure (e.g., squared error)
+- $\hat{X}$: compressed representation
+
+**ML connection:** This is the theoretical foundation for lossy compression, and by extension, for understanding what autoencoders and VAEs learn. A VAE with a small latent dimension is performing rate-distortion optimization — it must compress aggressively, losing only the information that doesn't affect reconstruction quality.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    subgraph "ELBO Decomposition"
+        LP["log p(x) — Log-Likelihood"]
+        ELBO["ELBO(θ, φ)"]
+        KL_VAE["D_KL(q_φ(z|x) ‖ p(z))<br/>Regularization"]
+        REC["E[log p_θ(x|z)]<br/>Reconstruction"]
+        GAP["D_KL(q_φ(z|x) ‖ p(z|x))<br/>Gap ≥ 0"]
+    end
+
+    LP -->|"= ELBO + gap"| ELBO
+    ELBO -->|"= REC - KL"| REC
+    ELBO --> KL_VAE
+    LP --> GAP
+    GAP -->|"lower bound"| ELBO
+
+    subgraph "InfoNCE Interpretation"
+        INCE["InfoNCE Loss"]
+        MI["I(X; Y) ≥ log N - L_InfoNCE"]
+        CONTRAST["Contrastive Learning<br/>SimCLR, CLIP, MoCo"]
+    end
+
+    INCE -->|"bounds"| MI
+    MI -->|"objective of"| CONTRAST
+
+    subgraph "Information Bottleneck"
+        IB["min I(X;T) - β·I(T;Y)"]
+        COMPRESS["Compress X → T"]
+        PREDICT["Predict Y from T"]
+    end
+
+    IB --> COMPRESS
+    IB --> PREDICT
+
+    subgraph "MDL Principle"
+        MDL["L(θ) + L(D|θ)<br/>= shortest description"]
+        MAP["Equivalent to MAP"]
+    end
+
+    MDL -->|"formally equivalent"| MAP
+
+    style LP fill:#e1f5fe
+    style ELBO fill:#fff3e0
+    style KL_VAE fill:#fce4ec
+    style REC fill:#e8f5e9
+    style INCE fill:#f3e5f5
+    style MI fill:#fff9c4
+    style IB fill:#e0f7fa
+    style MDL fill:#ffebee
+```
+
+## Key Equations
+
+1. **Cross-Entropy = Entropy + KL:** $H(p, q_\theta) = H(p) + D_{\text{KL}}(p \| q_\theta)$ — the fundamental decomposition connecting loss to divergence
+2. **ELBO:** $\mathcal{L}(\theta, \phi) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{\text{KL}}(q_\phi(z|x) \| p(z))$ — VAE objective = reconstruction - regularization
+3. **Log-Likelihood Decomposition:** $\log p_\theta(x) = \text{ELBO} + D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z|x))$ — ELBO is a lower bound; gap is posterior KL
+4. **Reparameterization:** $z = \mu_\phi(x) + \sigma_\phi(x) \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$ — enables gradient flow through sampling
+5. **InfoNCE Bound:** $I(X; Y) \geq \log N - \mathcal{L}_{\text{InfoNCE}}$ — contrastive learning maximizes a MI lower bound
+6. **InfoNCE Loss:** $\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(s_{+}/\tau)}{\sum_k \exp(s_k/\tau)}$ — softmax over positive/negative similarities
+7. **Information Bottleneck:** $\min_{p(t|x)} I(X; T) - \beta \, I(T; Y)$ — optimal representation balances compression and prediction
+8. **MDL Total Cost:** $L_{\text{total}} = L(\theta) + L(D|\theta) = -\log p(\theta) - \log p(D|\theta)$ — shortest description = MAP estimate
+9. **Rate-Distortion:** $R(D) = \min_{p(\hat{x}|x): \mathbb{E}[d] \leq D} I(X; \hat{X})$ — minimum bits for maximum distortion $D$
+10. **Variational Free Energy:** $\mathcal{F} = \text{ELBO} = -D_{\text{KL}}(q \| p) + \text{const}$ — alternative name for negative ELBO in variational Bayes
+
+## Code Implementation
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import numpy as np
+
+
+def cross_entropy_from_kl(
+    p: np.ndarray, 
+    q: np.ndarray
+) -> tuple[float, float, float]:
+    """Verify: H(p, q) = H(p) + D_KL(p || q).
+    
+    Args:
+        p: True distribution.
+        q: Predicted distribution.
+    Returns:
+        Tuple of (cross_entropy, entropy, kl_divergence).
+    """
+    p, q = np.asarray(p, dtype=np.float64), np.asarray(q, dtype=np.float64)
+    mask = (p > 0) & (q > 0)
+    
+    entropy = -np.sum(p[mask] * np.log2(p[mask]))
+    kl = np.sum(p[mask] * np.log2(p[mask] / q[mask]))
+    cross_ent = -np.sum(p[mask] * np.log2(q[mask]))
+    
+    return cross_ent, entropy, kl
+
+
+def elbo_loss(
+    x_recon: torch.Tensor,
+    x: torch.Tensor,
+    mu: torch.Tensor,
+    log_var: torch.Tensor,
+    beta: float = 1.0
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Compute ELBO loss for a VAE.
+    
+    Args:
+        x_recon: Reconstructed input (decoder output).
+        x: Original input.
+        mu: Mean of approximate posterior q(z|x).
+        log_var: Log-variance of approximate posterior.
+        beta: Weight on KL term (beta-VAE).
+    Returns:
+        Tuple of (total_loss, reconstruction_loss, kl_divergence).
+    """
+    # Reconstruction: negative log-likelihood (binary cross-entropy for Bernoulli)
+    recon_loss = F.binary_cross_entropy(x_recon, x, reduction='sum')
+    
+    # KL divergence: D_KL(q(z|x) || p(z)) where p(z) = N(0, I)
+    # Closed form for Gaussian: -0.5 * sum(1 + log(sigma^2) - mu^2 - sigma^2)
+    kl_loss = -0.5 * torch.sum(1 + log_var - mu.pow(2) - log_var.exp())
+    
+    # ELBO = -recon - kl (we minimize negative ELBO)
+    total_loss = recon_loss + beta * kl_loss
+    
+    return total_loss, recon_loss, kl_loss
+
+
+def info_nce_loss(
+    z_i: torch.Tensor, 
+    z_j: torch.Tensor, 
+    temperature: float = 0.07
+) -> torch.Tensor:
+    """Compute InfoNCE loss (SimCLR-style).
+    
+    Args:
+        z_i: Embeddings of view 1, shape (N, D).
+        z_j: Embeddings of view 2, shape (N, D).
+        temperature: Temperature parameter.
+    Returns:
+        Scalar InfoNCE loss.
+    """
+    batch_size = z_i.shape[0]
+    
+    # L2 normalize
+    z_i = F.normalize(z_i, dim=1)
+    z_j = F.normalize(z_j, dim=1)
+    
+    # Concatenate: positive pairs are (z_i[k], z_j[k])
+    z = torch.cat([z_i, z_j], dim=0)  # (2N, D)
+    
+    # Similarity matrix
+    sim_matrix = torch.mm(z, z.t()) / temperature  # (2N, 2N)
+    
+    # Mask out self-similarity
+    mask = torch.eye(2 * batch_size, device=z.device, dtype=torch.bool)
+    sim_matrix.masked_fill_(mask, float('-inf'))
+    
+    # Positive pair indices: (k, k+N) and (k+N, k)
+    pos_indices = torch.cat([
+        torch.arange(batch_size, 2 * batch_size),
+        torch.arange(0, batch_size)
+    ])
+    
+    # InfoNCE: log softmax over all negatives
+    loss = F.cross_entropy(sim_matrix, pos_indices)
+    
+    return loss
+
+
+def mutual_information_lb(
+    joint: np.ndarray, 
+    num_samples: int = 1000
+) -> float:
+    """Compute InfoNCE-based MI lower bound from joint distribution.
+    
+    Args:
+        joint: Joint distribution P(X, Y), shape (|X|, |Y|).
+        num_samples: Number of negative samples.
+    Returns:
+        Lower bound on mutual information in nats.
+    """
+    # Sample from joint and marginals
+    p_x = joint.sum(axis=1)
+    p_y = joint.sum(axis=0)
+    
+    x_vals, y_vals = joint.shape
+    x_range = np.arange(x_vals)
+    y_range = np.arange(y_vals)
+    
+    # Positive samples from joint
+    x_pos = np.random.choice(x_range, size=num_samples, p=p_x)
+    y_pos = np.random.choice(y_range, size=num_samples, p=p_y[joint[x_pos].argmax(axis=1)])
+    
+    # For each positive, sample negatives from marginal p(y)
+    mi_lb = 0.0
+    for i in range(num_samples):
+        # Positive log-prob
+        log_p_pos = np.log(joint[x_pos[i], y_pos[i]] + 1e-15)
+        
+        # Negatives from p(y)
+        neg_y = np.random.choice(y_range, size=num_samples - 1, p=p_y)
+        log_p_neg = np.log(joint[x_pos[i], neg_y] + 1e-15)
+        
+        # InfoNCE bound
+        numerator = np.exp(log_p_pos)
+        denominator = numerator + np.sum(np.exp(log_p_neg))
+        mi_lb += np.log(numerator / denominator + 1e-15)
+    
+    mi_lb = -mi_lb / num_samples + np.log(num_samples)
+    return mi_lb
+
+
+def information_bottleneck_tradeoff(
+    mi_xt: float, 
+    mi_ty: float, 
+    beta: float
+) -> float:
+    """Compute information bottleneck objective.
+    
+    Args:
+        mi_xt: I(X; T) — compression term.
+        mi_ty: I(T; Y) — prediction term.
+        beta: Trade-off parameter.
+    Returns:
+        IB objective value (to minimize).
+    """
+    return mi_xt - beta * mi_ty
+
+
+# --- Demo ---
+if __name__ == "__main__":
+    print("=" * 60)
+    print("1. Cross-Entropy Decomposition")
+    print("=" * 60)
+    p = np.array([0.7, 0.2, 0.1])
+    q = np.array([0.5, 0.3, 0.2])
+    ce, ent, kl = cross_entropy_from_kl(p, q)
+    print(f"  H(p)       = {ent:.4f} bits")
+    print(f"  D_KL(p||q) = {kl:.4f} bits")
+    print(f"  H(p,q)     = {ce:.4f} bits")
+    print(f"  H(p) + KL  = {ent + kl:.4f} bits")
+    print(f"  Match: {np.isclose(ce, ent + kl)}")
+    
+    print(f"\n{'=' * 60}")
+    print("2. ELBO Components")
+    print("=" * 60)
+    # Simulated VAE outputs
+    x = torch.bernoulli(torch.ones(32, 784) * 0.5)
+    x_recon = torch.sigmoid(torch.randn(32, 784))
+    mu = torch.randn(32, 20)
+    log_var = torch.randn(32, 20)
+    
+    total, recon, kl_div = elbo_loss(x_recon, x, mu, log_var)
+    print(f"  Reconstruction loss: {recon.item():.2f}")
+    print(f"  KL divergence:       {kl_div.item():.2f}")
+    print(f"  Total (neg ELBO):    {total.item():.2f}")
+    
+    # Beta-VAE: higher beta = more regularization
+    for beta in [0.1, 1.0, 4.0]:
+        total_b, _, kl_b = elbo_loss(x_recon, x, mu, log_var, beta=beta)
+        print(f"  β={beta}: total={total_b.item():.2f}, KL={kl_b.item():.2f}")
+    
+    print(f"\n{'=' * 60}")
+    print("3. InfoNCE Loss")
+    print("=" * 60)
+    z_i = torch.randn(16, 128)
+    z_j = z_i + 0.1 * torch.randn(16, 128)  # noisy positive pairs
+    loss = info_nce_loss(z_i, z_j, temperature=0.07)
+    print(f"  InfoNCE loss: {loss.item():.4f}")
+    print(f"  MI lower bound: ≥ {np.log(16) - loss.item():.4f} nats")
+    
+    print(f"\n{'=' * 60}")
+    print("4. Information Bottleneck Trade-off")
+    print("=" * 60)
+    for beta in [0.01, 0.1, 1.0, 10.0]:
+        obj = information_bottleneck_tradeoff(2.0, 1.5, beta)
+        print(f"  β={beta:>5}: I(X;T)=2.0, I(T;Y)=1.5, IB={obj:.3f}")
+    
+    print(f"\n{'=' * 60}")
+    print("5. MDL ↔ MAP Connection")
+    print("=" * 60)
+    # Prior: N(0, 1), Likelihood: N(theta, 1)
+    theta_map = 3.0
+    prior_bits = 0.5 * theta_map**2 / (2 * 1.0)  # -log p(theta) up to const
+    data_bits = 0.5 * (theta_map - 2.5)**2 / (2 * 1.0)  # -log p(D|theta) up to const
+    print(f"  Prior code length L(θ):     {prior_bits:.3f} nats")
+    print(f"  Data code length L(D|θ):    {data_bits:.3f} nats")
+    print(f"  Total MDL = MAP objective:  {prior_bits + data_bits:.3f} nats")
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Ask"
+    - **"Derive the ELBO from scratch."** — Start with $\log p(x) = \log \int p(x,z) dz$, introduce $q(z|x)$, apply Jensen's inequality, decompose into reconstruction + KL. This is a *must-know* derivation — practice it until you can write it in under 3 minutes.
+    
+    - **"What is InfoNCE optimizing for?"** — It maximizes a lower bound on mutual information $I(X; Y) \geq \log N - \mathcal{L}_{\text{InfoNCE}}$. The bound tightens with more negatives. In CLIP, this means maximizing image-text mutual information across a batch of 32K+ pairs.
+    
+    - **"Why does the VAE posterior collapse? How do you fix it?"** — The KL term dominates early in training, pushing $q_\phi(z|x)$ toward the prior before the decoder learns to use $z$. Fixes: KL annealing (gradually increase $\beta$ from 0 to 1), free bits (KL per-dimension minimum), or using a more expressive posterior (normalizing flows, IAF).
+    
+    - **"What's the connection between cross-entropy loss and KL divergence?"** — $H(p, q) = H(p) + D_{\text{KL}}(p \| q)$. Since $H(p)$ is constant, minimizing cross-entropy = minimizing forward KL. This is why CE loss works for maximum likelihood.
+
+## Common Follow-Up Questions
+
+!!! question "Q1: Why does the ELBO use KL to the prior instead of KL to the true posterior?"
+    Because the true posterior $p_\theta(z|x)$ is intractable — that's the whole reason we need variational inference. We use the tractable prior $p(z) = \mathcal{N}(0, I)$ as the anchor. The KL to the prior regularizes the approximate posterior; the KL to the true posterior is the *gap* we can't compute.
+
+!!! question "Q2: How does temperature in InfoNCE affect what the model learns?"
+    Lower temperature $\tau$ makes the softmax sharper, focusing on hard negatives and learning more discriminative features but risking training instability. Higher $\tau$ smooths the distribution, treating all negatives more equally. CLIP uses $\tau = 0.01$ (learned); SimCLR uses $\tau = 0.07$. There's a learned temperature parameter that effectively adjusts the scale of the embedding space.
+
+!!! question "Q3: Is the information bottleneck principle still accepted?"
+    The original "phase transition" claim (fitting then compressing) was challenged by Saxe et al. (2018), who showed it's an artifact of using saturating nonlinearities. However, the information bottleneck *framework* remains valuable as a way to think about representation learning, even if the specific dynamics claim is debated.
+
+!!! question "Q4: What's the difference between beta-VAE and standard VAE?"
+    Beta-VAE uses $\mathcal{L} = \mathbb{E}[\log p(x|z)] - \beta \, D_{\text{KL}}(q \| p)$ with $\beta > 1$. This increases the weight on the KL term, forcing more disentangled representations at the cost of reconstruction quality. $\beta < 1$ gives better reconstruction but less structured latent spaces. The original VAE uses $\beta = 1$.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out For These"
+    1. **Confusing forward and reverse KL in VAEs:** The VAE uses *reverse* KL $D_{\text{KL}}(q_\phi \| p_\theta)$ — this is mode-seeking, which is why VAEs tend to produce blurry samples (they average over modes rather than capturing sharp details).
+    
+    2. **Forgetting the reparameterization trick:** Without it, you can't backpropagate through the sampling step $z \sim q_\phi(z|x)$. The trick $z = \mu + \sigma \odot \epsilon$ moves stochasticity out of the computation graph.
+    
+    3. **Thinking InfoNCE directly estimates MI:** InfoNCE provides a *lower bound* that's biased downward. The bound is loose when $N$ is small. Don't interpret InfoNCE values as true MI values.
+    
+    4. **Assuming posterior collapse means the model is broken:** Sometimes $D_{\text{KL}} \approx 0$ is fine if the decoder can reconstruct well without $z$ (e.g., autoregressive decoders). The model has simply found that $z$ isn't useful.
+    
+    5. **Confusing bits and nats in ELBO derivations:** Use natural log (nats) consistently in code. The $\log 2$ conversion factor only matters when comparing to information-theoretic results.
+
+## Connections
+
+- **[Entropy & KL Divergence](./entropy-kl-divergence.md):** Foundational definitions and intuitions for all information-theoretic quantities used here.
+- **[Autoencoders & VAEs](../../deep-learning/architectures/autoencoders-vaes.md):** VAE architecture, training procedure, and practical tips beyond the mathematical formulation.
+- **[Loss Functions](../../deep-learning/neural-network-basics/loss-functions.md):** Cross-entropy, focal loss, contrastive losses — the practical implementations of these theoretical objectives.
+- **[Bayesian Inference](../probability-statistics/bayesian-inference.md):** Variational inference as approximate Bayesian computation; the connection between ELBO and marginal likelihood.
+- **[RLHF & DPO](../../nlp/fine-tuning/rlhf-dpo.md):** KL penalty in RLHF is the same divergence; DPO's implicit reward model relates to the information bottleneck.
+
+## References
+
+1. Kingma, D. P., & Welling, M. (2014). Auto-Encoding Variational Bayes. *ICLR*. — The original VAE paper with the ELBO derivation.
+2. Oord, A. V. D., Li, Y., & Vinyals, O. (2018). Representation Learning with Contrastive Predictive Coding. *arXiv:1807.03748*. — InfoNCE introduction.
+3. Tishby, N., Pereira, F. C., & Bialek, W. (2000). The Information Bottleneck Method. *arXiv:physics/0004057*. — Foundational IB paper.
+4. Radford, A., et al. (2021). Learning Transferable Visual Models From Natural Language Supervision. *ICML*. — CLIP, which uses InfoNCE at scale.
+5. Saxe, A. M., et al. (2018). On the information bottleneck theory of deep learning. *ICLR*. — Challenges to the IB phase transition claim.
+6. Rissanen, J. (1978). Modeling by shortest data description. *Automatica*, 14(5), 465–471. — MDL principle.
+7. Burgess, C. P., et al. (2018). Understanding disentangling in $\beta$-VAE. *arXiv:1804.03599*. — Beta-VAE analysis.

@@ -1,0 +1,298 @@
+---
+title: "Design a Voice AI Assistant"
+tags:
+  - genai
+  - voice-ai
+  - asr
+  - tts
+  - real-time
+  - telephony
+  - customer-service
+---
+
+# Design a Voice AI Assistant
+
+## Problem Statement
+
+> **Interviewer prompt:** Design a real-time voice AI assistant for customer service that handles phone calls. The system must process streaming speech (ASR), generate intelligent responses via an LLM, and deliver natural-sounding speech (TTS) — all within a conversational turn-taking framework. Target <1 second end-to-end latency per turn, support mid-conversation function calling (e.g., look up order status), and handle 10K concurrent calls.
+
+## Clarifying Questions to Ask
+
+- **Telephony**: Is this PSTN/SIP-based (traditional phone), WebRTC (browser), or both? Must we integrate with an existing IVR or call center platform?
+- **Interruptions**: Can the user interrupt the AI mid-sentence (barge-in)? How should the system handle overlapping speech?
+- **Emotion**: Must the system detect caller emotion (frustration, confusion) and adapt its behavior?
+- **Escalation**: When and how does the system hand off to a human agent? Seamless transfer with context?
+- **Languages**: Monolingual or multilingual? If multilingual, is language auto-detected or selected by the caller?
+
+## High-Level Architecture
+
+```mermaid
+graph TD
+    A[Phone Call<br/>SIP / WebRTC] --> B[Media Server<br/>Twilio / FreeSWITCH]
+    B --> C[Streaming ASR<br/>Deepgram / Whisper]
+    C --> D[Partial Transcript]
+    D --> E[Turn Detector<br/>VAD + Semantic]
+    E -->|Turn complete| F[LLM Response<br/>Generator]
+    F --> G[Function Calling<br/>Tool Execution]
+    G -->|Tool result| F
+    F -->|Final response| H[Streaming TTS<br/>ElevenLabs / XTTS]
+    H --> I[Audio Stream<br/>to Caller]
+    B --> I
+
+    J[Emotion Detector] --> D
+    J --> F
+
+    K[Conversation State<br/>Manager]
+    K --> F
+    K --> L[CRM / Order DB]
+
+    M[Escalation<br/>Manager]
+    F --> M
+    M -->|Transfer| N[Human Agent<br/>with Context]
+```
+
+## Step 1: Problem Formulation
+
+### ML Framing
+
+This is a **real-time multimodal conversational system** with three core ML components and a control layer:
+
+1. **Automatic Speech Recognition (ASR)**: Streaming speech-to-text with partial results, optimized for low latency.
+2. **Language Model (LLM)**: Response generation with function calling for real-time information retrieval.
+3. **Text-to-Speech (TTS)**: Streaming speech synthesis with natural prosody and emotion.
+4. **Turn management**: Voice Activity Detection (VAD) + semantic understanding to detect turn boundaries, including barge-in handling.
+
+### Latency Budget
+
+```
+Target: <1 second from user stops speaking to AI starts responding
+
+User stops speaking
+  → VAD detects silence: 200ms (configurable)
+  → ASR finalizes transcript: 100ms
+  → Turn detection + LLM first token: 300ms
+  → TTS first audio chunk: 150ms
+  → Network jitter buffer: 100ms
+  → Total: ~850ms
+```
+
+### Evaluation Metrics
+
+| Metric | Target |
+|--------|--------|
+| End-to-end latency (turn) | <1 sec (p50), <1.5 sec (p99) |
+| ASR Word Error Rate (WER) | <8% |
+| Task completion rate | >75% |
+| Caller satisfaction (CSAT) | >4.0/5.0 |
+| Escalation rate | <25% |
+| Barge-in handling accuracy | >90% |
+| Emotion detection accuracy | >80% |
+| Concurrent calls | 10,000 |
+
+## Step 2: Data
+
+### Audio Pipeline
+
+- **Input format**: 8kHz μ-law (PSTN) or 16kHz PCM (WebRTC). Resample to 16kHz PCM for ASR.
+- **Codec**: G.711 for PSTN, Opus for WebRTC. Transcode at the media server.
+- **Buffering**: 20ms audio frames. Accumulate until VAD detects speech onset, then stream to ASR.
+
+### ASR Training / Fine-tuning Data
+
+- **Base model**: Whisper Large-v3 or Deepgram Nova-2 (API). Fine-tune on domain-specific audio.
+- **Domain adaptation**: 10K hours of customer service calls with transcripts. Include product names, account numbers, and domain jargon.
+- **Noise robustness**: Augment training data with background noise (cafe, car, street) at varying SNRs.
+
+### Conversation Training Data
+
+- **Historical calls**: 100K+ transcribed customer service calls with resolution labels.
+- **Intent taxonomy**: 50+ customer intents (order_status, return_request, billing_question, complaint, etc.).
+- **Function call annotations**: 20K examples of (transcript, expected_tool_call, result) triples for fine-tuning the LLM's function calling.
+
+### TTS Voice Data
+
+- **Voice cloning**: 30 minutes of clean audio from a professional voice actor.
+- **Base model**: ElevenLabs, Azure Neural TTS, or open-source XTTS-v2.
+- **SSML support**: Control pauses, emphasis, pronunciation for domain-specific terms.
+
+## Step 3: Model
+
+### Streaming ASR
+
+- **Model**: Deepgram Nova-2 (API, fastest) or Whisper Large-v3 (self-hosted, most accurate).
+- **Streaming**: Use WebSocket-based streaming. ASR returns partial transcripts every 200ms as the user speaks.
+- **Endpointing**: Detect end-of-turn via silence duration (>500ms of silence after speech → turn complete).
+- **Latency**: ~100ms from final audio frame to finalized transcript.
+
+### Turn Detection
+
+- **VAD (Voice Activity Detection)**: Silero VAD or WebRTC VAD. Detects speech vs. silence in real-time.
+- **Semantic turn detection**: The LLM predicts whether the user has finished their thought (vs. pausing mid-sentence). Uses the partial transcript + silence duration as input.
+- **Barge-in**: If the user starts speaking while the AI is generating TTS, immediately stop TTS and switch to listening mode. Detect barge-in via VAD on the caller's audio stream.
+
+### LLM Response Generator
+
+- **Model**: GPT-4o-mini (API) or Llama-3-8B (self-hosted). Optimized for short, conversational responses.
+- **Prompt template**:
+
+```
+You are a helpful customer service voice assistant for {company_name}.
+Keep responses concise (1-3 sentences). Speak naturally — avoid bullet points, lists, or markdown.
+If you need to look up information, use the available tools.
+If you cannot help, offer to transfer to a human agent.
+
+Conversation so far:
+{conversation_history}
+
+Customer just said: {latest_transcript}
+```
+
+- **Streaming generation**: Start TTS as soon as the first sentence is complete. Don't wait for the full response.
+- **Function calling**: Define tools for common actions:
+
+```json
+{
+  "tools": [
+    {"name": "lookup_order", "parameters": {"order_id": "string"}},
+    {"name": "check_balance", "parameters": {"account_id": "string"}},
+    {"name": "process_return", "parameters": {"order_id": "string", "reason": "string"}},
+    {"name": "transfer_to_agent", "parameters": {"reason": "string"}}
+  ]
+}
+```
+
+### Streaming TTS
+
+- **Model**: ElevenLabs (API, highest quality) or XTTS-v2 (self-hosted, lower cost).
+- **Streaming**: Accept text chunks (sentence-by-sentence) and stream audio back. First audio chunk within 150ms of receiving text.
+- **Prosody control**: Adjust speaking rate, pitch, and emphasis based on content (questions vs. statements) and detected emotion.
+- **Latency**: ~150ms for first audio chunk, real-time streaming thereafter.
+
+### Emotion Detection
+
+- **Model**: Fine-tuned Wav2Vec2-base on emotional speech data. Classifies into: neutral, happy, frustrated, confused, angry.
+- **Input**: 2-second audio windows from the caller's stream.
+- **Output**: Emotion label + confidence. Fed to the LLM as context for tone adaptation.
+
+## Step 4: Serving & Inference
+
+### Call Flow
+
+```
+Incoming call (10K concurrent, ~100 new calls/sec)
+  → Media server accepts SIP/WebRTC connection: ~50ms
+  → ASR streaming session created: ~20ms
+  → Welcome message (pre-cached TTS): immediate
+  → User speaks → streaming ASR → partial transcripts
+  → VAD detects silence (500ms) → turn complete
+  → LLM processes transcript + context: ~300ms (TTFT)
+  → LLM streams response → TTS streams audio
+  → Audio plays to caller in real-time
+  → Repeat for each turn (avg 5 turns per call)
+  → Call ends or escalates to human agent
+```
+
+### Scale Numbers
+
+| Metric | Value |
+|--------|-------|
+| Concurrent calls | 10,000 |
+| New calls per second | 100 |
+| Average call duration | 3 minutes |
+| Average turns per call | 5 |
+| ASR instances | 50 (GPU, streaming) |
+| LLM calls per second | ~500 (5 turns × 100 calls/sec) |
+| TTS instances | 30 (GPU, streaming) |
+| Media servers | 20 (CPU, handles SIP/WebRTC) |
+| End-to-end latency (p50) | <1 sec |
+| End-to-end latency (p99) | <1.5 sec |
+
+### Infrastructure
+
+- **Media server**: FreeSWITCH or Twilio (managed). Handles SIP registration, audio routing, codec transcoding.
+- **ASR**: Deepgram API (managed) or self-hosted Whisper on A10G GPUs. Each GPU handles ~200 concurrent streams.
+- **LLM**: vLLM on 4× A100 GPUs with continuous batching. Or API calls to GPT-4o-mini.
+- **TTS**: ElevenLabs API or self-hosted XTTS-v2 on A10G GPUs. Each GPU handles ~300 concurrent streams.
+- **State store**: Redis for call state + conversation history. TTL: 1 hour post-call.
+
+!!! warning "Cost at Scale"
+    At 10K concurrent calls with managed APIs (Deepgram + GPT-4o-mini + ElevenLabs), costs can exceed $50K/month. Self-hosting ASR and TTS on dedicated GPUs reduces this by 60–80%, but requires GPU infrastructure management.
+
+## Step 5: Evaluation & Iteration
+
+### Offline Evaluation
+
+- **ASR accuracy**: 1K hours of test audio with reference transcripts. Measure WER overall and per-intent.
+- **Response quality**: 500 conversation transcripts evaluated by humans. Score accuracy, helpfulness, naturalness.
+- **Function calling**: 2K test cases with expected tool calls. Measure exact match and parameter accuracy.
+- **TTS quality**: MOS (Mean Opinion Score) test with 100 listeners. Target: >4.0/5.0.
+
+### Online Metrics
+
+- **Task completion rate**: % of calls where the customer's issue is resolved without escalation.
+- **CSAT**: Post-call survey (1-5 scale). Target: >4.0.
+- **Average handle time**: Total call duration. Target: <3 minutes.
+- **Escalation rate**: % of calls transferred to human agents. Target: <25%.
+- **Barge-in success rate**: % of barge-in events handled correctly (AI stops speaking, listens).
+
+### Continuous Improvement
+
+- **Transcript mining**: Cluster failed calls (low CSAT, escalation). Identify common failure patterns.
+- **ASR error analysis**: Track ASR errors by domain term. Add custom vocabulary for frequently misrecognized words.
+- **Response tuning**: A/B test different prompt templates, response lengths, and tones.
+
+## Step 6: Edge Cases & Scale
+
+### Interruptions & Barge-in
+
+- When the caller starts speaking while the AI is talking, immediately stop TTS playback and switch to listening.
+- Flush the TTS buffer to avoid playing stale audio.
+- If the interruption is brief (<500ms), treat it as a false positive and resume TTS.
+
+### Background Noise & Accents
+
+- ASR must handle background noise (street, car, cafe). Use noise-robust models and audio preprocessing (noise suppression via RNNoise).
+- Accent diversity: Fine-tune ASR on diverse accent data. Track WER by accent and flag disparities.
+
+### Network Latency & Jitter
+
+- Audio jitter buffer: 50–100ms to smooth out network fluctuations.
+- If network latency exceeds 300ms, degrade gracefully by increasing VAD silence threshold (allow longer pauses before assuming turn end).
+
+### Multi-Language
+
+- Auto-detect language from the first 5 seconds of speech using a language identification model.
+- Switch ASR and TTS to the detected language. LLM handles multilingual via system prompt.
+
+### Call Recording & Compliance
+
+- Record all calls for quality assurance and compliance. Store recordings encrypted with 90-day retention.
+- Disclose recording at the start of the call (pre-cached TTS message).
+- PCI-DSS: If handling payment info, pause recording during credit card entry and use DTMF for secure input.
+
+### Escalation to Human Agent
+
+- Transfer triggers: customer explicitly requests human, AI fails 3 consecutive turns, detected frustration >0.8 confidence, policy requirement (e.g., legal dispute).
+- Transfer flow: Warm transfer — AI briefs the human agent with conversation summary before connecting the caller.
+- Context handoff: Pass full transcript, extracted entities, emotion trajectory, and attempted actions.
+
+## Common Mistakes
+
+1. **No streaming pipeline**: Processing the full audio before responding adds 2–5 seconds of latency. Always stream ASR → LLM → TTS.
+2. **Ignoring barge-in**: If the AI keeps talking when the user tries to interrupt, the experience feels robotic. Implement barge-in detection from day one.
+3. **Long AI responses**: Voice responses should be 1-3 sentences. Bullet points and long explanations don't work in audio.
+4. **No domain vocabulary**: ASR will misrecognize product names, account numbers, and jargon. Add custom vocabulary and pronunciation guides.
+5. **Synchronous tool calls**: Making the caller wait while the AI looks up order info adds latency. Stream the first part of the response while the tool call executes.
+
+## 30-Minute Walkthrough Outline
+
+| Time | Section | Key Points |
+|------|---------|------------|
+| 0–3 min | Problem & Requirements | 10K concurrent calls, <1s latency, voice AI for customer service |
+| 3–7 min | Audio Pipeline | SIP/WebRTC → media server → streaming ASR → partial transcripts |
+| 7–11 min | Turn Management | VAD, semantic turn detection, barge-in handling, silence thresholds |
+| 11–15 min | LLM Response | Streaming generation, function calling, concise voice-optimized prompts |
+| 15–19 min | TTS Delivery | Streaming synthesis, prosody control, emotion-aware tone |
+| 19–23 min | Scale & Infrastructure | 10K concurrent calls, GPU allocation, API vs. self-hosted cost tradeoff |
+| 23–27 min | Edge Cases | Barge-in, background noise, accents, network jitter, multi-language |
+| 27–30 min | Evaluation & Escalation | Task completion, CSAT, warm transfer to human, continuous improvement |

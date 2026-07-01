@@ -1,0 +1,280 @@
+# Support Vector Machines
+
+## TL;DR
+
+Support Vector Machines (SVMs) find the optimal hyperplane that separates classes with the maximum margin — the widest possible gap between the closest data points of each class (support vectors). For non-linearly separable data, SVMs use the kernel trick to implicitly map features into higher-dimensional spaces where a linear separator exists. SVMs are powerful for small-to-medium datasets with clear margin structure.
+
+## Intuition
+
+Imagine two groups of points on a table separated by a gap. You slide a ruler between them and rotate it to find the position where the ruler is as far as possible from the nearest point on either side. Those nearest points are the "support vectors" — they're the only ones that matter. Move any other point, and the ruler doesn't change.
+
+For data that isn't linearly separable (like a circle of red points inside a ring of blue), imagine tossing the table into the air — when viewed from above, the points might become linearly separable in this new 3D view. The kernel trick does this transformation without actually computing the 3D coordinates.
+
+## How It Works
+
+### Hard Margin SVM
+
+For linearly separable data, the SVM finds the hyperplane $\mathbf{w}^T\mathbf{x} + b = 0$ that maximizes the margin:
+
+$$\max_{\mathbf{w}, b} \frac{2}{\|\mathbf{w}\|} \quad \text{subject to} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 \;\forall\, i$$
+
+Equivalently (primal form):
+
+$$\min_{\mathbf{w}, b} \frac{1}{2}\|\mathbf{w}\|^2 \quad \text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$$
+
+### Soft Margin SVM
+
+Real data is rarely perfectly separable. The soft margin allows violations with a penalty:
+
+$$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{m}\xi_i$$
+
+$$\text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 - \xi_i, \quad \xi_i \geq 0$$
+
+where $\xi_i$ are slack variables (margin violations) and $C$ controls the tradeoff:
+- **Large $C$:** narrow margin, fewer violations (risk of overfitting)
+- **Small $C$:** wide margin, more violations (better generalization)
+
+### The Kernel Trick
+
+When data isn't linearly separable, SVMs map $\mathbf{x} \to \phi(\mathbf{x})$ into a higher-dimensional space. Computing $\phi(\mathbf{x})$ explicitly can be expensive, but the kernel function computes dot products in the transformed space directly:
+
+$$K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i)^T \phi(\mathbf{x}_j)$$
+
+Common kernels:
+
+| Kernel | Formula | When to Use |
+|--------|---------|-------------|
+| Linear | $K(\mathbf{x}_i, \mathbf{x}_j) = \mathbf{x}_i^T\mathbf{x}_j$ | Linearly separable, high-dimensional text data |
+| Polynomial | $K = (\gamma \mathbf{x}_i^T\mathbf{x}_j + r)^d$ | Polynomial decision boundaries |
+| RBF (Gaussian) | $K = \exp(-\gamma\|\mathbf{x}_i - \mathbf{x}_j\|^2)$ | General-purpose non-linear, most common |
+| Sigmoid | $K = \tanh(\gamma \mathbf{x}_i^T\mathbf{x}_j + r)$ | Neural network-like behavior |
+
+### Dual Formulation
+
+The SVM optimization is typically solved in its dual form:
+
+$$\max_{\boldsymbol{\alpha}} \sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i \alpha_j y_i y_j K(\mathbf{x}_i, \mathbf{x}_j)$$
+
+$$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \quad \sum_i \alpha_i y_i = 0$$
+
+Only support vectors have $\alpha_i > 0$, making predictions sparse.
+
+```mermaid
+graph TD
+    A[Input Space<br/>Not linearly separable] -->|Kernel Function K| B[High-Dimensional Feature Space]
+    B --> C[Linear Hyperplane<br/>Maximum Margin]
+    C --> D[Decision Boundary<br/>in Original Space]
+```
+
+## Key Equations
+
+| Equation | Name | Variables |
+|----------|------|-----------|
+| $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$ | Margin Constraint | $y$: label ($\pm 1$) |
+| $\text{margin} = \frac{2}{\|\mathbf{w}\|}$ | Geometric Margin | $\|\mathbf{w}\|$: weight norm |
+| $f(\mathbf{x}) = \text{sign}\left(\sum \alpha_i y_i K(\mathbf{x}_i, \mathbf{x}) + b\)$ | Dual Prediction | $\alpha_i$: Lagrange multipliers |
+| $K_{\text{RBF}}(\mathbf{x}_i, \mathbf{x}_j) = e^{-\gamma\|\mathbf{x}_i - \mathbf{x}_j\|^2}$ | RBF Kernel | $\gamma$: kernel width |
+| $H = \frac{2}{\|\mathbf{w}\|}$ | Margin Width | Maximized by SVM |
+
+## Code Implementation
+
+### Scikit-Learn
+
+```python
+from sklearn.svm import SVC, SVR
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.datasets import make_classification
+import numpy as np
+
+# Generate data
+X, y = make_classification(n_samples=500, n_features=10, n_informative=5,
+                           n_classes=2, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# SVM with RBF kernel (always scale features for SVM!)
+svm_pipeline = Pipeline([
+    ('scaler', StandardScaler()),
+    ('svm', SVC(kernel='rbf', C=1.0, gamma='scale', probability=True))
+])
+svm_pipeline.fit(X_train, y_train)
+print(f"SVM Accuracy: {svm_pipeline.score(X_test, y_test):.4f}")
+
+# Support vectors
+svm_model = svm_pipeline.named_steps['svm']
+print(f"Number of support vectors: {svm_model.n_support_}")
+print(f"Support vector indices: {svm_model.support_}")
+
+# Hyperparameter tuning
+param_grid = {
+    'svm__C': [0.1, 1, 10, 100],
+    'svm__gamma': ['scale', 'auto', 0.01, 0.1],
+    'svm__kernel': ['rbf', 'linear']
+}
+grid = GridSearchCV(svm_pipeline, param_grid, cv=5, scoring='accuracy', n_jobs=-1)
+grid.fit(X_train, y_train)
+print(f"Best params: {grid.best_params_}")
+print(f"Best CV score: {grid.best_score_:.4f}")
+
+# Linear SVM
+linear_svm = Pipeline([
+    ('scaler', StandardScaler()),
+    ('svm', SVC(kernel='linear', C=1.0))
+])
+linear_svm.fit(X_train, y_train)
+print(f"Linear SVM Accuracy: {linear_svm.score(X_test, y_test):.4f}")
+```
+
+### From Scratch (Simplified SMO)
+
+```python
+import numpy as np
+
+class SVMScratch:
+    def __init__(self, C=1.0, kernel='linear', gamma=0.1, n_iters=1000, tol=1e-3):
+        self.C = C
+        self.kernel = kernel
+        self.gamma = gamma
+        self.n_iters = n_iters
+        self.tol = tol
+
+    def _kernel_func(self, x1, x2):
+        if self.kernel == 'linear':
+            return x1 @ x2
+        elif self.kernel == 'rbf':
+            return np.exp(-self.gamma * np.linalg.norm(x1 - x2) ** 2)
+        return x1 @ x2
+
+    def _compute_kernel_matrix(self, X):
+        m = len(X)
+        K = np.zeros((m, m))
+        for i in range(m):
+            for j in range(m):
+                K[i, j] = self._kernel_func(X[i], X[j])
+        return K
+
+    def fit(self, X, y):
+        m, n = X.shape
+        y = y.astype(float)
+        y[y == 0] = -1  # ensure labels are -1/+1
+
+        K = self._compute_kernel_matrix(X)
+        self.alpha = np.zeros(m)
+        self.b = 0
+
+        # Simplified SMO (Sequential Minimal Optimization)
+        for _ in range(self.n_iters):
+            for i in range(m):
+                # Prediction for sample i
+                f_i = np.sum(self.alpha * y * K[i]) + self.b
+                E_i = f_i - y[i]
+
+                # Check KKT conditions
+                if (y[i] * E_i < -self.tol and self.alpha[i] < self.C) or \
+                   (y[i] * E_i > self.tol and self.alpha[i] > 0):
+                    # Select j != i
+                    j = i
+                    while j == i:
+                        j = np.random.randint(0, m)
+
+                    f_j = np.sum(self.alpha * y * K[j]) + self.b
+                    E_j = f_j - y[j]
+
+                    alpha_i_old = self.alpha[i]
+                    alpha_j_old = self.alpha[j]
+
+                    # Compute bounds L, H
+                    if y[i] != y[j]:
+                        L = max(0, self.alpha[j] - self.alpha[i])
+                        H = min(self.C, self.C + self.alpha[j] - self.alpha[i])
+                    else:
+                        L = max(0, self.alpha[i] + self.alpha[j] - self.C)
+                        H = min(self.C, self.alpha[i] + self.alpha[j])
+
+                    if L == H:
+                        continue
+
+                    # Compute eta
+                    eta = 2 * K[i, j] - K[i, i] - K[j, j]
+                    if eta >= 0:
+                        continue
+
+                    # Update alpha_j
+                    self.alpha[j] -= y[j] * (E_i - E_j) / eta
+                    self.alpha[j] = np.clip(self.alpha[j], L, H)
+
+                    if abs(self.alpha[j] - alpha_j_old) < 1e-5:
+                        continue
+
+                    # Update alpha_i
+                    self.alpha[i] += y[i] * y[j] * (alpha_j_old - self.alpha[j])
+
+                    # Update bias
+                    b1 = self.b - E_i - y[i] * (self.alpha[i] - alpha_i_old) * K[i, i] \
+                         - y[j] * (self.alpha[j] - alpha_j_old) * K[i, j]
+                    b2 = self.b - E_j - y[i] * (self.alpha[i] - alpha_i_old) * K[i, j] \
+                         - y[j] * (self.alpha[j] - alpha_j_old) * K[j, j]
+
+                    if 0 < self.alpha[i] < self.C:
+                        self.b = b1
+                    elif 0 < self.alpha[j] < self.C:
+                        self.b = b2
+                    else:
+                        self.b = (b1 + b2) / 2
+
+        self.X_sv = X[self.alpha > 1e-6]
+        self.y_sv = y[self.alpha > 1e-6]
+        self.alpha_sv = self.alpha[self.alpha > 1e-6]
+
+    def predict(self, X):
+        predictions = []
+        for x in X:
+            s = 0
+            for a, y_sv, x_sv in zip(self.alpha_sv, self.y_sv, self.X_sv):
+                s += a * y_sv * self._kernel_func(x_sv, x)
+            predictions.append(np.sign(s + self.b))
+        return np.array(predictions).astype(int)
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+1. "What is the kernel trick and why is it useful?"
+2. "How do C and gamma affect the SVM decision boundary?"
+3. "What are support vectors and why do they matter?"
+4. "When would you choose SVM over logistic regression?"
+
+**What they look for:**
+- Clear explanation that the kernel trick computes dot products in high-dimensional space without explicitly transforming the data.
+- Understanding that $C$ controls the bias-variance tradeoff and $\gamma$ controls the RBF kernel's reach.
+- Recognition that only support vectors determine the decision boundary — other points are irrelevant.
+- Awareness that SVMs work well in high dimensions but scale poorly to large datasets ($O(m^2)$ to $O(m^3)$).
+
+## Common Follow-Up Questions
+
+1. **"Why must you scale features before using SVMs?"**
+   SVMs are based on distances (especially RBF kernel). Features with larger scales dominate the distance computation, biasing the model. StandardScaler (zero mean, unit variance) is essential.
+
+2. **"How do you choose between linear and RBF kernel?"**
+   Use linear for high-dimensional data (e.g., text with TF-IDF) or when you suspect linear separability. Use RBF for lower-dimensional data with complex boundaries. Always cross-validate.
+
+3. **"What's the computational complexity of SVM training?"**
+   Standard SMO: $O(m^2)$ to $O(m^3)$. Not suitable for datasets with >100K samples. Use LinearSVC ($O(mn)$) or SGDClassifier with hinge loss for large datasets.
+
+4. **"Can SVMs do multi-class classification?"**
+   Natively binary. Extended via OvR (one-vs-rest) or OvO (one-vs-one). OvO trains $K(K-1)/2$ classifiers but each is on a smaller dataset.
+
+## Common Mistakes & Misconceptions
+
+- **"SVMs always outperform logistic regression."** — Not necessarily. For linearly separable high-dimensional data, they perform similarly. SVMs shine with clear margins in moderate dimensions.
+- **"The kernel trick makes SVMs infinite-dimensional."** — The RBF kernel corresponds to infinite-dimensional feature space, but you never compute in that space — only kernel evaluations.
+- **"SVMs handle missing values."** — They do not. Imputation is required before training.
+- **"More support vectors = better model."** — Fewer support vectors typically indicate a simpler, better-generalizing model. Many support vectors suggest overfitting or noisy data.
+
+## Connections
+
+- **[Logistic Regression](./logistic-regression.md)** — Both are linear classifiers. SVM uses hinge loss (margin-based); logistic regression uses log-loss (probability-based).
+- **[Linear Regression](./linear-regression.md)** — SVM regression (SVR) uses epsilon-insensitive loss instead of squared error.
+- **[Naive Bayes](./naive-bayes.md)** — Naive Bayes is faster and handles high dimensions differently (probabilistic vs. geometric approach).
+- **[Decision Trees](./decision-trees-random-forests.md)** — Trees produce axis-aligned boundaries; SVMs produce smooth boundaries. Trees don't need feature scaling.

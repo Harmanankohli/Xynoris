@@ -1,0 +1,104 @@
+# Behavioral Interview Prep
+
+Behavioral interviews evaluate how you've handled real situations in the past as a predictor of future performance. For ML roles, these interviews carry significant weight — often 30-40% of your evaluation. Technical skills get you to the onsite; behavioral performance determines whether you get the offer.
+
+## Why Behavioral Interviews Matter for ML Roles
+
+ML engineers face unique challenges that pure software engineers don't: ambiguous project scopes, model failures that are hard to debug, ethical dilemmas around bias and fairness, and the need to explain probabilistic systems to non-technical stakeholders. Companies want to see that you can navigate these challenges with maturity, judgment, and collaboration.
+
+A candidate who aces the system design round but gives vague, unstructured behavioral answers will likely be rejected. Conversely, a candidate with strong behavioral performance can compensate for a weaker technical round — hiring committees often weigh "Would I want to work with this person?" heavily.
+
+## What Interviewers Are Evaluating
+
+Behavioral interviews assess competencies that fall into a few major categories:
+
+**Communication.** Can you explain your thinking clearly? Do you tailor your message to your audience? Can you articulate tradeoffs without jargon?
+
+**Collaboration.** How do you work with others? How do you handle disagreements? Do you build trust and influence without authority?
+
+**Ownership.** Do you take responsibility for outcomes? Do you go beyond your job description? Do you think about long-term impact?
+
+**Judgment.** Can you make good decisions under uncertainty? Do you know when to push back and when to compromise? Can you prioritize?
+
+**Growth.** How do you handle failure and criticism? Do you learn from mistakes? Do you seek out feedback?
+
+**Technical communication.** Can you explain ML concepts to non-technical audiences? Can you defend your technical decisions with data?
+
+## How to Use This Section
+
+This section contains four detailed pages:
+
+### [The STAR Method](star-method.md)
+The foundational framework for structuring every behavioral answer. Covers the four components (Situation, Task, Action, Result), how to prepare a story bank, common pitfalls, and practice protocols. Read this first — every other page assumes you're using STAR.
+
+### [Common Behavioral Questions](common-questions.md)
+The 10 most frequently asked behavioral questions with full sample answers. Covers failure, disagreement, leadership, pressure, learning, decision-making, feedback, prioritization, and influence. Each answer follows STAR and includes analysis of what the interviewer is evaluating.
+
+### [Leadership Principles](leadership-principles.md)
+Deep dive into Amazon's Leadership Principles and Google's hiring attributes, with sample answers mapped to each principle. Also covers Meta and Apple's values. Includes a mapping table to help you prepare stories that cover multiple principles simultaneously.
+
+### [ML-Specific Behavioral](ml-specific-behavioral.md)
+Behavioral questions unique to ML roles: explaining failed models, disagreements on architecture choices, ethical dilemmas around bias, data quality issues, explaining ML to non-technical stakeholders, and handling project ambiguity. These questions don't appear in generic SWE interviews.
+
+## Preparation Timeline
+
+### 2 Weeks Before the Interview
+- Read the STAR Method page and internalize the framework
+- Inventory your career for 12-15 potential stories
+- Research the company's values and leadership principles
+
+### 1 Week Before
+- Write out your top 10 stories in full STAR format
+- Map each story to the company's specific values
+- Practice each story aloud — aim for 2 minutes per story
+
+### 3 Days Before
+- Do a mock interview with a friend or colleague
+- Refine stories based on feedback
+- Prepare follow-up answers for each story
+
+### Night Before
+- Review your story bank — don't memorize, just refresh
+- Prepare questions for your interviewers
+- Get rest — behavioral performance drops sharply when you're tired
+
+## Common Mistakes
+
+**Being too humble.** Saying "we" when you mean "I" makes it sound like you didn't do anything. The interviewer wants to know what *you* contributed.
+
+**Being too rehearsed.** Practice enough to be smooth, but not so much that you sound robotic. You should be able to adapt your stories to unexpected follow-up questions.
+
+**No metrics.** "I improved the model" is not convincing. "I improved the model's F1 score from 0.78 to 0.85, reducing false positives by 30%" is.
+
+**Only telling success stories.** Interviewers want to hear about failure too. A candidate who's never failed is either lying or hasn't taken risks. Prepare at least 2-3 failure stories.
+
+**Generic answers.** "I communicated well and the project succeeded" could come from anyone. Specific details — what you said, to whom, what the reaction was — make your answer credible.
+
+**Forgetting the "so what."** Every answer should end with a clear result and, ideally, a lesson learned. If you can't articulate why the story matters, it's the wrong story.
+
+## Quick Reference: Question Types and What They Probe
+
+| Question Type | What They're Really Asking | Key Competency |
+|---------------|---------------------------|----------------|
+| "Tell me about a time you failed" | Are you self-aware? Do you learn from mistakes? | Growth mindset |
+| "Tell me about a disagreement" | Can you handle conflict professionally? | Collaboration |
+| "Tell me about a time you led" | Can you influence without authority? | Leadership |
+| "Tell me about a high-pressure situation" | Can you stay calm and prioritize? | Judgment |
+| "Tell me about learning something new" | How fast can you ramp up? | Adaptability |
+| "Tell me about a time you went above and beyond" | Do you take ownership? | Ownership |
+| "Tell me about a difficult stakeholder" | Can you manage up? | Communication |
+| "How do you prioritize?" | Can you make tradeoffs? | Judgment |
+
+## Tips from Interviewers
+
+Based on common feedback from ML interviewers:
+
+1. **Start with the punchline.** Give a one-sentence summary before diving into the STAR details. "I once saved a project by catching a data leakage issue that would have made our model useless in production."
+
+2. **Use the language of the company.** If Amazon asks about Customer Obsession, use the phrase "customer obsession" in your answer. It signals you've done your homework.
+
+3. **Be specific about your role.** "I was the ML lead responsible for the model architecture, training pipeline, and production deployment" is clearer than "I worked on the ML part."
+
+4. **Show your reasoning.** Don't just describe what you did — explain why. "I chose XGBoost over a neural network because our dataset was small (5K samples) and tabular, where gradient-boosted trees typically outperform deep learning."
+
+5. **Prepare for the "what would you do differently" follow-up.** This comes up constantly. Have a thoughtful answer ready for each story — it shows self-awareness and growth.

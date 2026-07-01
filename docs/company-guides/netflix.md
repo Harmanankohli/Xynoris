@@ -1,0 +1,79 @@
+# Netflix ML Interview Guide
+
+Netflix is a data-driven company where ML powers the recommendation engine, content personalization, streaming quality optimization, and content acquisition strategy. The interview process is known for being unique — highly collaborative, low on competitive coding, and focused on real-world problem solving.
+
+## Interview Process
+
+| Stage | Format | Duration | Focus |
+|-------|--------|----------|-------|
+| Recruiter Screen | Phone | 30 min | Background, culture fit, role alignment |
+| Technical Phone Screen | Video | 45–60 min | ML fundamentals + coding |
+| Take-Home Assignment | Offline | 3–5 days (flexible) | End-to-end ML project |
+| Onsite (Virtual) | 4–5 interviews | 45–60 min | Technical deep-dive, system design, culture |
+
+Netflix does not use a standardized hiring rubric like Google or Amazon. Instead, each team evaluates candidates based on their specific needs, making the process more variable.
+
+## Round-by-Round Breakdown
+
+### Technical Phone Screen
+
+A conversational interview that covers both coding and ML fundamentals. Netflix interviewers tend to ask practical, open-ended questions rather than LeetCode-style puzzles. You might be asked to walk through how you would build a recommendation system, discuss a past ML project in detail, or solve a data manipulation problem in Python.
+
+### Take-Home Assignment
+
+Netflix's most distinctive interview stage. You receive a real-world ML problem with a dataset and are given several days to build a complete solution. The evaluation focuses on your approach to data exploration, feature engineering, model selection, evaluation methodology, and code quality — not just accuracy. Write clean, well-documented code and include a brief write-up explaining your decisions and trade-offs.
+
+### Technical Deep-Dive (2 rounds)
+
+These interviews dig into your past ML projects and the take-home assignment. Expect detailed questions about your design decisions, alternative approaches you considered, and how you would improve the solution. Interviewers assess depth of understanding — do you truly understand why your model works, or did you just copy a tutorial?
+
+### ML System Design Round
+
+Netflix's design rounds focus on recommendation and personalization systems. You might design the "Top Picks for You" row, a content tagging system, or a model for predicting which shows will retain subscribers. Netflix cares about offline evaluation, online A/B testing, and the feedback loop between user behavior and model updates.
+
+### Culture Fit Round
+
+Netflix's culture is famously codified in the [Netflix Culture Deck](https://jobs.netflix.com/culture). This round assesses alignment with values like freedom and responsibility, context over control, high performance, and candid feedback. Interviewers look for people who are self-directed, thrive with autonomy, and can handle direct feedback. This is not a soft round — candidates are genuinely screened out on culture.
+
+## What They Value
+
+- **Freedom and responsibility**: Netflix hires senior, autonomous people who do not need micromanagement. Show that you can own a problem end-to-end.
+- **Practical ML over theoretical depth**: Netflix values engineers who can apply ML to real business problems, not just optimize benchmark scores.
+- **Strong communication**: You must be able to explain your technical decisions clearly to both technical and non-technical stakeholders.
+- **High performance**: Netflix pays top of market and expects top-of-market performance. The talent density is extremely high.
+
+## Frequently Asked Questions
+
+**Is the take-home assignment pass/fail?**
+No, but it is a major signal. Netflix uses it to evaluate your ML workflow, code quality, and ability to work independently. Poor take-home performance is hard to overcome in later rounds.
+
+**Does Netflix ask LeetCode-style coding questions?**
+Rarely. Netflix focuses more on practical coding (data manipulation, ML pipelines) and system design rather than competitive programming problems.
+
+**What is the culture interview really like?**
+Expect direct, probing questions. Netflix interviewers will challenge your assumptions and push back on your ideas. This is not hostile — it is how Netflix operates internally. Be prepared to defend your positions with evidence.
+
+**How senior do I need to be?**
+Netflix primarily hires senior engineers (L5+ equivalent). Junior roles are rare. Most ML engineers at Netflix have 5+ years of experience.
+
+**What is Netflix's tech stack for ML?**
+Netflix uses Python, PyTorch, Jupyter notebooks, Spark, and their internal ML platform (Metaflow). Familiarity with these is helpful.
+
+## Preparation Checklist
+
+- [ ] Prepare a polished end-to-end ML project for the take-home (practice with Kaggle datasets)
+- [ ] Review your past ML projects in extreme depth — know every decision and trade-off
+- [ ] Study Netflix's recommendation system papers and blog posts
+- [ ] Read the Netflix Culture Deck and prepare stories demonstrating autonomy and candor
+- [ ] Practice ML system design focused on recommendation and personalization systems
+- [ ] Review A/B testing methodology and causal inference basics
+- [ ] Ensure your code quality is production-grade (clean, documented, tested)
+- [ ] Practice explaining technical decisions to non-technical audiences
+
+## Resources
+
+- [Netflix Tech Blog](https://netflixtechblog.com/)
+- [Netflix Culture Deck](https://jobs.netflix.com/culture)
+- [Metaflow ML Framework](https://metaflow.org/)
+- [Netflix Recommendation System papers](https://research.netflix.com/research-area/recommendations)
+- [Interpretable Machine Learning by Christoph Molnock](https://christophm.github.io/interpretable-ml-book/)

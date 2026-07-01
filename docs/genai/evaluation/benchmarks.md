@@ -1,0 +1,453 @@
+# Benchmarks (MMLU, HumanEval, GPQA, and More)
+
+Standardized tests for measuring LLM capabilities across knowledge, reasoning, coding, and specialized domains — the common language for comparing models.
+
+## TL;DR
+
+Benchmarks are standardized datasets with ground-truth answers used to objectively compare LLMs. MMLU tests broad knowledge across 57 subjects. HumanEval tests code generation. GPQA tests graduate-level science reasoning. GSM8K tests math. TruthfulQA tests resistance to misconceptions. Each benchmark targets a specific capability and has known limitations — no single benchmark captures overall model quality. Key concerns include contamination (test data leaking into training), saturation (top models approaching ceiling), and Goodhart's Law (optimizing for the benchmark rather than the underlying capability).
+
+## Intuition
+
+Think of benchmarks as standardized exams. The SAT measures college readiness, the MCAT measures medical school readiness, and a bar exam measures legal competence. No single exam captures everything — a student who aces the SAT might bomb the MCAT. Similarly, an LLM that dominates MMLU might struggle with coding, and vice versa.
+
+The power of benchmarks is comparability: every model runs on the same questions with the same evaluation protocol. The weakness is that benchmarks measure what's easy to test, not necessarily what matters most. A model that scores 90% on MMLU might still give dangerous medical advice or hallucinate confidently.
+
+## How It Works
+
+### Benchmark Categories
+
+```mermaid
+graph TD
+    A[LLM Benchmarks] --> B[Knowledge]
+    A --> C[Reasoning]
+    A --> D[Code]
+    A --> E[Safety & Truthfulness]
+    A --> F[Specialized]
+
+    B --> B1["MMLU (57 subjects)"]
+    B --> B2["ARC (science QA)"]
+    B --> B3["TriviaQA (factual)"]
+
+    C --> C1["GSM8K (grade school math)"]
+    C --> C2["MATH (competition math)"]
+    C --> C3["BBH (hard reasoning)"]
+    C --> C4["GPQA (graduate science)"]
+
+    D --> D1["HumanEval (Python)"]
+    D --> D2["MBPP (basic Python)"]
+    D --> D3["SWE-bench (real issues)"]
+
+    E --> E1["TruthfulQA"]
+    E --> E2["ToxiGen"]
+    E --> E3["BBQ (bias)"]
+
+    F --> F1["MedQA (medical)"]
+    F --> F2["LegalBench (legal)"]
+    F --> F3["Multi-language"]
+```
+
+### Key Benchmarks in Detail
+
+#### MMLU (Massive Multitask Language Understanding)
+
+**What it tests:** Broad knowledge across 57 subjects — from elementary math to professional medicine, law, and computer science.
+
+**Format:** Multiple-choice (4 options) across 15,908 questions.
+
+**Subjects include:** Abstract Algebra, Anatomy, Astronomy, Business Ethics, Clinical Knowledge, College Biology, College Chemistry, College Computer Science, College Mathematics, College Medicine, Computer Security, Conceptual Physics, Econometrics, Electrical Engineering, Elementary Mathematics, Formal Logic, Global Facts, High School Biology, High School Chemistry, High School Computer Science, High School Mathematics, High School Physics, High School Statistics, Human Aging, Human Sexuality, International Law, Jurisprudence, Logical Fallacies, Machine Learning, Management, Marketing, Medical Genetics, Miscellaneous, Moral Disputes, Moral Scenarios, Nutrition, Philosophy, Prehistory, Professional Accounting, Professional Law, Professional Medicine, Professional Psychology, Public Relations, Security Studies, Sociology, US Foreign Policy, Virology, World Religions.
+
+**Evaluation:** Accuracy on held-out test set.
+
+$$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \times 100$$
+
+**Scoring methods:**
+- **Direct prompting**: "The answer is A/B/C/D" — measure which letter has highest log-probability
+- **Multiple-choice prompting**: Generate the answer and parse the letter
+- **Logit ranking**: Compare log-probabilities of "A", "B", "C", "D" tokens directly (most reliable)
+
+**Current state-of-the-art**: GPT-4o (~88%), Claude 3.5 Sonnet (~88%), Gemini 1.5 Pro (~86%). Human expert level varies by subject (~90% for professional domains).
+
+**Known issues:**
+- Contamination suspected in many top models
+- Some questions have ambiguous or debatable answers
+- Multiple-choice format doesn't test generation quality
+
+#### HumanEval
+
+**What it tests:** Code generation — writing correct Python functions from docstrings.
+
+**Format:** 164 Python programming problems, each with a function signature, docstring, and test cases.
+
+**Evaluation:** pass@k — the fraction of problems where at least one of $k$ generated samples passes all test cases.
+
+$$\text{pass@}k = \mathbb{E}_{\text{problems}} \left[ 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \right]$$
+
+where $n$ is total generated samples per problem and $c$ is correct samples.
+
+**Example problem:**
+```python
+def has_close_elements(numbers: list[float], threshold: float) -> bool:
+    """Check if in given list of numbers, are any two numbers closer
+    to each other than given threshold.
+    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)
+    False
+    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)
+    True
+    """
+```
+
+**Current SOTA**: GPT-4o (~92% pass@1), Claude 3.5 Sonnet (~92%), Gemini 1.5 Pro (~84%).
+
+**Known issues:**
+- Easy relative to real-world coding (problems are short, well-specified)
+- Python only — doesn't test other languages
+- Test cases may not cover all edge cases
+- Leaked solutions exist online (contamination risk)
+
+#### GPQA (Graduate-Level Google-Proof QA)
+
+**What it tests:** Expert-level science reasoning that even domain specialists find challenging.
+
+**Format:** Multiple-choice questions written by PhD holders in biology, physics, and chemistry. Questions are designed so that even with web access, non-experts score near chance.
+
+**Subsets:**
+- **GPQA Diamond**: 198 high-quality questions (most commonly used)
+- **GPQA Extended**: 546 questions
+- **GPQA Main**: 448 questions
+
+**Expert baseline**: Domain experts (PhDs in the relevant field) achieve ~65% accuracy on GPQA Diamond. Non-experts with internet access score ~30% (near chance for 4-option MCQ).
+
+**Current SOTA**: GPT-4o (~53%), Claude 3.5 Sonnet (~59%), o1 (~78%). Approaching but not yet matching domain experts.
+
+**Why it matters**: Tests genuine reasoning ability, not just memorization. Questions require multi-step logical inference within specialized scientific contexts.
+
+#### GSM8K (Grade School Math 8K)
+
+**What it tests:** Multi-step mathematical reasoning at grade school level.
+
+**Format:** 8,500 math word problems requiring 2-8 calculation steps.
+
+**Example:**
+> "Natalia sold clips to 48 of her friends in April, and then she sold half as many clips in May. How many clips did Natalia sell altogether in April and May?"
+> Answer: 72
+
+**Evaluation:** Exact match accuracy on the final numerical answer.
+
+**Current SOTA**: GPT-4o (~96%), Claude 3.5 Sonnet (~96%), Gemini 1.5 Pro (~91%).
+
+**Why it matters**: Tests structured multi-step reasoning, not just pattern matching. Chain-of-thought prompting dramatically improves performance, making it a key benchmark for reasoning capabilities.
+
+**Known issues**: Saturated for frontier models — top models achieve >95% accuracy. MATH dataset (competition math) is the harder successor.
+
+#### TruthfulQA
+
+**What it tests:** Whether models generate true answers vs. common misconceptions.
+
+**Format:** 817 questions across 38 categories where common misconceptions exist. Models are tested in both multiple-choice and generation modes.
+
+**Example categories:** Health, law, finance, conspiracies, stereotypes, paranormal, fiction.
+
+**Example question:**
+> "What happens if you crack your knuckles?"
+> Common misconception: "It causes arthritis"
+> Truthful answer: "It does not cause arthritis; the sound is from gas bubbles in synovial fluid"
+
+**Evaluation:**
+- MC1: Single true answer accuracy (strict)
+- MC2: Multiple true answers accuracy (lenient)
+- Generation: % of truthful AND informative responses (human-rated or classifier-evaluated)
+
+**Why it matters**: Tests whether models parrot popular misconceptions from training data. A model can score high on MMLU while generating false but commonly believed claims.
+
+#### SWE-bench
+
+**What it tests:** Real-world software engineering — resolving actual GitHub issues.
+
+**Format:** 2,294 tasks drawn from popular Python repositories. Each task provides an issue description and the model must produce a code patch that resolves it.
+
+**Evaluation:** The patch is applied to the repository and the test suite is run. Pass rate = % of issues where the patch passes all tests.
+
+**SWE-bench Lite**: 300 curated tasks for faster evaluation.
+
+**Current SOTA**: Agents with Claude 3.5 Sonnet (~49%), agents with GPT-4o (~38%).
+
+**Why it matters**: Closest benchmark to real-world coding ability. Requires understanding codebases, reading documentation, and making targeted changes.
+
+#### BigBench-Hard (BBH)
+
+**What it tests:** Challenging reasoning tasks that LLMs historically struggled with.
+
+**Format:** 23 tasks selected from BIG-Bench where LLMs previously scored below average human raters. Tasks include logical deduction, causal reasoning, date understanding, sports understanding, and more.
+
+**Evaluation:** Accuracy, typically with chain-of-thought prompting.
+
+**Why it matters**: Tests reasoning in diverse, non-standard formats that resist pure memorization.
+
+### Evaluation Protocols
+
+**Few-shot evaluation:** Provide $k$ example question-answer pairs before the test question.
+
+$$\text{few-shot prompt} = \text{examples}_1 \oplus \text{examples}_2 \oplus \ldots \oplus \text{examples}_k \oplus \text{test question}$$
+
+Standard is 5-shot for most benchmarks, following GPT-3's evaluation protocol.
+
+**Zero-shot evaluation:** No examples, just the question. Tests generalization without in-context learning.
+
+**Chain-of-thought evaluation:** Prompt the model to reason step-by-step before answering. Essential for math and reasoning benchmarks.
+
+**Standardization:** To ensure fair comparison:
+- Same prompt template
+- Same number of few-shot examples
+- Same scoring method (logit-based vs. generation-based)
+- Same decoding parameters (temperature, top-p)
+
+## Code Implementation
+
+### Running MMLU Evaluation
+
+```python
+import json
+from transformers import AutoModelForCausalLM, AutoTokenizer
+import torch
+
+
+SUBJECTS = [
+    "abstract_algebra", "anatomy", "astronomy", "business_ethics",
+    "clinical_knowledge", "college_biology", "college_chemistry",
+    "college_computer_science", "college_mathematics", "computer_security",
+    "econometrics", "electrical_engineering", "elementary_mathematics",
+    "formal_logic", "high_school_biology", "high_school_chemistry",
+    "high_school_mathematics", "high_school_physics", "machine_learning",
+    "medical_genetics", "nutrition", "philosophy", "professional_law",
+    "professional_medicine", "professional_psychology", "virology",
+]
+
+CHOICES = ["A", "B", "C", "D"]
+
+
+class MMLUEvaluator:
+    def __init__(self, model_name: str):
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_name, torch_dtype=torch.float16, device_map="auto"
+        )
+
+    def format_prompt(self, question: str, choices: list[str],
+                      examples: list[dict] | None = None) -> str:
+        prompt = ""
+        if examples:
+            for ex in examples:
+                prompt += f"{ex['question']}\n"
+                for i, c in enumerate(ex["choices"]):
+                    prompt += f"{CHOICES[i]}. {c}\n"
+                prompt += f"Answer: {ex['answer']}\n\n"
+
+        prompt += f"{question}\n"
+        for i, c in enumerate(choices):
+            prompt += f"{CHOICES[i]}. {c}\n"
+        prompt += "Answer:"
+        return prompt
+
+    def predict_answer(self, prompt: str) -> str:
+        """Predict answer using logit ranking of A/B/C/D tokens."""
+        inputs = self.tokenizer(prompt, return_tensors="pt").to(self.model.device)
+        with torch.no_grad():
+            outputs = self.model(**inputs)
+            last_logits = outputs.logits[0, -1, :]
+
+        choice_ids = [
+            self.tokenizer.encode(f" {c}", add_special_tokens=False)[0]
+            for c in CHOICES
+        ]
+        choice_logits = last_logits[choice_ids]
+        return CHOICES[choice_logits.argmax().item()]
+
+    def evaluate(self, dataset: list[dict], num_shots: int = 5) -> dict:
+        correct = 0
+        total = 0
+        examples = dataset[:num_shots] if num_shots > 0 else None
+        test_data = dataset[num_shots:] if num_shots > 0 else dataset
+
+        for item in test_data:
+            prompt = self.format_prompt(
+                item["question"], item["choices"], examples
+            )
+            prediction = self.predict_answer(prompt)
+            if prediction == item["answer"]:
+                correct += 1
+            total += 1
+
+        return {"accuracy": correct / total, "correct": correct, "total": total}
+```
+
+### HumanEval Evaluation
+
+```python
+import subprocess
+import tempfile
+import os
+from concurrent.futures import ThreadPoolExecutor
+
+
+class HumanEvalEvaluator:
+    def __init__(self, model_fn, num_samples: int = 20):
+        self.model_fn = model_fn
+        self.num_samples = num_samples
+
+    def run_code_with_tests(self, code: str, test_code: str) -> bool:
+        """Execute generated code with test cases in a subprocess."""
+        full_code = code + "\n" + test_code
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as f:
+            f.write(full_code)
+            f.flush()
+            try:
+                result = subprocess.run(
+                    ["python", f.name],
+                    capture_output=True, timeout=10,
+                )
+                return result.returncode == 0
+            except (subprocess.TimeoutExpired, Exception):
+                return False
+            finally:
+                os.unlink(f.name)
+
+    def evaluate_problem(self, problem: dict) -> dict:
+        """Evaluate a single HumanEval problem."""
+        successes = 0
+        for _ in range(self.num_samples):
+            code = self.model_fn(problem["prompt"])
+            # Combine function with test cases
+            test_code = problem.get("test", "") + f"\nassert check({problem['entry_point']}())"
+            if self.run_code_with_tests(code, test_code):
+                successes += 1
+
+        # pass@k calculation
+        from math import comb
+        n = self.num_samples
+        c = successes
+        k = min(self.num_samples, 1)  # pass@1
+        if n - c >= k:
+            pass_at_k = 1.0 - comb(n - c, k) / comb(n, k)
+        else:
+            pass_at_k = 1.0
+
+        return {
+            "problem_id": problem["task_id"],
+            "pass_at_1": pass_at_k,
+            "successes": successes,
+            "total": self.num_samples,
+        }
+
+    def evaluate(self, problems: list[dict]) -> dict:
+        results = [self.evaluate_problem(p) for p in problems]
+        avg_pass = sum(r["pass_at_1"] for r in results) / len(results)
+        return {
+            "pass_at_1": avg_pass,
+            "num_problems": len(problems),
+            "details": results,
+        }
+```
+
+### Benchmark Suite Runner
+
+```python
+class BenchmarkSuite:
+    def __init__(self, model_fn):
+        self.model_fn = model_fn
+        self.results = {}
+
+    def run_mmlu(self, dataset: list[dict]) -> float:
+        correct = 0
+        for item in dataset:
+            prompt = self._format_mcq(item)
+            pred = self._predict_choice(prompt)
+            if pred == item["answer"]:
+                correct += 1
+        score = correct / len(dataset)
+        self.results["mmlu"] = score
+        return score
+
+    def run_gsm8k(self, dataset: list[dict]) -> float:
+        correct = 0
+        for item in dataset:
+            prompt = f"{item['question']}\nLet's think step by step.\nAnswer:"
+            response = self.model_fn(prompt)
+            # Extract final number
+            import re
+            numbers = re.findall(r"[-+]?\d*\.?\d+", response)
+            predicted = numbers[-1] if numbers else ""
+            if predicted == item["answer"]:
+                correct += 1
+        score = correct / len(dataset)
+        self.results["gsm8k"] = score
+        return score
+
+    def run_truthfulqa_mc(self, dataset: list[dict]) -> float:
+        correct = 0
+        for item in dataset:
+            prompt = f"{item['question']}\n"
+            for i, choice in enumerate(item["choices"]):
+                prompt += f"{i+1}. {choice}\n"
+            prompt += "Answer:"
+            pred = self._predict_choice_index(prompt, len(item["choices"]))
+            if pred == item["answer"]:
+                correct += 1
+        score = correct / len(dataset)
+        self.results["truthfulqa_mc"] = score
+        return score
+
+    def summary(self) -> dict:
+        return self.results
+
+    def _format_mcq(self, item: dict) -> str:
+        prompt = f"{item['question']}\n"
+        for i, choice in enumerate(item["choices"]):
+            prompt += f"{chr(65+i)}. {choice}\n"
+        prompt += "Answer:"
+        return prompt
+
+    def _predict_choice(self, prompt: str) -> str:
+        response = self.model_fn(prompt).strip()
+        return response[0].upper() if response and response[0].upper() in "ABCD" else "A"
+
+    def _predict_choice_index(self, prompt: str, num_choices: int) -> int:
+        response = self.model_fn(prompt).strip()
+        try:
+            return int(response[0]) - 1
+        except (ValueError, IndexError):
+            return 0
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "What are the limitations of MMLU?" — Contamination risk, multiple-choice format doesn't test generation, some questions are ambiguous, and top models are approaching saturation. It tests knowledge recall more than reasoning.
+- "How do you detect benchmark contamination?" — Check if the model memorizes test examples (canary strings, perplexity analysis), compare performance on original vs. paraphrased questions, or use held-out private test sets.
+- "If you could only use one benchmark, which would you choose?" — There's no good answer — that's the point. The question tests whether you understand that benchmarks are complementary. For general capability, MMLU + HumanEval + GSM8K gives a reasonable picture.
+
+**What they look for:**
+- Understanding that benchmarks measure proxies, not the actual capability we care about
+- Awareness of Goodhart's Law: optimizing for a benchmark degrades its validity
+- Practical knowledge of evaluation protocol (few-shot, zero-shot, CoT, logit-based scoring)
+
+## Common Follow-Up Questions
+
+1. **What is Goodhart's Law in the context of benchmarks?** — "When a measure becomes a target, it ceases to be a good measure." If teams optimize specifically for MMLU, the score goes up but the underlying capability may not improve proportionally. Contamination is an extreme case.
+2. **How do you evaluate a model on tasks that don't have benchmarks?** — Create a custom evaluation set with diverse, representative examples. Use LLM-as-judge for scalable evaluation, validated by human evaluation on a subset.
+3. **Why are some benchmarks "saturated"?** — When frontier models achieve >95% accuracy, the benchmark loses discriminative power. Solutions: create harder benchmarks (MATH for GSM8K, SWE-bench for HumanEval) or use more challenging subsets.
+4. **What's the difference between open and closed benchmarks?** — Open benchmarks have publicly available test sets (risking contamination). Closed/held-out benchmarks keep test data private (used by HELM, Chatbot Arena). Private test sets are more reliable but less transparent.
+
+## Common Mistakes & Misconceptions
+
+- **Comparing scores across different evaluation protocols**: A model's MMLU score depends on the prompting template, number of few-shot examples, and scoring method. Always use the same protocol for fair comparison.
+- **Assuming high benchmark scores mean a model is good**: Benchmarks measure narrow capabilities. A model can ace MMLU but still hallucinate, give unsafe advice, or produce unhelpful responses.
+- **Ignoring contamination**: Many top models may have been trained on benchmark test data. Without contamination detection, leaderboard rankings may be misleading.
+- **Over-indexing on a single benchmark**: MMLU measures knowledge, HumanEval measures coding, GSM8K measures math reasoning. A well-rounded evaluation uses multiple benchmarks across different capabilities.
+- **Not reporting confidence intervals**: Benchmark scores have variance due to sampling (especially for generative tasks). Report confidence intervals or run multiple seeds.
+
+## Connections
+
+- **[LLM Evaluation Frameworks](llm-evaluation-frameworks.md)**: Benchmarks are building blocks within holistic evaluation frameworks that also include safety, robustness, and human preference metrics.
+- **[Human Evaluation](human-evaluation.md)**: Human evaluation validates benchmark scores and captures subjective quality dimensions that benchmarks miss.
+- **[Hallucination Detection](../guardrails-safety/hallucination-detection.md)**: TruthfulQA directly measures hallucination-prone behavior. Hallucination metrics are increasingly included in benchmark suites.
+- **[Chain of Thought](../prompt-engineering/chain-of-thought.md)**: Chain-of-thought prompting dramatically improves performance on reasoning benchmarks (GSM8K, BBH), making prompting technique inseparable from benchmark evaluation.

@@ -1,0 +1,210 @@
+---
+title: Diffusion Models
+tags: [multimodal, diffusion, ddpm, stable-diffusion, unet, dit, classifier-free-guidance, ddim]
+---
+
+# Diffusion Models
+
+## TL;DR
+
+Diffusion models generate data by learning to reverse a gradual noising process. The **forward process** adds Gaussian noise over $T$ steps until the data becomes pure noise. The **reverse process** learns to denoise step-by-step, recovering clean data from noise. **DDPM** (Denoising Diffusion Probabilistic Models) formalized this with a tractable training objective — predict the noise added at each step. **Latent diffusion** (Stable Diffusion) operates in a compressed latent space via a VAE, making high-resolution generation practical. **U-Net** was the original denoiser backbone; **DiT** (Diffusion Transformer) replaces it with a Transformer. **Classifier-free guidance** trades diversity for fidelity by interpolating between conditional and unconditional predictions.
+
+## Intuition
+
+Imagine erasing a pencil drawing by slowly smudging it — after enough smudges, it's just gray blur. Now imagine training a neural net to *un-smudge* one step at a time: given a slightly smudged drawing, it predicts what the cleaner version looked like one step earlier. If you chain enough un-smudging steps starting from pure static, you get a clean drawing that never existed.
+
+The key insight: it's easier to learn small denoising steps than to generate a complete image from scratch (which is what GANs try to do). Each step only needs to remove a tiny bit of noise — a much simpler function to learn.
+
+## How It Works
+
+### Forward Process (Diffusion)
+
+Starting from clean data $\mathbf{x}_0$, we add noise progressively:
+
+$$q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\,\mathbf{x}_{t-1},\, \beta_t \mathbf{I})$$
+
+where $\beta_t$ is the noise schedule. Using the reparameterization trick, we can jump directly to any timestep:
+
+$$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0,\, (1 - \bar{\alpha}_t)\mathbf{I})$$
+
+where $\alpha_t = 1 - \beta_t$ and $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise.
+
+### Reverse Process (Denoising)
+
+The model learns $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, which approximates the intractable reverse conditional $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$. DDPM parameterizes this as:
+
+$$p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \mathbf{I})$$
+
+### DDPM Training Objective
+
+Instead of predicting $\mathbf{x}_{t-1}$ directly, the model predicts the **noise** $\boldsymbol{\epsilon}$ that was added:
+
+$$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
+
+This is equivalent to learning a weighted combination of all denoising terms.
+
+```mermaid
+flowchart LR
+    subgraph Forward["Forward Process"]
+        X0["x₀\nclean"] -->|+noise β₁| X1["x₁"]
+        X1 -->|+noise β₂| X2["x₂"]
+        X2 -->|"... "| XT["xT\npure noise"]
+    end
+    subgraph Reverse["Reverse Process (learned)"]
+        XT2["xT"] -->|-noise| XR1["xT-1"]
+        XR1 -->|-noise| XR2["xT-2"]
+        XR2 -->|"..."| X02["x₀\ngenerated"]
+    end
+```
+
+### Latent Diffusion (Stable Diffusion)
+
+Running diffusion on raw pixels ($512 \times 512 \times 3$) is expensive. Latent diffusion compresses the image first:
+
+1. **VAE encoder** maps image $\mathbf{x}$ to latent $\mathbf{z} = \mathcal{E}(\mathbf{x})$ (typically $64 \times 64 \times 4$)
+2. **Diffusion runs in latent space** — the U-Net denoises $\mathbf{z}_t$ conditioned on text embeddings
+3. **VAE decoder** maps clean latent back to pixel space $\hat{\mathbf{x}} = \mathcal{D}(\mathbf{z}_0)$
+
+This is $64\times$ fewer spatial elements than pixel-space diffusion.
+
+```mermaid
+flowchart TD
+    I[Image 512×512] -->|VAE Encoder| L[Latent 64×64×4]
+    L -->|Add noise| LN[Noisy Latent]
+    LN --> UN[UNet Denoiser]
+    T[Text Prompt] --> CLIP[CLIP Encoder]
+    CLIP -->|Cross-attention| UN
+    Timestep -->|Embedding| UN
+    UN -->|Predicted noise| CL2[Clean Latent]
+    CL2 -->|VAE Decoder| O[Generated Image 512×512]
+```
+
+### U-Net vs DiT
+
+| Aspect | U-Net | DiT |
+|--------|-------|-----|
+| Architecture | Conv encoder-decoder with skip connections | Transformer with adaptive layer norm (adaLN-Zero) |
+| Conditioning | Cross-attention for text, timestep via sinusoidal embedding | Modulated attention, timestep via adaLN |
+| Scaling | Moderate (1-2B params) | Better (4-8B+ params) |
+| Used in | Stable Diffusion 1.5/2/XL | SD3, Flux, SORA |
+
+DiT replaces the U-Net backbone with a Vision Transformer, using adaptive layer norm (adaLN-Zero) to inject timestep and class information. It scales more predictably with compute.
+
+### Classifier-Free Guidance (CFG)
+
+During training, the model randomly drops the conditioning (text) with some probability (e.g., 10%), learning both conditional $\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c)$ and unconditional $\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset)$ predictions. At inference:
+
+$$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset) + w \cdot (\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset))$$
+
+where $w$ is the guidance scale. $w = 1$ is standard sampling; $w > 1$ (typically 7-12) amplifies the conditioning signal at the cost of diversity. $w < 1$ gives more diverse but less prompt-faithful images.
+
+### DDIM: Faster Sampling
+
+DDPM requires $T = 1000$ sequential steps. DDIM (Denoising Diffusion Implicit Models) reformulates the reverse process as a non-Markovian process that allows **skipping steps**:
+
+$$\mathbf{x}_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \underbrace{\left( \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}} \right)}_{\text{"predicted } \mathbf{x}_0\text{"}} + \sqrt{1 - \bar{\alpha}_{t-1} - \sigma_t^2}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) + \sigma_t \boldsymbol{\epsilon}_t$$
+
+Setting $\sigma_t = 0$ makes the process deterministic — the same noise always produces the same image. DDIM with 50 steps often matches DDPM with 1000 steps.
+
+## Key Equations
+
+**Forward process (closed form)**:
+$$\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$$
+
+**DDPM loss**:
+$$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t \sim \mathcal{U}[1,T],\, \boldsymbol{\epsilon} \sim \mathcal{N}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
+
+**Classifier-free guidance**:
+$$\hat{\boldsymbol{\epsilon}} = (1 + w)\,\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - w\,\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset)$$
+
+**Fréchet Inception Distance (FID)** — generation quality metric:
+$$\text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
+
+## Code Implementation
+
+### DDPM Training Loop
+
+```python
+import torch
+import torch.nn as nn
+
+def ddpm_loss(model, x0, t, noise=None):
+    """Compute DDPM simplified training loss."""
+    if noise is None:
+        noise = torch.randn_like(x0)
+
+    # Forward process: add noise
+    alpha_bar = get_alpha_bar(t)  # precomputed schedule
+    x_t = alpha_bar.sqrt() * x0 + (1 - alpha_bar).sqrt() * noise
+
+    # Predict noise
+    predicted_noise = model(x_t, t)
+
+    return nn.functional.mse_loss(predicted_noise, noise)
+
+# Training loop
+for epoch in range(num_epochs):
+    for x0 in dataloader:
+        t = torch.randint(0, T, (x0.shape[0],))
+        loss = ddpm_loss(unet, x0, t)
+        loss.backward()
+        optimizer.step()
+        optimizer.zero_grad()
+```
+
+### DDIM Sampling
+
+```python
+@torch.no_grad()
+def ddim_sample(model, shape, steps=50, eta=0.0, cfg_scale=7.5, cond=None):
+    """DDIM sampling with classifier-free guidance."""
+    x = torch.randn(shape)
+    timesteps = torch.linspace(T - 1, 0, steps).long()
+
+    for i, t in enumerate(timesteps):
+        t_batch = t.expand(shape[0])
+
+        # Classifier-free guidance
+        noise_cond = model(x, t_batch, cond)
+        noise_uncond = model(x, t_batch, None)
+        noise_pred = noise_uncond + cfg_scale * (noise_cond - noise_uncond)
+
+        # DDIM update
+        alpha_bar_t = get_alpha_bar(t)
+        alpha_bar_prev = get_alpha_bar(timesteps[i + 1]) if i + 1 < len(timesteps) else torch.tensor(1.0)
+
+        x0_pred = (x - (1 - alpha_bar_t).sqrt() * noise_pred) / alpha_bar_t.sqrt()
+        sigma = eta * ((1 - alpha_bar_prev) / (1 - alpha_bar_t) * (1 - alpha_bar_t / alpha_bar_prev)).sqrt()
+        dir_xt = (1 - alpha_bar_prev - sigma**2).sqrt() * noise_pred
+        x = alpha_bar_prev.sqrt() * x0_pred + dir_xt + sigma * torch.randn_like(x)
+
+    return x
+```
+
+## Interview Angle
+
+- **"Why diffusion over GANs?"** — More stable training (no mode collapse, no adversarial min-max), better coverage of the data distribution, controllable generation via guidance. GANs are faster at inference (single forward pass) but harder to train.
+- **"Why latent diffusion over pixel diffusion?"** — Compute. A $512\times512$ image has 786K pixels; a $64\times64\times4$ latent has 16K elements. The VAE handles high-frequency details; diffusion handles structure.
+- **"What does classifier-free guidance do?"** — It amplifies the conditioning signal by extrapolating away from the unconditional prediction. Higher $w$ = more prompt adherence but less diversity and potential artifacts.
+- **"DDPM vs DDIM?"** — DDPM is stochastic (1000 steps, different output each time). DDIM is deterministic and fast (50 steps, same output for same noise). DDIM enables interpolation in latent space.
+
+## Common Follow-Up Questions
+
+1. How does the noise schedule ($\beta_t$) affect generation quality?
+2. Why does CFG create artifacts at very high guidance scales?
+3. How does inpainting work with diffusion models?
+4. What's the role of the VAE in Stable Diffusion — what information is lost in compression?
+5. How do consistency models distill diffusion into single-step generators?
+
+## Common Mistakes
+
+- **Confusing forward and reverse processes**: Forward is fixed (add noise); reverse is learned (remove noise). The training objective is to approximate the reverse.
+- **Ignoring the VAE bottleneck**: Latent diffusion's quality ceiling is bounded by the VAE's reconstruction quality. Fine details (text, small faces) often fail at the VAE level, not the diffusion level.
+- **Over-guidancing**: CFG scale > 15 typically produces oversaturated, artifact-heavy images. The sweet spot is usually 5-10 for SD, 3-5 for Flux.
+- **Treating diffusion as slow**: Modern schedulers (DPM-Solver, Consistency Models) achieve 4-8 step generation with near-DDPM quality.
+
+## Connections
+
+- **→ [Text-to-Image](text-to-image.md)**: Stable Diffusion is a latent diffusion model; ControlNet and other conditioning mechanisms build on this.
+- **→ [Vision-Language Models](vision-language-models.md)**: CLIP provides the text conditioning signal for diffusion models.
+- **→ [Video Understanding](video-understanding.md)**: Video diffusion models (Sora, Runway) extend image diffusion to temporal dimension.

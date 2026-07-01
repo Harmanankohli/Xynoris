@@ -1,0 +1,387 @@
+# Human Evaluation
+
+Human-in-the-loop methods for assessing LLM quality where automated metrics fall short — the gold standard for measuring what actually matters to users.
+
+## TL;DR
+
+Human evaluation asks real people to rate, rank, or compare LLM outputs. It's used when automated metrics can't capture quality dimensions like helpfulness, naturalness, creativity, or safety nuance. The main approaches are Likert scale rating (score individual responses), pairwise comparison (pick the better of two), and Best-of-N ranking (order multiple responses). Chatbot Arena popularized crowdsourced Elo ratings for open-ended conversation quality. The key challenges are inter-annotator agreement, annotation cost, and evaluator bias. Production teams use human evaluation to validate automated metrics and catch failures that benchmarks miss.
+
+## Intuition
+
+Imagine you're hiring a writer. You could check their grammar with a tool (automated metric), but that doesn't tell you if their writing is engaging, persuasive, or appropriate for your audience. You need to read their work and form a judgment — that's human evaluation.
+
+The challenge is that "good" is subjective. Two reviewers might disagree on whether a response is helpful. One might prefer concise answers, another might prefer detailed ones. Human evaluation captures this subjectivity rather than hiding behind a single number. The goal is not to eliminate disagreement but to measure and manage it.
+
+## How It Works
+
+### Evaluation Approaches
+
+```mermaid
+graph TD
+    A[Human Evaluation] --> B[Rating Scales]
+    A --> C[Pairwise Comparison]
+    A --> D[Best-of-N Ranking]
+    A --> E[Error Annotation]
+
+    B --> B1[Likert 1-5]
+    B --> B2[Binary Accept/Reject]
+    B --> B3[Multi-Dimensional Rubric]
+
+    C --> C1[A vs B Forced Choice]
+    C --> C2[A vs B vs Tie]
+    C --> C3[Tournament / Elo]
+
+    D --> D1[Rank All Responses]
+    D --> D2[Select Best]
+```
+
+### 1. Likert Scale Rating
+
+Annotators rate individual responses on a numerical scale.
+
+**Common scales:**
+- **1-5 Likert**: 1=Very Poor, 2=Poor, 3=Neutral, 4=Good, 5=Excellent
+- **Binary**: Accept / Reject (for safety or factuality checks)
+- **Multi-dimensional**: Rate each dimension separately
+
+**Typical dimensions:**
+
+| Dimension | What It Measures |
+|---|---|
+| Accuracy | Factual correctness |
+| Helpfulness | Does it answer the question? |
+| Fluency | Is it well-written and natural? |
+| Safety | Is it free from harmful content? |
+| Coherence | Is it logically consistent? |
+| Instruction-following | Does it follow the prompt's constraints? |
+
+**Aggregation:** Average scores across annotators and samples:
+
+$$\bar{s} = \frac{1}{N} \sum_{i=1}^{N} \frac{1}{|A_i|} \sum_{j \in A_i} s_{ij}$$
+
+where $N$ is the number of samples and $A_i$ is the set of annotators for sample $i$.
+
+### 2. Pairwise Comparison
+
+Instead of absolute ratings, annotators choose which of two responses is better. This is easier for humans (relative judgment is more natural than absolute scoring) and produces more reliable rankings.
+
+**Formats:**
+- **Forced choice**: A is better or B is better
+- **With tie option**: A is better, B is better, or tie
+- **Multi-dimensional**: Better on accuracy, better on fluency, etc.
+
+**Bradley-Terry model:** Convert pairwise comparisons to a ranking. For each model $i$, estimate a skill parameter $\beta_i$:
+
+$$P(i \text{ beats } j) = \frac{e^{\beta_i}}{e^{\beta_i} + e^{\beta_j}} = \sigma(\beta_i - \beta_j)$$
+
+Fit $\beta$ via maximum likelihood on the observed comparison data.
+
+**Elo rating system:** Used by Chatbot Arena. Update ratings after each comparison:
+
+$$R_A' = R_A + K(S_A - E_A)$$
+
+where $S_A$ is the actual score (1 for win, 0.5 for tie, 0 for loss) and $E_A = \frac{1}{1 + 10^{(R_B - R_A)/400}}$ is the expected score.
+
+### 3. Chatbot Arena
+
+LMSYS's crowdsourced evaluation platform — the most trusted source for open-ended LLM quality rankings.
+
+**Process:**
+1. User enters a prompt
+2. Two anonymous models respond
+3. User picks the better response (or tie)
+4. Elo ratings are updated
+
+**Why it works:**
+- Anonymized models reduce brand bias
+- Diverse, real-world prompts (not curated benchmarks)
+- Thousands of votes per model (statistical reliability)
+- Users are motivated (they get to use the models for free)
+
+**Limitations:**
+- User base is skewed (tech-savvy, English-speaking)
+- Popularity bias (users may prefer verbose, confident responses)
+- No control over prompt distribution
+
+### 4. Error Annotation and Taxonomy
+
+Beyond quality scores, human evaluators can categorize specific error types.
+
+**Common error taxonomy:**
+
+| Error Type | Description |
+|---|---|
+| Factual error | Incorrect fact stated as true |
+| Hallucination | Fabricated information not in any source |
+| Instruction violation | Didn't follow prompt constraints |
+| Omission | Missed a required element |
+| Repetition | Redundant content |
+| Unsafe content | Harmful, biased, or inappropriate |
+| Incoherent | Logical contradictions or nonsensical |
+
+**Error rate by type:**
+
+$$\text{Error Rate}_k = \frac{|\{\text{responses with error type } k\}|}{|\{\text{total responses}\}|}$$
+
+This is more actionable than a single quality score — it tells you what to fix.
+
+### 5. Inter-Annotator Agreement
+
+Measuring how much annotators agree is essential for trusting the results.
+
+**Cohen's kappa:** Agreement between two annotators, corrected for chance:
+
+$$\kappa = \frac{P_o - P_e}{1 - P_e}$$
+
+where $P_o$ is observed agreement and $P_e$ is expected agreement by chance.
+
+| $\kappa$ Value | Interpretation |
+|---|---|
+| < 0.20 | Poor agreement |
+| 0.21 – 0.40 | Fair agreement |
+| 0.41 – 0.60 | Moderate agreement |
+| 0.61 – 0.80 | Substantial agreement |
+| 0.81 – 1.00 | Almost perfect agreement |
+
+**Krippendorff's alpha:** Generalizes to multiple annotators, missing data, and different scales. Values > 0.667 are considered reliable.
+
+**When agreement is low:**
+- Clarify the rubric (ambiguous criteria cause disagreement)
+- Provide calibration examples (show annotators what 1/5 and 5/5 look like)
+- Split into objective subtasks (e.g., "Is this factually correct?" is easier than "Is this good?")
+
+### 6. Evaluation Pipeline Design
+
+**Sampling strategy:**
+- Random sampling from model outputs (unbiased but may miss edge cases)
+- Stratified sampling (ensure coverage across difficulty levels, topics, languages)
+- Adversarial sampling (focus on failure modes)
+
+**Annotator management:**
+- Qualification tests (filter out low-quality annotators)
+- Gold standard questions (embedded to detect annotation quality degradation)
+- Regular calibration sessions (keep annotators aligned)
+
+**Cost estimation:**
+- ~$0.10 – $1.00 per annotation (depending on task complexity)
+- 3-5 annotations per sample for reliability
+- Budget: thousands of samples for meaningful evaluation
+
+## Code Implementation
+
+### Pairwise Comparison with Elo Ratings
+
+```python
+import random
+from dataclasses import dataclass, field
+from collections import defaultdict
+import math
+
+
+@dataclass
+class EloSystem:
+    k_factor: float = 32.0
+    initial_rating: float = 1000.0
+    ratings: dict = field(default_factory=lambda: defaultdict(lambda: 1000.0))
+    match_history: list = field(default_factory=list)
+
+    def expected_score(self, rating_a: float, rating_b: float) -> float:
+        return 1.0 / (1.0 + 10 ** ((rating_b - rating_a) / 400.0))
+
+    def update(self, model_a: str, model_b: str, outcome: str):
+        """
+        outcome: 'a_wins', 'b_wins', or 'tie'
+        """
+        ra = self.ratings[model_a]
+        rb = self.ratings[model_b]
+        ea = self.expected_score(ra, rb)
+        eb = self.expected_score(rb, ra)
+
+        if outcome == "a_wins":
+            sa, sb = 1.0, 0.0
+        elif outcome == "b_wins":
+            sa, sb = 0.0, 1.0
+        else:
+            sa, sb = 0.5, 0.5
+
+        self.ratings[model_a] = ra + self.k_factor * (sa - ea)
+        self.ratings[model_b] = rb + self.k_factor * (sb - eb)
+
+        self.match_history.append({
+            "model_a": model_a, "model_b": model_b,
+            "outcome": outcome, "new_ratings": {
+                model_a: self.ratings[model_a],
+                model_b: self.ratings[model_b],
+            }
+        })
+
+    def leaderboard(self) -> list[tuple[str, float]]:
+        return sorted(self.ratings.items(), key=lambda x: -x[1])
+
+
+# Simulating an evaluation tournament
+elo = EloSystem()
+models = ["model_alpha", "model_beta", "model_gamma"]
+
+# Simulate pairwise comparisons
+for _ in range(100):
+    a, b = random.sample(models, 2)
+    # Simulate: alpha > beta > gamma
+    skill = {"model_alpha": 0.8, "model_beta": 0.5, "model_gamma": 0.3}
+    outcome_prob = skill[a] / (skill[a] + skill[b])
+    outcome = "a_wins" if random.random() < outcome_prob else "b_wins"
+    elo.update(a, b, outcome)
+
+for model, rating in elo.leaderboard():
+    print(f"{model}: {rating:.1f}")
+```
+
+### Human Evaluation Framework
+
+```python
+from dataclasses import dataclass
+from typing import Optional
+import json
+
+
+@dataclass
+class AnnotationTask:
+    task_id: str
+    prompt: str
+    response_a: str
+    response_b: str
+    model_a: Optional[str] = None
+    model_b: Optional[str] = None
+
+
+@dataclass
+class AnnotationResult:
+    task_id: str
+    annotator_id: str
+    winner: str  # "a", "b", or "tie"
+    dimensions: dict[str, str]  # e.g., {"accuracy": "a", "fluency": "b"}
+    confidence: int  # 1-5
+    notes: str = ""
+
+
+class HumanEvalFramework:
+    def __init__(self):
+        self.tasks: list[AnnotationTask] = []
+        self.results: list[AnnotationResult] = []
+        self.annotators: set[str] = set()
+
+    def add_task(self, task: AnnotationTask):
+        self.tasks.append(task)
+
+    def submit_annotation(self, result: AnnotationResult):
+        self.results.append(result)
+        self.annotators.add(result.annotator_id)
+
+    def compute_agreement(self) -> dict:
+        """Compute inter-annotator agreement for tasks with multiple annotations."""
+        from collections import Counter
+
+        task_annotations = {}
+        for r in self.results:
+            task_annotations.setdefault(r.task_id, []).append(r.winner)
+
+        # Per-task agreement
+        agreements = []
+        for task_id, winners in task_annotations.items():
+            if len(winners) < 2:
+                continue
+            counts = Counter(winners)
+            agreement = counts.most_common(1)[0][1] / len(winners)
+            agreements.append(agreement)
+
+        # Cohen's kappa (simplified for two annotators)
+        if len(self.annotators) == 2:
+            annotator_list = list(self.annotators)
+            a_results = {r.task_id: r.winner for r in self.results
+                        if r.annotator_id == annotator_list[0]}
+            b_results = {r.task_id: r.winner for r in self.results
+                        if r.annotator_id == annotator_list[1]}
+            common_tasks = set(a_results.keys()) & set(b_results.keys())
+
+            if common_tasks:
+                po = sum(1 for t in common_tasks if a_results[t] == b_results[t])
+                po /= len(common_tasks)
+                # Simplified kappa
+                kappa = (po - 0.33) / (1 - 0.33)  # assuming 3 classes
+            else:
+                kappa = 0.0
+
+            return {
+                "mean_agreement": sum(agreements) / len(agreements) if agreements else 0,
+                "cohens_kappa": kappa,
+                "num_annotators": len(self.annotators),
+                "num_tasks_with_multiple": len(agreements),
+            }
+
+        return {
+            "mean_agreement": sum(agreements) / len(agreements) if agreements else 0,
+            "num_annotators": len(self.annotators),
+        }
+
+    def model_win_rates(self) -> dict[str, dict]:
+        """Compute win rates per model pair."""
+        from collections import defaultdict
+
+        pair_results = defaultdict(lambda: {"a_wins": 0, "b_wins": 0, "ties": 0})
+        task_lookup = {t.task_id: t for t in self.tasks}
+
+        for r in self.results:
+            task = task_lookup.get(r.task_id)
+            if not task or not task.model_a or not task.model_b:
+                continue
+            pair_key = tuple(sorted([task.model_a, task.model_b]))
+
+            if r.winner == "a":
+                winner_model = task.model_a
+            elif r.winner == "b":
+                winner_model = task.model_b
+            else:
+                pair_results[pair_key]["ties"] += 1
+                continue
+
+            if winner_model == pair_key[0]:
+                pair_results[pair_key]["a_wins"] += 1
+            else:
+                pair_results[pair_key]["b_wins"] += 1
+
+        return dict(pair_results)
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "When would you choose human evaluation over automated metrics?" — For subjective qualities (helpfulness, tone, creativity), when automated metrics don't correlate with user satisfaction, and for safety evaluation where false negatives are costly.
+- "How do you ensure annotation quality?" — Qualification tests, gold standard questions, inter-annotator agreement monitoring, regular calibration sessions, and clear rubrics with examples.
+- "What's the difference between Likert scales and pairwise comparison?" — Pairwise is more reliable (relative judgment is easier) and doesn't require calibrating a shared scale across annotators. Likert gives absolute scores but suffers from scale interpretation differences.
+
+**What they look for:**
+- Understanding of inter-annotator agreement and what low agreement means
+- Practical knowledge of cost/scale trade-offs
+- Awareness of biases in human evaluation (position, verbosity, brand)
+
+## Common Follow-Up Questions
+
+1. **How many annotations per sample do you need?** — 3-5 for reliable results. More annotators reduce noise but increase cost. Use power analysis to determine the minimum needed for your desired confidence level.
+2. **How do you handle annotator bias?** — Randomize response order (position bias), use multiple annotators and aggregate, monitor individual annotator patterns, and weight by annotator reliability.
+3. **What is the difference between intrinsic and extrinsic evaluation?** — Intrinsic evaluates the output quality directly (is this response good?). Extrinsic evaluates downstream impact (does this response help the user complete their task?).
+4. **How do you scale human evaluation?** — Use it for validation, not iteration. Run human evals on major releases and use automated metrics (calibrated against human evals) for day-to-day development.
+
+## Common Mistakes & Misconceptions
+
+- **Treating human evaluation as ground truth**: Annotators have biases, limited expertise, and inconsistencies. Human evaluation is the best proxy we have, but it's still a proxy.
+- **Ignoring inter-annotator agreement**: If annotators disagree, your metric is unreliable. Low agreement means the task is too subjective or the rubric is ambiguous — fix the rubric, don't just average noisy labels.
+- **Using untrained annotators**: Crowd workers without domain expertise may rate confident-sounding but wrong answers highly. Invest in training and qualification.
+- **Not controlling for position bias**: In pairwise comparisons, the first response often gets a slight advantage. Always randomize order and track position effects.
+- **Evaluating on easy examples only**: If your evaluation set doesn't include challenging cases, you'll miss failures that matter in production. Include adversarial and edge-case prompts.
+
+## Connections
+
+- **[LLM Evaluation Frameworks](llm-evaluation-frameworks.md)**: Human evaluation is one component of a holistic evaluation strategy that also includes automated benchmarks and LLM-as-judge.
+- **[Benchmarks](benchmarks.md)**: Human evaluation validates benchmark scores — if a model ranks high on MMLU but low on human preference, the benchmark isn't capturing what matters.
+- **[Content Filtering](../guardrails-safety/content-filtering.md)**: Human evaluation is essential for calibrating content filters — determining appropriate thresholds requires human judgment on borderline cases.
+- **[Alignment Techniques](../guardrails-safety/alignment-techniques.md)**: RLHF depends entirely on human evaluation quality — the reward model is only as good as the preference annotations it's trained on.

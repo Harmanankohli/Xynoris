@@ -1,0 +1,209 @@
+---
+title: Perceptrons & MLPs
+tags:
+  - neural-networks
+  - "difficulty: beginner"
+  - "company: google"
+  - "company: meta"
+---
+
+# Perceptrons & MLPs
+
+## TL;DR
+
+The perceptron is the simplest neural network — a single neuron that makes linear decisions by weighting its inputs and thresholding the sum. A Multi-Layer Perceptron (MLP) stacks these neurons into layers with nonlinear activations between them, giving the network the ability to learn arbitrarily complex decision boundaries. MLPs are the foundation every other architecture is built on.
+
+## Intuition
+
+A single perceptron is like a judge listening to witness testimonies. Each witness (input feature) has a credibility weight, the judge sums up the weighted testimonies, and if the total exceeds a threshold, the judge rules "guilty" (1); otherwise "not guilty" (0). The problem: this judge can only draw a straight line through the evidence. If the truth requires a curve, the judge is stuck.
+
+!!! tip "Analogy"
+    An MLP is like a courtroom with multiple judges in multiple rounds. The first round of judges each examines the evidence and makes a preliminary call. A second round of judges reads those preliminary calls (not the raw evidence) and makes higher-level decisions. By stacking enough rounds with enough judges, you can approximate any decision boundary — no matter how wiggly.
+
+The key insight: one layer gives you lines. Two or more layers (with nonlinearities between them) give you universal approximation — the ability to represent any continuous function to arbitrary precision.
+
+## How It Works
+
+### Step 1: The Perceptron
+
+A single perceptron computes:
+
+$$z = \mathbf{w}^T \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b$$
+
+$$\hat{y} = \sigma(z)$$
+
+where $\sigma$ is an activation function (originally a step function, now typically ReLU or sigmoid). The perceptron learns by adjusting $w_i$ and $b$ to minimize classification errors.
+
+The decision boundary of a single perceptron is a hyperplane in the input space. This means it can only solve **linearly separable** problems — famously, it cannot learn XOR.
+
+### Step 2: From Perceptron to MLP
+
+An MLP solves the linearity limitation by chaining layers:
+
+1. **Input layer**: raw features $\mathbf{x} \in \mathbb{R}^d$
+2. **Hidden layer(s)**: each neuron computes a weighted sum + activation. For layer $l$ with $n_l$ neurons:
+
+$$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$$
+
+3. **Output layer**: produces the final prediction $\hat{y}$
+
+Without activation functions between layers, the entire network collapses into a single linear transformation (since compositions of linear maps are linear). The nonlinear activations are what give MLPs their power.
+
+### Step 3: Universal Approximation
+
+The universal approximation theorem (Cybenko 1989, Hornik 1991) states that a single hidden layer with a finite number of neurons can approximate any continuous function on a compact subset of $\mathbb{R}^n$, given appropriate weights and a nonlinear activation. In practice, deeper networks (more layers) are exponentially more parameter-efficient than wide shallow ones.
+
+### Step 4: Forward Pass
+
+For an MLP with $L$ layers, the forward pass is a sequence of matrix multiplications and nonlinearities:
+
+$$\mathbf{h}^{(0)} = \mathbf{x}$$
+$$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \quad l = 1, \ldots, L-1$$
+$$\hat{y} = g\left(\mathbf{W}^{(L)} \mathbf{h}^{(L-1)} + \mathbf{b}^{(L)}\right)$$
+
+where $g$ is the output activation (softmax for classification, identity for regression).
+
+## Key Equations
+
+1. **Perceptron output:** $\hat{y} = \sigma\left(\sum_{i=1}^{n} w_i x_i + b\right)$
+   - $w_i$: weight for input $i$
+   - $x_i$: input feature $i$
+   - $b$: bias term
+   - $\sigma$: activation function
+
+2. **Layer computation (vectorized):** $\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$
+   - $\mathbf{W}^{(l)} \in \mathbb{R}^{n_l \times n_{l-1}}$: weight matrix for layer $l$
+   - $\mathbf{b}^{(l)} \in \mathbb{R}^{n_l}$: bias vector
+   - $n_l$: number of neurons in layer $l$
+
+3. **Parameter count:** $\text{params} = \sum_{l=1}^{L} (n_{l-1} \cdot n_l + n_l)$
+   - $n_0 = d$ (input dimension), $n_L$ = output dimension
+
+4. **Universal approximation (intuition):** For any continuous $f: [0,1]^d \to \mathbb{R}$ and $\epsilon > 0$, there exists a single-hidden-layer network with weights such that $|f(\mathbf{x}) - \hat{f}(\mathbf{x})| < \epsilon$ for all $\mathbf{x}$.
+
+## Code Implementation
+
+### Using PyTorch
+
+```python
+import torch
+import torch.nn as nn
+
+class MLP(nn.Module):
+    def __init__(self, input_dim, hidden_dims, output_dim, activation=nn.ReLU):
+        super().__init__()
+        layers = []
+        prev_dim = input_dim
+        for h_dim in hidden_dims:
+            layers.append(nn.Linear(prev_dim, h_dim))
+            layers.append(activation())
+            prev_dim = h_dim
+        layers.append(nn.Linear(prev_dim, output_dim))
+        self.network = nn.Sequential(*layers)
+
+    def forward(self, x):
+        return self.network(x)
+
+# Binary classification: 10 features, two hidden layers, 1 output
+model = MLP(input_dim=10, hidden_dims=[64, 32], output_dim=1)
+
+# Forward pass
+x = torch.randn(32, 10)  # batch of 32
+logits = model(x)         # shape: (32, 1)
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+class MLPFromScratch:
+    def __init__(self, layer_dims, activation='relu'):
+        """layer_dims: [input_dim, hidden1, hidden2, ..., output_dim]"""
+        self.weights = []
+        self.biases = []
+        for i in range(len(layer_dims) - 1):
+            # He initialization
+            w = np.random.randn(layer_dims[i+1], layer_dims[i]) * np.sqrt(2.0 / layer_dims[i])
+            b = np.zeros((layer_dims[i+1], 1))
+            self.weights.append(w)
+            self.biases.append(b)
+        self.activation = activation
+
+    def _activate(self, z):
+        if self.activation == 'relu':
+            return np.maximum(0, z)
+        elif self.activation == 'sigmoid':
+            return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+        return z
+
+    def _activate_derivative(self, z):
+        if self.activation == 'relu':
+            return (z > 0).astype(float)
+        elif self.activation == 'sigmoid':
+            s = self._activate(z)
+            return s * (1 - s)
+
+    def forward(self, X):
+        """X shape: (n_features, n_samples)"""
+        self.Z = []  # pre-activation values
+        self.A = [X]  # post-activation values (A[0] = input)
+
+        for i, (w, b) in enumerate(zip(self.weights, self.biases)):
+            z = w @ self.A[-1] + b
+            self.Z.append(z)
+            if i < len(self.weights) - 1:
+                self.A.append(self._activate(z))
+            else:
+                self.A.append(z)  # no activation on output
+        return self.A[-1]
+
+# Usage
+mlp = MLPFromScratch([10, 64, 32, 1])
+X = np.random.randn(10, 32)  # 10 features, 32 samples
+output = mlp.forward(X)       # shape: (1, 32)
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - Can you explain why we need nonlinear activations (without them, layers collapse)?
+    - Do you understand the universal approximation theorem and its practical limitations?
+    - Can you explain why deeper is better than wider (parameter efficiency, feature hierarchy)?
+    - Do you know the parameter count formula and can compute it on the fly?
+
+**Common question phrasings:**
+
+- "What's the difference between a perceptron and an MLP?"
+- "Can an MLP with one hidden layer approximate any function? What's the catch?"
+- "How many parameters does this network have?" (given a specific architecture)
+- "Why can't a single perceptron solve XOR?"
+
+## Common Follow-Up Questions
+
+- **Q: Why not just make one hidden layer really wide?**
+  A: You can, but it's exponentially less parameter-efficient. Deep networks build hierarchical features (edges → textures → objects in vision), while wide shallow networks memorize. Depth gives compositionality.
+
+- **Q: What happens without activation functions?**
+  A: The entire network collapses to a single linear transformation $\hat{y} = \mathbf{W}'\mathbf{x} + \mathbf{b}'$, regardless of depth. No matter how many layers you stack, you're still fitting a linear model.
+
+- **Q: What's the minimum MLP to solve XOR?**
+  A: Two inputs, one hidden layer with 2 neurons (using ReLU or sigmoid), and one output neuron. The hidden layer creates two half-planes whose combination carves out the XOR region.
+
+- **Q: How does an MLP differ from a linear model?**
+  A: A linear model is a single matrix multiply. An MLP chains multiple linear transforms with nonlinearities, letting it learn nonlinear decision boundaries. An MLP with one hidden layer of size 1 and linear activation is equivalent to a linear model.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Thinking more layers always means better performance. Without proper initialization, normalization, and regularization, deeper MLPs can be harder to train (vanishing gradients).
+    - **Mistake:** Confusing the number of layers with the "depth" — in convention, an $L$-layer network has $L-1$ hidden layers plus 1 output layer, or sometimes the input layer is counted. Always clarify.
+    - **Mistake:** Forgetting the bias term. A perceptron without bias can only pass decision boundaries through the origin.
+    - **Mistake:** Assuming MLPs handle sequential or spatial data natively. MLPs treat all inputs as a flat vector — no notion of order or locality. That's what RNNs and CNNs add.
+    - **Mistake:** Thinking the universal approximation theorem guarantees trainability. It says the function *exists*, not that gradient descent will *find* it.
+
+## Connections
+
+- **Prerequisite:** [Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md), [Logistic Regression](../../ml-fundamentals/supervised-learning/logistic-regression.md)
+- **Related:** [Activation Functions](./activation-functions.md), [Backpropagation](./backpropagation.md), [Weight Initialization](./weight-initialization.md)
+- **Next:** [CNNs](../architectures/cnns.md), [Transformers](../architectures/transformers.md)

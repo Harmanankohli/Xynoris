@@ -1,0 +1,385 @@
+---
+title: "Training Dynamics"
+tags:
+  - genai
+  - pretraining
+  - scaling-laws
+  - "difficulty: advanced"
+---
+
+# Training Dynamics
+
+## TL;DR
+
+Training dynamics govern *how* a model learns during pre-training: what the loss curve looks like, how learning rate affects convergence, what causes training instabilities, and how performance scales with compute. **Loss curves** follow predictable patterns — smooth decay with occasional spikes. **Learning rate schedules** (warmup + cosine decay) are critical for stability. **Gradient clipping** prevents explosion. **Scaling laws** (Kaplan et al., Chinchilla) quantify the relationship between parameters, data, and loss. The key insight: **compute-optimal training** (Chinchilla) balances parameters and tokens, but **inference-optimal training** favors smaller models trained on more data. Training instabilities (loss spikes, NaN gradients) are common at scale and require specific mitigations: μP, QK-norm, Z-loss.
+
+## Intuition
+
+Training an LLM is like tuning a massive orchestra. Each musician (parameter) needs to adjust their pitch (weight) in harmony with thousands of others. The conductor (optimizer) uses a learning rate to control how aggressively musicians adjust. Too aggressive (high LR) and the orchestra descends into chaos (divergence). Too conservative (low LR) and progress stalls. The warmup period is like the orchestra warming up before a performance — everyone starts at the same tempo before the conductor gradually increases the pace.
+
+Loss spikes are like a musician playing a wrong note loudly — the optimizer overcorrects, destabilizing others. Gradient clipping is the safety net: "no single musician can play more than X times louder than average."
+
+## How It Works
+
+### Loss Curves
+
+A typical pre-training loss curve has three distinct phases:
+
+```mermaid
+graph LR
+    subgraph "Phase 1: Rapid decrease"
+        A["Warmup\n(loss drops fast)"]
+    end
+    subgraph "Phase 2: Steady decay"
+        B["Main training\n(power-law decrease)"]
+    end
+    subgraph "Phase 3: Plateau"
+        C["Convergence\n(slow improvement)"]
+    end
+    A --> B --> C
+    style A fill:#d0ffd0
+    style B fill:#e0f0ff
+    style C fill:#ffe0e0
+```
+
+**Normal loss curve characteristics:**
+- **Steep initial drop** (first 1-5% of training): The model learns basic token distributions (common words, punctuation patterns)
+- **Power-law decay** (middle 80%): Loss decreases as $\propto C^{-\alpha}$ where $C$ is compute and $\alpha \approx 0.05$
+- **Diminishing returns** (final 15%): Each incremental improvement requires more compute than the last
+
+**Loss spikes:**
+- Sudden increases in loss that recover within 50-200 steps
+- **Causes**: Bad data batches (corrupted text, sudden domain shift), learning rate too high, gradient explosion, numerical instability in attention softmax
+- **Mitigation**: Skip the bad batch, reduce LR temporarily, increase gradient clipping, or restart from a recent checkpoint
+
+!!! info "Rule of Thumb"
+    If a loss spike recovers within 100 steps, it's normal — the model self-corrects. If it doesn't recover, the training run may be corrupted and you should revert to a checkpoint before the spike.
+
+### Learning Rate Schedule
+
+The standard schedule is **warmup + cosine decay**:
+
+```mermaid
+graph LR
+    A["LR=0"] --> B["Linear warmup\n(1-5K steps)"]
+    B --> C["Peak LR"]
+    C --> D["Cosine decay\n(rest of training)"]
+    D --> E["Min LR\n(~10% of peak)"]
+    style B fill:#d0ffd0
+    style C fill:#ffe0e0
+    style D fill:#e0f0ff
+```
+
+**Warmup** (typically 1-5K steps):
+- Linearly increase LR from 0 to peak
+- At the start, weights are random → gradients are noisy and large
+- A high initial LR would cause divergence
+- Warmup lets the optimizer estimate gradient statistics before taking large steps
+
+**Cosine decay:**
+- After warmup, decay LR following a cosine curve:
+
+$$\eta_t = \eta_{\text{min}} + \frac{1}{2}(\eta_{\text{max}} - \eta_{\text{min}})\left(1 + \cos\left(\frac{t - T_w}{T - T_w}\pi\right)\right)$$
+
+where $\eta_{\text{max}}$ is peak LR, $\eta_{\text{min}}$ is minimum LR (typically $\eta_{\text{max}}/10$), $T_w$ is warmup steps, and $T$ is total steps.
+
+**Why cosine over linear decay?** Cosine spends more time at higher LRs in the middle of training (where most learning happens) and decays faster near the end. Empirically matches the loss curve's shape better than linear decay.
+
+**Typical hyperparameters (70B model):**
+- Peak LR: $1.5 \times 10^{-4}$
+- Min LR: $1.5 \times 10^{-5}$ (10% of peak)
+- Warmup: 2000 steps
+- Batch size: 4M tokens (ramped up during warmup)
+
+### Gradient Clipping
+
+Gradient clipping prevents individual large gradients from destabilizing training.
+
+**Global norm clipping:**
+
+$$\hat{g} = g \cdot \frac{\text{max\_norm}}{\max(\|g\|, \text{max\_norm})}$$
+
+where $\|g\|$ is the global gradient norm (across all parameters and all GPUs). If $\|g\| \leq \text{max\_norm}$, gradients are unchanged. Otherwise, they're scaled down proportionally.
+
+**Typical threshold:** 1.0 (standard for most LLM training). Some models use 0.5 or 2.0.
+
+**When clipping activates:**
+- Rarely during stable training (< 5% of steps)
+- Frequently during instabilities (> 50% of steps during a spike)
+- A useful diagnostic: if clipping activates on >20% of steps consistently, something is wrong
+
+### Training Instability
+
+Common causes and mitigations:
+
+| Symptom | Likely Cause | Mitigation |
+|---------|-------------|------------|
+| Loss spikes every ~1000 steps | Bad data batches | Better data filtering, skip corrupted batches |
+| Sudden NaN/Inf gradients | Numerical overflow in attention softmax | QK-norm, Z-loss, BF16 range |
+| Gradual loss increase | Learning rate too high | Reduce peak LR, longer warmup |
+| Loss plateaus early | Learning rate too low | Increase peak LR, check data quality |
+| Loss diverges after LR change | LR schedule mismatch | Use μP for transfer from smaller model |
+
+### μP (Maximal Update Parametrization)
+
+Standard hyperparameters (learning rate, initialization scale) that work for a small model don't transfer to larger models — you need to retune for each size. μP solves this by defining a parameterization where optimal hyperparameters *transfer* from a small proxy model to the full model.
+
+**Core idea:** Adjust the initialization scale and learning rate scaling for each layer based on width $d$ so that the feature learning regime is preserved:
+
+| Parameter | Standard (SP) | μP |
+|-----------|--------------|-----|
+| Init scale (hidden layers) | $\mathcal{O}(1/d)$ | $\mathcal{O}(1/d)$ |
+| Init scale (output layer) | $\mathcal{O}(1/d)$ | $\mathcal{O}(1)$ |
+| LR (hidden layers) | $\eta$ | $\eta$ |
+| LR (embedding) | $\eta$ | $\eta / d$ |
+| LR (output) | $\eta$ | $\eta / d$ |
+
+**Practical impact:** Train a 1B model with a hyperparameter sweep, then apply the same hyperparameters to a 70B model — they transfer. Used by Cerebras, some internal Meta training runs.
+
+### QK-Norm
+
+Attention logits $q^T k / \sqrt{d_k}$ can grow large, causing softmax to saturate and gradients to vanish. QK-norm normalizes queries and keys before computing attention:
+
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{\text{norm}(Q) \cdot \text{norm}(K)^T}{\sqrt{d_k}}\right)V$$
+
+where norm is typically RMSNorm or L2 normalization. This keeps attention logits in a stable range regardless of the magnitude of $Q$ and $K$.
+
+**Used by:** Gemma, Chameleon, some DeepSeek variants. Becoming standard for models >7B.
+
+### Z-loss
+
+An auxiliary loss that penalizes large logit magnitudes:
+
+$$\mathcal{L}_z = \alpha \cdot \log^2\left(\sum_i \exp(z_i)\right)$$
+
+where $z_i$ are the output logits and $\alpha$ is a small coefficient (typically $10^{-4}$). This encourages the model to keep logits small, preventing the softmax from saturating and the cross-entropy loss from becoming numerically unstable.
+
+**Used by:** PaLM, UL2. Adding Z-loss increased training stability significantly in PaLM's 540B training run.
+
+### Scaling Laws
+
+Scaling laws describe how model performance (loss) improves with compute, parameters, and data.
+
+**Kaplan et al. (2020) — OpenAI's scaling laws:**
+
+$$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}$$
+
+where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), and $\alpha_N \approx 0.076$, $\alpha_D \approx 0.095$, $\alpha_C \approx 0.050$.
+
+**Kaplan's conclusion:** For a fixed compute budget, scale parameters more than data. A 10× compute increase should go mostly to bigger models.
+
+**Chinchilla (Hoffmann et al., 2022) — DeepMind's correction:**
+
+$$N_{\text{opt}} \propto C^{0.5}, \quad D_{\text{opt}} \propto C^{0.5}$$
+
+**Chinchilla's conclusion:** Parameters and data should scale *equally*. The optimal model for a given compute budget has 20× fewer parameters than Kaplan suggested but is trained on 20× more data.
+
+| Model | Params | Tokens | Tokens/Param | Regime |
+|-------|--------|--------|-------------|--------|
+| Gopher (280B) | 280B | 300B | ~1 | Undertrained (Kaplan) |
+| Chinchilla (70B) | 70B | 1.4T | 20 | Compute-optimal |
+| LLaMA 2 70B | 70B | 2T | 29 | Slightly overtrained |
+| LLaMA 3 8B | 8B | 15T | 1875 | Heavily overtrained |
+| DeepSeek-V3 | 671B | 14.8T | 22 | Near compute-optimal |
+
+### Compute-Optimal vs Inference-Optimal
+
+**Compute-optimal** (Chinchilla): Minimize training loss per FLOP. This gives the best model *during training*.
+
+**Inference-optimal**: Minimize total cost including inference. Since inference costs dominate for deployed models (millions of queries per day), it's often better to:
+
+1. Train a **smaller** model (cheaper to serve)
+2. On **much more** data (compensates for fewer parameters)
+3. Beyond the Chinchilla-optimal point (overtrain)
+
+**The "Chinchilla tax":** A compute-optimal 70B model needs 1.4T tokens. But if you're deploying it, the inference cost of a 70B model is ~10× that of a 7B model. Training the 7B model on 15T tokens (LLaMA 3 approach) gives competitive quality at 10× lower inference cost.
+
+### Emergent Abilities
+
+Some capabilities appear only at sufficient scale — they're absent in smaller models and then suddenly present above a threshold.
+
+**Examples:**
+- **Chain-of-thought reasoning**: Works poorly below ~60B parameters, dramatically improves above
+- **Arithmetic**: Multi-digit addition jumps from near-random to near-perfect around 13B parameters
+- **Code generation**: Meaningful code synthesis requires ~7B+ parameters
+
+**Controversy:** Schaeffer et al. (2023) argue that "emergence" may be a metric artifact — using continuous metrics (Brier score) instead of discrete accuracy shows smooth, predictable improvement without jumps. The debate continues, but the practical observation holds: certain task performances improve nonlinearly with scale.
+
+**Implications for training:** You can't evaluate whether a model will have a capability by testing a smaller version. Training a frontier model requires committing significant compute before knowing if emergent behaviors will appear.
+
+## Key Equations
+
+**Cosine learning rate schedule:**
+
+$$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+
+**Gradient clipping:**
+
+$$\hat{g} = \begin{cases} g & \text{if } \|g\| \leq \lambda \\ \frac{\lambda}{\|g\|} g & \text{if } \|g\| > \lambda \end{cases}$$
+
+**Chinchilla scaling law (IsoFLOP approach):**
+
+$$L(N, D) = \frac{A}{N^\alpha} + \frac{B}{D^\beta} + E$$
+
+where $A, B, E, \alpha, \beta$ are fitted constants. $E \approx 1.69$ is the irreducible loss (entropy of natural text). The optimal allocation for compute budget $C = 6ND$:
+
+$$N_{\text{opt}} = G \cdot \left(\frac{C}{6}\right)^a, \quad D_{\text{opt}} = G^{-1} \cdot \left(\frac{C}{6}\right)^b$$
+
+with $a \approx 0.5$, $b \approx 0.5$, and $G \approx 0.94$.
+
+**Z-loss:**
+
+$$\mathcal{L}_z = \alpha \cdot \left(\log \sum_i e^{z_i}\right)^2$$
+
+## Code Implementation
+
+### Cosine Learning Rate Scheduler
+
+```python
+import math
+
+class CosineWarmupScheduler:
+    def __init__(self, optimizer, peak_lr, min_lr, warmup_steps, total_steps):
+        self.optimizer = optimizer
+        self.peak_lr = peak_lr
+        self.min_lr = min_lr
+        self.warmup_steps = warmup_steps
+        self.total_steps = total_steps
+
+    def step(self, current_step):
+        if current_step < self.warmup_steps:
+            # Linear warmup
+            lr = self.peak_lr * (current_step / self.warmup_steps)
+        else:
+            # Cosine decay
+            progress = (current_step - self.warmup_steps) / (self.total_steps - self.warmup_steps)
+            lr = self.min_lr + 0.5 * (self.peak_lr - self.min_lr) * (1 + math.cos(math.pi * progress))
+
+        for param_group in self.optimizer.param_groups:
+            param_group['lr'] = lr
+        return lr
+
+# Usage
+optimizer = torch.optim.AdamW(model.parameters(), lr=0, weight_decay=0.1)
+scheduler = CosineWarmupScheduler(
+    optimizer, peak_lr=3e-4, min_lr=3e-5,
+    warmup_steps=2000, total_steps=100_000
+)
+
+for step in range(total_steps):
+    loss = train_step(model, optimizer, batch)
+    lr = scheduler.step(step)
+```
+
+### Gradient Clipping
+
+```python
+def train_step_with_clipping(model, optimizer, batch, max_norm=1.0):
+    """Training step with global gradient clipping."""
+    loss = compute_loss(model, batch)
+    loss.backward()
+
+    # Compute global gradient norm
+    total_norm = torch.nn.utils.clip_grad_norm_(
+        model.parameters(), max_norm=max_norm
+    )
+
+    # Diagnostic: how often is clipping active?
+    clipping_ratio = (total_norm > max_norm).float().item() if isinstance(total_norm, torch.Tensor) else float(total_norm > max_norm)
+
+    optimizer.step()
+    optimizer.zero_grad()
+
+    return loss.item(), total_norm.item()
+```
+
+### Z-loss Implementation
+
+```python
+import torch
+import torch.nn.functional as F
+
+def compute_loss_with_z_loss(logits, labels, z_loss_coeff=1e-4):
+    """Cross-entropy loss with Z-loss regularization."""
+    # Standard cross-entropy
+    ce_loss = F.cross_entropy(logits.view(-1, logits.size(-1)), labels.view(-1))
+
+    # Z-loss: penalize large logit magnitudes
+    log_sum_exp = torch.logsumexp(logits, dim=-1)  # (batch, seq_len)
+    z_loss = z_loss_coeff * (log_sum_exp ** 2).mean()
+
+    return ce_loss + z_loss
+```
+
+### Scaling Law Estimation
+
+```python
+import numpy as np
+from scipy.optimize import curve_fit
+
+def chinchilla_loss(params, N, D):
+    """Chinchilla scaling law: L(N,D) = A/N^alpha + B/D^beta + E."""
+    A, alpha, B, beta, E = params
+    return A / (N ** alpha) + B / (D ** beta) + E
+
+def fit_scaling_law(train_results):
+    """Fit Chinchilla scaling law from (params, tokens, loss) triples."""
+    N = np.array([r['params'] for r in train_results])
+    D = np.array([r['tokens'] for r in train_results])
+    L = np.array([r['loss'] for r in train_results])
+
+    popt, _ = curve_fit(
+        chinchilla_loss, (N, D), L,
+        p0=[400, 0.34, 400, 0.28, 1.7],  # initial guess
+        bounds=([0, 0, 0, 0, 1.0], [np.inf, 1, np.inf, 1, 2.0]),
+    )
+    return popt  # A, alpha, B, beta, E
+
+def compute_optimal_allocation(compute_budget, fitted_params):
+    """Given C FLOPs, find optimal N and D."""
+    A, alpha, B, beta, E = fitted_params
+    # From Chinchilla: N_opt ∝ C^0.5, D_opt ∝ C^0.5
+    # Solve numerically (simplified)
+    G = (A * alpha / (B * beta)) ** (1 / (alpha + beta))
+    N_opt = G * (compute_budget / 6) ** (alpha / (alpha + beta))
+    D_opt = (compute_budget / 6) / N_opt
+    return N_opt, D_opt
+```
+
+## Interview Angle
+
+- **"What's the difference between compute-optimal and inference-optimal?"** — Compute-optimal (Chinchilla) minimizes training loss per FLOP by balancing parameters and tokens equally. Inference-optimal uses a smaller model trained much longer, because inference cost (per query) scales with model size but is amortized over millions of queries. LLaMA 3 8B trained on 15T tokens is inference-optimal, not compute-optimal.
+- **"Why do loss spikes happen and should you worry?"** — Caused by bad data batches, learning rate instability, or numerical overflow. If they recover within ~100 steps, they're benign. If they persist, revert to a pre-spike checkpoint. Mitigations: gradient clipping, QK-norm, Z-loss, better data filtering.
+- **"Explain the Chinchilla scaling law."** — For a fixed compute budget, the optimal model allocates compute equally between parameters and tokens: $N \propto C^{0.5}$ and $D \propto C^{0.5}$. Kaplan's earlier law over-invested in parameters. Chinchilla showed that most models (including GPT-3) were undertrained on data.
+- **"What is μP and why does it matter?"** — Maximal Update Parametrization ensures that hyperparameters (learning rate, initialization) tuned on a small model transfer to larger models. Without μP, you need a full hyperparameter sweep at each scale, which is prohibitively expensive for 70B+ models.
+
+## Common Follow-Up Questions
+
+- **Q: How do you know when to stop training?**
+  A: When the loss on a held-out validation set stops improving, or when the compute cost of further improvement exceeds the value (diminishing returns). Scaling laws can predict this: fit the loss curve early and extrapolate to estimate the loss at the target token count.
+
+- **Q: Why does warmup help?**
+  A: At initialization, gradients are noisy and biased. A high learning rate amplifies this noise, causing the optimizer to take wild steps. Warmup lets the Adam optimizer accumulate accurate first and second moment estimates before using large learning rates. Without warmup, loss often spikes and diverges in the first few hundred steps.
+
+- **Q: What's the relationship between batch size and learning rate?**
+  A: Linear scaling rule: if you double batch size, double the learning rate. This holds approximately up to a critical batch size (which depends on the loss landscape curvature). Beyond the critical batch size, linear scaling breaks and you get diminishing returns from larger batches.
+
+- **Q: Are emergent abilities real or a measurement artifact?**
+  A: The debate is ongoing. Schaeffer et al. showed that using continuous metrics eliminates many apparent "jumps." But practically, certain capabilities (complex reasoning, instruction following) do require minimum model sizes to work at all. The truth likely lies between: smooth underlying improvement with threshold effects on specific task formats.
+
+## Common Mistakes
+
+!!! warning "Watch Out"
+    - **Mistake:** Not using warmup. Starting at the peak learning rate almost always causes divergence for models >1B parameters. Even 500 steps of warmup makes a dramatic difference.
+    - **Mistake:** Using a constant learning rate. Without decay, the model oscillates around the optimum instead of converging. Cosine decay is standard; linear decay also works but is slightly worse.
+    - **Mistake:** Setting gradient clipping too aggressively (e.g., 0.1). This prevents the model from making large updates when needed, causing underfitting. A threshold of 1.0 is standard; check that clipping activates <10% of steps.
+    - **Mistake:** Ignoring loss spikes. A persistent loss spike (>500 steps without recovery) corrupts training. Always save frequent checkpoints and monitor loss curves in real-time.
+    - **Mistake:** Confusing compute-optimal with "the right way to train." For production models, inference cost dominates — overtrain smaller models rather than serving compute-optimal large ones.
+    - **Mistake:** Assuming scaling laws are universal. The exponents ($\alpha$, $\beta$) depend on data quality, tokenizer, and architecture. Fit your own scaling laws on early runs for accurate predictions.
+
+## Connections
+
+- **→ [Pre-training Objectives](pretraining-objectives.md)**: The loss function is defined by the pre-training objective. Scaling laws are measured on CLM loss; different objectives may have different scaling behavior.
+- **→ [Data Curation](data-curation.md)**: Data quality affects the effective scaling law. Better data shifts the curve — fewer tokens needed for the same loss. Data mixing ratios also affect which capabilities scale fastest.
+- **→ [Training Infrastructure](training-infrastructure.md)**: Infrastructure determines the feasible compute budget. Scaling laws tell you what model to train; infrastructure tells you whether you can afford it. Batch size is also constrained by the parallelism strategy.
+- **→ [Alignment Techniques](../guardrails-safety/alignment-techniques.md)**: Pre-training dynamics determine the starting point for alignment. A model trained with good dynamics (stable loss, proper scaling) is easier to align than one with training instabilities.

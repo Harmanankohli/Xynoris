@@ -1,0 +1,318 @@
+# Agent Architectures
+
+## TL;DR
+
+An agent architecture defines *how* an LLM decides what to do next and *how* it executes actions over time. The four canonical patterns are **ReAct** (interleaved reasoning and action), **Plan-and-Execute** (upfront plan then execute steps), **Supervisor** (delegation to sub-agents), and **Deep Agent** (autonomous long-running loops with self-reflection). Each trades off latency, cost, reliability, and task complexity.
+
+**Interview key**: You should be able to explain when to use each pattern, draw their architectures, and discuss failure modes.
+
+---
+
+## Intuition — The Chef Analogy
+
+Think of different ways to run a kitchen:
+
+- **ReAct** is a line cook who thinks out loud: "I need to sear the steak... check the pan... it's hot enough... add oil... now sear." Each thought is followed by an action, and each observation informs the next thought.
+
+- **Plan-and-Execute** is a head chef who writes the full menu plan first, then delegates each dish to be cooked in sequence. The plan is fixed; execution follows it step by step.
+
+- **Supervisor** is an executive chef who doesn't cook directly — they assign tasks to sous-chefs (specialist agents) and coordinate the final plating.
+
+- **Deep Agent** is a chef doing R&D: they try a recipe, taste it, reflect on what's wrong, adjust, retry, and iterate over hours until the dish is right. Long-running, self-correcting, autonomous.
+
+---
+
+## How It Works
+
+### 1. ReAct (Reasoning + Acting)
+
+The original agent pattern. The model alternates between:
+- **Thought**: reasoning about what to do
+- **Action**: calling a tool or taking an action
+- **Observation**: receiving the result
+
+This loop continues until the task is complete.
+
+```
+Thought: I need to find the population of France.
+Action: search("population of France 2024")
+Observation: 68.17 million (2024 estimate)
+Thought: I have the answer now.
+Action: finish("The population of France is approximately 68.17 million.")
+```
+
+**When to use**: Simple to moderate tasks, single-domain problems, when you need interpretability (the chain of thought is visible).
+
+**Limitation**: No global plan. The agent can get stuck in loops, waste steps on irrelevant explorations, or fail on tasks requiring multi-step coordination.
+
+### 2. Plan-and-Execute
+
+Separates planning from execution:
+1. **Planner**: Generates a full plan (list of steps)
+2. **Executor**: Executes each step, potentially using ReAct
+3. **Replanner**: After each step, can revise the remaining plan
+
+```mermaid
+flowchart TD
+    U[User Query] --> P[Planner LLM]
+    P -->|Plan: [Step1, Step2, Step3]| E1[Executor: Step 1]
+    E1 -->|Result 1| R1{Replanner}
+    R1 -->|Revised plan| E2[Executor: Step 2]
+    E2 -->|Result 2| R2{Replanner}
+    R2 -->|Final plan| E3[Executor: Step 3]
+    E3 -->|Result 3| F[Final Answer]
+```
+
+**When to use**: Complex multi-step tasks, when you want explicit planning visibility, tasks where steps have dependencies.
+
+**Limitation**: Upfront planning can be wrong. Replanning adds latency. The planner may over-specify or under-specify steps.
+
+### 3. Supervisor
+
+A top-level agent that does not act directly — it delegates to specialist sub-agents:
+
+```mermaid
+flowchart TD
+    U[User Query] --> S[Supervisor Agent]
+    S -->|Task: research| A1[Research Agent]
+    S -->|Task: code| A2[Code Agent]
+    S -->|Task: write| A3[Writer Agent]
+    A1 -->|Findings| S
+    A2 -->|Code output| S
+    A3 -->|Draft| S
+    S -->|Synthesized| F[Final Response]
+```
+
+Each sub-agent has its own tools, system prompt, and expertise. The supervisor decides routing, handles handoffs, and synthesizes results.
+
+**When to use**: Tasks requiring diverse expertise, when sub-tasks are independent, when you want separation of concerns.
+
+**Limitation**: Supervisor becomes a bottleneck. Routing errors compound. Coordination overhead grows with agent count.
+
+### 4. Deep Agent (Autonomous Loop)
+
+Long-running agent with self-reflection, memory, and iterative improvement:
+
+```mermaid
+flowchart TD
+    U[User Goal] --> P[Initial Plan]
+    P --> E[Execute Step]
+    E --> O[Observe Result]
+    O --> R{Self-Reflect}
+    R -->|On track| E
+    R -->|Need to adjust| P2[Revise Plan]
+    P2 --> E
+    R -->|Goal achieved| D[Deliver Result]
+    R -->|Stuck| E2[Explore Alternatives]
+    E2 --> E
+
+    M[Long-Term Memory] <--> E
+    M <--> R
+```
+
+Key properties:
+- **Self-reflection**: Evaluates its own output quality
+- **Iterative refinement**: Retries and improves over multiple passes
+- **Memory**: Maintains state across long execution spans
+- **Autonomous exploration**: Can discover new approaches without human prompting
+
+**When to use**: Research tasks, open-ended problems, code generation with testing, tasks where quality matters more than speed.
+
+**Limitation**: Expensive (many LLM calls), hard to predict runtime, can go off-track without guardrails, difficult to debug.
+
+---
+
+## Architecture Comparison
+
+```mermaid
+flowchart LR
+    subgraph ReAct
+        R1[Think] --> R2[Act] --> R3[Observe] --> R1
+    end
+
+    subgraph PlanExecute
+        P1[Plan All] --> P2[Exec 1] --> P3[Exec 2] --> P4[Exec 3]
+        P3 -.->|Replan| P1
+    end
+
+    subgraph Supervisor
+        S1[Route] --> S2[Agent A]
+        S1 --> S3[Agent B]
+        S2 --> S4[Synthesize]
+        S3 --> S4
+    end
+
+    subgraph DeepAgent
+        D1[Plan] --> D2[Execute]
+        D2 --> D3[Reflect]
+        D3 -->|Improve| D1
+        D3 -->|Done| D4[Deliver]
+        D5[Memory] <--> D2
+    end
+```
+
+---
+
+## Code Implementation
+
+### ReAct Agent (LangChain)
+
+```python
+from langchain.agents import AgentExecutor, create_react_agent
+from langchain_openai import ChatOpenAI
+from langchain.tools import Tool
+from langchain import hub
+
+llm = ChatOpenAI(model="gpt-4o")
+
+tools = [
+    Tool(name="Search", func=lambda q: "search results...", description="Search the web"),
+    Tool(name="Calculator", func=lambda q: str(eval(q)), description="Evaluate math"),
+]
+
+prompt = hub.pull("hwchase17/react")
+agent = create_react_agent(llm, tools, prompt)
+executor = AgentExecutor(agent=agent, tools=tools, verbose=True, max_iterations=5)
+
+result = executor.invoke({"input": "What is the square root of the US population?"})
+```
+
+### Plan-and-Execute (LangGraph)
+
+```python
+from langgraph.graph import StateGraph, END
+from typing import TypedDict, List
+
+class PlanState(TypedDict):
+    input: str
+    plan: List[str]
+    current_step: int
+    results: List[str]
+    output: str
+
+def planner(state: PlanState) -> PlanState:
+    # LLM generates a plan
+    plan = ["Research population data", "Find square root", "Format answer"]
+    return {**state, "plan": plan, "current_step": 0, "results": []}
+
+def executor(state: PlanState) -> PlanState:
+    step = state["plan"][state["current_step"]]
+    # Execute step with LLM + tools
+    result = f"Result for: {step}"
+    return {
+        **state,
+        "results": state["results"] + [result],
+        "current_step": state["current_step"] + 1
+    }
+
+def should_continue(state: PlanState) -> str:
+    if state["current_step"] >= len(state["plan"]):
+        return "finish"
+    return "execute"
+
+def finish(state: PlanState) -> PlanState:
+    return {**state, "output": " | ".join(state["results"])}
+
+graph = StateGraph(PlanState)
+graph.add_node("planner", planner)
+graph.add_node("executor", executor)
+graph.add_node("finish", finish)
+graph.set_entry_point("planner")
+graph.add_edge("planner", "executor")
+graph.add_conditional_edges("executor", should_continue, {
+    "execute": "executor",
+    "finish": "finish"
+})
+graph.add_edge("finish", END)
+
+app = graph.compile()
+result = app.invoke({"input": "What is the square root of the US population?"})
+```
+
+### Supervisor Pattern
+
+```python
+from langgraph.graph import StateGraph, END
+from typing import TypedDict, Literal
+
+class SupervisorState(TypedDict):
+    messages: list
+    next_agent: str
+    results: dict
+
+def supervisor(state: SupervisorState) -> SupervisorState:
+    # LLM decides which agent to route to
+    last_msg = state["messages"][-1]["content"]
+    if "code" in last_msg.lower():
+        return {**state, "next_agent": "coder"}
+    return {**state, "next_agent": "researcher"}
+
+def researcher(state: SupervisorState) -> SupervisorState:
+    # Research agent logic
+    return {**state, "results": {**state["results"], "research": "findings"}}
+
+def coder(state: SupervisorState) -> SupervisorState:
+    # Code agent logic
+    return {**state, "results": {**state["results"], "code": "solution"}}
+
+def route(state: SupervisorState) -> Literal["researcher", "coder", "__end__"]:
+    return state.get("next_agent", "__end__")
+
+graph = StateGraph(SupervisorState)
+graph.add_node("supervisor", supervisor)
+graph.add_node("researcher", researcher)
+graph.add_node("coder", coder)
+graph.set_entry_point("supervisor")
+graph.add_conditional_edges("supervisor", route)
+graph.add_edge("researcher", END)
+graph.add_edge("coder", END)
+
+app = graph.compile()
+```
+
+---
+
+## Interview Angle
+
+**Q: When would you choose ReAct over Plan-and-Execute?**
+A: ReAct for simple, linear tasks where the path is clear. Plan-and-Execute for complex tasks with dependencies where you need to reason about the overall strategy before acting. ReAct is cheaper (fewer LLM calls for simple tasks) but can wander on complex ones.
+
+**Q: What's the biggest failure mode of each pattern?**
+A: ReAct — gets stuck in loops, wastes steps. Plan-and-Execute — bad initial plan cascades through all steps. Supervisor — routing errors and coordination overhead. Deep Agent — unbounded cost and time, can go off-track.
+
+**Q: How do you add guardrails to a Deep Agent?**
+A: Max iteration limits, cost budgets, time limits, human-in-the-loop checkpoints, output quality validators, and structured self-reflection prompts that force the agent to evaluate progress against specific criteria.
+
+---
+
+## Common Follow-Up Questions
+
+1. **How does LangGraph implement these patterns?** — LangGraph uses a stateful graph where nodes are functions (often LLM calls) and edges are conditional routing. State is passed through the graph and can be modified by any node.
+
+2. **Can you combine patterns?** — Yes, and you should. A Supervisor might delegate to agents that internally use ReAct. A Plan-and-Execute executor might be a Deep Agent for complex sub-tasks.
+
+3. **What about streaming?** — Each pattern can stream intermediate results. LangGraph supports streaming at any node boundary, so you can show the user the current step, thought, or agent output in real-time.
+
+4. **How do you evaluate agent architectures?** — Task completion rate, average steps to completion, cost per task, latency, and human preference in A/B tests. LMSYS Chatbot Arena style evaluation is emerging for agents.
+
+5. **What's the role of the system prompt?** — Critical. It defines the agent's persona, available tools, behavioral constraints, and output format. A bad system prompt causes more failures than a bad architecture choice.
+
+---
+
+## Common Mistakes
+
+- **Over-engineering**: Using a Supervisor for a task that ReAct handles fine. Simpler architectures are cheaper, faster, and easier to debug.
+- **No max iterations**: Agents can loop forever. Always set `max_iterations` or `max_execution_time`.
+- **Ignoring state management**: In Plan-and-Execute, if the executor modifies shared state incorrectly, subsequent steps fail. Use typed state schemas.
+- **Routing with keywords instead of LLM**: Keyword-based routing in Supervisors is brittle. Use the LLM to classify intent.
+- **No error recovery**: If a sub-agent fails, the Supervisor should have a fallback strategy (retry, alternative agent, or human escalation).
+
+---
+
+## Connections
+
+- **Tool Use**: All agent architectures use tool use as the primitive for taking actions. The architecture determines *when* and *which* tools to call.
+- **Multi-Agent Orchestration**: Supervisor and Deep Agent patterns are specific instances of multi-agent orchestration. Multi-agent systems generalize these into frameworks like LangGraph.
+- **Memory & State**: Deep Agents especially depend on memory to maintain context across long execution spans. Plan-and-Execute needs state to track plan progress.
+- **MCP & A2A**: When agents communicate across processes or organizations, they use protocols like MCP (tool access) and A2A (agent-to-agent messaging).
+- **ReAct paper**: Yao et al., 2022 — "ReAct: Synergizing Reasoning and Acting in Language Models." The foundational paper for agent architectures.

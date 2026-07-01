@@ -1,0 +1,228 @@
+# Papers to Read
+
+Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus on and why it matters for interviews. You don't need to read every paper cover-to-cover — the notes tell you what to extract.
+
+**Reading strategy:** For most papers, read the abstract, introduction, and conclusion first. Skim the methodology. Focus on the "what" and "why" more than the implementation details unless you're implementing something similar.
+
+---
+
+## Foundational ML
+
+### 1. A Few Useful Things to Know about Machine Learning (Pedro Domingos, 2012)
+**Why read:** The single best overview of practical ML wisdom. Covers bias-variance tradeoff, overfitting, feature engineering, and more in accessible language.
+**Focus on:** The 12 key lessons. Especially "more data beats a cleverer algorithm" and "representational power ≠ learning ability."
+**Interview relevance:** High — builds intuition you'll use in every ML interview.
+
+### 2. The Elements of Statistical Learning (Hastie, Tibshirani, Friedman — textbook, free PDF)
+**Why read:** The reference for classical ML theory. Not a cover-to-cover read.
+**Focus on:** Chapters 2 (overview), 7 (model assessment), 9 (tree-based methods), 15 (random forests).
+**Interview relevance:** Medium — theory-heavy companies (Google Brain, DeepMind) expect this level of understanding.
+
+### 3. Bias and the Blind Men (Ethem Alpaydin)
+**Why read:** Short, accessible explanation of bias-variance tradeoff with clear visual examples.
+**Focus on:** How model complexity interacts with training data size.
+**Interview relevance:** High — "explain bias-variance tradeoff" is a classic question.
+
+---
+
+## Deep Learning Foundations
+
+### 4. ImageNet Classification with Deep Convolutional Neural Networks (AlexNet, Krizhevsky et al., 2012)
+**Why read:** The paper that launched the deep learning revolution. Simple architecture, clear results.
+**Focus on:** ReLU activation, dropout, data augmentation, GPU training.
+**Interview relevance:** Medium — historical context, demonstrates why deep learning took off.
+
+### 5. Deep Residual Learning for Residual Recognition (ResNet, He et al., 2015)
+**Why read:** Solved the vanishing gradient problem for very deep networks with skip connections.
+**Focus on:** Skip connections concept, why deeper isn't always worse with residual learning.
+**Interview relevance:** High — skip connections are used everywhere (Transformers, U-Net, etc.).
+
+### 6. Batch Normalization (Ioffe & Szegedy, 2015)
+**Why read:** One of the most impactful training techniques. Normalizes layer inputs to stabilize training.
+**Focus on:** How it works (normalize, scale, shift), why it helps (reduces internal covariate shift), when to use it.
+**Interview relevance:** High — "how does batch norm work?" is a common follow-up question.
+
+### 7. Dropout: A Simple Way to Prevent Neural Networks from Overfitting (Srivastava et al., 2014)
+**Why read:** Core regularization technique. Simple concept with deep implications.
+**Focus on:** Training vs inference behavior, why it works as an ensemble, connection to L2 regularization.
+**Interview relevance:** High — fundamental regularization technique.
+
+---
+
+## Natural Language Processing
+
+### 8. Attention Is All You Need (Vaswani et al., 2017)
+**Why read:** The Transformer paper. Arguably the most influential ML paper of the last decade.
+**Focus on:** Self-attention mechanism, multi-head attention, positional encoding, why RNNs were abandoned.
+**Interview relevance:** Very high — if you interview anywhere near NLP, you must understand this.
+
+### 9. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (Devlin et al., 2018)
+**Why read:** Established the pre-train + fine-tune paradigm for NLP.
+**Focus on:** Masked language modeling, next sentence prediction, transfer learning for NLP.
+**Interview relevance:** Very high — still widely used, and the paradigm is standard.
+
+### 10. Language Models are Few-Shot Learners (GPT-3, Brown et al., 2020)
+**Why read:** Demonstrated that scaling leads to emergent capabilities (in-context learning).
+**Focus on:** Scaling laws, few-shot prompting, in-context learning without gradient updates.
+**Interview relevance:** High — understanding of LLM capabilities and limitations.
+
+### 11. Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (Wei et al., 2022)
+**Why read:** Simple technique that dramatically improves LLM reasoning.
+**Focus on:** How prompting strategy changes model behavior, emergent reasoning abilities.
+**Interview relevance:** Medium-High — relevant for any LLM-adjacent role.
+
+---
+
+## Computer Vision
+
+### 12. You Only Look Once: Unified, Real-Time Object Detection (YOLO, Redmon et al., 2016)
+**Why read:** Reframed object detection as a single regression problem. Fast and practical.
+**Focus on:** Single-shot detection vs two-stage, grid-based prediction, real-time inference.
+**Interview relevance:** Medium — good example of problem reframing in ML.
+
+### 13. U-Net: Convolutional Networks for Biomedical Image Segmentation (Ronneberger et al., 2015)
+**Why read:** Elegant architecture for semantic segmentation with skip connections.
+**Focus on:** Encoder-decoder structure, skip connections for spatial information, data augmentation for small datasets.
+**Interview relevance:** Medium — skip connections concept applies broadly.
+
+### 14. An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (ViT, Dosovitskiy et al., 2020)
+**Why read:** Showed Transformers work for vision, not just NLP.
+**Focus on:** Patch embedding, position embeddings, comparison with CNNs (data efficiency, inductive bias).
+**Interview relevance:** Medium-High — demonstrates the trend of unified architectures.
+
+---
+
+## Generative Models
+
+### 15. Generative Adversarial Networks (Goodfellow et al., 2014)
+**Why read:** Introduced the GAN framework — generator vs discriminator adversarial training.
+**Focus on:** Minimax game, Nash equilibrium intuition, mode collapse problem.
+**Interview relevance:** High — fundamental generative model concept.
+
+### 16. Denoising Diffusion Probabilistic Models (Ho et al., 2020)
+**Why read:** The paper behind Stable Diffusion, DALL-E, and the current image generation wave.
+**Focus on:** Forward noising process, reverse denoising process, connection to score matching.
+**Interview relevance:** Medium-High — increasingly relevant as diffusion models dominate generation.
+
+### 17. High-Resolution Image Synthesis with Latent Diffusion Models (Rombach et al., 2022)
+**Why read:** The Stable Diffusion paper. Made diffusion models practical by working in latent space.
+**Focus on:** Latent space vs pixel space, conditioning mechanisms (text, class, layout), computational efficiency.
+**Interview relevance:** Medium — practical understanding of how modern image generation works.
+
+---
+
+## Recommendation Systems
+
+### 18. Matrix Factorization Techniques for Recommender Systems (Koren et al., 2009)
+**Why read:** The Netflix Prize approach. Clean, well-explained foundation for collaborative filtering.
+**Focus on:** Latent factor models, implicit vs explicit feedback, cold start problem.
+**Interview relevance:** High — recommendation systems are a common interview topic.
+
+### 19. Wide & Deep Learning for Recommender Systems (Cheng et al., 2016)
+**Why read:** Google's approach combining memorization (wide) and generalization (deep).
+**Focus on:** Why both linear models and neural networks are useful, feature interaction.
+**Interview relevance:** High — standard architecture for production recommendation systems.
+
+---
+
+## Optimization and Training
+
+### 20. Adam: A Method for Stochastic Optimization (Kingma & Ba, 2014)
+**Why read:** The default optimizer for most deep learning. Understand why it works.
+**Focus on:** Adaptive learning rates, momentum, bias correction, comparison with SGD.
+**Interview relevance:** High — "compare Adam and SGD" is a common question.
+
+### 21. SGDR: Stochastic Gradient Descent with Warm Restarts (Loshchilov & Hutter, 2016)
+**Why read:** Learning rate scheduling with cosine annealing. Practical training technique.
+**Focus on:** Why learning rate schedules help, warm restarts for escaping local minima.
+**Interview relevance:** Medium — practical training knowledge.
+
+### 22. Mixup: Beyond Empirical Risk Minimization (Zhang et al., 2017)
+**Why read:** Simple data augmentation technique that improves generalization.
+**Focus on:** Virtual training examples, Vicinal Risk Minimization, regularization effect.
+**Interview relevance:** Medium — good example of data augmentation innovation.
+
+---
+
+## ML Systems and Infrastructure
+
+### 23. Hidden Technical Debt in Machine Learning Systems (Sculley et al., 2015 — Google)
+**Why read:** Reveals that the ML model is a tiny part of a production ML system.
+**Focus on:** Data dependencies, feedback loops, configuration debt, monitoring challenges.
+**Interview relevance:** Very high — essential for ML system design interviews.
+
+### 24. Machine Learning: The High Interest Credit Card of Technical Debt (Sculley et al., 2014)
+**Why read:** The original "ML tech debt" paper. Same team, earlier version with more examples.
+**Focus on:** Entanglement, data dependency risks, undeclared consumers.
+**Interview relevance:** High — pairs well with #23.
+
+### 25. System Design for Large Scale Machine Learning (Huyen, 2022 — Designing ML Systems book)
+**Why read:** Modern, practical take on ML systems. Not a paper but a critical reference.
+**Focus on:** Data pipelines, feature stores, model serving, monitoring, A/B testing.
+**Interview relevance:** Very high — directly applicable to system design interviews.
+
+---
+
+## Fairness, Interpretability, and Safety
+
+### 26. Model Cards for Model Reporting (Mitchell et al., 2019)
+**Why read:** Framework for responsible model documentation. Google's standard practice.
+**Focus on:** What to document (intended use, limitations, fairness evaluation), why it matters.
+**Interview relevance:** Medium — shows you think about responsible ML.
+
+### 27. "Why Should I Trust You?" Explaining the Predictions of Any Classifier (Ribeiro et al., 2016)
+**Why read:** Introduced LIME — model-agnostic interpretability.
+**Focus on:** Local vs global interpretability, surrogate models, practical applications.
+**Interview relevance:** Medium — interpretability is increasingly expected.
+
+### 28. Concrete Problems in AI Safety (Amodei et al., 2016)
+**Why read:** Practical framing of AI safety concerns. Not theoretical doom — concrete problems.
+**Focus on:** Avoiding negative side effects, reward hacking, safe exploration, robustness to distributional shift.
+**Interview relevance:** Medium — relevant for safety-conscious companies.
+
+---
+
+## Representation Learning
+
+### 29. Word2Vec: Efficient Estimation of Word Representations in Vector Space (Mikolov et al., 2013)
+**Why read:** The paper that made word embeddings mainstream.
+**Focus on:** Skip-gram vs CBOW, analogies in embedding space, efficient training.
+**Interview relevance:** High — embeddings are everywhere.
+
+### 30. GloVe: Global Vectors for Word Representation (Pennington et al., 2014)
+**Why read:** Alternative to Word2Vec with global co-occurrence statistics.
+**Focus on:** Co-occurrence matrix, comparison with Word2Vec, when each is better.
+**Interview relevance:** Medium — good to know the landscape.
+
+### 31. SimCLR: A Simple Framework for Contrastive Learning of Visual Representations (Chen et al., 2020)
+**Why read:** Self-supervised learning for computer vision. No labels needed.
+**Focus on:** Contrastive loss, augmentation strategies, projection head, fine-tuning from self-supervised representations.
+**Interview relevance:** Medium-High — self-supervised learning is increasingly important.
+
+---
+
+## LLM-Specific
+
+### 32. Training Compute-Optimal Large Language Models (Chinchilla, Hoffmann et al., 2022)
+**Why read:** Challenged the "bigger is better" narrative. Showed optimal scaling means more data, not just more parameters.
+**Focus on:** Scaling laws, compute-optimal training, data vs parameter tradeoff.
+**Interview relevance:** High — understanding of LLM training economics.
+
+### 33. LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)
+**Why read:** Made fine-tuning large models practical and cheap.
+**Focus on:** Low-rank decomposition, parameter-efficient fine-tuning, when to use LoRA vs full fine-tuning.
+**Interview relevance:** High — practical technique for anyone working with LLMs.
+
+### 34. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., 2020)
+**Why read:** The RAG paper. Combines retrieval with generation for factual accuracy.
+**Focus on:** Why retrieval helps, document encoding, end-to-end training vs pipeline.
+**Interview relevance:** Very high — RAG is the dominant pattern for production LLM applications.
+
+---
+
+## Reading Order Recommendation
+
+**Week 1:** Papers 1, 5, 6, 7, 20 (foundations)
+**Week 2:** Papers 8, 9, 10 (Transformers and LLMs)
+**Week 3:** Papers 23, 24, 25, 34 (ML systems)
+**Week 4:** Pick based on your target role — CV focus (12-14), NLP focus (11, 32-33), RecSys focus (18-19), GenAI focus (15-17)

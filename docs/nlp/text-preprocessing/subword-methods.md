@@ -1,0 +1,291 @@
+# Subword Methods
+
+Algorithms that split text into units between characters and words — frequent words stay whole, rare words decompose into meaningful pieces. This is the tokenization strategy behind virtually every modern language model.
+
+## TL;DR
+
+Subword tokenization solves the vocabulary-OOV trade-off by learning a compact vocabulary (30K–50K tokens) that can represent any text. Byte Pair Encoding (BPE) iteratively merges the most frequent character pairs. WordPiece merges pairs that maximize corpus likelihood. Unigram starts large and prunes. SentencePiece is a language-agnostic framework that operates on raw Unicode, making it work for any language without pre-tokenization. BPE powers GPT and LLaMA; WordPiece powers BERT; SentencePiece is used by T5, LLaMA, and multilingual models.
+
+## Intuition
+
+Think of subword tokenization like learning a compression algorithm. Common English words ("the", "is", "and") are so frequent they deserve their own tokens. But rare words like "defenestration" should be split into recognizable pieces ("de", "fen", "est", "ration") rather than becoming `<UNK>`. The algorithm learns which splits are most efficient by counting what appears often in the training text.
+
+```mermaid
+graph TD
+    A["Input: 'unhappiness'"] --> B{Algorithm}
+    B --> C["BPE: ['un', 'happiness']"]
+    B --> D["WordPiece: ['un', '##happiness']"]
+    B --> E["Unigram: ['un', 'happi', 'ness']"]
+    C --> F["Learned from merge operations"]
+    D --> G["Learned from likelihood maximization"]
+    E --> H["Learned from vocabulary pruning"]
+```
+
+## How It Works
+
+### Byte Pair Encoding (BPE)
+
+Originally a data compression algorithm adapted for NLP by Sennrich et al. (2016).
+
+**Training:**
+1. Initialize vocabulary with all individual characters (plus a special end-of-word marker `</w>`)
+2. Count all adjacent symbol pairs in the corpus
+3. Merge the most frequent pair into a new symbol
+4. Repeat step 2–3 for $V - |V_0|$ merges, where $V$ is the target vocabulary size and $|V_0|$ is the initial character vocabulary
+
+**Example:**
+```
+Corpus (with counts): "low" (5), "lower" (2), "newest" (6), "widest" (3)
+
+Initial: l o w </w> → ['l', 'o', 'w', '</w>']
+         n e w e s t </w> → ['n', 'e', 'w', 'e', 's', 't', '</w>']
+
+Step 1: Most frequent pair: ('e', 's') → merge to 'es'
+Step 2: Most frequent pair: ('es', 't') → merge to 'est'
+Step 3: Most frequent pair: ('est', '</w>') → merge to 'est</w>'
+Step 4: ('l', 'o') → 'lo'
+Step 5: ('lo', 'w') → 'low'
+...
+```
+
+**Encoding a new word:** Apply the learned merges in the same order:
+```
+"lowest" → ['l', 'o', 'w', 'e', 's', 't', '</w>']
+         → apply merge ('e','s') → ['l', 'o', 'w', 'es', 't', '</w>']
+         → apply merge ('es','t') → ['l', 'o', 'w', 'est', '</w>']
+         → apply merge ('est','</w>') → ['l', 'o', 'w', 'est</w>']
+         → apply merge ('l','o') → ['lo', 'w', 'est</w>']
+         → apply merge ('lo','w') → ['low', 'est</w>']
+```
+
+### WordPiece
+
+Used in BERT, DistilBERT, and other Google models. Similar to BPE but uses a different merge criterion.
+
+**Merge criterion:** Instead of frequency, WordPiece chooses the pair that maximizes the likelihood of the training data under a unigram language model:
+
+$$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \times \text{freq}(b)}$$
+
+This is essentially mutual information — it prefers merging pairs that co-occur more than expected by chance. Compare with BPE, which would simply pick the pair with the highest $\text{freq}(ab)$.
+
+**Encoding (greedy longest-match):**
+```
+"unrelated" → try "unrelated" (not in vocab)
+            → try "unrelat" (not in vocab)
+            → try "unrela" (not in vocab)
+            → "un" is in vocab → take it
+            → try "related" (not in vocab)
+            → try "relat" (not in vocab)
+            → "rel" is in vocab → take it
+            → ...
+Result: ["un", "rel", "##at", "##ed"]
+```
+
+The `##` prefix marks continuation tokens — subwords that don't start a word.
+
+### Unigram Language Model
+
+Takes the opposite approach from BPE/WordPiece: start with a large vocabulary and prune it down.
+
+**Training:**
+1. Initialize with a large seed vocabulary (all substrings up to a certain length, or all substrings from the corpus)
+2. Compute the probability of each subword using the unigram model:
+
+$$P(x_i) = \frac{\text{count}(x_i)}{\sum_j \text{count}(x_j)}$$
+
+3. For each subword, compute how much the total log-likelihood would decrease if it were removed
+4. Remove the bottom 10–20% of subwords with the smallest impact
+5. Repeat until the vocabulary reaches the target size
+
+**Segmentation:** Given a word, find the segmentation that maximizes the total subword probability using the Viterbi algorithm:
+
+$$\text{seg}^*(w) = \arg\max_{s \in \mathcal{S}(w)} \sum_{x_i \in s} \log P(x_i)$$
+
+**Key advantage:** Unigram produces multiple possible segmentations with associated probabilities, enabling subword regularization (randomly sampling different segmentations during training to improve robustness).
+
+### SentencePiece
+
+A framework, not a specific algorithm. It implements both BPE and Unigram but with critical engineering decisions:
+
+**Key properties:**
+- **Language-agnostic**: Operates on raw Unicode input. No language-specific pre-tokenization (no whitespace splitting). The whitespace character `▁` (U+2581) is treated as a regular character, so tokenization and detokenization are lossless.
+- **Reversible**: `decode(encode(text)) == text` exactly, including whitespace and special characters.
+- **Works on raw text**: No need for a separate pre-tokenizer. This is essential for languages without whitespace (Chinese, Japanese) and for code.
+
+```
+Input:  "Hello world"
+Tokens: ["▁Hello", "▁world"]
+Input:  "你好世界"
+Tokens: ["▁你好", "世界"]
+```
+
+## Key Equations
+
+### BPE Merge Frequency
+
+$$\text{merge}^* = \arg\max_{(a,b)} \text{count}(a \cdot b)$$
+
+where $\text{count}(a \cdot b)$ is the number of times tokens $a$ and $b$ appear adjacent in the tokenized corpus.
+
+### WordPiece Merge Score
+
+$$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \cdot \text{freq}(b)}$$
+
+This is the pointwise mutual information (PMI) between the two tokens. It prefers merging tokens that co-occur more than expected by chance, which tends to produce linguistically meaningful subwords.
+
+### Unigram Likelihood
+
+$$\mathcal{L} = \sum_{s \in \mathcal{S}} \log P(s) = \sum_{s \in \mathcal{S}} \sum_{x_i \in s} \log P(x_i)$$
+
+where $\mathcal{S}$ is the set of all possible segmentations weighted by their probability. The model uses the expectation-maximization algorithm to optimize subword probabilities.
+
+### Unigram Per-Segment Probability
+
+$$P(x_i) = \frac{\text{count}(x_i)}{\sum_{j=1}^{V} \text{count}(x_j)}$$
+
+### Vocabulary Size vs. Compression
+
+$$\text{compression ratio} = \frac{\text{total characters}}{\text{total tokens}}$$
+
+A larger vocabulary yields a higher compression ratio (more characters per token) but requires more parameters in the embedding layer.
+
+## Code Implementation
+
+### BPE from Scratch
+
+```python
+import re
+from collections import Counter, defaultdict
+
+def learn_bpe(corpus, num_merges):
+    # Start with character-level tokens
+    vocab = Counter()
+    for word, freq in Counter(corpus).items():
+        tokens = tuple(list(word) + ["</w>"])
+        vocab[tokens] = freq
+
+    merges = []
+    for _ in range(num_merges):
+        # Count all adjacent pairs
+        pairs = defaultdict(int)
+        for tokens, freq in vocab.items():
+            for i in range(len(tokens) - 1):
+                pairs[(tokens[i], tokens[i+1])] += freq
+
+        if not pairs:
+            break
+
+        # Find most frequent pair
+        best = max(pairs, key=pairs.get)
+        merges.append(best)
+
+        # Merge the best pair in all words
+        new_vocab = {}
+        for tokens, freq in vocab.items():
+            new_tokens = []
+            i = 0
+            while i < len(tokens):
+                if i < len(tokens) - 1 and (tokens[i], tokens[i+1]) == best:
+                    new_tokens.append(tokens[i] + tokens[i+1])
+                    i += 2
+                else:
+                    new_tokens.append(tokens[i])
+                    i += 1
+            new_vocab[tuple(new_tokens)] = freq
+        vocab = new_vocab
+
+    return merges
+
+def apply_bpe(word, merges):
+    tokens = list(word) + ["</w>"]
+    for a, b in merges:
+        i = 0
+        while i < len(tokens) - 1:
+            if tokens[i] == a and tokens[i+1] == b:
+                tokens = tokens[:i] + [a + b] + tokens[i+2:]
+            else:
+                i += 1
+    return tokens
+```
+
+### Using HuggingFace Tokenizers (BPE)
+
+```python
+from tokenizers import Tokenizer, models, trainers, pre_tokenizers
+
+tokenizer = Tokenizer(models.BPE(unk_token="<UNK>"))
+tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+
+trainer = trainers.BpeTrainer(
+    vocab_size=32000,
+    min_frequency=2,
+    special_tokens=["<PAD>", "<UNK>", "<BOS>", "<EOS>"]
+)
+tokenizer.train(["corpus.txt"], trainer)
+tokenizer.save("my_tokenizer.json")
+```
+
+### Using SentencePiece
+
+```python
+import sentencepiece as spm
+
+# Train SentencePiece model (BPE or unigram)
+spm.SentencePieceTrainer.train(
+    input="corpus.txt",
+    model_prefix="sp",
+    vocab_size=32000,
+    model_type="bpe",  # or "unigram"
+    character_coverage=0.9995,
+)
+
+# Load and use
+sp = spm.SentencePieceProcessor(model_file="sp.model")
+tokens = sp.encode("Hello world", out_type=str)
+# ['▁Hello', '▁world']
+ids = sp.encode("Hello world", out_type=int)
+# [8774, 278]
+text = sp.decode(ids)  # "Hello world"
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "What's the difference between BPE and WordPiece?" — BPE merges the most frequent pair; WordPiece merges the pair with the highest PMI (mutual information). BPE is simpler; WordPiece can produce more linguistically meaningful splits.
+- "Why does GPT use BPE while BERT uses WordPiece?" — Historical choice. BPE is simpler and works well at scale. WordPiece's likelihood-based merging was preferred by Google. Both produce comparable results.
+- "What is SentencePiece and why is it needed?" — It's a framework that treats text as raw bytes/characters without assuming whitespace separation, making it language-agnostic and reversible.
+
+**What they look for:**
+- Understanding that the merge criterion matters — it's not just "what's most frequent"
+- Knowledge of the training/inference asymmetry (training is slow, encoding is fast lookup)
+- Awareness of subword regularization and its benefits for robustness
+
+## Common Follow-Up Questions
+
+- **Q: How do you handle a completely new word during inference?**
+  A: BPE and WordPiece decompose it into known subwords using learned merges or longest-match. If no subwords match (extremely rare), individual characters or bytes are used. Byte-level BPE (GPT-4, LLaMA) guarantees every possible string can be tokenized.
+
+- **Q: What is subword regularization?**
+  A: During training, randomly sample different valid segmentations of each word instead of always using the most likely one. This improves model robustness to segmentation variations. Implemented naturally in the Unigram model; requires explicit randomization in BPE.
+
+- **Q: How does vocabulary size affect model performance?**
+  A: Smaller vocab → more subword splits → longer sequences → more computation per sentence. But smaller embedding tables and better generalization. The typical sweet spot is 30K–50K for monolingual models, 100K+ for multilingual.
+
+- **Q: Why does byte-level BPE use only 256 base tokens?**
+  A: It operates on UTF-8 bytes, not characters. This means the base vocabulary is always exactly 256 (all possible byte values), and the model learns to compose characters, words, and even multi-byte Unicode from these bytes.
+
+## Common Mistakes & Misconceptions
+
+- **Mistake:** Thinking BPE and WordPiece are fundamentally different. They're both greedy merge-based algorithms — the only difference is the merge criterion (frequency vs. likelihood). The outputs are very similar in practice.
+- **Mistake:** Confusing SentencePiece with a specific algorithm. SentencePiece is a tool/framework that implements both BPE and Unigram. It's not a third algorithm.
+- **Mistake:** Assuming tokenization is deterministic. Unigram models support multiple valid segmentations. Even BPE can have edge cases with ties in merge frequency.
+- **Mistake:** Ignoring the impact of pre-tokenization. GPT's tokenizer pre-splits on whitespace and punctuation before applying BPE. This means "hello!" and "hello" get different tokens, and the tokenizer can't learn cross-whitespace merges.
+- **Mistake:** Applying the same tokenizer across languages without retraining. A tokenizer trained on English will produce terrible segmentation for Chinese or Arabic. Multilingual models use SentencePiece trained on mixed-language corpora.
+
+## Connections
+
+- **[Tokenization](tokenization.md)**: Subword methods are a specific category of tokenization strategy, sitting between word-level and character-level approaches.
+- **[Embeddings](embeddings.md)**: Each subword token has its own embedding vector. The embedding table size is vocab_size × embed_dim.
+- **[BERT Family](../../language-models/bert-family.md)**: BERT uses WordPiece tokenization; understanding BERT requires understanding how WordPiece handles OOV via `##` continuation markers.
+- **[GPT Family](../../language-models/gpt-family.md)**: GPT-2/3/4 use byte-level BPE, which guarantees zero OOV at the cost of sometimes producing unintuitive splits.
+- **[T5](../../language-models/t5-encoder-decoder.md)**: T5 uses SentencePiece with a shared encoder-decoder vocabulary of 32K tokens.

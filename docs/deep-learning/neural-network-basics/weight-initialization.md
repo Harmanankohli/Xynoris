@@ -1,0 +1,242 @@
+---
+title: Weight Initialization
+tags:
+  - neural-networks
+  - "difficulty: beginner"
+  - "company: google"
+  - "company: meta"
+---
+
+# Weight Initialization
+
+## TL;DR
+
+Weight initialization sets the starting point for gradient-based optimization. Bad initialization causes vanishing or exploding activations and gradients, making training impossible regardless of learning rate. Xavier (Glorot) initialization preserves variance through sigmoid/tanh networks, while He initialization is designed for ReLU networks. Proper initialization is a prerequisite for training deep networks — not an optimization trick.
+
+## Intuition
+
+Imagine building a tower of amplifiers. If each amplifier slightly increases the signal, the tower of 100 amplifiers will produce ear-splitting noise. If each one slightly dampens the signal, the tower produces silence. Weight initialization is about calibrating each amplifier so the signal comes out at roughly the same strength it went in.
+
+!!! tip "Analogy"
+    Think of each layer as a relay station in a phone chain. If each station boosts the message volume by 2x, after 20 stations the message is unintelligible static (exploding activations). If each station cuts volume by 50%, after 20 stations you can't hear anything (vanishing activations). Good initialization is like tuning each relay to preserve the message volume — the signal stays clear through the entire chain.
+
+The goal: the variance of the output should be roughly equal to the variance of the input, and the variance of gradients should be roughly equal at every layer during backpropagation.
+
+## How It Works
+
+### The Problem with Naive Initialization
+
+**All zeros:** Every neuron computes the same output, receives the same gradient, and updates identically. The network can never break symmetry — it's equivalent to having one neuron. This is the "symmetry problem."
+
+**Small random (e.g., $\mathcal{N}(0, 0.01^2)$):** Activations shrink toward zero as they pass through layers (each layer multiplies by a small random matrix). Gradients vanish. Training stalls in early layers.
+
+**Large random (e.g., $\mathcal{N}(0, 1^2)$):** Activations explode in magnitude. Sigmoid/tanh saturate. Gradients vanish at saturation or explode if using ReLU.
+
+### Xavier (Glorot) Initialization
+
+Designed to preserve variance through sigmoid and tanh activations.
+
+**Derivation:** For a layer with $n_{\text{in}}$ inputs and $n_{\text{out}}$ outputs, if weights are drawn from a distribution with zero mean and variance $\text{Var}(w) = \frac{2}{n_{\text{in}} + n_{\text{out}}}$, then the variance of the output equals the variance of the input (under assumptions of linearity and independence).
+
+**Uniform variant:**
+$$W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}, \; \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]$$
+
+**Normal variant:**
+$$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}} + n_{\text{out}}}\right)$$
+
+**When to use:** Sigmoid, tanh, or linear activations. Not ideal for ReLU (underestimates variance because ReLU zeros out half the activations).
+
+### He (Kaiming) Initialization
+
+Designed specifically for ReLU and its variants. Accounts for the fact that ReLU zeros out roughly half the activations (negative values).
+
+**Derivation:** With ReLU, the effective variance is halved. He initialization compensates by using $\text{Var}(w) = \frac{2}{n_{\text{in}}}$.
+
+**Normal variant:**
+$$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$$
+
+**When to use:** ReLU, Leaky ReLU, and their variants. This is the default for modern deep networks.
+
+### Leaky ReLU Variant
+
+For Leaky ReLU with negative slope $a$:
+
+$$\text{Var}(w) = \frac{2}{(1 + a^2) \cdot n_{\text{in}}}$$
+
+When $a = 0.01$, this is very close to standard He initialization.
+
+### Orthogonal Initialization
+
+Initializes weight matrices as orthogonal (or semi-orthogonal) matrices. Preserves gradient norms exactly through linear transformations.
+
+**When to use:** RNNs and LSTMs, where preserving gradient magnitude through many time steps is critical.
+
+### Fixup / LSUV
+
+**Layer-sequential unit-variance (LSUV):** After initializing randomly, do a forward pass on a batch, measure the variance of each layer's output, and rescale weights to achieve unit variance. Data-dependent but requires one extra pass.
+
+## Key Equations
+
+1. **Xavier (Glorot) uniform:** $W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}, \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]$
+   - $n_{\text{in}}$: number of input units (fan-in)
+   - $n_{\text{out}}$: number of output units (fan-out)
+
+2. **He (Kaiming) normal:** $W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$
+   - For ReLU: compensates for zeroing half the activations
+
+3. **Variance preservation (forward):** $\text{Var}(a^{(l)}) \approx \text{Var}(a^{(l-1)})$
+   - The core design principle: each layer preserves signal magnitude
+
+4. **Variance preservation (backward):** $\text{Var}\left(\frac{\partial \mathcal{L}}{\partial z^{(l)}}\right) \approx \text{Var}\left(\frac{\partial \mathcal{L}}{\partial z^{(l+1)}}\right)$
+   - Gradients should neither vanish nor explode
+
+5. **Fan-in vs. fan-out:** Xavier uses both ($\frac{2}{n_{\text{in}} + n_{\text{out}}}$), He uses fan-in only ($\frac{2}{n_{\text{in}}}$)
+
+## Code Implementation
+
+### Using PyTorch
+
+```python
+import torch
+import torch.nn as nn
+
+# Built-in initializers
+model = nn.Sequential(
+    nn.Linear(784, 256),
+    nn.ReLU(),
+    nn.Linear(256, 128),
+    nn.ReLU(),
+    nn.Linear(128, 10)
+)
+
+# Xavier (for sigmoid/tanh layers)
+nn.init.xavier_uniform_(model[0].weight)
+nn.init.xavier_normal_(model[0].weight)
+
+# He (for ReLU layers) — most common for modern networks
+nn.init.kaiming_normal_(model[0].weight, mode='fan_in', nonlinearity='relu')
+nn.init.kaiming_uniform_(model[0].weight, mode='fan_in', nonlinearity='relu')
+
+# Apply He initialization to all ReLU layers
+for layer in model:
+    if isinstance(layer, nn.Linear):
+        nn.init.kaiming_normal_(layer.weight, mode='fan_in', nonlinearity='relu')
+        nn.init.zeros_(layer.bias)
+
+# Orthogonal (for RNNs)
+rnn_layer = nn.Linear(128, 128)
+nn.init.orthogonal_(rnn_layer.weight)
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+class Initializers:
+    @staticmethod
+    def zeros(shape):
+        return np.zeros(shape)
+
+    @staticmethod
+    def random_normal(shape, scale=0.01):
+        return np.random.randn(*shape) * scale
+
+    @staticmethod
+    def xavier_uniform(shape):
+        """shape: (n_out, n_in)"""
+        n_in, n_out = shape[1], shape[0]
+        limit = np.sqrt(6.0 / (n_in + n_out))
+        return np.random.uniform(-limit, limit, shape)
+
+    @staticmethod
+    def xavier_normal(shape):
+        n_in, n_out = shape[1], shape[0]
+        std = np.sqrt(2.0 / (n_in + n_out))
+        return np.random.randn(*shape) * std
+
+    @staticmethod
+    def he_normal(shape):
+        """For ReLU layers. shape: (n_out, n_in)"""
+        n_in = shape[1]
+        std = np.sqrt(2.0 / n_in)
+        return np.random.randn(*shape) * std
+
+    @staticmethod
+    def he_uniform(shape):
+        n_in = shape[1]
+        limit = np.sqrt(6.0 / n_in)
+        return np.random.uniform(-limit, limit, shape)
+
+    @staticmethod
+    def orthogonal(shape):
+        """For square or near-square matrices (RNNs)"""
+        n_rows, n_cols = shape
+        flat = np.random.randn(n_rows, n_cols)
+        q, r = np.linalg.qr(flat)
+        # Make it a "semi-orthogonal" matrix
+        d = np.diag(r)
+        ph = np.sign(d)
+        q *= ph
+        if n_rows < n_cols:
+            q = q.T
+        return q[:n_rows, :n_cols]
+
+# Usage
+w1 = Initializers.he_normal((256, 784))  # layer 1: 784 -> 256, ReLU
+w2 = Initializers.he_normal((128, 256))  # layer 2: 256 -> 128, ReLU
+w3 = Initializers.xavier_normal((10, 128))  # output: 128 -> 10, linear
+
+# Verify variance preservation
+x = np.random.randn(784, 32)  # 32 samples
+h1 = np.maximum(0, w1 @ x)     # ReLU
+h2 = np.maximum(0, w2 @ h1)    # ReLU
+print(f"Input variance:  {np.var(x):.4f}")
+print(f"Layer 1 variance: {np.var(h1):.4f}")
+print(f"Layer 2 variance: {np.var(h2):.4f}")
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - Why all-zeros initialization fails (symmetry problem)
+    - The difference between Xavier and He and when to use each
+    - The variance preservation principle in plain English
+    - How initialization interacts with activation functions and batch normalization
+    - That initialization matters more for deeper networks
+
+**Common question phrasings:**
+
+- "Why can't you initialize all weights to zero?"
+- "What's the difference between Xavier and He initialization?"
+- "How does initialization affect training of deep networks?"
+- "Does initialization still matter with batch normalization?"
+
+## Common Follow-Up Questions
+
+- **Q: Does initialization matter if we use batch normalization?**
+  A: Less, but it still matters. Batch norm normalizes activations, which mitigates the effect of bad initialization. However, the initial weights still affect the optimization landscape and convergence speed. Bad initialization + batch norm is better than bad initialization alone, but good initialization + batch norm is still best.
+
+- **Q: Why does He initialization use only fan-in, not fan-out?**
+  A: The derivation for ReLU considers the forward pass: each neuron receives $n_{\text{in}}$ inputs, each multiplied by a weight, and half are zeroed by ReLU. The variance of the output depends on fan-in, not fan-out. Xavier's derivation uses both because it considers symmetric activations where both directions matter.
+
+- **Q: What about biases?**
+  A: Initialize biases to zero. Since bias terms are added (not multiplied), they don't affect variance preservation. The symmetry breaking comes from the weight matrices.
+
+- **Q: How do you initialize residual connections?**
+  A: Standard He initialization works. Some architectures (Fixup, SkipInit) scale the residual branch by a small constant (e.g., 0.1) to prevent early layers from destabilizing training.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Using Xavier initialization with ReLU networks. Xavier underestimates the variance because it doesn't account for ReLU zeroing half the activations. Use He instead.
+    - **Mistake:** Using He initialization with sigmoid/tanh networks. He overestimates variance for these activations, pushing outputs into saturation. Use Xavier instead.
+    - **Mistake:** Thinking initialization is a one-time concern. If you change the activation function, you should re-examine your initialization strategy. They're tightly coupled.
+    - **Mistake:** Ignoring initialization for small networks. For a 2-layer network, almost any reasonable initialization works. For 50+ layers, initialization is critical. Don't let small-network intuitions carry over.
+    - **Mistake:** Assuming PyTorch's default initialization is optimal. PyTorch uses Kaiming uniform for `nn.Linear`, which is reasonable for ReLU but may not be best for other activations or architectures. Always verify.
+
+## Connections
+
+- **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md), [Activation Functions](./activation-functions.md)
+- **Related:** [Backpropagation](./backpropagation.md) (initialization affects gradient flow), [Batch Normalization](../optimization/batch-normalization.md) (reduces sensitivity to initialization)
+- **Next:** [Dropout Regularization](../training-practices/dropout-regularization.md), [Learning Rate Schedules](../optimization/learning-rate-schedules.md)

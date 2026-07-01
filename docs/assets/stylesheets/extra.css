@@ -1,0 +1,105 @@
+/* Custom styles for ML Interview Forge */
+
+.md-grid {
+  max-width: 1440px;
+}
+
+/* Quiz widget styles */
+.quiz-container {
+  background: var(--md-code-bg-color);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  border-left: 4px solid var(--md-accent-fg-color);
+}
+
+.quiz-question {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.quiz-options {
+  list-style: none;
+  padding: 0;
+}
+
+.quiz-option {
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 2px solid var(--md-default-fg-color--lightest);
+  transition: all 0.2s ease;
+}
+
+.quiz-option:hover {
+  border-color: var(--md-accent-fg-color);
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.quiz-option.correct {
+  border-color: #4caf50;
+  background: rgba(76, 175, 80, 0.1);
+}
+
+.quiz-option.incorrect {
+  border-color: #f44336;
+  background: rgba(244, 67, 54, 0.1);
+}
+
+.quiz-explanation {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 6px;
+  background: var(--md-code-bg-color);
+  display: none;
+}
+
+.quiz-explanation.visible {
+  display: block;
+}
+
+/* Flashcard styles */
+.flashcard {
+  perspective: 1000px;
+  height: 250px;
+  margin: 1.5rem 0;
+  cursor: pointer;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.flashcard.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-front,
+.flashcard-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.flashcard-front {
+  background: var(--md-code-bg-color);
+  border: 2px solid var(--md-accent-fg-color);
+}
+
+.flashcard-back {
+  background: var(--md-accent-fg-color);
+  color: white;
+  transform: rotateY(180deg);
+}

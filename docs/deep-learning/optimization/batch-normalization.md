@@ -1,0 +1,240 @@
+# Batch Normalization
+
+## TL;DR
+
+Normalization layers stabilize and accelerate training by standardizing activations. BatchNorm normalizes across the batch dimension, LayerNorm across the feature dimension, GroupNorm across channel groups, and RMSNorm simplifies by using only the root-mean-square. The choice of normalization depends on the architecture and batch size — BatchNorm dominates CNNs, LayerNorm dominates transformers, and GroupNorm bridges the gap for small-batch scenarios.
+
+## Intuition
+
+Imagine a classroom of students taking a test. **BatchNorm** is like grading on a curve across all students in one sitting — each student's score is normalized relative to the class mean and variance. This works well when the class is large and representative, but fails for very small classes (batch size 1-2). **LayerNorm** is like each student grading themselves against their own historical performance — it doesn't depend on who else is in the room. **GroupNorm** is like dividing students into study groups and grading within each group. **RMSNorm** is like only caring about how spread out the scores are, not where the center is.
+
+## How It Works
+
+### The Internal Covariate Shift Hypothesis
+
+The original motivation for BatchNorm (Ioffe & Szegedy, 2015) was "internal covariate shift" — as earlier layers update, the distribution of inputs to later layers shifts, forcing them to constantly re-adapt. Normalizing activations was proposed to stabilize these distributions.
+
+**Modern understanding**: This hypothesis is largely debunked. Santurkar et al. (2018) showed that BatchNorm's benefit comes primarily from smoothing the loss landscape (making the loss function more Lipschitz smooth), not from stabilizing activation distributions. This smoothness makes the optimization landscape more predictable, allowing larger learning rates.
+
+### BatchNorm
+
+Given a mini-batch of activations $\{x_1, \ldots, x_B\}$ along the batch dimension for each feature:
+
+**Training:**
+$$\mu_B = \frac{1}{B}\sum_{i=1}^{B} x_i, \quad \sigma_B^2 = \frac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$$
+$$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$$
+$$y_i = \gamma \hat{x}_i + \beta$$
+
+**Inference:**
+Uses running averages computed during training:
+$$y_i = \gamma \cdot \frac{x_i - \mu_{\text{running}}}{\sqrt{\sigma_{\text{running}}^2 + \epsilon}} + \beta$$
+
+- $\gamma, \beta$: learnable scale and shift parameters (per feature channel)
+- $\mu_{\text{running}}, \sigma_{\text{running}}^2$: exponential moving averages of batch statistics
+
+**Why $\gamma$ and $\beta$?** Without them, normalization would constrain the network to unit-variance activations, limiting representational power. The learnable parameters let the network undo normalization if needed.
+
+**Running statistics**: During training, $\mu_{\text{running}}$ and $\sigma_{\text{running}}^2$ are updated with exponential moving average (momentum 0.1 by default in PyTorch). At inference, these fixed statistics are used — this is why you must call `model.eval()`.
+
+### LayerNorm (Ba et al., 2016)
+
+Normalizes across the feature dimension for each individual sample:
+
+$$\mu_i = \frac{1}{D}\sum_{d=1}^{D} x_{i,d}, \quad \sigma_i^2 = \frac{1}{D}\sum_{d=1}^{D} (x_{i,d} - \mu_i)^2$$
+$$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}$$
+
+where $D$ is the number of features (hidden dimension in transformers).
+
+**Key advantage**: No batch dependency. Statistics are computed per sample, so LayerNorm works identically during training and inference — no running averages, no train/eval mode difference. This makes it ideal for:
+- Transformers (variable-length sequences, attention masks)
+- Recurrent networks (sequential processing)
+- Any scenario with small or variable batch sizes
+
+### GroupNorm (Wu & He, 2018)
+
+Divides channels into $G$ groups and normalizes within each group:
+
+$$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad c \in \text{group } g$$
+
+where $\mu_g$ and $\sigma_g^2$ are computed over all channels in group $g$ and all spatial dimensions.
+
+**When $G = C$** (channels): equivalent to InstanceNorm.
+**When $G = 1$**: equivalent to LayerNorm.
+
+GroupNorm bridges BatchNorm and LayerNorm. It works well with small batch sizes (even batch size 1) while preserving channel-wise normalization structure that CNNs benefit from. It became popular in detection and segmentation models where batch sizes are small due to high-resolution inputs.
+
+### RMSNorm (Zhang & Sennrich, 2019)
+
+Simplifies LayerNorm by removing the mean-centering step, using only the root-mean-square:
+
+$$\text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^{D} x_d^2}$$
+$$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d$$
+
+No $\beta$ (bias), no mean subtraction. This is ~10-15% faster than LayerNorm because it skips the mean computation.
+
+**Why it works**: The re-centering (subtracting mean) in LayerNorm provides minimal benefit when the activations are already approximately zero-mean (common with proper initialization and residual connections). RMSNorm preserves the direction of the activation vector while normalizing its magnitude.
+
+Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
+
+## Key Equations
+
+**BatchNorm (per feature, over batch):**
+$$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
+
+**LayerNorm (per sample, over features):**
+$$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}, \quad y_{i,d} = \gamma_d \hat{x}_{i,d} + \beta_d$$
+
+**GroupNorm (per sample, over channel groups):**
+$$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad y_{i,c} = \gamma_c \hat{x}_{i,c} + \beta_c$$
+
+**RMSNorm (per sample, over features):**
+$$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d, \quad \text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^D x_d^2}$$
+
+## Code Implementation
+
+### PyTorch
+
+```python
+import torch
+import torch.nn as nn
+
+# BatchNorm (for CNNs)
+# Input: (N, C, H, W) for 2D or (N, C) for 1D
+bn = nn.BatchNorm2d(num_features=64, eps=1e-5, momentum=0.1, affine=True)
+
+# LayerNorm (for transformers)
+# Input: (*, D) where D is the last dimension
+ln = nn.LayerNorm(normalized_shape=768, eps=1e-5, elementwise_affine=True)
+
+# GroupNorm
+# Input: (N, C, H, W)
+gn = nn.GroupNorm(num_groups=32, num_channels=64, eps=1e-5, affine=True)
+
+# RMSNorm (PyTorch 2.4+)
+rmsn = nn.RMSNorm(normalized_shape=768, eps=1e-5)
+
+# Transformer block example
+class TransformerBlock(nn.Module):
+    def __init__(self, d_model=768, nhead=12, dropout=0.1):
+        super().__init__()
+        self.norm1 = nn.LayerNorm(d_model)
+        self.attn = nn.MultiheadAttention(d_model, nhead, batch_first=True)
+        self.norm2 = nn.LayerNorm(d_model)
+        self.ffn = nn.Sequential(
+            nn.Linear(d_model, d_model * 4),
+            nn.GELU(),
+            nn.Linear(d_model * 4, d_model),
+        )
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        # Pre-norm architecture (modern transformers)
+        h = self.norm1(x)
+        h, _ = self.attn(h, h, h)
+        x = x + self.dropout(h)
+        h = self.norm2(x)
+        h = self.ffn(h)
+        x = x + self.dropout(h)
+        return x
+```
+
+### From Scratch (Python + NumPy)
+
+```python
+import numpy as np
+
+class BatchNorm:
+    def __init__(self, num_features, eps=1e-5, momentum=0.1):
+        self.eps = eps
+        self.momentum = momentum
+        self.gamma = np.ones(num_features)
+        self.beta = np.zeros(num_features)
+        self.running_mean = np.zeros(num_features)
+        self.running_var = np.ones(num_features)
+        self.training = True
+
+    def forward(self, x):
+        if self.training:
+            mu = x.mean(axis=0)
+            var = x.var(axis=0)
+            self.running_mean = (
+                (1 - self.momentum) * self.running_mean + self.momentum * mu
+            )
+            self.running_var = (
+                (1 - self.momentum) * self.running_var + self.momentum * var
+            )
+        else:
+            mu = self.running_mean
+            var = self.running_var
+
+        x_hat = (x - mu) / np.sqrt(var + self.eps)
+        return self.gamma * x_hat + self.beta
+
+
+class LayerNorm:
+    def __init__(self, d_model, eps=1e-5):
+        self.eps = eps
+        self.gamma = np.ones(d_model)
+        self.beta = np.zeros(d_model)
+
+    def forward(self, x):
+        mu = x.mean(axis=-1, keepdims=True)
+        var = x.var(axis=-1, keepdims=True)
+        x_hat = (x - mu) / np.sqrt(var + self.eps)
+        return self.gamma * x_hat + self.beta
+
+
+class RMSNorm:
+    def __init__(self, d_model, eps=1e-5):
+        self.eps = eps
+        self.gamma = np.ones(d_model)
+
+    def forward(self, x):
+        rms = np.sqrt(np.mean(x ** 2, axis=-1, keepdims=True) + self.eps)
+        return self.gamma * (x / rms)
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Why does BatchNorm help training?" — Loss landscape smoothing, not internal covariate shift. Enables larger learning rates.
+- "Why does BatchNorm fail at batch size 1?" — Can't compute batch statistics. Alternatives: LayerNorm, GroupNorm, or switch to eval mode.
+- "Compare BatchNorm vs LayerNorm." — Batch = across batch per feature; Layer = across features per sample. BatchNorm needs large batches; LayerNorm is batch-independent.
+- "What's the train/eval mode difference in BatchNorm?" — Training uses batch statistics; eval uses running averages. Forgetting `model.eval()` is a common bug.
+- "Why are modern LLMs using RMSNorm?" — Faster than LayerNorm (no mean computation), and the mean-centering step provides minimal benefit in well-initialized deep residual networks.
+
+**What they look for:**
+- Can explain the running statistics mechanism and why it matters at inference
+- Knows that BatchNorm has learnable $\gamma, \beta$ and can undo normalization
+- Understands the pre-norm vs post-norm architecture debate in transformers
+- Awareness that BatchNorm breaks with non-i.i.d. batches (e.g., reinforcement learning)
+
+## Common Follow-Up Questions
+
+1. **Pre-norm vs post-norm transformers?** — Pre-norm ($\text{LayerNorm} \to \text{Attention} \to \text{Residual}$) trains more stably and doesn't need careful warmup. Post-norm ($\text{Attention} \to \text{Residual} \to \text{LayerNorm}$) can achieve slightly better final performance but is harder to train. Most modern LLMs use pre-norm.
+
+2. **Can you use BatchNorm with variable-length sequences?** — Not directly, because padding tokens corrupt the batch statistics. This is why transformers use LayerNorm. Some workarounds exist (masking the statistics) but they're fragile.
+
+3. **Why does GroupNorm use 32 groups?** — It's a practical default that works well across architectures. With 64 channels, 32 groups means 2 channels per group — enough for meaningful statistics. The exact number is not critical; 8, 16, and 32 all work.
+
+4. **What happens if you remove normalization entirely?** — Training becomes very sensitive to initialization and learning rate. Residual connections alone provide some gradient stability, but normalization remains critical for training deep networks reliably.
+
+5. **Does BatchNorm work in distributed training?** — Standard BatchNorm computes statistics per GPU. SyncBatchNorm synchronizes statistics across all GPUs in the distributed setting. This matters when per-GPU batch sizes are small.
+
+## Common Mistakes & Misconceptions
+
+- **Forgetting `model.eval()` at inference**: This is the #1 BatchNorm bug. Without it, the model uses batch statistics instead of running averages, producing different (usually worse) results for the same input depending on what else is in the batch.
+- **"BatchNorm normalizes the input"**: It normalizes *activations at each layer*, not the raw input. Each layer's BatchNorm operates on the output of the previous layer.
+- **Using BatchNorm with small batch sizes**: With batch size 1-2, the statistics are extremely noisy. Use GroupNorm or LayerNorm instead.
+- **Confusing where normalization goes**: In pre-norm: $\text{Norm} \to \text{Sublayer} \to \text{Residual}$. In post-norm: $\text{Sublayer} \to \text{Residual} \to \text{Norm}$. These are not interchangeable — each has different gradient flow properties.
+- **Assuming RMSNorm is just LayerNorm without bias**: RMSNorm skips mean subtraction entirely, not just the bias term. The activation direction is preserved, only the magnitude is normalized.
+- **"Normalization is just a training trick"**: $\gamma$ and $\beta$ are learnable parameters that contribute to the model's representational capacity. They're not just engineering details.
+
+## Connections
+
+- **[SGD Variants](./sgd-variants.md)**: BatchNorm smooths the loss landscape, reducing the need for momentum and enabling higher learning rates. The interaction between normalization and optimizer choice is significant.
+- **[Adam & Beyond](./adam-and-beyond.md)**: Both Adam and BatchNorm adapt to gradient statistics — using both together can sometimes be redundant, though in practice they complement each other.
+- **[Learning Rate Schedules](./learning-rate-schedules.md)**: BatchNorm's running statistics are affected by learning rate changes. Large LR changes can temporarily destabilize the running mean/variance.
+- **[Weight Initialization](../neural-network-basics/weight-initialization.md)**: BatchNorm is less sensitive to initialization (one of its original selling points), but initialization still matters for the first layer and layers after normalization is removed.
+- **[Activation Functions](../neural-network-basics/activation-functions.md)**: The interaction between normalization and activation is important. BatchNorm before ReLU can cause dead neurons; the ordering matters.
+- **[Transformers](../architectures/transformers.md)**: LayerNorm is integral to the transformer architecture, with pre-norm vs post-norm being a key architectural choice.

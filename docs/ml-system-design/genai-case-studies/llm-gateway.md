@@ -1,0 +1,291 @@
+---
+title: "Design an LLM Gateway"
+tags:
+  - genai
+  - llm
+  - api-gateway
+  - routing
+  - observability
+  - governance
+---
+
+# Design an LLM Gateway
+
+## Problem Statement
+
+> **Interviewer prompt:** Design a unified LLM API gateway that abstracts multiple LLM providers (OpenAI, Anthropic, Google, self-hosted) behind a single interface. The gateway must handle 10K+ requests per second, provide intelligent model routing, enforce rate limits, track costs per team, cache repeated queries, redact PII, and integrate guardrails — all while maintaining sub-100ms overhead on top of the provider's native latency.
+
+## Clarifying Questions to Ask
+
+- **Providers**: Which LLM providers must be supported? Are we also routing to self-hosted models (vLLM, TGI)?
+- **Routing strategy**: Is routing based on cost, latency, quality, or a combination? Can teams pin specific models?
+- **Multi-tenancy**: How many tenant teams? Is cost attribution per-team, per-user, or per-request?
+- **Compliance**: Are there data residency requirements? Must prompts/responses be logged, or are there privacy constraints?
+- **Streaming**: Must the gateway support streaming (SSE) responses, or is synchronous sufficient?
+
+## High-Level Architecture
+
+```mermaid
+graph TD
+    A[Client Application] --> B[API Gateway<br/>Auth + Rate Limit]
+    B --> C[Request Normalizer]
+    C --> D[PII Redactor]
+    D --> E[Guardrails<br/>Pre-flight]
+    E --> F{Model Router}
+    F -->|Cost-optimized| G[OpenAI API]
+    F -->|Low-latency| H[Self-Hosted<br/>vLLM]
+    F -->|High-quality| I[Anthropic API]
+    F -->|Multimodal| J[Google API]
+    G --> K[Response Normalizer]
+    H --> K
+    I --> K
+    J --> K
+    K --> L[Guardrails<br/>Post-flight]
+    L --> M[PII Scrubber<br/>Response]
+    M --> N[Cache Writer]
+    N --> O[Response to Client]
+
+    P[Cache Layer<br/>Redis] -.->|Hit| O
+    E -.->|Cache check| P
+
+    Q[Cost Tracker] --> R[Billing DB]
+    S[Observability<br/>Metrics + Logs] --> T[Dashboard]
+```
+
+## Step 1: Problem Formulation
+
+### ML Framing
+
+This is primarily an **infrastructure and routing system**, but incorporates several ML-adjacent components:
+
+1. **Semantic caching**: Embed queries and match against a cache of previously answered questions. If similarity > threshold, return cached response.
+2. **Model routing (optional ML)**: A lightweight classifier that predicts which model will produce the best response for a given query type, optimizing for cost/quality tradeoff.
+3. **PII detection**: NER model or regex-based detector to identify and redact personally identifiable information from prompts and responses.
+4. **Content moderation**: Classify prompts/responses for policy violations before forwarding.
+
+### Design Decisions
+
+| Decision | Choice | Rationale |
+|----------|--------|-----------|
+| Caching strategy | Semantic (embedding) + exact match | Catches paraphrases; exact match for deterministic queries |
+| Routing | Rule-based + optional ML classifier | Rules are transparent; ML adds marginal value for complex routing |
+| PII redaction | Regex + NER hybrid | Regex catches structured PII (SSN, email); NER catches names, addresses |
+| Provider abstraction | Unified request/response schema | Single interface regardless of provider; convert at the edge |
+
+### Evaluation Metrics
+
+| Component | Metric |
+|-----------|--------|
+| Routing accuracy | % requests routed to optimal provider (cost/quality) |
+| Cache hit rate | % requests served from cache (target: 15–30%) |
+| PII redaction recall | % PII instances caught (target: >99%) |
+| Gateway overhead | p99 added latency (target: <100ms) |
+| Availability | Uptime (target: 99.99%) |
+| Cost savings | Reduction vs. naive single-provider routing |
+
+## Step 2: Data
+
+### Request Schema (Unified Format)
+
+```json
+{
+  "model": "auto",
+  "messages": [
+    {"role": "system", "content": "You are a helpful assistant."},
+    {"role": "user", "content": "Summarize this contract."}
+  ],
+  "temperature": 0.7,
+  "max_tokens": 1024,
+  "stream": true,
+  "metadata": {
+    "team": "legal",
+    "user_id": "u-12345",
+    "cost_center": "CC-LEGAL-001"
+  },
+  "routing": {
+    "strategy": "cost_optimized",
+    "fallback": true,
+    "max_latency_ms": 5000
+  }
+}
+```
+
+### Response Schema (Normalized)
+
+```json
+{
+  "id": "gw-req-abc123",
+  "model_used": "claude-3-5-sonnet",
+  "provider": "anthropic",
+  "choices": [
+    {
+      "message": {"role": "assistant", "content": "..."},
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 512,
+    "completion_tokens": 256,
+    "total_cost_usd": 0.0048
+  },
+  "latency_ms": 1200,
+  "cache_hit": false,
+  "guardrails_triggered": []
+}
+```
+
+### Cost & Usage Data
+
+- **Per-request logging**: Provider, model, tokens, latency, cost, cache status, team, user.
+- **Aggregations**: Hourly rollups per team/model/provider for billing dashboards.
+- **Retention**: Raw request logs retained 30 days (configurable); aggregated metrics retained 1 year.
+
+## Step 3: Model
+
+### Semantic Cache
+
+- **Embedding model**: `text-embedding-3-small` (OpenAI) or self-hosted E5-Small (33M params) for cost savings.
+- **Storage**: Qdrant or Redis with vector search capability.
+- **Similarity threshold**: Cosine similarity > 0.95 for cache hit. Below that, forward to provider.
+- **Cache key**: Embedding of the normalized prompt (strip metadata, lowercase, collapse whitespace).
+- **TTL**: 24 hours default, configurable per route. No caching for streaming requests.
+- **Invalidation**: Purge cache entries when underlying model version changes.
+
+### Model Router
+
+**Rule-based layer** (primary):
+
+| Condition | Route |
+|-----------|-------|
+| `routing.strategy == "cost_optimized"` | Cheapest model that meets quality threshold |
+| `routing.strategy == "low_latency"` | Nearest self-hosted endpoint |
+| `routing.strategy == "high_quality"` | GPT-4o or Claude Opus |
+| `model != "auto"` | Direct to specified model |
+| Prompt > 100K tokens | Only models with 128K+ context |
+
+**ML-based layer** (optional enhancement):
+- Train a lightweight classifier (DistilBERT, ~66M params) on historical (prompt, best_model, quality_score) triples.
+- Predicts the probability that each available model will produce a high-quality response for the given prompt type.
+- Used as a tiebreaker when multiple models satisfy the routing constraints.
+
+### PII Detection
+
+- **Structured PII**: Regex patterns for SSN, email, phone, credit card (Luhn-valid), IP address.
+- **Unstructured PII**: Fine-tuned BERT-NER model for names, addresses, organizations. Trained on anonymized support ticket data.
+- **Redaction**: Replace detected PII with type-labeled placeholders (`[SSN]`, `[EMAIL]`). Restore on response if `unmask_response: true`.
+
+### Guardrails
+
+- **Pre-flight**: Block prompts containing policy violations (jailbreaks, harmful content). Use a lightweight classifier (DeBERTa-base, 86M params).
+- **Post-flight**: Validate responses for hallucination markers, PII leakage, and policy violations before returning to client.
+- **Configurable per team**: Each team can enable/disable specific guardrail rules.
+
+## Step 4: Serving & Inference
+
+### Request Flow
+
+```
+Client request arrives (10K req/s peak)
+  → Auth (JWT validation): ~2ms
+  → Rate limit check (Redis token bucket): ~2ms
+  → Request normalization: ~1ms
+  → PII detection + redaction: ~10ms
+  → Pre-flight guardrails: ~15ms
+  → Cache lookup (Redis vector search): ~10ms
+  → [If cache miss] Model routing: ~1ms
+  → [If cache miss] Provider API call: 500ms–5s (varies)
+  → Response normalization: ~2ms
+  → Post-flight guardrails: ~15ms
+  → Cache write (async): ~5ms
+  → Cost logging (async): ~2ms
+  → Total overhead: <50ms (excluding provider latency)
+```
+
+### Scale Numbers
+
+| Metric | Value |
+|--------|-------|
+| Peak requests/sec | 10,000 |
+| Concurrent streaming connections | 50,000 |
+| Gateway nodes | 20 (Kubernetes pods) |
+| Cache hit rate | 15–30% |
+| Cache size | 10M entries (~50GB in Qdrant) |
+| Average gateway overhead | <50ms |
+| p99 gateway overhead | <100ms |
+| Availability target | 99.99% |
+
+### Infrastructure
+
+- **Gateway**: 20 stateless pods behind a load balancer. Each pod handles 500 req/s.
+- **Rate limiting**: Redis-backed sliding window. Per-team, per-user, and per-model limits.
+- **Cache**: Redis cluster (6 nodes) for exact match; Qdrant (3 nodes) for semantic cache.
+- **Provider failover**: Circuit breaker pattern. If provider A fails 3x in 10s, route to provider B for 30s.
+- **Streaming**: SSE (Server-Sent Events) passthrough. Gateway buffers only the first chunk for guardrail check, then streams the rest.
+
+!!! warning "Streaming + Guardrails"
+    Post-flight guardrails on streaming responses require buffering the full response before delivery, which defeats the purpose of streaming. Two strategies: (1) only check the first 200 tokens for fast policy violations, then stream the rest unchecked, or (2) run an async guardrail check and retroactively flag violations in the observability layer.
+
+## Step 5: Evaluation & Iteration
+
+### Offline Evaluation
+
+- **Routing accuracy**: 5K labeled (prompt, optimal_provider) pairs. Target: >90% agreement with human preference.
+- **PII redaction**: 10K test prompts with annotated PII spans. Target: >99% recall, >95% precision.
+- **Cache quality**: Measure semantic cache hit rate vs. quality degradation. Cached responses should have <2% quality regression vs. fresh responses.
+
+### Online Monitoring
+
+- **Provider health**: Latency, error rate, and availability per provider. Alert on p99 >2x baseline.
+- **Cost tracking**: Real-time dashboards per team, per model, per provider. Alert when team budget exceeds 80% of allocation.
+- **Guardrail trigger rate**: Track how often guardrails block or modify requests. Alert on sudden spikes (may indicate prompt injection attempts).
+
+### A/B Testing
+
+- Route 5% of traffic through a new model provider and compare quality metrics (user ratings, task completion) and cost.
+- Test routing strategies: cost-optimized vs. quality-first. Measure impact on user satisfaction.
+
+## Step 6: Edge Cases & Scale
+
+### Provider Outage Handling
+
+- Circuit breaker: After 5 consecutive failures from a provider, stop routing to it for 60s.
+- Automatic failover: Route to the next-best provider based on the routing strategy.
+- Graceful degradation: If all providers are down, return cached responses with a staleness warning.
+
+### Token Counting & Context Limits
+
+- Count tokens using `tiktoken` (OpenAI) or provider-specific tokenizers.
+- Truncate conversation history to fit within the model's context window before sending to the provider.
+- Alert if truncation removes >50% of the prompt — this indicates the client needs a different model or conversation summarization.
+
+### Multi-Modal Requests
+
+- Normalize image/audio inputs across providers. Store base64-encoded media in object storage and pass references to providers that support URLs.
+- Route to providers that support the required modality (e.g., GPT-4o for vision, Gemini for video).
+
+### Cost Optimization
+
+- **Prompt caching**: For system prompts that are repeated across requests, use provider-side prompt caching (OpenAI, Anthropic) to reduce token costs by 50–90%.
+- **Batch API**: For non-urgent requests, route to provider batch APIs (50% cost reduction, 24h latency).
+- **Model tiering**: Use cheaper models (GPT-4o-mini, Haiku) for simple tasks; reserve expensive models for complex ones.
+
+## Common Mistakes
+
+1. **No provider failover**: Depending on a single LLM provider creates a single point of failure. Always have at least two providers configured.
+2. **Ignoring token costs**: Without per-team cost tracking, LLM spend can grow unbounded. Implement budgets and alerts from day one.
+3. **Blocking on guardrails for streaming**: Buffering full responses for guardrail checks eliminates streaming benefits. Use async or partial checks.
+4. **Over-caching**: Caching with too-low similarity thresholds returns stale or incorrect answers. Tune the threshold carefully and monitor quality.
+5. **No request normalization**: Each provider has a slightly different API. Without normalization, clients are still coupled to specific providers.
+
+## 30-Minute Walkthrough Outline
+
+| Time | Section | Key Points |
+|------|---------|------------|
+| 0–3 min | Problem & Requirements | 10K req/s, multi-provider, <100ms overhead, PII, cost tracking |
+| 3–7 min | Architecture | Unified schema → normalize → guardrails → route → respond |
+| 7–11 min | Provider Abstraction | Unified request/response schema, provider adapters, streaming passthrough |
+| 11–15 min | Routing & Caching | Rule-based router, semantic cache (Qdrant), circuit breaker failover |
+| 15–19 min | Governance | PII detection (regex + NER), guardrails pre/post-flight, team budgets |
+| 19–23 min | Scale & Latency | 20 stateless pods, Redis rate limiting, <50ms overhead, 99.99% uptime |
+| 23–27 min | Cost Optimization | Prompt caching, batch APIs, model tiering, per-team billing |
+| 27–30 min | Evaluation & Monitoring | Provider health dashboards, cost alerts, A/B routing experiments |

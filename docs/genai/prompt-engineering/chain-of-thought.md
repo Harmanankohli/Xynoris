@@ -1,0 +1,182 @@
+# Chain of Thought
+
+## TL;DR
+
+Chain of Thought (CoT) prompting elicits intermediate reasoning steps from LLMs before producing a final answer. Instead of jumping from question to answer, the model writes out its logic. This dramatically improves performance on multi-step reasoning tasks — math, logic, code — at the cost of more tokens and latency. Tree of Thought (ToT) and self-consistency extend CoT by exploring multiple reasoning paths.
+
+## Intuition
+
+Imagine asking someone a complex math problem. If you say "just give me the answer," they might guess wrong. If you say "show your work," they catch their own mistakes mid-calculation. CoT does exactly this for LLMs. The model's "working out" isn't just for show — the intermediate tokens become part of the context, effectively giving the model more computation steps to arrive at the correct answer. Each generated token is a forward pass through the network, so more tokens literally means more compute.
+
+## How It Works
+
+### Standard Chain of Thought (CoT)
+
+CoT was introduced by Wei et al. (2022). The key insight: adding "Let's think step by step" or providing reasoning examples causes the model to decompose problems into sub-steps.
+
+**Zero-shot CoT** — append a reasoning trigger:
+
+```
+Q: A bat and a ball cost $1.10 total. The bat costs $1.00 more
+than the ball. How much does the ball cost?
+
+Let's think step by step.
+```
+
+**Few-shot CoT** — provide examples with reasoning chains:
+
+```
+Q: Roger has 5 tennis balls. He buys 2 cans of 3 each. How many?
+A: Roger starts with 5. He buys 2 cans × 3 = 6 balls. 5 + 6 = 11.
+The answer is 11.
+
+Q: A bat and a ball cost $1.10 total. The bat costs $1.00 more
+than the ball. How much does the ball cost?
+A:
+```
+
+Few-shot CoT significantly outperforms zero-shot CoT on complex reasoning tasks.
+
+### Tree of Thought (ToT)
+
+ToT (Yao et al., 2023) generalizes CoT from a single chain to a tree. At each step, the model generates multiple candidate reasoning paths, evaluates them, and explores the most promising ones.
+
+The process:
+1. **Generate** $b$ candidate thoughts at each step (branching factor)
+2. **Evaluate** each candidate's promise (via the model itself or a heuristic)
+3. **Search** using BFS or DFS through the tree, backtracking from dead ends
+
+Formally, for a problem with solution depth $d$ and branching factor $b$, standard CoT explores $O(1)$ paths while ToT explores $O(b^d)$ paths — exponentially more reasoning space.
+
+This excels for tasks requiring planning or exploration (puzzles, creative writing, game strategy) where the first reasoning attempt may lead to a dead end.
+
+### Self-Consistency
+
+Self-consistency (Wang et al., 2022) takes a simpler approach: sample $n$ independent CoT chains from the model, then take the **majority vote** on the final answer.
+
+The idea: correct reasoning paths are more likely to converge on the same answer, while incorrect paths produce diverse wrong answers. By sampling multiple times at temperature $T > 0$, you get diverse reasoning chains that can be aggregated.
+
+If the model samples $n$ reasoning chains $\{r_1, \ldots, r_n\}$ with corresponding answers $\{a_1, \ldots, a_n\}$, the final answer is:
+
+$$a^* = \arg\max_a \sum_{i=1}^n \mathbb{1}[a_i = a]$$
+
+This is surprisingly effective — self-consistency with $n = 5$ often matches or exceeds much more expensive approaches.
+
+## Key Equations
+
+**CoT prompting** conditions generation on the reasoning chain $r$:
+
+$$P(a \mid q) = \sum_r P(a \mid q, r) \cdot P(r \mid q)$$
+
+In practice, we sample one or a few chains $r$ rather than marginalizing over all possible chains.
+
+**Self-consistency** approximates this marginalization empirically:
+
+$$P(a \mid q) \approx \frac{1}{n} \sum_{i=1}^n \mathbb{1}[a_i = a]$$
+
+where each $a_i$ comes from an independently sampled chain $r_i$.
+
+**ToT** formulates reasoning as search through a tree where each node is a partial solution state. The value of a state $s$ can be estimated by the model:
+
+$$V(s) = \mathbb{E}[\text{reward} \mid \text{state} = s]$$
+
+The search policy selects the next state to explore based on $V(s)$.
+
+## Code Implementation
+
+```python
+from collections import Counter
+from openai import OpenAI
+
+client = OpenAI()
+
+
+def chain_of_thought(question: str, model: str = "gpt-4o") -> dict:
+    """Zero-shot CoT: append 'Let's think step by step'."""
+    response = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "user",
+                "content": f"{question}\n\nLet's think step by step.",
+            }
+        ],
+    )
+    reasoning = response.choices[0].message.content
+    return {"reasoning": reasoning}
+
+
+def self_consistency(
+    question: str,
+    n_samples: int = 5,
+    model: str = "gpt-4o",
+) -> dict:
+    """Sample n CoT chains and majority-vote the answer."""
+    answers = []
+    chains = []
+    for _ in range(n_samples):
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": (
+                        f"{question}\n\n"
+                        "Let's think step by step. "
+                        "At the end, output 'The answer is: <your answer>'."
+                    ),
+                }
+            ],
+            temperature=0.7,
+        )
+        text = response.choices[0].message.content
+        chains.append(text)
+        # Extract answer after the trigger phrase
+        if "The answer is:" in text:
+            answer = text.split("The answer is:")[-1].strip().rstrip(".")
+            answers.append(answer)
+    # Majority vote
+    if answers:
+        final = Counter(answers).most_common(1)[0][0]
+    else:
+        final = chains[-1]  # fallback: raw last chain
+    return {"final_answer": final, "chains": chains, "all_answers": answers}
+```
+
+## Interview Angle
+
+CoT is one of the highest-impact concepts in applied LLM engineering. Interviewers test both intuition and practical trade-offs:
+
+- **Why does CoT work?** More tokens = more serial computation. Each generated token is a forward pass. The intermediate reasoning tokens act as externalized scratchpad memory, allowing the model to carry forward intermediate results.
+- **When does CoT hurt?** Simple tasks where extra reasoning adds noise. Also risky when the model's reasoning is confidently wrong — a plausible-looking chain of incorrect steps is worse than a direct wrong answer because it's harder to catch.
+- **CoT + tool use**: In production, CoT often precedes tool calls. The model reasons about what tool to call, then calls it. This is the backbone of agent architectures.
+
+## Common Follow-Up Questions
+
+**Q: Is CoT actually "reasoning" or pattern matching?**
+Debated. CoT chains are not guaranteed to reflect the model's internal computation — the model may arrive at the answer through internal activation patterns and then post-hoc rationalize. But empirically, CoT improves accuracy on reasoning benchmarks, so it's practically useful regardless of the philosophical question.
+
+**Q: How does self-consistency compare to ToT?**
+Self-consistency is cheaper — it samples independent chains without tree search. ToT is more powerful for tasks requiring backtracking or exploration, but costs $O(b^d)$ model calls vs. $O(n)$ for self-consistency. Use self-consistency first; escalate to ToT only for hard planning tasks.
+
+**Q: What temperature should I use for self-consistency?**
+$T \in [0.5, 0.7]$ is typical. Too low ($T = 0$) and all chains are identical. Too high ($T > 1$) and chains become incoherent. You want diverse but plausible reasoning paths.
+
+**Q: Can I combine CoT with few-shot?**
+Yes — few-shot CoT (providing examples with step-by-step reasoning) is the strongest prompting-only approach. This is how Wei et al.'s original paper demonstrated the technique.
+
+## Common Mistakes
+
+- **Using CoT for simple tasks.** "What is 2 + 2?" doesn't need step-by-step reasoning. CoT adds latency and can introduce errors on trivial tasks.
+- **Not validating the reasoning chain.** The final answer is only as good as the chain. If the chain contains a logical error at step 2, the answer will be wrong. Always spot-check chains in production.
+- **Confusing CoT with actual planning.** CoT is a single forward generation pass. It doesn't backtrack or self-correct unless you build that into the prompt (or use ToT). A long CoT that goes down the wrong path is worse than a short one.
+- **Ignoring the token budget.** Self-consistency with $n = 20$ chains on a long problem costs 20x the tokens. In production, $n = 3$ to $5$ is the practical sweet spot.
+- **Extraction fragility.** Self-consistency requires extracting the final answer from each chain for voting. If the model doesn't format the answer consistently, majority voting fails. Always enforce a strict answer format.
+
+## Connections
+
+- **Prompting Techniques**: CoT is a prompting strategy that layers on top of zero-shot or few-shot prompting. It's the most impactful single technique for reasoning tasks.
+- **Few-Shot Prompting**: Few-shot CoT combines example selection with reasoning chains. The quality of example reasoning chains matters as much as the quality of examples themselves.
+- **Agents and Tool Use**: Modern agent frameworks (ReAct, AutoGPT) use CoT as the "thinking" step before action selection. The reasoning chain determines which tool to invoke.
+- **Prompt Security**: CoT chains can be manipulated — an attacker can inject reasoning steps that lead the model to an adversarial conclusion.
+- **Scaling Laws**: CoT effectively increases test-time compute. This is related to the broader trend of trading inference cost for accuracy, as seen in OpenAI's o1 and similar reasoning models.

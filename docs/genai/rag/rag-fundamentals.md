@@ -1,0 +1,164 @@
+# RAG Fundamentals
+
+## TL;DR
+
+Retrieval-Augmented Generation (RAG) grounds an LLM in external knowledge by first **retrieving** relevant documents from a corpus, then **generating** an answer conditioned on those documents. This reduces hallucination, keeps answers current without retraining, and lets you cite sources. The canonical pipeline is: **Index → Retrieve → Augment → Generate**.
+
+## Intuition
+
+Imagine an open-book exam. A student who memorized a textbook (pure LLM) might confabulate details under pressure. A student with the textbook open (RAG) can flip to the right page and quote it verbatim. The "flipping" is retrieval; the "quoting and synthesizing" is generation. The quality of the answer depends on both how quickly you find the right page (retrieval quality) and how well you synthesize what you read (generation quality).
+
+## How It Works
+
+### The RAG Pipeline
+
+1. **Indexing (offline)**: Documents are split into chunks, each chunk is embedded into a dense vector via an embedding model, and the vectors are stored in a vector database alongside the raw text. Metadata (source, page number, timestamp) is stored as payload.
+
+2. **Query Processing (online)**: The user's question is embedded with the same embedding model. Optionally, query transformations (rewriting, HyDE, decomposition) are applied first.
+
+3. **Retrieval**: A similarity search (cosine, dot product, or L2) finds the top-$k$ most relevant chunks. Some systems also do sparse retrieval (BM25) and merge results.
+
+4. **Augmentation**: Retrieved chunks are concatenated with the original query into a structured prompt. A typical prompt template:
+
+```
+Context: {retrieved_chunks}
+Question: {user_query}
+Answer based only on the context above.
+```
+
+5. **Generation**: The LLM produces an answer conditioned on the augmented prompt. The answer is grounded in the retrieved context rather than the model's parametric memory alone.
+
+### Naive vs. Advanced RAG
+
+| Aspect | Naive RAG | Advanced RAG |
+|--------|-----------|--------------|
+| Query | Raw user input | Rewritten, decomposed, HyDE |
+| Retrieval | Single-pass top-$k$ | Multi-hop, iterative, recursive |
+| Chunks | Fixed-size splits | Semantic, agentic, hierarchical |
+| Post-retrieval | Concatenate | Rerank, compress, filter |
+
+### Why RAG Over Fine-Tuning?
+
+| | RAG | Fine-Tuning |
+|---|-----|-------------|
+| Knowledge update | Swap documents, re-index | Retrain or continue-train |
+| Cost | Embedding + vector DB | GPU training hours |
+| Hallucination | Constrained by context | Still possible |
+| Source attribution | Direct (chunk → citation) | None |
+| Domain adaptation | Add domain docs | Needs labeled data |
+
+## Key Equations
+
+**Cosine similarity** (most common retrieval metric):
+
+$$\text{sim}(\mathbf{q}, \mathbf{d}) = \frac{\mathbf{q} \cdot \mathbf{d}}{||\mathbf{q}|| \cdot ||\mathbf{d}||}$$
+
+**Retrieval-augmented generation objective** — the model maximizes:
+
+$$P(y \mid x, \mathcal{D}) = \sum_{d \in \text{top-}k} P(d \mid x) \cdot P(y \mid x, d)$$
+
+where $x$ is the query, $\mathcal{D}$ is the corpus, $d$ is a retrieved document, and $y$ is the generated answer. In practice we approximate this by conditioning on the top-$k$ documents.
+
+**Chunk relevance score** (used to evaluate retrieval):
+
+$$\text{Precision@}k = \frac{|\{\text{relevant docs in top-}k\}|}{k}$$
+
+## Code Implementation
+
+```python
+from openai import OpenAI
+import chromadb
+
+# --- Indexing ---
+client = chromadb.Client()
+collection = client.create_collection("docs")
+
+documents = [
+    "RAG combines retrieval with generation to ground LLMs.",
+    "Vector databases store embeddings for fast similarity search.",
+    "Chunking splits documents into manageable pieces for retrieval.",
+]
+
+# In practice, use an embedding model; here ChromaDB uses a default one
+collection.add(
+    documents=documents,
+    ids=[f"doc_{i}" for i in range(len(documents))]
+)
+
+# --- Retrieval ---
+def retrieve(query: str, k: int = 3) -> list[str]:
+    results = collection.query(query_texts=[query], n_results=k)
+    return results["documents"][0]
+
+# --- Generation ---
+def rag_answer(query: str, context_docs: list[str]) -> str:
+    context = "\n\n".join(context_docs)
+    prompt = f"""Answer the question based on the context below.
+If the answer isn't in the context, say "I don't know."
+
+Context:
+{context}
+
+Question: {query}
+Answer:"""
+
+    client = OpenAI()
+    response = client.chat.completions.create(
+        model="gpt-4o",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.0,
+    )
+    return response.choices[0].message.content
+
+# --- Full pipeline ---
+query = "What is RAG?"
+docs = retrieve(query)
+answer = rag_answer(query, docs)
+print(answer)
+```
+
+## Interview Angle
+
+- **"Walk me through a RAG pipeline"** — hit all 5 stages (index, query, retrieve, augment, generate) and mention offline vs. online latency tradeoffs.
+- **"How do you evaluate RAG?"** — discuss retrieval metrics (Recall@k, MRR, nDCG) and generation metrics (faithfulness, answer relevancy, context recall). Mention RAGAS framework.
+- **"RAG vs. fine-tuning?"** — RAG for knowledge that changes frequently, fine-tuning for style/format adaptation. Can combine both.
+- **"What causes RAG to fail?"** — bad chunking (answer split across chunks), embedding mismatch (query vs. doc domain gap), retrieval miss (relevant doc not in top-$k$), context window overflow.
+
+## Common Follow-Up Questions
+
+1. How do you handle documents that are too long to embed as a single chunk?
+2. What happens when the retrieved context contradicts the model's parametric knowledge?
+3. How do you prevent the LLM from ignoring the retrieved context?
+4. How would you handle multi-turn conversations in a RAG system?
+5. What's the latency budget for each stage of the pipeline?
+
+## Common Mistakes
+
+- **Not testing retrieval separately from generation.** Always evaluate retrieval quality in isolation before blaming the LLM.
+- **Using the same embedding model for indexing and querying a different domain.** Domain mismatch degrades retrieval significantly.
+- **Ignoring chunk overlap.** Without overlap, sentences at chunk boundaries get lost.
+- **Stuffing too many chunks into the prompt.** Degrades generation quality and increases cost/latency. 3-5 chunks is usually the sweet spot.
+- **No fallback for low-confidence retrieval.** If nothing scores above a threshold, the system should say "I don't know" rather than hallucinate.
+
+## System Design Angle
+
+In an ML system design interview, RAG comes up whenever the system needs **knowledge-grounded generation** — customer support bots, internal knowledge bases, code assistants, legal research tools.
+
+Key design decisions to discuss:
+
+- **Latency budget**: Embedding lookup (~10-50ms) + LLM generation (~1-3s). Retrieval is fast; generation dominates. Use streaming to mask perceived latency.
+- **Index architecture**: Batch indexing (nightly re-index) vs. real-time (CDC + incremental embedding). Trade consistency for freshness.
+- **Scaling**: Shard the vector DB by tenant or document category. Use a caching layer for hot queries.
+- **Evaluation loop**: Log retrieval results + generated answers. Periodically compute faithfulness and retrieval recall offline. Use human feedback to create a golden test set.
+- **Observability**: Track retrieval scores, context utilization rate (does the LLM actually use the retrieved context?), and fallback rate.
+
+A strong answer structures the system as: **Ingestion Pipeline → Vector Store → Query Service → LLM Gateway → Evaluation/Observability**.
+
+## Connections
+
+- **→ [Chunking Strategies](chunking-strategies.md)**: How you split documents directly affects retrieval quality.
+- **→ [Embedding Models](embedding-models.md)**: The embedding model determines what "similar" means in your vector space.
+- **→ [Vector Databases](vector-databases.md)**: The storage and retrieval engine behind RAG.
+- **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense, sparse, and hybrid approaches each have tradeoffs.
+- **→ [Reranking](reranking.md)**: Post-retrieval reranking is the highest-ROI improvement to naive RAG.
+- **→ [Advanced RAG](advanced-rag.md)**: Query decomposition, HyDE, and multi-hop RAG build on the fundamentals here.

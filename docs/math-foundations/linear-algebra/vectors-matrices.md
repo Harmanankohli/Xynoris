@@ -1,0 +1,288 @@
+---
+title: "Vectors & Matrices"
+tags:
+  - category: linear-algebra
+  - difficulty: intermediate
+---
+
+# Vectors & Matrices
+
+## TL;DR
+
+Vectors and matrices are the fundamental data structures of machine learning. A vector is a point in $n$-dimensional space; a matrix is a linear transformation that maps vectors between spaces. Understanding vector spaces, linear independence, matrix operations, and norms gives you the vocabulary to reason about every major ML algorithm — from linear regression to neural networks.
+
+## Intuition
+
+!!! tip "The Spreadsheet Analogy"
+    Think of a matrix as a spreadsheet where each row is a data sample and each column is a feature. A vector is a single row (or column) of that spreadsheet. Matrix multiplication chains transformations: rotate, scale, shear — all in one operation. When you train a neural network, you're finding the right matrix (weight) that transforms inputs into useful outputs.
+
+A vector $\mathbf{v} \in \mathbb{R}^n$ is an ordered list of $n$ real numbers. Geometrically, it's an arrow from the origin to a point in $n$-dimensional space. A matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ is a rectangular array of numbers that defines a linear map $\mathbb{R}^n \to \mathbb{R}^m$.
+
+## How It Works
+
+### Vector Spaces and Subspaces
+
+A **vector space** $V$ over $\mathbb{R}$ is a set closed under addition and scalar multiplication. A **subspace** is a subset of $V$ that is itself a vector space.
+
+**Linear independence**: Vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent if the only solution to
+
+$$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
+
+is $c_1 = c_2 = \cdots = c_k = 0$. If any non-trivial combination yields $\mathbf{0}$, the vectors are **linearly dependent** — one can be written as a combination of the others.
+
+**Span**: The span of $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ is the set of all linear combinations:
+
+$$\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_k) = \left\{ \sum_{i=1}^k c_i \mathbf{v}_i \;\middle|\; c_i \in \mathbb{R} \right\}$$
+
+**Basis**: A basis is a linearly independent set that spans the entire space. Every basis of $\mathbb{R}^n$ has exactly $n$ vectors.
+
+### Matrix Operations
+
+**Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$:
+
+$$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
+
+The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
+
+**Transpose**: $(\mathbf{A}^\top)_{ij} = A_{ji}$. Key properties:
+
+- $(\mathbf{AB})^\top = \mathbf{B}^\top \mathbf{A}^\top$
+- $(\mathbf{A}^\top)^\top = \mathbf{A}$
+
+**Inverse**: A square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is invertible if there exists $\mathbf{A}^{-1}$ such that $\mathbf{A}\mathbf{A}^{-1} = \mathbf{A}^{-1}\mathbf{A} = \mathbf{I}$. A matrix is invertible if and only if $\det(\mathbf{A}) \neq 0$.
+
+**Rank**: The rank of a matrix is the dimension of its column space (equivalently, its row space). It equals the number of linearly independent columns. For $\mathbf{A} \in \mathbb{R}^{m \times n}$, $\text{rank}(\mathbf{A}) \leq \min(m, n)$.
+
+### Norms
+
+Norms measure the "size" of vectors and matrices.
+
+**L1 norm** (Manhattan distance):
+
+$$\|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|$$
+
+**L2 norm** (Euclidean distance):
+
+$$\|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$$
+
+**Frobenius norm** (for matrices):
+
+$$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2} = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$$
+
+**$\ell_p$ norm** (general):
+
+$$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
+
+**Spectral norm** (for matrices, largest singular value):
+
+$$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
+
+In ML, L1 norms encourage sparsity (used in Lasso), while L2 norms discourage large weights (used in Ridge regularization). The choice of norm encodes your prior about what "small" means for model parameters.
+
+### Dot Product and Outer Product
+
+The **dot product** $\mathbf{u}^\top \mathbf{v} = \sum_i u_i v_i = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta$ measures alignment between vectors. It is the foundation of similarity metrics, attention mechanisms, and kernel methods.
+
+The **outer product** $\mathbf{u} \mathbf{v}^\top \in \mathbb{R}^{m \times n}$ produces a rank-1 matrix. It appears in:
+- The covariance matrix: $\boldsymbol{\Sigma} = \frac{1}{n}\sum_{i=1}^n (\mathbf{x}_i - \boldsymbol{\mu})(\mathbf{x}_i - \boldsymbol{\mu})^\top$
+- Rank-1 updates: $\mathbf{A} + \mathbf{u}\mathbf{v}^\top$
+- The attention mechanism: $\text{softmax}(\mathbf{q}\mathbf{k}^\top / \sqrt{d})\mathbf{v}$
+
+### Orthogonality and Projections
+
+Two vectors are **orthogonal** if $\mathbf{u}^\top \mathbf{v} = 0$. An **orthogonal matrix** $\mathbf{Q}$ satisfies $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$, meaning its columns form an orthonormal set. Orthogonal matrices preserve lengths and angles — they represent rotations and reflections.
+
+The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is:
+
+$$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{y}$$
+
+The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix** — it is symmetric ($\mathbf{P} = \mathbf{P}^\top$) and idempotent ($\mathbf{P}^2 = \mathbf{P}$). Projection is fundamental to least squares: the residual $\mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to the column space of $\mathbf{A}$.
+
+### Matrix Decompositions Overview
+
+Matrix decompositions factor a matrix into products of simpler matrices, each revealing different structure:
+
+| Decomposition | Form | Requirements | Reveals |
+|---|---|---|---|
+| LU | $\mathbf{A} = \mathbf{L}\mathbf{U}$ | Square, invertible | Solving linear systems |
+| QR | $\mathbf{A} = \mathbf{Q}\mathbf{R}$ | Full column rank | Numerically stable least squares |
+| Eigendecomposition | $\mathbf{A} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^{-1}$ | Square, diagonalizable | Eigenstructure |
+| SVD | $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ | Any matrix | Rank, low-rank approximation |
+
+### Positive Definite and Semi-Definite Matrices
+
+A symmetric matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is:
+
+- **Positive definite (PD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} > 0$ for all $\mathbf{x} \neq \mathbf{0}$.
+- **Positive semi-definite (PSD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0$ for all $\mathbf{x}$.
+
+**Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as:
+
+$$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
+
+For any vector $\mathbf{a}$:
+
+$$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (\mathbf{X} - \boldsymbol{\mu}))^2] = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
+
+A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    A["Vector Space R^n"] --> B["Subspace"]
+    A --> C["Basis"]
+    C --> D["Linearly Independent Set<br/>Spanning the Space"]
+    B --> E["Column Space of A"]
+    B --> F["Null Space of A"]
+    G["Matrix A in R^m×n"] --> H["Linear Map: R^n → R^m"]
+    H --> E
+    H --> F
+    G --> I["Properties"]
+    I --> J["Rank"]
+    I --> K["Determinant"]
+    I --> L["Inverse (if det ≠ 0)"]
+    M["Norms"] --> N["L1: Sparsity"]
+    M --> O["L2: Euclidean"]
+    M --> P["Frobenius: Matrix Size"]
+```
+
+## Key Equations
+
+1. **Linear combination**: $\mathbf{y} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \cdots + c_k\mathbf{v}_k$ where $c_i$ are scalars
+2. **Matrix-vector product**: $\mathbf{y} = \mathbf{A}\mathbf{x}$, where $y_i = \sum_j A_{ij} x_j$
+3. **L2 norm**: $\|\mathbf{x}\|_2 = \sqrt{\mathbf{x}^\top \mathbf{x}}$
+4. **Matrix Frobenius norm**: $\|\mathbf{A}\|_F = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$
+5. **Positive semi-definite condition**: $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0 \;\; \forall \mathbf{x}$
+6. **Rank-nullity theorem**: $\text{rank}(\mathbf{A}) + \text{nullity}(\mathbf{A}) = n$ for $\mathbf{A} \in \mathbb{R}^{m \times n}$
+
+## Code Implementation
+
+```python
+import numpy as np
+
+# --- Vector Operations ---
+v = np.array([1.0, 2.0, 3.0])
+w = np.array([4.0, 5.0, 6.0])
+
+# Linear combination
+y = 2 * v + 3 * w  # [14, 19, 24]
+
+# Norms
+l1_norm = np.linalg.norm(v, ord=1)       # 6.0
+l2_norm = np.linalg.norm(v, ord=2)       # 3.742
+linf_norm = np.linalg.norm(v, ord=np.inf) # 3.0
+
+# --- Matrix Operations ---
+A = np.array([[1, 2], [3, 4], [5, 6]])  # 3x2
+B = np.array([[7, 8, 9], [10, 11, 12]]) # 2x3
+
+# Matrix multiplication
+C = A @ B  # 3x3 matrix
+
+# Transpose
+AT = A.T  # 2x3
+
+# Rank
+rank = np.linalg.matrix_rank(A)  # 2
+
+# Inverse (for square matrices)
+D = np.array([[1, 2], [3, 4]])
+D_inv = np.linalg.inv(D)
+assert np.allclose(D @ D_inv, np.eye(2))
+
+# Frobenius norm
+frob = np.linalg.norm(A, 'fro')
+
+# --- Positive Semi-Definiteness Check ---
+def is_psd(M, tol=1e-8):
+    """Check if a symmetric matrix is PSD via eigenvalues."""
+    if not np.allclose(M, M.T):
+        return False
+    eigenvalues = np.linalg.eigvalsh(M)
+    return np.all(eigenvalues >= -tol)
+
+# Covariance matrix is always PSD
+X = np.random.randn(100, 3)
+cov = np.cov(X, rowvar=False)
+print(f"Covariance is PSD: {is_psd(cov)}")  # True
+
+# Gram matrix X^T X is always PSD
+gram = X.T @ X
+print(f"Gram matrix is PSD: {is_psd(gram)}")  # True
+
+# --- Projections ---
+# Project y onto column space of A
+A = np.array([[1, 0], [0, 1], [1, 1]], dtype=float)
+y = np.array([3.0, 2.0, 4.0])
+
+# Projection matrix P = A (A^T A)^{-1} A^T
+ATA_inv = np.linalg.inv(A.T @ A)
+P = A @ ATA_inv @ A.T
+
+# Project
+y_hat = P @ y
+residual = y - y_hat
+
+print(f"Projection: {y_hat}")
+print(f"Residual: {residual}")
+print(f"P is idempotent: {np.allclose(P @ P, P)}")
+print(f"Residual orthogonal to col space: {np.allclose(A.T @ residual, 0, atol=1e-10)}")
+
+# --- Dot Product and Cosine Similarity ---
+def cosine_similarity(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+u = np.array([1, 2, 3])
+v = np.array([4, 5, 6])
+print(f"Cosine similarity: {cosine_similarity(u, v):.4f}")
+
+# Outer product (rank-1 matrix)
+outer = np.outer(u, v)
+print(f"Outer product rank: {np.linalg.matrix_rank(outer)}")  # 1
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Probe"
+    - **Conceptual**: "What does it mean for vectors to be linearly independent? Why does it matter in ML?"
+    - **Practical**: "You have a design matrix $X$ with more features than samples. What happens to $X^\top X$ and why is that a problem?"
+    - **Theoretical**: "Why must the covariance matrix be positive semi-definite? Can you prove it?"
+    - **Applied**: "You're building a recommendation system with a user-item matrix. What does the rank tell you about the latent factors?"
+
+## Common Follow-Up Questions
+
+**Q: What happens if the columns of a matrix are not linearly independent?**
+A: The matrix is rank-deficient. $X^\top X$ becomes singular (non-invertible), which means you cannot compute the closed-form OLS solution $(X^\top X)^{-1} X^\top y$. In practice, you add regularization ($X^\top X + \lambda I$) to make it invertible.
+
+**Q: Why is L1 regularization used for feature selection but not L2?**
+A: The L1 ball has "corners" (vertices on the axes), so the optimization is likely to hit a corner where some weights are exactly zero. The L2 ball is smooth, so weights shrink toward zero but rarely reach it. Geometrically, L1's unit ball intersects the contours of the loss function at axes.
+
+**Q: What is the relationship between rank and the number of "useful" dimensions?**
+A: The rank of a data matrix $X \in \mathbb{R}^{n \times d}$ tells you the effective dimensionality of the data. If $\text{rank}(X) = r < d$, the data lies in an $r$-dimensional subspace of $\mathbb{R}^d$, meaning $d - r$ features are redundant combinations of others.
+
+**Q: Can a non-square matrix have an inverse?**
+A: No, but it can have a **pseudoinverse** (Moore-Penrose inverse) $\mathbf{A}^+ = (\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ for full-column-rank $\mathbf{A}$. This is exactly what appears in the normal equations for least squares.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Confusing $\mathbf{A}\mathbf{B}$ with $\mathbf{B}\mathbf{A}$**: Matrix multiplication is not commutative. $\mathbf{A}\mathbf{B} \neq \mathbf{B}\mathbf{A}$ in general. This trips up people when simplifying matrix expressions.
+    - **Assuming all matrices have inverses**: Only square, full-rank matrices are invertible. In ML, $X^\top X$ is often ill-conditioned or singular — that's why we add $\lambda I$ in Ridge regression.
+    - **Forgetting that $\text{rank}(AB) \leq \min(\text{rank}(A), \text{rank}(B))$**: Multiplying by a rank-deficient matrix can destroy information. This matters in low-rank approximations.
+    - **Confusing PSD with PD**: A covariance matrix can be singular (PSD but not PD) when features are perfectly correlated. All eigenvalues are $\geq 0$, but some may equal zero.
+
+## Connections
+
+- [Eigendecomposition](./eigendecomposition.md) — Diagonalizing a matrix reveals its eigenstructure, built on the foundations of vector spaces and rank.
+- [Singular Value Decomposition](./svd.md) — SVD generalizes eigendecomposition to non-square matrices and connects directly to matrix rank.
+- [Matrix Calculus](./matrix-calculus.md) — Gradients, Jacobians, and Hessians extend vector/matrix operations into calculus.
+- [Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md) — The normal equation $X^\top X \hat{\beta} = X^\top y$ relies on matrix inversion and rank.
+- [Regularization](../../ml-fundamentals/regularization.md) — L1/L2 norms on weight vectors directly use the norm definitions here.
+- [Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md) — PCA finds a low-rank subspace, relying on covariance matrices and their PSD property.
+
+## References
+
+- Strang, G. (2016). *Introduction to Linear Algebra*, 5th ed. Wellesley-Cambridge Press.
+- Boyd, S., & Vandenberghe, L. (2018). *Introduction to Applied Linear Algebra*. Cambridge University Press.
+- Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*, Chapter 2: Linear Algebra. MIT Press.

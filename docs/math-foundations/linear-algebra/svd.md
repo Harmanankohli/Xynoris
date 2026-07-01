@@ -1,0 +1,258 @@
+---
+title: "Singular Value Decomposition"
+tags:
+  - category: linear-algebra
+  - difficulty: intermediate
+---
+
+# Singular Value Decomposition
+
+## TL;DR
+
+Singular Value Decomposition (SVD) factors any $m \times n$ matrix into $\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$, where $\mathbf{U}$ and $\mathbf{V}$ are orthogonal and $\boldsymbol{\Sigma}$ is diagonal with non-negative entries. It is the most important matrix factorization in ML — powering PCA, recommender systems, image compression, and low-rank approximation.
+
+## Intuition
+
+!!! tip "The Rotation-Stretch-Rotation Analogy"
+    Any linear transformation can be decomposed into three steps: (1) rotate/reflect the input space ($\mathbf{V}^\top$), (2) scale along coordinate axes ($\boldsymbol{\Sigma}$), (3) rotate/reflect into the output space ($\mathbf{U}$). The singular values in $\boldsymbol{\Sigma}$ tell you how much stretching happens in each direction. Small singular values mean "that direction doesn't matter much" — drop them for compression.
+
+SVD works for **any** matrix — rectangular, singular, non-symmetric — unlike eigendecomposition which requires a square matrix.
+
+## How It Works
+
+### The SVD Factorization
+
+For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$:
+
+$$\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$$
+
+where:
+- $\mathbf{U} \in \mathbb{R}^{m \times m}$ is orthogonal ($\mathbf{U}^\top \mathbf{U} = \mathbf{I}_m$). Columns are **left singular vectors**.
+- $\boldsymbol{\Sigma} \in \mathbb{R}^{m \times n}$ is diagonal with $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0$ and $\sigma_{r+1} = \cdots = 0$. The $\sigma_i$ are **singular values**.
+- $\mathbf{V} \in \mathbb{R}^{n \times n}$ is orthogonal ($\mathbf{V}^\top \mathbf{V} = \mathbf{I}_n$). Columns are **right singular vectors**.
+
+### Geometric Interpretation
+
+The matrix $\mathbf{A}$ maps the unit sphere in $\mathbb{R}^n$ to a hyperellipse in $\mathbb{R}^m$:
+- The right singular vectors $\mathbf{v}_i$ are the principal axes of the input (orthogonal directions in $\mathbb{R}^n$).
+- The left singular vectors $\mathbf{u}_i$ are the principal axes of the output (orthogonal directions in $\mathbb{R}^m$).
+- The singular values $\sigma_i$ are the semi-axis lengths of the hyperellipse.
+
+### Low-Rank Approximation (Eckart-Young Theorem)
+
+The **best rank-$k$ approximation** to $\mathbf{A}$ (in both Frobenius and spectral norms) is:
+
+$$\mathbf{A}_k = \sum_{i=1}^{k} \sigma_i \mathbf{u}_i \mathbf{v}_i^\top = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$$
+
+The approximation error is:
+
+$$\|\mathbf{A} - \mathbf{A}_k\|_F = \sqrt{\sigma_{k+1}^2 + \sigma_{k+2}^2 + \cdots + \sigma_r^2}$$
+
+$$\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$$
+
+This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation.
+
+### Relationship to Eigendecomposition
+
+SVD and eigendecomposition are intimately connected:
+
+- $\mathbf{A}^\top \mathbf{A} = \mathbf{V} \boldsymbol{\Sigma}^2 \mathbf{V}^\top$ — right singular vectors are eigenvectors of $\mathbf{A}^\top \mathbf{A}$, and $\sigma_i^2 = \lambda_i(\mathbf{A}^\top \mathbf{A})$
+- $\mathbf{A}\mathbf{A}^\top = \mathbf{U} \boldsymbol{\Sigma}^2 \mathbf{U}^\top$ — left singular vectors are eigenvectors of $\mathbf{A}\mathbf{A}^\top$
+
+For a symmetric PSD matrix $\mathbf{A}$, SVD and eigendecomposition coincide: $\mathbf{U} = \mathbf{V}$ and singular values equal eigenvalues.
+
+### Thin vs. Full SVD
+
+For $\mathbf{A} \in \mathbb{R}^{m \times n}$ with $m > n$, the **thin (compact) SVD** computes only the $n$ relevant singular vectors:
+
+$$\mathbf{A} = \mathbf{U}_n \boldsymbol{\Sigma}_n \mathbf{V}^\top$$
+
+where $\mathbf{U}_n \in \mathbb{R}^{m \times n}$ and $\boldsymbol{\Sigma}_n \in \mathbb{R}^{n \times n}$. This is more efficient than the full SVD when $m \gg n$, which is common in ML (many samples, moderate features).
+
+### Randomized SVD
+
+For large matrices, computing the full SVD is expensive. **Randomized SVD** uses random projections to approximate the top-$k$ singular triplets in $O(mn \log k)$ time instead of $O(mn \min(m, n))$. The key idea: multiply $\mathbf{A}$ by a random matrix $\boldsymbol{\Omega} \in \mathbb{R}^{n \times (k+p)}$ (with $p$ oversampling columns) to capture the column space, then compute SVD of the smaller projected matrix.
+
+This is the algorithm behind `sklearn.decomposition.TruncatedSVD` and is essential for PCA on datasets with millions of features.
+
+### Applications
+
+**Dimensionality reduction (PCA)**: Given centered data $\mathbf{X} \in \mathbb{R}^{n \times d}$, compute the SVD: $\mathbf{X} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$. The principal components are the columns of $\mathbf{V}$, and the projected data is $\mathbf{U}_k \boldsymbol{\Sigma}_k$. This is numerically more stable than eigendecomposing $\mathbf{X}^\top \mathbf{X}$.
+
+**Recommender systems**: The user-item matrix $\mathbf{R}$ is sparse and low-rank. SVD decomposes it into latent user factors ($\mathbf{U}$), latent strength ($\boldsymbol{\Sigma}$), and latent item factors ($\mathbf{V}$). Predicted ratings: $\hat{\mathbf{R}} = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$. Netflix Prize winners used SVD-based methods.
+
+**Image compression**: An image is a matrix of pixel values. Keeping only the top-$k$ singular values compresses the image while preserving the most visually significant information. A $512 \times 512$ image with rank $k = 50$ needs only $50 \times (512 + 512 + 1) \approx 3.8\%$ of the original storage.
+
+**Pseudoinverse**: The Moore-Penrose pseudoinverse is $\mathbf{A}^+ = \mathbf{V} \boldsymbol{\Sigma}^+ \mathbf{U}^\top$, where $\boldsymbol{\Sigma}^+$ inverts the non-zero singular values. This solves least-squares problems even for rank-deficient matrices.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    A["Matrix A (m×n)"] --> B["SVD Factorization"]
+    B --> C["U (m×m orthogonal)<br/>Left Singular Vectors"]
+    B --> D["Σ (m×n diagonal)<br/>Singular Values σ₁ ≥ σ₂ ≥ ... ≥ 0"]
+    B --> E["V^T (n×n orthogonal)<br/>Right Singular Vectors"]
+    D --> F["Low-Rank Approximation<br/>A_k = U_k Σ_k V_k^T"]
+    F --> G["Image Compression"]
+    F --> H["Recommender Systems"]
+    F --> I["Dimensionality Reduction<br/>(PCA)"]
+    D --> J["Singular Values² =<br/>Eigenvalues of A^T A"]
+    J --> K["Connection to<br/>Eigendecomposition"]
+    B --> L["Pseudoinverse<br/>A⁺ = V Σ⁺ U^T"]
+```
+
+## Key Equations
+
+1. **SVD factorization**: $\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$
+2. **Low-rank approximation**: $\mathbf{A}_k = \sum_{i=1}^k \sigma_i \mathbf{u}_i \mathbf{v}_i^\top$
+3. **Approximation error (Frobenius)**: $\|\mathbf{A} - \mathbf{A}_k\|_F = \sqrt{\sum_{i=k+1}^r \sigma_i^2}$
+4. **Approximation error (spectral)**: $\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$
+5. **Pseudoinverse**: $\mathbf{A}^+ = \mathbf{V} \boldsymbol{\Sigma}^+ \mathbf{U}^\top$
+6. **Frobenius norm via singular values**: $\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^r \sigma_i^2}$
+7. **Rank**: $r = \text{rank}(\mathbf{A}) = |\{i : \sigma_i > 0\}|$
+
+## Code Implementation
+
+```python
+import numpy as np
+
+# --- Basic SVD ---
+A = np.array([[1, 2, 3],
+              [4, 5, 6],
+              [7, 8, 9],
+              [10, 11, 12]], dtype=float)  # 4×3, rank 2
+
+U, sigma, Vt = np.linalg.svd(A, full_matrices=False)
+print(f"U shape: {U.shape}")       # (4, 3)
+print(f"Singular values: {sigma}") # [25.46, 1.72, ~0]
+print(f"V^T shape: {Vt.shape}")    # (3, 3)
+
+# Reconstruction
+Sigma = np.diag(sigma)
+A_reconstructed = U @ Sigma @ Vt
+assert np.allclose(A, A_reconstructed, atol=1e-10)
+
+# --- Low-Rank Approximation ---
+def low_rank_approx(A, k):
+    """Best rank-k approximation using SVD."""
+    U, sigma, Vt = np.linalg.svd(A, full_matrices=False)
+    return U[:, :k] @ np.diag(sigma[:k]) @ Vt[:k, :]
+
+# Rank-1 approximation
+A1 = low_rank_approx(A, 1)
+error_1 = np.linalg.norm(A - A1, 'fro')
+print(f"Rank-1 approximation error: {error_1:.4f}")
+
+# Rank-2 approximation
+A2 = low_rank_approx(A, 2)
+error_2 = np.linalg.norm(A - A2, 'fro')
+print(f"Rank-2 approximation error: {error_2:.10f}")  # ~0
+
+# --- Image Compression via SVD ---
+def compress_image(image, k):
+    """Compress a grayscale image using rank-k SVD."""
+    U, sigma, Vt = np.linalg.svd(image, full_matrices=False)
+    compressed = U[:, :k] @ np.diag(sigma[:k]) @ Vt[:k, :]
+    # Storage: k*(m + n + 1) vs m*n
+    original_size = image.shape[0] * image.shape[1]
+    compressed_size = k * (image.shape[0] + image.shape[1] + 1)
+    ratio = compressed_size / original_size
+    return np.clip(compressed, 0, 255).astype(np.uint8), ratio
+
+# Simulate a 100×100 image
+np.random.seed(42)
+image = np.random.randint(0, 256, (100, 100))
+compressed, ratio = compress_image(image, k=10)
+print(f"Compression ratio: {ratio:.2%}")  # ~20%
+
+# --- Recommender System (Simplified) ---
+# User-item ratings matrix (0 = unrated)
+R = np.array([[5, 3, 0, 1],
+              [4, 0, 0, 1],
+              [1, 1, 0, 5],
+              [0, 0, 5, 4],
+              [0, 1, 5, 4]], dtype=float)
+
+# Fill missing with mean, then SVD
+mask = R > 0
+R_filled = R.copy()
+R_filled[~mask] = np.nan
+
+# Column means for imputation
+col_means = np.nanmean(R_filled, axis=0)
+for j in range(R.shape[1]):
+    R_filled[~mask[:, j], j] = col_means[j]
+
+U_r, sigma_r, Vt_r = np.linalg.svd(R_filled, full_matrices=False)
+
+# Low-rank approximation for predictions
+k = 2
+R_pred = U_r[:, :k] @ np.diag(sigma_r[:k]) @ Vt_r[:k, :]
+
+# Show predictions for unrated items
+print("Predicted ratings:")
+for i in range(R.shape[0]):
+    for j in range(R.shape[1]):
+        if R[i, j] == 0:
+            print(f"  User {i}, Item {j}: {R_pred[i, j]:.2f}")
+
+# --- Pseudoinverse via SVD ---
+# Solve min ||Ax - b||^2 for overdetermined system
+A_over = np.array([[1, 1], [1, 2], [1, 3]])
+b = np.array([1, 2, 2])
+
+# Using pseudoinverse
+x_pinv = np.linalg.pinv(A_over) @ b
+print(f"Pseudoinverse solution: {x_pinv}")
+
+# Verify: same as (A^T A)^{-1} A^T b
+x_normal = np.linalg.inv(A_over.T @ A_over) @ A_over.T @ b
+assert np.allclose(x_pinv, x_normal)
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Ask"
+    - **Recommender systems**: "How would you use SVD for a recommendation system? What are the latent factors?"
+    - **PCA connection**: "How does SVD relate to PCA? Why might you prefer SVD over eigendecomposing the covariance matrix?"
+    - **Low-rank approximation**: "You have a $1000 \times 1000$ matrix. How do you find the best rank-50 approximation? What's the error guarantee?"
+    - **Numerical stability**: "Why is computing PCA via SVD of $X$ preferred over eigendecomposing $X^\top X$?"
+
+## Common Follow-Up Questions
+
+**Q: Why is SVD preferred over eigendecomposition for PCA in practice?**
+A: Computing $\mathbf{X}^\top \mathbf{X}$ squares the condition number, amplifying numerical errors. SVD of $\mathbf{X}$ directly gives the singular vectors without forming $\mathbf{X}^\top \mathbf{X}$, making it more numerically stable. Additionally, SVD handles the $n < d$ case efficiently via the "thin SVD."
+
+**Q: What are "latent factors" in a recommendation context?**
+A: The right singular vectors (columns of $\mathbf{V}$) represent latent dimensions in item space — abstract features like "action-ness" or "romance-ness" for movies. The left singular vectors ($\mathbf{U}$) represent users' preferences along these dimensions. A user's predicted rating is the dot product of their latent vector with the item's latent vector, scaled by singular values.
+
+**Q: How do you choose $k$ for low-rank approximation?**
+A: Common approaches: (1) Keep enough singular values to capture 95-99% of the total variance: $\sum_{i=1}^k \sigma_i^2 / \sum_{i=1}^r \sigma_i^2 \geq 0.95$. (2) Look for an "elbow" in the singular value plot where values drop off sharply. (3) Use cross-validation in a downstream task.
+
+**Q: What's the computational complexity of SVD?**
+A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-$k$) can be computed in $O(mnk)$ using iterative methods like Lanczos/randomized SVD, which is much faster for low-rank approximations.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Confusing SVD with eigendecomposition**: SVD works on any matrix ($m \times n$); eigendecomposition requires a square matrix. Singular values are always non-negative; eigenvalues can be negative.
+    - **Forgetting that SVD ordering is canonical**: Singular values are always sorted $\sigma_1 \geq \sigma_2 \geq \cdots$. Eigenvalues have no guaranteed ordering.
+    - **Assuming $\mathbf{U}$ and $\mathbf{V}$ are the same**: They are only equal for symmetric PSD matrices. In general, $\mathbf{U} \in \mathbb{R}^{m \times m}$ and $\mathbf{V} \in \mathbb{R}^{n \times n}$ live in different spaces.
+    - **Not handling missing data in recommender systems**: Standard SVD requires a complete matrix. In practice, you need specialized algorithms (SVD++, alternating least squares) that handle sparse, partially observed matrices.
+
+## Connections
+
+- [Eigendecomposition](./eigendecomposition.md) — SVD's singular vectors are eigenvectors of $\mathbf{A}^\top \mathbf{A}$ and $\mathbf{A}\mathbf{A}^\top$.
+- [Vectors & Matrices](./vectors-matrices.md) — Orthogonality, rank, and norms are prerequisites for understanding SVD.
+- [Matrix Calculus](./matrix-calculus.md) — The pseudoinverse from SVD solves least-squares problems that arise in gradient-based optimization.
+- [Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md) — PCA is computed via SVD of the data matrix.
+- [Recommendation Systems](../../ml-system-design/case-studies/recommendation-system.md) — SVD-based collaborative filtering is a foundational recommendation technique.
+- [Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md) — The pseudoinverse $\mathbf{A}^+$ provides the least-squares solution directly.
+
+## References
+
+- Strang, G. (2016). *Introduction to Linear Algebra*, 5th ed. Chapter 7.
+- Eckart, C., & Young, G. (1936). *The Approximation of One Matrix by Another of Lower Rank.* Psychometrika.
+- Koren, Y., Bell, R., & Volinsky, C. (2009). *Matrix Factorization Techniques for Recommender Systems.* IEEE Computer.
+- Halko, N., Martinsson, P. G., & Tropp, J. A. (2011). *Finding Structure with Randomness.* SIAM Review.

@@ -1,0 +1,216 @@
+# BERT Family
+
+Bidirectional encoder models that revolutionized NLU by pre-training on masked language modeling, then fine-tuning on downstream tasks. BERT, RoBERTa, ELECTRA, and DeBERTa each refined this recipe in distinct ways.
+
+## TL;DR
+
+BERT introduced bidirectional pre-training via masked language modeling (MLM) and next-sentence prediction (NSP), producing contextual embeddings that transfer to nearly any NLU task. RoBERTa showed BERT was undertrained and removed NSP with bigger data. ELECTRA replaced MLM with a more sample-efficient replaced-token-detection objective. DeBERTa disentangled content and position representations with enhanced mask decoding, reaching superhuman performance on SuperGLUE.
+
+## Intuition
+
+Think of BERT as reading a sentence with random words covered by sticky notes. Your job is to guess each covered word using both the words before and after it. By practicing this millions of times on raw text, the model builds a deep understanding of language — syntax, semantics, facts — without any human labels.
+
+The key insight is *bidirectionality*. Earlier models like GPT-1 could only look left (predicting the next word from previous words), so a word's representation only captured leftward context. BERT's masked language modeling lets every token attend to every other token, producing truly contextual embeddings where "bank" in "river bank" and "bank account" get different representations.
+
+## How It Works
+
+### Architecture
+
+BERT uses only the **encoder** half of the Transformer. It stacks $L$ Transformer encoder blocks, each with multi-head self-attention (bidirectional, no causal mask) and a feed-forward network.
+
+```mermaid
+graph TD
+    subgraph "BERT Architecture"
+        A[Input Tokens + [CLS]] --> B[Token Embedding]
+        A --> C[Segment Embedding]
+        A --> D[Position Embedding]
+        B --> E[Sum]
+        C --> E
+        D --> E
+        E --> F["Transformer Encoder Block ×L"]
+        F --> G[Contextualized Embeddings]
+        G --> H["[CLS] → Classification Head"]
+        G --> I["Each Token → Token-Level Head"]
+    end
+
+    subgraph "Encoder Block"
+        J[Input] --> K[Bidirectional Multi-Head Self-Attention]
+        K --> L[Add & Norm]
+        L --> M[Feed-Forward Network]
+        M --> N[Add & Norm]
+        N --> O[Output]
+    end
+```
+
+**BERT-base**: $L=12$, $d_{\text{model}}=768$, $h=12$, 110M params
+**BERT-large**: $L=24$, $d_{\text{model}}=1024$, $h=16$, 340M params
+
+### Pre-Training Objectives
+
+**1. Masked Language Modeling (MLM)**
+
+Randomly mask 15% of input tokens. Of those masked tokens: 80% replaced with `[MASK]`, 10% with a random token, 10% kept unchanged. The model predicts the original token at each masked position:
+
+$$P(x_i \mid \mathbf{x}_{\backslash i}) = \text{softmax}(\mathbf{h}_i W_{\text{vocab}} + b)$$
+
+where $\mathbf{h}_i$ is the encoder output at position $i$ and $\mathbf{x}_{\backslash i}$ denotes all tokens except position $i$.
+
+The 80/10/10 split prevents the model from learning that `[MASK]` is the only signal — it must build robust representations regardless of the input corruption.
+
+**2. Next Sentence Prediction (NSP)**
+
+Given sentence pairs (A, B), predict whether B actually follows A. The `[CLS]` token's representation is used for this binary classification. 50% of pairs are positive (consecutive), 50% negative (random).
+
+### Fine-Tuning
+
+Add a task-specific head on top of the encoder outputs. For classification, use the `[CLS]` representation; for token-level tasks (NER, QA), use per-token representations. All parameters are fine-tuned end-to-end.
+
+## What Changed From Predecessor
+
+| Feature | BERT (2018) | RoBERTa (2019) | ELECTRA (2020) | DeBERTa (2020) |
+|---|---|---|---|---|
+| **Pre-train objective** | MLM + NSP | MLM only | Replaced token detection | MLM |
+| **Context** | Bidirectional | Bidirectional | Bidirectional | Bidirectional |
+| **Key innovation** | First bidirectional pre-train | Longer training, no NSP, dynamic masking | Generator-discriminator, sample efficient | Disentangled content + position, enhanced mask decoder |
+| **Training data** | 16GB (BooksCorpus + Wikipedia) | 160GB (adds CC-News, OpenWebText, Stories) | Same as BERT | Same as RoBERTa |
+| **NSP** | Yes | Removed (hurts performance) | N/A | Replaced with enhanced mask decoder |
+| **Masking** | Static (once at data prep) | Dynamic (new masks each epoch) | Replaced tokens (not `[MASK]`) | Disentangled attention on masked positions |
+| **Sample efficiency** | Moderate | Moderate | ~4x better than MLM | Comparable to RoBERTa |
+| **GLUE score** | 80.5 | 88.5 | 89.1 | 90.6 (state-of-the-art at release) |
+
+### RoBERTa: A Robustly Optimized BERT
+
+RoBERTa showed BERT was severely undertrained. Changes: (1) remove NSP — it hurts downstream performance, (2) train longer with larger batches and more data, (3) dynamic masking (new mask pattern each epoch instead of one fixed pattern), (4) byte-pair encoding (BPE) with larger vocabulary (50K vs 30K).
+
+### ELECTRA: More Efficient Pre-Training
+
+Instead of predicting masked tokens, ELECTRA trains a small *generator* to fill in masked tokens, then trains a *discriminator* to classify whether each token is "real" or "replaced" by the generator. The discriminator sees **every** token (not just the 15% masked ones), making it ~4x more sample-efficient than MLM:
+
+$$\mathcal{L}_{\text{disc}} = -\sum_{i=1}^{n} \left[ y_i \log D(\mathbf{x}, i) + (1-y_i) \log(1 - D(\mathbf{x}, i)) \right]$$
+
+where $y_i = 1$ if token $i$ is original and $y_i = 0$ if replaced.
+
+### DeBERTa: Disentangled Attention
+
+DeBERTa separates content and position into two vectors and computes attention using disentangled attention matrices:
+
+$$A_{ij} = \underbrace{\mathbf{H}_i \mathbf{H}_j^T}_{\text{content-to-content}} + \underbrace{\mathbf{H}_i \mathbf{P}_{i|j}^T}_{\text{content-to-position}} + \underbrace{\mathbf{P}_{j|i} \mathbf{H}_j^T}_{\text{position-to-content}}$$
+
+where $\mathbf{P}_{i|j}$ is the relative position embedding from position $i$ to $j$. This prevents the model from conflating "where a word is" with "what a word means," which is critical for tasks where position carries semantic weight (e.g., negation scope).
+
+## Key Equations
+
+1. **MLM Loss:** $\mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log P(x_i \mid \mathbf{x}_{\backslash i})$
+   - $\mathcal{M}$: set of masked positions (15% of tokens)
+
+2. **NSP Loss:** $\mathcal{L}_{\text{NSP}} = -[y \log P(\text{IsNext}) + (1-y) \log P(\text{NotNext})]$
+   - $y=1$ if B follows A, $y=0$ otherwise
+
+3. **ELECTRA Discriminator Loss:** $\mathcal{L}_{\text{ELECTRA}} = -\sum_{i} \left[ y_i \log D(\mathbf{x}, i) + (1-y_i) \log(1 - D(\mathbf{x}, i)) \right]$
+   - Applied to every position, not just masked ones
+
+4. **DeBERTa Disentangled Attention Score:**
+   $$A_{ij} = \mathbf{H}_i \mathbf{H}_j^T + \mathbf{H}_i \mathbf{P}_{i|j}^T + \mathbf{P}_{j|i} \mathbf{H}_j^T$$
+
+## Code Implementation
+
+### Fine-Tuning BERT with HuggingFace
+
+```python
+from transformers import BertTokenizer, BertForSequenceClassification
+import torch
+
+# Load pre-trained BERT
+tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
+model = BertForSequenceClassification.from_pretrained('bert-base-uncased', num_labels=2)
+
+# Tokenize input
+inputs = tokenizer("This movie was fantastic!", return_tensors="pt",
+                   padding=True, truncation=True)
+
+# Forward pass
+outputs = model(**inputs)
+logits = outputs.logits  # (batch_size, num_labels)
+prediction = torch.argmax(logits, dim=-1)
+```
+
+### MLM from Scratch
+
+```python
+import torch
+import torch.nn as nn
+
+class SimpleMLMHead(nn.Module):
+    def __init__(self, d_model, vocab_size):
+        super().__init__()
+        self.dense = nn.Linear(d_model, d_model)
+        self.activation = nn.GELU()
+        self.norm = nn.LayerNorm(d_model)
+        self.decoder = nn.Linear(d_model, vocab_size)
+
+    def forward(self, encoder_output, masked_positions):
+        # Select only masked positions
+        masked_hidden = encoder_output[:, masked_positions]  # (B, num_masked, d)
+        x = self.norm(self.activation(self.dense(masked_hidden)))
+        logits = self.decoder(x)  # (B, num_masked, vocab_size)
+        return logits
+
+def mlm_loss(logits, target_ids):
+    """Cross-entropy loss for masked token prediction."""
+    loss_fn = nn.CrossEntropyLoss()
+    # logits: (B, num_masked, vocab_size), target_ids: (B, num_masked)
+    return loss_fn(logits.view(-1, logits.size(-1)), target_ids.view(-1))
+```
+
+## Interview Angle
+
+**Common question phrasings:**
+- "How does BERT differ from GPT, and when would you choose one over the other?"
+- "Why does BERT use masked language modeling instead of next-token prediction?"
+- "What are the limitations of BERT's pre-training approach?"
+- "Compare BERT, RoBERTa, and ELECTRA. When would you pick each?"
+
+**What interviewers want to hear:**
+- Bidirectionality is the core differentiator — BERT sees full context, GPT only sees leftward context
+- MLM is a denoising objective; it trades generation capability for better understanding
+- NSP was initially believed helpful but later shown to be unnecessary or harmful
+- ELECTRA's sample efficiency comes from dense signal (every token is a training example)
+- DeBERTa's disentangled attention matters most when position carries semantic meaning
+
+## Common Follow-Up Questions
+
+- **Q: Why not just use a bidirectional LM like a traditional language model?**
+  A: A true bidirectional LM would factorize $P(\mathbf{x})$ with dependencies flowing both directions simultaneously, which is mathematically intractable. MLM sidesteps this by masking and predicting independently.
+
+- **Q: Why does ELECTRA's generator need to be separate?**
+  A: If the discriminator generated its own replacements, it would trivially detect them. The generator must be an independent model so the discriminator faces a genuinely hard detection task.
+
+- **Q: When would you still use BERT over LLMs?**
+  A: For classification, NER, and retrieval where you need dense representations and low-latency inference. Encoder models are far more parameter-efficient for understanding tasks than decoder-only LLMs.
+
+- **Q: What is the `[CLS]` token used for?**
+  A: It aggregates sequence-level information through self-attention. Its final hidden state is used as the aggregate representation for classification tasks. It's trained to be useful during fine-tuning, not during pre-training.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Thinking BERT can generate text. BERT is an encoder-only model — it produces representations, not sequences. It cannot autoregressively generate tokens.
+    - **Mistake:** Confusing MLM with cloze tasks. MLM predicts masked tokens bidirectionally; cloze tasks typically have leftward-only context. BERT's bidirectionality is what makes it powerful.
+    - **Mistake:** Assuming RoBERTa is just "BERT trained longer." The removal of NSP and dynamic masking change the training dynamics significantly — they're architectural decisions, not just hyperparameter tweaks.
+    - **Mistake:** Thinking ELECTRA's generator is used at inference. Only the discriminator is used downstream. The generator is discarded after pre-training.
+
+## Connections
+
+- **Prerequisite:** [Transformers](../../deep-learning/architectures/transformers.md) — BERT builds on the Transformer encoder architecture
+- **Prerequisite:** [Attention Mechanisms](../../deep-learning/architectures/attention-mechanisms.md) — Understanding multi-head self-attention is essential
+- **Related:** [GPT Family](gpt-family.md) — The decoder-only counterpart; compare encoder vs decoder pre-training trade-offs
+- **Related:** [T5 & Encoder-Decoder Models](t5-encoder-decoder.md) — The encoder-decoder approach that unifies understanding and generation
+- **Related:** [Transfer Learning](../../deep-learning/training-practices/transfer-learning.md) — BERT is the canonical example of pre-train then fine-tune
+- **Next:** [Scaling Laws](scaling-laws.md) — Understanding how model and data size affect pre-training quality
+
+## References
+
+- [BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding](https://arxiv.org/abs/1810.04805) — Devlin et al., 2018
+- [RoBERTa: A Robustly Optimized BERT Pretraining Approach](https://arxiv.org/abs/1907.11692) — Liu et al., 2019
+- [ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators](https://arxiv.org/abs/2003.10555) — Clark et al., 2020
+- [DeBERTa: Decoding-enhanced BERT with Disentangled Attention](https://arxiv.org/abs/2006.03654) — He et al., 2020

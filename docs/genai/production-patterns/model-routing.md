@@ -1,0 +1,353 @@
+---
+title: "Model Routing"
+tags: ["genai", "production", "routing", "model-selection", "fallback", "gateway", "litellm"]
+---
+
+# Model Routing
+
+## TL;DR
+
+Model routing directs each request to the best model based on complexity, cost, latency, and capability requirements. Instead of sending everything to GPT-4o, you route simple queries to cheaper/faster models (GPT-4o-mini, Haiku) and complex queries to capable models (GPT-4o, Opus). Routing strategies range from **rule-based** (keyword/length heuristics) to **classifier-based** (trained router) to **LLM-as-router** (ask a model to decide). **Fallback chains** ensure reliability when providers fail. **LLM gateways** (LiteLLM, Portkey, Martian) unify multi-provider access behind a single API.
+
+**Interview key**: Model routing is the highest-leverage cost optimization in production LLM systems. A well-tuned router can reduce costs 40-70% with minimal quality loss.
+
+---
+
+## Intuition — The Hospital Triage Analogy
+
+A hospital doesn't send every patient to the surgeon. A nurse (router) assesses symptoms and directs patients to the right specialist: a cold goes to a general practitioner (cheap model), a broken bone to an orthopedist (mid-tier model), a heart attack to a cardiologist (expensive model). The triage itself must be fast and cheap — you don't need a surgeon to diagnose a cold.
+
+The key insight: most queries are simple. In typical production workloads, 60-80% of requests can be handled by the cheapest model. The router's job is to identify which 20-40% need the expensive model.
+
+---
+
+## How It Works
+
+### 1. Routing Strategies
+
+#### Rule-Based Routing
+The simplest approach — deterministic rules based on observable features:
+
+```python
+def route_by_rules(query: str, metadata: dict) -> str:
+    if len(query) < 50 and "?" in query:
+        return "gpt-4o-mini"  # Simple question
+    if "code" in query.lower() or "debug" in query.lower():
+        return "claude-sonnet-4-20250514"  # Code tasks
+    if metadata.get("is_premium_user"):
+        return "gpt-4o"  # Premium tier
+    return "gpt-4o-mini"  # Default to cheap
+```
+
+**Pros**: Zero latency overhead, deterministic, explainable.
+**Cons**: Brittle, doesn't generalize, requires manual tuning.
+
+#### Classifier-Based Routing
+Train a lightweight classifier (BERT-small, distilled model) to predict query complexity:
+
+```python
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+class ComplexityRouter:
+    def __init__(self, model_path: str):
+        self.tokenizer = AutoTokenizer.from_pretrained(model_path)
+        self.model = AutoModelForSequenceClassification.from_pretrained(model_path)
+        self.thresholds = {"simple": 0.3, "medium": 0.7}  # complexity scores
+
+    def route(self, query: str) -> str:
+        inputs = self.tokenizer(query, return_tensors="pt", truncation=True, max_length=128)
+        with torch.no_grad():
+            score = torch.sigmoid(self.model(**inputs).logits).item()
+
+        if score < self.thresholds["simple"]:
+            return "gpt-4o-mini"
+        elif score < self.thresholds["medium"]:
+            return "gpt-4o"
+        else:
+            return "o1"  # Reasoning model for complex queries
+```
+
+**Pros**: Learns from data, generalizes well, fast inference.
+**Cons**: Needs labeled training data, adds ~10ms latency, can misclassify.
+
+#### LLM-as-Router
+Use a cheap, fast model to classify the query:
+
+```python
+def llm_router(query: str) -> str:
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        response_format=ComplexityClassification,  # structured output
+        messages=[{
+            "role": "system",
+            "content": "Classify this query as: simple (factual, short answer), medium (analysis, explanation), complex (reasoning, code, multi-step)."
+        }, {"role": "user", "content": query}]
+    )
+    classification = response.choices[0].message.parsed
+    return {"simple": "gpt-4o-mini", "medium": "gpt-4o", "complex": "o1"}[classification.level]
+```
+
+**Pros**: Understands semantics, handles nuance, easy to update.
+**Cons**: Adds latency (200-500ms) and cost per routing decision.
+
+### 2. Cascading (Fallback Chains)
+
+When a request fails or returns low quality, cascade to a more capable model:
+
+```mermaid
+flowchart LR
+    A[Request] --> B[gpt-4o-mini]
+    B -->|Success + high confidence| C[Return]
+    B -->|Low confidence / error| D[gpt-4o]
+    D -->|Success| C
+    D -->|Error| E[claude-sonnet-4-20250514]
+    E -->|Success| C
+    E -->|Error| F[Fallback: cached / error]
+```
+
+```python
+FALLBACK_CHAIN = [
+    ("gpt-4o-mini", {"max_retries": 1}),
+    ("gpt-4o", {"max_retries": 2}),
+    ("claude-sonnet-4-20250514", {"max_retries": 2}),
+]
+
+async def call_with_fallback(messages: list, tools: list = None) -> str:
+    for model, config in FALLBACK_CHAIN:
+        try:
+            response = await call_llm(model, messages, tools)
+            if is_high_quality(response):  # confidence check
+                return response
+        except (RateLimitError, TimeoutError, APIError) as e:
+            log.warning(f"Model {model} failed: {e}, falling back")
+            continue
+    raise AllModelsFailedError("Fallback chain exhausted")
+```
+
+### 3. Multi-Provider Routing
+
+Route across providers for cost optimization and reliability:
+
+```mermaid
+flowchart TD
+    A[Request] --> B{Router}
+    B -->|Simple| C[OpenAI: gpt-4o-mini]
+    B -->|Code| D[Anthropic: Claude]
+    B -->|Reasoning| E[OpenAI: o1]
+    B -->|Long context| F[Google: Gemini]
+    C --> G[Response]
+    D --> G
+    E --> G
+    F --> G
+```
+
+### 4. LLM Gateway Pattern
+
+An LLM gateway sits between your application and providers, handling routing, fallback, caching, rate limiting, and observability:
+
+```mermaid
+flowchart LR
+    A[Application] --> B[LLM Gateway]
+    B --> C[Router]
+    B --> D[Cache]
+    B --> E[Rate Limiter]
+    B --> F[Auth/Billing]
+    C --> G[OpenAI]
+    C --> H[Anthropic]
+    C --> I[Google]
+    C --> J[Local Models]
+```
+
+| Gateway | Type | Key Features |
+|---------|------|--------------|
+| **LiteLLM** | Open-source | 100+ providers, unified API, load balancing |
+| **Portkey** | SaaS / Open-source | Guardrails, caching, fallbacks, analytics |
+| **Martian** | SaaS | Model routing with quality prediction |
+| **OpenRouter** | SaaS | Multi-provider API, model marketplace |
+
+---
+
+## Key Equations
+
+**Routing cost optimization** — the router minimizes expected cost subject to a quality constraint:
+
+$$\min_{r} \sum_{i} P(r(q_i) = m) \cdot \text{cost}(m) \quad \text{s.t.} \quad \mathbb{E}[\text{quality}(r(q), q)] \geq \tau$$
+
+where $r(q)$ is the routing function, $m$ is a model, and $\tau$ is the minimum quality threshold.
+
+**Classifier accuracy impact** — if the router has accuracy $a$ on the "needs-expensive-model" class:
+
+$$\text{Cost savings} = (1 - a) \cdot C_{\text{cheap}} + a \cdot C_{\text{expensive}} - C_{\text{always-expensive}}$$
+
+With 80% simple queries, 90% router accuracy, and a 10x cost ratio: savings ≈ 68%.
+
+**Latency budget** — the router's inference time must fit within the latency budget:
+
+$$t_{\text{router}} + t_{\text{cheap}} \leq t_{\text{expensive}}$$
+
+Otherwise routing adds latency without benefit.
+
+---
+
+## Code Implementation
+
+### LiteLLM Gateway
+
+```python
+# litellm_config.yaml
+model_list:
+  - model_name: gpt-4o
+    litellm_params:
+      model: openai/gpt-4o
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: gpt-4o
+    litellm_params:
+      model: azure/gpt-4o
+      api_base: os.environ/AZURE_ENDPOINT
+      api_key: os.environ/AZURE_API_KEY
+  - model_name: claude-sonnet
+    litellm_params:
+      model: anthropic/claude-sonnet-4-20250514
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+router_settings:
+  routing_strategy: "simple-shuffle"  # or "latency-based", "cost-based"
+  num_retries: 2
+  timeout: 30
+
+# Usage (drop-in OpenAI replacement)
+from litellm import completion
+
+response = completion(
+    model="gpt-4o",
+    messages=[{"role": "user", "content": "Hello"}],
+    fallbacks=["claude-sonnet"]  # Auto-fallback on failure
+)
+```
+
+### Custom Router with Quality Check
+
+```python
+from pydantic import BaseModel
+from typing import Literal
+
+class RoutingDecision(BaseModel):
+    complexity: Literal["simple", "medium", "complex"]
+    confidence: float
+    reasoning: str
+
+class ModelRouter:
+    def __init__(self):
+        self.models = {
+            "simple": {"model": "gpt-4o-mini", "cost_per_1k": 0.00015},
+            "medium": {"model": "gpt-4o", "cost_per_1k": 0.0025},
+            "complex": {"model": "o1", "cost_per_1k": 0.015},
+        }
+        self.stats = {"simple": 0, "medium": 0, "complex": 0}
+
+    async def route(self, query: str, context: dict = None) -> str:
+        # Fast rule-based pre-filter
+        if self._is_trivial(query):
+            self.stats["simple"] += 1
+            return self.models["simple"]["model"]
+
+        # LLM-based classification for ambiguous cases
+        decision = await self._classify(query)
+        self.stats[decision.complexity] += 1
+        return self.models[decision.complexity]["model"]
+
+    def _is_trivial(self, query: str) -> bool:
+        return len(query.split()) < 10 and "?" in query
+
+    async def _classify(self, query: str) -> RoutingDecision:
+        return client.beta.chat.completions.parse(
+            model="gpt-4o-mini",
+            response_format=RoutingDecision,
+            messages=[{
+                "role": "system",
+                "content": "Classify query complexity. Simple: factual lookup, short answer. Medium: explanation, analysis. Complex: multi-step reasoning, code generation, long-form writing."
+            }, {"role": "user", "content": query}]
+        ).choices[0].message.parsed
+
+    def get_stats(self) -> dict:
+        total = sum(self.stats.values())
+        return {k: f"{v/total*100:.1f}%" for k, v in self.stats.items()}
+```
+
+### Fallback with Confidence Scoring
+
+```python
+import asyncio
+from tenacity import retry, stop_after_attempt, wait_exponential
+
+async def route_with_confidence(query: str) -> tuple[str, dict]:
+    # Try cheap model first
+    response = await call_model("gpt-4o-mini", query)
+    confidence = assess_confidence(response)
+
+    if confidence > 0.85:
+        return response, {"model": "gpt-4o-mini", "routed_to": "cheap"}
+
+    # Low confidence — escalate
+    response = await call_model("gpt-4o", query)
+    return response, {"model": "gpt-4o", "routed_to": "expensive", "reason": "low_confidence"}
+
+def assess_confidence(response: str) -> float:
+    """Heuristic confidence: hedging language, length, specificity."""
+    hedging = ["I think", "maybe", "not sure", "approximately", "I'm not certain"]
+    hedge_count = sum(1 for h in hedging if h in response.lower())
+    base = 0.9
+    return max(0.1, base - hedge_count * 0.15)
+```
+
+---
+
+## Interview Angle
+
+**Q: How would you design a model router for a production system?**
+A: Three layers. First, a rule-based pre-filter for trivially simple queries (short, factual) — zero latency overhead. Second, a lightweight classifier (distilled BERT, ~10ms) for the remaining queries, trained on historical complexity labels. Third, a confidence check on the output — if the cheap model's response has high uncertainty (hedging language, low structured output confidence), cascade to the expensive model. Monitor routing accuracy and cost savings continuously.
+
+**Q: What's the difference between routing and cascading?**
+A: Routing decides *before* the call which model to use. Cascading decides *after* the call whether to retry with a better model. Routing is proactive (saves cost). Cascading is reactive (saves quality). Combine both: route optimistically, cascade on low confidence.
+
+**Q: How do you handle provider outages?**
+A: Multi-provider fallback chains. Health checks on each provider (lightweight ping every 30s). Circuit breaker pattern: if a provider fails 3x in 60s, skip it for the next 5 minutes. Route to alternative providers automatically. LiteLLM and Portkey handle this out of the box.
+
+**Q: How do you evaluate router quality?**
+A: Run the router on a labeled dataset where you know the optimal model for each query. Measure: routing accuracy (did it pick the right model?), cost savings vs. always-expensive baseline, quality delta (compare cheap vs. expensive model outputs on the same queries). Track in production with A/B testing.
+
+---
+
+## Common Follow-Up Questions
+
+1. **Doesn't the router add latency?** — A rule-based router adds ~0ms. A classifier adds ~10ms. An LLM-as-router adds ~300ms. The key constraint: `router_latency + cheap_model_latency < expensive_model_latency`. For GPT-4o-mini vs GPT-4o, the latency difference is often 500ms+, so even an LLM router can break even.
+
+2. **How do you train the classifier?** — Collect production queries, run them through both cheap and expensive models, label which model's output was acceptable. Train a binary classifier (cheap-sufficient vs. needs-expensive). Use the expensive model's output quality as the ground truth label.
+
+3. **What about streaming + routing?** — Route before streaming starts. Once a stream begins, you can't switch models mid-stream. If the first model's stream looks bad, you can cancel and restart with a better model, but the user sees the interruption.
+
+4. **Can you route by modality?** — Yes. Route text to text models, images to vision models, code to code-specialized models. Modality-based routing is simpler than complexity-based routing.
+
+5. **How do gateways handle rate limits?** — Load balancing across multiple API keys and providers. If OpenAI rate-limits you, the gateway transparently retries on Azure OpenAI or Anthropic. LiteLLM supports this with `model_list` fallbacks.
+
+---
+
+## Common Mistakes
+
+- **Routing everything to the expensive model "just in case"**: Defeats the purpose. Most queries are simple. Trust the router, monitor quality, adjust thresholds.
+- **No quality feedback loop**: If you never check whether cheap model outputs are good enough, you can't improve the router. Run periodic quality audits on routed queries.
+- **Router trained on synthetic data**: Synthetic complexity labels don't match real production distribution. Train on actual production queries with real quality labels.
+- **Ignoring latency in routing decisions**: The cheapest model isn't worth it if it's 10x slower. Optimize for cost * subject to * latency and quality constraints.
+- **Single-provider dependency**: Even the best provider has outages. Always have a fallback provider. Use an LLM gateway to abstract provider specifics.
+- **Not logging routing decisions**: You need to know which model handled which request for debugging, cost attribution, and router improvement. Every routing decision should be a trace span.
+
+---
+
+## Connections
+
+- **Caching Strategies**: Cache results per model. If you route a query to GPT-4o-mini and cache the result, a future identical query skips both routing and inference.
+- **LLM Observability**: Track routing decisions, per-model cost, quality by model, and routing accuracy. Observability is how you improve the router over time.
+- **Structured Output**: Route structured output tasks to models with native schema support (GPT-4o with Structured Outputs) rather than models that need retry logic.
+- **Streaming Architecture**: Route before streaming starts. Streaming + routing means committing to a model before seeing output quality.
+- **Inference Optimization**: Routing to smaller models is the biggest inference optimization. A 3B model handling 70% of queries beats optimizing the 70B model's throughput.

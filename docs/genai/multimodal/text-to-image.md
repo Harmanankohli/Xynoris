@@ -1,0 +1,200 @@
+---
+title: Text-to-Image Generation
+tags: [multimodal, stable-diffusion, controlnet, ip-adapter, dreambooth, lora, dall-e, flux]
+---
+
+# Text-to-Image Generation
+
+## TL;DR
+
+Text-to-image systems turn natural language descriptions into images. **Stable Diffusion** popularized the pipeline: text encoder (CLIP) → U-Net denoiser in latent space → VAE decoder. **ControlNet** adds structural conditioning (edges, depth, pose) by attaching trainable copies of U-Net layers. **IP-Adapter** injects image features as visual prompts via decoupled cross-attention. Fine-tuning methods — **DreamBooth** (subject personalization), **Textual Inversion** (learn a new token embedding), **LoRA** (low-rank weight adaptation) — customize models for specific subjects or styles. **DALL-E** evolved from discrete VAE + Transformer (v1) to diffusion (v2/v3). **Flux** and **Midjourney** represent frontier proprietary systems. Evaluation uses **FID** (distributional quality) and **CLIP score** (text-image alignment).
+
+## Intuition
+
+Think of a text-to-image model as a commission artist. The **text prompt** is the client's brief. The **text encoder** (CLIP) translates the brief into a language the artist understands. The **denoiser** is the artist who starts with a blank canvas covered in static and gradually reveals the image. **ControlNet** is like giving the artist a sketch or reference photo alongside the brief — it doesn't change what the artist draws, but it constrains *how* they draw it (the pose, the edges, the depth). **LoRA/DreamBooth** is like training the artist on a specific subject's portfolio so they can draw that subject on command.
+
+## How It Works
+
+### The Stable Diffusion Pipeline
+
+```mermaid
+flowchart TD
+    P["A cat in a field of flowers"] --> TE[CLIP Text Encoder]
+    TE --> CA[Cross-Attention Conditioning]
+    N[Random Noise zT] --> UN[UNet Denoiser]
+    CA --> UN
+    T[Timestep t] --> UN
+    UN -->|Iterate T times| Z0[Clean Latent z₀]
+    Z0 --> DEC[VAE Decoder]
+    DEC --> IMG[Generated Image 512×512]
+```
+
+1. **Text encoding**: CLIP text encoder converts the prompt to a sequence of embeddings
+2. **Denoising loop**: Starting from random noise $\mathbf{z}_T$, the U-Net predicts and removes noise at each timestep, conditioned on text via cross-attention
+3. **Decoding**: The VAE decoder maps the clean latent $\mathbf{z}_0$ to pixel space
+
+### ControlNet
+
+ControlNet adds spatial conditioning to an existing diffusion model without retraining the base model:
+
+```mermaid
+flowchart TD
+    I[Input Image] --> EX[Condition Extractor\nCanny/Depth/Pose]
+    EX --> CN[Trainable Copy\nof UNet Encoder]
+    CN -->|Zero convolution| M[Merge into\nBase UNet]
+    T[Text Prompt] --> M
+    M --> O[Conditioned Output]
+```
+
+**Key mechanism**: The ControlNet branch mirrors the U-Net encoder. Its outputs are added to the base U-Net via **zero convolutions** ($3\times3$ convolutions initialized to zero), so at the start of training, the ControlNet has no effect — training starts from the base model's behavior.
+
+Supported conditions: Canny edges, depth maps, human pose (OpenPose), segmentation maps, scribbles, line art, normal maps.
+
+### IP-Adapter
+
+IP-Adapter injects a reference image as a "visual prompt" alongside text. Instead of encoding the image through CLIP's text encoder, it:
+
+1. Extracts image features from CLIP's image encoder
+2. Projects them through a learned MLP
+3. Injects them into the U-Net via **decoupled cross-attention** — a separate cross-attention layer that attends to image features, parallel to the text cross-attention
+
+$$\text{Attention} = \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_t^T}{\sqrt{d}}\right)\mathbf{V}_t + \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_i^T}{\sqrt{d}}\right)\mathbf{V}_i$$
+
+This lets the model combine text guidance ("a painting of a cat") with visual style guidance (a reference image's aesthetic) independently.
+
+### Fine-Tuning Methods
+
+| Method | What it trains | Data needed | Best for |
+|--------|---------------|-------------|----------|
+| **DreamBooth** | Full U-Net (or LoRA) | 3-5 images of subject | Subject personalization ("my dog as an astronaut") |
+| **Textual Inversion** | New token embedding only | 3-5 images of subject/style | Lightweight style/concept capture |
+| **LoRA** | Low-rank matrices in attention layers | 10-50 images | Style transfer, efficient adaptation |
+
+**LoRA** decomposes weight updates as $\mathbf{W} = \mathbf{W}_0 + \mathbf{B}\mathbf{A}$ where $\mathbf{B} \in \mathbb{R}^{d \times r}$, $\mathbf{A} \in \mathbb{R}^{r \times d}$, and $r \ll d$. For a $4096 \times 4096$ weight matrix, full fine-tuning updates 16.7M parameters; LoRA with $r = 4$ updates 32K parameters.
+
+### DALL-E Evolution
+
+| Version | Architecture | Key innovation |
+|---------|-------------|----------------|
+| **DALL-E 1** | dVAE + autoregressive Transformer | First large-scale text-to-image (12B params, discrete tokens) |
+| **DALL-E 2** | CLIP → Prior → Diffusion decoder | CLIP-guided diffusion, "unCLIP" architecture |
+| **DALL-E 3** | Diffusion + improved captioning | Tightly integrated with ChatGPT, caption improvement pipeline |
+
+### Evaluation Metrics
+
+**FID (Fréchet Inception Distance)**: Compares the distribution of generated images to real images in Inception-v3 feature space. Lower is better. Measures quality + diversity but doesn't measure text alignment.
+
+**CLIP Score**: Measures cosine similarity between the generated image's CLIP embedding and the text prompt's CLIP embedding. Higher means better text alignment. Doesn't measure image quality.
+
+$$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text{img}}(x_i), \text{CLIP}_{\text{txt}}(y_i)))$$
+
+**Human evaluation** remains the gold standard — ELO ratings from head-to-head comparisons (as in Chatbot Arena but for images).
+
+## Key Equations
+
+**ControlNet zero convolution output**:
+$$\mathbf{y} = \mathcal{F}(\mathbf{x}; \Theta) + \mathcal{Z}(\mathcal{F}(\mathbf{x} + \mathcal{C}(\mathbf{c}); \Theta_c))$$
+
+where $\mathcal{Z}$ is zero convolution (initialized so $\mathcal{Z}(\cdot) = 0$ at training start), $\mathcal{C}$ is the condition encoder, and $\Theta_c$ are trainable ControlNet parameters.
+
+**LoRA weight update**:
+$$\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \frac{\alpha}{r} \mathbf{B}\mathbf{A}\mathbf{x}$$
+
+where $\alpha$ is a scaling factor, $r$ is the rank, and $\frac{\alpha}{r}$ controls adaptation strength.
+
+## Code Implementation
+
+### ControlNet with Diffusers
+
+```python
+from diffusers import StableDiffusionControlNetPipeline, ControlNetModel
+from diffusers.utils import load_image
+import cv2
+import numpy as np
+
+# Load condition (e.g., Canny edges)
+image = load_image("input.jpg")
+canny = cv2.Canny(np.array(image), 100, 200)
+
+controlnet = ControlNetModel.from_pretrained(
+    "lllyasviel/sd-controlnet-canny", torch_dtype=torch.float16
+)
+pipe = StableDiffusionControlNetPipeline.from_pretrained(
+    "runwayml/stable-diffusion-v1-5",
+    controlnet=controlnet,
+    torch_dtype=torch.float16,
+).to("cuda")
+
+image = pipe(
+    prompt="a beautiful landscape painting",
+    image=canny,
+    num_inference_steps=30,
+    guidance_scale=7.5,
+).images[0]
+```
+
+### LoRA Fine-Tuning with Diffusers
+
+```python
+from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
+from peft import LoraConfig, get_peft_model
+
+pipe = StableDiffusionPipeline.from_pretrained(
+    "runwayml/stable-diffusion-v1-5", torch_dtype=torch.float16
+)
+
+# Configure LoRA
+lora_config = LoraConfig(
+    r=4,
+    lora_alpha=16,
+    target_modules=["to_q", "to_k", "to_v", "to_out.0"],
+    lora_dropout=0.1,
+)
+
+# Apply to UNet
+pipe.unet = get_peft_model(pipe.unet, lora_config)
+pipe.unet.print_trainable_parameters()
+# trainable params: 32,768 || all params: 859,520,064 || trainable%: 0.004%
+```
+
+### DreamBooth Training (Conceptual)
+
+```python
+# DreamBooth trains the full model on a specific subject
+# Key: use a rare token identifier (e.g., "sks") + class name
+training_prompt = "a photo of sks dog playing in the park"
+class_prompt = "a photo of dog playing in the park"  # prior preservation
+
+# Loss combines:
+# 1. Reconstruction loss on subject images with subject prompt
+# 2. Prior preservation loss on class images with class prompt
+# This prevents the model from forgetting how to draw generic dogs
+```
+
+## Interview Angle
+
+- **"Walk me through the Stable Diffusion pipeline"** — Text prompt → CLIP encoding → U-Net iterative denoising in latent space conditioned via cross-attention → VAE decoding to pixels.
+- **"How does ControlNet work without changing the base model?"** — Trainable encoder copy + zero convolutions. Zero init means no effect at training start; model learns to inject conditioning gradually.
+- **"LoRA vs full fine-tuning?"** — LoRA adds low-rank update matrices to attention layers, training ~0.01% of parameters. Faster, smaller checkpoints, composable (stack multiple LoRAs), but slightly less expressive than full fine-tuning.
+- **"How do you evaluate text-to-image quality?"** — FID for distributional quality, CLIP score for text alignment, human evaluation for overall preference. No single metric captures everything.
+
+## Common Follow-Up Questions
+
+1. How do you handle multi-concept composition (e.g., "my dog AND my cat in a specific style")?
+2. What's the difference between SD 1.5, SDXL, and SD3 in terms of architecture?
+3. How does negative prompting work technically?
+4. What are the ethical concerns around text-to-image models (bias, copyright, deepfakes)?
+5. How do consistency models achieve single-step generation?
+
+## Common Mistakes
+
+- **Ignoring the text encoder**: CLIP's text encoder has a 77-token limit in SD 1.5. Prompts longer than ~75 words get truncated. SDXL uses OpenCLIP with longer context.
+- **Over-complicating prompts**: Diffusion models respond to weighted concepts, not precise instructions. "A beautiful sunset over the ocean, golden hour, detailed" works better than a paragraph of specifications.
+- **Confusing ControlNet with img2img**: Img2img starts from a noised version of the input image. ControlNet uses the input as a structural guide while generating from random noise.
+- **Not using negative prompts**: Negative prompts ("blurry, bad anatomy, watermark") significantly improve quality by steering away from common artifacts.
+
+## Connections
+
+- **→ [Diffusion Models](diffusion-models.md)**: The underlying generative mechanism — forward/reverse diffusion, DDPM, latent diffusion.
+- **→ [Vision-Language Models](vision-language-models.md)**: CLIP provides text conditioning; the text encoder is a frozen CLIP model.
+- **→ [Speech & Audio](speech-audio.md)**: Audio diffusion models (AudioLDM) apply the same latent diffusion architecture to spectrograms.

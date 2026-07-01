@@ -1,0 +1,248 @@
+# TF-IDF & Bag of Words
+
+Classical methods for converting text into numerical feature vectors. Bag of Words counts word occurrences; TF-IDF weights those counts by how informative each word is. These remain strong baselines and are widely used when interpretability and speed matter more than deep semantic understanding.
+
+## TL;DR
+
+Bag of Words (BoW) represents each document as a vector of word counts, ignoring order entirely. TF-IDF improves on BoW by downweighting common words (like "the", "is") and upweighting distinctive words that appear in fewer documents. Both produce sparse, high-dimensional vectors. Despite their simplicity, TF-IDF with logistic regression or SVMs is a competitive baseline for text classification, often surprisingly hard to beat with deep learning on small datasets.
+
+## Intuition
+
+Imagine you're a librarian trying to categorize books without reading them. Bag of Words is like counting how many times each word appears on a page — a book with many occurrences of "orbit", "gravity", and "telescope" is probably about astronomy. TF-IDF refines this: if "the" appears in every book, it's useless for distinguishing genres, so we discount it. But if "eclipse" appears in only a few books, those books are probably special — we weight "eclipse" higher.
+
+```mermaid
+graph TD
+    A["Raw text"] --> B["Tokenize & lowercase"]
+    B --> C{Method}
+    C --> D["BoW: count each word"]
+    C --> E["TF-IDF: weight by informativeness"]
+    D --> F["Sparse count vector"]
+    E --> G["Sparse weighted vector"]
+    F --> H["Classifier (LR, SVM, NB)"]
+    G --> H
+```
+
+## How It Works
+
+### Bag of Words
+
+**Step 1 — Build vocabulary:** Collect all unique words from the training corpus.
+
+**Step 2 — Vectorize:** For each document, create a vector of length $|V|$ where entry $i$ is the count of word $i$ in the document.
+
+**Example:**
+```
+Doc 1: "the cat sat on the mat"
+Doc 2: "the dog sat on the log"
+
+Vocabulary: [cat, dog, log, mat, on, sat, the]
+
+Doc 1 vector: [1, 0, 0, 1, 1, 1, 2]
+Doc 2 vector: [0, 1, 1, 0, 1, 1, 2]
+```
+
+**Variants:**
+- **Binary BoW**: 1 if word appears, 0 otherwise (ignores frequency)
+- **N-gram BoW**: Counts word pairs (bigrams) or triples (trigrams) to capture some word order: "not good" becomes a single feature distinct from "good"
+
+### TF-IDF
+
+**Term Frequency (TF):** How often a term appears in a document, normalized to prevent bias toward longer documents:
+
+$$\text{tf}(t, d) = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}}$$
+
+where $f_{t,d}$ is the raw count of term $t$ in document $d$.
+
+**Inverse Document Frequency (IDF):** How informative a term is across the corpus. Terms appearing in many documents get low IDF:
+
+$$\text{idf}(t, D) = \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
+
+where $|D|$ is the total number of documents and the denominator counts documents containing term $t$.
+
+**TF-IDF score:**
+
+$$\text{tfidf}(t, d, D) = \text{tf}(t, d) \times \text{idf}(t, D)$$
+
+**Intuition for IDF:** If a word appears in every document ($|\{d : t \in d\}| = |D|$), then $\text{idf} = \log(1) = 0$, completely eliminating it. If a word appears in only 1 document, $\text{idf} = \log(|D|)$, maximizing its weight.
+
+### Practical Considerations
+
+**Sublinear TF:** Often use $1 + \log(f_{t,d})$ instead of raw frequency. This dampens the effect of very frequent words within a document — going from 1 to 2 occurrences matters more than going from 100 to 101.
+
+**Smoothing IDF:** Add 1 to the denominator to avoid division by zero for terms not in the training corpus:
+
+$$\text{idf}(t, D) = \log \frac{1 + |D|}{1 + |\{d \in D : t \in d\}|} + 1$$
+
+**Max features:** Limit vocabulary to the top $K$ terms by document frequency to control dimensionality. Typical values: 10K–100K.
+
+## Key Equations
+
+### Bag of Words
+
+$$\mathbf{x}_d = [f_{t_1, d}, f_{t_2, d}, \dots, f_{t_{|V|}, d}]$$
+
+- $\mathbf{x}_d \in \mathbb{R}^{|V|}$: document vector
+- $f_{t_i, d}$: count of term $t_i$ in document $d$
+
+### TF-IDF
+
+$$\text{tfidf}(t, d) = \left(1 + \log f_{t,d}\right) \times \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
+
+Using sublinear TF and standard IDF. The score is 0 if the term doesn't appear in the document.
+
+### Cosine Similarity (for retrieval)
+
+$$\text{sim}(d_1, d_2) = \frac{\mathbf{x}_{d_1} \cdot \mathbf{x}_{d_2}}{\|\mathbf{x}_{d_1}\| \|\mathbf{x}_{d_2}\|}$$
+
+TF-IDF vectors are typically compared with cosine similarity rather than Euclidean distance, because cosine is invariant to document length.
+
+### L2 Normalization
+
+$$\hat{\mathbf{x}}_d = \frac{\mathbf{x}_d}{\|\mathbf{x}_d\|_2}$$
+
+After TF-IDF weighting, L2 normalization ensures each document vector has unit length, making cosine similarity equivalent to dot product.
+
+## Code Implementation
+
+### Scikit-Learn: BoW and TF-IDF
+
+```python
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+
+# Bag of Words
+bow = CountVectorizer(max_features=10000, ngram_range=(1, 2))
+X_bow = bow.fit_transform(documents)  # sparse matrix (n_docs, vocab_size)
+
+# TF-IDF
+tfidf = TfidfVectorizer(
+    max_features=50000,
+    sublinear_tf=True,       # use 1 + log(tf)
+    ngram_range=(1, 2),      # unigrams and bigrams
+    min_df=5,                # ignore terms in fewer than 5 docs
+    max_df=0.95,             # ignore terms in more than 95% of docs
+    norm='l2',
+)
+X_tfidf = tfidf.fit_transform(documents)
+
+# Use with a classifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+pipeline = Pipeline([
+    ('tfidf', TfidfVectorizer(sublinear_tf=True, max_features=50000)),
+    ('clf', LogisticRegression(max_iter=1000)),
+])
+pipeline.fit(train_texts, train_labels)
+accuracy = pipeline.score(test_texts, test_labels)
+```
+
+### TF-IDF from Scratch
+
+```python
+import numpy as np
+from collections import Counter
+
+class TfidfVectorizer:
+    def __init__(self, max_features=10000):
+        self.max_features = max_features
+        self.vocab = {}
+        self.idf = None
+
+    def fit(self, documents):
+        # Build vocabulary from document frequencies
+        df = Counter()
+        for doc in documents:
+            tokens = doc.lower().split()
+            unique_tokens = set(tokens)
+            for token in unique_tokens:
+                df[token] += 1
+
+        # Keep top max_features by document frequency
+        most_common = df.most_common(self.max_features)
+        self.vocab = {word: i for i, (word, _) in enumerate(most_common)}
+
+        # Compute IDF
+        n_docs = len(documents)
+        self.idf = np.zeros(len(self.vocab))
+        for word, idx in self.vocab.items():
+            self.idf[idx] = np.log(n_docs / (1 + df[word])) + 1
+
+        return self
+
+    def transform(self, documents):
+        matrix = np.zeros((len(documents), len(self.vocab)))
+        for i, doc in enumerate(documents):
+            tokens = doc.lower().split()
+            counts = Counter(tokens)
+            for token, count in counts.items():
+                if token in self.vocab:
+                    idx = self.vocab[token]
+                    tf = 1 + np.log(count) if count > 0 else 0
+                    matrix[i, idx] = tf * self.idf[idx]
+
+        # L2 normalize
+        norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+        norms[norms == 0] = 1
+        matrix /= norms
+        return matrix
+
+    def fit_transform(self, documents):
+        return self.fit(documents).transform(documents)
+```
+
+### Document Retrieval with TF-IDF
+
+```python
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Build TF-IDF matrix
+tfidf = TfidfVectorizer(sublinear_tf=True)
+X = tfidf.fit_transform(documents)
+
+# Query
+query_vec = tfidf.transform(["machine learning algorithms"])
+similarities = cosine_similarity(query_vec, X).flatten()
+top_k = similarities.argsort()[-5:][::-1]  # top 5 documents
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "What's the difference between BoW and TF-IDF?" — BoW uses raw counts; TF-IDF weights counts by how informative each word is (via IDF). TF-IDF is almost always better because it discounts ubiquitous words.
+- "When would you use TF-IDF over word embeddings?" — When you need interpretability (each feature is a word), when data is limited (embeddings need lots of data to train), or when you need a strong baseline quickly. TF-IDF + logistic regression is hard to beat on small classification tasks.
+- "What are the limitations of TF-IDF?" — No semantic understanding (synonyms are separate features), no word order (bag of words assumption), high dimensionality and sparsity.
+
+**What they look for:**
+- Understanding of why IDF discounts common words (information theory intuition)
+- Knowledge of practical settings (sublinear TF, min_df, max_df)
+- Awareness that TF-IDF is still state-of-the-art for some tasks (especially with limited data)
+
+## Common Follow-Up Questions
+
+- **Q: Why use cosine similarity instead of Euclidean distance?**
+  A: Euclidean distance is affected by document length — a longer document has larger counts and thus larger distance. Cosine similarity measures the angle between vectors, which is length-invariant.
+
+- **Q: How does TF-IDF handle out-of-vocabulary words?**
+  A: It doesn't — any word not in the training vocabulary is simply ignored. This is a significant limitation compared to character-level or subword approaches.
+
+- **Q: Can TF-IDF be used for search engines?**
+  A: Yes, it's the foundation of classical information retrieval. The query is treated as a short document, and cosine similarity between query TF-IDF vector and document TF-IDF vectors ranks results. BM25 is a more refined variant still used in production (Elasticsearch, Lucene).
+
+- **Q: What's BM25 and how does it relate to TF-IDF?**
+  A: BM25 (Best Matching 25) is a probabilistic refinement of TF-IDF. It adds document length normalization and saturates term frequency (diminishing returns for very high counts). It's the default ranking function in most search engines.
+
+## Common Mistakes & Misconceptions
+
+- **Mistake:** Using raw counts without normalization. Longer documents naturally have higher word counts, biasing similarity calculations. Always normalize (sublinear TF + L2 norm).
+- **Mistake:** Ignoring min_df and max_df. Terms appearing in only 1 document are usually noise; terms appearing in 99% of documents are uninformative. Setting these thresholds is critical for good performance.
+- **Mistake:** Thinking TF-IDF understands semantics. "The car is fast" and "The automobile is quick" have zero overlap in a unigram BoW/TF-IDF representation. N-grams and character n-grams partially help but don't solve this.
+- **Mistake:** Assuming you always need deep learning. On small datasets (< 10K examples), TF-IDF + logistic regression often outperforms fine-tuned transformers because it doesn't need to learn language from scratch.
+- **Mistake:** Forgetting to fit on training data only. The TF-IDF vectorizer must be fit on training data and only transform test data. Fitting on all data causes data leakage.
+
+## Connections
+
+- **[Tokenization](../text-preprocessing/tokenization.md)**: TF-IDF operates on tokens. The choice of tokenizer (word, character, subword) directly affects the feature space.
+- **[Text Classification](text-classification.md)**: TF-IDF features are the standard input for classical classifiers (Naive Bayes, SVM, Logistic Regression) in text classification.
+- **[Embeddings](../text-preprocessing/embeddings.md)**: Embeddings solve the sparsity and semantic blindness problems of TF-IDF by mapping words to dense vectors where synonyms are close.
+- **[Naive Bayes](../../ml-fundamentals/supervised-learning/naive-bayes.md)**: Naive Bayes with TF-IDF features is a classic and effective text classification pipeline.
+- **[Clustering](../../ml-fundamentals/unsupervised-learning/clustering.md)**: TF-IDF vectors are commonly used as input to K-Means or hierarchical clustering for document clustering.

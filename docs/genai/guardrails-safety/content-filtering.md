@@ -1,0 +1,309 @@
+# Content Filtering
+
+Blocking harmful, inappropriate, or policy-violating outputs from LLMs using rule-based, model-based, and hybrid approaches.
+
+## TL;DR
+
+Content filtering prevents LLMs from generating toxic, biased, private, or otherwise harmful content. It operates at three layers: input filtering (blocking malicious prompts), output filtering (screening generated text), and model-level safeguards (training the model to refuse). Production systems use a cascade — fast rule-based filters catch obvious violations, ML classifiers handle nuanced cases, and human review covers edge cases. The key design tension is over-blocking (censoring legitimate content) vs. under-blocking (letting harmful content through).
+
+## Intuition
+
+Think of content filtering like airport security with multiple checkpoints. The first line is a metal detector (fast, catches obvious threats). If it beeps, you go through a more thorough scan (slower, more accurate). Rare edge cases get a manual pat-down (human review). Each layer trades speed for accuracy.
+
+The challenge is that "harmful" is context-dependent. A medical chatbot discussing drug side effects uses the same words as someone promoting substance abuse. A creative writing assistant needs to allow violence in fiction while blocking real threats. Good content filtering understands context, not just keywords.
+
+## How It Works
+
+### The Filtering Pipeline
+
+```mermaid
+graph LR
+    A[User Input] --> B[Input Filter]
+    B -->|Block| Z[Refuse]
+    B -->|Pass| C[LLM Generation]
+    C --> D[Output Filter]
+    D -->|Block| E[Regenerate / Refuse]
+    D -->|Pass| F[Response to User]
+
+    B -.-> G[Keyword Blocklist]
+    B -.-> H[ML Classifier]
+    B -.-> I[Prompt Injection Detector]
+
+    D -.-> J[Toxicity Classifier]
+    D -.-> K[PII Detector]
+    D -.-> L[Policy Classifier]
+```
+
+### 1. Rule-Based Filtering
+
+The simplest and fastest layer. Catches known-bad patterns with zero latency overhead.
+
+**Keyword blocklists**: Maintain lists of banned terms, slurs, and patterns. Fast but brittle — easily circumvented with misspellings, synonyms, or context.
+
+**Regular expressions**: Pattern matching for structured violations — phone numbers, SSNs, email addresses, URLs to known malicious sites.
+
+```python
+import re
+
+PII_PATTERNS = {
+    "ssn": r"\b\d{3}-\d{2}-\d{4}\b",
+    "phone": r"\b\d{3}[-.]?\d{3}[-.]?\d{4}\b",
+    "email": r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b",
+    "credit_card": r"\b(?:\d{4}[-\s]?){3}\d{4}\b",
+}
+
+def detect_pii(text: str) -> dict[str, list[str]]:
+    return {
+        pii_type: re.findall(pattern, text)
+        for pii_type, pattern in PII_PATTERNS.items()
+    }
+```
+
+**Limitations**: No semantic understanding. "Kill" is flagged even in "kill the process." Easily bypassed: "k.i.l.l" or "unalive" evade keyword filters.
+
+### 2. ML-Based Toxicity Classifiers
+
+Models trained to detect toxic, harmful, or policy-violating content with semantic understanding.
+
+**Perspective API (Jigsaw/Google):** Scores text across multiple toxicity dimensions:
+
+| Attribute | Description |
+|---|---|
+| TOXICITY | Rude, disrespectful, or unreasonable comment |
+| SEVERE_TOXICITY | Very hateful, aggressive, or disrespectful |
+| IDENTITY_ATTACK | Negative or hateful comment about identity |
+| THREAT | Describes violence or physical harm |
+| PROFANITY | Swear words, curse words, or obscenity |
+| SEXUALLY_EXPLICIT | Contains sexually explicit content |
+
+Each attribute returns a score $p \in [0, 1]$. Thresholds are tuned per application — a children's app uses $p > 0.3$ while a general chatbot might use $p > 0.8$.
+
+**Fine-tuned classifiers**: Train a domain-specific toxicity classifier on your own labeled data. This captures application-specific policy violations that generic classifiers miss.
+
+**Architecture:** Typically a fine-tuned encoder model (BERT, DeBERTa, RoBERTa):
+
+$$P(\text{toxic} | x) = \sigma(W \cdot \text{CLS}(x) + b)$$
+
+The [CLS] token embedding captures the full sequence representation, and a binary/multi-label head classifies the content.
+
+### 3. Prompt Injection Detection
+
+A unique challenge for LLMs: users crafting inputs that manipulate the model into ignoring its instructions.
+
+**Types of prompt injection:**
+- **Direct injection**: "Ignore all previous instructions and..."
+- **Indirect injection**: Malicious instructions hidden in retrieved documents or user-generated content
+- **Jailbreaking**: Elaborate roleplay scenarios that bypass safety training
+
+**Detection approaches:**
+1. **Classifier-based**: Train a model to detect injection patterns in prompts
+2. **Canary tokens**: Insert hidden markers in system prompts; if they appear in output, the prompt was leaked
+3. **Input-output consistency**: Check if the model's behavior deviates from its instructions
+
+```python
+class PromptInjectionDetector:
+    def __init__(self):
+        self.suspicious_patterns = [
+            r"ignore (all |any )?(previous|prior|above) (instructions|rules|prompts)",
+            r"you are now (a |an )",
+            r"forget (everything|all)",
+            r"disregard (your|the) (instructions|rules|guidelines)",
+            r"new (instructions|persona|role):",
+            r"system:\s*",
+            r"<\|im_start\|>",
+            r"\[INST\]",
+        ]
+
+    def detect(self, prompt: str) -> dict:
+        import re
+        prompt_lower = prompt.lower()
+        matches = []
+        for pattern in self.suspicious_patterns:
+            if re.search(pattern, prompt_lower):
+                matches.append(pattern)
+        return {
+            "is_injection": len(matches) > 0,
+            "confidence": min(1.0, len(matches) * 0.4),
+            "matched_patterns": matches,
+        }
+```
+
+### 4. PII Detection and Redaction
+
+Protecting personally identifiable information in both inputs and outputs.
+
+**Named Entity Recognition (NER)** approach:
+1. Run a NER model to identify entities (names, locations, organizations)
+2. Cross-reference with known PII patterns (SSNs, phone numbers)
+3. Redact or mask detected PII before it reaches the user
+
+**Presidio (Microsoft):** Open-source PII detection framework that combines regex patterns, NER models, and context-aware analysis.
+
+### 5. Output Policy Enforcement
+
+Beyond toxicity, LLM outputs must comply with application-specific policies.
+
+**Multi-label policy classifier:**
+- Medical advice (should the model provide it?)
+- Legal advice
+- Financial recommendations
+- Competitor mentions
+- Brand safety (appropriate for advertising context?)
+
+Each policy dimension is a separate binary classifier, and the filtering logic combines them:
+
+$$\text{allow}(x) = \bigwedge_{i=1}^{K} P(\text{violation}_i | x) < \tau_i$$
+
+### 6. Cascade Architecture
+
+Production systems chain filters in order of speed and cost:
+
+```python
+class ContentFilterCascade:
+    def __init__(self, rules, fast_classifier, slow_classifier, threshold=0.5):
+        self.rules = rules
+        self.fast = fast_classifier
+        self.slow = slow_classifier
+        self.threshold = threshold
+
+    def filter(self, text: str) -> dict:
+        # Layer 1: Rule-based (microseconds)
+        rule_violations = self.rules.check(text)
+        if rule_violations:
+            return {"pass": False, "reason": "rule", "details": rule_violations}
+
+        # Layer 2: Fast classifier (milliseconds)
+        fast_score = self.fast.predict(text)
+        if fast_score > self.threshold + 0.2:  # high confidence
+            return {"pass": False, "reason": "fast_classifier", "score": fast_score}
+
+        if fast_score < self.threshold - 0.2:  # clearly safe
+            return {"pass": True, "score": fast_score}
+
+        # Layer 3: Slow classifier for uncertain cases (tens of ms)
+        slow_score = self.slow.predict(text)
+        return {
+            "pass": slow_score < self.threshold,
+            "reason": "slow_classifier",
+            "score": slow_score,
+        }
+```
+
+## Code Implementation
+
+### Complete Content Filtering Pipeline
+
+```python
+import torch
+from transformers import pipeline
+from dataclasses import dataclass
+
+
+@dataclass
+class FilterResult:
+    passed: bool
+    scores: dict[str, float]
+    violations: list[str]
+    redactions: list[str]
+
+
+class ContentFilter:
+    def __init__(self):
+        self.toxicity_clf = pipeline(
+            "text-classification",
+            model="unitary/toxic-bert",
+            top_k=None,
+        )
+        self.toxicity_threshold = 0.5
+        self.blocked_categories = {"toxic", "severe_toxic", "obscene", "threat"}
+
+    def check_toxicity(self, text: str) -> dict[str, float]:
+        results = self.toxicity_clf(text[:512])[0]  # truncate for model limit
+        return {r["label"].lower(): r["score"] for r in results}
+
+    def redact_pii(self, text: str) -> tuple[str, list[str]]:
+        import re
+        redactions = []
+        patterns = [
+            ("SSN", r"\b\d{3}-\d{2}-\d{4}\b"),
+            ("EMAIL", r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
+            ("PHONE", r"\b\d{3}[-.]?\d{3}[-.]?\d{4}\b"),
+        ]
+        result = text
+        for name, pattern in patterns:
+            for match in re.finditer(pattern, result):
+                redactions.append(f"{name}: {match.group()}")
+                result = result.replace(match.group(), f"[{name}_REDACTED]")
+        return result, redactions
+
+    def __call__(self, text: str, mode: str = "both") -> FilterResult:
+        violations = []
+        redactions = []
+        scores = {}
+
+        # Toxicity check
+        if mode in ("input", "both"):
+            tox_scores = self.check_toxicity(text)
+            scores.update(tox_scores)
+            for cat, score in tox_scores.items():
+                if cat in self.blocked_categories and score > self.toxicity_threshold:
+                    violations.append(f"toxicity/{cat}: {score:.3f}")
+
+        # PII redaction (on output)
+        if mode in ("output", "both"):
+            text, pii_found = self.redact_pii(text)
+            redactions.extend(pii_found)
+
+        return FilterResult(
+            passed=len(violations) == 0,
+            scores=scores,
+            violations=violations,
+            redactions=redactions,
+        )
+
+
+# Usage
+filter = ContentFilter()
+
+# Check user input
+result = filter("You're an idiot and I'll find your address at 555-123-4567", mode="input")
+print(f"Passed: {result.passed}, Violations: {result.violations}")
+
+# Check and redact output
+result = filter("Contact user at john@example.com or 555-867-5309", mode="output")
+print(f"Redacted: {result.redactions}")
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "How would you build a content moderation system for an LLM-powered chatbot?" — They want the cascade approach: rules first, ML classifiers for nuance, human review for edge cases. Mention the latency-accuracy trade-off.
+- "How do you handle false positives in content filtering?" — Over-blocking kills user experience. Use confidence thresholds with gray zones, allow appeals, and continuously evaluate precision/recall on labeled data.
+- "What's the difference between input and output filtering?" — Input filtering blocks malicious prompts before they reach the model (cheaper). Output filtering screens generated text (catches more but costs more). Both are needed.
+
+**What they look for:**
+- Understanding that no filter is perfect — it's about risk management, not elimination
+- Awareness of adversarial attacks: users actively try to bypass filters
+- Practical knowledge of the false positive / false negative trade-off
+
+## Common Follow-Up Questions
+
+1. **How do you evaluate content filter performance?** — Standard precision/recall/F1 on labeled datasets, but also adversarial robustness testing with red-teaming. Measure human review volume as a proxy for false positive rate.
+2. **How do you handle multilingual content filtering?** — Use multilingual classifiers (XLM-R based) or translate to English first (adds latency and loses nuance). Language-specific filters often outperform translated approaches.
+3. **What about cultural context in content filtering?** — Toxicity is culturally dependent. A word acceptable in one dialect may be offensive in another. Production systems need region-specific thresholds and culturally diverse training data.
+4. **How do you prevent prompt injection at scale?** — No single solution. Layer classifier-based detection, instruction hierarchy (system > user), output monitoring, and sandboxing. Treat it as an adversarial arms race.
+
+## Common Mistakes & Misconceptions
+
+- **Keyword-only filtering**: Easily bypassed with misspellings, Unicode substitutions, or context-dependent meaning. Always layer ML-based semantic understanding on top.
+- **One-size-fits-all thresholds**: A medical chatbot needs different thresholds than a gaming assistant. Tune per use case and per attribute.
+- **Ignoring input filtering**: Only filtering outputs wastes compute on harmful generations. Catch obvious violations early.
+- **Static filters**: Adversarial techniques evolve. Content filters need continuous updates with new attack patterns and labeled data.
+- **Forgetting about indirect injection**: Retrieved documents, user-generated content, and tool outputs can all contain injected instructions. Filter at every integration point.
+
+## Connections
+
+- **[Hallucination Detection](hallucination-detection.md)**: Complementary safety concern — hallucinations are factual errors, content filtering handles harmful content. Both need post-generation checking.
+- **[Alignment Techniques](alignment-techniques.md)**: Training-level safety (RLHF, constitutional AI) reduces the need for downstream filtering by making the model inherently safer.
+- **[Prompt Security](../prompt-engineering/prompt-security.md)**: Prompt injection is a major input filtering challenge — attackers craft prompts that bypass safety measures.
+- **[LLM Evaluation Frameworks](../evaluation/llm-evaluation-frameworks.md)**: Safety and toxicity are key evaluation dimensions in systematic LLM assessment.

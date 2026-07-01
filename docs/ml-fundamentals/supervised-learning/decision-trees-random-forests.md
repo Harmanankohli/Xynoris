@@ -1,0 +1,269 @@
+# Decision Trees & Random Forests
+
+## TL;DR
+
+Decision Trees recursively split the feature space into regions by selecting the feature and threshold that best separate the data, measured by impurity metrics like Gini or entropy. Random Forests improve on single trees by training an ensemble of decorrelated trees on bootstrapped samples with random feature subsets, then averaging their predictions. Together, they form one of the most practical and interpretable model families in ML.
+
+## Intuition
+
+A decision tree is like a game of 20 Questions: at each step, you ask the most informative yes/no question to narrow down the answer. "Is income > $50K?" splits the data into two groups, and you repeat until each group is pure enough.
+
+A Random Forest is like asking 100 different people to play 20 Questions independently — each person sees only a random subset of clues and a random subset of possible questions. Their collective vote is far more reliable than any single player.
+
+## How It Works
+
+### Decision Trees
+
+**Building the Tree:**
+
+At each node, the algorithm searches for the feature $j$ and threshold $t$ that produce the purest split:
+
+$$\text{Find } (j, t) \text{ that minimizes } \frac{m_{\text{left}}}{m} G_{\text{left}} + \frac{m_{\text{right}}}{m} G_{\text{right}}$$
+
+**Impurity Measures (for classification):**
+
+- **Gini Impurity:** $G = 1 - \sum_{k=1}^{K} p_k^2$
+- **Entropy (Information Gain):** $H = -\sum_{k=1}^{K} p_k \log_2(p_k)$
+
+where $p_k$ is the proportion of class $k$ in the node.
+
+For regression, the impurity measure is typically MSE: $\frac{1}{m}\sum(y_i - \bar{y})^2$.
+
+**Stopping Criteria:**
+- Maximum depth reached
+- Minimum samples per node
+- No impurity improvement
+- All samples in a node belong to one class
+
+```mermaid
+graph TD
+    A[Root Node<br/>All Data] -->|Income > 50K?| B[Node: Age > 30?]
+    A -->|No| C[Node: Education?]
+    B -->|Yes| D[Leaf: Approve]
+    B -->|No| E[Leaf: Deny]
+    C -->|College| F[Leaf: Approve]
+    C -->|High School| G[Leaf: Deny]
+```
+
+### Random Forests
+
+Random Forests build on decision trees with two key sources of randomness:
+
+1. **Bagging (Bootstrap Aggregating):** Each tree is trained on a random sample with replacement from the training set (same size).
+2. **Random Feature Subsets:** At each split, only a random subset of $k$ features is considered (typically $k = \sqrt{n}$ for classification, $k = n/3$ for regression).
+
+**Prediction:**
+- Classification: majority vote across all trees
+- Regression: average of all tree predictions
+
+$$\hat{y}_{\text{forest}} = \frac{1}{T} \sum_{t=1}^{T} \hat{y}_t$$
+
+**Out-of-Bag (OOB) Error:**
+
+Each tree is trained on ~63.2% of the data. The remaining ~36.8% (out-of-bag samples) serve as a built-in validation set for that tree. The OOB score aggregates these predictions and provides a free estimate of generalization error.
+
+```mermaid
+graph LR
+    A[Training Data] --> B[Bootstrap Sample 1]
+    A --> C[Bootstrap Sample 2]
+    A --> D[Bootstrap Sample T]
+    B --> E[Tree 1]
+    C --> F[Tree 2]
+    D --> G[Tree T]
+    E --> H[Majority Vote / Average]
+    F --> H
+    G --> H
+    H --> I[Final Prediction]
+```
+
+### Key Hyperparameters
+
+| Parameter | Decision Tree | Random Forest | Effect |
+|-----------|--------------|---------------|--------|
+| `max_depth` | Controls tree depth | Controls each tree's depth | Deeper = more complex, risk of overfitting |
+| `min_samples_split` | Min samples to split a node | Same per tree | Higher = more conservative |
+| `max_features` | N/A | Features per split | Lower = more decorrelation |
+| `n_estimators` | N/A | Number of trees | More = better, diminishing returns |
+
+## Key Equations
+
+| Equation | Name | Variables |
+|----------|------|-----------|
+| $G = 1 - \sum_{k=1}^K p_k^2$ | Gini Impurity | $p_k$: fraction of class $k$ |
+| $H = -\sum_{k=1}^K p_k \log_2 p_k$ | Entropy | $p_k$: fraction of class $k$ |
+| $\text{IG} = H_{\text{parent}} - \frac{m_{\text{left}}}{m}H_{\text{left}} - \frac{m_{\text{right}}}{m}H_{\text{right}}$ | Information Gain | $m$: sample count |
+| $\hat{y} = \frac{1}{T}\sum_{t=1}^T h_t(\mathbf{x})$ | Forest Prediction | $T$: number of trees, $h_t$: tree $t$ |
+
+## Code Implementation
+
+### Scikit-Learn
+
+```python
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.datasets import make_classification
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Generate data
+X, y = make_classification(n_samples=1000, n_features=10, n_informative=5,
+                           n_classes=2, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# Decision Tree
+dt = DecisionTreeClassifier(max_depth=5, min_samples_split=10, random_state=42)
+dt.fit(X_train, y_train)
+print(f"Decision Tree Accuracy: {dt.score(X_test, y_test):.4f}")
+
+# Feature importance
+print(f"Feature importances: {dt.feature_importances_}")
+
+# Random Forest
+rf = RandomForestClassifier(n_estimators=100, max_depth=10,
+                            max_features='sqrt', oob_score=True, random_state=42)
+rf.fit(X_train, y_train)
+print(f"Random Forest Accuracy: {rf.score(X_test, y_test):.4f}")
+print(f"OOB Score: {rf.oob_score_:.4f}")
+
+# Feature importance comparison
+print(f"RF Feature importances: {rf.feature_importances_}")
+
+# Visualize a single tree
+plt.figure(figsize=(20, 10))
+plot_tree(dt, max_depth=3, feature_names=[f"X{i}" for i in range(10)],
+          class_names=["0", "1"], filled=True, rounded=True)
+plt.tight_layout()
+plt.savefig("decision_tree.png", dpi=100)
+```
+
+### From Scratch
+
+```python
+import numpy as np
+from collections import Counter
+
+class DecisionTreeScratch:
+    def __init__(self, max_depth=10, min_samples_split=2, max_features=None):
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.max_features = max_features
+
+    def _gini(self, y):
+        counts = np.bincount(y.astype(int))
+        probs = counts / len(y)
+        return 1 - np.sum(probs ** 2)
+
+    def _best_split(self, X, y):
+        m, n = X.shape
+        best_gini = float('inf')
+        best_idx, best_thresh = None, None
+
+        features = np.random.choice(n, self.max_features or n, replace=False)
+
+        for feat in features:
+            thresholds = np.unique(X[:, feat])
+            for thresh in thresholds:
+                left_mask = X[:, feat] <= thresh
+                right_mask = ~left_mask
+                if left_mask.sum() == 0 or right_mask.sum() == 0:
+                    continue
+                gini = (left_mask.sum() * self._gini(y[left_mask]) +
+                        right_mask.sum() * self._gini(y[right_mask])) / m
+                if gini < best_gini:
+                    best_gini = gini
+                    best_idx = feat
+                    best_thresh = thresh
+        return best_idx, best_thresh
+
+    def _build_tree(self, X, y, depth=0):
+        if (depth >= self.max_depth or len(y) < self.min_samples_split
+                or len(np.unique(y)) == 1):
+            return {"leaf": True, "value": Counter(y).most_common(1)[0][0]}
+
+        idx, thresh = self._best_split(X, y)
+        if idx is None:
+            return {"leaf": True, "value": Counter(y).most_common(1)[0][0]}
+
+        left_mask = X[:, idx] <= thresh
+        return {
+            "leaf": False, "feature": idx, "threshold": thresh,
+            "left": self._build_tree(X[left_mask], y[left_mask], depth + 1),
+            "right": self._build_tree(X[~left_mask], y[~left_mask], depth + 1),
+        }
+
+    def fit(self, X, y):
+        self.tree = self._build_tree(X, y)
+
+    def _predict_one(self, x, node):
+        if node["leaf"]:
+            return node["value"]
+        if x[node["feature"]] <= node["threshold"]:
+            return self._predict_one(x, node["left"])
+        return self._predict_one(x, node["right"])
+
+    def predict(self, X):
+        return np.array([self._predict_one(x, self.tree) for x in X])
+
+
+class RandomForestScratch:
+    def __init__(self, n_trees=100, max_depth=10, max_features=None):
+        self.n_trees = n_trees
+        self.max_depth = max_depth
+        self.max_features = max_features
+
+    def fit(self, X, y):
+        self.trees = []
+        m = len(y)
+        for _ in range(self.n_trees):
+            indices = np.random.choice(m, m, replace=True)  # bootstrap
+            tree = DecisionTreeScratch(self.max_depth, max_features=self.max_features)
+            tree.fit(X[indices], y[indices])
+            self.trees.append(tree)
+
+    def predict(self, X):
+        preds = np.array([tree.predict(X) for tree in self.trees])
+        return np.array([Counter(row).most_common(1)[0][0] for row in preds.T])
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+1. "Why do random forests reduce variance compared to a single decision tree?"
+2. "What is the out-of-bag error and why is it useful?"
+3. "How do you handle overfitting in decision trees?"
+4. "When would you prefer a single decision tree over a random forest?"
+
+**What they look for:**
+- Understanding that bagging + feature randomization decorrelates trees, reducing ensemble variance.
+- Knowledge that OOB error is an unbiased estimate of test error (no need for separate validation set).
+- Awareness that pruned trees can outperform unpruned ones on test data.
+- Recognition that interpretability may favor a single tree in regulated domains.
+
+## Common Follow-Up Questions
+
+1. **"How does `max_features` affect the model?"**
+   Lower values increase randomness and decorrelation between trees, reducing overfitting but potentially underfitting. The square root rule works well empirically for classification.
+
+2. **"What's the difference between Gini and Entropy?"**
+   Both are impurity measures. Gini is computationally faster (no log). They typically produce similar results. Entropy tends to produce slightly more balanced trees.
+
+3. **"How do you interpret feature importance in a random forest?"**
+   Mean Decrease in Impurity (MDI): sum of impurity reductions from splits on each feature, averaged across all trees. Permutation importance is more reliable — measures accuracy drop when a feature is randomly shuffled.
+
+4. **"Can random forests extrapolate?"**
+   No. Trees can only predict values within the range seen during training. For regression with trends, consider gradient boosting or linear models.
+
+## Common Mistakes & Misconceptions
+
+- **"Random forests don't overfit."** — They can, especially with very deep trees and few estimators. More trees generally help but don't guarantee generalization.
+- **"More trees always improve performance."** — Performance plateaus. Beyond a point, you only add computational cost, not accuracy.
+- **"Decision trees handle missing values natively."** — Basic sklearn implementations don't. XGBoost and LightGBM do with default split directions.
+- **"Feature importance in trees is always reliable."** — MDI importance is biased toward high-cardinality features. Use permutation importance for fair comparison.
+
+## Connections
+
+- **[Gradient Boosting](./gradient-boosting.md)** — Also uses decision trees, but builds them sequentially (each corrects the previous) instead of independently.
+- **[Linear Regression](./linear-regression.md)** — Decision trees partition the feature space non-linearly, unlike linear models.
+- **[Logistic Regression](./logistic-regression.md)** — Both are classifiers; trees handle non-linear boundaries naturally, logistic regression requires feature engineering.
+- **[Support Vector Machines](./svms.md)** — SVMs with RBF kernel also handle non-linear boundaries but in a continuous way vs. the axis-aligned splits of trees.

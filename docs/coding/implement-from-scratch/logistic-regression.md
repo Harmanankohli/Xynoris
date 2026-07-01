@@ -1,0 +1,139 @@
+# Implement Logistic Regression from Scratch
+
+Logistic regression is the standard binary classifier. Despite the name, it is a classification algorithm that uses the sigmoid function to map a linear combination of features to a probability. Understanding it deeply is prerequisite to understanding neural networks.
+
+## The Math
+
+```
+z = X·w + b
+ŷ = σ(z) = 1 / (1 + e⁻ᶻ)
+
+Loss = -(1/m) Σ [y·log(ŷ) + (1-y)·log(1-ŷ)]   # binary cross-entropy
+```
+
+Gradients (surprisingly clean):
+```
+∂Loss/∂w = (1/m) Xᵀ(ŷ - y)
+∂Loss/∂b = (1/m) Σ(ŷ - y)
+```
+
+The gradient has the same form as linear regression -- this is not a coincidence. It comes from the specific choice of sigmoid + log loss.
+
+## Implementation
+
+```python
+import numpy as np
+
+class LogisticRegression:
+    """Binary classifier trained with gradient descent."""
+
+    def __init__(self, learning_rate=0.01, n_iterations=1000):
+        self.lr = learning_rate
+        self.n_iterations = n_iterations
+        self.weights = None
+        self.bias = None
+        self.loss_history = []
+
+    @staticmethod
+    def _sigmoid(z):
+        """
+        Numerically stable sigmoid.
+        For large negative z, e^z overflows, so we use two formulas:
+          z >= 0: 1 / (1 + e^-z)
+          z < 0:  e^z / (1 + e^z)
+        """
+        result = np.where(
+            z >= 0,
+            1 / (1 + np.exp(-z)),
+            np.exp(z) / (1 + np.exp(z))
+        )
+        return result
+
+    def fit(self, X, y):
+        """
+        Train the model via gradient descent.
+
+        X: shape (m, n)
+        y: shape (m,) with values in {0, 1}
+        """
+        m, n = X.shape
+        self.weights = np.zeros(n)
+        self.bias = 0.0
+
+        for _ in range(self.n_iterations):
+            # --- Forward pass ---
+            z = X.dot(self.weights) + self.bias  # shape (m,)
+            y_pred = self._sigmoid(z)             # shape (m,)
+
+            # --- Binary cross-entropy loss ---
+            # Clip predictions to avoid log(0)
+            eps = 1e-15
+            y_pred_safe = np.clip(y_pred, eps, 1 - eps)
+            loss = -np.mean(y * np.log(y_pred_safe) +
+                           (1 - y) * np.log(1 - y_pred_safe))
+            self.loss_history.append(loss)
+
+            # --- Gradients ---
+            error = y_pred - y  # shape (m,)
+            dw = X.T.dot(error) / m  # shape (n,)
+            db = np.sum(error) / m   # scalar
+
+            # --- Update ---
+            self.weights -= self.lr * dw
+            self.bias -= self.lr * db
+
+    def predict_proba(self, X):
+        """Return probability of class 1."""
+        z = X.dot(self.weights) + self.bias
+        return self._sigmoid(z)
+
+    def predict(self, X, threshold=0.5):
+        """Return binary predictions."""
+        return (self.predict_proba(X) >= threshold).astype(int)
+```
+
+## Step-by-Step Walkthrough
+
+### 1. The Sigmoid Function
+`σ(z) = 1/(1+e⁻ᶻ)` squashes any real number to (0, 1), interpretable as probability. The `np.where` version handles numerical stability: when z is very negative, `e⁻ᶻ` overflows, so we use the equivalent form `eᶻ/(1+eᶻ)` for those values. This is a detail interviewers watch for.
+
+### 2. Forward Pass
+Same as linear regression: compute `z = X·w + b`. Then apply sigmoid to get probabilities. The shape is `(m,)` -- one probability per sample.
+
+### 3. Binary Cross-Entropy Loss
+For a single sample: `-[y·log(ŷ) + (1-y)·log(1-ŷ)]`. When y=1, only the first term survives: `-log(ŷ)`, which penalizes confident wrong predictions heavily. When y=0, only the second term: `-log(1-ŷ)`. We `np.clip` to avoid `log(0) = -inf`.
+
+### 4. Gradient Computation
+`error = y_pred - y` is the probability residual. The gradient formula `X.T.dot(error)/m` is identical to linear regression's gradient. This elegant result comes from the derivative of the sigmoid canceling with terms from the log loss.
+
+### 5. Decision Boundary
+`predict()` applies a threshold (default 0.5) to the probability. The decision boundary is the hyperplane where `σ(X·w + b) = 0.5`, which is where `X·w + b = 0`.
+
+## Complexity Analysis
+
+| Operation | Time | Space |
+|-----------|------|-------|
+| Sigmoid | O(m) | O(m) |
+| Forward pass | O(m·n) | O(m) |
+| Gradient | O(m·n) | O(n) |
+| Per iteration | O(m·n) | O(m + n) |
+| Full training | O(k·m·n) | O(m + n) |
+
+Identical to linear regression -- the sigmoid adds only O(m) per iteration.
+
+## What the Interviewer Is Testing
+
+1. **Numerical stability in sigmoid**: Naive `1/(1+exp(-z))` overflows for large negative z. The `np.where` trick shows production awareness.
+2. **Log loss understanding**: Can you derive or explain why cross-entropy is the right loss for classification? (It's the negative log-likelihood of a Bernoulli distribution.)
+3. **Clipping log inputs**: `log(0)` is `-inf`. Candidates who forget clipping get NaN losses.
+4. **Probability vs. prediction**: The model outputs probabilities; the threshold converts to class labels. Changing the threshold trades precision for recall.
+5. **Why gradients match linear regression**: This is a great conceptual question. The sigmoid derivative `σ'(z) = σ(z)(1-σ(z))` combines with the log loss derivative to simplify.
+
+## Common Bugs Candidates Introduce
+
+- **Sigmoid overflow**: Using the naive formula without numerical stability. Test with `z = -1000` to catch this.
+- **Not clipping log inputs**: Even with stable sigmoid, probabilities can be exactly 0 or 1 due to floating point. Always clip.
+- **Wrong loss formula**: Writing `y*log(1-ŷ) + (1-y)*log(ŷ)` swaps the terms and maximizes loss instead of minimizing it.
+- **Multi-class misuse**: Logistic regression as implemented here is strictly binary. For multi-class, you need softmax regression (one-vs-rest or softmax).
+- **Threshold confusion**: Some candidates apply sigmoid twice (once in `predict_proba`, again in `predict`), which changes the effective threshold.
+- **Forgetting sigmoid entirely**: Implementing linear regression's forward pass without the activation -- the model still "trains" but outputs unbounded values, not probabilities.

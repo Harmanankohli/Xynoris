@@ -1,0 +1,410 @@
+---
+title: "Computational Graphs"
+tags:
+  - category: math-foundations
+  - calculus
+  - difficulty: intermediate
+---
+
+# Computational Graphs
+
+## TL;DR
+
+A computational graph is a directed acyclic graph (DAG) where each node represents an operation and each edge represents a data dependency. It is the data structure that makes automatic differentiation efficient: the forward pass evaluates the graph top-to-bottom, while the backward pass applies the chain rule bottom-to-top. Reverse-mode autodiff (backpropagation) computes all gradients in a single backward sweep with cost proportional to the forward pass — this is why training neural networks is feasible.
+
+## Intuition
+
+!!! tip "The Assembly Line Analogy"
+    Think of a computational graph as a factory assembly line. Raw materials (inputs) enter at the top, pass through stations (operations), and a finished product (loss) comes out the bottom. The **forward pass** runs the assembly line. The **backward pass** is like running the line in reverse: each station tells the previous one "here is how much the final product would change if your output were slightly different." Each station multiplies the incoming sensitivity by its own local derivative and passes the result upstream. By the time the signal reaches the raw materials, every station knows its contribution to the final output.
+
+## How It Works
+
+### What Is a Computational Graph?
+
+A computational graph $G = (V, E)$ encodes a function as a composition of elementary operations:
+
+- **Nodes** $v \in V$: each computes $v = f(\text{parents}(v))$ where $f$ is a differentiable operation (add, multiply, matmul, exp, log, relu, etc.).
+- **Edges** $(u, v) \in E$: data flows from $u$ to $v$; $u$ is an input to $v$.
+- **Leaf nodes**: inputs and parameters (no incoming edges).
+- **Root node**: the loss (no outgoing edges).
+
+**Example**: $L = (x \cdot w + b)^2$
+
+```
+        L
+        |
+     [square]
+        |
+        +
+       / \
+      *    b
+     / \
+    x    w
+```
+
+This graph has 5 nodes and 4 edges. Every differentiable function can be decomposed this way.
+
+### Forward Mode Autodiff
+
+Forward mode propagates both values and derivatives simultaneously, left-to-right through the graph. For each intermediate variable $v_i$, we track:
+
+$$
+\dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent)}
+$$
+
+alongside the value $v_i$. At each node $v_i = f(v_j, v_k)$:
+
+$$
+\dot{v}_i = \frac{\partial f}{\partial v_j} \dot{v}_j + \frac{\partial f}{\partial v_k} \dot{v}_k
+$$
+
+**Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
+
+**When to use**: Forward mode is efficient when $n$ (inputs) is small and $m$ (outputs) is large — e.g., Jacobian computation for ODEs.
+
+### Reverse Mode Autodiff (Backpropagation)
+
+Reverse mode propagates **adjoints** backward through the graph. For each node $v_i$, we track:
+
+$$
+\bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint)}
+$$
+
+Starting from the loss node where $\bar{L} = 1$, we process nodes in **reverse topological order**. At each node $v_j$ that feeds into $v_i$:
+
+$$
+\bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \cdot \bar{v}_i
+$$
+
+**Cost**: One backward pass gives $\frac{\partial L}{\partial x_i}$ for *all* $n$ input variables simultaneously. Total cost is $O(1)$ times the forward pass.
+
+**Why reverse mode is preferred for neural networks**: Neural networks have scalar loss ($m = 1$) but millions of parameters ($n \gg 1$). Reverse mode gives all $n$ gradients in one pass. Forward mode would need $n$ passes.
+
+| Mode | Passes needed | Best when |
+|------|--------------|-----------|
+| Forward | $O(n)$ where $n$ = # inputs | Few inputs, many outputs |
+| Reverse | $O(1)$ | Many inputs, few outputs (scalar loss) |
+
+### Step-by-Step Backpropagation Example
+
+Consider $L = (xw + b)^2$ with $x=2$, $w=3$, $b=1$.
+
+**Forward pass** (evaluate values):
+
+| Node | Computation | Value |
+|------|-------------|-------|
+| $v_1 = x$ | leaf | 2 |
+| $v_2 = w$ | leaf | 3 |
+| $v_3 = v_1 \cdot v_2$ | multiply | 6 |
+| $v_4 = b$ | leaf | 1 |
+| $v_5 = v_3 + v_4$ | add | 7 |
+| $v_6 = v_5^2$ | square | 49 |
+
+**Backward pass** (propagate adjoints):
+
+| Node | Local derivative | Adjoint computation | $\bar{v}_i$ |
+|------|-----------------|---------------------|-------------|
+| $v_6 = L$ | — | seed | 1 |
+| $v_5$ | $\frac{\partial v_6}{\partial v_5} = 2v_5 = 14$ | $14 \times 1$ | 14 |
+| $v_4 = b$ | $\frac{\partial v_5}{\partial v_4} = 1$ | $14 \times 1$ | 14 |
+| $v_3$ | $\frac{\partial v_5}{\partial v_3} = 1$ | $14 \times 1$ | 14 |
+| $v_2 = w$ | $\frac{\partial v_3}{\partial v_2} = x = 2$ | $14 \times 2$ | 28 |
+| $v_1 = x$ | $\frac{\partial v_3}{\partial v_1} = w = 3$ | $14 \times 3$ | 42 |
+
+**Verification** (analytical):
+
+$$
+L = (xw + b)^2 \implies \frac{\partial L}{\partial x} = 2(xw+b) \cdot w = 2(7)(3) = 42 \;\checkmark
+$$
+
+$$
+\frac{\partial L}{\partial w} = 2(xw+b) \cdot x = 2(7)(2) = 28 \;\checkmark
+$$
+
+$$
+\frac{\partial L}{\partial b} = 2(xw+b) = 14 \;\checkmark
+$$
+
+### Complexity of Backpropagation
+
+For a graph with $n$ nodes and $m$ edges:
+
+- **Time**: $O(n + m)$ — same as forward pass (each edge processed once in each direction).
+- **Space**: $O(n)$ — must store all intermediate values from the forward pass for the backward pass. This is the **activation memory** bottleneck in deep learning.
+
+The space cost is why gradient checkpointing trades compute for memory: recompute some forward activations instead of storing them.
+
+### Connection to PyTorch Autograd
+
+PyTorch builds a computational graph dynamically during the forward pass:
+
+```python
+import torch
+
+x = torch.tensor(2.0, requires_grad=True)
+w = torch.tensor(3.0, requires_grad=True)
+b = torch.tensor(1.0, requires_grad=True)
+
+# Forward — PyTorch records operations in a DAG
+v3 = x * w      # creates MulBackward node
+v5 = v3 + b     # creates AddBackward node
+L = v5 ** 2     # creates PowBackward node
+
+# Backward — traverses the DAG in reverse
+L.backward()
+
+print(x.grad)  # tensor(42.) — dL/dx
+print(w.grad)  # tensor(28.) — dL/dw
+print(b.grad)  # tensor(14.) — dL/db
+```
+
+Key PyTorch concepts:
+
+- **`requires_grad=True`**: marks a tensor as a leaf node that needs gradient tracking.
+- **`grad_fn`**: each non-leaf tensor has a `grad_fn` attribute pointing to the backward function (e.g., `<MulBackward0>`).
+- **`L.backward()`**: triggers reverse-mode autodiff, populating `.grad` on all leaf tensors.
+- **`torch.no_grad()`**: disables graph construction (used during inference for speed).
+- **`retain_graph=True`**: by default, the graph is freed after `.backward()` to save memory; keep it if you need multiple backward passes.
+
+### TensorFlow GradientTape
+
+TensorFlow 2.x uses a context manager instead of implicit graph building:
+
+```python
+import tensorflow as tf
+
+x = tf.Variable(2.0)
+w = tf.Variable(3.0)
+b = tf.Variable(1.0)
+
+with tf.GradientTape() as tape:
+    v3 = x * w
+    v5 = v3 + b
+    L = v5 ** 2
+
+grads = tape.gradient(L, [x, w, b])
+print(grads)  # [<tf.Tensor: 42.0>, <tf.Tensor: 28.0>, <tf.Tensor: 14.0>]
+```
+
+`GradientTape` records operations inside the `with` block and replays them backward when `.gradient()` is called. The `persistent=True` flag allows multiple `.gradient()` calls on the same tape.
+
+## Visual Explanation
+
+```mermaid
+flowchart TB
+    subgraph Forward["Forward Pass (top → bottom)"]
+        direction TB
+        X["x = 2"] -->|"[×]"| V3["x·w = 6"]
+        W["w = 3"] -->|"[×]"| V3
+        V3 -->|"[+]"| V5["xw+b = 7"]
+        B["b = 1"] -->|"[+]"| V5
+        V5 -->|"[²]"| L["L = 49"]
+    end
+
+    subgraph Backward["Backward Pass (bottom → top)"]
+        direction TB
+        L2["L̄=1"] -->|"×2v₅=14"| V5b["v̄₅=14"]
+        V5b -->|"×1"| V3b["v̄₃=14"]
+        V5b -->|"×1"| Bb["b̄=14"]
+        V3b -->|"×x=2"| Wb["w̄=28"]
+        V3b -->|"×w=3"| Xb["x̄=42"]
+    end
+
+    L -.->|"reverse"| L2
+
+    style Forward fill:#e8f5e9,stroke:#43a047
+    style Backward fill:#e3f2fd,stroke:#1e88e5
+```
+
+## Key Equations
+
+1. **Forward mode tangent**: $\dot{v}_i = \sum_j \frac{\partial f}{\partial v_j} \dot{v}_j$ — propagate derivative alongside value, requires one pass per input.
+
+2. **Reverse mode adjoint**: $\bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \bar{v}_i$ — propagate sensitivity backward, one pass for all outputs.
+
+3. **Complexity ratio**: Reverse mode costs $O(1)$ forward passes for scalar loss; forward mode costs $O(n)$ — this is why backprop dominates deep learning.
+
+4. **Activation memory**: $O(n)$ intermediate values must be stored for backward pass, where $n$ is the number of operations in the graph.
+
+5. **Chain rule on graphs**: $\frac{\partial L}{\partial v_j} = \sum_{i \in \text{children}(j)} \frac{\partial L}{\partial v_i} \cdot \frac{\partial v_i}{\partial v_j}$ — sum over all paths from $v_j$ to $L$.
+
+6. **Gradient checkpointing tradeoff**: Store $O(\sqrt{n})$ activations and recompute the rest, reducing memory to $O(\sqrt{n})$ at the cost of $2\times$ compute.
+
+## Code Implementation
+
+### Minimal Autodiff Engine
+
+```python
+class Node:
+    """A node in a computational graph."""
+
+    def __init__(self, value, children=(), op=''):
+        self.value = value
+        self.grad = 0.0
+        self._backward = lambda: None
+        self._children = children
+        self._op = op
+
+    def __add__(self, other):
+        other = other if isinstance(other, Node) else Node(other)
+        out = Node(self.value + other.value, (self, other), '+')
+
+        def _backward():
+            self.grad += out.grad
+            other.grad += out.grad
+        out._backward = _backward
+        return out
+
+    def __mul__(self, other):
+        other = other if isinstance(other, Node) else Node(other)
+        out = Node(self.value * other.value, (self, other), '*')
+
+        def _backward():
+            self.grad += other.value * out.grad
+            other.grad += self.value * out.grad
+        out._backward = _backward
+        return out
+
+    def __pow__(self, exp):
+        out = Node(self.value ** exp, (self,), f'**{exp}')
+
+        def _backward():
+            self.grad += exp * self.value ** (exp - 1) * out.grad
+        out._backward = _backward
+        return out
+
+    def backward(self):
+        """Reverse-mode autodiff via topological sort."""
+        topo = []
+        visited = set()
+
+        def build_topo(v):
+            if id(v) not in visited:
+                visited.add(id(v))
+                for child in v._children:
+                    build_topo(child)
+                topo.append(v)
+        build_topo(self)
+
+        self.grad = 1.0
+        for node in reversed(topo):
+            node._backward()
+```
+
+### Verification with PyTorch
+
+```python
+import torch
+
+def verify_gradients():
+    """Compare our engine with PyTorch."""
+    # Our engine
+    x_n = Node(2.0)
+    w_n = Node(3.0)
+    b_n = Node(1.0)
+    L_n = (x_n * w_n + b_n) ** 2
+    L_n.backward()
+
+    # PyTorch
+    x_t = torch.tensor(2.0, requires_grad=True)
+    w_t = torch.tensor(3.0, requires_grad=True)
+    b_t = torch.tensor(1.0, requires_grad=True)
+    L_t = (x_t * w_t + b_t) ** 2
+    L_t.backward()
+
+    assert abs(x_n.grad - x_t.grad.item()) < 1e-8
+    assert abs(w_n.grad - w_t.grad.item()) < 1e-8
+    assert abs(b_n.grad - b_t.grad.item()) < 1e-8
+    print("All gradients match!")
+
+verify_gradients()
+```
+
+### Gradient Checkpointing Example
+
+```python
+import torch
+from torch.utils.checkpoint import checkpoint
+
+class DeepNetwork(torch.nn.Module):
+    def __init__(self, n_layers=50):
+        super().__init__()
+        self.layers = torch.nn.ModuleList([
+            torch.nn.Linear(256, 256) for _ in range(n_layers)
+        ])
+
+    def forward(self, x):
+        for layer in self.layers:
+            # Checkpoint every other layer:
+            # stores only every other activation, recomputes the rest
+            if self.training:
+                x = checkpoint(layer, x, use_reentrant=False)
+            else:
+                x = layer(x)
+            x = torch.relu(x)
+        return x
+```
+
+### Visualizing a Computational Graph with torchviz
+
+```python
+# pip install torchviz
+import torch
+from torchviz import make_dot
+
+x = torch.randn(3, requires_grad=True)
+W = torch.randn(3, 2, requires_grad=True)
+b = torch.randn(2, requires_grad=True)
+
+y = torch.relu(x @ W + b)
+loss = y.sum()
+
+# Generates a Graphviz visualization of the DAG
+dot = make_dot(loss, params={'x': x, 'W': W, 'b': b})
+dot.render('computational_graph', format='png')
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Ask"
+    - **"Explain how autograd works."** — Walk through: (1) forward pass builds a DAG of operations, (2) each node stores its local derivative, (3) backward pass traverses the DAG in reverse topological order, multiplying local derivatives via the chain rule. Emphasize reverse mode for scalar loss.
+    - **"What is the time complexity of backpropagation?"** — $O(V + E)$ where $V$ = nodes, $E$ = edges — same as forward pass. The constant factor is roughly 2-3× because backward operations are slightly more expensive (need to store and access saved tensors).
+    - **"Why reverse mode and not forward mode?"** — Scalar loss (1 output) with millions of parameters (many inputs). Reverse mode gets all gradients in one pass. Forward mode would need one pass per parameter.
+    - **"What is the memory bottleneck in backprop?"** — All intermediate activations must be stored for the backward pass. For a network with $L$ layers of width $d$ and batch size $B$, activation memory is $O(B \cdot d \cdot L)$. Gradient checkpointing reduces this at the cost of extra forward passes.
+
+## Common Follow-Up Questions
+
+**Q: What happens if you call `.backward()` twice in PyTorch?**
+A: By default, PyTorch frees the computational graph after `.backward()` to save memory. A second call raises an error. Use `loss.backward(retain_graph=True)` if you need multiple backward passes (e.g., in GAN training where generator and discriminator share a graph).
+
+**Q: What is the difference between `torch.autograd.grad` and `.backward()`?**
+A: `.backward()` populates the `.grad` attribute of all leaf tensors (side-effect-based). `torch.autograd.grad(outputs, inputs)` returns the gradient as a tensor directly (functional). The functional form is cleaner for higher-order derivatives and for frameworks like `functorch`.
+
+**Q: How does PyTorch handle non-differentiable operations like ReLU at zero?**
+A: PyTorch uses subgradient conventions. For ReLU, the subgradient at 0 is defined as 0. For `argmax`, `round`, etc., gradients are zero or undefined — these operations create "discontinuities" in the graph. Straight-through estimators (STE) are used in quantization to bypass this.
+
+**Q: Can computational graphs have cycles?**
+A: Standard autodiff requires a DAG (no cycles). Recurrent networks unroll the graph through time, converting a cycle into a long chain. This is why RNNs have vanishing/exploding gradient problems — the chain rule multiplies many terms along the unrolled sequence.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Forgetting that `.backward()` accumulates gradients.** PyTorch adds gradients to `.grad` rather than replacing them. Always call `optimizer.zero_grad()` before each backward pass, or gradients from previous batches contaminate the current update.
+    - **Confusing `detach()` with `no_grad()`.** `tensor.detach()` creates a new tensor that shares data but is disconnected from the graph. `torch.no_grad()` is a context manager that disables tracking for all operations inside it. Use `detach()` to cut a specific edge; use `no_grad()` for inference.
+    - **Not storing intermediate values.** In a custom `Function`, if you don't `save_for_backward()`, the backward pass cannot access the forward values. Conversely, saving too many tensors wastes GPU memory.
+    - **Assuming the graph is always built.** Operations on tensors without `requires_grad=True` do not create graph nodes. If you accidentally detach a tensor (e.g., by converting to NumPy and back), gradients stop flowing silently — no error, just wrong results.
+
+## Connections
+
+- **[Derivatives & Gradients](./derivatives-gradients.md)** — The chain rule is the mathematical foundation; computational graphs are the data structure that applies it efficiently.
+- **[Backpropagation](../../deep-learning/neural-network-basics/backpropagation.md)** — Backpropagation is reverse-mode autodiff applied to the specific graph structure of neural networks (layers, weights, activations).
+- **[PyTorch Essentials](../../coding/python-for-ml/pytorch-essentials.md)** — Practical guide to `autograd`, custom `Function` subclasses, and debugging gradient flow.
+- **[SGD Variants](../../deep-learning/optimization/sgd-variants.md)** — The gradients computed by backprop feed directly into optimizers; Adam, SGD with momentum, etc. all consume `param.grad`.
+- **[Matrix Calculus](../linear-algebra/matrix-calculus.md)** — Extends the scalar chain rule to matrix-valued operations (matrix multiply, convolution, attention).
+
+## References
+
+- Baydin et al. "Automatic Differentiation in Machine Learning: a Survey." *JMLR* 18 (2017). Comprehensive survey of AD techniques.
+- PyTorch Documentation: [Autograd Mechanics](https://pytorch.org/docs/stable/notes/autograd.html).
+- Goodfellow, Bengio, Courville. *Deep Learning*, Chapter 6.5 (Gradient-Based Learning) and Chapter 8 (Optimization).
+- Griewank & Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. The definitive reference on AD theory.

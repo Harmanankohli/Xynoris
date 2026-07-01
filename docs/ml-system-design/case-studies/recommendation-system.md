@@ -1,0 +1,201 @@
+# Design a Recommendation System
+
+## Problem Statement
+
+Design a personalized recommendation system for a large e-commerce platform with 500M+ monthly active users and a catalog of 500M+ products. The system should surface relevant products on the homepage, product detail pages, and post-purchase flows. Latency must stay under 200ms at the 99th percentile while serving 100K+ QPS.
+
+## Clarifying Questions to Ask
+
+- **Business objective**: Are we optimizing for click-through rate, conversion rate, revenue, or long-term customer lifetime value? Different objectives lead to different model formulations.
+- **Cold start**: How should we handle new users with no history and new products with no interactions?
+- **Real-time signals**: How important is real-time behavioral feedback (e.g., the user just clicked on a category) versus offline historical patterns?
+- **Diversity vs. relevance**: Should the system optimize purely for engagement, or should it also promote exploration, new arrivals, and inventory liquidation?
+- **Surface constraints**: Are recommendations the same across homepage, PDP, and cart, or does each surface have different constraints (e.g., number of slots, category restrictions)?
+
+## High-Level Architecture
+
+```mermaid
+graph LR
+    A[User Request] --> B[API Gateway]
+    B --> C[User Feature Store]
+    B --> D[Candidate Generation]
+    D --> E[Recall: ANN Search]
+    D --> F[Recall: Collaborative Filtering]
+    D --> G[Recall: Trending / Rule-Based]
+    E --> H[Ranking Model]
+    F --> H
+    G --> H
+    C --> H
+    H --> I[Re-Ranking / Business Rules]
+    I --> J[Diversity Filter]
+    J --> K[Response to Client]
+    
+    L[Click/Purchase Events] --> M[Kafka Stream]
+    M --> N[Feature Pipeline<br/>Flink/Spark]
+    N --> O[Feature Store<br/>Redis + Offline]
+    M --> P[Training Data<br/>HDFS/S3]
+    P --> Q[Model Training<br/>GPU Cluster]
+    Q --> R[Model Registry]
+    R --> H
+```
+
+## Step 1: Problem Formulation
+
+### ML Framing
+
+This is a **learning-to-rank** problem with a two-stage pipeline: candidate generation (recall) followed by ranking. We can also frame the initial stage as a collaborative filtering problem and the ranking stage as a pointwise prediction of P(purchase | user, item, context).
+
+### Objective Function
+
+- **Primary**: Maximize purchase probability — binary cross-entropy on the label `purchased = 1` vs `0`.
+- **Secondary**: Combine with expected revenue using a weighted multi-objective: `score = α * P(purchase) + β * expected_revenue + γ * P(adding_to_cart)`.
+- **Implicit feedback**: Treat clicks, add-to-carts, dwell time, and purchases as positive signals with different weights.
+
+### Evaluation Metrics
+
+| Offline | Online |
+|---------|--------|
+| NDCG@K, Recall@K, MAP | CTR, Conversion Rate, Revenue per session |
+| AUC-ROC for purchase prediction | User engagement (sessions/week) |
+| Coverage (fraction of catalog recommended) | Diversity metrics (intra-list distance) |
+
+## Step 2: Data
+
+### Data Sources
+
+- **Implicit signals**: Click streams, page views, add-to-cart events, purchases, search queries, wish-list additions (~50B events/day).
+- **Explicit signals**: Ratings, reviews, product returns (sparse but high signal).
+- **Product metadata**: Title, description, category taxonomy, price, brand, images, seller rating.
+- **User profile**: Demographics (if available), account age, historical purchase distribution.
+- **Contextual**: Time of day, device type, geographic location, session depth.
+
+### Feature Engineering
+
+- **User features**: 30/60/90-day purchase count, average order value, preferred categories (30-d rolling), session count per week, days since last purchase.
+- **Item features**: Popularity (7-day rolling clicks), conversion rate, average rating, review count, price percentile within category, image quality score.
+- **Cross features**: User-category affinity score (exponential decay over interactions), user-brand affinity, user-price-range preference.
+- **Sequential features**: Last 50 interacted items (as an embedding sequence), last 5 categories browsed, time-weighted interaction vector.
+
+### Labeling
+
+- **Positive**: Purchases (strongest), add-to-carts (medium), clicks (weakest).
+- **Negative**: Items shown but not interacted with (implicit negative), with caution — these may be position-biased.
+- **Negative sampling**: Sample 4-10 negatives per positive; weight hard negatives (shown but skipped) higher than random negatives.
+
+## Step 3: Model
+
+### Candidate Generation (Recall)
+
+Run three recall strategies in parallel, each returning ~500 candidates:
+
+1. **Two-Tower DNN**: User tower (dense features → 128-d embedding) and item tower (dense features → 128-d embedding). Trained with softmax loss over batch negatives. Use ScaNN or Faiss for approximate nearest neighbor (ANN) lookup over the 500M item embedding index.
+2. **Collaborative Filtering (ALS)**: Matrix factorization on the user-item interaction matrix. Good for capturing latent factors and popular co-occurrence patterns. Serves as a diversity-rich recall source.
+3. **Rule-based / trending**: Trending items in user's top categories, new arrivals from preferred brands, items from abandoned cart. Ensures fresh and business-critical content.
+
+### Ranking Model
+
+- **Architecture**: A multi-task deep neural network with shared bottom layers and task-specific tower heads.
+  - Shared bottom: 5-layer MLP (1024 → 512 → 256 → 128 → 64) with batch normalization and ReLU.
+  - Task heads: Purchase prediction (sigmoid), click prediction (sigmoid), expected revenue (regression).
+  - Cross features computed via a Cross Network (DCN-V2 style) in parallel with the DNN, then concatenated.
+- **Why this model**: Multi-task learning shares signal across correlated objectives. DCN-V2 captures explicit feature interactions without manual engineering. The architecture handles 500+ sparse and dense features efficiently.
+- **Training**: Distributed training on a GPU cluster (e.g., 8x A100), Adam optimizer, learning rate warmup + cosine decay. Batch size 4096. Retrain daily on the last 30 days of data with 7-day validation window.
+
+### Model Size & Latency
+
+- ~50M parameters. Inference cost: ~2ms per sample on a GPU, ~10ms on CPU with ONNX optimization. Budget for ranking 500 candidates: 50ms.
+
+## Step 4: Serving & Inference
+
+### Serving Architecture
+
+```
+User Request (100K QPS)
+    → API Gateway (rate limiting, auth)
+    → User Feature Fetch (Redis, <5ms p99)
+    → Candidate Generation (3 parallel recall sources, <30ms)
+    → Feature Join (enrich candidates with item features from Feature Store)
+    → Ranking Model Inference (ONNX Runtime on CPU, <50ms for 500 items)
+    → Re-ranking (business rules, diversity, freshness boost)
+    → Return top 20-50 items
+```
+
+### Key Design Decisions
+
+- **Feature Store**: Redis for hot user features (last-session, real-time counts). DynamoDB/Cassandra for cold features. Precomputed item embeddings stored in Faiss index shards.
+- **Model serving**: ONNX Runtime with batched inference. Deploy on Kubernetes with HPA (horizontal pod autoscaler) targeting 70% CPU utilization. Each pod handles ~2K QPS.
+- **Caching**: Cache user feature vectors and recall results for 60 seconds per user session. Cache popular item rankings (top 10K items) with 5-minute TTL.
+- **Fallback**: If model inference times out (>100ms), fall back to popularity-based ranking.
+
+### Scale Numbers
+
+| Metric | Value |
+|--------|-------|
+| QPS | 100K peak |
+| P99 latency (end-to-end) | 200ms |
+| Candidate generation | 30ms |
+| Feature fetch | 5ms |
+| Ranking inference | 50ms |
+| Re-ranking | 10ms |
+| Items in catalog | 500M |
+| Users | 500M MAU |
+| Training data | ~50B events/day |
+| Model parameters | ~50M |
+| Faiss index shards | 128 shards, 4GB each |
+
+## Step 5: Evaluation & Iteration
+
+### Offline Evaluation
+
+- Hold-out test set: last 7 days of data, with no future data leakage.
+- Metrics: NDCG@20, Recall@50, AUC for purchase prediction. Monitor per-segment performance (new users, power users, long-tail items).
+
+### A/B Testing
+
+- **Experiment framework**: Run on 5-10% traffic per variant. Minimum experiment duration: 7 days to capture weekly patterns.
+- **Key metrics**: Revenue per session, conversion rate, CTR, diversity score, user return rate (7-day).
+- **Guardrail metrics**: Page load time, recommendation latency, bounce rate. If guardrails breach, auto-rollback.
+- **Iterative cycle**: Offline training → shadow deployment (1% traffic, log-only) → canary (5%) → full rollout.
+
+### Monitoring
+
+- **Data drift**: Monitor feature distribution shifts (KS test on key features daily). Alert if click-through distribution changes >5%.
+- **Model staleness**: Track prediction score distribution; if it flattens or shifts dramatically, trigger retraining.
+- **Business metrics**: Daily dashboard for revenue, conversion, catalog coverage.
+
+## Step 6: Edge Cases & Scale
+
+### Cold Start
+
+- **New users**: Use demographic features (if available), device type, referral source, and popularity-based recommendations. Transition to personalized within 3-5 interactions using a bandit-style exploration approach.
+- **New items**: Bootstrap with metadata features (title, category, price). Use a content-based model to find nearest neighbors in the existing item embedding space. Boost new item visibility by 10-20% in the re-ranking stage for the first 7 days.
+
+### Scalability
+
+- **Faiss index**: Sharded across 128 machines. Rebuilt every 4 hours incrementally. ANN search latency: 5ms for top-500 from 500M items.
+- **Feature store**: Redis cluster with 30 nodes, ~2TB total. Replication factor 3 for hot features.
+- **Model serving**: 50 pods behind a load balancer. Scale-up triggered at 70% CPU. Scale-down with 10-minute cooldown.
+
+### Fairness & Bias
+
+- Monitor recommendation distribution across seller sizes. Avoid a popularity feedback loop where only top sellers get recommended. Implement a minimum exposure guarantee for long-tail items.
+
+## Common Mistakes
+
+1. **Optimizing only for CTR**: Clicks don't equal value. Users may click on clickbait but purchase elsewhere. Optimize for purchase or revenue, not just engagement.
+2. **Ignoring position bias**: Items shown first get more clicks regardless of relevance. Use position-aware models or inverse propensity weighting during training.
+3. **No diversity mechanism**: Pure relevance optimization leads to filter bubbles and repetitive recommendations. Add diversity constraints (MMR or DPP) in re-ranking.
+4. **Stale features**: Using features computed hours ago when real-time signals (last 5 clicks) are far more predictive. Invest in a streaming feature pipeline.
+5. **Skipping the candidate generation stage**: Trying to rank all 500M items with the full model is computationally infeasible. Always have a fast recall stage first.
+
+## 30-Minute Walkthrough Outline
+
+| Time | Section | Key Points |
+|------|---------|------------|
+| 0-3 min | Problem & Requirements | 500M users, 500M items, 200ms p99, 100K QPS |
+| 3-7 min | ML Framing | Two-stage: recall + ranking. Multi-objective: purchase + revenue + engagement |
+| 7-12 min | Data & Features | 50B events/day. User/item/cross/sequential features. Weighted labels |
+| 12-20 min | Model Architecture | Two-tower ANN recall, DCN-V2 multi-task ranker. 50M params |
+| 20-24 min | Serving | Feature Store (Redis), ONNX inference, Faiss ANN, caching strategy |
+| 24-27 min | Evaluation & Iteration | NDCG@K offline, A/B tests with guardrails, monitoring drift |
+| 27-30 min | Edge Cases & Scale | Cold start (users + items), fairness, popularity feedback loop |

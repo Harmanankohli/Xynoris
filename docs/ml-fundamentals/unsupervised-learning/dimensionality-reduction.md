@@ -1,0 +1,246 @@
+# Dimensionality Reduction
+
+## TL;DR
+
+Dimensionality reduction compresses high-dimensional data into fewer dimensions while preserving meaningful structure. **PCA** finds orthogonal directions of maximum variance via eigendecomposition. **t-SNE** and **UMAP** are nonlinear methods that preserve local neighborhood structure for visualization. Choosing the right method depends on whether you need interpretable linear projections (PCA) or faithful 2D/3D visualizations (t-SNE, UMAP).
+
+## Intuition
+
+Think of a sculpture viewed from different angles. From the front it looks like a face; from the side, a silhouette; from above, just a blob. Dimensionality reduction is choosing the viewing angle that reveals the most information.
+
+**PCA** is like finding the camera angle that captures the widest spread of the sculpture — it maximizes variance. It's a linear projection, so it's like flattening a 3D object onto a 2D wall.
+
+**t-SNE** is like a local map-maker: it doesn't care about global distances, only about keeping nearby points nearby. It's excellent for seeing clusters but distorts global structure.
+
+**UMAP** is like t-SNE's more disciplined cousin — it preserves both local and some global structure, runs faster, and has a stronger mathematical foundation (topology).
+
+## How It Works
+
+### PCA (Principal Component Analysis)
+
+PCA is a linear, unsupervised technique that projects data onto the directions of maximum variance.
+
+1. **Center** the data (subtract the mean).
+2. Compute the **covariance matrix** $\Sigma = \frac{1}{n-1} X^T X$.
+3. Compute the **eigenvectors** (principal components) and **eigenvalues** (variance explained).
+4. Sort eigenvectors by decreasing eigenvalue.
+5. Project onto the top $d$ eigenvectors: $Z = X W_d$.
+
+PCA assumes that directions of maximum variance are the most informative. It's equivalent to finding the best rank-$d$ approximation to the data in the least-squares sense (Eckart–Young theorem).
+
+**Choosing $d$**: plot the **cumulative explained variance** and pick $d$ where it crosses a threshold (e.g., 95%).
+
+### t-SNE (t-distributed Stochastic Neighbor Embedding)
+
+t-SNE is a nonlinear method designed for visualization (typically 2D or 3D).
+
+1. In the **high-dimensional space**, compute pairwise similarities using a Gaussian kernel:
+
+   $$p_{j|i} = \frac{\exp(-\|x_i - x_j\|^2 / 2\sigma_i^2)}{\sum_{k \neq i} \exp(-\|x_i - x_k\|^2 / 2\sigma_i^2)}$$
+
+   Symmetrize: $p_{ij} = (p_{j|i} + p_{i|j}) / 2n$.
+
+2. In the **low-dimensional space**, compute similarities using a Student t-distribution (1 degree of freedom, i.e., Cauchy):
+
+   $$q_{ij} = \frac{(1 + \|y_i - y_j\|^2)^{-1}}{\sum_{k \neq l} (1 + \|y_k - y_l\|^2)^{-1}}$$
+
+3. Minimize the **KL divergence** $KL(P \| Q)$ via gradient descent.
+
+The heavy-tailed t-distribution in low-D prevents the "crowding problem" — without it, points would crush together.
+
+### UMAP (Uniform Manifold Approximation and Projection)
+
+UMAP builds a topological representation (fuzzy simplicial set) of the data:
+
+1. Construct a **weighted k-nearest neighbor graph** in high dimensions, with edge weights based on local distance scaling.
+2. Optimize a low-dimensional embedding that preserves this graph structure using a cross-entropy loss.
+
+UMAP's theoretical foundation is rooted in Riemannian geometry and algebraic topology, but at a practical level it behaves like a faster, more globally-aware t-SNE.
+
+```mermaid
+graph TD
+    A[High-Dimensional Data] --> B{Goal?}
+    B -->|Interpretable features| C[PCA]
+    B -->|Visualization / clusters| D{Speed matters?}
+    D -->|Yes| E[UMAP]
+    D -->|No| F[t-SNE]
+    C --> G[Linear projection, preserves global variance]
+    E --> H[Nonlinear, preserves local + some global structure]
+    F --> I[Nonlinear, preserves local neighborhoods]
+```
+
+## Key Equations
+
+### PCA: Covariance and Projection
+
+$$\Sigma = \frac{1}{n-1} X^T X, \quad \Sigma w = \lambda w$$
+
+- $X$: centered data matrix ($n \times d$)
+- $\Sigma$: covariance matrix ($d \times d$)
+- $w$: eigenvector (principal component direction)
+- $\lambda$: eigenvalue (variance captured along $w$)
+
+Projection onto top $d$ components:
+
+$$Z = X W_d$$
+
+- $W_d$: matrix whose columns are the top $d$ eigenvectors ($d \times d'$, where $d' < d$)
+- $Z$: reduced data ($n \times d'$)
+
+### Variance Explained
+
+$$\text{Explained Variance Ratio}_i = \frac{\lambda_i}{\sum_{j=1}^{d} \lambda_j}$$
+
+### t-SNE: Perplexity
+
+Perplexity controls the effective number of neighbors:
+
+$$\text{Perp}(P_i) = 2^{H(P_i)}, \quad H(P_i) = -\sum_j p_{j|i} \log_2 p_{j|i}$$
+
+Typical range: 5–50. It indirectly sets $\sigma_i$ for each point.
+
+### t-SNE: KL Divergence Objective
+
+$$KL(P \| Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$$
+
+This is asymmetric: it penalizes placing far-apart high-D points close in low-D (via the $p_{ij} \log(p_{ij}/q_{ij})$ term) more heavily than the reverse.
+
+### UMAP: Cross-Entropy Loss
+
+$$\text{CE} = \sum_{(i,j)} \left[ w_{ij} \log \frac{w_{ij}}{q_{ij}} + (1 - w_{ij}) \log \frac{1 - w_{ij}}{1 - q_{ij}} \right]$$
+
+- $w_{ij}$: edge weight in the high-D graph
+- $q_{ij}$: similarity in the low-D embedding (uses a logistic curve, not a t-distribution)
+
+## Code Implementation
+
+### Scikit-Learn (PCA)
+
+```python
+from sklearn.decomposition import PCA
+from sklearn.datasets import load_digits
+from sklearn.preprocessing import StandardScaler
+
+digits = load_digits()
+X = StandardScaler().fit_transform(digits.data)  # 64 dimensions
+
+# PCA to 2D
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X)
+print(f"Explained variance ratio: {pca.explained_variance_ratio_}")  # e.g., [0.12, 0.09]
+
+# Cumulative variance to choose d
+import numpy as np
+pca_full = PCA().fit(X)
+cumvar = np.cumsum(pca_full.explained_variance_ratio_)
+d_95 = np.argmax(cumvar >= 0.95) + 1
+print(f"Components for 95% variance: {d_95}")
+```
+
+### t-SNE and UMAP
+
+```python
+from sklearn.manifold import TSNE
+
+# t-SNE (sklearn)
+tsne = TSNE(n_components=2, perplexity=30, learning_rate="auto", init="pca", random_state=42)
+X_tsne = tsne.fit_transform(X)
+
+# UMAP (requires: pip install umap-learn)
+import umap
+reducer = umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.1, random_state=42)
+X_umap = reducer.fit_transform(X)
+```
+
+### From Scratch (PCA)
+
+```python
+import numpy as np
+
+def pca(X, n_components):
+    """PCA via eigendecomposition of the covariance matrix."""
+    # Center
+    mean = X.mean(axis=0)
+    X_centered = X - mean
+
+    # Covariance matrix
+    cov = np.cov(X_centered, rowvar=False)  # (d, d)
+
+    # Eigendecomposition
+    eigenvalues, eigenvectors = np.linalg.eigh(cov)
+
+    # Sort by decreasing eigenvalue
+    idx = np.argsort(eigenvalues)[::-1]
+    eigenvalues = eigenvalues[idx]
+    eigenvectors = eigenvectors[:, idx]
+
+    # Project
+    W = eigenvectors[:, :n_components]
+    Z = X_centered @ W
+
+    explained_var_ratio = eigenvalues[:n_components] / eigenvalues.sum()
+    return Z, explained_var_ratio
+
+Z, var_ratio = pca(X, n_components=2)
+```
+
+### From Scratch (PCA via SVD — numerically preferred)
+
+```python
+import numpy as np
+
+def pca_svd(X, n_components):
+    """PCA via SVD — more numerically stable than eigendecomposition."""
+    X_centered = X - X.mean(axis=0)
+    U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+    Z = U[:, :n_components] * S[:n_components]  # = X_centered @ Vt[:n_components].T
+    explained_var_ratio = (S[:n_components] ** 2) / (S ** 2).sum()
+    return Z, explained_var_ratio
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "You have a dataset with 500 features. What do you do?" → PCA for dimensionality reduction, check explained variance to choose components.
+- "When would you use t-SNE over PCA?" → t-SNE for visualization and cluster discovery; PCA for preprocessing before modeling (interpretable, invertible, fast).
+- "Why can't you use t-SNE for feature engineering?" → t-SNE doesn't produce a reusable transform; you can't apply the same mapping to new data. It's also non-deterministic and distorts global distances.
+
+**What they look for:**
+- You understand PCA is a linear method — it fails when the manifold is curved (e.g., Swiss roll).
+- You know t-SNE's pitfalls: different runs give different results, cluster sizes and distances are meaningless, and you must tune perplexity.
+- You can explain that PCA and t-SNE serve different purposes and are not interchangeable.
+
+## Common Follow-Up Questions
+
+1. **"What's the relationship between PCA and SVD?"**
+   PCA on centered data is equivalent to computing the SVD of $X$. The right singular vectors are the principal components, and the singular values squared (divided by $n-1$) are the eigenvalues of the covariance matrix.
+
+2. **"Why is t-SNE non-deterministic?"**
+   The low-dimensional embedding is initialized randomly (unless you use `init="pca"`). The optimization landscape has many local minima, so different runs converge to different embeddings.
+
+3. **"Why is UMAP faster than t-SNE?"**
+   t-SNE computes all pairwise similarities (or uses approximate nearest neighbors with Barnes-Hut). UMAP constructs a sparse k-NN graph and uses stochastic gradient descent with negative sampling, making it $O(n)$ in practice for sparse graphs.
+
+4. **"Can PCA be used for denoising?"**
+   Yes. Project onto the top $k$ components, then reconstruct: $\hat{X} = Z W_k^T + \mu$. This discards low-variance directions that often correspond to noise.
+
+5. **"What is the curse of dimensionality and how does it affect these methods?"**
+   In high dimensions, all pairwise distances concentrate around the same value, making distance-based methods unreliable. PCA helps by projecting onto lower dimensions where distances are more informative.
+
+## Common Mistakes & Misconceptions
+
+- **Using t-SNE distances to claim cluster separation.** t-SNE distances are not meaningful in an absolute sense. Clusters that appear far apart in a t-SNE plot might be close in the original space. Always validate with domain knowledge or quantitative metrics.
+- **Not scaling before PCA.** PCA is variance-driven. A feature measured in thousands will dominate over one measured in fractions. Standardize first unless the raw variance is meaningful.
+- **Picking PCA components by number instead of variance explained.** Saying "use 10 components" without checking cumulative variance is arbitrary. Let the variance curve guide you.
+- **Applying t-SNE to new data.** t-SNE learns an embedding for the training set only. There is no `transform()` method — you'd need to re-run it on the combined dataset.
+- **Assuming PCA removes multicollinearity for free.** PCA produces orthogonal components, so yes, multicollinearity is eliminated — but the components lose direct feature interpretability, which may matter for your application.
+- **Running t-SNE with default perplexity on every dataset.** Perplexity should be tuned. For small datasets (< 100 points), use lower perplexity (5–10). For large datasets, 30–50 is typical.
+
+## Connections
+
+- **[Clustering](./clustering.md)** — Dimensionality reduction is often a preprocessing step before clustering to combat the curse of dimensionality.
+- **[Feature Selection](../feature-engineering/feature-selection.md)** — PCA creates new features; feature selection picks existing ones. Both reduce dimensionality but with different tradeoffs (interpretability vs. variance captured).
+- **[Feature Transformation](../feature-engineering/feature-transformation.md)** — PCA is a linear transformation; understanding scaling, centering, and other transforms is prerequisite knowledge.
+- **[Linear Regression](../supervised-learning/linear-regression.md)** — PCA regression (PCR) uses PCA components as regressors to handle multicollinearity.
+- **[Eigendecomposition](../../math-foundations/linear-algebra/eigendecomposition.md)** — PCA is eigendecomposition of the covariance matrix; eigenvalues = variance explained.
+- **[Singular Value Decomposition](../../math-foundations/linear-algebra/svd.md)** — PCA can be computed via SVD of the centered data matrix.

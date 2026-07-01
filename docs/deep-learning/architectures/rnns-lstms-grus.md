@@ -1,0 +1,268 @@
+# RNNs, LSTMs & GRUs
+
+Recurrent architectures process sequential data by maintaining a hidden state that evolves over time steps, enabling the network to capture temporal dependencies in sequences of arbitrary length.
+
+## TL;DR
+
+Recurrent Neural Networks (RNNs) process sequences one element at a time while maintaining a hidden state. Vanilla RNNs suffer from vanishing gradients over long sequences; LSTMs and GRUs solve this with gating mechanisms that control information flow, allowing the network to selectively remember or forget information across hundreds of time steps.
+
+## Intuition
+
+Think of reading a book. You don't process each word in isolation — you maintain a mental summary of what's happened so far. An RNN does the same: at each word, it combines the current input with its running "memory" (hidden state) to produce an updated understanding.
+
+The problem with vanilla RNNs is like a game of telephone: information from early in the sequence gets diluted as it passes through many time steps. LSTMs fix this by adding a "conveyor belt" (cell state) that carries information forward with minimal degradation, plus gates that decide what to add, what to remove, and what to read from this belt at each step.
+
+## How It Works
+
+### Vanilla RNN
+
+At each time step $t$, the RNN takes the current input $x_t$ and the previous hidden state $h_{t-1}$ to compute:
+
+$$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
+
+The hidden state $h_t$ serves as the network's memory. The output at each step can be computed as:
+
+$$y_t = W_{hy} h_t + b_y$$
+
+**The vanishing gradient problem**: During backpropagation through time (BPTT), gradients are multiplied by $W_{hh}$ at each step. If the spectral radius of $W_{hh}$ is less than 1, gradients shrink exponentially; if greater than 1, they explode. This makes it nearly impossible to learn dependencies spanning more than ~10-20 time steps.
+
+### LSTM (Long Short-Term Memory)
+
+The LSTM introduces three gates and a cell state to control information flow:
+
+**Forget gate** — what to erase from memory:
+$$f_t = \sigma(W_f [h_{t-1}, x_t] + b_f)$$
+
+**Input gate** — what new information to store:
+$$i_t = \sigma(W_i [h_{t-1}, x_t] + b_i)$$
+
+**Candidate values** — the new candidate content:
+$$\tilde{C}_t = \tanh(W_C [h_{t-1}, x_t] + b_C)$$
+
+**Cell state update** — the core memory update:
+$$C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$$
+
+**Output gate** — what to output from memory:
+$$o_t = \sigma(W_o [h_{t-1}, x_t] + b_o)$$
+
+**Hidden state**:
+$$h_t = o_t \odot \tanh(C_t)$$
+
+The cell state $C_t$ is the key innovation. The forget gate controls a multiplicative factor on $C_{t-1}$, so gradients flow through this path with minimal decay. When the forget gate is near 1, information persists indefinitely.
+
+### GRU (Gated Recurrent Unit)
+
+The GRU simplifies the LSTM by merging the cell state and hidden state, and using two gates instead of three:
+
+**Reset gate** — how much past state to use for the candidate:
+$$r_t = \sigma(W_r [h_{t-1}, x_t] + b_r)$$
+
+**Update gate** — how much to keep from the old state vs. accept the new:
+$$z_t = \sigma(W_z [h_{t-1}, x_t] + b_z)$$
+
+**Candidate hidden state**:
+$$\tilde{h}_t = \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h)$$
+
+**Hidden state update**:
+$$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$
+
+The update gate $z_t$ acts as an interpolation between the old state and the candidate. When $z_t \approx 0$, the old state passes through unchanged (analogous to the LSTM's forget gate being ~1).
+
+### LSTM vs GRU
+
+| Aspect | LSTM | GRU |
+|---|---|---|
+| Gates | 3 (forget, input, output) | 2 (reset, update) |
+| State | Separate cell state $C_t$ and hidden $h_t$ | Single hidden state $h_t$ |
+| Parameters | More (4 linear layers) | Fewer (3 linear layers) |
+| Performance | Better on long sequences | Comparable on shorter sequences |
+| Training | Slower, more memory | Faster, less memory |
+
+In practice, the choice is often empirical. LSTM is the safer default for long-range dependencies; GRU is preferred when efficiency matters.
+
+### Bidirectional RNNs
+
+For tasks where the entire sequence is available (e.g., named entity recognition), bidirectional RNNs process the sequence in both directions:
+
+$$\overrightarrow{h_t} = \text{RNN}_{\text{forward}}(x_t, \overrightarrow{h_{t-1}})$$
+$$\overleftarrow{h_t} = \text{RNN}_{\text{backward}}(x_t, \overleftarrow{h_{t+1}})$$
+$$h_t = [\overrightarrow{h_t} ; \overleftarrow{h_t}]$$
+
+The final hidden state is the concatenation of both directions, giving the network access to both past and future context at every position.
+
+## Key Equations
+
+### Vanilla RNN Gradient Flow
+
+$$\frac{\partial h_t}{\partial h_{t-1}} = \text{diag}(1 - h_t^2) \cdot W_{hh}$$
+
+Through $k$ steps:
+
+$$\frac{\partial h_t}{\partial h_{t-k}} = \prod_{j=t-k+1}^{t} \text{diag}(1 - h_j^2) \cdot W_{hh}$$
+
+When $\|W_{hh}\| < 1$, this product vanishes exponentially. When $\|W_{hh}\| > 1$, it explodes.
+
+### LSTM Gate Activation Ranges
+
+All gates use sigmoid $\sigma(\cdot) \in (0, 1)$, providing soft switching:
+- Forget gate $f_t \approx 1$: preserve cell state
+- Forget gate $f_t \approx 0$: erase cell state
+- Input gate $i_t \approx 1$: write new information
+- Output gate $o_t \approx 1$: expose cell state to hidden state
+
+### Number of Parameters
+
+For hidden size $h$ and input size $d$:
+- **Vanilla RNN**: $h^2 + dh + h$ (one set of weights)
+- **LSTM**: $4(h^2 + dh + h)$ (four sets — three gates + candidate)
+- **GRU**: $3(h^2 + dh + h)$ (three sets — two gates + candidate)
+
+## Code Implementation
+
+### PyTorch
+
+```python
+import torch
+import torch.nn as nn
+
+class LSTMClassifier(nn.Module):
+    def __init__(self, vocab_size, embed_dim, hidden_dim, num_classes, num_layers=2):
+        super().__init__()
+        self.embedding = nn.Embedding(vocab_size, embed_dim)
+        self.lstm = nn.LSTM(
+            embed_dim, hidden_dim,
+            num_layers=num_layers,
+            batch_first=True,
+            bidirectional=True,
+            dropout=0.3,
+        )
+        self.classifier = nn.Linear(hidden_dim * 2, num_classes)  # *2 for bidirectional
+
+    def forward(self, x):
+        # x: (batch, seq_len) — token indices
+        embedded = self.embedding(x)            # (batch, seq_len, embed_dim)
+        output, (h_n, c_n) = self.lstm(embedded) # output: (batch, seq_len, 2*hidden)
+        # Use final hidden state from both directions
+        h_forward = h_n[-2]   # last layer, forward
+        h_backward = h_n[-1]  # last layer, backward
+        h_cat = torch.cat([h_forward, h_backward], dim=1)
+        return self.classifier(h_cat)
+
+
+class GRUFromScratch(nn.Module):
+    """PyTorch GRU for comparison."""
+    def __init__(self, input_dim, hidden_dim):
+        super().__init__()
+        self.hidden_dim = hidden_dim
+        # All three gates share one matrix multiply for efficiency
+        self.W_z = nn.Linear(input_dim + hidden_dim, hidden_dim)
+        self.W_r = nn.Linear(input_dim + hidden_dim, hidden_dim)
+        self.W_h = nn.Linear(input_dim + hidden_dim, hidden_dim)
+
+    def forward(self, x, h_0=None):
+        # x: (batch, seq_len, input_dim)
+        batch_size, seq_len, _ = x.shape
+        if h_0 is None:
+            h_0 = torch.zeros(batch_size, self.hidden_dim, device=x.device)
+
+        h_t = h_0
+        outputs = []
+        for t in range(seq_len):
+            x_t = x[:, t, :]
+            combined = torch.cat([h_t, x_t], dim=1)
+            z_t = torch.sigmoid(self.W_z(combined))
+            r_t = torch.sigmoid(self.W_r(combined))
+            combined_reset = torch.cat([r_t * h_t, x_t], dim=1)
+            h_candidate = torch.tanh(self.W_h(combined_reset))
+            h_t = (1 - z_t) * h_t + z_t * h_candidate
+            outputs.append(h_t.unsqueeze(1))
+
+        return torch.cat(outputs, dim=1), h_t
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+class LSTMCell:
+    def __init__(self, input_dim, hidden_dim):
+        self.hidden_dim = hidden_dim
+        # Xavier initialization
+        scale = np.sqrt(2.0 / (input_dim + hidden_dim))
+        # Combined weights for all 4 gates: [f, i, C~, o]
+        self.W = np.random.randn(4 * hidden_dim, input_dim + hidden_dim) * scale
+        self.b = np.zeros(4 * hidden_dim)
+
+    def sigmoid(self, x):
+        return 1.0 / (1.0 + np.exp(-np.clip(x, -500, 500)))
+
+    def forward(self, x_t, h_prev, c_prev):
+        combined = np.concatenate([h_prev, x_t], axis=0)
+        gates = self.W @ combined + self.b
+
+        # Split into four gates
+        f = self.sigmoid(gates[:self.hidden_dim])
+        i = self.sigmoid(gates[self.hidden_dim:2*self.hidden_dim])
+        c_tilde = np.tanh(gates[2*self.hidden_dim:3*self.hidden_dim])
+        o = self.sigmoid(gates[3*self.hidden_dim:])
+
+        c_t = f * c_prev + i * c_tilde
+        h_t = o * np.tanh(c_t)
+
+        return h_t, c_t
+
+
+class SimpleLSTM:
+    def __init__(self, input_dim, hidden_dim):
+        self.cell = LSTMCell(input_dim, hidden_dim)
+        self.hidden_dim = hidden_dim
+
+    def forward(self, inputs):
+        """inputs: list of (input_dim,) arrays, one per time step."""
+        h = np.zeros(self.hidden_dim)
+        c = np.zeros(self.hidden_dim)
+        outputs = []
+
+        for x_t in inputs:
+            h, c = self.cell.forward(x_t, h, c)
+            outputs.append(h.copy())
+
+        return outputs, (h, c)
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Explain the vanishing gradient problem in RNNs." — Gradient is a product of Jacobians; when spectral radius < 1, it vanishes exponentially. LSTMs fix this with the additive cell state update.
+- "What does each LSTM gate do?" — Forget: erase irrelevant memory. Input: write new memory. Output: expose memory to hidden state. The cell state is the long-term memory; hidden state is the working memory.
+- "LSTM vs GRU — when to use which?" — GRU has fewer parameters, trains faster. LSTM has more expressive gating. Empirical comparison is needed; LSTM is safer for very long sequences.
+- "Why can't you just use a deeper vanilla RNN?" — More layers don't fix the fundamental issue. The gradient still has to flow through the recurrence at each time step. The problem is the sequential depth (number of time steps), not the network depth.
+
+**What they look for:**
+- Clear explanation of why multiplicative gradient flow causes vanishing/exploding
+- Understanding of the additive cell state update as the core LSTM innovation
+- Knowledge of gradient clipping as the standard solution for exploding gradients
+- Awareness that Transformers have largely replaced RNNs, but understanding why RNNs still matter (streaming, memory efficiency, causal structure)
+
+## Common Follow-Up Questions
+
+1. **How does gradient clipping work for exploding gradients?** — Clip the gradient norm to a threshold $g_{\text{max}}$: if $\|g\| > g_{\text{max}}$, scale $g \leftarrow g \cdot \frac{g_{\text{max}}}{\|g\|}$. Preserves direction, limits magnitude.
+2. **What is teacher forcing?** — During training, feed the ground-truth previous output as input instead of the model's own prediction. Speeds convergence but causes exposure bias at inference time.
+3. **Why not use tanh in LSTM gates instead of sigmoid?** — Sigmoid outputs are in $(0, 1)$, interpretable as probabilities/gates. Tanh outputs in $(-1, 1)$ would allow negative gating and wouldn't have the same "open/close" semantics.
+4. **How do you handle variable-length sequences?** — Pack sequences using `pack_padded_sequence` in PyTorch. Pad shorter sequences and use a mask to ignore padding during loss computation.
+
+## Common Mistakes & Misconceptions
+
+- **Confusing hidden state and cell state in LSTMs**: The cell state $C_t$ is the long-term memory that flows through the network with minimal modification. The hidden state $h_t$ is the output, derived from the cell state via the output gate.
+- **Not initializing forget gate bias to 1**: A common trick is to initialize the forget gate bias to a positive value (e.g., 1 or 2) so the network starts by remembering everything, then learns what to forget. Without this, early training can be unstable.
+- **Assuming RNNs are always sequential**: While the recurrence is inherently sequential, techniques like clockwork RNNs, dilated RNNs, and parallel scan algorithms can reduce the effective sequential depth.
+- **Thinking bidirectional RNNs work for causal tasks**: You cannot use a bidirectional RNN for next-token prediction — it would see the future. Bidirectional is only for tasks where the full sequence is available at inference.
+- **Ignoring the computational cost of LSTMs**: Each LSTM step requires 4 matrix multiplies. For long sequences, this adds up quickly. This is a major reason Transformers (with parallel attention) replaced RNNs for many tasks.
+
+## Connections
+
+- **[Transformers](transformers.md)**: Transformers replaced RNNs by processing all positions in parallel via self-attention, eliminating the sequential bottleneck.
+- **[Attention Mechanisms](attention-mechanisms.md)**: Attention was originally developed to help RNNs handle long sequences by allowing direct access to any encoder hidden state.
+- **[Regularization](../ml-fundamentals/regularization.md)**: Recurrent dropout (applying dropout to the same positions across time steps) is essential for RNN generalization.
+- **[Autoencoders & VAEs](autoencoders-vaes.md)**: Sequence-to-sequence autoencoders use RNN encoder-decoder pairs for text generation and compression.

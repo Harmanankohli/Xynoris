@@ -1,0 +1,151 @@
+# Perplexity
+
+## TL;DR
+
+Perplexity measures how "surprised" a language model is by test data. Lower perplexity means the model assigns higher probability to the actual text, indicating better performance. It is the exponentiated average negative log-likelihood per token. A perfect model has perplexity 1; a random model over $V$ tokens has perplexity $V$.
+
+## Intuition
+
+Imagine you are reading a mystery novel and trying to guess each next word. A good reader (model) guesses correctly most of the time — they are rarely surprised. A bad reader is constantly surprised by every word. Perplexity quantifies this surprise averaged over an entire text.
+
+Think of it like a multiple-choice test where the model gets to assign probabilities to each possible next word. If the correct answer keeps getting low probability, the model is "perplexed" — hence the name. A perplexity of 10 means the model is effectively choosing among 10 equally likely options at each step.
+
+## How It Works
+
+### Definition
+
+Given a test set $W = w_1, w_2, \ldots, w_N$ and a language model that assigns probability $P(w_i \mid w_{<i})$ to each token, perplexity is defined as:
+
+$$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
+
+This is the exponentiation of the average cross-entropy loss over the test set.
+
+### Relationship to Cross-Entropy
+
+Cross-entropy $H$ measures the average number of bits needed to encode the test data using the model:
+
+$$H(W) = -\frac{1}{N}\sum_{i=1}^{N}\log_2 P(w_i \mid w_{<i})$$
+
+Perplexity is simply $\text{PP} = 2^{H}$ (when using log base 2) or equivalently $\exp(H)$ (when using natural log). They contain the same information — perplexity is just more interpretable.
+
+### Per-Token vs. Sequence-Level
+
+For a sequence of length $N$, you can compute:
+
+- **Sequence-level perplexity**: exponentiated total log-probability (useful for short texts)
+- **Token-level perplexity**: exponentiated average log-probability (standard; normalizes by length)
+
+Token-level is standard because it makes scores comparable across sequences of different lengths.
+
+### What the Values Mean
+
+| Perplexity | Interpretation |
+|------------|----------------|
+| 1 | Perfect prediction (model assigns probability 1 to every token) |
+| $V$ | Uniform distribution over vocabulary (random guessing) |
+| > $V$ | Model is worse than random (likely overfit or data distribution mismatch) |
+
+For English, typical transformer LMs achieve perplexity in the range 5–30 on standard benchmarks like WikiText-103, depending on model size.
+
+### Why It Matters for Interviews
+
+Perplexity is the default intrinsic evaluation metric for language models. It is fast to compute, does not require generation, and correlates (imperfectly) with downstream task performance. Interviewers expect you to know the formula, the intuition, and critically — the limitations.
+
+## Key Equations
+
+**Core definition:**
+
+$$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
+
+**Equivalently written with averaged NLL:**
+
+$$PP = \exp(\text{NLL} / N)$$
+
+**Relationship to bits-per-character (BPC) when using base-2 log:**
+
+$$PP = 2^{H}$$
+
+**For a unigram model with empirical distribution $q$:**
+
+$$PP = \exp\left(-\sum_{w} q(w) \log P(w)\right)$$
+
+## Code Implementation
+
+```python
+import torch
+import torch.nn.functional as F
+
+def compute_perplexity(logits, targets, ignore_index=-100):
+    """
+    Compute perplexity from model logits and target token IDs.
+
+    Args:
+        logits: (batch, seq_len, vocab_size) raw model outputs
+        targets: (batch, seq_len) ground truth token IDs
+        ignore_index: token ID to exclude from loss (e.g., padding)
+
+    Returns:
+        Perplexity (scalar float)
+    """
+    # Shift for autoregressive: predict token i+1 from position i
+    shift_logits = logits[:, :-1, :].contiguous()
+    shift_targets = targets[:, 1:].contiguous()
+
+    # Flatten
+    shift_logits = shift_logits.view(-1, shift_logits.size(-1))
+    shift_targets = shift_targets.view(-1)
+
+    # Cross-entropy (averaged over non-ignored tokens)
+    loss = F.cross_entropy(
+        shift_logits, shift_targets, ignore_index=ignore_index
+    )
+
+    # Perplexity = exp(average cross-entropy)
+    return torch.exp(loss).item()
+
+
+def compute_perplexity_manual(model, tokenizer, text, device="cpu"):
+    """Compute perplexity of a string using a HuggingFace model."""
+    inputs = tokenizer(text, return_tensors="pt").to(device)
+    with torch.no_grad():
+        outputs = model(**inputs, labels=inputs["input_ids"])
+    return torch.exp(outputs.loss).item()
+```
+
+## Interview Angle
+
+**Common question**: "A model achieves perplexity 15 on your test set. Is it good?"
+
+- **Expected answer**: It depends on the task, domain, and baseline. 15 is reasonable for open-domain English but meaningless without context. Compare to a baseline (e.g., n-gram model) or prior work on the same benchmark.
+- **Red flag answer**: "Yes, lower is always better" — this ignores distribution mismatch, tokenization differences, and the fact that perplexity doesn't directly measure generation quality.
+
+**Other angles**:
+- Perplexity can be misleading if models use different tokenizers (BPE vs. character-level) because token count $N$ changes.
+- A model can have low perplexity but generate incoherent text (exposure bias).
+- Perplexity is computed with teacher forcing — the model sees ground truth at each step, which doesn't reflect actual generation.
+
+## Common Follow-Up Questions
+
+1. **"Can perplexity be used to compare models with different vocabularies?"** — Not directly. Different tokenizers produce different $N$ values, making perplexities incomparable. You need to convert to bits-per-character (BPC) for a fair comparison.
+
+2. **"What does infinite perplexity mean?"** — The model assigns probability 0 to some observed token. This means $\log P = -\infty$, so $\text{PP} = \infty$. Smoothing techniques or clipping are needed.
+
+3. **"How does perplexity relate to downstream task performance?"** — It correlates with quality on many tasks but is an imperfect proxy. A model can achieve low perplexity through memorization without genuine understanding. Always validate on task-specific metrics.
+
+4. **"Why use exponentiation instead of just reporting average NLL?"** — Perplexity has a direct interpretation: "the model is confused among this many equally likely tokens at each step." NLL in nats or bits is less intuitive.
+
+## Common Mistakes
+
+- **Forgetting to shift logits**: In autoregressive models, logit at position $i$ predicts token $i+1$. Not shifting gives inflated (worse) perplexity.
+- **Including padding/ignore tokens**: Ensure `ignore_index` is set correctly, otherwise padding tokens inflate the loss.
+- **Comparing across tokenizers**: BPE tokenized perplexity 20 ≠ character-level perplexity 20. Always note the tokenizer.
+- **Confusing train vs. test perplexity**: Low train perplexity with high test perplexity signals overfitting.
+- **Using perplexity as the sole metric**: It measures likelihood assignment, not generation fluency, coherence, or factual accuracy.
+
+## Connections
+
+- **Cross-entropy loss**: Perplexity is literally the exponential of cross-entropy. Any training run that minimizes cross-entropy is implicitly minimizing perplexity.
+- **Bits-per-character (BPC)**: Used for character-level models; a normalized version of perplexity that avoids tokenizer dependency.
+- **BLEU / ROUGE**: Unlike perplexity (intrinsic), these are extrinsic metrics that evaluate generated text. Perplexity does not require generation; BLEU/ROUGE do.
+- **KL divergence**: A model's perplexity on data drawn from the true distribution is directly related to the KL divergence between the model and the true distribution.
+- **Scaling laws**: As model size increases, test perplexity decreases predictably following power laws (Kaplan et al., 2020).

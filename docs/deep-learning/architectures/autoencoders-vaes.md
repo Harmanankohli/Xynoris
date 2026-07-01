@@ -1,0 +1,314 @@
+# Autoencoders & VAEs
+
+Autoencoders learn compressed representations by training a network to reconstruct its input through a bottleneck. Variational Autoencoders (VAEs) extend this by learning a structured probabilistic latent space, enabling meaningful generation and interpolation.
+
+## TL;DR
+
+An autoencoder compresses input into a lower-dimensional latent code and reconstructs it, learning efficient representations without labels. A Variational Autoencoder (VAE) regularizes the latent space to follow a known distribution (typically Gaussian), enabling generation of new data by sampling from the latent space. The VAE's key innovation is the reparameterization trick, which allows backpropagation through stochastic sampling.
+
+## Intuition
+
+Think of summarizing a book. An autoencoder is like writing a one-paragraph summary and then trying to reconstruct the full book from just that paragraph. If you can do this well, your summary must capture the essential information. The bottleneck forces the network to learn a compressed, meaningful representation.
+
+A VAE adds a twist: instead of letting the summary be any arbitrary paragraph, it forces summaries for similar books to be close together in "summary space," and the space must follow a smooth, predictable structure (a Gaussian). This means you can sample any point in summary space and generate a plausible book — not just reconstruct ones you've seen before.
+
+## How It Works
+
+### Vanilla Autoencoder
+
+An autoencoder has two components:
+
+**Encoder** $f_\phi$: Maps input $x$ to a latent code $z$
+$$z = f_\phi(x)$$
+
+**Decoder** $g_\theta$: Reconstructs input from the latent code
+$$\hat{x} = g_\theta(z)$$
+
+**Training objective**: Minimize reconstruction loss
+$$\mathcal{L}_{\text{recon}} = \|x - \hat{x}\|^2$$
+
+or for binary inputs, binary cross-entropy:
+$$\mathcal{L}_{\text{recon}} = -\sum_i [x_i \log \hat{x}_i + (1 - x_i) \log(1 - \hat{x}_i)]$$
+
+The bottleneck dimension $d_z \ll d_x$ forces the network to learn a compressed representation. If $d_z \geq d_x$, the network can just learn the identity function (trivial solution).
+
+### Types of Autoencoders
+
+**Undercomplete AE**: Standard autoencoder with $d_z < d_x$. Learns the most salient features.
+
+**Sparse AE**: Adds a sparsity penalty on the latent activations:
+$$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \sum_i |z_i|$$
+
+This encourages the network to use only a few active neurons for each input, even if $d_z$ is large.
+
+**Denoising AE (DAE)**: Trained to reconstruct clean input from corrupted input. The encoder learns to undo noise, capturing robust features:
+$$\mathcal{L} = \|x - g_\theta(f_\phi(\tilde{x}))\|^2$$
+
+where $\tilde{x}$ is a corrupted version of $x$ (e.g., with added Gaussian noise or masking).
+
+**Contractive AE**: Adds a penalty on the Jacobian of the encoder, encouraging the learned representation to be locally invariant:
+$$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \left\|\frac{\partial f_\phi(x)}{\partial x}\right\|_F^2$$
+
+### Variational Autoencoder (VAE)
+
+The VAE replaces the deterministic encoder with a probabilistic one. Instead of mapping $x$ to a single point $z$, it maps to a distribution:
+
+**Encoder** outputs parameters of a Gaussian:
+$$q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \text{diag}(\sigma_\phi^2(x)))$$
+
+**Decoder** reconstructs from a sample:
+$$p_\theta(x|z) = \mathcal{N}(x; \mu_\theta(z), \sigma^2 I) \quad \text{(for continuous data)}$$
+
+or a Bernoulli distribution for binary data.
+
+**Training objective**: Maximize the Evidence Lower Bound (ELBO):
+$$\mathcal{L}(\phi, \theta; x) = \underbrace{\mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{reconstruction}} - \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{regularization}}$$
+
+where $p(z) = \mathcal{N}(0, I)$ is the prior.
+
+**The two terms:**
+- **Reconstruction term**: How well can we reconstruct $x$ from a sample $z \sim q_\phi(z|x)$?
+- **KL divergence term**: How close is the posterior $q_\phi(z|x)$ to the prior $p(z)$? This regularizes the latent space to be smooth and centered.
+
+For a Gaussian encoder and standard normal prior, the KL divergence has a closed form:
+$$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+
+### The Reparameterization Trick
+
+The problem: we need to backpropagate through a sampling step $z \sim \mathcal{N}(\mu, \sigma^2)$, but sampling is not differentiable.
+
+The solution: reparameterize $z$ as a deterministic function of a noise variable:
+$$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+
+Now $z$ is differentiable with respect to $\mu$ and $\sigma$, and the randomness is pushed to $\epsilon$, which doesn't need gradients.
+
+### Conditional VAE (CVAE)
+
+Extends the VAE by conditioning on additional information $c$ (e.g., class label):
+$$q_\phi(z|x, c), \quad p_\theta(x|z, c)$$
+
+This allows controlled generation: sample $z$ from the prior and specify $c$ to generate data with desired attributes.
+
+### $\beta$-VAE
+
+Adds a weight $\beta > 1$ to the KL term:
+$$\mathcal{L} = \mathbb{E}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) \| p(z))$$
+
+Higher $\beta$ encourages more disentangled representations, where each latent dimension captures an independent factor of variation, at the cost of reconstruction quality.
+
+## Key Equations
+
+### ELBO (Evidence Lower Bound)
+
+$$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{KL}(q_\phi(z|x) \| p(z))$$
+
+**Variables:**
+- $x$: Input data
+- $z$: Latent variable
+- $\phi$: Encoder parameters
+- $\theta$: Decoder parameters
+- $q_\phi(z|x)$: Approximate posterior (encoder)
+- $p_\theta(x|z)$: Likelihood (decoder)
+- $p(z)$: Prior over latent space
+
+### KL Divergence for Gaussian $q_\phi(z|x)$ vs $\mathcal{N}(0, I)$
+
+$$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+
+### Reparameterization
+
+$$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+
+Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each forward pass.
+
+### Reconstruction Loss (Gaussian decoder)
+
+$$\log p_\theta(x|z) = -\frac{1}{2\sigma^2} \|x - \mu_\theta(z)\|^2 + \text{const}$$
+
+For unit variance, this simplifies to MSE loss.
+
+### VAE Total Loss
+
+$$\mathcal{L} = \underbrace{\frac{1}{N}\sum_{i=1}^{N} \|x_i - \hat{x}_i\|^2}_{\text{MSE reconstruction}} + \underbrace{\frac{1}{N}\sum_{i=1}^{N} \left(-\frac{1}{2}\sum_{j=1}^{d_z}(1 + \log \sigma_{ij}^2 - \mu_{ij}^2 - \sigma_{ij}^2)\right)}_{\text{KL regularization}}$$
+
+## Code Implementation
+
+### PyTorch
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class Autoencoder(nn.Module):
+    def __init__(self, input_dim, latent_dim):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            nn.Linear(input_dim, 256),
+            nn.ReLU(),
+            nn.Linear(256, 128),
+            nn.ReLU(),
+            nn.Linear(128, latent_dim),
+        )
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 128),
+            nn.ReLU(),
+            nn.Linear(128, 256),
+            nn.ReLU(),
+            nn.Linear(256, input_dim),
+            nn.Sigmoid(),  # for [0, 1] pixel values
+        )
+
+    def forward(self, x):
+        z = self.encoder(x)
+        return self.decoder(z), z
+
+
+class VAE(nn.Module):
+    def __init__(self, input_dim, latent_dim):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            nn.Linear(input_dim, 512),
+            nn.ReLU(),
+            nn.Linear(512, 256),
+            nn.ReLU(),
+        )
+        self.fc_mu = nn.Linear(256, latent_dim)
+        self.fc_logvar = nn.Linear(256, latent_dim)
+
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 256),
+            nn.ReLU(),
+            nn.Linear(256, 512),
+            nn.ReLU(),
+            nn.Linear(512, input_dim),
+            nn.Sigmoid(),
+        )
+
+    def encode(self, x):
+        h = self.encoder(x)
+        return self.fc_mu(h), self.fc_logvar(h)
+
+    def reparameterize(self, mu, logvar):
+        std = torch.exp(0.5 * logvar)
+        eps = torch.randn_like(std)
+        return mu + eps * std
+
+    def decode(self, z):
+        return self.decoder(z)
+
+    def forward(self, x):
+        mu, logvar = self.encode(x)
+        z = self.reparameterize(mu, logvar)
+        return self.decode(z), mu, logvar
+
+
+def vae_loss(recon_x, x, mu, logvar, beta=1.0):
+    """
+    VAE loss = reconstruction + beta * KL divergence.
+    """
+    # Reconstruction: binary cross-entropy
+    recon_loss = F.binary_cross_entropy(recon_x, x, reduction='sum')
+
+    # KL divergence: -0.5 * sum(1 + log(sigma^2) - mu^2 - sigma^2)
+    kl_loss = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
+
+    return recon_loss + beta * kl_loss
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+class VAECell:
+    """Simplified VAE with 1-hidden-layer encoder and decoder."""
+
+    def __init__(self, input_dim, hidden_dim, latent_dim):
+        scale_e = np.sqrt(2.0 / (input_dim + hidden_dim))
+        self.W_enc = np.random.randn(hidden_dim, input_dim) * scale_e
+        self.b_enc = np.zeros(hidden_dim)
+        self.W_mu = np.random.randn(latent_dim, hidden_dim) * np.sqrt(2.0 / (hidden_dim + latent_dim))
+        self.b_mu = np.zeros(latent_dim)
+        self.W_logvar = np.random.randn(latent_dim, hidden_dim) * np.sqrt(2.0 / (hidden_dim + latent_dim))
+        self.b_logvar = np.zeros(latent_dim)
+
+        scale_d = np.sqrt(2.0 / (latent_dim + hidden_dim))
+        self.W_dec1 = np.random.randn(hidden_dim, latent_dim) * scale_d
+        self.b_dec1 = np.zeros(hidden_dim)
+        self.W_dec2 = np.random.randn(input_dim, hidden_dim) * np.sqrt(2.0 / (hidden_dim + input_dim))
+        self.b_dec2 = np.zeros(input_dim)
+
+    def sigmoid(self, x):
+        return 1.0 / (1.0 + np.exp(-np.clip(x, -500, 500)))
+
+    def encode(self, x):
+        h = np.maximum(0, self.W_enc @ x + self.b_enc)  # ReLU
+        mu = self.W_mu @ h + self.b_mu
+        logvar = self.W_logvar @ h + self.b_logvar
+        return mu, logvar
+
+    def reparameterize(self, mu, logvar):
+        std = np.exp(0.5 * logvar)
+        eps = np.random.randn(*mu.shape)
+        return mu + std * eps
+
+    def decode(self, z):
+        h = np.maximum(0, self.W_dec1 @ z + self.b_dec1)
+        return self.sigmoid(self.W_dec2 @ h + self.b_dec2)
+
+    def forward(self, x):
+        mu, logvar = self.encode(x)
+        z = self.reparameterize(mu, logvar)
+        x_recon = self.decode(z)
+        return x_recon, mu, logvar, z
+
+    def compute_loss(self, x, x_recon, mu, logvar):
+        # Binary cross-entropy reconstruction
+        x_recon = np.clip(x_recon, 1e-7, 1 - 1e-7)
+        recon = -np.sum(x * np.log(x_recon) + (1 - x) * np.log(1 - x_recon))
+
+        # KL divergence
+        kl = -0.5 * np.sum(1 + logvar - mu**2 - np.exp(logvar))
+
+        return recon + kl, recon, kl
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "What is the ELBO and why do we use it instead of maximizing $\log p(x)$ directly?" — $\log p(x) = \log \int p(x|z)p(z)dz$ is intractable. The ELBO is a tractable lower bound. Maximizing it pushes up the true log-likelihood.
+- "Explain the reparameterization trick." — Instead of sampling $z \sim \mathcal{N}(\mu, \sigma^2)$ (non-differentiable), use $z = \mu + \sigma \odot \epsilon$ where $\epsilon \sim \mathcal{N}(0, I)$. Now gradients flow through $\mu$ and $\sigma$.
+- "Why is the KL term a regularizer?" — Without it, the encoder could learn to encode each input into a tiny, isolated region of latent space. The KL term forces the posterior to stay close to the prior, ensuring the latent space is smooth and continuous.
+- "VAE vs GAN — when to use which?" — VAEs: stable training, good for representation learning, density estimation. GANs: sharper images, better for high-quality generation. VAEs optimize a tractable objective; GANs use adversarial training.
+
+**What they look for:**
+- Deep understanding of why the ELBO is a lower bound and what each term does
+- Ability to derive the KL divergence for Gaussians
+- Knowledge of the reparameterization trick and why it's necessary
+- Understanding of the trade-off between reconstruction quality and latent space regularity
+
+## Common Follow-Up Questions
+
+1. **Why does the VAE produce blurry images?** — The reconstruction loss (MSE/BCE) averages over possible outputs. For a given $z$, the optimal prediction is the mean of all plausible outputs, which is blurry. GANs avoid this by learning a discriminator instead of pixel-wise loss.
+2. **What happens if you set $\beta \to 0$?** — The KL term vanishes, and the VAE degenerates into a regular autoencoder. The latent space becomes unstructured — you can't sample from it meaningfully.
+3. **What is posterior collapse?** — The decoder becomes so powerful that it ignores $z$, and the encoder learns $q_\phi(z|x) \approx p(z)$ for all $x$. The KL term becomes zero, and the latent code carries no information. Solutions: KL annealing, free bits, weaker decoders.
+4. **How do you use a VAE for generation?** — Sample $z \sim \mathcal{N}(0, I)$ and pass it through the decoder. If the VAE is well-trained, any point in the latent space should decode to a realistic sample.
+5. **What is the information bottleneck interpretation?** — The KL term limits how much information about $x$ can be encoded in $z$. This forces the encoder to keep only the most important features, acting as an information bottleneck.
+
+## Common Mistakes & Misconceptions
+
+- **Confusing the ELBO with the true log-likelihood**: The ELBO is a lower bound. A higher ELBO implies higher $\log p(x)$, but they're not equal. The gap is the KL between the true posterior and the approximate posterior.
+- **Not understanding the reparameterization trick**: Some people think it makes sampling differentiable. It doesn't — sampling is still stochastic. It makes the *parameters* of the distribution ($\mu$, $\sigma$) differentiable with respect to the loss.
+- **Using MSE loss for non-Gaussian data**: MSE assumes Gaussian decoder noise. For binary data (e.g., MNIST), use binary cross-entropy. For categorical data, use categorical cross-entropy.
+- **Thinking the latent space is always Gaussian**: The prior $p(z)$ is Gaussian by design, but the learned posterior $q_\phi(z|x)$ can be complex. You can also use other priors (mixture of Gaussians, normalizing flows).
+- **Ignoring posterior collapse**: If the KL term goes to zero during training, the model has collapsed. Monitor the KL term separately and use KL annealing if needed.
+
+## Connections
+
+- **[Transformers](transformers.md)**: VAE-Transformer hybrids are used for text generation, dialogue systems, and music generation.
+- **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: Sequence VAEs use RNN encoders and decoders for text and time series generation.
+- **[Graph Neural Networks](graph-neural-networks.md)**: Graph VAEs and VGAEs learn node embeddings for link prediction and graph generation.
+- **[Regularization](../ml-fundamentals/regularization.md)**: The KL term in VAEs acts as a regularizer on the latent space, analogous to weight decay in supervised learning.
+- **[Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)**: Autoencoders are a nonlinear generalization of PCA. With a linear encoder and decoder and MSE loss, a vanilla autoencoder learns the same subspace as PCA.
+- **[Information-Theoretic ML](../../math-foundations/information-theory/information-theoretic-ml.md)**: Full ELBO derivation, variational inference theory, and the information-theoretic interpretation of the VAE objective.

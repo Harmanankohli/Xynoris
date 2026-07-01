@@ -1,0 +1,244 @@
+---
+title: Dropout & Regularization
+tags:
+  - training-practices
+  - "difficulty: intermediate"
+  - "company: google"
+  - "company: meta"
+---
+
+# Dropout & Regularization
+
+## TL;DR
+
+Dropout randomly zeroes neuron activations during training, forcing the network to learn redundant representations and preventing co-adaptation. Along with weight decay (L2 regularization), early stopping, and data augmentation, dropout is a core tool for combating overfitting in deep networks.
+
+## Intuition
+
+Imagine a team project where any team member might call in sick on any given day. If the team always works together, they might develop dependencies: "Alice always handles the math, Bob always handles the writing." But if anyone can be absent, each member must develop a broader skill set. The team becomes more robust because no single person is irreplaceable.
+
+Dropout does the same thing to neurons. By randomly silencing neurons during training, each neuron must learn features that are useful on their own, not just in the context of specific other neurons. This prevents the network from memorizing training data through fragile neuron co-adaptations.
+
+!!! tip "Analogy"
+    Dropout is like studying for an exam by randomly removing your notes each day. You cannot rely on any single page, so you internalize the concepts more deeply.
+
+## How It Works
+
+### Step 1: Forward Pass with Random Masking
+
+During each training forward pass, each neuron in a dropout layer is independently set to zero with probability $p$ (the dropout rate). The remaining activations are scaled up by $\frac{1}{1-p}$ to keep the expected activation magnitude the same.
+
+### Step 2: Backward Pass Through the Same Mask
+
+The same binary mask used in the forward pass is applied during backpropagation. Gradients only flow through neurons that were not dropped.
+
+### Step 3: Inference (No Dropout)
+
+At test time, dropout is disabled. All neurons are active, and the scaling applied during training ensures the expected output matches. Some frameworks (like PyTorch) scale at training time instead, so inference uses raw activations.
+
+### L2 Regularization (Weight Decay)
+
+L2 regularization adds a penalty term proportional to the square of the weight values. This discourages large weights, pushing the model toward simpler solutions. The gradient update shrinks weights toward zero at every step.
+
+### Early Stopping
+
+Monitor validation loss during training and stop when it begins to increase while training loss continues to decrease. This prevents the model from overfitting to the training distribution.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    subgraph "Training (with dropout, p=0.5)"
+        I[Input] --> N1[Neuron 1: ON]
+        I --> N2[Neuron 2: OFF]
+        I --> N3[Neuron 3: ON]
+        I --> N4[Neuron 4: OFF]
+        N1 --> O[Output]
+        N3 --> O
+    end
+    subgraph "Inference (all neurons active)"
+        I2[Input] --> A1[Neuron 1]
+        I2 --> A2[Neuron 2]
+        I2 --> A3[Neuron 3]
+        I2 --> A4[Neuron 4]
+        A1 --> O2[Output]
+        A2 --> O2
+        A3 --> O2
+        A4 --> O2
+    end
+```
+
+## Key Equations
+
+1. **Dropout Forward Pass (Training):**
+   $$\tilde{h}_i = \frac{m_i \cdot h_i}{1 - p}$$
+   - $h_i$: activation of neuron $i$
+   - $m_i \sim \text{Bernoulli}(1-p)$: binary mask (1 = keep, 0 = drop)
+   - $p$: dropout probability (fraction of neurons to zero)
+   - $\frac{1}{1-p}$: inverted scaling (so expected value is preserved)
+
+2. **L2 Regularization (Weight Decay):**
+   $$L_{\text{total}} = L_{\text{data}} + \frac{\lambda}{2} \|\theta\|_2^2$$
+   $$\nabla_\theta L_{\text{total}} = \nabla_\theta L_{\text{data}} + \lambda \theta$$
+   - $L_{\text{data}}$: original loss (e.g., cross-entropy)
+   - $\lambda$: regularization strength (hyperparameter)
+   - $\theta$: model parameters (weights)
+   - $\|\theta\|_2^2 = \sum_j \theta_j^2$: sum of squared weights
+
+3. **L1 Regularization (Lasso):**
+   $$L_{\text{total}} = L_{\text{data}} + \lambda \|\theta\|_1$$
+   - $\|\theta\|_1 = \sum_j |\theta_j|$: sum of absolute weights
+   - Encourages sparsity (drives some weights exactly to zero)
+
+4. **Elastic Net (L1 + L2):**
+   $$L_{\text{total}} = L_{\text{data}} + \lambda_1 \|\theta\|_1 + \frac{\lambda_2}{2} \|\theta\|_2^2$$
+
+## Code Implementation
+
+### Using PyTorch
+
+```python
+import torch
+import torch.nn as nn
+
+class RegularizedMLP(nn.Module):
+    def __init__(self, input_dim, hidden_dim, output_dim, dropout_p=0.5):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(input_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(p=dropout_p),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(p=dropout_p),
+            nn.Linear(hidden_dim, output_dim),
+        )
+
+    def forward(self, x):
+        return self.net(x)
+
+# Training with L2 regularization (weight_decay in optimizer)
+model = RegularizedMLP(784, 256, 10, dropout_p=0.5)
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+
+criterion = nn.CrossEntropyLoss()
+for epoch in range(num_epochs):
+    model.train()  # Enable dropout
+    for x_batch, y_batch in train_loader:
+        logits = model(x_batch)
+        loss = criterion(logits, y_batch)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+    model.eval()  # Disable dropout for validation
+    with torch.no_grad():
+        val_loss = sum(
+            criterion(model(x), y) for x, y in val_loader
+        ) / len(val_loader)
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+class DropoutLayer:
+    """Dropout layer with inverted scaling."""
+    def __init__(self, p=0.5):
+        self.p = p
+        self.mask = None
+        self.training = True
+
+    def forward(self, x):
+        if self.training:
+            self.mask = (np.random.rand(*x.shape) > self.p).astype(np.float32)
+            return x * self.mask / (1 - self.p)
+        return x
+
+    def backward(self, grad_output):
+        if self.training:
+            return grad_output * self.mask / (1 - self.p)
+        return grad_output
+
+
+class L2RegularizedLinear:
+    """Linear layer with L2 regularization gradients."""
+    def __init__(self, in_features, out_features, l2_lambda=1e-4):
+        self.W = np.random.randn(in_features, out_features) * np.sqrt(2.0 / in_features)
+        self.b = np.zeros(out_features)
+        self.l2_lambda = l2_lambda
+        self.x = None
+
+    def forward(self, x):
+        self.x = x
+        return x @ self.W + self.b
+
+    def backward(self, grad_output, lr):
+        batch_size = grad_output.shape[0]
+        grad_W = (self.x.T @ grad_output) / batch_size + self.l2_lambda * self.W
+        grad_b = grad_output.mean(axis=0)
+        grad_input = grad_output @ self.W.T
+        self.W -= lr * grad_W
+        self.b -= lr * grad_b
+        return grad_input
+
+
+def early_stop(train_losses, val_losses, patience=5):
+    """Return True if validation loss has not improved for `patience` epochs."""
+    if len(val_losses) < patience + 1:
+        return False
+    recent_best = min(val_losses[-(patience + 1):])
+    return val_losses[-1] > recent_best
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - Why dropout prevents co-adaptation of neurons (not just "it reduces overfitting")
+    - The difference between training-time and inference-time behavior, and the scaling strategy
+    - How weight decay, dropout, and data augmentation are complementary, not interchangeable
+    - When dropout is less effective (e.g., with batch normalization, in convolutional layers)
+    - The connection between dropout and ensemble methods (dropout as approximate model averaging)
+
+**Common question phrasings:**
+
+- "Explain dropout. Why does it work?"
+- "What is the difference between L1 and L2 regularization?"
+- "Your model has low training loss but high validation loss. What do you try?"
+- "Does dropout work well with batch normalization? Why or why not?"
+
+## Common Follow-Up Questions
+
+- **Q: Why scale activations during training instead of at inference?**
+  A: Both approaches are equivalent in expectation. PyTorch uses "inverted dropout" (scale at training time) so that inference is a simple forward pass with no extra computation. This is preferred for deployment efficiency.
+
+- **Q: What dropout rate should I use?**
+  A: Common defaults are 0.5 for fully connected layers and 0.1–0.2 for convolutional layers. Higher dropout rates are used when the model is very large relative to the dataset. Always tune on a validation set.
+
+- **Q: Why is dropout less common in modern architectures?**
+  A: Batch normalization provides its own regularization effect by adding noise through batch statistics. Many modern architectures (ResNets, Vision Transformers) use less or no dropout, relying on BN, data augmentation, and weight decay instead.
+
+- **Q: How does dropout relate to ensemble methods?**
+  A: Dropout training can be viewed as training an exponential number of thinned sub-networks that share parameters. At inference time, using all weights with scaling approximates the geometric average of all these sub-networks' predictions.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Forgetting to call `model.eval()` at inference time. Dropout must be disabled during evaluation; otherwise predictions are random.
+    - **Mistake:** Using dropout in every layer including the output layer. Dropout on the output layer corrupts predictions.
+    - **Mistake:** Assuming dropout and weight decay are redundant. They regularize differently: dropout adds stochasticity, weight decay penalizes parameter magnitude.
+    - **Mistake:** Applying dropout after convolutional layers without caution. Early convolutional layers extract low-level features that are already quite general; heavy dropout there hurts more than helps.
+    - **Mistake:** Not realizing that batch normalization already regularizes. Adding dropout on top of BN may not help and can sometimes hurt.
+
+## Connections
+
+- **Prerequisite:** [Activation Functions](../neural-network-basics/activation-functions.md), [Loss Functions](../neural-network-basics/loss-functions.md)
+- **Related:** [Batch Normalization](../optimization/batch-normalization.md), [Data Augmentation](./data-augmentation.md), [Bias-Variance Tradeoff](../../ml-fundamentals/bias-variance-tradeoff.md)
+- **Next:** [Learning Rate Schedules](../optimization/learning-rate-schedules.md), [Weight Initialization](../neural-network-basics/weight-initialization.md)
+
+## References
+
+- [Dropout: A Simple Way to Prevent Neural Networks from Overfitting](https://jmlr.org/papers/v15/srivastava14a.html) — Srivastava et al., 2014
+- [Regularization and Variable Selection via the Elastic Net](https://doi.org/10.1111/j.1467-9868.2005.00503.x) — Zou & Hastie, 2005
+- [Dropout as a Bayesian Approximation](https://arxiv.org/abs/1506.02142) — Gal & Ghahramani, 2016

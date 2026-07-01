@@ -1,0 +1,251 @@
+# Design an Ad Click Prediction System
+
+## Problem Statement
+
+Design an ad click-through rate (CTR) prediction system for a digital advertising platform serving 10B+ ad impressions per day. The system must predict the probability of a user clicking on a given ad in real-time, with inference latency under 10ms at the 99th percentile. The prediction feeds into an auction mechanism that determines ad ranking and pricing.
+
+## Clarifying Questions to Ask
+
+- **Auction mechanism**: Is this a first-price or second-price (GSP/VCG) auction? The CTR prediction directly determines bid ranking and cost-per-click.
+- **Ad types**: Are we predicting for display ads, search ads, video ads, or native ads? Each has different feature sets and user interaction patterns.
+- **Cold start**: How do we handle new ads with no impression history and new advertisers?
+- **Feature freshness**: How important is real-time feature freshness (e.g., user's last 5 minutes of behavior) vs. offline features?
+- **Calibration requirements**: Does the predicted probability need to be well-calibrated (i.e., if we predict 2% CTR, is it actually 2%)? This is critical for auction fairness and billing.
+
+## High-Level Architecture
+
+```mermaid
+graph LR
+    A[Ad Request<br/>10B+ /day] --> B[Ad Server]
+    B --> C[User Feature<br/>Fetch - Redis]
+    B --> D[Ad Feature<br/>Fetch - Redis]
+    B --> E[Context Feature<br/>Computation]
+    C --> F[CTR Prediction<br/>Model Service]
+    D --> F
+    E --> F
+    F --> G[Auction Engine]
+    G --> H[Ad Selection<br/>& Pricing]
+    H --> I[Serve Ad to User]
+    
+    J[Click/Impression<br/>Events] --> K[Kafka Stream]
+    K --> L[Feature Pipeline<br/>Flink]
+    L --> M[Feature Store<br/>Redis + Offline]
+    K --> N[Training Data<br/>Pipeline]
+    N --> O[Model Training<br/>GPU Cluster]
+    O --> P[Model Registry]
+    P --> F
+    
+    K --> Q[Real-Time<br/>Feature Updates]
+    Q --> M
+```
+
+## Step 1: Problem Formulation
+
+### ML Framing
+
+This is a **binary classification** problem: given (user, ad, context), predict P(click = 1). The prediction must be:
+- **Accurate**: High AUC to distinguish clicked vs. non-clicked ads.
+- **Well-calibrated**: Predicted probabilities should match observed click rates. This is critical because the ad auction multiplies bid × predicted CTR to determine ranking. Miscalibration leads to suboptimal auction outcomes and advertiser distrust.
+- **Fast**: <10ms inference per ad candidate, scoring 100-500 candidates per request.
+
+### Objective Function
+
+- **Primary**: Binary cross-entropy with calibration-aware training.
+- **Weighted loss**: Weight positive examples (clicks) higher to handle class imbalance (~2-5% CTR across most ad formats).
+- **Calibration loss term**: Add a post-hoc calibration layer (temperature scaling or isotonic regression) to ensure predicted probabilities are well-calibrated.
+- **Auxiliary objectives**: Multi-task learning with secondary heads for conversion prediction and engagement prediction (view time, interaction).
+
+### Evaluation Metrics
+
+| Offline | Online |
+|---------|--------|
+| AUC-ROC (discrimination) | Revenue per thousand impressions (RPM) |
+| Log-loss (calibration) | Actual vs. predicted CTR (calibration curve) |
+| Calibration error (ECE) | Advertiser ROI / ROAS |
+| NDCG (ranking quality) | User experience metrics (ad load tolerance) |
+| Per-segment AUC (by ad format, user type) | Fill rate, coverage |
+
+## Step 2: Data
+
+### Data Sources
+
+- **Impression logs**: 10B+ impressions/day. Each log contains: user ID, ad ID, ad creative features, targeting features, position, device, timestamp, and click/no-click label.
+- **User behavior**: Search history, browsing history, purchase history, app usage, demographic data (age, gender, location).
+- **Ad features**: Advertiser ID, campaign ID, creative type (text, image, video), targeting criteria, bid amount, historical CTR, ad quality score.
+- **Context features**: Page content (for contextual targeting), time of day, day of week, device type, OS, browser, ad position on page.
+- **Cross features**: User-advertiser historical interaction, user-category interest, user-device-preferred ad format.
+
+### Feature Engineering
+
+- **User features (200+)**:
+  - Demographics: age_bucket, gender, country, city.
+  - Behavioral: 7-day click count, 30-day purchase count, top-5 clicked ad categories, average session duration, clicks-per-impression ratio.
+  - Real-time: last 10 clicked ads, last 5 searched queries, session depth, time since last click.
+
+- **Ad features (100+)**:
+  - Creative: ad_format, has_video, image_count, text_length, headline_sentiment.
+  - Performance: 7-day CTR, 30-day CTR, impression count, click count, conversion rate.
+  - Advertiser: advertiser_tier, account_age, historical_spend, category.
+
+- **Context features (50+)**:
+  - Page: content_category, page_quality_score, ad_density.
+  - Session: hour_of_day, day_of_week, is_weekend, is_holiday.
+  - Device: device_type, screen_size, connection_type.
+
+- **Cross features (100+)**:
+  - User-ad: user_has_clicked_advertiser_before, user_category_affinity_score.
+  - User-context: user_hour_activity_pattern, user_device_preference.
+  - Ad-context: ad_position_ctr (historical CTR at this position), ad_page_category_relevance.
+
+### Labeling
+
+- **Positive**: User clicked the ad.
+- **Negative**: Ad was shown but not clicked. Note: position bias exists — ads shown first get more clicks. Address with position-aware modeling or inverse propensity weighting.
+- **Delayed feedback**: Some conversions happen hours/days after the click. Use a separate conversion prediction model with delayed labels.
+
+## Step 3: Model
+
+### Model Architecture
+
+**Primary model: Deep & Cross Network v2 (DCN-V2)**
+- **Why DCN-V2**: Explicitly models feature interactions via cross layers while maintaining a deep network for higher-order interactions. Handles 400+ sparse and dense features efficiently. Industry standard for CTR prediction (used at Google, Microsoft, Meta).
+- **Architecture**:
+  - **Embedding layer**: Each sparse feature mapped to a 16-64 dimensional embedding. ~10M embedding parameters.
+  - **Cross network**: 4 cross layers that learn explicit polynomial feature interactions up to order 4+.
+  - **Deep network**: 5-layer MLP (1024 → 512 → 256 → 128 → 64) with ReLU and dropout.
+  - **Output**: Cross and deep outputs concatenated → single sigmoid for CTR.
+  - **Multi-task heads**: Shared bottom with separate towers for CTR (primary), conversion (secondary), and engagement (tertiary).
+- **Total parameters**: ~100M (mostly embeddings).
+- **Training**: Distributed training on 32x A100 GPUs, Adam optimizer, batch size 8192. Trained on 30 days of data (~300B examples). Retrain daily with incremental fine-tuning.
+
+### Why Not Other Models
+
+- **Wide & Deep**: Good but cross network in DCN-V2 learns feature interactions more efficiently than the wide component.
+- **DeepFM**: Similar to DCN-V2 but FM component is limited to second-order interactions. Cross network generalizes to higher orders.
+- **DIN (Deep Interest Network)**: Better for capturing sequential user behavior, but adds latency for attention computation. Use as a variant for retargeting campaigns where user behavior sequence is critical.
+- **Tree-based models**: Too slow for 400+ sparse features with embedding lookups. XGBoost can't handle high-cardinality categorical features as elegantly as deep models.
+
+### Calibration
+
+- **Temperature scaling**: Learn a single temperature parameter on a held-out calibration set. Apply `calibrated_prob = sigmoid(logit / temperature)` post-inference.
+- **Isotonic regression**: Non-parametric calibration. Fit a piecewise constant function on validation set predictions vs. observed CTR.
+- **Bucket calibration**: Group predictions into 100 buckets. For each bucket, adjust the predicted CTR to match the observed CTR. Apply corrections at serving time.
+
+## Step 4: Serving & Inference
+
+### Serving Flow
+
+```
+Ad request (10B+ /day ≈ 120K QPS peak)
+  → Ad Server receives request
+  → Candidate retrieval (return 100-500 candidate ads)
+  → Parallel feature fetch:
+      → User features from Redis: <2ms
+      → Ad features from Redis: <2ms
+      → Context features computed inline: <1ms
+  → Feature assembly: <1ms
+  → CTR model inference (batched, ONNX): <5ms for 500 candidates
+  → Auction: rank by bid × pCTR, determine winners and prices: <1ms
+  → Serve winning ad
+  → Total: <15ms p99
+```
+
+### Scale Numbers
+
+| Metric | Value |
+|--------|-------|
+| Ad impressions/day | 10B+ |
+| Peak QPS | 120K |
+| Inference latency p99 | 10ms |
+| Candidates per request | 100-500 |
+| Features per (user, ad) pair | 400+ |
+| Embedding table size | ~10M entries × 32-d avg = ~1.2GB |
+| Model parameters | ~100M |
+| Feature store (Redis) | 5TB, 50 nodes |
+| Training data/day | 10B+ examples |
+| Retraining frequency | Daily (incremental), weekly (full) |
+
+### Infrastructure
+
+- **Model serving**: ONNX Runtime with INT8 quantization for embedding lookup and MLP. GPU serving (A10G) for batched inference when latency budget allows. CPU serving (ONNX) for ultra-low-latency paths.
+- **Feature store**: Redis cluster (50 nodes, 5TB). User features updated in real-time via Flink. Ad features updated hourly via batch pipeline.
+- **A/B testing infrastructure**: Multi-layer experimentation. Model experiments (new architectures, features) and system experiments (different candidate retrieval, auction mechanics) run independently.
+
+## Step 5: Evaluation & Iteration
+
+### Offline Evaluation
+
+- **Test set**: Last 3 days of data (ad CTR patterns shift quickly).
+- **Primary metric**: AUC-ROC. Target: >0.78 for display ads, >0.85 for search ads.
+- **Calibration**: Expected Calibration Error (ECE) < 0.01. Plot calibration curve weekly.
+- **Segment analysis**: AUC by ad format, user segment, advertiser tier, traffic source.
+
+### A/B Testing
+
+- **Online metrics**: RPM (revenue per 1000 impressions), actual CTR, advertiser ROAS, user engagement (time on site, return rate).
+- **Calibration monitoring**: Track predicted vs. actual CTR daily. Alert if ratio deviates >5%.
+- **Experiment velocity**: Run 10-20 concurrent experiments (feature additions, architecture changes, threshold tuning) with proper traffic isolation.
+
+### Monitoring
+
+- **Model staleness**: If AUC drops >0.5% on the daily evaluation set, trigger retraining.
+- **Feature drift**: Monitor distribution of top-20 features daily. Alert on significant shifts.
+- **Serving latency**: Per-stage latency breakdown. Alert if inference p99 > 10ms.
+
+## Step 6: Edge Cases & Scale
+
+### Cold Start (New Ads)
+
+- New ads have no historical CTR. Use:
+  - Advertiser historical CTR as prior.
+  - Ad creative features (image quality, text sentiment) to predict initial CTR.
+  - Similar ad retrieval (find ads with similar creative/targeting and use their CTR as warm start).
+  - Thompson sampling or epsilon-greedy exploration to gather initial data.
+
+### Cold Start (New Users)
+
+- New users have no behavioral history. Use:
+  - Contextual features (page content, device, location) for initial targeting.
+  - Population-level CTR priors for user segments.
+  - Rapidly update user feature vector after first few interactions via real-time feature pipeline.
+
+### Calibration Drift
+
+- Auction fairness requires well-calibrated predictions. If calibration drifts:
+  - Apply post-hoc isotonic regression on a daily calibration set.
+  - Monitor calibration by advertiser — if one advertiser's predicted CTR consistently exceeds actual CTR, they're being overcharged.
+
+### Feature Freshness
+
+- Real-time features (last 5 clicks, current session behavior) are highly predictive. Ensure:
+  - Feature store updates within 1 second of event.
+  - Feature serving latency <2ms from Redis.
+  - Fallback to offline features if real-time features are stale (>5 minutes).
+
+### Extreme Scale
+
+- 10B impressions/day requires 50K+ CPU cores for inference. Use:
+  - INT8 quantization for 2-4x throughput improvement.
+  - Model pruning (remove 30-50% of embedding entries with lowest frequency).
+  - Hierarchical scoring: cheap model scores all 500 candidates, expensive model reranks top-50.
+
+## Common Mistakes
+
+1. **Not calibrating predictions**: A model with high AUC but poor calibration will break the auction. An ad with predicted 5% CTR but actual 2% CTR means the advertiser is overpaying by 2.5x.
+2. **Ignoring position bias**: Ads at the top of the page get more clicks regardless of relevance. Use position-aware features during training and evaluate CTR at the same position.
+3. **Stale features**: Using yesterday's user features when real-time features are 10x more predictive. Invest in streaming feature pipeline.
+4. **Training on all impressions equally**: Rare ad formats and long-tail advertisers have less data. Use stratified sampling or upweight rare segments to avoid a model that only works for display ads from large advertisers.
+5. **Not multi-tasking**: Click, conversion, and engagement signals are correlated. Multi-task learning shares information across tasks and improves each individual prediction.
+
+## 30-Minute Walkthrough Outline
+
+| Time | Section | Key Points |
+|------|---------|------------|
+| 0-3 min | Problem & Requirements | 10B impressions/day, 120K QPS, 10ms p99, calibration critical |
+| 3-7 min | ML Framing | Binary classification, calibration-aware, multi-task (CTR + conversion) |
+| 7-12 min | Features | 400+ features: user behavioral, ad performance, context, cross features |
+| 12-17 min | Model | DCN-V2, 100M params, cross + deep layers, calibration via temperature scaling |
+| 17-21 min | Serving | ONNX INT8, Redis feature store, <15ms end-to-end |
+| 21-25 min | Training | 300B examples, daily retrain, distributed GPU training |
+| 25-28 min | Evaluation | AUC + calibration error, A/B with RPM, calibration monitoring |
+| 28-30 min | Edge Cases | Cold start (ads + users), calibration drift, position bias |

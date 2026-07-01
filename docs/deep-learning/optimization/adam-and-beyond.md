@@ -1,0 +1,205 @@
+# Adam & Beyond
+
+## TL;DR
+
+Adam combines momentum (first moment) with per-parameter adaptive learning rates (second moment) to create an optimizer that works well out of the box on most problems. AdamW fixes Adam's incorrect weight decay implementation, and LAMB enables large-batch training for transformers. These adaptive methods trade generalization ability for faster convergence compared to plain SGD.
+
+## Intuition
+
+Think of navigating a mountain range in fog. SGD+momentum walks downhill with a consistent stride, good for wide valleys but slow on rough terrain. Adam is a hiker who adapts step size to the terrain: on steep, rocky slopes (large, noisy gradients), it takes small careful steps; on gentle meadows (small, consistent gradients), it takes big confident strides. Each parameter gets its own step size based on its historical gradient behavior. AdamW is the same hiker but carries a backpack that gets lighter over time in a principled way (decoupled weight decay). LAMB is what you need when a whole team of hikers (large batch) needs to stay coordinated.
+
+## How It Works
+
+### Adam (Adaptive Moment Estimation, Kingma & Ba, 2014)
+
+Adam maintains two exponential moving averages per parameter:
+
+1. **First moment** ($m_t$): the mean of gradients (like momentum)
+2. **Second moment** ($v_t$): the mean of squared gradients (like RMSProp)
+
+**Update rules:**
+
+$$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+$$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+
+Since $m_0 = 0$ and $v_0 = 0$, these estimates are biased toward zero in early steps. Bias correction compensates:
+
+$$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
+
+The parameter update:
+
+$$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+
+**Default hyperparameters**: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$.
+
+The division by $\sqrt{\hat{v}_t}$ normalizes the update: parameters with large gradient variance get smaller effective learning rates, and parameters with small, consistent gradients get larger ones. This is why Adam "just works" on many problems without learning rate tuning.
+
+### The Adam Generalization Problem
+
+Adam converges faster than SGD but often generalizes worse. The reason: Adam's adaptive rates can lock onto sharp minima. In a sharp minimum, gradients are large around the optimum, so Adam scales down the learning rate aggressively, trapping the optimizer there. SGD's fixed rate lets it bounce out of sharp minima and settle in flat ones that generalize better.
+
+Empirically: Adam dominates for transformers, NLP, and generative models. SGD+momentum dominates for CNNs on vision tasks (ResNet, EfficientNet).
+
+### AdamW (Decoupled Weight Decay, Loshchilov & Hutter, 2019)
+
+Standard Adam implements weight decay as L2 regularization: adding $\lambda \theta_t$ to the gradient before the Adam update. But Adam's adaptive scaling distorts this — the effective weight decay becomes $\lambda / \sqrt{\hat{v}_t}$, which varies per parameter and per step.
+
+AdamW fixes this by applying weight decay directly to the parameters, decoupled from the gradient-based update:
+
+$$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
+
+This is the standard formulation. The weight decay $\lambda \theta_t$ is applied after the Adam step, not mixed into the gradient. This makes weight decay behave consistently, just as it does in SGD+momentum. AdamW is now the default optimizer for training transformers and is what people typically mean when they say "Adam" in modern codebases.
+
+### LAMB (Layer-wise Adaptive Moments for Batch training, You et al., 2019)
+
+LAMB extends AdamW for large-batch training of transformers (e.g., BERT). The problem: scaling the batch size from 256 to 65,536 with a linearly scaled learning rate causes training to diverge, because different layers have vastly different gradient magnitudes.
+
+LAMB adds a layer-wise trust ratio:
+
+$$r_t = \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t$$
+$$\theta_{t+1} = \theta_t - \eta \cdot \phi\left(\frac{\|\theta_t\|}{\|r_t\|}\right) \cdot r_t$$
+
+where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\| / \|r_t\|$ ensures that the update magnitude is proportional to the weight magnitude per layer, preventing any single layer from receiving disproportionately large updates. This allows BERT to train in 76 minutes on 1024 TPUs.
+
+## Key Equations
+
+**Adam first and second moments:**
+$$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+$$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+- $g_t$: gradient at step $t$
+- $\beta_1$: first moment decay (default 0.9)
+- $\beta_2$: second moment decay (default 0.999)
+
+**Bias correction:**
+$$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
+
+**Adam update:**
+$$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+
+**AdamW update (with decoupled weight decay):**
+$$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
+- $\lambda$: weight decay coefficient
+
+**LAMB trust ratio:**
+$$\theta_{t+1} = \theta_t - \eta \cdot \frac{\|\theta_t\|_2}{\|r_t\|_2} \cdot r_t$$
+where $r_t$ is the AdamW-style update.
+
+## Code Implementation
+
+### PyTorch
+
+```python
+import torch
+import torch.nn as nn
+
+# Adam (original, with L2 regularization)
+optimizer = torch.optim.Adam(
+    model.parameters(), lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
+    weight_decay=0.0  # L2 reg applied via gradient, not decoupled
+)
+
+# AdamW (decoupled weight decay — recommended default)
+optimizer = torch.optim.AdamW(
+    model.parameters(), lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
+    weight_decay=0.01  # decoupled from gradient
+)
+
+# For BERT-style training at scale with LAMB
+# PyTorch doesn't have a built-in LAMB; use a third-party implementation
+# or implement it manually (see from-scratch version below)
+```
+
+### From Scratch (Python + NumPy)
+
+```python
+import numpy as np
+
+class Adam:
+    def __init__(self, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8):
+        self.lr = lr
+        self.beta1 = beta1
+        self.beta2 = beta2
+        self.eps = eps
+        self.m = {}
+        self.v = {}
+        self.t = 0
+
+    def step(self, params, grads):
+        self.t += 1
+        for key in params:
+            if key not in self.m:
+                self.m[key] = np.zeros_like(params[key])
+                self.v[key] = np.zeros_like(params[key])
+
+            self.m[key] = self.beta1 * self.m[key] + (1 - self.beta1) * grads[key]
+            self.v[key] = self.beta2 * self.v[key] + (1 - self.beta2) * grads[key] ** 2
+
+            m_hat = self.m[key] / (1 - self.beta1 ** self.t)
+            v_hat = self.v[key] / (1 - self.beta2 ** self.t)
+
+            params[key] -= self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
+
+
+class AdamW(Adam):
+    def __init__(self, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8, weight_decay=0.01):
+        super().__init__(lr, beta1, beta2, eps)
+        self.weight_decay = weight_decay
+
+    def step(self, params, grads):
+        self.t += 1
+        for key in params:
+            if key not in self.m:
+                self.m[key] = np.zeros_like(params[key])
+                self.v[key] = np.zeros_like(params[key])
+
+            self.m[key] = self.beta1 * self.m[key] + (1 - self.beta1) * grads[key]
+            self.v[key] = self.beta2 * self.v[key] + (1 - self.beta2) * grads[key] ** 2
+
+            m_hat = self.m[key] / (1 - self.beta1 ** self.t)
+            v_hat = self.v[key] / (1 - self.beta2 ** self.t)
+
+            # Decoupled weight decay: applied after Adam step
+            params[key] -= self.lr * (
+                m_hat / (np.sqrt(v_hat) + self.eps) + self.weight_decay * params[key]
+            )
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Walk me through the Adam update." — They want the two moments, bias correction, and the full update equation.
+- "Why does Adam sometimes generalize worse than SGD?" — Adaptive rates trap in sharp minima; SGD finds flatter minima.
+- "What's the difference between Adam and AdamW?" — Coupled vs. decoupled weight decay; AdamW's weight decay is not distorted by the second moment.
+- "When would you use SGD over Adam?" — Vision tasks with CNNs (ResNet). Adam for transformers, NLP, generative models.
+
+**What they look for:**
+- Can derive Adam from combining RMSProp + momentum
+- Understands bias correction is necessary because $m_0 = v_0 = 0$ and why it disappears as $t \to \infty$
+- Knows that $\epsilon$ matters more than people think — larger $\epsilon$ (e.g., $10^{-4}$) can improve stability
+- Awareness that $\beta_2$ controls the memory of squared gradients and affects training stability
+
+## Common Follow-Up Questions
+
+1. **Why is bias correction needed in Adam but not in SGD+momentum?** — Momentum's velocity starts at zero but the learning rate is applied directly to it. In Adam, $v_t$ appears in the denominator — a near-zero $v_t$ would cause a division-by-near-zero explosion. Bias correction prevents this early-training instability.
+
+2. **What happens if $\beta_2 = 0$?** — The second moment becomes just $g_t^2$, so the update is $g_t / |g_t|$ — a sign-based optimizer that takes unit steps. This is similar to RProp and loses all gradient magnitude information.
+
+3. **Is AdamW actually different from Adam + weight_decay in PyTorch?** — Yes. `torch.optim.Adam(weight_decay=0.01)` adds $\lambda\theta$ to the gradient *before* the adaptive scaling, so the effective decay is $\lambda\theta / \sqrt{\hat{v}_t}$. `torch.optim.AdamW(weight_decay=0.01)` applies $\lambda\theta$ *after* the Adam step, making the decay consistent.
+
+4. **Why doesn't LAMB's trust ratio cause instability?** — The ratio $\|\theta\| / \|r\|$ is bounded because $r$ includes the weight decay term $\lambda\theta$, which prevents $r$ from becoming too small relative to $\theta$.
+
+## Common Mistakes & Misconceptions
+
+- **Using Adam without bias correction**: Some custom implementations skip it. Training will likely diverge or be very unstable in early steps.
+- **"Adam doesn't need learning rate tuning"**: Adam is *less sensitive* to learning rate than SGD, but the default $10^{-3}$ is not universal. Transformers often need $10^{-4}$ or $5 \times 10^{-4}$ with warmup.
+- **Confusing Adam and AdamW in code**: `torch.optim.Adam` with `weight_decay` is NOT the same as `torch.optim.AdamW`. The latter is what most papers mean by "Adam with weight decay."
+- **Assuming adaptive optimizers always win**: On well-conditioned vision problems with batch norm, SGD+momentum often converges to better solutions despite being slower per step.
+- **Setting $\epsilon$ to the default $10^{-8}$ and forgetting about it**: For mixed-precision training (FP16), the default $\epsilon$ can be too small. Use $10^{-4}$ or $10^{-6}$ for stability.
+
+## Connections
+
+- **[SGD Variants](./sgd-variants.md)**: Adam's first moment is exactly SGD momentum. Understanding SGD+momentum is essential before understanding Adam.
+- **[Learning Rate Schedules](./learning-rate-schedules.md)**: Adam almost always benefits from warmup and cosine decay, especially for transformers.
+- **[Batch Normalization](./batch-normalization.md)**: BatchNorm and Adam both adapt to gradient statistics — using both together can sometimes cause issues (redundant adaptation).
+- **[Mixed Precision Training](../training-practices/mixed-precision.md)**: Adam's state requires careful handling in FP16 (loss scaling, master weights in FP32).
+- **[Distributed Training](../training-practices/distributed-training.md)**: LAMB was designed specifically for large-batch distributed training of transformers.

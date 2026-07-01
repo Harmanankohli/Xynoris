@@ -1,0 +1,246 @@
+# Advanced RAG
+
+## TL;DR
+
+Advanced RAG techniques address the failure modes of naive RAG: queries that are too vague, too complex, or require information spread across multiple documents. Key techniques: **query decomposition** (break complex questions into sub-questions), **HyDE** (generate a hypothetical answer first, then embed it for retrieval), **RAPTOR** (hierarchical document summarization for multi-level retrieval), **multi-hop RAG** (iterative retrieval where each hop informs the next), and **Graph RAG** (build a knowledge graph and retrieve entities + relationships). These techniques trade latency and cost for significantly better retrieval quality on hard queries.
+
+## Intuition
+
+Naive RAG is like a student who reads one page of a textbook and hopes it answers the exam question. Advanced RAG is like a skilled researcher: before searching, they **rewrite** the question to be more specific (query rewriting), **imagine** what the answer might look like to guide their search (HyDE), **break** a complex question into simpler sub-questions (decomposition), **skim** summaries before diving into details (RAPTOR), **follow chains** of reasoning across documents (multi-hop), and **consult** a map of how concepts relate (graph RAG). Each technique addresses a specific failure mode.
+
+## How It Works
+
+### Query Transformation
+
+Before retrieval, transform the user's query to improve retrieval quality:
+
+**Query Rewriting**: Rephrase the query for better embedding similarity. "What's the deal with that new AI thing?" → "What are the latest developments in generative AI?"
+
+**Query Expansion**: Generate multiple variations of the query and retrieve for each. "How does backpropagation work?" → also retrieve for "gradient computation in neural networks" and "chain rule in deep learning."
+
+### HyDE (Hypothetical Document Embeddings)
+
+1. Given a query, ask the LLM to generate a *hypothetical answer* (don't worry about correctness).
+2. Embed this hypothetical answer instead of the original query.
+3. Retrieve documents similar to the hypothetical answer.
+
+**Why it works**: A hypothetical answer is closer in embedding space to real documents than a short query is. The query "What causes Parkinson's disease?" is vague; a hypothetical answer "Parkinson's disease is caused by the loss of dopamine-producing neurons in the substantia nigra..." is much closer to real medical documents.
+
+### Query Decomposition
+
+Break complex multi-part questions into simpler sub-questions:
+
+- **Original**: "Compare the revenue growth and R&D spending of Google and Microsoft over the last 5 years."
+- **Sub-questions**:
+  1. "What was Google's revenue growth from 2020 to 2025?"
+  2. "What was Microsoft's revenue growth from 2020 to 2025?"
+  3. "What was Google's R&D spending from 2020 to 2025?"
+  4. "What was Microsoft's R&D spending from 2020 to 2025?"
+
+Retrieve and answer each sub-question independently, then synthesize.
+
+### RAPTOR (Recursive Abstractive Processing for Tree-Organized Retrieval)
+
+Build a hierarchical summary tree:
+1. Chunk documents into leaf nodes.
+2. Cluster similar chunks, summarize each cluster → level 1 nodes.
+3. Cluster level-1 summaries, summarize → level 2 nodes.
+4. Repeat until you have a root summary.
+
+At query time, retrieve from all levels. A broad question matches the root; a specific question matches a leaf. This gives the system both global context and fine-grained detail.
+
+### Multi-Hop RAG
+
+Iterative retrieval where each hop refines the search:
+1. **Hop 1**: Retrieve initial documents for the original query.
+2. **Reasoning**: The LLM reads the results and identifies what additional information is needed.
+3. **Hop 2**: Formulate a new query based on what's missing, retrieve again.
+4. **Repeat** for $n$ hops or until the answer is complete.
+
+**Example**: "Who is the spouse of the director of Inception?"
+- Hop 1: "director of Inception" → Christopher Nolan
+- Hop 2: "Christopher Nolan spouse" → Emma Thomas
+
+### Graph RAG
+
+Build a knowledge graph from documents, then retrieve entities and relationships:
+1. **Indexing**: Extract (subject, relation, object) triples from documents. Store in a graph database.
+2. **Retrieval**: Given a query, identify relevant entities, traverse the graph to find connected information.
+3. **Generation**: Feed the retrieved subgraph (entities + relationships) as structured context to the LLM.
+
+**When it shines**: Questions requiring multi-entity reasoning ("What drugs interact with the medication prescribed for the condition that causes symptom X?").
+
+## Key Equations
+
+**HyDE pipeline**: Let $g$ be the LLM generator, $f$ be the embedding model, and $\mathcal{D}$ be the corpus.
+
+$$\hat{d} = g(q) \quad \text{(hypothetical document)}$$
+$$\mathbf{e} = f(\hat{d}) \quad \text{(embed the hypothetical)}$$
+$$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
+
+**RAPTOR tree**: At level $\ell$, cluster summaries $S^{(\ell)}$ into groups $C_1^{(\ell)}, \ldots, C_m^{(\ell)}$, then:
+
+$$S_j^{(\ell+1)} = \text{LLM}(\text{summarize}(C_j^{(\ell)}))$$
+
+**Multi-hop retrieval** — at hop $t$:
+
+$$q_t = \text{LLM}(\text{generate\_next\_query}(q, d_1, \ldots, d_{t-1}))$$
+$$d_t = \text{Retrieve}(q_t, \mathcal{D})$$
+
+**Graph RAG relevance** — entity relevance score:
+
+$$\text{rel}(e, q) = \text{sim}(\mathbf{e}_{\text{entity}}, \mathbf{e}_{\text{query}}) + \lambda \cdot \text{degree}(e)$$
+
+where $\lambda$ weights graph centrality (hub entities score higher).
+
+## Code Implementation
+
+```python
+from openai import OpenAI
+import numpy as np
+
+client = OpenAI()
+
+# --- HyDE ---
+def hyde_retrieve(query: str, documents: list[str], model: str = "gpt-4o") -> list[str]:
+    """Generate hypothetical answer, embed it, retrieve."""
+    # Step 1: Generate hypothetical answer
+    response = client.chat.completions.create(
+        model=model,
+        messages=[{
+            "role": "user",
+            "content": f"Write a short paragraph that answers: {query}. "
+                       "It doesn't need to be factually correct.",
+        }],
+        max_tokens=200,
+        temperature=0.7,
+    )
+    hypothetical = response.choices[0].message.content
+
+    # Step 2: Embed hypothetical answer + documents
+    all_texts = [hypothetical] + documents
+    emb_response = client.embeddings.create(
+        model="text-embedding-3-small", input=all_texts, dimensions=1024
+    )
+    hyp_emb = np.array(emb_response.data[0].embedding)
+    doc_embs = np.array([d.embedding for d in emb_response.data[1:]])
+
+    # Step 3: Retrieve by similarity to hypothetical
+    scores = doc_embs @ hyp_emb
+    ranked = np.argsort(-scores)
+    return [documents[i] for i in ranked[:3]]
+
+# --- Query Decomposition ---
+def decompose(query: str, model: str = "gpt-4o") -> list[str]:
+    """Break a complex query into sub-questions."""
+    response = client.chat.completions.create(
+        model=model,
+        messages=[{
+            "role": "user",
+            "content": f"Break this question into 2-4 simpler sub-questions:\n\n{query}\n\n"
+                       "Return one sub-question per line.",
+        }],
+        temperature=0.0,
+    )
+    return [q.strip() for q in response.choices[0].message.content.strip().split("\n") if q.strip()]
+
+# --- Multi-Hop RAG ---
+def multi_hop_rag(
+    query: str,
+    retrieve_fn,
+    max_hops: int = 3,
+    model: str = "gpt-4o",
+) -> str:
+    """Iterative retrieval with reasoning."""
+    context = ""
+    current_query = query
+
+    for hop in range(max_hops):
+        # Retrieve
+        docs = retrieve_fn(current_query)
+        context += f"\n\n--- Hop {hop+1} ({current_query}) ---\n" + "\n".join(docs)
+
+        # Ask LLM if we have enough info
+        response = client.chat.completions.create(
+            model=model,
+            messages=[{
+                "role": "user",
+                "content": f"Based on the context, answer: {query}\n\n"
+                           f"Context:\n{context}\n\n"
+                           "If you need more information, respond with: "
+                           "NEXT_QUERY: <specific follow-up question>\n"
+                           "If you can answer fully, provide the answer.",
+            }],
+            temperature=0.0,
+        )
+        answer = response.choices[0].message.content
+        if "NEXT_QUERY:" not in answer:
+            return answer
+        current_query = answer.split("NEXT_QUERY:")[1].strip()
+
+    return f"Partial answer after {max_hops} hops:\n{context}"
+```
+
+## Interview Angle
+
+- **"Your RAG system works for simple queries but fails on complex ones. What do you do?"** — Query decomposition (break it down) and multi-hop RAG (iterative retrieval). Decomposition handles multi-part questions; multi-hop handles questions requiring chained reasoning.
+- **"What is HyDE and when would you use it?"** — Generate a hypothetical answer, embed it, retrieve similar docs. Useful when queries are short/vague and don't match document embedding space well.
+- **"How would you handle questions that require information from multiple documents?"** — Multi-hop RAG (iterative retrieval) or graph RAG (traverse entity relationships). Multi-hop is simpler to implement; graph RAG is better for highly relational data.
+- **"What is RAPTOR?"** — Build a hierarchical summary tree (cluster → summarize → repeat). Retrieve from all levels. Gives the system both global context and fine-grained detail without stuffing everything into the prompt.
+
+## Common Follow-Up Questions
+
+1. How do you decide between query decomposition and multi-hop RAG?
+2. When does HyDE hurt retrieval quality instead of helping?
+3. How do you build a knowledge graph for Graph RAG at scale?
+4. How do you evaluate whether advanced RAG techniques are actually helping?
+5. What's the latency cost of multi-hop RAG and how do you mitigate it?
+
+## Common Mistakes
+
+- **Using HyDE for factual queries.** HyDE generates a hypothetical answer that may contain hallucinated facts. If the LLM generates a plausible but wrong answer, retrieval will find documents supporting the wrong answer. Use HyDE for broad/creative queries, not fact-checking.
+- **Too many decomposition sub-questions.** 4-6 sub-questions is usually the sweet spot. More than that increases cost and latency without proportional quality gain.
+- **Not evaluating each hop independently.** In multi-hop RAG, an error in hop 1 cascades to all subsequent hops. Evaluate retrieval quality at each hop separately.
+- **Building a graph RAG for non-relational data.** Graph RAG shines when entities have rich relationships (medical, legal, financial). For encyclopedic text with mostly independent facts, it's overkill.
+- **Ignoring latency.** Multi-hop RAG with 3 hops triples the retrieval + LLM calls. Set a hard latency budget and fall back to single-hop if exceeded.
+
+## System Design Angle
+
+Advanced RAG techniques come up in system design when naive RAG fails on your query distribution:
+
+**When to use which technique**:
+| Failure Mode | Technique | Latency Cost |
+|-------------|-----------|-------------|
+| Vague queries | HyDE | +1 LLM call (~1s) |
+| Multi-part questions | Query decomposition | +1 LLM call + $n$ retrievals |
+| Chained reasoning | Multi-hop RAG | +$n$ (retrieval + LLM) calls |
+| Need global + local context | RAPTOR | Preprocessing only (offline) |
+| Entity-relationship queries | Graph RAG | Graph traversal + LLM |
+
+**System architecture for advanced RAG**:
+```
+Query → Query Classifier (simple/complex)
+  ├── Simple → Naive RAG (fast path, ~2s)
+  └── Complex → Query Decomposition → Parallel Sub-Retrieval → Merge → LLM Synthesis (~5-8s)
+```
+
+**Cost analysis**:
+- Naive RAG: 1 retrieval + 1 LLM call = baseline cost.
+- Multi-hop (3 hops): 3 retrievals + 3 LLM calls = ~3x cost.
+- Query decomposition (4 sub-questions): 4 retrievals + 1 synthesis LLM call = ~2x cost (parallelizable).
+- Graph RAG: Graph query + 1 LLM call = ~1.5x cost.
+
+**Production considerations**:
+- **Query complexity classifier**: Use a lightweight model or rule-based system to route simple queries to naive RAG and complex queries to advanced RAG. Avoids wasting cost on easy questions.
+- **Fallback chains**: If multi-hop returns low-confidence results after 2 hops, fall back to the best partial answer.
+- **Caching**: Cache decomposition results and intermediate retrieval results. Similar queries often decompose the same way.
+- **RAPTOR preprocessing**: Build the summary tree offline during ingestion. At query time, retrieval from all levels is the same cost as naive retrieval (just a larger index).
+
+## Connections
+
+- **→ [RAG Fundamentals](rag-fundamentals.md)**: These techniques build on top of the naive RAG pipeline.
+- **→ [Retrieval Strategies](retrieval-strategies.md)**: Each hop in multi-hop RAG can use dense, sparse, or hybrid retrieval.
+- **→ [Reranking](reranking.md)**: Reranking is complementary — apply it at each hop for better precision.
+- **→ [Embedding Models](embedding-models.md)**: HyDE's effectiveness depends on how well the embedding model captures hypothetical-answer semantics.
+- **→ [Chunking Strategies](chunking-strategies.md)**: RAPTOR's quality depends on the initial chunking granularity.
+- **→ [Vector Databases](vector-databases.md)**: RAPTOR stores all tree levels in the vector DB; graph RAG may use a graph DB alongside the vector DB.

@@ -1,0 +1,293 @@
+# Hyperparameter Tuning
+
+## TL;DR
+
+Hyperparameters are settings that control the learning process but are not learned from data (e.g., learning rate, regularization strength, tree depth). Grid search exhaustively tries all combinations, random search samples randomly (more efficient), and Bayesian optimization uses past results to intelligently select the next configuration to try.
+
+## Intuition
+
+Think of hyperparameter tuning like tuning a guitar. **Grid search** is like trying every possible tuning peg position in a fixed grid — thorough but wasteful, since most of the grid is irrelevant. **Random search** is like randomly adjusting pegs and checking the sound — surprisingly effective because some pegs matter much more than others. **Bayesian optimization** is like a skilled tuner who listens to each adjustment and uses that information to decide what to try next — the smartest approach but more complex to set up.
+
+## How It Works
+
+### Why Not Just Use Defaults?
+
+Default hyperparameters are chosen for "typical" problems. Your problem is not typical. The right hyperparameters can mean the difference between a model that's mediocre and one that's state-of-the-art. Learning rate alone can determine whether neural network training converges or diverges.
+
+### Grid Search
+
+Exhaustively evaluates all combinations from a predefined grid.
+
+```
+param_grid = {
+    'C': [0.01, 0.1, 1, 10, 100],
+    'gamma': [0.001, 0.01, 0.1, 1]
+}
+# Evaluates 5 × 4 = 20 combinations
+```
+
+**Pros**: Guaranteed to find the best combination within the grid. Reproducible. Simple to implement.
+
+**Cons**: Exponential in the number of hyperparameters (curse of dimensionality). Wastes effort on dimensions that don't matter much. Resolution is fixed — might miss the optimum between grid points.
+
+### Random Search
+
+Samples hyperparameter combinations randomly from specified distributions.
+
+**Key insight** (Bergstra & Bengio, 2012): Random search is more efficient than grid search because in most ML problems, some hyperparameters matter much more than others. Grid search wastes evaluations varying unimportant hyperparameters at each value of the important one, while random search explores the important dimension more thoroughly.
+
+**Pros**: Finds good solutions in fewer evaluations. Easy to parallelize. Can sample from continuous distributions.
+
+**Cons**: No guarantee of finding the optimum. Doesn't learn from past results.
+
+### Bayesian Optimization
+
+Uses a surrogate model (typically a Gaussian Process) to model the objective function, and an acquisition function to decide which configuration to try next.
+
+**Algorithm**:
+1. Evaluate a few random configurations to initialize.
+2. Fit a surrogate model to the observed (config, score) pairs.
+3. Use the acquisition function (e.g., Expected Improvement) to select the next configuration.
+4. Evaluate that configuration (run CV).
+5. Update the surrogate model. Repeat from step 2.
+
+**Surrogate model**: Maps hyperparameter configurations to predicted scores with uncertainty estimates. Common choices: Gaussian Processes (GP), Tree-structured Parzen Estimators (TPE), Random Forests.
+
+**Acquisition function**: Balances exploitation (try near the current best) vs. exploration (try uncertain regions). Common choices:
+- **Expected Improvement (EI)**: $EI(x) = E[\max(f(x) - f^+, 0)]$ where $f^+$ is the current best.
+- **Upper Confidence Bound (UCB)**: $UCB(x) = \mu(x) + \kappa \sigma(x)$.
+
+**Pros**: Sample-efficient — finds good configurations in fewer evaluations. Learns from past results.
+
+**Cons**: Sequential (hard to parallelize without modifications). Overhead of fitting the surrogate. Can get stuck in local optima.
+
+### Successive Halving and Hyperband
+
+For large search spaces, early stopping-based methods allocate resources efficiently:
+
+**Successive Halving**: Start with many configurations using a small budget (e.g., few epochs). Keep the top half, double the budget, repeat. This focuses computation on the most promising configurations.
+
+**Hyperband**: Runs multiple successive halving rounds with different ratios of configurations vs. budget, finding the optimal tradeoff.
+
+### Practical Workflow
+
+1. **Start with random search** over a wide range (50–100 trials for a first pass).
+2. **Zoom in** on the promising region with a finer random search or Bayesian optimization.
+3. **Use cross-validation** to evaluate each configuration (5-fold is standard).
+4. **Log everything** — track all trials, not just the best one. Learning curves over hyperparameter values reveal sensitivity.
+
+## Key Equations
+
+**Expected Improvement**:
+
+$$EI(x) = \begin{cases} (\mu(x) - f^+) \Phi(z) + \sigma(x) \phi(z) & \text{if } \sigma(x) > 0 \\ 0 & \text{if } \sigma(x) = 0 \end{cases}$$
+
+Where:
+- $z = \frac{\mu(x) - f^+}{\sigma(x)}$
+- $\mu(x)$ = predicted mean from the surrogate model
+- $\sigma(x)$ = predicted standard deviation (uncertainty)
+- $f^+$ = current best observed value
+- $\Phi$ = standard normal CDF, $\phi$ = standard normal PDF
+
+**Grid search complexity**: $O(|H_1| \times |H_2| \times \cdots \times |H_d|)$ where $|H_i|$ is the number of values for hyperparameter $i$.
+
+**Random search complexity**: $O(n)$ where $n$ is the number of trials, independent of the number of hyperparameters.
+
+## Code Implementation
+
+### Scikit-learn
+
+```python
+import numpy as np
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
+from sklearn.datasets import make_classification
+from scipy.stats import randint, uniform, loguniform
+
+X, y = make_classification(n_samples=1000, n_features=20, random_state=42)
+
+# --- Grid Search ---
+param_grid = {
+    'n_estimators': [50, 100, 200],
+    'max_depth': [3, 5, 10, None],
+    'min_samples_split': [2, 5, 10]
+}
+grid_search = GridSearchCV(
+    RandomForestClassifier(random_state=42),
+    param_grid, cv=5, scoring='accuracy', n_jobs=-1, verbose=0
+)
+grid_search.fit(X, y)
+print(f"Grid Search best: {grid_search.best_score_:.4f} | params: {grid_search.best_params_}")
+
+# --- Random Search ---
+param_distributions = {
+    'n_estimators': randint(50, 500),
+    'max_depth': randint(2, 20),
+    'min_samples_split': randint(2, 20),
+    'learning_rate': loguniform(0.001, 0.3)
+}
+random_search = RandomizedSearchCV(
+    GradientBoostingClassifier(random_state=42),
+    param_distributions, n_iter=50, cv=5, scoring='accuracy',
+    n_jobs=-1, random_state=42
+)
+random_search.fit(X, y)
+print(f"Random Search best: {random_search.best_score_:.4f} | params: {random_search.best_params_}")
+```
+
+### From Scratch (Random Search + Bayesian with TPE)
+
+```python
+import numpy as np
+
+def random_search(X, y, model_class, param_distributions, n_iter=50, k_folds=5, scoring='accuracy'):
+    """Random search with k-fold CV."""
+    best_score = -np.inf
+    best_params = None
+    all_results = []
+
+    for i in range(n_iter):
+        # Sample random parameters
+        params = {}
+        for name, dist in param_distributions.items():
+            if isinstance(dist, list):
+                params[name] = np.random.choice(dist)
+            elif dist == 'loguniform':
+                params[name] = np.exp(np.random.uniform(np.log(0.001), np.log(1.0)))
+            elif dist == 'int_uniform':
+                params[name] = np.random.randint(1, 100)
+            else:
+                params[name] = np.random.uniform(*dist)
+
+        # Evaluate with k-fold CV
+        scores = []
+        fold_size = len(X) // k_folds
+        indices = np.random.permutation(len(X))
+
+        for fold in range(k_folds):
+            test_idx = indices[fold * fold_size:(fold + 1) * fold_size]
+            train_idx = np.concatenate([indices[:fold * fold_size],
+                                         indices[(fold + 1) * fold_size:]])
+            model = model_class(**params)
+            model.fit(X[train_idx], y[train_idx])
+            scores.append(np.mean(model.predict(X[test_idx]) == y[test_idx]))
+
+        mean_score = np.mean(scores)
+        all_results.append({'params': params, 'score': mean_score, 'std': np.std(scores)})
+
+        if mean_score > best_score:
+            best_score = mean_score
+            best_params = params
+
+    return best_params, best_score, all_results
+
+
+class SimpleTPE:
+    """Simplified Tree-structured Parzen Estimator for Bayesian optimization."""
+
+    def __init__(self, param_distributions, n_initial=10, gamma=0.25):
+        self.param_distributions = param_distributions
+        self.n_initial = n_initial
+        self.gamma = gamma  # fraction of observations classified as "good"
+        self.observations = []
+
+    def suggest(self):
+        if len(self.observations) < self.n_initial:
+            # Random exploration phase
+            return self._random_sample()
+
+        # Split observations into good and bad
+        scores = [o['score'] for o in self.observations]
+        threshold = np.percentile(scores, (1 - self.gamma) * 100)
+        good = [o['params'] for o in self.observations if o['score'] >= threshold]
+        bad = [o['params'] for o in self.observations if o['score'] < threshold]
+
+        # Sample from "good" distribution (simplified: use mean + noise)
+        params = {}
+        for name in self.param_distributions:
+            good_vals = [g[name] for g in good if isinstance(g[name], (int, float))]
+            if good_vals:
+                mean_val = np.mean(good_vals)
+                std_val = max(np.std(good_vals), 0.1)
+                params[name] = np.clip(np.random.normal(mean_val, std_val),
+                                        *self.param_distributions.get(name, [0, 1]))
+            else:
+                params[name] = self._random_sample().get(name, 0)
+        return params
+
+    def observe(self, params, score):
+        self.observations.append({'params': params, 'score': score})
+
+    def _random_sample(self):
+        params = {}
+        for name, bounds in self.param_distributions.items():
+            params[name] = np.random.uniform(*bounds)
+        return params
+
+
+def bayesian_search(X, y, model_class, param_distributions, n_iter=30, k_folds=5):
+    """Bayesian optimization using simplified TPE."""
+    tpe = SimpleTPE(param_distributions)
+    best_score = -np.inf
+    best_params = None
+
+    for i in range(n_iter):
+        params = tpe.suggest()
+
+        # Evaluate
+        scores = []
+        fold_size = len(X) // k_folds
+        indices = np.random.permutation(len(X))
+        for fold in range(k_folds):
+            test_idx = indices[fold * fold_size:(fold + 1) * fold_size]
+            train_idx = np.concatenate([indices[:fold * fold_size],
+                                         indices[(fold + 1) * fold_size:]])
+            model = model_class(**params)
+            model.fit(X[train_idx], y[train_idx])
+            scores.append(np.mean(model.predict(X[test_idx]) == y[test_idx]))
+
+        mean_score = np.mean(scores)
+        tpe.observe(params, mean_score)
+
+        if mean_score > best_score:
+            best_score = mean_score
+            best_params = params
+        print(f"Trial {i+1}: score={mean_score:.4f}, best={best_score:.4f}")
+
+    return best_params, best_score
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Why is random search better than grid search?"
+- "Explain Bayesian optimization. What's the surrogate model? What's the acquisition function?"
+- "How do you tune hyperparameters for a deep learning model efficiently?"
+- "What's the difference between hyperparameters and parameters?"
+
+**What they look for:**
+- You understand the Bergstra & Bengio insight about random search exploring important dimensions more effectively.
+- You can explain the explore-exploit tradeoff in Bayesian optimization.
+- You know practical tools: Optuna, Hyperopt, Ray Tune, Weights & Biases sweeps.
+- You understand that hyperparameter tuning must be done inside cross-validation (nested CV) to get unbiased estimates.
+
+## Common Follow-Up Questions
+
+1. **How many trials for random search?** — Typically 50–100 for a first pass. More if the search space is large and each trial is cheap.
+2. **How do you handle conditional hyperparameters?** — Some hyperparameters only apply when others have specific values (e.g., `max_depth` only for tree-based models). Bayesian optimization handles this naturally; grid/random search needs custom logic.
+3. **What about multi-fidelity optimization?** — Methods like Hyperband and ASHA allocate small budgets to many configurations and only give more resources to the most promising ones. Very effective for deep learning.
+4. **Can you tune and evaluate on the same data?** — No — this overfits to the validation set. Use a separate test set or nested CV for the final estimate.
+
+## Common Mistakes & Misconceptions
+
+- **"Grid search is always thorough."** — Grid search can miss optima between grid points and wastes evaluations on unimportant dimensions.
+- **"More trials = better."** — Beyond a point, you're overfitting to the validation set. The validation set has finite size, so scores have noise.
+- **"Tuning is a one-time thing."** — Hyperparameters interact. Tuning one at a time (one-factor-at-a-time) misses interactions. Always search jointly.
+- **"Default hyperparameters are fine."** — For competition-winning or production-grade models, tuning is essential. Defaults are chosen for robustness, not optimality.
+- **"Random search is unsophisticated."** — Random search is a strong baseline and often sufficient. Don't reach for Bayesian optimization when random search with 100 trials works.
+
+## Connections
+
+- **[Bias-Variance Tradeoff](bias-variance-tradeoff.md)**: Hyperparameters like model complexity and regularization control the bias-variance tradeoff.
+- **[Cross-Validation](cross-validation.md)**: Every hyperparameter evaluation uses CV to get a reliable score estimate.
+- **[Regularization](regularization.md)**: $\lambda$ and $\alpha$ are hyperparameters that need tuning via the methods described here.

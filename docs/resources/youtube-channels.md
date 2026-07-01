@@ -1,0 +1,131 @@
+# YouTube Channels
+
+10+ channels for ML education, ranked by usefulness for interview preparation. Not all channels are equal — some teach concepts well but aren't interview-focused. The notes below tell you what each channel is good for.
+
+**General advice:** YouTube is great for building intuition, but it's passive. Watch with a notebook. Pause and implement things. Use videos to complement your reading and practice, not replace them.
+
+---
+
+## Tier 1: Essential for Interview Prep
+
+### 1. 3Blue1Brown (Grant Sanderson)
+**Subscribers:** 6M+
+**What it covers:** Mathematical foundations of ML — linear algebra, calculus, neural networks, transformers, attention.
+**Why it's essential:** The best visual explanations of math anywhere. Grant's neural network series builds intuition for backpropagation that no textbook matches. The linear algebra series is the fastest way to refresh your LA knowledge.
+**Best for:** Building deep intuition. Watch before you read the textbook, not after.
+**Key playlists:** "Neural Networks" (4 videos), "Essence of Linear Algebra" (16 videos), "Essence of Calculus" (12 videos)
+**Interview relevance:** Very high — the intuition you build here shows up in "explain X" questions.
+
+### 2. Andrej Karpathy
+**Subscribers:** 500K+
+**What it covers:** Neural networks from scratch, LLM internals, practical deep learning.
+**Why it's essential:** Former Tesla AI Director and OpenAI researcher. His "Neural Networks: Zero to Hero" series builds a GPT from scratch in code. No hand-waving, no magic — you see every matrix multiplication.
+**Best for:** Understanding how things actually work, not just how to use them.
+**Key videos:** "Let's build GPT from scratch" (2 hours), "The spelled-out intro to language modeling" (1 hour), "Neural Networks: Zero to Hero" playlist
+**Interview relevance:** Very high — if you can explain what Andrej teaches, you can answer most deep learning questions.
+
+### 3. StatQuest with Josh Starmer
+**Subscribers:** 1.2M+
+**What it covers:** Statistics, ML algorithms, and math — explained with simple analogies and visualizations.
+**Why it's essential:** Breaks down complex topics into digestible pieces. His "StatQuest" format builds from simple to complex. Covers both the "what" and the "why" without overwhelming math.
+**Best for:** Quick understanding of an algorithm before you dive into the details. Also good for last-minute review.
+**Key playlists:** "Machine Learning" playlist, "Statistics Fundamentals" playlist, individual videos on specific algorithms (Random Forest, XGBoost, etc.)
+**Interview relevance:** High — his explanations are exactly the kind of clear, structured answers interviewers want.
+
+---
+
+## Tier 2: Highly Recommended
+
+### 4. Two Minute Papers (Károly Zsolnai-Fehér)
+**Subscribers:** 1.5M+
+**What it covers:** Latest ML research papers explained in short, accessible videos.
+**Why it's useful:** Great for staying current with ML research without reading every paper. Good for "what's new in ML" small talk in interviews.
+**Best for:** Broad awareness of recent advances. Don't use this as your primary study resource.
+**Key videos:** Watch whatever is recent — the channel covers the most impactful new papers.
+**Interview relevance:** Medium — good for staying current, not for deep understanding.
+
+### 5. Yannic Kilcher
+**Subscribers:** 300K+
+**What it covers:** In-depth explanations of ML research papers, especially Transformers, LLMs, and cutting-edge research.
+**Why it's useful:** Goes deeper than Two Minute Papers. Paper explanations with actual math and code. Good for understanding papers you can't read yourself.
+**Best for:** Understanding specific papers you've been assigned or that are relevant to your target role.
+**Key videos:** His Transformer explanations, GPT series, and papers on attention mechanisms.
+**Interview relevance:** Medium-High — good for research-oriented roles.
+
+### 6. Lex Fridman
+**Subscribers:** 4M+
+**What it covers:** Long-form interviews with ML researchers, engineers, and scientists.
+**Why it's useful:** Gives you the big picture — where the field is going, what problems matter, how top researchers think. Good for developing your own perspective on ML.
+**Best for:** Background listening during commutes or exercise. Don't use this for focused study.
+**Key episodes:** Interviews with Andrej Karpathy, Ilya Sutskever, Yann LeCun, Geoffrey Hinton, Demis Hassabis.
+**Interview relevance:** Medium — helps you think about ML at a higher level, which shows in behavioral interviews and discussions.
+
+### 7. The AI Epiphany
+**Subscribers:** 200K+
+**What it covers:** Deep dives into ML papers, algorithms, and concepts with clear visualizations.
+**Why it's useful:** Fills the gap between "too simple" and "too academic." Good visual explanations of modern architectures and techniques.
+**Best for:** Understanding specific modern techniques (LoRA, RLHF, chain-of-thought, etc.)
+**Key videos:** Transformer internals, RLHF explanation, LoRA explanation.
+**Interview relevance:** High — covers exactly the modern techniques that come up in interviews.
+
+---
+
+## Tier 3: Supplementary
+
+### 8. Fast.ai (Jeremy Howard)
+**Subscribers:** 200K+
+**What it covers:** Practical deep learning — top-down approach, starting with working code, then understanding theory.
+**Why it's useful:** Jeremy Howard's teaching style is unique — he gets you building working models fast, then fills in the theory. The fast.ai library abstracts away boilerplate.
+**Best for:** Learning by doing. If you struggle with purely theoretical courses, try this.
+**Key playlists:** "Practical Deep Learning for Coders" (free course), "From Deep Learning Foundations to Stable Diffusion."
+**Interview relevance:** Medium-High — practical skills, but may not prepare you for theory-heavy interviews.
+
+### 9. Machine Learning Street Talk
+**Subscribers:** 150K+
+**What it covers:** In-depth discussions with ML researchers about fundamental concepts, philosophy of AI, and cutting-edge research.
+**Why it's useful:** Deep intellectual engagement with ML ideas. Good for developing nuanced views on topics like consciousness, intelligence, and the limits of current approaches.
+**Best for:** Advanced practitioners who want to think deeply about ML. Not for beginners.
+**Key episodes:** Discussions with Yoshua Bengio, Marcus Hutter, Murray Shanahan.
+**Interview relevance:** Medium — helps with research-oriented discussions and "what do you think about X" questions.
+
+### 10. DeepLearning.AI (Andrew Ng)
+**Subscribers:** 500K+
+**What it covers:** ML concepts, career advice, and special topic series (Generative AI, MLOps, etc.)
+**Why it's useful:** Andrew Ng is one of the best ML educators. The short "DLAI" videos are good for quick concept refreshers. The longer courses (available on Coursera, summarized on YouTube) are structured learning paths.
+**Best for:** Quick concept review and career advice. The YouTube content is more supplementary than the full Coursera courses.
+**Key playlists:** "AI for Everyone" (high-level), "Machine Learning Specialization" (fundamentals), "Generative AI for Everyone."
+**Interview relevance:** Medium-High — especially for fundamentals and career advice.
+
+### 11. Sentdex (Harrison Kinsley)
+**Subscribers:** 1.3M+
+**What it covers:** Python programming, ML implementations, robotics, and game AI.
+**Why it's useful:** Practical coding tutorials. Good for seeing ML implemented in Python from scratch. Less academic, more hands-on.
+**Best for:** Building things. If you learn by coding along, this is a good channel.
+**Key playlists:** "Machine Learning with Python" playlist, "Neural Networks from Scratch."
+**Interview relevance:** Medium — good for coding skills, less for theory.
+
+### 12. Aladdin Persson
+**Subscribers:** 200K+
+**What it covers:** Paper implementations in PyTorch — GANs, Transformers, Diffusion models, and more.
+**Why it's useful:** Clean, well-explained implementations of important architectures. If you want to understand an architecture, watching someone implement it is invaluable.
+**Best for:** Understanding architectures through implementation. Good companion to reading papers.
+**Key videos:** Transformer from scratch, GAN implementations, Diffusion model implementations.
+**Interview relevance:** Medium-High — implementation understanding helps in coding interviews and architecture discussions.
+
+---
+
+## How to Use YouTube for Interview Prep
+
+**Don't just watch passively.** The most effective approach:
+
+1. **Before reading a paper or chapter:** Watch the relevant video to build intuition. This makes the technical reading much faster.
+
+2. **While watching:** Take notes. Pause and think about what you'd say if asked to explain this in an interview.
+
+3. **After watching:** Try to explain the concept out loud without notes. If you can't, rewatch the relevant section.
+
+4. **For review:** Use StatQuest or 3Blue1Brown videos for quick refreshers the day before an interview.
+
+**Time management:** YouTube is a time sink if you're not careful. Set a timer. Watch one or two videos per topic, then move to active practice. The goal is understanding, not completion.
+
+**Skip the commentary videos.** "AI will change everything" and "Is AGI coming?" videos are entertaining but don't help you pass interviews. Focus on educational content.

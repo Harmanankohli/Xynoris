@@ -1,0 +1,220 @@
+# Practice Platforms
+
+Where to practice coding, ML problems, and system design — and how to actually use each platform effectively. A platform is only useful if you use it with a strategy.
+
+**The key principle:** Deliberate practice beats volume. Solving 50 problems with reflection and pattern recognition beats solving 200 problems mindlessly. After each problem, ask: "What pattern did this use? When would I see this again?"
+
+---
+
+## Coding Practice
+
+### 1. LeetCode
+**URL:** leetcode.com
+**Cost:** Free tier available; Premium ($35/month or $159/year) for company-tagged problems and solutions
+**What it's for:** Data structures and algorithms — the coding portion of ML interviews.
+
+**How to use it for ML prep:**
+- ML interviews at top companies (Google, Meta, Amazon, Apple) include coding rounds. You need LeetCode.
+- Focus on **Medium** difficulty. Easy problems are too simple; Hard problems are rare in interviews unless you're interviewing for pure SWE roles.
+- Use the **"Blind 75"** list as your starting point — it covers the most common patterns.
+- After Blind 75, filter by company tags for your target company.
+- Spend **45 minutes max** per problem. If you're stuck, read the solution, understand it, then solve it again from scratch the next day.
+
+**Recommended study plan:**
+- **Week 1-2:** Arrays, Hash Maps, Two Pointers, Sliding Window (20-25 problems)
+- **Week 3-4:** Trees, Graphs, BFS/DFS (20-25 problems)
+- **Week 5-6:** Dynamic Programming (15-20 problems — focus on recognizing patterns)
+- **Week 7-8:** Review weak areas, company-specific problems
+- **Ongoing:** 1-2 problems daily to maintain sharpness
+
+**ML-specific tips:** You'll rarely get ML-specific coding problems in LeetCode-style rounds. These rounds test general coding ability. Save ML knowledge for the ML-specific rounds.
+
+---
+
+### 2. HackerRank
+**URL:** hackerrank.com
+**Cost:** Free
+**What it's for:** Coding practice, plus Python and ML-specific domains.
+
+**How to use it for ML prep:**
+- The **"30 Days of Code"** challenge is good for Python fundamentals if you're rusty.
+- The **"Artificial Intelligence"** domain has ML-specific problems (regression, classification, computer vision).
+- Many companies use HackerRank for their take-home coding assessments, so getting familiar with the interface is practical.
+- The ML problems are more applied than LeetCode — you'll implement actual ML algorithms.
+
+**Best for:** Python practice, ML-specific coding problems, familiarizing yourself with the HackerRank interface before company assessments.
+
+---
+
+### 3. CodeSignal
+**URL:** codesignal.com
+**Cost:** Free tier available
+**What it's for:** Coding practice in a realistic interview environment.
+
+**How to use it for ML prep:**
+- Used by many companies (Uber, Dropbox, etc.) for automated coding assessments.
+- The **Arcade mode** builds fundamentals; the **Company Practice** mode simulates real assessments.
+- The interface is closer to a real coding environment than LeetCode.
+
+**Best for:** Practicing timed coding assessments, especially if your target company uses CodeSignal.
+
+---
+
+## ML-Specific Practice
+
+### 4. Kaggle
+**URL:** kaggle.com
+**Cost:** Free
+**What it's for:** ML competitions, datasets, notebooks, and learning courses.
+
+**How to use it for ML prep:**
+- **Competitions:** Join 2-3 competitions in different domains (tabular, NLP, CV). You don't need to win — the goal is to go end-to-end: data exploration → feature engineering → model training → evaluation → submission.
+- **Notebooks:** Study top-voted notebooks to learn how experienced practitioners approach problems. Pay attention to their EDA, feature engineering, and model selection.
+- **Courses:** The free micro-courses cover specific skills (Pandas, ML, deep learning, feature engineering). Good for targeted skill-building.
+- **Datasets:** Use for personal projects and practice. Having a Kaggle notebook portfolio demonstrates practical skills.
+
+**Recommended competitions for interview prep:**
+- Titanic (classic beginner, good for classification fundamentals)
+- House Prices (regression, feature engineering)
+- Any active NLP or CV competition (modern techniques)
+
+**Time investment:** Spend 2-4 hours per week on Kaggle. Focus on learning patterns, not leaderboard position.
+
+---
+
+### 5. Google Colab + Personal Projects
+**URL:** colab.research.google.com
+**Cost:** Free (with GPU access)
+**What it's for:** Running ML code, building projects, experimenting with models.
+
+**How to use it for ML prep:**
+- Build **3-5 end-to-end projects** that demonstrate different ML skills:
+  - A classification project (tabular data, scikit-learn)
+  - An NLP project (text classification or sentiment analysis with Transformers)
+  - A computer vision project (image classification or object detection)
+  - A recommendation system (collaborative filtering or content-based)
+  - An ML system design project (end-to-end pipeline with monitoring)
+- Each project should have: clear problem statement, data preprocessing, model comparison, evaluation, and a writeup.
+- Use Colab for quick experiments; use GitHub for project organization.
+
+**Why this matters:** Projects demonstrate practical skills that coding problems and theory questions can't. They're conversation starters in interviews.
+
+---
+
+### 6. Papers With Code
+**URL:** paperswithcode.com
+**Cost:** Free
+**What it's for:** Finding state-of-the-art implementations, benchmarks, and datasets.
+
+**How to use it for ML prep:**
+- When you read a paper, check Papers With Code for implementations. Running the code deepens understanding.
+- The **benchmarks** section shows what's state-of-the-art for each task — useful for knowing what's current.
+- The **methods** section is a quick reference for specific techniques.
+
+**Best for:** Finding implementations of papers you're reading, staying current with SOTA.
+
+---
+
+## System Design Practice
+
+### 7. ML System Design Resources
+**Primary resources:**
+- **"Designing Machine Learning Systems" by Chip Huyen** — the book (see [Recommended Books](recommended-books.md))
+- **Stanford CS 329S** (free lecture recordings) — ML systems course
+- **machinelearninginterview.com** — practice problems and frameworks
+
+**How to practice:**
+- Practice with a **timer** — you have 35-45 minutes in a real interview.
+- Use the **6-step framework** from the [Cheat Sheets](cheat-sheets.md) page.
+- Practice with a friend or use voice recording — you need to articulate your thinking clearly.
+- Cover these common systems: recommendation system, search ranking, ad click prediction, fraud detection, content moderation, feed ranking, spam classifier.
+
+**Common system design questions to practice:**
+1. Design a recommendation system for Netflix/YouTube
+2. Design a search ranking system for an e-commerce site
+3. Design a fraud detection system for a payment platform
+4. Design a content moderation system for social media
+5. Design an ad click-through rate prediction system
+6. Design a real-time anomaly detection system
+
+---
+
+## SQL Practice
+
+### 8. StrataScratch
+**URL:** stratscratch.com
+**Cost:** Free tier available; Premium for full access
+**What it's for:** SQL interview questions from real companies.
+
+**How to use it for ML prep:**
+- Many ML interviews include SQL rounds, especially at data-heavy companies (Meta, Google, Amazon).
+- Focus on **Medium** difficulty problems.
+- Practice window functions, CTEs, and complex joins — these come up frequently.
+- Filter by company to practice questions from your target company.
+
+**Time investment:** 30 minutes daily for 2 weeks is usually enough to be SQL-ready.
+
+---
+
+### 9. DataLemur
+**URL:** datalemur.com
+**Cost:** Free
+**What it's for:** SQL and data science interview questions with solutions.
+
+**How to use it for ML prep:**
+- Curated list of real interview questions from tech companies.
+- Good explanations of solutions.
+- Covers both SQL and probability/statistics questions.
+
+**Best for:** Quick SQL practice with real interview questions.
+
+---
+
+## Behavioral Interview Practice
+
+### 10. Interviewing.io
+**URL:** interviewing.io
+**Cost:** Paid (varies)
+**What it's for:** Mock interviews with real engineers from top companies.
+
+**How to use it for ML prep:**
+- Practice ML system design interviews with experienced interviewers.
+- Get real feedback on your communication and problem-solving approach.
+- The anonymous format reduces anxiety.
+
+**Best for:** High-fidelity practice when you're close to your interview date.
+
+---
+
+## Practice Schedule Template
+
+**Daily (30-60 minutes):**
+- 1 LeetCode problem (or 2 if Easy)
+- Review flashcards for ML concepts
+
+**Weekly (3-5 hours):**
+- 1 ML system design practice session (45 minutes)
+- 1 Kaggle notebook or personal project session (2-3 hours)
+- 1 SQL practice session (30 minutes)
+
+**Monthly:**
+- Complete 1 end-to-end ML project
+- Review and update your project portfolio
+- Mock interview with a friend or on interviewing.io
+
+**The week before your interview:**
+- Review cheat sheets daily
+- Practice 2 system design problems
+- Review your projects and be ready to discuss them in depth
+- Do 1-2 mock interviews
+- Light LeetCode — don't try to learn new patterns
+
+---
+
+## What NOT to Do
+
+- **Don't grind LeetCode for months** if your interview has minimal coding. Match your prep time to the interview format.
+- **Don't skip system design practice.** Many candidates over-prepare for coding and under-prepare for system design.
+- **Don't just watch Kaggle tutorials.** Implement things yourself. Copying someone's notebook doesn't build skill.
+- **Don't neglect behavioral questions.** At most companies, behavioral fit is a real signal. Prepare stories using the STAR method.
+- **Don't practice without reflection.** After each problem, note what pattern it used and when you'd apply it again.

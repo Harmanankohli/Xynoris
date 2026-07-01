@@ -1,0 +1,235 @@
+---
+title: Feature Selection
+tags:
+  - feature-engineering
+  - "difficulty: intermediate"
+  - "company: meta"
+  - "company: google"
+---
+
+# Feature Selection
+
+## TL;DR
+
+Feature selection is the process of identifying and keeping only the most relevant input variables for your model while discarding redundant or irrelevant ones. It reduces overfitting, speeds up training, and improves interpretability. Use it when you have high-dimensional data, multicollinear features, or need a deployable model with a small feature footprint.
+
+## Intuition
+
+Think of packing a suitcase for a trip. You could bring your entire closet, but that's expensive to ship, hard to organize, and most of it you won't wear. Feature selection is the act of picking the 10 items that actually matter for your destination and weather. You're trading completeness for practicality — and the model often performs *better* because it's not distracted by noise.
+
+!!! tip "Analogy"
+    A chef doesn't need 200 spices to make a great dish. Feature selection is finding the 5 spices that actually define the flavor. The rest are noise.
+
+## How It Works
+
+Feature selection methods fall into three families, each with a different strategy for deciding which features to keep.
+
+### Filter Methods
+
+Filter methods rank features by a statistical metric computed *before* any model is trained. They're fast and model-agnostic, but they ignore feature interactions.
+
+- **Correlation coefficient:** Remove features highly correlated with each other (multicollinearity) or keep features highly correlated with the target.
+- **Chi-squared test:** Measures dependence between categorical features and a categorical target.
+- **Mutual information:** Captures non-linear dependencies between feature and target. A chi-squared test only detects linear relationships; mutual information detects any statistical dependency.
+- **Variance threshold:** Drop features with near-zero variance (quasi-constant columns).
+
+### Wrapper Methods
+
+Wrapper methods use a model to evaluate subsets of features. They're more accurate than filters but computationally expensive.
+
+- **Recursive Feature Elimination (RFE):** Train a model, rank features by importance (e.g., coefficient magnitude), remove the least important feature, and repeat.
+- **Forward selection:** Start with zero features; at each step, add the feature that most improves a scoring metric.
+- **Backward elimination:** Start with all features; remove the least useful one at each step.
+
+### Embedded Methods
+
+Embedded methods perform feature selection *during* model training. They combine the accuracy of wrappers with the speed of filters.
+
+- **L1 regularization (Lasso):** Drives irrelevant feature coefficients to exactly zero, effectively selecting features.
+- **Tree-based importance:** Random forests and gradient-boosted trees compute feature importance from how much each feature reduces impurity across all splits.
+
+## Key Equations
+
+1. **Pearson Correlation:**
+$$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2 \sum_{i=1}^{n}(y_i - \bar{y})^2}}$$
+   - $x_i$: value of feature $x$ for sample $i$
+   - $y_i$: value of target for sample $i$
+   - $\bar{x}, \bar{y}$: means of $x$ and $y$
+   - Range: $[-1, 1]$. Values near $\pm 1$ indicate strong linear relationships.
+
+2. **Mutual Information (for discrete variables):**
+$$I(X; Y) = \sum_{x \in X} \sum_{y \in Y} p(x, y) \log \frac{p(x, y)}{p(x) \, p(y)}$$
+   - $p(x, y)$: joint probability of $X=x$ and $Y=y$
+   - $p(x), p(y)$: marginal probabilities
+   - $I(X;Y) = 0$ iff $X$ and $Y$ are independent. Higher values mean stronger dependency.
+
+3. **Lasso Penalty (L1):**
+$$L_{\text{lasso}} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{p} |\beta_j|$$
+   - $\lambda$: regularization strength
+   - $\beta_j$: coefficient for feature $j$
+   - The L1 penalty shrinks some $\beta_j$ to exactly zero, performing feature selection.
+
+4. **Gini Importance (for a single split):**
+$$\Delta G = G_{\text{parent}} - \frac{n_{\text{left}}}{n} G_{\text{left}} - \frac{n_{\text{right}}}{n} G_{\text{right}}$$
+   - $G$: Gini impurity at a node
+   - $n_{\text{left}}, n_{\text{right}}, n$: sample counts in child nodes and parent
+
+## Code Implementation
+
+### Using Scikit-Learn
+
+```python
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.feature_selection import (
+    SelectKBest, mutual_info_classif, RFE, VarianceThreshold
+)
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LassoCV
+
+# --- Generate sample data ---
+X, y = make_classification(
+    n_samples=1000, n_features=20, n_informative=5,
+    n_redundant=5, random_state=42
+)
+
+# --- Filter: Mutual Information ---
+selector = SelectKBest(mutual_info_classif, k=10)
+X_filtered = selector.fit_transform(X, y)
+selected_mask = selector.get_support()
+print("Filter selected features:", np.where(selected_mask)[0])
+
+# --- Filter: Variance Threshold ---
+vt = VarianceThreshold(threshold=0.1)
+X_vt = vt.fit_transform(X)
+
+# --- Wrapper: Recursive Feature Elimination ---
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rfe = RFE(estimator=rf, n_features_to_select=5, step=1)
+rfe.fit(X, y)
+print("RFE selected features:", np.where(rfe.support_)[0])
+
+# --- Embedded: Lasso (L1) ---
+from sklearn.preprocessing import StandardScaler
+X_scaled = StandardScaler().fit_transform(X)
+lasso = LassoCV(cv=5, random_state=42)
+lasso.fit(X_scaled, y)
+print("Lasso nonzero features:", np.where(np.abs(lasso.coef_) > 1e-5)[0])
+
+# --- Embedded: Tree-based Importance ---
+rf.fit(X, y)
+importances = rf.feature_importances_
+top_k = np.argsort(importances)[-5:]
+print("Top 5 tree-importance features:", top_k)
+```
+
+### From Scratch
+
+```python
+import numpy as np
+from collections import Counter
+
+
+def mutual_information_discrete(x, y):
+    """Compute mutual information between two discrete arrays."""
+    n = len(x)
+    px = Counter(x)
+    py = Counter(y)
+    pxy = Counter(zip(x, y))
+
+    mi = 0.0
+    for (xi, yi), count in pxy.items():
+        joint = count / n
+        marginal_x = px[xi] / n
+        marginal_y = py[yi] / n
+        mi += joint * np.log2(joint / (marginal_x * marginal_y))
+    return mi
+
+
+def variance_threshold(X, threshold=0.0):
+    """Remove features with variance below the threshold."""
+    variances = np.var(X, axis=0)
+    mask = variances > threshold
+    return X[:, mask], mask
+
+
+def correlation_filter(X, y, threshold=0.9):
+    """Remove one of each pair of features with correlation > threshold."""
+    corr_matrix = np.corrcoef(X.T)
+    n_features = X.shape[1]
+    to_drop = set()
+    for i in range(n_features):
+        for j in range(i + 1, n_features):
+            if abs(corr_matrix[i, j]) > threshold:
+                # Drop the feature less correlated with the target
+                if abs(np.corrcoef(X[:, i], y)[0, 1]) < abs(
+                    np.corrcoef(X[:, j], y)[0, 1]
+                ):
+                    to_drop.add(i)
+                else:
+                    to_drop.add(j)
+    mask = [i not in to_drop for i in range(n_features)]
+    return X[:, mask], mask
+
+
+def rfe_scratch(X, y, model, n_features):
+    """Recursive Feature Elimination using a scikit-learn-compatible model."""
+    features = list(range(X.shape[1]))
+    while len(features) > n_features:
+        model.fit(X[:, features], y)
+        importances = np.abs(getattr(model, 'feature_importances_',
+                                      model.coef_))
+        worst = np.argmin(importances)
+        features.pop(worst)
+    return features
+```
+
+## Interview Angle
+
+Feature selection questions test whether you can build practical, production-ready models — not just accuracy-maximizing ones.
+
+!!! info "What Interviewers Want to Hear"
+    - When to use filter vs. wrapper vs. embedded methods (speed vs. accuracy tradeoff)
+    - Why removing correlated features matters for linear models (multicollinearity)
+    - How L1 regularization performs implicit feature selection
+    - The difference between feature selection and dimensionality reduction (selection keeps original features, reduction creates new ones)
+    - Why you must do feature selection *inside* cross-validation, not before it (data leakage)
+
+**Common question phrasings:**
+
+- "You have 500 features and 1000 samples. How do you decide which features to keep?"
+- "Your model has 95% training accuracy but 60% test accuracy. What feature engineering would you do?"
+- "Compare filter and wrapper methods for feature selection."
+- "Why can't you just run feature selection on the full dataset before splitting into train/test?"
+
+## Common Follow-Up Questions
+
+- **Q: Why must feature selection happen inside cross-validation?**
+  A: If you select features on the full dataset (including test folds), you leak information about which features are predictive. The test fold metrics become optimistically biased. Always fit the selector on the training fold only, then transform the test fold.
+
+- **Q: How does feature selection differ from dimensionality reduction (e.g., PCA)?**
+  A: Feature selection keeps a *subset* of original features — the result is interpretable. PCA creates *new* linear combinations of all features — it reduces dimensionality but destroys interpretability.
+
+- **Q: What if two features are individually weak but together are strong?**
+  A: Filter methods (which evaluate features one at a time) will miss this. Wrapper or embedded methods can capture feature interactions because they evaluate subsets holistically.
+
+- **Q: How do you handle feature selection for high-cardinality categorical variables?**
+  A: Group rare categories, use target encoding before applying selection, or rely on tree-based importance which handles categories natively after encoding.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Running feature selection on the full dataset before train/test split. This causes data leakage — the selector "sees" the test data.
+    - **Mistake:** Using only correlation for non-linear relationships. Pearson correlation is zero for $y = x^2$ even though the relationship is perfect. Use mutual information instead.
+    - **Mistake:** Assuming more features always means better performance. Irrelevant features add noise, increase overfitting, and slow training.
+    - **Mistake:** Treating feature importance from a single tree run as ground truth. Tree importances are unstable — use permutation importance or average across multiple runs.
+    - **Mistake:** Confusing feature selection with feature extraction. Selection picks existing features; extraction (PCA, autoencoders) creates new ones.
+
+## Connections
+
+- **Prerequisite:** [Bias-Variance Tradeoff](../bias-variance-tradeoff.md) — feature selection directly reduces model variance
+- **Prerequisite:** [Regularization](../regularization.md) — L1 regularization is an embedded feature selection method
+- **Related:** [Feature Transformation](feature-transformation.md) — often applied together with selection
+- **Related:** [Handling Missing Data](handling-missing-data.md) — missing data patterns can inform feature selection
+- **Related:** [Encoding Categorical](encoding-categorical.md) — categorical encoding must happen before most selection methods
+- **Next:** [Dimensionality Reduction](../unsupervised-learning/dimensionality-reduction.md) — the alternative approach to high-dimensional data

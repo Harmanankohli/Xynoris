@@ -1,0 +1,383 @@
+---
+title: Cost Optimization
+tags: [cost, token-economics, prompt-caching, distillation, model-routing, break-even]
+---
+
+# Cost Optimization
+
+Reducing the cost per token while maintaining quality — the engineering and strategy layer on top of raw inference optimization.
+
+## TL;DR
+
+LLM cost is driven by **token volume × price per token**. Optimization levers: **prompt caching** (reuse KV cache for shared prefixes, 50-90% cost reduction on repetitive prompts), **prompt compression** (shorten inputs without losing meaning), **model routing** (send easy queries to cheap models, hard ones to expensive), **distillation** (train a small model to mimic a large one), and **fine-tuning vs prompting** (fine-tune to reduce prompt length). The **break-even** between self-hosting and APIs depends on utilization: at low volume, APIs are cheaper; at high volume (>10K-100K requests/day), self-hosting typically wins by 3-10x.
+
+## Intuition
+
+Think of LLM cost like a phone bill. You pay per minute (per token). To reduce the bill:
+- **Prompt caching** = speed dial — don't re-dial the same prefix every time
+- **Prompt compression** = talk less, say the same thing — remove filler words
+- **Model routing** = use a landline for local calls, cell phone for international — match the tool to the task
+- **Distillation** = train your kid to handle the easy calls — small model learns from the big one
+- **Fine-tuning** = teach the operator your lingo so you don't have to explain everything each call
+
+The big insight: most production traffic follows a power law. 80% of queries are simple (routing saves money). 80% of prompts share prefixes (caching saves money). 80% of use cases don't need the biggest model (distillation saves money).
+
+## How It Works
+
+### Token Economics
+
+**API pricing (approximate, mid-2025):**
+
+| Model | Input $/1M tokens | Output $/1M tokens | Relative |
+|-------|-------------------|--------------------|----|
+| GPT-4o | $2.50 | $10.00 | 1x |
+| GPT-4o-mini | $0.15 | $0.60 | ~16x cheaper |
+| Claude 3.5 Sonnet | $3.00 | $15.00 | ~1x |
+| Claude 3.5 Haiku | $0.80 | $4.00 | ~3x cheaper |
+| Llama 3.1 70B (hosted) | $0.35 | $0.40 | ~20x cheaper |
+| Llama 3.1 8B (hosted) | $0.05 | $0.10 | ~100x cheaper |
+
+**Key observations:**
+- Output tokens cost 3-4x input tokens (generation is harder than processing)
+- Mini/small models are 10-100x cheaper than frontier models
+- Open-source self-hosted is 5-20x cheaper than API at scale
+
+**Cost per request:**
+
+$$\text{Cost} = \frac{P_{\text{in}} \times N_{\text{input}} + P_{\text{out}} \times N_{\text{output}}}{10^6}$$
+
+### Prompt Caching Strategies
+
+**1. KV Cache Prefix Caching**
+
+If multiple requests share the same system prompt or few-shot examples, compute the KV cache for the shared prefix once and reuse it.
+
+```mermaid
+graph LR
+    subgraph Without Caching
+        R1[Request 1:<br/>System + Query A] --> P1[Process full prompt]
+        R2[Request 2:<br/>System + Query B] --> P2[Process full prompt]
+    end
+    subgraph With Caching
+        R3[Request 1] --> C[Shared prefix<br/>KV cache]
+        R4[Request 2] --> C
+        C --> D1[Process only<br/>new tokens]
+        C --> D2[Process only<br/>new tokens]
+    end
+```
+
+**Savings:** If system prompt is 2K tokens and query is 200 tokens, caching saves ~90% of prefill compute for subsequent requests. API providers (OpenAI, Anthropic) offer automatic prompt caching with 50-90% discounts on cached input tokens.
+
+**2. Semantic Caching**
+
+Cache the *response* for semantically similar queries (not just exact matches):
+- Embed the query
+- Check vector store for similar past queries
+- If similarity > threshold, return cached response
+
+**Risk:** Semantic cache hits on *nearly* similar but *not identical* queries can return wrong answers. Use with caution on high-stakes applications.
+
+**3. Response Caching**
+
+Exact-match caching: if the same query comes in, return the same response. Works for deterministic settings (temperature=0) and factual queries.
+
+### Prompt Compression
+
+Reduce input token count without losing meaning:
+
+**1. Manual compression:**
+- Remove filler words, redundancy
+- Use structured formats (bullet points vs prose)
+- Summarize context before passing to the LLM
+
+**2. LLMLingua (automated compression):**
+- Uses a small model to compute per-token importance
+- Removes low-importance tokens while preserving meaning
+- Achieves 2-10x compression with <5% quality loss on benchmarks
+
+**3. Context distillation:**
+- Generate a summary of long context
+- Use the summary instead of the full context in subsequent queries
+- Two-pass: first pass summarizes, second pass answers
+
+```python
+# Example: prompt compression via summarization
+def compress_context(long_context: str, llm) -> str:
+    """Compress long context into a summary."""
+    summary_prompt = f"""Summarize the following in 200 words, 
+    preserving all key facts and details:
+    
+    {long_context}"""
+    return llm.generate(summary_prompt)
+
+# Use compressed context
+compressed = compress_context(10000_token_document, small_llm)
+# Now use compressed (~200 tokens) instead of full doc (~10000 tokens)
+answer = large_llm.generate(f"Context: {compressed}\nQuestion: {query}")
+```
+
+### Model Routing
+
+Route queries to the cheapest model that can handle them well:
+
+```mermaid
+graph TD
+    A[Incoming Query] --> B{Classifier}
+    B -->|Simple factual| C[8B model<br/>$0.05/1M tokens]
+    B -->|Moderate reasoning| D[70B model<br/>$0.35/1M tokens]
+    B -->|Complex/hard| E[Frontier model<br/>$2.50/1M tokens]
+    B -->|Code generation| F[Code-specialized<br/>$0.40/1M tokens]
+```
+
+**Routing strategies:**
+- **Rule-based**: Route by keyword, task type, or metadata (e.g., "code" → code model)
+- **Classifier-based**: Train a small classifier (BERT) to predict query difficulty
+- **Confidence-based**: Run the small model first; if confidence < threshold, escalate to larger model
+- **Cascade**: Start with cheapest, evaluate quality, escalate if needed
+
+**Cost savings:** If 70% of queries route to the small model, average cost drops by 60-70%.
+
+### Distillation
+
+Train a small "student" model to mimic a large "teacher" model:
+
+**1. Black-box distillation (API-level):**
+- Generate responses from the teacher on a large dataset
+- Fine-tune the student on (input, teacher_response) pairs
+- Student learns the teacher's behavior without accessing weights
+
+**2. White-box distillation (logit-level):**
+- Student trains on teacher's output logits, not just final answers
+- Soft targets preserve more information (dark knowledge)
+- KL divergence loss between student and teacher distributions:
+
+$$\mathcal{L} = \alpha \cdot \text{KL}(p_T \| p_S) + (1 - \alpha) \cdot \text{CE}(y, p_S)$$
+
+where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
+
+**3. Task-specific distillation:**
+- Fine-tune teacher on the specific task first
+- Then distill into student
+- Student specializes for the task, not general capability
+
+**Typical results:**
+| Teacher | Student | Quality retained | Cost reduction |
+|---------|---------|-----------------|---------------|
+| GPT-4 | GPT-4o-mini | 90-95% | 16x |
+| Llama 70B | Llama 8B | 85-90% | ~10x |
+| Claude Sonnet | Claude Haiku | 85-90% | 3-4x |
+
+### Fine-Tune vs Prompt Engineering
+
+| | Prompt Engineering | Fine-Tuning |
+|---|---|---|
+| **Setup cost** | Low (hours) | Medium (data + GPU hours) |
+| **Per-request cost** | High (long prompts) | Low (short prompts) |
+| **Flexibility** | High (change anytime) | Low (retrain to change) |
+| **When to use** | Prototyping, diverse tasks | Production, consistent format |
+
+**Break-even calculation:**
+
+$$\text{Break-even requests} = \frac{\text{Fine-tune cost}}{\text{Prompt savings per request} \times \text{token price}}$$
+
+If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), break-even is $100 / ($0.0025) = 40,000 requests. After that, fine-tuning is cheaper per request.
+
+### Self-Hosting vs API Break-Even
+
+**Self-hosting cost model:**
+
+$$\text{Cost}_{\text{self}} = \text{GPU cost/hour} \times \text{hours} + \text{engineering cost} + \text{ops overhead}$$
+
+**API cost model:**
+
+$$\text{Cost}_{\text{API}} = \text{Price/input token} \times N_{\text{in}} + \text{Price/output token} \times N_{\text{out}}$$
+
+**Break-even analysis:**
+
+```python
+def break_even_analysis(
+    api_input_price_per_mtok: float,    # $/1M input tokens
+    api_output_price_per_mtok: float,   # $/1M output tokens
+    gpu_cost_per_hour: float,           # $/hour (cloud)
+    num_gpus: int,
+    self_hosted_throughput_tps: float,  # tokens/sec
+    avg_input_tokens: int,
+    avg_output_tokens: int,
+    engineering_overhead_per_month: float = 5000,
+):
+    """Calculate requests/day where self-hosting breaks even with API."""
+    # API cost per request
+    api_cost_per_req = (
+        api_input_price_per_mtok * avg_input_tokens / 1e6 +
+        api_output_price_per_mtok * avg_output_tokens / 1e6
+    )
+
+    # Self-hosting cost per request (at full utilization)
+    gpu_cost_per_sec = gpu_cost_per_hour * num_gpus / 3600
+    tokens_per_req = avg_input_tokens + avg_output_tokens
+    self_cost_per_req = gpu_cost_per_sec * tokens_per_req / self_hosted_throughput_tps
+
+    # Break-even requests per day
+    daily_gpu_cost = gpu_cost_per_hour * num_gpus * 24 + engineering_overhead_per_month / 30
+    savings_per_req = api_cost_per_req - self_cost_per_req
+
+    if savings_per_req <= 0:
+        return float('inf')  # API is always cheaper
+
+    break_even = daily_gpu_cost / savings_per_req
+    print(f"API cost/request:     ${api_cost_per_req:.4f}")
+    print(f"Self-host cost/req:   ${self_cost_per_req:.4f}")
+    print(f"Break-even:           {break_even:.0f} requests/day")
+    return break_even
+
+# Example: Llama 3.1 70B self-hosted vs GPT-4o API
+break_even_analysis(
+    api_input_price_per_mtok=2.50,
+    api_output_price_per_mtok=10.00,
+    gpu_cost_per_hour=3.50,       # A100 spot
+    num_gpus=4,                    # TP=4 for 70B INT4
+    self_hosted_throughput_tps=2000,
+    avg_input_tokens=500,
+    avg_output_tokens=300,
+)
+# → Break-even: ~15,000-20,000 requests/day
+```
+
+## Key Equations
+
+**Cost per request:**
+
+$$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{out}}}{10^6}$$
+
+**Distillation loss:**
+
+$$\mathcal{L} = \alpha T^2 \cdot \text{KL}\left(\text{softmax}\left(\frac{z_T}{T}\right) \| \text{softmax}\left(\frac{z_S}{T}\right)\right) + (1 - \alpha) \cdot \text{CE}(y, z_S)$$
+
+Temperature $T$ softens the distributions, exposing more information from the teacher.
+
+**Fine-tune break-even:**
+
+$$N_{\text{break-even}} = \frac{C_{\text{training}}}{C_{\text{prompt}} - C_{\text{fine-tuned}}}$$
+
+**Effective cost with routing:**
+
+$$C_{\text{routed}} = \sum_{i} p_i \cdot C_i$$
+
+where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-request cost.
+
+**Cache hit savings:**
+
+$$C_{\text{cached}} = (1 - h) \cdot C_{\text{full}} + h \cdot C_{\text{cache\_hit}}$$
+
+where $h$ is the cache hit rate and $C_{\text{cache\_hit}} \approx 0.1 \cdot C_{\text{full}}$ for typical API discounts.
+
+## Code Implementation
+
+```python
+# --- Model Router ---
+class ModelRouter:
+    def __init__(self, models: dict[str, tuple[str, float]]):
+        # {complexity_level: (model_name, cost_per_1M_tokens)}
+        self.models = models
+        self.classifier = None  # train a small classifier
+
+    def classify(self, query: str) -> str:
+        """Predict query complexity."""
+        # Simple heuristic: length + keyword matching
+        if len(query) < 100 and not any(w in query.lower() for w in 
+            ["analyze", "compare", "reason", "code", "debug", "implement"]):
+            return "simple"
+        elif any(w in query.lower() for w in 
+            ["implement", "architect", "design", "optimize"]):
+            return "complex"
+        return "moderate"
+
+    def route(self, query: str) -> tuple[str, float]:
+        """Route query to appropriate model."""
+        complexity = self.classify(query)
+        model_name, cost = self.models[complexity]
+        return model_name, cost
+
+router = ModelRouter({
+    "simple": ("gpt-4o-mini", 0.15),
+    "moderate": ("gpt-4o", 2.50),
+    "complex": ("gpt-4o", 2.50),
+})
+
+# --- Semantic Cache ---
+import hashlib, numpy as np
+
+class SemanticCache:
+    def __init__(self, embedder, threshold=0.95):
+        self.embedder = embedder
+        self.threshold = threshold
+        self.cache: dict[str, tuple[np.ndarray, str]] = {}
+
+    def get(self, query: str) -> str | None:
+        embedding = self.embedder.encode(query)
+        for key, (cached_emb, response) in self.cache.items():
+            similarity = np.dot(embedding, cached_emb) / (
+                np.linalg.norm(embedding) * np.linalg.norm(cached_emb)
+            )
+            if similarity > self.threshold:
+                return response
+        return None
+
+    def put(self, query: str, response: str):
+        embedding = self.embedder.encode(query)
+        key = hashlib.md5(query.encode()).hexdigest()
+        self.cache[key] = (embedding, response)
+
+# --- Prompt Compression ---
+def estimate_compression_savings(
+    original_tokens: int,
+    compression_ratio: float,  # e.g., 0.3 means 70% reduction
+    input_price_per_mtok: float,
+    requests_per_day: int,
+):
+    compressed_tokens = int(original_tokens * compression_ratio)
+    saved_tokens = original_tokens - compressed_tokens
+    daily_savings = saved_tokens * requests_per_day * input_price_per_mtok / 1e6
+    print(f"Original: {original_tokens} → Compressed: {compressed_tokens} tokens")
+    print(f"Daily savings: ${daily_savings:.2f}")
+    print(f"Monthly savings: ${daily_savings * 30:.2f}")
+    return daily_savings
+
+estimate_compression_savings(2000, 0.3, 2.50, 50000)
+# → ~$175/day, ~$5,250/month
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "How would you reduce LLM serving costs by 10x?" — Combine strategies: route 70% of queries to a cheaper model (5x), cache shared prefixes (2x on remaining), compress prompts (1.5x). Net: ~10-15x reduction.
+- "When does self-hosting beat APIs?" — Typically at 10K-100K requests/day for 70B models, depending on GPU cost and utilization. Below that, API overhead (engineering, ops) makes APIs cheaper. Calculate break-even with the formula above.
+- "Explain distillation and when you'd use it" — Train a small model to mimic a large one's outputs. Use when you need the large model's quality but can't afford the cost/latency. Black-box distillation works with API-only access; white-box is better if you have model weights.
+- "How do you decide between fine-tuning and prompt engineering?" — Fine-tune when you have consistent output format, high request volume (>40K), and can invest in data curation. Prompt-engineer when tasks are diverse, low volume, or change frequently.
+
+**What they look for:**
+- Systems thinking — cost optimization is a multi-lever problem, not a single trick
+- Ability to do back-of-envelope cost calculations
+- Understanding of the quality-cost tradeoff (cheaper isn't always better)
+
+## Common Follow-Up Questions
+
+1. **What's the risk of model routing?** — Misclassification: sending a hard query to a cheap model produces bad output. Mitigate with confidence thresholds and human-in-the-loop escalation. Log routing decisions for analysis.
+2. **How does prompt caching work with streaming?** — The cached prefix is loaded instantly; only new tokens are generated with streaming. Users see faster TTFT for cached requests. Most frameworks handle this transparently.
+3. **Can you combine distillation with quantization?** — Yes, and you should. Distill to a small model, then quantize it. An INT4 distilled 8B model can be 100x cheaper than FP16 frontier while retaining 80-90% quality.
+4. **What about spot/preemptible instances?** — 60-70% cheaper but can be interrupted. Good for batch/offline inference, risky for real-time serving. Use checkpointing and graceful shutdown for spot-tolerant workloads.
+
+## Common Mistakes
+
+- **Optimizing cost before measuring**: Profile first. Know your token distribution, cache hit rates, and query complexity distribution before choosing optimization strategies.
+- **Aggressive routing without quality checks**: Routing 80% of queries to a cheap model saves money but may degrade user experience. A/B test routing strategies and monitor quality metrics.
+- **Ignoring output token costs**: Output tokens cost 3-4x input tokens. Reducing max_tokens or using stop sequences is often more impactful than compressing input.
+- **Over-caching stale responses**: Cached responses may be wrong if the underlying data changes. Implement cache invalidation or TTL (time-to-live) for dynamic content.
+- **Forgetting engineering overhead in self-hosting**: GPU cost is visible; engineering time, on-call, monitoring, and infrastructure are not. A 2-person team managing self-hosted infrastructure costs $30K+/month fully loaded.
+
+## Connections
+
+- **[Quantization](quantization.md)**: Quantization reduces per-token compute and memory cost, enabling cheaper hardware or larger batches.
+- **[Serving Frameworks](serving-frameworks.md)**: Framework choice determines raw throughput and thus cost/token. Faster framework = lower cost.
+- **[Continuous Batching](continuous-batching.md)**: Higher throughput from better batching = more tokens per dollar.
+- **[GPU Memory Management](gpu-memory-management.md)**: Memory determines which GPU tier you need. Fitting on A100 instead of H100 halves hardware cost.

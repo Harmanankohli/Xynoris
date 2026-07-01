@@ -1,0 +1,193 @@
+# Bias-Variance Tradeoff
+
+## TL;DR
+
+Every model's error decomposes into bias (systematic error from wrong assumptions), variance (sensitivity to training data noise), and irreducible noise. Reducing bias typically increases variance and vice versa — the art of ML is finding the sweet spot that minimizes total error.
+
+## Intuition
+
+Imagine you're throwing darts at a target. **Bias** is whether your throws cluster around the bullseye or consistently land off-center. **Variance** is how scattered your throws are, regardless of where they cluster. A high-bias, low-variance player consistently hits the same wrong spot. A low-bias, high-variance player sometimes nails the bullseye but is wildly inconsistent. The best player has low bias (centers on the target) and low variance (tight grouping).
+
+In ML terms: a linear model fit to a quadratic relationship has high bias — it systematically gets the shape wrong. A deep decision tree fit to noisy data has high variance — it memorizes each training set and performs differently on each new sample.
+
+## How It Works
+
+### Error Decomposition
+
+For a given input $x$, the expected prediction error of a model $\hat{f}(x)$ can be decomposed as:
+
+$$\text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
+
+This holds for squared error loss. The three components are:
+
+- **Bias**: $E[\hat{f}(x)] - f(x)$. The difference between the average prediction across all possible training sets and the true function. Captures systematic errors from wrong model assumptions.
+- **Variance**: $E[(\hat{f}(x) - E[\hat{f}(x)])^2]$. How much the prediction fluctuates across different training sets. Captures sensitivity to the specific data you happened to draw.
+- **Irreducible noise**: $\sigma^2$. The variance of the true data-generating process around the true function. No model can eliminate this.
+
+### Model Complexity Spectrum
+
+As model complexity increases:
+
+- **Bias decreases** — more flexible models can represent more complex functions, reducing systematic error.
+- **Variance increases** — more flexible models fit more of the training data's noise, making predictions unstable across datasets.
+- **Total error** follows a U-shaped curve: it decreases initially (bias drops faster than variance rises), hits a minimum, then increases (variance dominates).
+
+| Model Type | Bias | Variance | Risk |
+|---|---|---|---|
+| Constant (mean) | High | Low | Underfitting |
+| Linear regression | Medium | Low-Medium | Slight underfitting |
+| Polynomial (degree 5) | Low | Medium | Good fit |
+| Polynomial (degree 50) | Very Low | High | Overfitting |
+| 1-NN classifier | ~Zero | Very High | Overfitting |
+
+### The Tradeoff in Practice
+
+In practice, you rarely compute bias and variance directly (you'd need access to the true function and infinite training sets). Instead, you observe their effects:
+
+- **High bias symptoms**: Training error is high, validation error is high, they're close together.
+- **High variance symptoms**: Training error is low, validation error is much higher (large gap).
+
+### Why More Data Helps Variance, Not Bias
+
+More training data reduces variance because averaging over more samples stabilizes the estimate — the model has less room to memorize noise. However, more data does not fix bias: if your model family cannot represent the true function (e.g., fitting a line to a curve), no amount of data will make the line curved.
+
+## Key Equations
+
+**Bias-Variance Decomposition (for squared loss)**:
+
+$$E[(y - \hat{f}(x))^2] = \left(E[\hat{f}(x)] - f(x)\right)^2 + E\left[(\hat{f}(x) - E[\hat{f}(x)])^2\right] + \sigma^2$$
+
+Where:
+- $y$ = observed target
+- $\hat{f}(x)$ = model prediction
+- $f(x)$ = true function
+- $E[\cdot]$ = expectation over all possible training sets
+- $\sigma^2$ = irreducible noise variance
+
+**Bias of an estimator**:
+
+$$\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta$$
+
+Where:
+- $\hat{\theta}$ = estimated parameter
+- $\theta$ = true parameter
+
+## Code Implementation
+
+### Scikit-learn
+
+```python
+import numpy as np
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+# Generate synthetic data from a known function
+np.random.seed(42)
+n_samples = 100
+X = np.sort(np.random.uniform(0, 1, n_samples)).reshape(-1, 1)
+y_true = np.sin(2 * np.pi * X).ravel()
+y = y_true + np.random.normal(0, 0.3, n_samples)
+
+# Compare models of increasing complexity
+degrees = [1, 3, 5, 15, 30]
+for degree in degrees:
+    model = make_pipeline(
+        PolynomialFeatures(degree, include_bias=False),
+        LinearRegression()
+    )
+    # Approximate bias/variance via cross-validation
+    scores = cross_val_score(model, X, y, scoring='neg_mean_squared_error', cv=10)
+    model.fit(X, y)
+    train_mse = mean_squared_error(y, model.predict(X))
+    cv_mse = -scores.mean()
+    print(f"Degree {degree:2d} | Train MSE: {train_mse:.4f} | CV MSE: {cv_mse:.4f} | Gap: {cv_mse - train_mse:.4f}")
+```
+
+### From Scratch
+
+```python
+import numpy as np
+
+def bias_variance_decomposition(model_class, model_params, X, y_true, n_bootstraps=200):
+    """Estimate bias and variance via bootstrap."""
+    n = len(X)
+    predictions = np.zeros((n_bootstraps, len(X)))
+
+    for b in range(n_bootstraps):
+        # Bootstrap sample
+        idx = np.random.choice(n, size=n, replace=True)
+        X_boot, y_boot = X[idx], y_true[idx]
+
+        model = model_class(**model_params)
+        model.fit(X_boot, y_boot)
+        predictions[b] = model.predict(X)
+
+    # Average prediction across bootstraps
+    mean_pred = predictions.mean(axis=0)
+
+    # Bias^2: (average prediction - true function)^2
+    bias_sq = (mean_pred - y_true) ** 2
+
+    # Variance: E[(prediction - mean_prediction)^2]
+    variance = ((predictions - mean_pred) ** 2).mean(axis=0)
+
+    return {
+        'bias_sq': bias_sq.mean(),
+        'variance': variance.mean(),
+        'total_error': bias_sq.mean() + variance.mean()
+    }
+
+# Usage with polynomial regression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import make_pipeline
+
+for degree in [1, 3, 5, 15]:
+    result = bias_variance_decomposition(
+        model_class=make_pipeline,
+        model_params={'steps': [
+            ('poly', PolynomialFeatures(degree)),
+            ('lr', LinearRegression(fit_intercept=False))
+        ]},
+        X=X, y_true=y_true
+    )
+    print(f"Degree {degree:2d} | Bias²: {result['bias_sq']:.4f} | "
+          f"Variance: {result['variance']:.4f} | Total: {result['total_error']:.4f}")
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Explain the bias-variance tradeoff. Give an example of a high-bias and a high-variance model."
+- "Your model has low training error but high test error. What's happening and how do you fix it?"
+- "Why does increasing model complexity eventually hurt performance?"
+- "Does bagging reduce bias, variance, or both? Why?"
+
+**What they look for:**
+- You can decompose error into bias, variance, and noise.
+- You connect the theory to practical symptoms (underfitting vs. overfitting).
+- You know that ensemble methods like bagging reduce variance (averaging over multiple models), while boosting primarily reduces bias (sequentially correcting errors).
+- You understand that the bias-variance tradeoff explains why model selection matters.
+
+## Common Follow-Up Questions
+
+1. **How does regularization relate to the bias-variance tradeoff?** — Regularization intentionally adds a small amount of bias in exchange for a large reduction in variance, often improving generalization.
+2. **Does k-NN have high bias or high variance?** — Small k (e.g., k=1) gives high variance (noisy decision boundary). Large k (e.g., k=n) gives high bias (predicts the majority class everywhere). The optimal k balances both.
+3. **Why does ensemble averaging help?** — Averaging multiple models trained on different data subsets reduces variance without affecting bias (for unbiased base learners).
+4. **Is the tradeoff always a strict tradeoff?** — Not always. Better features, more data, or a better model family can reduce both bias and variance simultaneously.
+
+## Common Mistakes & Misconceptions
+
+- **"High bias means the model is wrong."** — Bias measures systematic deviation from the true function, not whether the model is "wrong" in an absolute sense.
+- **"Overfitting is always bad."** — In competitions and some production settings, slight overfitting can be acceptable if validation performance is still good.
+- **"You can always reduce both bias and variance."** — Within a fixed model family and fixed data, the tradeoff is real. But better data or features can shift the entire curve down.
+- **"More parameters = more overfitting."** — Modern deep learning shows this is not always true. Very overparameterized models can generalize well (the "double descent" phenomenon), challenging the classical U-shaped curve.
+
+## Connections
+
+- **[Regularization](regularization.md)**: Explicitly controls the bias-variance tradeoff by penalizing model complexity.
+- **[Cross-Validation](cross-validation.md)**: The practical tool for detecting bias (high error everywhere) vs. variance (train-val gap).
+- **[Hyperparameter Tuning](hyperparameter-tuning.md)**: Finding the optimal complexity that balances bias and variance.

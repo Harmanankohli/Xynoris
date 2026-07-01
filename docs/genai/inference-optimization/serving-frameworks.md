@@ -1,0 +1,270 @@
+---
+title: Serving Frameworks
+tags: [vLLM, TGI, TensorRT-LLM, SGLang, Ollama, serving, inference, benchmarks]
+---
+
+# Serving Frameworks
+
+The software layer between your model and production traffic — each framework makes different tradeoffs between throughput, latency, ease of use, and hardware support.
+
+## TL;DR
+
+**vLLM** is the open-source standard for high-throughput serving with PagedAttention and continuous batching. **TGI** (Hugging Face) is a production-ready alternative with strong quantization support. **TensorRT-LLM** (NVIDIA) offers the highest throughput on NVIDIA hardware via kernel fusion and graph optimization. **SGLang** introduces a RadixAttention for automatic prefix caching and structured generation. **Ollama** is the go-to for local/edge deployment. Key metrics: **throughput** (tokens/sec), **TTFT** (time to first token), and **TBT** (time between tokens). The best framework depends on your hardware, latency requirements, and operational complexity tolerance.
+
+## Intuition
+
+Choosing a serving framework is like choosing a car engine. A turbocharged V8 (TensorRT-LLM) gives maximum horsepower but requires specialized tuning and only works with premium fuel (NVIDIA GPUs). A reliable V6 (vLLM) works great for most highway driving with less tuning. A hybrid (SGLang) optimizes for city driving patterns (repeated prefixes). An electric scooter (Ollama) gets you around the neighborhood cheaply.
+
+The right choice depends on where you're driving (production datacenter vs. local dev), how fast you need to go (throughput vs. latency), and how much maintenance you're willing to do (operational complexity).
+
+## How It Works
+
+### Framework Comparison
+
+| Feature | vLLM | TGI | TensorRT-LLM | SGLang | Ollama |
+|---------|------|-----|---------------|--------|--------|
+| **Primary use** | Production API | Production API | Max throughput | Structured gen | Local dev |
+| **Batching** | Continuous | Continuous | Continuous | Continuous | Static |
+| **Attention** | PagedAttention | Paged | Fused kernels | RadixAttention | Standard |
+| **Prefix cache** | Automatic | Manual | Automatic | Radix-tree | Limited |
+| **Quantization** | GPTQ, AWQ, FP8 | GPTQ, AWQ, bitsandbytes | FP8, INT8, INT4 | GPTQ, AWQ | GGUF |
+| **Speculative decode** | Yes | Yes | Yes | Yes | No |
+| **TP/PP** | TP, PP | TP | TP, PP | TP | No |
+| **OpenAI-compatible** | Yes | Yes | Yes | Yes | Yes |
+| **Hardware** | NVIDIA, AMD, CPU | NVIDIA, CPU | NVIDIA only | NVIDIA, AMD | CPU, GPU |
+| **Setup complexity** | Low | Medium | High | Low | Very low |
+| **License** | Apache 2.0 | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT |
+
+### vLLM
+
+The de facto open-source LLM serving framework. Key innovations:
+
+- **PagedAttention**: KV cache stored in non-contiguous "pages" (like OS virtual memory), eliminating memory fragmentation. Enables 2-4x more concurrent requests than naive contiguous allocation.
+- **Continuous batching**: Iteration-level scheduling (Orca-style) with FCFS or priority-based ordering.
+- **Prefix caching**: Automatic detection and reuse of shared prompt prefixes across requests.
+- **Speculative decoding**: Use a small draft model to propose tokens, verify with the large model in parallel.
+
+```python
+from vllm import LLM, SamplingParams
+
+llm = LLM(
+    model="meta-llama/Llama-3-70B-Instruct",
+    tensor_parallel_size=4,
+    gpu_memory_utilization=0.90,
+    max_num_seqs=256,
+    enable_prefix_caching=True,
+)
+
+params = SamplingParams(temperature=0.7, top_p=0.9, max_tokens=512)
+outputs = llm.generate(["Explain transformers."], params)
+```
+
+### TGI (Text Generation Inference)
+
+Hugging Face's production serving solution:
+
+- **Token streaming**: True streaming with Server-Sent Events (SSE)
+- **Quantization**: Native support for GPTQ, AWQ, EETQ, bitsandbytes
+- **Custom models**: Supports custom model architectures via trust_remote_code
+- **Flash attention**: Integrated FlashAttention 2 for efficient attention
+- **Watermarking**: Optional output watermarking for AI-generated text detection
+
+```bash
+# Docker deployment
+docker run --gpus all -p 8080:80 \
+    ghcr.io/huggingface/text-generation-inference:latest \
+    --model-id meta-llama/Llama-3-8B-Instruct \
+    --quantize gptq \
+    --max-input-length 4096 \
+    --max-total-tokens 8192
+```
+
+### TensorRT-LLM
+
+NVIDIA's high-performance inference engine:
+
+- **Graph optimization**: Fuses multiple operations into single GPU kernels (LayerNorm + residual, QKV projection, etc.)
+- **FP8 on H100**: Native FP8 inference with minimal quality loss
+- **In-flight batching**: NVIDIA's term for continuous batching with optimized scheduling
+- **Custom kernels**: Hand-written CUDA kernels for attention, GEMM, and sampling
+
+```bash
+# Build and run TensorRT-LLM engine
+python build.py --model_dir ./llama3-70b \
+    --dtype float16 \
+    --use_gpt_attention_plugin float16 \
+    --use_gemm_plugin float16 \
+    --output_dir ./trt_engine
+
+python run.py --engine_dir ./trt_engine \
+    --max_output_len 512 \
+    --batch_size 64
+```
+
+### SGLang
+
+A framework optimized for structured generation and complex prompting:
+
+- **RadixAttention**: Radix-tree-based KV cache management for automatic prefix sharing across requests
+- **Compressed FSM**: Finite state machine for constrained generation (JSON, regex) with minimal overhead
+- **Constrained decoding**: Native JSON schema enforcement without post-processing
+- **Frontend language**: Python DSL for composing complex LLM workflows
+
+```python
+import sglang as sgl
+
+@sgl.function
+def multi_turn(s):
+    s += sgl.system("You are a helpful assistant.")
+    s += sgl.user("What is the capital of France?")
+    s += sgl.assistant(sgl.gen("answer1", max_tokens=256))
+    s += sgl.user("What is its population?")
+    s += sgl.assistant(sgl.gen("answer2", max_tokens=256))
+
+runtime = sgl.Runtime(model_path="meta-llama/Llama-3-8B-Instruct")
+state = multi_turn.run(runtime=runtime)
+```
+
+### Ollama
+
+The Docker of local LLM deployment:
+
+- **One-command setup**: `ollama run llama3` downloads and serves the model
+- **GGUF native**: Runs quantized models efficiently on CPU and GPU
+- **Model registry**: Pull models like Docker images (`ollama pull llama3`)
+- **API compatible**: OpenAI-compatible API on `localhost:11434`
+
+```bash
+ollama run llama3:70b --num-gpu 80
+# or via API
+curl http://localhost:11434/v1/chat/completions \
+  -d '{"model":"llama3","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+### Benchmarking Methodology
+
+**Key metrics:**
+
+| Metric | Definition | Target (interactive) | Target (batch) |
+|--------|-----------|---------------------|----------------|
+| **Throughput** | Output tokens/sec (total) | >1000 tok/s | >10K tok/s |
+| **TTFT** | Time to first token | <500ms | <2s |
+| **TBT** | Time between tokens | <50ms | <100ms |
+| **P99 latency** | 99th percentile end-to-end | <5s | <30s |
+| **Max QPS** | Queries per second at SLO | Depends on model | Depends on model |
+
+**Benchmarking script (standardized):**
+
+```python
+import time, asyncio, aiohttp
+from statistics import mean, percentile
+
+async def benchmark(model, prompts, concurrency=32):
+    semaphore = asyncio.Semaphore(concurrency)
+    results = []
+
+    async def send_request(session, prompt):
+        async with semaphore:
+            start = time.time()
+            first_token_time = None
+            tokens = []
+
+            async with session.post("/v1/completions", json={
+                "model": model, "prompt": prompt, "max_tokens": 256, "stream": True
+            }) as resp:
+                async for line in resp.content:
+                    if first_token_time is None:
+                        first_token_time = time.time() - start
+                    tokens.append(line)
+
+            total_time = time.time() - start
+            results.append({
+                "ttft": first_token_time,
+                "tbt": (total_time - first_token_time) / max(len(tokens) - 1, 1),
+                "throughput": len(tokens) / total_time,
+                "total": total_time,
+            })
+
+    async with aiohttp.ClientSession() as session:
+        await asyncio.gather(*[send_request(session, p) for p in prompts])
+
+    print(f"TTFT P50: {percentile([r['ttft'] for r in results], 50):.3f}s")
+    print(f"TBT P50:  {percentile([r['tbt'] for r in results], 50):.3f}s")
+    print(f"Throughput: {sum(r['throughput'] for r in results):.0f} tok/s")
+```
+
+### When to Use What
+
+```mermaid
+graph TD
+    A[Need to serve an LLM] --> B{Production or dev?}
+    B -->|Dev/local| C[Ollama]
+    B -->|Production| D{NVIDIA only?}
+    D -->|Yes| E{Max throughput<br/>or flexibility?}
+    D -->|No, multi-hardware| F[vLLM]
+    E -->|Max throughput| G[TensorRT-LLM]
+    E -->|Flexibility| F
+    A --> H{Structured output<br/>critical?}
+    H -->|Yes| I[SGLang]
+    A --> J{HF ecosystem<br/>integration?}
+    J -->|Yes| K[TGI]
+```
+
+## Key Equations
+
+**Serving throughput:**
+
+$$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time}} = \frac{\sum_i \text{tokens}_i}{T}$$
+
+**Effective cost per token:**
+
+$$\text{Cost/token} = \frac{\text{GPU cost/hour} \times \text{num\_GPUs}}{\text{Throughput (tokens/sec)} \times 3600}$$
+
+**PagedAttention memory savings:**
+
+$$\text{Memory} = \text{num\_blocks} \times \text{block\_size} \times 2 \times d \times \text{bytes}$$
+
+vs. contiguous allocation:
+
+$$\text{Memory}_{\text{contiguous}} = \text{max\_seq\_len} \times 2 \times d \times \text{bytes} \times \text{batch\_size}$$
+
+PagedAttention eliminates internal fragmentation (typically 60-80% waste with contiguous allocation).
+
+**TTFT decomposition:**
+
+$$\text{TTFT} = T_{\text{queue}} + T_{\text{prefill}} + T_{\text{scheduling}}$$
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Compare vLLM and TensorRT-LLM" — vLLM is flexible, multi-hardware, and easy to set up. TensorRT-LLM is faster on NVIDIA hardware but requires engine building per model and is NVIDIA-only. vLLM is the default choice; TRT-LLM is for when you need every last token/sec.
+- "What is PagedAttention and why does it matter?" — KV cache stored in fixed-size non-contiguous pages, like virtual memory. Eliminates memory fragmentation from variable-length sequences, enabling 2-4x more concurrent requests and higher throughput.
+- "How would you benchmark an LLM serving system?" — Measure throughput (tokens/sec), TTFT, TBT, and P99 latency under varying concurrency. Use streaming responses to separate TTFT from TBT. Test with realistic prompt distributions, not uniform-length inputs.
+- "When would you choose SGLang over vLLM?" — When structured generation (JSON, regex) is a primary use case, or when you have many requests sharing common prefixes. RadixAttention's prefix caching is more sophisticated than vLLM's.
+
+**What they look for:**
+- Practical experience deploying LLMs (not just training)
+- Understanding that serving is a systems problem, not just a model problem
+- Ability to reason about latency-throughput tradeoffs
+
+## Common Follow-Up Questions
+
+1. **Can these frameworks serve multiple models?** — vLLM and TGI can serve one model per process (run multiple processes). TensorRT-LLM builds engines per model. Ollama supports multiple models with hot-swapping. SGLang supports model composition within a workflow.
+2. **What about speculative decoding?** — All major frameworks support it. A small draft model proposes $k$ tokens; the large model verifies them in one forward pass. Effective when the draft model is 5-10x faster and acceptance rate >70%.
+3. **How do you handle rate limiting and auth?** — These frameworks focus on the inference engine. Use a reverse proxy (nginx, Kong) or API gateway in front for rate limiting, auth, and load balancing. vLLM has basic rate limiting built in.
+4. **What about non-NVIDIA hardware?** — vLLM supports AMD (ROCm) and has experimental CPU support. SGLang supports AMD. TGI supports CPU. TensorRT-LLM is NVIDIA-only. For Apple Silicon, use Ollama or llama.cpp.
+
+## Common Mistakes
+
+- **Benchmarking with synthetic data**: Uniform-length prompts don't reflect real traffic. Use production prompt distributions (Zipfian lengths, mixed tasks).
+- **Ignoring cold start**: First request after deployment is slow (model loading, JIT compilation). TensorRT-LLM engine building can take 30+ minutes. Plan for warm-up requests.
+- **Setting `max_num_seqs` too high**: More concurrent requests = higher throughput but higher per-request latency. Find the Pareto-optimal point for your SLO.
+- **Not monitoring KV cache utilization**: If KV cache is full, new requests queue. Monitor `gpu_memory_utilization` and cache hit rates.
+- **Using the wrong quantization for the framework**: GPTQ works in vLLM/TGI/SGLang. TensorRT-LLM prefers its own FP8/INT8 formats. GGUF only works in llama.cpp/Ollama. Don't assume format portability.
+
+## Connections
+
+- **[Continuous Batching](continuous-batching.md)**: The scheduling innovation that all modern frameworks implement. Understanding the algorithm helps you configure and tune these frameworks.
+- **[GPU Memory Management](gpu-memory-management.md)**: Framework configuration (batch size, KV cache budget, quantization) depends on understanding GPU memory anatomy.
+- **[Quantization](quantization.md)**: Each framework supports different quantization formats. Choice of quantization method constrains framework choice and vice versa.
+- **[Cost Optimization](cost-optimization.md)**: Framework selection directly impacts cost/token. The fastest framework on your hardware gives the lowest cost.

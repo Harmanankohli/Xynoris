@@ -1,0 +1,333 @@
+---
+title: "KV-Cache"
+tags:
+  - genai
+  - llm-internals
+  - "difficulty: intermediate"
+---
+
+# KV-Cache
+
+## TL;DR
+
+During autoregressive generation, each new token needs to attend to all previous tokens. Without caching, this means recomputing keys and values for every past token at every step — $O(N^2)$ total computation for $N$ generation steps. The **KV-cache** stores previously computed key and value tensors, so each decode step only computes the new token's Q/K/V and reuses cached K/V for all prior tokens. This reduces per-step complexity from $O(N)$ to $O(1)$ for the attention computation, but the cache itself becomes the **dominant memory bottleneck** — often exceeding model weights for long sequences or large batches.
+
+## Intuition
+
+Imagine writing an essay where you need to reference everything you've already written. Without a KV-cache, you'd re-read your entire essay from the beginning for every new sentence. With a KV-cache, you keep a running summary (the cached K/V tensors) and only need to compare your new sentence against the summary. The trade-off: the summary takes up memory, and the longer your essay, the bigger the summary.
+
+!!! tip "Key Insight"
+    The KV-cache is why LLM inference is memory-bound, not compute-bound. A 70B model's weights are ~140 GB (FP16), but a single sequence's KV-cache can be ~1 GB. At batch size 128, that's 128 GB of KV-cache alone. This is why KV-cache optimization is the #1 lever for inference throughput.
+
+## How It Works
+
+### Prefill vs Decode
+
+LLM inference has two distinct phases:
+
+**Prefill (prompt processing)**:
+
+- Process all prompt tokens in parallel (one forward pass).
+- Compute K and V for every prompt token.
+- Store them in the KV-cache.
+- Compute-bound (large matrix multiplications).
+- Latency scales with prompt length.
+
+**Decode (token generation)**:
+
+- Generate one token at a time, autoregressively.
+- For each new token: compute its Q, K, V. Concatenate new K/V with cached K/V. Compute attention. Sample next token.
+- Memory-bound (small compute, large KV-cache reads).
+- Latency scales with number of generated tokens.
+
+```mermaid
+graph LR
+    A[Prompt Tokens] -->|Prefill| B[Full KV-Cache]
+    B -->|Decode Step 1| C[Token 1 + Cache]
+    C -->|Decode Step 2| D[Token 2 + Cache]
+    D -->|...| E[Token N + Cache]
+```
+
+### Memory Math
+
+**Per-layer KV-cache for one sequence**:
+
+$$\text{KV}_{\text{layer}} = 2 \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times b$$
+
+where:
+- $2$ = keys and values
+- $n_{\text{kv\_heads}}$ = number of KV heads (after GQA/MQA)
+- $N$ = sequence length
+- $d_{\text{head}}$ = head dimension
+- $b$ = batch size
+
+**Total KV-cache across all layers**:
+
+$$\text{KV}_{\text{total}} = 2 \times L \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times b \times \text{dtype\_bytes}$$
+
+**Example — LLaMA 2 70B** ($L=80$, $n_{\text{kv\_heads}}=8$, $d_{\text{head}}=128$, FP16):
+
+| Sequence Length | Batch=1 | Batch=32 | Batch=128 |
+|----------------|---------|----------|-----------|
+| 2048 | 0.42 GB | 13.4 GB | 53.7 GB |
+| 4096 | 0.84 GB | 26.8 GB | 107.4 GB |
+| 8192 | 1.68 GB | 53.7 GB | 214.7 GB |
+| 32768 | 6.7 GB | 214.7 GB | — |
+
+!!! warning "The Bottleneck"
+    Model weights for LLaMA 2 70B in FP16 are ~140 GB. At batch=32 and seq_len=4096, the KV-cache is 26.8 GB — already 19% of model weight memory. At batch=128, it's 107 GB — nearly matching the model itself. This is why KV-cache management is critical for serving.
+
+### Why It's the Bottleneck
+
+1. **Linear growth**: KV-cache grows linearly with batch size and sequence length. Model weights are fixed.
+2. **Memory bandwidth**: Each decode step reads the entire KV-cache from HBM to compute attention. This is bandwidth-bound, not compute-bound.
+3. **Batch size limits**: More KV-cache per sequence = smaller batch sizes = lower throughput = higher cost per token.
+
+### PagedAttention (vLLM)
+
+Standard KV-cache allocation wastes memory due to fragmentation (each sequence pre-allocates for max length). PagedAttention borrows virtual memory concepts:
+
+1. Divide KV-cache into fixed-size **pages** (e.g., 16 tokens per page).
+2. Maintain a **page table** mapping logical positions to physical pages.
+3. Allocate pages on demand as the sequence grows.
+4. Pages can be non-contiguous in physical memory.
+
+**Benefits**:
+- Near-zero memory waste (only allocate what's needed).
+- Enables higher batch sizes (2-4x throughput improvement).
+- Pages can be shared across sequences (for beam search, parallel sampling).
+
+```python
+# Conceptual PagedAttention
+class PagedKVCache:
+    def __init__(self, page_size=16, num_pages=1000):
+        self.page_size = page_size
+        self.pages = torch.zeros(num_pages, 2, n_kv_heads, page_size, head_dim)
+        self.page_tables = {}  # seq_id -> list of page indices
+
+    def allocate_page(self, seq_id):
+        free_page = self.find_free_page()
+        self.page_tables[seq_id].append(free_page)
+        return free_page
+
+    def append(self, seq_id, new_k, new_v):
+        if self.current_offset(seq_id) % self.page_size == 0:
+            self.allocate_page(seq_id)
+        page_idx = self.page_tables[seq_id][-1]
+        offset = self.current_offset(seq_id) % self.page_size
+        self.pages[page_idx, 0, :, offset] = new_k
+        self.pages[page_idx, 1, :, offset] = new_v
+```
+
+### KV-Cache Compression
+
+Reduce KV-cache memory without losing quality:
+
+**Quantization**: Store KV-cache in INT8 or INT4 instead of FP16.
+
+$$\text{KV}_{\text{INT8}} = \text{round}\left(\frac{\text{KV} - \text{zero\_point}}{\text{scale}}\right)$$
+
+- INT8: 2x memory reduction, minimal quality loss.
+- INT4: 4x memory reduction, some quality loss on long sequences.
+
+**Eviction policies**: Remove less important KV entries:
+- **H2O (Heavy-Hitter Oracle)**: Keep tokens with highest attention scores.
+- **StreamingLLM**: Keep first few tokens (attention sink) + recent window.
+- **Scissorhands**: Prune based on attention pattern history.
+
+**Cross-layer sharing**: Share KV-cache between adjacent layers (e.g., every other layer reuses the previous layer's cache). 2x reduction with some quality trade-off.
+
+### Prefix Caching
+
+When multiple requests share the same prefix (system prompt, common instructions), cache the KV for that prefix and reuse it:
+
+```
+Request 1: [system_prompt] + [user_query_A]
+Request 2: [system_prompt] + [user_query_B]
+Request 3: [system_prompt] + [user_query_C]
+```
+
+Compute KV for `system_prompt` once, share across all three requests. This is especially powerful for:
+- Chat applications (shared system prompt).
+- RAG (shared retrieved context prefix).
+- Few-shot prompting (shared examples).
+
+**vLLM's automatic prefix caching**: Hash the token IDs of each prefix and store KV-cache in a global cache. If a new request has a matching prefix hash, reuse the cached KV.
+
+## Key Equations
+
+**KV-cache memory per sequence**:
+
+$$M_{\text{kv}} = 2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times N \times b_{\text{bytes}}$$
+
+**Prefill FLOPs** (one forward pass for all prompt tokens):
+
+$$\text{FLOPs}_{\text{prefill}} \approx 2 \times N_{\text{prompt}} \times d_{\text{model}}^2 \times L \times 3$$
+
+(factor of 3 for Q, K, V projections)
+
+**Decode FLOPs** (per token, after prefill):
+
+$$\text{FLOPs}_{\text{decode}} \approx 2 \times d_{\text{model}}^2 \times L \times 3 + 2 \times N \times d_{\text{model}} \times L$$
+
+(first term: projections; second term: attention over cached KV)
+
+**Time-to-first-token (TTFT)**:
+
+$$\text{TTFT} \propto \frac{N_{\text{prompt}} \times d_{\text{model}}^2}{\text{GPU\_TFLOPS}}$$
+
+**Inter-token latency (ITL)**:
+
+$$\text{ITL} \propto \frac{d_{\text{model}}^2 + N \times d_{\text{model}}}{\text{GPU\_bandwidth}}$$
+
+(memory-bandwidth bound, not compute-bound)
+
+## Code Implementation
+
+### Minimal KV-Cache
+
+```python
+import torch
+
+class SimpleKVCache:
+    """Per-layer KV-cache for a single sequence."""
+
+    def __init__(self):
+        self.key = None
+        self.value = None
+
+    def update(self, new_k: torch.Tensor, new_v: torch.Tensor) -> tuple:
+        """
+        new_k, new_v: (batch, n_kv_heads, 1, head_dim) for decode step
+        Returns: full K, V for attention computation
+        """
+        if self.key is None:
+            self.key = new_k
+            self.value = new_v
+        else:
+            self.key = torch.cat([self.key, new_k], dim=2)
+            self.value = torch.cat([self.value, new_v], dim=2)
+        return self.key, self.value
+
+    def length(self) -> int:
+        return 0 if self.key is None else self.key.shape[2]
+```
+
+### Full Inference Loop with KV-Cache
+
+```python
+import torch
+import torch.nn.functional as F
+
+def generate_with_cache(model, prompt_ids, max_new_tokens=100):
+    """Autoregressive generation with KV-cache."""
+    device = prompt_ids.device
+    batch_size, prompt_len = prompt_ids.shape
+
+    # Initialize KV-cache for each layer
+    n_layers = len(model.layers)
+    kv_caches = [SimpleKVCache() for _ in range(n_layers)]
+
+    # --- Prefill ---
+    # Process all prompt tokens in one forward pass
+    hidden = model.embed(prompt_ids)  # (batch, prompt_len, d_model)
+
+    for i, layer in enumerate(model.layers):
+        hidden, kv = layer(hidden, use_cache=True)
+        kv_caches[i].key = kv[0]
+        kv_caches[i].value = kv[1]
+
+    # Get logits for the last prompt token
+    logits = model.lm_head(hidden[:, -1:, :])  # (batch, 1, vocab_size)
+    next_token = logits.argmax(dim=-1)  # (batch, 1)
+
+    generated = [next_token]
+
+    # --- Decode ---
+    for _ in range(max_new_tokens - 1):
+        hidden = model.embed(next_token)  # (batch, 1, d_model)
+
+        for i, layer in enumerate(model.layers):
+            # Pass full KV-cache; layer only computes new Q/K/V
+            hidden, new_kv = layer(hidden, kv_cache=kv_caches[i], use_cache=True)
+            kv_caches[i].update(new_kv[0], new_kv[1])
+
+        logits = model.lm_head(hidden)
+        next_token = logits.argmax(dim=-1)
+        generated.append(next_token)
+
+        if next_token.item() == model.eos_token_id:
+            break
+
+    return torch.cat(generated, dim=1)
+```
+
+### KV-Cache Memory Calculator
+
+```python
+def estimate_kv_cache_memory(
+    model_name: str,
+    seq_len: int,
+    batch_size: int = 1,
+    dtype_bytes: int = 2,  # FP16
+) -> dict:
+    """Estimate KV-cache memory for common models."""
+
+    configs = {
+        "llama-7b":      {"layers": 32, "kv_heads": 32, "head_dim": 128},
+        "llama-13b":     {"layers": 40, "kv_heads": 40, "head_dim": 128},
+        "llama-70b":     {"layers": 80, "kv_heads": 8,  "head_dim": 128},
+        "mistral-7b":    {"layers": 32, "kv_heads": 8,  "head_dim": 128},
+        "mixtral-8x7b":  {"layers": 32, "kv_heads": 8,  "head_dim": 128},
+        "qwen-72b":      {"layers": 80, "kv_heads": 8,  "head_dim": 128},
+    }
+
+    cfg = configs[model_name]
+    # Per-sequence, per-layer
+    per_layer = 2 * cfg["kv_heads"] * seq_len * cfg["head_dim"] * dtype_bytes
+    total = cfg["layers"] * per_layer * batch_size
+
+    return {
+        "per_layer_mb": per_layer / 1e6,
+        "per_sequence_mb": (cfg["layers"] * per_layer) / 1e6,
+        "total_gb": total / 1e9,
+        "batch_size": batch_size,
+        "seq_len": seq_len,
+    }
+
+# Example
+result = estimate_kv_cache_memory("llama-70b", seq_len=4096, batch_size=32)
+print(f"Total KV-cache: {result['total_gb']:.1f} GB")
+# Total KV-cache: 26.8 GB
+```
+
+## Interview Angle
+
+- **"What is the KV-cache and why is it important?"** — It stores previously computed keys and values so we don't recompute them at each decode step. Without it, generation would be $O(N^2)$ per token. With it, generation is $O(N)$ per token (linear in sequence length, for attention).
+- **"Why is LLM inference memory-bound?"** — The KV-cache. At each decode step, we read the entire KV-cache from HBM to compute attention, but only do a small amount of computation. The bottleneck is memory bandwidth, not FLOPs.
+- **"How does vLLM improve throughput?"** — PagedAttention eliminates KV-cache memory waste by allocating fixed-size pages on demand. This enables 2-4x larger batch sizes, directly improving throughput.
+
+## Common Follow-Up Questions
+
+- **Q: What happens when the KV-cache exceeds GPU memory?**
+  A: You can offload KV-cache to CPU memory (slower but functional), use KV-cache compression (quantization, eviction), reduce batch size, or truncate sequences. Some systems (FlexGen, DeepSpeed) do hierarchical KV-cache management across GPU/CPU/disk.
+
+- **Q: How does prefix caching work with streaming?**
+  A: The shared prefix (system prompt) is cached once. As new requests arrive, they reference the same cached KV. In streaming, the KV-cache for generated tokens is per-request and not shared.
+
+- **Q: Can you share KV-cache across different requests?**
+  A: Yes, for shared prefixes (prefix caching). In beam search, multiple beams sharing a prefix can share that prefix's KV-cache pages (PagedAttention supports this via copy-on-write).
+
+## Common Mistakes
+
+!!! warning "Watch Out"
+    - **Mistake:** Confusing KV-cache size with model weight size. A 70B model has ~140 GB weights, but the KV-cache for a single 4K sequence is only ~0.8 GB. The issue is batch size — at batch=128, KV-cache hits 107 GB.
+    - **Mistake:** Forgetting that KV-cache scales with $n_{\text{kv\_heads}}$, not $n_{\text{query\_heads}}$. GQA with 8 KV heads has 8x less KV-cache than MHA with 64 KV heads.
+    - **Mistake:** Not accounting for KV-cache in memory planning. When estimating max batch size, you must subtract KV-cache memory from available GPU memory after loading model weights.
+
+## Connections
+
+- **→ [Attention Variants](attention-variants.md)**: GQA and MQA directly reduce KV-cache size. Flash Attention optimizes the attention compute path but doesn't change cache size.
+- **→ [Decoding Strategies](decoding-strategies.md)**: Beam search multiplies KV-cache by beam width. Speculative decoding shares KV-cache between draft and target models.
+- **→ [Context Windows](context-windows.md)**: Longer context = larger KV-cache. KV-cache compression techniques enable practical long-context serving.
+- **→ [Tokenization Deep Dive](tokenization-deep-dive.md)**: More tokens per sequence = more KV-cache. Efficient tokenization (larger vocab) reduces cache pressure.

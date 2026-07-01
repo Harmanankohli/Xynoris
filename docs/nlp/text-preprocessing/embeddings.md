@@ -1,0 +1,227 @@
+# Embeddings
+
+Dense vector representations of words that capture semantic meaning. Unlike sparse one-hot vectors, embeddings place similar words close together in a continuous vector space, enabling models to generalize from word relationships.
+
+## TL;DR
+
+Word embeddings map each token to a dense vector (typically 100–300 dimensions) learned from unlabeled text. Word2Vec learns embeddings by predicting context (Skip-gram) or a target word (CBOW). GloVe constructs a global co-occurrence matrix and factorizes it. FastText extends Word2Vec by operating on character n-grams, enabling it to generate embeddings for unseen words. These representations encode semantic and syntactic relationships as geometric properties of the vector space.
+
+## Intuition
+
+Imagine plotting words on a map. In a one-hot representation, every word is equally far from every other word — the map is useless. With embeddings, words that appear in similar contexts cluster together. "King" and "queen" are near each other; "king" minus "man" plus "woman" lands near "queen." The embedding space captures meaning as geometry.
+
+```mermaid
+graph LR
+    A["One-hot: 50,000-dim sparse"] -->|"Learned projection"| B["Embedding: 300-dim dense"]
+    B --> C["Semantic clusters"]
+    B --> D["Analogies as vector arithmetic"]
+    B --> E["Transfer to downstream tasks"]
+```
+
+## How It Works
+
+### Word2Vec
+
+Two architectures for learning embeddings from raw text:
+
+**Skip-gram:** Given a center word, predict its context words.
+
+For a center word $w_c$ at position $t$, the context window $[-m, m]$ contains words $w_{t-m}, \dots, w_{t+m}$. Skip-gram maximizes:
+
+$$\mathcal{L} = \sum_{t=1}^{T} \sum_{\substack{-m \leq j \leq m \\ j \neq 0}} \log P(w_{t+j} | w_t)$$
+
+where the conditional probability uses softmax:
+
+$$P(w_O | w_I) = \frac{\exp(v'_{w_O} \cdot v_{w_I})}{\sum_{w=1}^{V} \exp(v'_w \cdot v_{w_I})}$$
+
+- $v_w$: embedding of word $w$ (input embedding)
+- $v'_w$: context embedding of word $w$ (output embedding)
+- $V$: vocabulary size
+
+**CBOW (Continuous Bag of Words):** The reverse — predict the center word from the average of its context embeddings.
+
+$$P(w_t | w_{t-m}, \dots, w_{t+m}) = \text{softmax}\left(\frac{1}{2m} \sum_{j \neq 0} v_{w_{t+j}} \cdot v'_{w_t}\right)$$
+
+**Negative Sampling:** Computing the full softmax over $V$ is expensive. Negative sampling approximates it by sampling $k$ negative (non-context) words:
+
+$$\mathcal{L} = \log \sigma(v'_{w_O} \cdot v_{w_I}) + \sum_{i=1}^{k} \mathbb{E}_{w_i \sim P_n(w)} \left[ \log \sigma(-v'_{w_i} \cdot v_{w_I}) \right]$$
+
+where $\sigma$ is the sigmoid function and $P_n(w) \propto f(w)^{3/4}$ (noise distribution raised to the 3/4 power, empirically effective).
+
+### GloVe
+
+Global Vectors for Word Representation. Instead of predicting context windows, GloVe explicitly factorizes the log co-occurrence matrix.
+
+**Step 1:** Build co-occurrence matrix $X$ where $X_{ij}$ counts how often word $i$ appears in the context of word $j$.
+
+**Step 2:** Optimize:
+
+$$\mathcal{L} = \sum_{i,j=1}^{V} f(X_{ij}) \left( w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij} \right)^2$$
+
+where $f(x)$ is a weighting function that dampens very frequent co-occurrences:
+
+$$f(x) = \begin{cases} (x / x_{\max})^\alpha & \text{if } x < x_{\max} \\ 1 & \text{otherwise} \end{cases}$$
+
+Typically $\alpha = 0.75$ and $x_{\max} = 100$.
+
+**Advantage over Word2Vec:** GloVe uses global statistics directly, which can be more efficient on large corpora since it doesn't need to iterate over context windows.
+
+### FastText
+
+Extends Word2Vec by representing each word as the sum of its character n-gram embeddings.
+
+For the word "where" with $n=3$, the n-grams are: `<wh, whe, her, ere, re>` (plus the full word `<where>`).
+
+The embedding of a word is:
+
+$$v_w = \sum_{g \in \mathcal{G}(w)} z_g$$
+
+where $\mathcal{G}(w)$ is the set of character n-grams of word $w$, and $z_g$ is the embedding of n-gram $g$.
+
+**Key advantage:** FastText can produce embeddings for out-of-vocabulary words by summing their n-gram vectors. This makes it particularly effective for morphologically rich languages (Turkish, Finnish, German) where word forms are highly productive.
+
+## Key Equations
+
+### Skip-gram Loss (Negative Sampling)
+
+$$\mathcal{L} = \sum_{(w,c) \in \mathcal{D}} \left[ \log \sigma(v'_c \cdot v_w) + \sum_{i=1}^{k} \mathbb{E}_{n_i \sim P_n} \log \sigma(-v'_{n_i} \cdot v_w) \right]$$
+
+- $(w, c)$: positive (word, context) pairs from the corpus
+- $n_i$: negative samples drawn from noise distribution $P_n(w) \propto f(w)^{3/4}$
+- $k$: number of negative samples (typically 5–20)
+
+### GloVe Objective
+
+$$J = \sum_{i,j=1}^{V} f(X_{ij})(w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij})^2$$
+
+- $X_{ij}$: co-occurrence count between words $i$ and $j$
+- $f(x)$: weighting function that prevents frequent pairs from dominating
+- The final embedding for word $i$ is typically $w_i + \tilde{w}_i$ (sum of both vectors)
+
+### Cosine Similarity
+
+$$\text{sim}(w_i, w_j) = \frac{w_i \cdot w_j}{\|w_i\| \|w_j\|}$$
+
+This is the standard metric for measuring semantic similarity between embeddings. Values range from $-1$ (opposite) to $1$ (identical direction).
+
+### Analogy as Vector Arithmetic
+
+$$w_{\text{king}} - w_{\text{man}} + w_{\text{woman}} \approx w_{\text{queen}}$$
+
+This works because embeddings encode relational directions: the vector from "man" to "woman" captures a gender direction that transfers to other word pairs.
+
+## Code Implementation
+
+### Training Word2Vec with Gensim
+
+```python
+from gensim.models import Word2Vec
+
+# Corpus: list of lists of tokens
+sentences = [["the", "cat", "sat"], ["the", "dog", "ran"], ...]
+
+# Skip-gram (sg=1) or CBOW (sg=0)
+model = Word2Vec(sentences, vector_size=300, window=5, min_count=5,
+                 sg=1, negative=10, epochs=10)
+
+# Get embedding for a word
+vector = model.wv["cat"]  # shape: (300,)
+
+# Find similar words
+similar = model.wv.most_similar("king", topn=10)
+
+# Analogy: king - man + woman = ?
+result = model.wv.most_similar(positive=["king", "woman"], negative=["man"])
+print(result[0])  # ("queen", 0.92)
+```
+
+### Loading Pre-trained GloVe
+
+```python
+import numpy as np
+
+def load_glove(path):
+    embeddings = {}
+    with open(path) as f:
+        for line in f:
+            values = line.split()
+            word = values[0]
+            vector = np.array(values[1:], dtype=np.float32)
+            embeddings[word] = vector
+    return embeddings
+
+glove = load_glove("glove.6B.300d.txt")
+
+# Similarity
+from numpy.linalg import norm
+def cosine_sim(a, b):
+    return np.dot(a, b) / (norm(a) * norm(b))
+
+cosine_sim(glove["king"], glove["queen"])  # ~0.75
+cosine_sim(glove["king"], glove["potato"]) # ~0.15
+```
+
+### FastText with Gensim
+
+```python
+from gensim.models import FastText
+
+model = FastText(sentences, vector_size=300, window=5, min_n=3, max_n=6)
+
+# OOV words get meaningful vectors via n-gram composition
+model.wv["unfinisht"]  # still a reasonable vector, close to "unfinished"
+```
+
+### Embedding Lookup from Scratch
+
+```python
+import numpy as np
+
+class Embedding:
+    def __init__(self, vocab_size, embed_dim):
+        self.weight = np.random.randn(vocab_size, embed_dim) * 0.01
+
+    def forward(self, token_ids):
+        # token_ids: (batch_size, seq_len) → (batch_size, seq_len, embed_dim)
+        return self.weight[token_ids]
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "What's the difference between Word2Vec and GloVe?" — Word2Vec is prediction-based (local context windows), GloVe is count-based (global co-occurrence matrix factorization). Both produce comparable quality embeddings.
+- "Why do embeddings have analogies like king - man + woman = queen?" — The training objective forces words with similar contexts to have similar vectors. The gender relationship manifests as a consistent direction in the vector space.
+- "When would you use pre-trained embeddings vs. training your own?" — Pre-trained when your domain is general and data is limited. Train your own when you have domain-specific text (medical, legal) where word meanings differ from general usage.
+
+**What they look for:**
+- Understanding that embeddings capture distributional semantics (words in similar contexts have similar meanings)
+- Knowledge of the computational trade-offs (negative sampling vs. full softmax)
+- Ability to explain why FastText handles OOV words and Word2Vec cannot
+
+## Common Follow-Up Questions
+
+- **Q: Why not use one-hot encoding?**
+  A: One-hot vectors are orthogonal — cosine similarity between any two distinct words is 0. They encode no semantic relationships and require $V$ dimensions (50K+). Embeddings compress this to 300 dimensions while preserving meaning.
+
+- **Q: How do you evaluate embedding quality?**
+  A: Intrinsic: analogy benchmarks (Google dataset), similarity correlation (WordSim-353). Extrinsic: plug into downstream task (NER, sentiment) and measure improvement over random initialization.
+
+- **Q: Why use $f(w)^{3/4}$ as the noise distribution?**
+  A: Empirically found to outperform uniform or frequency-proportional sampling. It slightly upsamples rare words and downsamples frequent words compared to the corpus distribution, improving the quality of rare word embeddings.
+
+- **Q: Are static embeddings still relevant?**
+  A: For resource-constrained settings, static embeddings are fast and effective. For most modern NLP, contextual embeddings (ELMo, BERT) have superseded them because the same word can have different meanings in different contexts ("bank" as river bank vs. financial bank).
+
+## Common Mistakes & Misconceptions
+
+- **Mistake:** Assuming embeddings are interpretable. Individual dimensions don't correspond to human-understandable concepts. Meaning is encoded in the direction and relative positions of vectors, not in single dimensions.
+- **Mistake:** Using pre-trained embeddings without domain adaptation. GloVe trained on Wikipedia won't capture medical terminology correctly. Fine-tuning or domain-specific training is necessary.
+- **Mistake:** Confusing word embeddings with sentence embeddings. Averaging word embeddings loses word order and often performs poorly. Sentence-BERT or other methods are needed for sentence-level representations.
+- **Mistake:** Thinking Word2Vec and GloVe are interchangeable with no trade-offs. Word2Vec is more memory-efficient for large vocabularies (stochastic updates), while GloVe can be parallelized more easily since it works on a pre-computed matrix.
+
+## Connections
+
+- **[Tokenization](tokenization.md)**: Tokenization defines the vocabulary that embeddings must cover. The embedding table size equals vocabulary size × embedding dimension.
+- **[Subword Methods](subword-methods.md)**: Modern subword tokenizers (BPE, WordPiece) produce subword units, not whole words. Subword embeddings are learned end-to-end during model training.
+- **[Attention Mechanisms](../../deep-learning/architectures/attention-mechanisms.md)**: Contextualized embeddings (BERT, GPT) use attention to produce different vectors for the same word in different contexts, addressing the polysemy limitation of static embeddings.
+- **[Transfer Learning](../../deep-learning/training-practices/transfer-learning.md)**: Pre-trained embeddings are an early form of transfer learning — knowledge from a large unlabeled corpus transfers to downstream tasks.

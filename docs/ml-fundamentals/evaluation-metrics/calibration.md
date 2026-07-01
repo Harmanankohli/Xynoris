@@ -1,0 +1,250 @@
+# Calibration
+
+## TL;DR
+
+A model is well-calibrated if its predicted probabilities match observed frequencies — when it says "70% chance of rain," it should rain about 70% of the time in those cases. Reliability diagrams visualize calibration by binning predictions and comparing predicted vs. observed frequencies. The Brier score measures mean squared error of probabilistic predictions, combining calibration and refinement into a single number.
+
+## Intuition
+
+Imagine two weather forecasters. Forecaster A says "70% chance of rain" on 100 days, and it rains on 70 of them. Forecaster B says "70% chance of rain" on 100 days, but it only rains on 40. Both might have the same accuracy if you threshold at 0.5, but Forecaster A is well-calibrated and Forecaster B is overconfident. Calibration matters whenever decisions depend on the magnitude of the probability, not just the ranking — loan approvals, medical risk scores, ad bidding, or anywhere you need to trust that "80% likely" actually means 80%.
+
+A model can have great discrimination (high AUC-ROC) but poor calibration. A random forest might correctly rank positives above negatives but produce predicted probabilities clustered in [0.45, 0.55] instead of spanning [0, 1]. Conversely, a model can be well-calibrated but have poor discrimination. These are independent properties.
+
+## How It Works
+
+### Calibration vs. Discrimination
+
+**Discrimination** (measured by AUC-ROC, precision, recall): Can the model distinguish positives from negatives? This is about the ranking of scores.
+
+**Calibration**: Do the predicted probabilities match reality? This is about the magnitude of scores.
+
+A model needs both to be useful for decision-making. AUC alone tells you the model ranks well; calibration tells you that you can trust the actual numbers.
+
+### Reliability Diagrams
+
+A reliability diagram (calibration plot) is a visual diagnostic:
+
+1. **Bin predictions.** Group predicted probabilities into $M$ equal-width bins (e.g., [0, 0.1), [0.1, 0.2), ..., [0.9, 1.0]).
+2. **Compute observed frequency.** For each bin, compute the fraction of positive outcomes among the samples in that bin.
+3. **Plot.** X-axis = mean predicted probability per bin, Y-axis = observed frequency.
+
+A perfectly calibrated model produces points on the diagonal ($y = x$). Points above the diagonal indicate under-confidence (the model says 0.3 but positives occur at rate 0.5). Points below indicate over-confidence (the model says 0.9 but positives occur at rate 0.7).
+
+**Adaptive binning** (quantile-based) ensures each bin has roughly the same number of samples, reducing noise in sparse regions of the probability distribution.
+
+### Expected Calibration Error (ECE)
+
+ECE condenses the reliability diagram into a single number by computing the weighted average gap between predicted probabilities and observed frequencies across bins:
+
+$$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
+
+where $B_m$ is the set of samples in bin $m$, $\text{acc}(B_m)$ is the observed accuracy in that bin, and $\text{conf}(B_m)$ is the mean predicted probability. Lower is better; 0 is perfect calibration.
+
+ECE has weaknesses: it depends on the binning strategy (number of bins, equal-width vs. quantile), and it can underestimate calibration error with few bins. **Maximum Calibration Error (MCE)** takes the worst-case bin:
+
+$$\text{MCE} = \max_{m} |\text{acc}(B_m) - \text{conf}(B_m)|$$
+
+### Brier Score
+
+The Brier score is the mean squared error between predicted probabilities and actual outcomes:
+
+$$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
+
+where $\hat{p}_i$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome. Lower is better. It decomposes into two components:
+
+$$\text{BS} = \text{Reliability} - \text{Resolution} + \text{Uncertainty}$$
+
+- **Reliability** (calibration term): measures how close predicted probabilities are to observed frequencies. Zero for a perfectly calibrated model.
+- **Resolution** (refinement term): measures how far observed frequencies are from the base rate. Higher is better — it means the model's bins have different positive rates.
+- **Uncertainty**: inherent randomness in the outcome (not controllable by the model).
+
+A good model minimizes reliability and maximizes resolution.
+
+### Calibration Methods
+
+When a model is poorly calibrated, you can apply post-hoc calibration:
+
+- **Platt scaling**: fit a logistic regression on the model's logits to recalibrate. Works well for SVMs and neural networks.
+- **Isotonic regression**: fit a non-decreasing function to the scores. More flexible than Platt scaling but needs more data.
+- **Temperature scaling**: divide logits by a learned temperature $T$ before softmax. A single-parameter method for neural networks that preserves ranking.
+
+### When to Use What
+
+- **Reliability diagram**: always start here. Visual diagnosis is more informative than a single number.
+- **Brier score**: when you need a single scalar that combines calibration and discrimination for probabilistic predictions.
+- **ECE**: when you want a calibration-specific metric that doesn't conflate with discrimination.
+- **Platt scaling / temperature scaling**: when you need calibrated probabilities from a neural network or SVM.
+- **Isotonic regression**: when Platt scaling is too restrictive (non-parametric alternative).
+
+## Key Equations
+
+**Brier Score**
+
+$$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
+
+where $\hat{p}_i \in [0, 1]$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome.
+
+**Brier Score Decomposition**
+
+$$\text{BS} = \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \text{conf}(B_m))^2}_{\text{Reliability (calibration)}} - \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \bar{y})^2}_{\text{Resolution (refinement)}} + \underbrace{\bar{y}(1 - \bar{y})}_{\text{Uncertainty}}$$
+
+where $\bar{y}$ is the overall base rate of positive outcomes.
+
+**Expected Calibration Error (ECE)**
+
+$$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
+
+**Maximum Calibration Error (MCE)**
+
+$$\text{MCE} = \max_{m \in \{1, \ldots, M\}} |\text{acc}(B_m) - \text{conf}(B_m)|$$
+
+**Temperature Scaling**
+
+$$\hat{p}_i = \sigma\left(\frac{z_i}{T}\right)$$
+
+where $z_i$ is the logit output, $T > 0$ is the learned temperature, and $\sigma$ is the sigmoid function. $T > 1$ softens predictions (reduces overconfidence); $T < 1$ sharpens them.
+
+**Platt Scaling**
+
+$$\hat{p}_i = \sigma(a \cdot z_i + b)$$
+
+where $z_i$ is the logit and $a, b$ are parameters learned on a held-out calibration set via logistic regression.
+
+## Code Implementation
+
+### Scikit-Learn
+
+```python
+import numpy as np
+from sklearn.calibration import calibration_curve, CalibratedClassifierCV
+from sklearn.metrics import brier_score_loss
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.datasets import make_classification
+
+# Generate data
+X, y = make_classification(n_samples=1000, n_features=20, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+
+# Train a model (notoriously poorly calibrated)
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+y_prob = rf.predict_proba(X_test)[:, 1]
+
+# Reliability diagram data
+fraction_of_positives, mean_predicted_value = calibration_curve(
+    y_test, y_prob, n_bins=10, strategy='uniform'
+)
+
+# Brier score
+print(f"Brier Score: {brier_score_loss(y_test, y_prob):.4f}")
+
+# Expected Calibration Error (manual)
+def expected_calibration_error(y_true, y_prob, n_bins=10):
+    bins = np.linspace(0, 1, n_bins + 1)
+    ece = 0.0
+    for i in range(n_bins):
+        mask = (y_prob >= bins[i]) & (y_prob < bins[i + 1])
+        if np.sum(mask) > 0:
+            acc = np.mean(y_true[mask])
+            conf = np.mean(y_prob[mask])
+            ece += np.sum(mask) / len(y_true) * np.abs(acc - conf)
+    return ece
+
+print(f"ECE: {expected_calibration_error(y_test, y_prob):.4f}")
+
+# Post-hoc calibration with Platt scaling
+calibrated = CalibratedClassifierCV(rf, method='sigmoid', cv=5)
+calibrated.fit(X_train, y_train)
+y_prob_cal = calibrated.predict_proba(X_test)[:, 1]
+print(f"Brier Score (calibrated): {brier_score_loss(y_test, y_prob_cal):.4f}")
+```
+
+### From Scratch
+
+```python
+import numpy as np
+
+def brier_score(y_true, y_prob):
+    """Compute Brier score (mean squared error of probabilities)."""
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    return np.mean((y_prob - y_true) ** 2)
+
+def reliability_diagram_data(y_true, y_prob, n_bins=10):
+    """
+    Compute bin statistics for a reliability diagram.
+    Returns: mean predicted probability, observed frequency, and bin counts.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    y_prob = np.asarray(y_prob, dtype=float)
+    bins = np.linspace(0, 1, n_bins + 1)
+    bin_means = []
+    bin_accs = []
+    bin_counts = []
+    for i in range(n_bins):
+        mask = (y_prob >= bins[i]) & (y_prob < bins[i + 1])
+        if np.sum(mask) > 0:
+            bin_means.append(np.mean(y_prob[mask]))
+            bin_accs.append(np.mean(y_true[mask]))
+            bin_counts.append(np.sum(mask))
+    return np.array(bin_means), np.array(bin_accs), np.array(bin_counts)
+
+def expected_calibration_error(y_true, y_prob, n_bins=10):
+    """Compute ECE from binned calibration data."""
+    bin_means, bin_accs, bin_counts = reliability_diagram_data(y_true, y_prob, n_bins)
+    total = np.sum(bin_counts)
+    return np.sum(bin_counts / total * np.abs(bin_accs - bin_means))
+
+def temperature_scale(y_logits, temperature):
+    """Apply temperature scaling to logits."""
+    return 1.0 / (1.0 + np.exp(-y_logits / temperature))
+
+def learn_temperature(y_logits, y_true, lr=0.01, epochs=1000):
+    """Learn optimal temperature via gradient descent on NLL."""
+    T = 1.0
+    for _ in range(epochs):
+        p = temperature_scale(y_logits, T)
+        # Gradient of NLL w.r.t. T
+        grad = np.mean((p - y_true) * y_logits / (T ** 2))
+        T -= lr * grad
+        T = max(T, 0.01)  # Prevent degenerate values
+    return T
+```
+
+## Interview Angle
+
+Calibration questions test whether you understand that probabilities are not just rankings:
+
+1. **Why calibration matters.** "Your model has 0.95 AUC but the business team says the risk scores are useless — why?" The model ranks well but its probabilities are meaningless. If a "90% risk" actually means 60%, every threshold-based decision downstream is wrong.
+
+2. **Calibration vs. discrimination.** "Can a model be perfectly calibrated but have random discrimination?" Yes — if it always predicts the base rate, it's calibrated but has no discriminative power (AUC = 0.5). Can a model have perfect discrimination but poor calibration? Also yes.
+
+3. **Practical calibration.** "How would you calibrate a neural network classifier?" Temperature scaling on a validation set. It's simple, doesn't change the ranking, and is the standard in modern deep learning.
+
+4. **Brier score decomposition.** "What makes up the Brier score?" Reliability (calibration quality), resolution (discrimination quality), and uncertainty (inherent task difficulty). This is a favorite decomposition question.
+
+**What interviewers look for**: Understanding that a probability is not just a ranking score, and that decisions based on predicted probabilities require calibration.
+
+## Common Follow-Up Questions
+
+- "What's the difference between calibration and confidence?"
+- "Why does temperature scaling preserve the model's ranking?"
+- "How many bins should you use for a reliability diagram?"
+- "Is the Brier score a proper scoring rule? What does that mean?"
+- "How do you calibrate a model in a multi-class setting?"
+- "Why are tree-based models typically poorly calibrated while logistic regression is well-calibrated?"
+
+## Common Mistakes & Misconceptions
+
+- **Assuming a high-AUC model is well-calibrated.** AUC measures ranking; calibration measures probability accuracy. These are independent properties. A random forest can have excellent AUC but produce probabilities in a narrow band like [0.4, 0.6].
+- **Using accuracy to evaluate calibration.** Accuracy depends on the threshold, not the probability magnitudes. A model can have high accuracy but poor calibration.
+- **Calibrating on the training set.** Calibration parameters (temperature, Platt scaling coefficients) must be learned on a held-out calibration set, not the training set. Overfitting on the training set produces overconfident calibration.
+- **Confusing overconfidence with high confidence.** Overconfidence means the model assigns probabilities that are too extreme (0.99 when the true rate is 0.8). This is the most common calibration failure in deep neural networks.
+- **Ignoring calibration in production.** Models often degrade in calibration over time as data drifts. Monitoring calibration in production (not just accuracy) catches this.
+
+## Connections
+
+- [Classification Metrics](classification-metrics.md) — calibration is a property of probabilistic classifiers; classification metrics (precision, recall) depend on the threshold, not the probability magnitudes
+- [Regression Metrics](regression-metrics.md) — the Brier score is essentially MSE applied to probabilistic predictions
+- [Ranking Metrics](ranking-metrics.md) — a well-calibrated model generally produces better ranking scores, but ranking metrics don't directly measure calibration

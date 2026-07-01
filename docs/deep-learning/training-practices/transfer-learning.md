@@ -1,0 +1,245 @@
+---
+title: Transfer Learning
+tags:
+  - training-practices
+  - "difficulty: intermediate"
+  - "company: google"
+  - "company: openai"
+  - "company: meta"
+---
+
+# Transfer Learning
+
+## TL;DR
+
+Transfer learning reuses a model trained on a large source dataset as the starting point for a new task with limited data. It is the default approach in modern deep learning — from ImageNet-pretrained CNNs to fine-tuned large language models — because training from scratch is prohibitively expensive for most practitioners.
+
+## Intuition
+
+Imagine you already speak Spanish and want to learn Italian. You do not start from zero; you already understand grammar structures, verb conjugations, and Romance language vocabulary. You only need to learn the differences. Transfer learning applies the same principle: knowledge gained from solving one problem transfers to a related problem.
+
+A model trained on ImageNet has learned to detect edges, textures, shapes, and object parts. When you adapt it to classify medical images, those low-level and mid-level features are already useful. You only need to adjust the higher-level features specific to your domain.
+
+!!! tip "Analogy"
+    Transfer learning is like hiring an experienced employee and training them on your company's specifics, instead of hiring someone with no work experience and teaching them everything from scratch.
+
+## How It Works
+
+### Step 1: Choose a Pre-trained Model
+
+Select a model trained on a large dataset relevant to your domain. Common choices:
+- **Vision:** ResNet, EfficientNet, ViT (trained on ImageNet or LAION)
+- **NLP:** BERT, GPT, T5, LLaMA (trained on large text corpora)
+- **Audio:** Wav2Vec, Whisper (trained on audio data)
+
+### Step 2: Feature Extraction (Freeze the Backbone)
+
+Use the pre-trained model as a fixed feature extractor. Replace the final classification head with a new one matching your task's number of classes. Freeze all pre-trained layers so their weights are not updated.
+
+This approach works well when your dataset is small and similar to the source domain.
+
+### Step 3: Fine-Tuning (Unfreeze Some or All Layers)
+
+Allow some or all pre-trained layers to be updated with a small learning rate. Typically, you fine-tune the later layers (task-specific features) more than the earlier layers (generic features like edges and textures).
+
+**Strategies:**
+- **Gradual unfreezing:** Start by training only the new head, then unfreeze one layer group at a time from top to bottom
+- **Discriminative learning rates:** Use smaller learning rates for earlier layers, larger rates for later layers
+- **Full fine-tuning:** Unfreeze everything with a single small learning rate
+
+### Step 4: Domain Adaptation (When Needed)
+
+If the source and target domains differ significantly, additional techniques like domain-adversarial training or feature alignment may be needed.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    subgraph "Pre-trained Model (Source Task)"
+        A[Input] --> L1[Conv Layer 1 - Edges]
+        L1 --> L2[Conv Layer 2 - Textures]
+        L2 --> L3[Conv Layer 3 - Parts]
+        L3 --> L4[Conv Layer 4 - Objects]
+        L4 --> H1[Head: 1000 ImageNet Classes]
+    end
+    subgraph "Transfer Learning (Target Task)"
+        A2[Input] --> F1[Frozen Conv 1]
+        F1 --> F2[Frozen Conv 2]
+        F2 --> F3[Frozen Conv 3]
+        F3 --> T1[Conv 4 - Fine-tuned]
+        T1 --> H2[New Head: 10 Medical Classes]
+    end
+```
+
+## Key Equations
+
+1. **Feature Extraction (Frozen Backbone):**
+   $$\hat{y} = W_{\text{new}} \cdot f_{\theta_{\text{frozen}}}(x) + b_{\text{new}}$$
+   - $f_{\theta_{\text{frozen}}}(x)$: output of the frozen pre-trained feature extractor
+   - $W_{\text{new}}, b_{\text{new}}$: trainable parameters of the new classification head
+   - Only $W_{\text{new}}, b_{\text{new}}$ receive gradient updates
+
+2. **Fine-Tuning with Discriminative Learning Rates:**
+   $$\theta_\ell \leftarrow \theta_\ell - \alpha_\ell \nabla_{\theta_\ell} L$$
+   - $\theta_\ell$: parameters of layer $\ell$
+   - $\alpha_\ell$: layer-specific learning rate, typically $\alpha_1 < \alpha_2 < \dots < \alpha_L$ (earlier layers learn slower)
+   - $L$: task loss on the target dataset
+
+3. **Effective Data Multiplier:**
+   $$D_{\text{eff}} \approx D_{\text{source}} + \beta \cdot D_{\text{target}}$$
+   - $D_{\text{source}}$: information from the source task (implicit in pre-trained weights)
+   - $D_{\text{target}}$: target dataset size
+   - $\beta > 1$: transfer amplification factor (transfer makes each target sample more valuable)
+
+4. **Freezing Threshold Heuristic:**
+   $$\text{Freeze layers if } \frac{D_{\text{target}}}{D_{\text{source}}} < \tau$$
+   - If target data is much smaller than source data, freeze more layers to prevent overfitting
+   - $\tau$: empirical threshold (often around 0.1)
+
+## Code Implementation
+
+### Using PyTorch
+
+```python
+import torch
+import torch.nn as nn
+from torchvision import models
+
+# --- Feature Extraction (frozen backbone) ---
+model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+
+# Freeze all layers
+for param in model.parameters():
+    param.requires_grad = False
+
+# Replace classification head
+num_classes = 10
+model.fc = nn.Linear(model.fc.in_features, num_classes)
+
+# Only model.fc parameters will be updated
+optimizer = torch.optim.Adam(model.fc.parameters(), lr=1e-3)
+
+# --- Fine-Tuning (gradual unfreezing) ---
+def unfreeze_layers(model, num_layers_to_unfreeze):
+    """Unfreeze the last N parameter groups."""
+    params = list(model.parameters())
+    for param in params[-num_layers_to_unfreeze:]:
+        param.requires_grad = True
+
+# Start: train head only
+optimizer = torch.optim.Adam([
+    {"params": model.fc.parameters(), "lr": 1e-3},
+])
+
+# After N epochs, unfreeze last block with lower LR
+unfreeze_layers(model, 10)
+optimizer = torch.optim.Adam([
+    {"params": model.layer4.parameters(), "lr": 1e-4},
+    {"params": model.fc.parameters(), "lr": 1e-3},
+])
+
+# --- Full fine-tuning with discriminative LR ---
+model_full = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+model_full.fc = nn.Linear(model_full.fc.in_features, num_classes)
+
+optimizer = torch.optim.Adam([
+    {"params": model_full.layer1.parameters(), "lr": 1e-5},
+    {"params": model_full.layer2.parameters(), "lr": 1e-5},
+    {"params": model_full.layer3.parameters(), "lr": 1e-4},
+    {"params": model_full.layer4.parameters(), "lr": 1e-4},
+    {"params": model_full.fc.parameters(), "lr": 1e-3},
+], weight_decay=1e-4)
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+class TransferLinearHead:
+    """New classification head to attach to a frozen feature extractor."""
+    def __init__(self, feature_dim, num_classes, lr=1e-3):
+        self.W = np.random.randn(feature_dim, num_classes) * np.sqrt(2.0 / feature_dim)
+        self.b = np.zeros(num_classes)
+        self.lr = lr
+        self.features = None
+
+    def forward(self, features):
+        self.features = features
+        return features @ self.W + self.b
+
+    def backward(self, grad_output):
+        batch_size = grad_output.shape[0]
+        grad_W = (self.features.T @ grad_output) / batch_size
+        grad_b = grad_output.mean(axis=0)
+        self.W -= self.lr * grad_W
+        self.b -= self.lr * grad_b
+
+
+def cosine_similarity(a, b):
+    """Measure feature transferability between source and target."""
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-8)
+
+
+def select_finetuning_strategy(target_size, source_size):
+    """Heuristic for choosing transfer strategy based on data availability."""
+    ratio = target_size / source_size
+    if ratio < 0.01:
+        return "feature_extraction"  # Freeze everything, train head only
+    elif ratio < 0.1:
+        return "gradual_unfreeze"    # Unfreeze top layers gradually
+    else:
+        return "full_finetune"       # Unfreeze all with small LR
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - When to use feature extraction vs. fine-tuning (dataset size and similarity to source domain)
+    - Why earlier layers transfer better than later layers (they capture generic features)
+    - How discriminative learning rates prevent catastrophic forgetting
+    - The relationship between transfer learning and foundation models / LLMs
+    - Practical considerations: freezing batch norm layers, choosing which layers to unfreeze
+
+**Common question phrasings:**
+
+- "You have 500 labeled medical images. How do you build a classifier?"
+- "Explain the difference between feature extraction and fine-tuning."
+- "When does transfer learning fail?"
+- "How does fine-tuning a language model relate to transfer learning?"
+
+## Common Follow-Up Questions
+
+- **Q: When does transfer learning hurt performance?**
+  A: When the source and target domains are very different (e.g., natural images to spectrograms), the pre-trained features may be irrelevant or even harmful (negative transfer). In such cases, training from scratch or using domain-specific pre-training is better.
+
+- **Q: How do you handle different input sizes when transferring?**
+  A: For CNNs, you can replace or adapt the stem layer. For transformers, you can interpolate positional embeddings to match the new sequence length.
+
+- **Q: What is the difference between fine-tuning and prompt tuning?**
+  A: Fine-tuning updates model weights. Prompt tuning keeps the model frozen and only optimizes a small set of continuous prompt embeddings. Prompt tuning is more parameter-efficient but may underperform on distant tasks.
+
+- **Q: How does transfer learning relate to multi-task learning?**
+  A: Both share representations across tasks. Transfer learning is sequential (source then target), while multi-task learning trains on all tasks simultaneously. Transfer learning is more common when the source dataset is much larger than the target.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Using too high a learning rate when fine-tuning. Pre-trained weights are already good; a large learning rate can destroy useful representations (catastrophic forgetting).
+    - **Mistake:** Not freezing batch normalization layers during fine-tuning on small datasets. BN running statistics can shift dramatically with small batches, degrading performance.
+    - **Mistake:** Assuming transfer always helps. Negative transfer is real — if domains are unrelated, pre-trained features may be useless.
+    - **Mistake:** Replacing the entire classifier head without matching the feature dimension. The new head's input dimension must match the backbone's output dimension.
+    - **Mistake:** Fine-tuning all layers on a tiny dataset. This is the fastest path to overfitting. Freeze more layers when data is limited.
+
+## Connections
+
+- **Prerequisite:** [CNNs](../architectures/cnns.md), [Transformers](../architectures/transformers.md), [Loss Functions](../neural-network-basics/loss-functions.md)
+- **Related:** [Data Augmentation](./data-augmentation.md), [Learning Rate Schedules](../optimization/learning-rate-schedules.md), [Weight Initialization](../neural-network-basics/weight-initialization.md)
+- **Next:** [Distributed Training](./distributed-training.md), [Mixed Precision Training](./mixed-precision.md)
+
+## References
+
+- [How transferable are features in deep neural networks?](https://arxiv.org/abs/1411.1792) — Yosinski et al., 2014
+- [Universal Language Model Fine-tuning for Text Classification](https://arxiv.org/abs/1801.06146) — Howard & Ruder, 2018
+- [BERT: Pre-training of Deep Bidirectional Transformers](https://arxiv.org/abs/1810.04805) — Devlin et al., 2019
+- [An Image is Worth 16x16 Words: Transformers for Image Recognition](https://arxiv.org/abs/2010.11929) — Dosovitskiy et al., 2020

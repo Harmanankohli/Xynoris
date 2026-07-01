@@ -1,0 +1,282 @@
+---
+title: Backpropagation
+tags:
+  - neural-networks
+  - "difficulty: beginner"
+  - "company: google"
+  - "company: meta"
+  - "company: openai"
+---
+
+# Backpropagation
+
+## TL;DR
+
+Backpropagation is the algorithm that computes gradients of the loss function with respect to every weight in a neural network by applying the chain rule layer-by-layer from output to input. It turns "how wrong was my prediction?" into "how should each weight change to reduce the error?" Without it, training deep networks would be computationally infeasible.
+
+## Intuition
+
+Imagine you're baking a cake and it tastes bad. You taste the final product (loss), then work backwards: was it the frosting? The batter? The oven temperature? Each step traces the error back to its contributing cause, and you adjust each ingredient proportionally to how much it contributed to the bad taste.
+
+!!! tip "Analogy"
+    Backpropagation is like assigning blame in reverse. The final loss tells you how wrong the cake is. You ask the last step (frosting) how much it contributed, then the step before that (baking), then the step before that (mixing), all the way back to the ingredients. Each step's "blame" is its contribution to the total error — that's the gradient.
+
+The key insight: the chain rule lets us decompose a complex derivative into a product of local derivatives, each of which is easy to compute.
+
+## How It Works
+
+### Step 1: Forward Pass
+
+Compute the output of each layer sequentially and cache intermediate values:
+
+$$z^{(l)} = W^{(l)} a^{(l-1)} + b^{(l)}$$
+$$a^{(l)} = \sigma(z^{(l)})$$
+
+where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because we'll need them for the backward pass.
+
+### Step 2: Compute Loss
+
+$$\mathcal{L} = \text{loss}(a^{(L)}, y)$$
+
+For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
+
+### Step 3: Backward Pass (the core of backprop)
+
+Starting from the output layer, compute the gradient of $\mathcal{L}$ with respect to each parameter using the chain rule.
+
+**Output layer gradient:**
+$$\delta^{(L)} = \frac{\partial \mathcal{L}}{\partial z^{(L)}} = \frac{\partial \mathcal{L}}{\partial a^{(L)}} \odot \sigma'(z^{(L)})$$
+
+**Hidden layer gradients (propagating backwards):**
+$$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$$
+
+**Parameter gradients:**
+$$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
+$$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
+
+The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
+
+### Step 4: Update Weights
+
+$$W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$$
+
+where $\alpha$ is the learning rate.
+
+### Step-by-Step Numerical Example
+
+Let's work through a tiny network: 1 input, 1 hidden neuron (sigmoid), 1 output neuron (sigmoid), trained on the point $(x=0.5, y=1)$.
+
+**Network:**
+- Input: $x = 0.5$
+- Hidden: $z_1 = w_1 x + b_1$, $a_1 = \sigma(z_1)$
+- Output: $z_2 = w_2 a_1 + b_2$, $\hat{y} = \sigma(z_2)$
+- Loss: $\mathcal{L} = \frac{1}{2}(\hat{y} - y)^2$
+
+**Initialize:** $w_1 = 0.8$, $b_1 = 0.1$, $w_2 = 0.5$, $b_2 = -0.2$
+
+**Forward pass:**
+
+$$z_1 = 0.8 \times 0.5 + 0.1 = 0.5$$
+$$a_1 = \sigma(0.5) = \frac{1}{1 + e^{-0.5}} = 0.6225$$
+$$z_2 = 0.5 \times 0.6225 + (-0.2) = 0.1112$$
+$$\hat{y} = \sigma(0.1112) = 0.5278$$
+$$\mathcal{L} = \frac{1}{2}(0.5278 - 1)^2 = 0.1115$$
+
+**Backward pass:**
+
+First, note that $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
+
+$$\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.5278 - 1 = -0.4722$$
+
+$$\sigma'(z_2) = 0.5278 \times (1 - 0.5278) = 0.2493$$
+
+$$\delta_2 = (-0.4722) \times 0.2493 = -0.1177$$
+
+$$\frac{\partial \mathcal{L}}{\partial w_2} = \delta_2 \cdot a_1 = -0.1177 \times 0.6225 = -0.0733$$
+
+$$\frac{\partial \mathcal{L}}{\partial b_2} = \delta_2 = -0.1177$$
+
+Now propagate to hidden layer:
+
+$$\delta_1 = w_2 \cdot \delta_2 \cdot \sigma'(z_1) = 0.5 \times (-0.1177) \times (0.6225 \times 0.3775)$$
+$$= 0.5 \times (-0.1177) \times 0.2350 = -0.01384$$
+
+$$\frac{\partial \mathcal{L}}{\partial w_1} = \delta_1 \cdot x = -0.01384 \times 0.5 = -0.00692$$
+
+$$\frac{\partial \mathcal{L}}{\partial b_1} = \delta_1 = -0.01384$$
+
+**Update with $\alpha = 0.5$:**
+
+$$w_1 \leftarrow 0.8 - 0.5 \times (-0.00692) = 0.8035$$
+$$b_1 \leftarrow 0.1 - 0.5 \times (-0.01384) = 0.1069$$
+$$w_2 \leftarrow 0.5 - 0.5 \times (-0.0733) = 0.5367$$
+$$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
+
+After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $w_1$ increased slightly. Running this for many iterations converges toward the target.
+
+## Key Equations
+
+1. **Chain rule:** $\frac{\partial \mathcal{L}}{\partial w} = \frac{\partial \mathcal{L}}{\partial z} \cdot \frac{\partial z}{\partial w}$
+   - Decomposes complex derivatives into local, computable pieces
+
+2. **Error signal:** $\delta^{(l)} = \frac{\partial \mathcal{L}}{\partial z^{(l)}}$
+   - For output layer: $\delta^{(L)} = \nabla_{a^{(L)}} \mathcal{L} \odot \sigma'(z^{(L)})$
+   - For hidden layers: $\delta^{(l)} = (W^{(l+1)})^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
+
+3. **Weight gradient:** $\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} (a^{(l-1)})^T$
+   - Outer product of error signal and previous activation
+
+4. **Bias gradient:** $\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$
+   - Averaged over the batch in practice
+
+5. **Weight update:** $W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$
+   - $\alpha$: learning rate
+
+## Code Implementation
+
+### Using PyTorch (Automatic Differentiation)
+
+```python
+import torch
+import torch.nn as nn
+
+# PyTorch handles backprop automatically via autograd
+model = nn.Sequential(
+    nn.Linear(10, 64),
+    nn.ReLU(),
+    nn.Linear(64, 1)
+)
+optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+loss_fn = nn.MSELoss()
+
+x = torch.randn(32, 10)
+y = torch.randn(32, 1)
+
+# Forward
+y_hat = model(x)
+loss = loss_fn(y_hat, y)
+
+# Backward — one line does all of backprop
+loss.backward()  # gradients stored in .grad attributes
+
+# Inspect gradients
+for name, param in model.named_parameters():
+    print(f"{name}: grad norm = {param.grad.norm():.4f}")
+
+# Update
+optimizer.step()
+optimizer.zero_grad()
+```
+
+### From Scratch (NumPy)
+
+```python
+import numpy as np
+
+class MLPBackprop:
+    def __init__(self, layer_dims):
+        self.weights = []
+        self.biases = []
+        for i in range(len(layer_dims) - 1):
+            w = np.random.randn(layer_dims[i+1], layer_dims[i]) * np.sqrt(2.0 / layer_dims[i])
+            b = np.zeros((layer_dims[i+1], 1))
+            self.weights.append(w)
+            self.biases.append(b)
+
+    def _relu(self, z):
+        return np.maximum(0, z)
+
+    def _relu_deriv(self, z):
+        return (z > 0).astype(float)
+
+    def forward(self, X):
+        self.Z = []
+        self.A = [X]
+        for i, (w, b) in enumerate(zip(self.weights, self.biases)):
+            z = w @ self.A[-1] + b
+            self.Z.append(z)
+            if i < len(self.weights) - 1:
+                self.A.append(self._relu(z))
+            else:
+                self.A.append(z)  # linear output for regression
+        return self.A[-1]
+
+    def backward(self, y, lr=0.01):
+        m = y.shape[1]  # batch size
+        n_layers = len(self.weights)
+
+        # Output layer gradient (MSE loss)
+        delta = (self.A[-1] - y) / m  # (n_out, m)
+
+        for i in reversed(range(n_layers)):
+            # Weight and bias gradients
+            dW = delta @ self.A[i].T
+            db = np.sum(delta, axis=1, keepdims=True)
+
+            # Propagate error to previous layer
+            if i > 0:
+                delta = (self.weights[i].T @ delta) * self._relu_deriv(self.Z[i-1])
+
+            # Update
+            self.weights[i] -= lr * dW
+            self.biases[i] -= lr * db
+
+    def train_step(self, X, y, lr=0.01):
+        y_hat = self.forward(X)
+        loss = np.mean((y_hat - y) ** 2) / 2
+        self.backward(y, lr)
+        return loss
+
+# Usage
+mlp = MLPBackprop([10, 64, 32, 1])
+X = np.random.randn(10, 32)
+y = np.random.randn(1, 32)
+loss = mlp.train_step(X, y, lr=0.001)
+print(f"Loss: {loss:.4f}")
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - Can you walk through backprop on a 2-layer network by hand?
+    - Do you understand it's just the chain rule applied systematically?
+    - Can you explain why we cache activations during the forward pass?
+    - Do you know what computational graphs are and how frameworks use them?
+    - Can you explain vanishing/exploding gradients as a consequence of multiplying many small/large derivatives?
+
+**Common question phrasings:**
+
+- "Walk me through backpropagation step by step."
+- "Why do we need the forward pass values during backprop?"
+- "What's the computational complexity of backprop vs. forward pass?"
+- "How does PyTorch's autograd work?"
+
+## Common Follow-Up Questions
+
+- **Q: What's the time complexity of backprop?**
+  A: Same order as the forward pass — $O(\text{number of connections})$. Both are dominated by the matrix multiplications at each layer.
+
+- **Q: How does automatic differentiation differ from symbolic or numerical differentiation?**
+  A: Symbolic derives a closed-form expression (expensive to compute for large networks). Numerical uses finite differences ($\frac{f(x+\epsilon) - f(x)}{\epsilon}$) — requires one forward pass per parameter. Autodiff (backprop) computes exact gradients in one backward pass, same cost as one forward pass, by decomposing via the chain rule.
+
+- **Q: What are vanishing and exploding gradients?**
+  A: When gradients are multiplied through many layers, sigmoid/tanh derivatives (always $< 1$) cause gradients to shrink exponentially (vanish), while large weights can cause them to grow (explode). This is why ReLU, batch norm, skip connections, and proper initialization matter.
+
+- **Q: Why does PyTorch need `zero_grad()`?**
+  A: Gradients accumulate by default (useful for RNNs or gradient accumulation). Without zeroing, gradients from previous steps add to current ones, leading to incorrect updates.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Mistake:** Confusing backpropagation with gradient descent. Backprop *computes* the gradients; gradient descent *uses* them to update weights. They're separate steps.
+    - **Mistake:** Forgetting that $\delta^{(l)}$ involves the activation derivative. If you use a linear activation, $\sigma'(z) = 1$ and the gradient passes through unchanged — but so does the linearity of the network.
+    - **Mistake:** Thinking backprop only works for feedforward networks. The same chain-rule principle applies to RNNs (backprop through time), CNNs (weight sharing), and any differentiable computation graph.
+    - **Mistake:** Assuming backprop guarantees good gradients. Saturating activations, poor initialization, or bad architecture choices can make gradients useless (too small, too large, or noisy).
+    - **Mistake:** Not understanding why the transpose of $W^{(l+1)}$ appears in $\delta^{(l)}$. The transpose is exactly what the chain rule gives: $\frac{\partial z^{(l+1)}}{\partial z^{(l)}} = W^{(l+1)}$, and we need the adjoint for the backward pass.
+
+## Connections
+
+- **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md), [Activation Functions](./activation-functions.md)
+- **Related:** [Loss Functions](./loss-functions.md) (determines $\nabla_{a^{(L)}} \mathcal{L}$), [SGD Variants](../optimization/sgd-variants.md) (how gradients are used)
+- **Next:** [Vanishing Gradients](../optimization/batch-normalization.md), [Distributed Training](../training-practices/distributed-training.md)
+- **Math Foundations:** [Computational Graphs](../../math-foundations/calculus/computational-graphs.md) (autodiff theory), [Derivatives & Gradients](../../math-foundations/calculus/derivatives-gradients.md) (chain rule foundations)

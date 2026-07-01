@@ -1,0 +1,436 @@
+---
+title: Distributions
+tags:
+  - category: math-foundations
+  - difficulty: intermediate
+---
+
+# Distributions
+
+## TL;DR
+
+Probability distributions are the building blocks of statistical modeling and machine learning. This page surveys the essential discrete and continuous distributions, their moments, the exponential family unifying framework, the Central Limit Theorem, and conjugate prior relationships — giving you the vocabulary to model virtually any ML problem.
+
+## Intuition
+
+!!! tip "Distributions Are Shape Descriptions for Uncertainty"
+    Think of a probability distribution as a "shape" that describes where data tends to cluster and how it spreads out. Just as you'd describe a physical object by its center of mass (mean) and spread (variance), you describe a random variable by its moments. The key insight: most ML models don't invent new distributions — they cleverly combine a small set of well-understood ones. Knowing which distribution fits which data-generating process is half the battle.
+
+## How It Works
+
+### Discrete Distributions
+
+#### Bernoulli
+
+Models a single binary trial with success probability $p$:
+
+$$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
+
+- **Mean**: $\mathbb{E}[X] = p$
+- **Variance**: $\text{Var}(X) = p(1-p)$
+- **Use case**: Single coin flip, logistic regression output
+
+#### Binomial
+
+Number of successes in $n$ independent Bernoulli trials:
+
+$$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
+
+- **Mean**: $\mathbb{E}[X] = np$
+- **Variance**: $\text{Var}(X) = np(1-p)$
+- **Use case**: A/B test click counts, quality control
+
+#### Categorical
+
+Generalization of Bernoulli to $K$ outcomes:
+
+$$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
+
+- **Mean**: Not directly defined (label encoding needed)
+- **Use case**: Classification targets, softmax outputs
+
+#### Multinomial
+
+Generalization of Binomial to $K$ categories over $n$ trials:
+
+$$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
+
+- **Mean**: $\mathbb{E}[X_k] = np_k$
+- **Use case**: Word counts in NLP, dice rolls
+
+#### Poisson
+
+Models count data with rate parameter $\lambda$:
+
+$$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
+
+- **Mean**: $\mathbb{E}[X] = \lambda$
+- **Variance**: $\text{Var}(X) = \lambda$ (mean = variance, equidispersion)
+- **Use case**: Event counts per time interval, website visits
+
+#### Geometric
+
+Number of trials until first success:
+
+$$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
+
+- **Mean**: $\mathbb{E}[X] = 1/p$
+- **Variance**: $\text{Var}(X) = (1-p)/p^2$
+- **Use case**: Waiting time modeling, memoryless processes
+
+### Continuous Distributions
+
+#### Gaussian (Normal)
+
+The workhorse of statistics and ML:
+
+$$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
+
+- **Mean**: $\mu$
+- **Variance**: $\sigma^2$
+- **Key properties**: Maximum entropy among distributions with fixed mean and variance; closed under linear transformations; marginals of multivariate Gaussian are Gaussian
+
+**Multivariate Gaussian** for $\mathbf{x} \in \mathbb{R}^d$:
+
+$$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
+
+where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
+
+#### Uniform
+
+Equal probability over $[a, b]$:
+
+$$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
+
+- **Mean**: $(a+b)/2$
+- **Variance**: $(b-a)^2/12$
+
+#### Exponential
+
+Time between events in a Poisson process:
+
+$$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
+
+- **Mean**: $1/\lambda$
+- **Variance**: $1/\lambda^2$
+- **Key property**: Memoryless: $P(X > s + t \mid X > s) = P(X > t)$
+
+#### Beta
+
+Distribution over $[0, 1]$, conjugate prior for Bernoulli/Binomial:
+
+$$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)}$$
+
+where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
+
+- **Mean**: $\alpha / (\alpha + \beta)$
+- **Variance**: $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$
+- **Use case**: Prior for probabilities, Bayesian A/B testing
+
+#### Gamma
+
+Distribution over positive reals, conjugate prior for Poisson rate:
+
+$$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
+
+- **Mean**: $\alpha / \beta$
+- **Variance**: $\alpha / \beta^2$
+- **Special cases**: $\text{Gamma}(1, \lambda) = \text{Exp}(\lambda)$; $\text{Gamma}(k/2, 1/2) = \chi^2_k$
+
+### The Exponential Family
+
+Many common distributions belong to the **exponential family**, which can be written in canonical form:
+
+$$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
+
+where:
+- $\boldsymbol{\eta}$: natural (canonical) parameters
+- $\mathbf{T}(x)$: sufficient statistics
+- $A(\boldsymbol{\eta})$: log-partition function (normalizer)
+- $h(x)$: base measure
+
+| Distribution | $\eta$ | $T(x)$ | $A(\eta)$ |
+|---|---|---|---|
+| Bernoulli | $\log\frac{p}{1-p}$ | $x$ | $\log(1+e^\eta)$ |
+| Gaussian (known $\sigma^2$) | $\mu/\sigma^2$ | $x$ | $\mu^2/(2\sigma^2)$ |
+| Poisson | $\log\lambda$ | $x$ | $e^\eta$ |
+
+**Why it matters**: Exponential family distributions have conjugate priors, admit natural sufficient statistics, and yield convex log-likelihoods — making estimation tractable.
+
+### Moments
+
+The $k$-th **moment** of a random variable $X$ is $\mathbb{E}[X^k]$. The $k$-th **central moment** is $\mathbb{E}[(X - \mu)^k]$.
+
+Key derived quantities:
+- **Mean**: $\mu = \mathbb{E}[X]$ (first moment)
+- **Variance**: $\sigma^2 = \mathbb{E}[(X-\mu)^2]$ (second central moment)
+- **Skewness**: $\gamma_1 = \mathbb{E}\left[\left(\frac{X-\mu}{\sigma}\right)^3\right]$ (asymmetry)
+- **Kurtosis**: $\gamma_2 = \mathbb{E}\left[\left(\frac{X-\mu}{\sigma}\right)^4\right]$ (tail heaviness; Gaussian has $\gamma_2 = 3$)
+
+The **moment generating function** (MGF) $M_X(t) = \mathbb{E}[e^{tX}]$ uniquely determines the distribution and generates moments via $\mathbb{E}[X^k] = M_X^{(k)}(0)$.
+
+### Central Limit Theorem (CLT)
+
+Let $X_1, X_2, \ldots$ be i.i.d. with mean $\mu$ and variance $\sigma^2$. Then:
+
+$$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
+
+where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$.
+
+**Implications for ML**:
+- Justifies Gaussian assumptions for averages and estimators
+- Underlies confidence intervals and hypothesis tests
+- Explains why batch normalization works (centralizes activations)
+
+### Conjugate Priors Table
+
+| Likelihood | Conjugate Prior | Posterior |
+|---|---|---|
+| Bernoulli / Binomial | Beta$(\alpha, \beta)$ | Beta$(\alpha + k, \beta + n - k)$ |
+| Poisson | Gamma$(\alpha, \beta)$ | Gamma$(\alpha + \sum x_i, \beta + n)$ |
+| Gaussian (known $\sigma^2$) | $\mathcal{N}(\mu_0, \sigma_0^2)$ | $\mathcal{N}(\mu_n, \sigma_n^2)$ with updated params |
+| Gaussian (known $\mu$) | Inv-Gamma$(\alpha, \beta)$ | Inv-Gamma$(\alpha + n/2, \beta + \sum(x_i-\mu)^2/2)$ |
+| Multinomial | Dirichlet$(\boldsymbol{\alpha})$ | Dirichlet$(\boldsymbol{\alpha} + \mathbf{n})$ |
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    subgraph "Discrete Distributions"
+        D1["Bernoulli<br/>Single binary trial"]
+        D2["Binomial<br/>n Bernoulli trials"]
+        D3["Categorical<br/>K outcomes, 1 trial"]
+        D4["Multinomial<br/>K outcomes, n trials"]
+        D5["Poisson<br/>Count data"]
+        D6["Geometric<br/>Trials until success"]
+    end
+
+    subgraph "Continuous Distributions"
+        C1["Gaussian<br/>Bell curve"]
+        C2["Uniform<br/>Flat"]
+        C3["Exponential<br/>Waiting time"]
+        C4["Beta<br/>Probabilities"]
+        C5["Gamma<br/>Positive reals"]
+    end
+
+    subgraph "Unifying Framework"
+        EF["Exponential Family<br/>p(x|η) = h(x)exp(ηᵀT(x) - A(η))"]
+    end
+
+    D1 -->|"n trials"| D2
+    D3 -->|"n trials"| D4
+    D1 --> D3
+    D5 -->|"limit"| C1
+    D2 -->|"limit"| C1
+    C1 --> EF
+    D1 --> EF
+    D5 --> EF
+    C3 --> C5
+    C4 -->|"conjugate to"| D1
+    C5 -->|"conjugate to"| D5
+```
+
+## Key Equations
+
+1. **Bernoulli**: $P(X=k) = p^k(1-p)^{1-k}$, mean $p$, variance $p(1-p)$
+2. **Binomial**: $P(X=k) = \binom{n}{k}p^k(1-p)^{n-k}$, mean $np$
+3. **Poisson**: $P(X=k) = \frac{\lambda^k e^{-\lambda}}{k!}$, mean $=$ variance $= \lambda$
+4. **Gaussian**: $f(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$
+5. **Multivariate Gaussian**: $f(\mathbf{x}) = \frac{1}{(2\pi)^{d/2}|\boldsymbol{\Sigma}|^{1/2}}\exp\!\left(-\frac{1}{2}(\mathbf{x}-\boldsymbol{\mu})^T\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu})\right)$
+6. **Beta**: $f(x) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha,\beta)}$, mean $\frac{\alpha}{\alpha+\beta}$
+7. **Exponential family**: $p(x\mid\boldsymbol{\eta}) = h(x)\exp(\boldsymbol{\eta}^T\mathbf{T}(x) - A(\boldsymbol{\eta}))$
+8. **CLT**: $\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} \mathcal{N}(0,1)$
+9. **MGF**: $M_X(t) = \mathbb{E}[e^{tX}]$, moments from $M_X^{(k)}(0)$
+
+## Code Implementation
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+from typing import Tuple, List
+
+
+def plot_discrete_distributions():
+    """Visualize key discrete distributions side by side."""
+    fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+
+    # Bernoulli
+    x = [0, 1]
+    p = 0.7
+    axes[0, 0].bar(x, [1 - p, p], color='steelblue')
+    axes[0, 0].set_title(f"Bernoulli(p={p})")
+    axes[0, 0].set_xticks(x)
+
+    # Binomial
+    n, p = 20, 0.3
+    x = np.arange(0, n + 1)
+    axes[0, 1].bar(x, stats.binom.pmf(x, n, p), color='steelblue')
+    axes[0, 1].set_title(f"Binomial(n={n}, p={p})")
+
+    # Poisson
+    lam = 5
+    x = np.arange(0, 20)
+    axes[0, 2].bar(x, stats.poisson.pmf(x, lam), color='steelblue')
+    axes[0, 2].set_title(f"Poisson(λ={lam})")
+
+    # Geometric
+    p = 0.3
+    x = np.arange(1, 15)
+    axes[1, 0].bar(x, stats.geom.pmf(x, p), color='steelblue')
+    axes[1, 0].set_title(f"Geometric(p={p})")
+
+    # Multinomial (2D heatmap)
+    pvals = [0.2, 0.3, 0.5]
+    axes[1, 1].bar(range(3), pvals, color=['#1f77b4', '#ff7f0e', '#2ca02c'])
+    axes[1, 1].set_title("Categorical(K=3)")
+    axes[1, 1].set_xticks(range(3))
+
+    axes[1, 2].axis('off')
+    plt.tight_layout()
+    plt.savefig("discrete_distributions.png", dpi=150)
+    plt.show()
+
+
+def plot_continuous_distributions():
+    """Visualize key continuous distributions."""
+    fig, axes = plt.subplots(2, 3, figsize=(15, 10))
+
+    x = np.linspace(-5, 5, 1000)
+
+    # Gaussian variants
+    for mu, sigma, label in [(0, 1, "N(0,1)"), (0, 2, "N(0,4)"), (2, 1, "N(2,1)")]:
+        axes[0, 0].plot(x, stats.norm.pdf(x, mu, sigma), label=label)
+    axes[0, 0].set_title("Gaussian")
+    axes[0, 0].legend()
+
+    # Uniform
+    x_u = np.linspace(-1, 3, 1000)
+    axes[0, 1].fill_between(x_u, stats.uniform.pdf(x_u, 0, 2), alpha=0.5)
+    axes[0, 1].set_title("Uniform(0, 2)")
+
+    # Exponential
+    x_e = np.linspace(0, 5, 1000)
+    for lam in [0.5, 1, 2]:
+        axes[0, 2].plot(x_e, stats.expon.pdf(x_e, scale=1/lam), label=f"λ={lam}")
+    axes[0, 2].set_title("Exponential")
+    axes[0, 2].legend()
+
+    # Beta
+    x_b = np.linspace(0, 1, 1000)
+    for a, b in [(1, 1), (2, 5), (5, 2), (2, 2)]:
+        axes[1, 0].plot(x_b, stats.beta.pdf(x_b, a, b), label=f"B({a},{b})")
+    axes[1, 0].set_title("Beta")
+    axes[1, 0].legend()
+
+    # Gamma
+    x_g = np.linspace(0, 10, 1000)
+    for a, b in [(1, 1), (2, 1), (3, 1), (2, 2)]:
+        axes[1, 1].plot(x_g, stats.gamma.pdf(x_g, a, scale=1/b), label=f"Γ({a},{b})")
+    axes[1, 1].set_title("Gamma")
+    axes[1, 1].legend()
+
+    # CLT demonstration
+    np.random.seed(42)
+    sample_means = [np.mean(np.random.exponential(2, 30)) for _ in range(10000)]
+    axes[1, 2].hist(sample_means, bins=50, density=True, alpha=0.7, color='steelblue')
+    mu, sigma = np.mean(sample_means), np.std(sample_means)
+    x_clt = np.linspace(mu - 4*sigma, mu + 4*sigma, 1000)
+    axes[1, 2].plot(x_clt, stats.norm.pdf(x_clt, mu, sigma), 'r-', lw=2)
+    axes[1, 2].set_title("CLT: Mean of 30 Exp(0.5) samples")
+
+    plt.tight_layout()
+    plt.savefig("continuous_distributions.png", dpi=150)
+    plt.show()
+
+
+def conjugate_update_demo():
+    """Demonstrate conjugate prior updates for Beta-Binomial."""
+    # Prior: Beta(2, 2) — mild belief in fair coin
+    alpha_prior, beta_prior = 2, 2
+
+    # Observe 7 heads, 3 tails
+    heads, tails = 7, 3
+    alpha_post = alpha_prior + heads
+    beta_post = beta_prior + tails
+
+    x = np.linspace(0, 1, 1000)
+    fig, ax = plt.subplots(figsize=(10, 6))
+
+    ax.plot(x, stats.beta.pdf(x, alpha_prior, beta_prior),
+            'b--', lw=2, label=f"Prior: Beta({alpha_prior},{beta_prior})")
+    ax.plot(x, stats.beta.pdf(x, alpha_post, beta_post),
+            'r-', lw=2, label=f"Posterior: Beta({alpha_post},{beta_post})")
+
+    ax.axvline(x=heads / (heads + tails), color='green', linestyle=':',
+               label=f"MLE = {heads/(heads+tails):.2f}")
+    ax.set_xlabel("θ (probability of heads)")
+    ax.set_ylabel("Density")
+    ax.set_title("Beta-Binomial Conjugate Update")
+    ax.legend()
+    plt.tight_layout()
+    plt.savefig("conjugate_update.png", dpi=150)
+    plt.show()
+
+    print(f"Prior mean: {alpha_prior/(alpha_prior+beta_prior):.3f}")
+    print(f"Posterior mean: {alpha_post/(alpha_post+beta_post):.3f}")
+    print(f"MLE: {heads/(heads+tails):.3f}")
+
+
+def demo_all():
+    """Run all demonstrations."""
+    plot_discrete_distributions()
+    plot_continuous_distributions()
+    conjugate_update_demo()
+
+
+if __name__ == "__main__":
+    demo_all()
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Look For"
+    - **"Why do we assume Gaussian noise in linear regression?"** Because it maximizes entropy given a fixed mean and variance, and it makes the MLE equivalent to least squares. Also, CLT justifies it for aggregated noise sources.
+    - **"When would you use a Beta prior?"** When modeling probabilities or proportions. It's the conjugate prior for Bernoulli/Binomial, enabling closed-form posterior updates.
+    - **"What's the relationship between Poisson and Exponential?"** Poisson counts events in a fixed interval; Exponential models time between events. If events follow Poisson(λ), inter-event times are Exponential(λ).
+    - **"Explain the exponential family and why it matters."** Unified framework admitting conjugate priors, sufficient statistics, and convex MLE. Most standard distributions are members.
+    - **"State the CLT. Why is it important for ML?"** Sample means of i.i.d. variables converge to Gaussian regardless of the underlying distribution. Justifies Gaussian assumptions for estimators and confidence intervals.
+
+## Common Follow-Up Questions
+
+!!! question "Q1: What happens to the CLT when the data has infinite variance?"
+    The classical CLT requires finite variance. For heavy-tailed distributions (e.g., Cauchy), the sample mean does not converge to a Gaussian. Instead, the **Generalized CLT** applies: sums of i.i.d. variables from distributions in the domain of attraction of a stable law converge to that stable law (which may not be Gaussian).
+
+!!! question "Q2: Why is the Gaussian so prevalent in ML beyond the CLT?"
+    Three reasons: (1) **Maximum entropy** — it makes the fewest assumptions beyond mean and variance. (2) **Mathematical convenience** — it's closed under marginalization, conditioning, and linear transformation. (3) **Central role in exponential family** — conjugate priors, sufficient statistics, and convex optimization all work cleanly.
+
+!!! question "Q3: When would you use a Dirichlet distribution?"
+    As a prior for multinomial parameters (e.g., topic proportions in LDA, class probabilities in classification). It's the multivariate generalization of Beta — a distribution over the probability simplex.
+
+!!! question "Q4: What's the difference between Gamma and Exponential distributions?"
+    Exponential is a special case of Gamma with shape $\alpha = 1$. Gamma models the sum of $\alpha$ independent Exponential random variables (Erlang distribution when $\alpha$ is integer). Use Gamma when you need more flexibility in shape than Exponential provides.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Common Pitfalls"
+    - **Confusing Binomial and Multinomial**: Binomial has 2 outcomes; Multinomial generalizes to $K$ outcomes. Don't use Binomial for multi-class problems.
+    - **Assuming Poisson for all count data**: Poisson assumes mean = variance (equidispersion). For overdispersed data ($\text{Var} > \text{mean}$), use Negative Binomial instead.
+    - **Confusing PDF with probability**: For continuous distributions, $f(x)$ is a density, not a probability. $P(X = x) = 0$ for any specific $x$; only intervals have positive probability.
+    - **Misapplying the CLT**: CLT requires i.i.d. and finite variance. Correlated data, heavy tails, or small samples can invalidate it.
+    - **Thinking all symmetric distributions are Gaussian**: Student's $t$, uniform, and Laplace are symmetric but not Gaussian. The Gaussian is uniquely determined by its mean and variance among the exponential family.
+
+## Connections
+
+- **[Probability Fundamentals](probability-fundamentals.md)**: Distributions are concrete instantiations of the probability axioms and rules.
+- **[Estimation Theory](estimation-theory.md)**: MLE and MAP estimation are derived for specific distributions; conjugate priors simplify computation.
+- **[Bayesian Inference](bayesian-inference.md)**: Conjugate prior relationships enable closed-form Bayesian updating.
+- **[Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md)**: Gaussian noise assumption connects to least squares; the residual distribution matters.
+- **[Entropy & KL Divergence](../information-theory/entropy-kl-divergence.md)**: Maximum entropy characterization of the Gaussian and other distributions.
+
+## References
+
+1. Bishop, C.M. (2006). *Pattern Recognition and Machine Learning*, Chapter 2. Springer.
+2. Murphy, K.P. (2012). *Machine Learning: A Probabilistic Perspective*, Chapter 2–3. MIT Press.
+3. Casella, G. & Berger, R.L. (2002). *Statistical Inference*, Chapter 3. Cengage.
+4. Kotz, S. & Nadarajah, S. (2004). *Multivariate t Distributions and Their Applications*. Cambridge University Press.

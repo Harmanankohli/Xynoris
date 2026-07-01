@@ -1,0 +1,357 @@
+---
+title: "Rotary Position Encoding (RoPE) from Scratch"
+tags:
+  - genai
+  - positional-encoding
+  - "difficulty: hard"
+---
+
+# Rotary Position Encoding (RoPE) from Scratch
+
+## TL;DR
+
+RoPE encodes position by rotating query and key vectors in 2D subspaces. It naturally produces relative position information through the dot product: $\langle R_m q, R_n k \rangle = \langle q, R_{n-m} k \rangle$. This makes it the position encoding of choice for LLaMA, Mistral, Qwen, and most modern open-weight LLMs.
+
+## Intuition
+
+Instead of adding position embeddings to token embeddings (like sinusoidal encoding), RoPE *rotates* the query and key vectors by an angle that depends on their position. The key insight: when you compute the dot product of two rotated vectors, the result depends only on the *relative* rotation (i.e., the distance between positions), not on absolute positions.
+
+!!! tip "Analogy"
+    Imagine two clocks. The angle of each clock hand represents a token's position. When you compare two clocks (dot product), what matters is the *difference* in their angles, not where each hand points individually. RoPE is like giving each dimension of Q and K its own "clock" running at a different speed.
+
+## How It Works
+
+### Rotation in 2D
+
+For a 2D vector $[x_1, x_2]$ at position $m$, RoPE applies:
+
+$$R_m \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
+
+### Extending to d dimensions
+
+For a vector of dimension $d$, we split it into $d/2$ pairs and rotate each pair independently with a different frequency $\theta_i$:
+
+$$\theta_i = 10000^{-2i/d}, \quad i = 0, 1, \ldots, d/2 - 1$$
+
+### Relative Position Property
+
+The dot product of rotated queries and keys:
+
+$$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
+
+The result depends only on the relative position $n - m$, not on $m$ or $n$ individually.
+
+## Key Equations
+
+**Frequency base:**
+
+$$\theta_i = \text{base}^{-2i/d}, \quad \text{base} = 10000$$
+
+**Rotation matrix (block diagonal):**
+
+$$R_m = \begin{bmatrix} \cos(m\theta_0) & -\sin(m\theta_0) & & \\ \sin(m\theta_0) & \cos(m\theta_0) & & \\ & & \cos(m\theta_1) & -\sin(m\theta_1) \\ & & \sin(m\theta_1) & \cos(m\theta_1) \\ & & & & \ddots \end{bmatrix}$$
+
+**Complex number formulation** (equivalent but more efficient):
+
+$$f(x, m) = x \cdot e^{im\theta}$$
+
+treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \cdot j$.
+
+## Code Implementation
+
+```python
+import numpy as np
+
+
+def precompute_freqs(dim, max_seq_len, base=10000.0):
+    """
+    Precompute the rotation frequencies for RoPE.
+
+    Args:
+        dim: model dimension (must be even)
+        max_seq_len: maximum sequence length
+        base: frequency base (default 10000)
+
+    Returns:
+        freqs: (max_seq_len, dim // 2) rotation angles
+    """
+    assert dim % 2 == 0, "Dimension must be even"
+
+    # θ_i = base^(-2i/d) for i = 0, 1, ..., d/2 - 1
+    i = np.arange(0, dim, 2, dtype=np.float64)
+    theta = 1.0 / (base ** (i / dim))  # (dim // 2,)
+
+    # Position indices: m = 0, 1, ..., max_seq_len - 1
+    m = np.arange(max_seq_len, dtype=np.float64)  # (max_seq_len,)
+
+    # Outer product: freqs[m, i] = m * θ_i
+    freqs = np.outer(m, theta)  # (max_seq_len, dim // 2)
+
+    return freqs.astype(np.float32)
+
+
+def apply_rope(x, freqs):
+    """
+    Apply rotary position encoding to a tensor.
+
+    Using the real-valued formulation:
+    For each pair (x[2i], x[2i+1]):
+        x'[2i]   = x[2i] * cos(freq) - x[2i+1] * sin(freq)
+        x'[2i+1] = x[2i] * sin(freq) + x[2i+1] * cos(freq)
+
+    Args:
+        x: (..., seq_len, dim) -- input tensor (Q or K)
+        freqs: (seq_len, dim // 2) -- precomputed frequencies
+
+    Returns:
+        (..., seq_len, dim) -- rotated tensor
+    """
+    dim = x.shape[-1]
+    seq_len = x.shape[-2]
+
+    # Reshape x to separate pairs: (..., seq_len, dim//2, 2)
+    x_pairs = x.reshape(*x.shape[:-1], dim // 2, 2)
+
+    # Split into even and odd components
+    x_even = x_pairs[..., 0]  # (..., seq_len, dim//2)
+    x_odd = x_pairs[..., 1]   # (..., seq_len, dim//2)
+
+    # Get cos and sin of frequencies
+    cos_freqs = np.cos(freqs[:seq_len])  # (seq_len, dim//2)
+    sin_freqs = np.sin(freqs[:seq_len])  # (seq_len, dim//2)
+
+    # Broadcast: add dimensions for batch/heads
+    while cos_freqs.ndim < x_even.ndim:
+        cos_freqs = np.expand_dims(cos_freqs, axis=0)
+        sin_freqs = np.expand_dims(sin_freqs, axis=0)
+
+    # Apply rotation
+    x_even_rot = x_even * cos_freqs - x_odd * sin_freqs
+    x_odd_rot = x_even * sin_freqs + x_odd * cos_freqs
+
+    # Interleave back: (..., seq_len, dim//2, 2) -> (..., seq_len, dim)
+    x_rot = np.stack([x_even_rot, x_odd_rot], axis=-1)
+    x_rot = x_rot.reshape(*x_rot.shape[:-2], dim)
+
+    return x_rot
+
+
+def apply_rope_complex(x, freqs):
+    """
+    Apply RoPE using the complex number formulation.
+    Equivalent to the real version but cleaner math.
+
+    Treats pairs (x[2i], x[2i+1]) as complex numbers and multiplies
+    by e^(i*m*θ).
+    """
+    dim = x.shape[-1]
+    seq_len = x.shape[-2]
+
+    # Split into pairs and form complex numbers
+    x_complex = x[..., 0::2] + 1j * x[..., 1::2]  # (..., seq_len, dim//2)
+
+    # Rotation: e^(i*m*θ)
+    cos_freqs = np.cos(freqs[:seq_len])
+    sin_freqs = np.sin(freqs[:seq_len])
+    rotation = cos_freqs + 1j * sin_freqs  # (seq_len, dim//2)
+
+    # Broadcast
+    while rotation.ndim < x_complex.ndim:
+        rotation = np.expand_dims(rotation, axis=0)
+
+    # Apply rotation
+    x_rotated = x_complex * rotation
+
+    # Convert back to real: interleave real and imaginary parts
+    x_out = np.zeros_like(x)
+    x_out[..., 0::2] = x_rotated.real
+    x_out[..., 1::2] = x_rotated.imag
+
+    return x_out
+
+
+def verify_relative_position(dim=64, max_len=128):
+    """
+    Verify that the dot product after RoPE depends only on
+    relative position, not absolute position.
+    """
+    freqs = precompute_freqs(dim, max_len)
+
+    np.random.seed(42)
+    q = np.random.randn(dim).astype(np.float32)
+    k = np.random.randn(dim).astype(np.float32)
+
+    # Compute dot product at different absolute positions
+    # but same relative distance
+    rel_dist = 5
+    results = []
+
+    for pos in range(10, 50):
+        q_pos = apply_rope(q[np.newaxis, np.newaxis, :],
+                           freqs[pos:pos+1, :])[0, 0, :]
+        k_pos_plus = apply_rope(k[np.newaxis, np.newaxis, :],
+                                freqs[pos + rel_dist:pos + rel_dist + 1, :])[0, 0, :]
+        dot = np.dot(q_pos, k_pos_plus)
+        results.append(dot)
+
+    # All should be approximately equal
+    results = np.array(results)
+    max_diff = np.max(np.abs(results - results[0]))
+    print(f"Relative distance = {rel_dist}")
+    print(f"Dot products across positions: min={results.min():.6f}, "
+          f"max={results.max():.6f}, max_diff={max_diff:.2e}")
+    assert max_diff < 1e-5, f"Dot products differ by {max_diff}!"
+    print("✓ RoPE relative position property verified!")
+
+
+# --- Demo ---
+if __name__ == "__main__":
+    dim, seq_len, n_heads = 64, 32, 8
+
+    # Precompute frequencies
+    freqs = precompute_freqs(dim, seq_len, base=10000)
+    print(f"Frequencies shape: {freqs.shape}")
+    print(f"First 5 θ values: {1.0 / (10000 ** (np.arange(5) * 2 / dim))}")
+
+    # Apply to random Q, K
+    np.random.seed(42)
+    Q = np.random.randn(n_heads, seq_len, dim).astype(np.float32)
+    K = np.random.randn(n_heads, seq_len, dim).astype(np.float32)
+
+    Q_rot = apply_rope(Q, freqs)
+    K_rot = apply_rope(K, freqs)
+
+    print(f"\nQ shape: {Q.shape} -> Q_rot shape: {Q_rot.shape}")
+    print(f"K shape: {K.shape} -> K_rot shape: {K_rot.shape}")
+
+    # Verify: norm should be preserved (rotation is orthogonal)
+    q_norm_before = np.linalg.norm(Q[0, 0])
+    q_norm_after = np.linalg.norm(Q_rot[0, 0])
+    print(f"\nNorm preservation: before={q_norm_before:.6f}, "
+          f"after={q_norm_after:.6f}")
+
+    # Verify: relative position property
+    print("\n=== Verifying Relative Position Property ===")
+    verify_relative_position(dim=64, max_len=128)
+
+    # Compare real vs complex implementations
+    print("\n=== Real vs Complex Implementation ===")
+    Q_rot_complex = apply_rope_complex(Q, freqs)
+    diff = np.max(np.abs(Q_rot - Q_rot_complex))
+    print(f"Max difference between real and complex: {diff:.2e}")
+
+    # Show frequency spectrum
+    print("\n=== Frequency Spectrum ===")
+    for i in [0, dim // 8, dim // 4, dim // 2 - 1]:
+        theta = 1.0 / (10000 ** (2 * i / dim))
+        wavelength = 2 * np.pi / theta
+        print(f"  dim pair {i:2d}: θ={theta:.6f}, wavelength={wavelength:.1f}")
+```
+
+## Step-by-Step Walkthrough
+
+### 1. Frequency Computation
+
+The frequencies $\theta_i = 10000^{-2i/d}$ form a geometric sequence from high frequency (near 1) to low frequency (near 0). Low-index dimensions rotate quickly (capturing fine-grained position), high-index dimensions rotate slowly (capturing coarse position). This mirrors the multi-scale nature of sinusoidal encoding.
+
+### 2. Pairwise Rotation
+
+Each pair of dimensions $(x_{2i}, x_{2i+1})$ is treated as a 2D vector and rotated by angle $m \cdot \theta_i$. This is a standard 2D rotation matrix application. The rotation angle is linear in position $m$.
+
+### 3. Why It Works for Attention
+
+When we compute $q^T k$ after RoPE, the rotation matrices cancel except for the relative rotation:
+
+$$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
+
+This means the attention score naturally encodes relative distance without any explicit position bias.
+
+### 4. Complex Number Formulation
+
+The real-valued rotation is mathematically equivalent to multiplying a complex number by $e^{im\theta}$. The complex version is often more efficient in practice (fewer operations) and is what libraries like PyTorch use internally.
+
+## Complex Formulation
+
+The rotation can be written compactly using complex arithmetic. Treating each pair as $z = x_{2i} + x_{2i+1}j$:
+
+$$z' = z \cdot e^{im\theta_i} = z \cdot (\cos(m\theta_i) + j\sin(m\theta_i))$$
+
+Expanding:
+
+$$\text{Re}(z') = x_{2i}\cos(m\theta_i) - x_{2i+1}\sin(m\theta_i)$$
+$$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
+
+This matches the matrix rotation exactly.
+
+## Position Interpolation
+
+When extending to longer sequences than training, we can interpolate positions:
+
+$$\theta_i' = \theta_i \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+
+This "squeezes" the position encoding into the range the model was trained on. For example, a model trained on 4K context can be extended to 16K by scaling frequencies by 4x.
+
+!!! info "Position Interpolation vs. NTK-aware Scaling"
+    PI scales all frequencies uniformly. NTK-aware scaling modifies the base instead: $\text{base}' = \text{base} \cdot (L_{\text{target}} / L_{\text{train}})^{d/(d-2)}$. This preserves high-frequency components better.
+
+## Comparison: Sinusoidal vs. RoPE
+
+| Property | Sinusoidal | RoPE |
+|----------|-----------|------|
+| Application | Added to embeddings | Multiplied into Q, K |
+| Relative position | Requires extra computation | Built into dot product |
+| Extrapolation | Poor | Better with interpolation |
+| Parameters | None | None |
+| Used by | Original Transformer, BERT | LLaMA, Mistral, Qwen |
+
+## Complexity Analysis
+
+| Operation | Time | Space |
+|-----------|------|-------|
+| Precompute frequencies | $O(d \cdot S)$ | $O(d \cdot S)$ |
+| Apply RoPE | $O(n \cdot S \cdot d)$ | $O(n \cdot S \cdot d)$ |
+
+where $n$ = batch/heads, $S$ = sequence length, $d$ = dimension. The apply step is element-wise, so it's very fast — no matrix multiplications.
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - RoPE rotates Q and K rather than adding position embeddings
+    - The dot product of rotated vectors naturally gives relative position
+    - Each dimension pair has a different frequency (multi-scale)
+    - It's equivalent to complex multiplication by $e^{im\theta}$
+    - Position interpolation enables context extension beyond training length
+    - Sinusoidal encoding adds to embeddings; RoPE applies to Q/K only
+
+**Common question phrasings:**
+
+- "How does RoPE encode position information?"
+- "Why is relative position important for attention?"
+- "How do you extend a model to longer contexts?"
+
+## Common Follow-Up Questions
+
+- **Q: Why not apply RoPE to V as well?**
+  A: V is used in the weighted sum (not the dot product), so position encoding on V wouldn't contribute to the relative position property. Only Q and K participate in the score computation.
+
+- **Q: What about ALiBi?**
+  A: ALiBi adds a position-dependent bias directly to attention scores: $\text{score}_{ij} = q_i^T k_j - m \cdot |i - j|$. It's simpler but less expressive. LLaMA-style models prefer RoPE; some BLOOM models use ALiBi.
+
+- **Q: How does RoPE interact with KV cache?**
+  A: Cached keys already have RoPE applied at their original positions. New queries get RoPE at the current position. The dot product naturally produces the correct relative distance.
+
+## Common Mistakes & Bugs
+
+!!! warning "Watch Out"
+    - **Applying RoPE to V**: RoPE should only be applied to Q and K. Applying it to V corrupts the values without any benefit.
+    - **Wrong frequency formula**: The exponent should be $-2i/d$, not $-i/d$. Forgetting the factor of 2 means you compute too many or too few frequencies.
+    - **Not handling even/odd correctly**: The pairs are $(x_0, x_1), (x_2, x_3), \ldots$ — consecutive dimensions, not alternating even/odd indices. `x[..., 0::2]` and `x[..., 1::2]` correctly select these.
+    - **Re-applying RoPE with KV cache**: During decode, the cached keys already have RoPE applied. Don't re-apply RoPE to cached keys — only apply to the new key.
+    - **Position index off by one**: Position 0 is the first token. If your code starts at position 1, all rotations are off by one frequency step.
+    - **Not preserving norms**: Rotation is orthogonal, so $\|R_m x\| = \|x\|$. If your implementation changes the norm, there's a bug in the rotation formula.
+
+## Connections
+
+- **Prerequisite:** [Attention Mechanism](../../coding/implement-from-scratch/attention-mechanism.md) — RoPE modifies how Q, K interact in attention
+- **Related:** [KV Cache](kv-cache.md) — cached keys retain their RoPE encoding
+- **Next:** [LoRA Layer](lora-layer.md) — fine-tuning with RoPE-aware models

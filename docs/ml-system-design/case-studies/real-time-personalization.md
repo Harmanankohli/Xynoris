@@ -1,0 +1,283 @@
+# Design a Real-Time Personalization System
+
+## Problem Statement
+
+Design a real-time personalization system for a digital platform (media streaming, news, or e-commerce) with 200M+ active users. The system must personalize the entire user experience — homepage layout, content ordering, notification timing, email content, and in-app messaging — based on real-time user behavior. Personalization decisions must be made in under 50ms, and the system must handle 80K+ QPS during peak hours.
+
+## Clarifying Questions to Ask
+
+- **Personalization surfaces**: How many distinct surfaces need personalization? Each surface may need a different model or policy.
+- **Real-time signals**: What defines "real-time"? Sub-second (last click), minute-level (current session), or hour-level (today's behavior)?
+- **Exploration vs. exploitation**: How much of the experience should be exploratory (testing new content/strategies) vs. exploitative (showing known preferences)?
+- **Cross-channel**: Should personalization be consistent across web, app, email, and push notifications? Does a user's web behavior inform their app experience?
+- **Privacy**: Are there constraints on behavioral tracking? GDPR/CCPA opt-out requirements?
+
+## High-Level Architecture
+
+```mermaid
+graph LR
+    A[User Event<br/>Click/View/Action] --> B[Event Stream<br/>Kafka]
+    B --> C[Real-Time Feature<br/>Computation - Flink]
+    B --> D[Session State<br/>Manager]
+    
+    C --> E[Feature Store<br/>Redis]
+    D --> E
+    
+    F[Personalization<br/>Request] --> G[Context Assembler]
+    G --> E
+    G --> H[Model Router]
+    
+    H --> I[Content Ranking<br/>Model]
+    H --> J[Notification<br/>Timing Model]
+    H --> K[Layout<br/>Policy Model]
+    
+    I --> L[Decision Engine]
+    J --> L
+    K --> L
+    
+    L --> M[Exploration<br/>Module]
+    M --> N[Personalized<br/>Response]
+    
+    O[Analytics<br/>Pipeline] --> P[User Segments<br/>& Cohorts]
+    P --> Q[Offline Training<br/>Pipeline]
+    Q --> R[Model Registry]
+    R --> I
+    R --> J
+    R --> K
+    
+    S[A/B Testing<br/>Framework] --> L
+```
+
+## Step 1: Problem Formulation
+
+### ML Framing
+
+Real-time personalization is a **contextual multi-armed bandit** / **learning-to-rank** hybrid problem:
+
+1. **Content ranking**: Given (user, context, candidate items), rank items by predicted engagement. This is a standard LTR problem.
+2. **Notification timing**: Given (user, message), predict the optimal time to send. This is a **survival analysis** or **time-series prediction** problem.
+3. **Layout policy**: Given (user, available modules), select the best arrangement. This is a **combinatorial optimization** problem, often solved with a **policy network** or **reinforcement learning**.
+4. **Exploration**: Balance exploitation (show best-known content) with exploration (test new content to learn preferences). This is a **bandit** problem.
+
+### Objective Function
+
+- **Content ranking**: Multi-task binary cross-entropy on click, engage (dwell >30s), and convert labels.
+- **Notification timing**: Maximize open rate, penalize send frequency. Use a reward function: `reward = opened * value - frequency_penalty`.
+- **Layout policy**: Maximize cumulative engagement across all modules on the page. Use REINFORCE or policy gradient methods.
+- **Exploration**: Thompson Sampling or Upper Confidence Bound (UCB) for balancing exploration/exploitation.
+
+### Evaluation Metrics
+
+| Component | Offline | Online |
+|-----------|---------|--------|
+| Content ranking | NDCG@K, Recall@K | CTR, engagement rate, time on platform |
+| Notification timing | AUC for open prediction | Open rate, unsubscribe rate |
+| Layout policy | Simulated engagement | Page-level engagement, scroll depth |
+| Exploration | Regret (cumulative suboptimal decisions) | Long-term engagement growth, discovery rate |
+
+## Step 2: Data
+
+### Data Sources
+
+- **Behavioral events**: 100B+ events/day — page views, clicks, scrolls, searches, purchases, video plays, content completions, shares, saves.
+- **Session data**: Session duration, pages visited, content consumed, actions taken, entry/exit points.
+- **User profile**: Account age, subscription tier, demographic data (if available), notification preferences, device history.
+- **Content metadata**: For each content item: category, tags, publish date, popularity, engagement metrics, content embeddings.
+- **Contextual data**: Time of day, day of week, device type, location (country/region), referral source, current trending topics.
+
+### Feature Engineering
+
+- **Real-time features (computed in Flink, <1 sec freshness)**:
+  - Last 10 interacted items (as embedding sequence).
+  - Current session engagement score (rolling average of dwell time).
+  - Items viewed in last 5 minutes.
+  - Current content category affinity (updated per event).
+
+- **Session features (updated per session)**:
+  - Session depth (number of pages/views).
+  - Session engagement trajectory (increasing/decreasing).
+  - Primary category of current session.
+  - Entry point and referral source.
+
+- **User features (updated daily/hourly)**:
+  - 7-day engagement distribution across categories.
+  - Preferred content types (articles, videos, products).
+  - Average session duration, sessions per day.
+  - Notification responsiveness by time of day.
+  - Price sensitivity (for e-commerce) or content length preference (for media).
+
+- **Cross features**:
+  - User-category-time affinity (e.g., user reads news in morning, watches videos at night).
+  - User-device preference (different content on mobile vs. desktop).
+  - User-recency preference (prefers fresh vs. evergreen content).
+
+### Labeling
+
+- **Implicit signals**: Clicks (weak positive), dwell >30s (medium positive), saves/shares (strong positive), bounces (weak negative).
+- **Explicit signals**: Likes, ratings, subscription actions.
+- **Multi-label**: Each interaction generates multiple labels — clicked (0/1), engaged (0/1), converted (0/1).
+
+## Step 3: Model
+
+### Content Ranking Model
+
+- **Architecture**: DCN-V2 (Deep & Cross Network v2) with multi-task heads.
+  - Shared bottom: Cross network (4 layers) + Deep network (5-layer MLP: 1024→512→256→128→64).
+  - Task heads: Click prediction, engagement prediction, conversion prediction.
+  - ~80M parameters (mostly embeddings).
+- **Why DCN-V2**: Handles 300+ sparse and dense features. Cross network captures explicit feature interactions. Multi-task learning shares signal across correlated objectives.
+- **Training**: 50B+ labeled examples (last 30 days). Distributed training on 16x A100 GPUs. Adam optimizer with cosine LR schedule. Retrain daily.
+- **Inference**: ONNX Runtime on CPU. ~3ms per sample for 200 candidates.
+
+### Notification Timing Model
+
+- **Architecture**: Gradient-boosted trees (LightGBM) predicting P(open | user, message, send_time).
+  - Features: user's historical open rates by hour, message category, day of week, user's timezone, last notification sent time, notification fatigue score.
+  - ~500 trees, depth 6.
+- **Why LightGBM**: Fast inference, handles tabular features well, interpretable.
+- **Training**: 1B+ notification-send events with open/no-open labels. Retrain weekly.
+- **Inference**: ~1ms per prediction. Score all 24 hours × 7 days for a user to find optimal send time.
+
+### Layout Policy Model
+
+- **Architecture**: Contextual bandit with a neural network policy.
+  - Input: user features, available content modules (8-12 modules per page), module positions.
+  - Output: probability distribution over module arrangements.
+  - Architecture: 3-layer MLP (256→128→64) with softmax output over a pre-defined set of layout templates (50 templates).
+- **Why templates over free-form**: Free-form layout optimization has a combinatorially large action space. Templates reduce it to 50 discrete options, making learning tractable.
+- **Training**: Policy gradient (REINFORCE) with baseline. Reward = total engagement on the page. Train on 100M+ page-view sessions.
+- **Inference**: ~2ms per request. Score 50 templates, select top-1.
+
+### Exploration Module
+
+- **Thompson Sampling**: For each content slot, maintain a Beta(α, β) posterior over the click probability. Sample from the posterior and select the item with the highest sampled value. This naturally balances exploration (uncertain items get sampled) and exploitation (high-performing items get selected).
+- **Epsilon-greedy fallback**: For new content with no posterior, allocate 5% of traffic to random exploration.
+- **Budget**: 10-15% of traffic dedicated to exploration to ensure continuous learning.
+
+## Step 4: Serving & Inference
+
+### Serving Flow
+
+```
+Personalization request (80K QPS peak)
+  → API Gateway (rate limiting, auth): ~2ms
+  → Context Assembly:
+      → User features from Redis: ~2ms
+      → Session state from Redis: ~2ms
+      → Real-time features (last 10 items, session score): ~2ms
+  → Model Router: <1ms
+  → Parallel model inference:
+      → Content ranking (200 candidates × 300 features): ~5ms
+      → Layout policy (50 templates): ~2ms
+      → Notification timing (precomputed): ~1ms (cached)
+  → Exploration module (Thompson Sampling): ~1ms
+  → Decision assembly (combine scores, apply exploration): ~2ms
+  → Return personalized response
+  → Total: ~30ms p99
+```
+
+### Scale Numbers
+
+| Metric | Value |
+|--------|-------|
+| Active users | 200M+ |
+| Peak QPS | 80K |
+| Events/day | 100B+ |
+| Personalization latency p99 | 50ms |
+| Content ranking candidates | 200 per request |
+| Layout templates | 50 |
+| Feature store (Redis) | 3TB, 30 nodes |
+| Model parameters (ranking) | ~80M |
+| Real-time feature freshness | <1 sec |
+| Exploration traffic | 10-15% |
+| Retraining frequency | Daily (ranking), weekly (notification, layout) |
+
+### Infrastructure
+
+- **Feature store**: Redis cluster (30 nodes, 3TB) for real-time and user features. Flink streaming jobs compute real-time features from Kafka events.
+- **Model serving**: ONNX Runtime on CPU. 100 pods with HPA. Each pod handles ~800 QPS.
+- **Kafka**: 100 partitions, handles 100B+ events/day. Flink consumes in real-time with <1 second end-to-end latency.
+- **Session store**: Redis for active sessions (TTL: 30 minutes of inactivity). DynamoDB for session history.
+- **Experimentation platform**: Multi-armed bandit framework with Thompson Sampling. Supports 50+ concurrent experiments with proper traffic isolation.
+
+## Step 5: Evaluation & Iteration
+
+### Offline Evaluation
+
+- **Content ranking**: NDCG@20, Recall@50 on last 7 days of data.
+- **Notification timing**: AUC for open prediction. Segment by notification type (promotional, transactional, social).
+- **Layout policy**: Simulated page engagement using a logged policy evaluation (doubly robust estimator).
+- **Exploration**: Regret analysis — compare exploration performance against an oracle that always selects the best item.
+
+### A/B Testing
+
+- **Metrics**: Engagement per session, time on platform, content discovery rate (new categories engaged), notification open rate, unsubscribe rate.
+- **Guardrails**: Bounce rate, session duration (shouldn't decrease), notification fatigue (unsubscribe rate < 0.5%).
+- **Long-term experiments**: Some personalization effects only manifest over weeks (filter bubbles, engagement habit formation). Run long-running holdout experiments (5% of users get non-personalized experience) to measure long-term impact.
+
+### Monitoring
+
+- **Feature drift**: Monitor distribution of top-20 features daily. Alert on significant shifts.
+- **Model staleness**: Track NDCG on daily evaluation set. Trigger retraining if NDCG drops >0.5%.
+- **Personalization coverage**: Track what fraction of users receive personalized vs. default experience. Alert if coverage drops below 95%.
+
+## Step 6: Edge Cases & Scale
+
+### Cold Start (New Users)
+
+- **Strategy**: Progressive personalization across 3 phases:
+  1. **First visit (0 interactions)**: Use population-level popular items, contextual features (device, location, time), and referral source.
+  2. **First session (1-5 interactions)**: Use real-time features (last few clicks) with a fast-updating lightweight model (e.g., a nearest-neighbor model in the embedding space).
+  3. **Returning user (5+ interactions)**: Full personalization with the complete feature set and model.
+- **Bandit exploration**: Allocate 20% of new-user traffic to exploration (vs. 10% for established users) to learn preferences faster.
+
+### Cold Start (New Content)
+
+- New content has no engagement data. Use:
+  - Content-based features (title embeddings, category, author) to find similar existing content.
+  - Initial CTR estimate from the content-based model.
+  - Thompson Sampling naturally explores new content — its wide confidence interval means it gets sampled.
+  - New content boost: 10% impression guarantee for the first 24 hours.
+
+### Filter Bubbles & Diversity
+
+- Pure relevance optimization creates filter bubbles where users only see content similar to what they've already engaged with.
+- **Diversity mechanisms**:
+  - Maximal Marginal Relevance (MMR) in re-ranking: penalize items too similar to already-selected items.
+  - Category diversity constraint: ensure at least 3 different categories appear in the top-20.
+  - Long-term holdout: 5% of users get a "diverse" policy that intentionally includes out-of-profile content.
+
+### Cross-Channel Consistency
+
+- A user's web behavior should inform their app experience. Strategy:
+  - Shared user feature vector in the feature store, updated in real-time regardless of channel.
+  - Channel-specific models (different engagement patterns on mobile vs. web) but shared user embeddings.
+  - Unified session tracking across channels where possible (same user ID).
+
+### Notification Fatigue
+
+- Too many notifications cause unsubscribes. Mitigation:
+  - Per-user notification frequency cap (max 3/day for promotional, 5/day for transactional).
+  - Notification fatigue score: track send frequency and open rate over 7 days. If open rate drops below 10%, reduce frequency.
+  - Optimal timing model ensures notifications arrive when the user is most likely to engage.
+
+## Common Mistakes
+
+1. **Optimizing only for short-term engagement**: Click-bait and sensational content drive short-term clicks but erode long-term trust. Include long-term metrics (7-day return rate, subscription retention) in evaluation.
+2. **Ignoring exploration**: Without exploration, the system converges to a local optimum — always recommending the same popular items. Thompson Sampling provides a principled exploration mechanism.
+3. **Not handling feature freshness**: Real-time features (last 5 clicks) are 10x more predictive than daily aggregates. Invest in a streaming feature pipeline with <1 second latency.
+4. **Same model for all surfaces**: Homepage, notification, and email personalization have different objectives, constraints, and latency budgets. Use surface-specific models with shared user embeddings.
+5. **No long-term evaluation**: A/B tests that measure only 1-week engagement miss filter bubble effects and habit formation. Run long-term holdout experiments to measure sustained impact.
+
+## 30-Minute Walkthrough Outline
+
+| Time | Section | Key Points |
+|------|---------|------------|
+| 0-3 min | Problem & Requirements | 200M users, 80K QPS, 50ms p99, multi-surface personalization |
+| 3-7 min | System Architecture | Event stream → real-time features → model routing → exploration → response |
+| 7-12 min | Content Ranking | DCN-V2 multi-task, 300+ features, real-time feature freshness |
+| 12-15 min | Notification & Layout | LightGBM timing model, contextual bandit for layout templates |
+| 15-19 min | Real-Time Features | Flink streaming, <1 sec freshness, session state management |
+| 19-23 min | Exploration | Thompson Sampling, 10-15% exploration budget, new content boost |
+| 23-27 min | Serving & Scale | Redis feature store, ONNX inference, 30ms p99, auto-scaling |
+| 27-30 min | Edge Cases | Cold start (users + content), filter bubbles, notification fatigue |

@@ -1,0 +1,180 @@
+# Chunking Strategies
+
+## TL;DR
+
+Chunking is the process of splitting documents into smaller, semantically meaningful pieces before embedding and indexing. The strategy you choose directly controls retrieval quality: too large and you introduce noise; too small and you lose context. The main approaches are fixed-size, recursive character, semantic, and document-structure-based chunking. Overlap between chunks is critical to avoid losing information at boundaries.
+
+## Intuition
+
+Think of chunking like highlighting a textbook for an open-book exam. If you highlight entire chapters, you'll carry too much irrelevant material. If you highlight individual words, you lose the surrounding context that gives them meaning. The sweet spot is highlighting **self-contained passages** — a paragraph, a section, a theorem with its proof. Overlap is like re-highlighting the last sentence of one passage at the start of the next, so you never sever a thought mid-sentence.
+
+## How It Works
+
+### Fixed-Size Chunking
+
+The simplest approach: split every $N$ characters (or tokens), with a stride of $S$ characters for overlap.
+
+- **Chunk size**: 512-1024 tokens is common for most embedding models.
+- **Overlap**: 10-20% of chunk size (e.g., 50-100 tokens for 512-token chunks).
+- **Pros**: Simple, predictable, fast.
+- **Cons**: Breaks mid-sentence, ignores document structure.
+
+### Recursive Character Chunking
+
+Splits on a hierarchy of separators: paragraphs (`\n\n`) → sentences (`. `) → words (` `) → characters. Tries the largest separator first; only falls back to smaller ones when a chunk exceeds the size limit.
+
+- **Pros**: Respects natural text boundaries.
+- **Cons**: Chunk sizes still vary; doesn't understand semantic units.
+- **LangChain default**: `RecursiveCharacterTextSplitter` with `chunk_size=1000`, `chunk_overlap=200`.
+
+### Semantic Chunking
+
+Embeds each sentence, computes cosine similarity between consecutive sentences, and splits where similarity drops below a threshold. The intuition: if two adjacent sentences are semantically dissimilar, there's a topic boundary.
+
+- **Pros**: Chunks are semantically coherent.
+- **Cons**: Requires an embedding model pass during indexing (expensive). Threshold tuning is corpus-dependent.
+- **Threshold**: Typically 0.7-0.85 cosine similarity.
+
+### Document-Structure-Based Chunking
+
+Uses the document's own structure — headings, sections, lists, tables — to define chunk boundaries. A section becomes a chunk; if it's too long, fall back to recursive splitting within it.
+
+- **Pros**: Preserves document semantics (a "Methods" section stays together).
+- **Cons**: Requires structured input (Markdown, HTML, DOCX). Doesn't work for plain text.
+
+### Agentic / LLM-Based Chunking
+
+Use an LLM to identify logical breakpoints and summarize each chunk. Expensive but highest quality for complex documents (legal contracts, research papers with nested references).
+
+### Key Tradeoffs
+
+| Strategy | Quality | Cost | Latency | Best For |
+|----------|---------|------|---------|----------|
+| Fixed-size | Low | Low | Low | Prototyping, homogeneous text |
+| Recursive char | Medium | Low | Low | General-purpose, LangChain default |
+| Semantic | High | Medium | Medium | Topic-diverse documents |
+| Structure-based | High | Low | Low | Structured docs (HTML, Markdown) |
+| Agentic | Highest | High | High | Complex, high-value documents |
+
+## Key Equations
+
+**Overlap ratio**:
+
+$$\text{overlap\_ratio} = \frac{\text{overlap\_tokens}}{\text{chunk\_size\_tokens}}$$
+
+A ratio of 0.1-0.2 is standard.
+
+**Number of chunks for a document**:
+
+$$n = \left\lceil \frac{L - \text{chunk\_size}}{\text{chunk\_size} - \text{overlap}} \right\rceil + 1$$
+
+where $L$ is the document length in tokens.
+
+**Semantic chunking boundary score** between sentences $s_i$ and $s_{i+1}$:
+
+$$\text{boundary}(s_i) = 1 - \cos(\mathbf{e}(s_i), \mathbf{e}(s_{i+1}))$$
+
+Split when $\text{boundary}(s_i) > \tau$ (threshold).
+
+**Context preservation metric** (for evaluating chunk quality):
+
+$$\text{CP} = \frac{|\{\text{chunks where the answer is fully contained}\}|}{|\{\text{chunks containing part of the answer}\}|}$$
+
+## Code Implementation
+
+```python
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+from sentence_transformers import SentenceTransformer
+import numpy as np
+
+# --- Fixed-size / Recursive Character Chunking ---
+def recursive_chunk(text: str, chunk_size: int = 512, overlap: int = 64) -> list[str]:
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=chunk_size,
+        chunk_overlap=overlap,
+        separators=["\n\n", "\n", ". ", " ", ""],
+    )
+    return splitter.split_text(text)
+
+# --- Semantic Chunking ---
+def semantic_chunk(
+    text: str,
+    model_name: str = "all-MiniLM-L6-v2",
+    threshold: float = 0.75,
+) -> list[str]:
+    # Split into sentences first
+    sentences = [s.strip() for s in text.replace("\n", " ").split(". ") if s.strip()]
+
+    model = SentenceTransformer(model_name)
+    embeddings = model.encode(sentences)
+
+    chunks, current_chunk = [], [sentences[0]]
+    for i in range(1, len(sentences)):
+        sim = np.dot(embeddings[i - 1], embeddings[i]) / (
+            np.linalg.norm(embeddings[i - 1]) * np.linalg.norm(embeddings[i])
+        )
+        if sim < threshold:
+            chunks.append(". ".join(current_chunk) + ".")
+            current_chunk = [sentences[i]]
+        else:
+            current_chunk.append(sentences[i])
+
+    if current_chunk:
+        chunks.append(". ".join(current_chunk) + ".")
+
+    return chunks
+
+# --- Structure-based (Markdown) ---
+def markdown_chunk(text: str, max_size: int = 1024) -> list[str]:
+    """Split on Markdown headings, then size-limit each section."""
+    import re
+    sections = re.split(r"(?m)(?=^#{1,3} )", text)
+    chunks = []
+    for section in sections:
+        if len(section) <= max_size:
+            chunks.append(section.strip())
+        else:
+            # Fall back to recursive for oversized sections
+            chunks.extend(recursive_chunk(section, chunk_size=max_size))
+    return [c for c in chunks if c]
+```
+
+## Interview Angle
+
+- **"How would you chunk documents for a RAG system?"** — Start with recursive character as baseline, then discuss why you'd upgrade (semantic for topic-diverse corpuses, structure-based for Markdown/HTML). Mention overlap.
+- **"What chunk size should I use?"** — Match to your embedding model's max input (e.g., 512 for `all-MiniLM-L6-v2`, 8192 for `text-embedding-3-large`). Smaller chunks = higher recall, lower precision. Larger = more context per chunk but noisier retrieval.
+- **"How do you evaluate chunking quality?"** — Measure retrieval recall (does the right chunk get retrieved?) and context preservation (is the full answer contained in the retrieved chunk?).
+
+## Common Follow-Up Questions
+
+1. How does chunk size interact with embedding model max token length?
+2. How do you handle tables, images, and code blocks during chunking?
+3. What's the tradeoff between chunk count and retrieval latency?
+4. How do you handle documents with cross-references (e.g., "see Section 3.2")?
+5. Would you chunk differently for extractive vs. generative QA?
+
+## Common Mistakes
+
+- **No overlap.** Without overlap, the answer to a question that spans a chunk boundary will be split across two chunks, and retrieval will only return one.
+- **Chunk size too large.** Embedding models truncate long inputs, silently discarding content. A 4096-token chunk into a 512-token model loses 87.5% of the text.
+- **Ignoring document structure.** Splitting a table mid-row or a code block mid-function produces garbage chunks.
+- **Not chunking metadata.** Store the source document ID, page number, and section heading with each chunk for citation.
+- **One-size-fits-all.** Different document types (FAQ vs. legal contract vs. code) need different strategies.
+
+## System Design Angle
+
+Chunking decisions surface in system design interviews when discussing the **ingestion pipeline**. Key points:
+
+- **Pipeline architecture**: Document upload → format detection → parsing (PDF, DOCX, HTML) → chunking → embedding → indexing. Each stage should be independently scalable.
+- **Chunking as a configurable parameter**: Store chunk size and overlap in a config, not hardcoded. Different document types may need different settings. A/B test chunking strategies on retrieval quality.
+- **Cost analysis**: For a corpus of $N$ documents averaging $T$ tokens each, with chunk size $C$ and overlap $O$, you generate $\approx \frac{NT}{C-O}$ chunks. Each chunk costs one embedding API call. Semantic chunking adds $N$ embedding calls per document for sentence-level embeddings.
+- **Re-chunking strategy**: When you change chunking parameters, you need to re-index the entire corpus. Design the pipeline so re-chunking doesn't require re-parsing (cache parsed documents).
+- **Hybrid approach**: Use structure-based chunking for well-formed docs (Markdown, HTML) and recursive character for plain text. Route through a format classifier.
+
+## Connections
+
+- **→ [RAG Fundamentals](rag-fundamentals.md)**: Chunking is the first step of the indexing pipeline.
+- **→ [Embedding Models](embedding-models.md)**: Chunk size must respect the embedding model's max input length.
+- **→ [Retrieval Strategies](retrieval-strategies.md)**: Chunk granularity affects whether dense or sparse retrieval works better.
+- **→ [Reranking](reranking.md)**: Reranking partially compensates for imperfect chunking by re-scoring retrieved results.
+- **→ [Advanced RAG](advanced-rag.md)**: Parent-child chunking and late chunking are advanced strategies that build on these fundamentals.

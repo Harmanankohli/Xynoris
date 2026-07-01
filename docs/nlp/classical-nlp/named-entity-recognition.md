@@ -1,0 +1,251 @@
+# Named Entity Recognition
+
+The task of identifying and classifying named entities in text — people, organizations, locations, dates, and other proper nouns. NER is a foundational building block for information extraction, question answering, and knowledge graph construction.
+
+## TL;DR
+
+NER is a sequence labeling task: given a sequence of tokens, assign each token a label indicating whether it's part of a named entity and what type of entity it is. Classical approaches use BIO tagging with CRFs or HMMs. Modern approaches use BiLSTM-CRF or fine-tuned transformers (BERT, SpaCy). The BIO scheme marks the Beginning, Inside, and Outside of entity spans. Evaluation uses entity-level F1 (exact match of span boundaries and type).
+
+## Intuition
+
+Think of NER as highlighting a document with different colored markers. You read the text and mark every person's name in blue, every company in green, every location in yellow. The challenge is knowing where an entity starts, where it ends, and what type it is — especially when entities are multi-word ("Barack Obama", "New York City") or ambiguous ("Apple" the company vs. "apple" the fruit).
+
+```mermaid
+graph LR
+    A["Barack Obama visited New York"] --> B["B-PER I-PER O B-LOC I-LOC"]
+    B --> C["Entity 1: Barack Obama (PER)"]
+    B --> D["Entity 2: New York (LOC)"]
+```
+
+## How It Works
+
+### BIO Tagging Scheme
+
+The standard approach for converting entity spans into per-token labels:
+
+- **B-XXX**: Beginning of an entity of type XXX
+- **I-XXX**: Inside (continuation) of an entity of type XXX
+- **O**: Outside any entity
+
+```
+Token:   Barack  Obama  visited  New    York   City   on  Monday
+BIO:     B-PER  I-PER  O        B-LOC  I-LOC  I-LOC  O   B-DATE
+```
+
+**Variants:**
+- **BIO2** (same as BIO): Standard
+- **BIOES/BMES**: Adds End (E) and Single (S) tags. "S-PER" for a single-token entity, "E-PER" for the last token. Often improves performance because the model gets explicit boundary signals.
+
+### Classical Approaches
+
+**Feature-based + CRF (Conditional Random Field):**
+
+The pipeline:
+1. For each token, extract features: word itself, prefix/suffix, POS tag, whether it's capitalized, surrounding words
+2. Train a CRF that models the conditional probability of the label sequence given the feature sequence:
+
+$$P(\mathbf{y} | \mathbf{x}) = \frac{1}{Z(\mathbf{x})} \exp\left(\sum_{t=1}^{T} \sum_k \lambda_k f_k(y_{t-1}, y_t, \mathbf{x}, t)\right)$$
+
+- $f_k$: feature functions (e.g., "current word is capitalized AND label is B-PER")
+- $\lambda_k$: learned weights
+- $Z(\mathbf{x})$: normalization constant (partition function)
+
+The CRF models label transitions explicitly — it can learn that B-PER should not be followed by I-LOC, which a per-token classifier cannot.
+
+### Neural Approaches
+
+**BiLSTM-CRF:**
+
+1. **Embedding layer:** Map each token to a dense vector (pre-trained embeddings + character-level CNN/LSTM)
+2. **BiLSTM encoder:** Process the sequence forward and backward, producing contextualized hidden states $h_t = [\overrightarrow{h_t}; \overleftarrow{h_t}]$
+3. **CRF decoder:** Instead of independent per-token classification, add a CRF layer that models transition probabilities between labels
+
+The emission score for token $t$ with label $y_t$:
+
+$$E_{t, y_t} = W \cdot h_t + b_{y_t}$$
+
+The CRF score for the entire sequence:
+
+$$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} \left( E_{t, y_t} + A_{y_{t-1}, y_t} \right)$$
+
+where $A_{y_{t-1}, y_t}$ is the transition score from label $y_{t-1}$ to $y_t$ (learned matrix).
+
+**Training objective (negative log-likelihood):**
+
+$$\mathcal{L} = -\log P(\mathbf{y} | \mathbf{x}) = -\text{score}(\mathbf{x}, \mathbf{y}) + \log \sum_{\mathbf{y}'} \exp(\text{score}(\mathbf{x}, \mathbf{y}'))$$
+
+The partition function is computed efficiently with the forward algorithm (analogous to HMM).
+
+### Transformer-Based NER
+
+Fine-tune a pre-trained model (BERT, RoBERTa) with a token classification head:
+
+1. Pass tokens through the transformer
+2. Take the hidden state of the first subword token for each word
+3. Add a linear layer + softmax to predict BIO tags
+
+$$P(y_t | \mathbf{x}) = \text{softmax}(W \cdot h_t^{\text{BERT}} + b)$$
+
+**Key considerations:**
+- Use the first subword token's representation when a word is split into multiple subwords
+- Often still beneficial to add a CRF layer on top of BERT for enforcing valid label sequences
+- Fine-tuning with a small learning rate (2e-5 to 5e-5) is critical to avoid catastrophic forgetting
+
+## Key Equations
+
+### CRF Sequence Score
+
+$$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} E_{t, y_t} + \sum_{t=1}^{T} A_{y_{t-1}, y_t}$$
+
+- $E_{t, y_t}$: emission score (how likely token $t$ has label $y_t$)
+- $A_{y_{t-1}, y_t}$: transition score (how likely label $y_{t-1}$ is followed by $y_t$)
+
+### CRF Log-Likelihood
+
+$$\log P(\mathbf{y} | \mathbf{x}) = \text{score}(\mathbf{x}, \mathbf{y}) - \log \sum_{\mathbf{y}'} \exp(\text{score}(\mathbf{x}, \mathbf{y}'))$$
+
+### Viterbi Decoding (Inference)
+
+$$\mathbf{y}^* = \arg\max_{\mathbf{y}} \text{score}(\mathbf{x}, \mathbf{y})$$
+
+Solved with dynamic programming in $O(T \cdot L^2)$ where $T$ is sequence length and $L$ is the number of labels.
+
+### Entity-Level F1
+
+$$\text{Precision} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{predicted entities}|}$$
+
+$$\text{Recall} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{gold entities}|}$$
+
+$$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
+
+An entity is correct only if both the span boundaries and the entity type match exactly.
+
+## Code Implementation
+
+### SpaCy (Production-Ready)
+
+```python
+import spacy
+
+nlp = spacy.load("en_core_web_trf")  # transformer-based
+doc = nlp("Apple is looking at buying U.K. startup for $1 billion")
+
+for ent in doc.ents:
+    print(f"{ent.text:20s} {ent.label_:10s} {ent.start_char}-{ent.end_char}")
+# Apple                ORG        0-5
+# U.K.                 GPE        27-31
+# $1 billion           MONEY      44-55
+```
+
+### HuggingFace Transformers (Fine-Tuned BERT)
+
+```python
+from transformers import AutoTokenizer, AutoModelForTokenClassification
+import torch
+
+tokenizer = AutoTokenizer.from_pretrained("dslim/bert-base-NER")
+model = AutoModelForTokenClassification.from_pretrained("dslim/bert-base-NER")
+
+text = "Elon Musk founded SpaceX in California."
+inputs = tokenizer(text, return_tensors="pt")
+
+with torch.no_grad():
+    outputs = model(**inputs)
+    predictions = torch.argmax(outputs.logits, dim=-1)
+
+tokens = tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
+labels = [model.config.id2label[p.item()] for p in predictions[0]]
+
+for token, label in zip(tokens, labels):
+    if label != "O":
+        print(f"{token:15s} {label}")
+```
+
+### BiLSTM-CRF from Scratch (PyTorch)
+
+```python
+import torch
+import torch.nn as nn
+
+class BiLSTMCRF(nn.Module):
+    def __init__(self, vocab_size, embed_dim, hidden_dim, num_tags):
+        super().__init__()
+        self.embedding = nn.Embedding(vocab_size, embed_dim)
+        self.lstm = nn.LSTM(embed_dim, hidden_dim // 2,
+                            bidirectional=True, batch_first=True)
+        self.hidden2tag = nn.Linear(hidden_dim, num_tags)
+        # CRF transition matrix: transitions[i][j] = score of j -> i
+        self.transitions = nn.Parameter(torch.randn(num_tags, num_tags))
+        self.num_tags = num_tags
+
+    def _emission_scores(self, x):
+        embeds = self.embedding(x)
+        lstm_out, _ = self.lstm(embeds)
+        return self.hidden2tag(lstm_out)  # (batch, seq_len, num_tags)
+
+    def _forward_alg(self, emissions):
+        # Log-sum-exp for partition function
+        batch_size, seq_len, num_tags = emissions.shape
+        score = emissions[:, 0]  # (batch, num_tags)
+        for t in range(1, seq_len):
+            # score: (batch, num_tags, 1) + transitions + emissions
+            score = torch.logsumexp(
+                score.unsqueeze(2) + self.transitions.unsqueeze(0) + emissions[:, t].unsqueeze(1),
+                dim=1
+            )
+        return torch.logsumexp(score, dim=1)  # (batch,)
+
+    def _score_sentence(self, emissions, tags):
+        batch_size, seq_len, _ = emissions.shape
+        score = torch.gather(emissions[:, 0], 1, tags[:, 0:1]).squeeze(1)
+        for t in range(1, seq_len):
+            score += self.transitions[tags[:, t], tags[:, t-1]]
+            score += torch.gather(emissions[:, t], 1, tags[:, t:t+1]).squeeze(1)
+        return score
+
+    def loss(self, x, tags):
+        emissions = self._emission_scores(x)
+        forward_score = self._forward_alg(emissions)
+        gold_score = self._score_sentence(emissions, tags)
+        return (forward_score - gold_score).mean()
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "How does NER differ from text classification?" — NER is sequence labeling (each token gets a label), while text classification assigns one label to the entire document. NER requires handling multi-word entities and boundary detection.
+- "Why use a CRF on top of a neural network?" — Independent per-token predictions can produce invalid sequences (I-PER after B-LOC). A CRF enforces valid transitions and often improves F1 by 1-2 points.
+- "How do you handle nested entities?" — Standard BIO tagging can't represent overlapping entities (e.g., "Bank of America" is both an ORG and contains "America" as LOC). Solutions: span-based models, layered tagging, or hypergraph representations.
+
+**What they look for:**
+- Understanding of BIO tagging and why it's necessary
+- Knowledge of the CRF's role in enforcing label consistency
+- Awareness of real-world challenges: nested entities, domain shift, limited annotated data
+
+## Common Follow-Up Questions
+
+- **Q: How do you handle limited training data for NER?**
+  A: Few-shot approaches (using prompt-based methods with LLMs), data augmentation (entity replacement, synonym substitution), transfer learning from a related domain, or active learning to select the most informative examples to annotate.
+
+- **Q: What's the difference between entity-level and token-level evaluation?**
+  A: Token-level measures per-token accuracy — a model that gets 9/10 tokens right in a span gets partial credit. Entity-level requires exact match of the full span and type. Entity-level F1 is the standard metric because partial matches are often useless in practice.
+
+- **Q: How does NER work in languages without spaces?**
+  A: Chinese and Japanese require word segmentation first (or use character-level models). Multilingual BERT handles this implicitly since it operates on subwords.
+
+- **Q: Can LLMs do NER without fine-tuning?**
+  A: Yes, via prompting ("Extract all person names from this text"). This works surprisingly well for standard entities but is less reliable for domain-specific entities and doesn't guarantee consistent span boundaries. Fine-tuned models remain more reliable for production systems.
+
+## Common Mistakes & Misconceptions
+
+- **Mistake:** Evaluating with token-level accuracy instead of entity-level F1. A model that tags every token as "O" in a dataset where 95% of tokens are outside entities gets 95% accuracy but 0% recall.
+- **Mistake:** Ignoring the CRF transition layer. Without it, the model can produce invalid sequences (I-PER after O, B-LOC followed by I-PER). Even a simple CRF layer improves F1 by 1-3%.
+- **Mistake:** Not handling subword tokenization properly. When a word is split into multiple subwords by BERT's tokenizer, you must use only the first subword's representation for the word-level label. Using all subwords introduces noise.
+- **Mistake:** Confusing NER with NERD (Named Entity Recognition and Disambiguation). NER identifies and classifies spans; NERD additionally links them to a knowledge base (e.g., "Apple" → Q312 on Wikidata). These are different tasks with different evaluation metrics.
+
+## Connections
+
+- **[Text Classification](text-classification.md)**: NER can be viewed as a more granular form of classification — per-token instead of per-document. Both often use similar feature extraction and modeling approaches.
+- **[TF-IDF & Bag of Words](tfidf-bow.md)**: Classical NER systems used TF-IDF-style features (word shape, POS tag, surrounding context) as input to CRF models.
+- **[BERT Family](../../language-models/bert-family.md)**: BERT-based models are the current standard for NER, providing contextualized embeddings that capture word sense disambiguation.
+- **[Sequence Labeling](../../deep-learning/architectures/rnns-lstms-grus.md)**: BiLSTM-CRF is the classic neural architecture for NER, combining recurrent encoding with structured prediction.

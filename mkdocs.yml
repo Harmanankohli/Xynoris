@@ -1,0 +1,399 @@
+site_name: ML Interview Forge
+site_url: https://example.github.io/ai-interview-prep/
+site_description: Your structured path to AI/ML/GenAI roles at top tech companies
+repo_url: https://github.com/example/ai-interview-prep
+repo_name: ai-interview-prep
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  icon:
+    repo: fontawesome/brands/github
+
+plugins:
+  - search
+  - awesome-pages
+  - minify:
+      minify_html: true
+  - glightbox
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - attr_list
+  - md_in_html
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+      toc_depth: 3
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/example/ai-interview-prep
+      name: GitHub
+    - icon: fontawesome/brands/twitter
+      link: https://twitter.com/example
+      name: Twitter
+    - icon: fontawesome/brands/linkedin
+      link: https://linkedin.com/in/example
+      name: LinkedIn
+  generator: false
+  analytics:
+    provider: google
+    property: G-XXXXXXXXXX
+    feedback:
+      title: Was this page helpful?
+      ratings:
+        - icon: material/emoticon-happy-outline
+          name: This page was helpful
+          data: 1
+          note: Thanks for your feedback!
+        - icon: material/emoticon-sad-outline
+          name: This page could be improved
+          data: 0
+          note: Thanks for your feedback! Help us improve by
+            <a href="https://github.com/example/ai-interview-prep/issues" target="_blank" rel="noopener">opening an issue</a>.
+
+extra_css:
+  - assets/stylesheets/extra.css
+  - assets/stylesheets/quiz.css
+  - assets/stylesheets/flashcard.css
+  - assets/stylesheets/progress.css
+
+extra_javascript:
+  - assets/javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+  - assets/javascripts/progress.js
+
+nav:
+  - Home: index.md
+  - How to Use: how-to-use.md
+  - Study Plans:
+    - study-plans/index.md
+    - 4-Week Plan: study-plans/4-week-plan.md
+    - 8-Week Plan: study-plans/8-week-plan.md
+    - 12-Week Plan: study-plans/12-week-plan.md
+  - Math Foundations:
+    - math-foundations/index.md
+    - Linear Algebra:
+      - math-foundations/linear-algebra/vectors-matrices.md
+      - math-foundations/linear-algebra/eigendecomposition.md
+      - math-foundations/linear-algebra/svd.md
+      - math-foundations/linear-algebra/matrix-calculus.md
+    - Calculus:
+      - math-foundations/calculus/derivatives-gradients.md
+      - math-foundations/calculus/multivariable-calculus.md
+      - math-foundations/calculus/computational-graphs.md
+    - Probability & Statistics:
+      - math-foundations/probability-statistics/probability-fundamentals.md
+      - math-foundations/probability-statistics/distributions.md
+      - math-foundations/probability-statistics/estimation-theory.md
+      - math-foundations/probability-statistics/hypothesis-testing.md
+      - math-foundations/probability-statistics/bayesian-inference.md
+    - Information Theory:
+      - math-foundations/information-theory/entropy-kl-divergence.md
+      - math-foundations/information-theory/information-theoretic-ml.md
+  - ML Fundamentals:
+    - ml-fundamentals/index.md
+    - Supervised Learning:
+      - ml-fundamentals/supervised-learning/linear-regression.md
+      - ml-fundamentals/supervised-learning/logistic-regression.md
+      - ml-fundamentals/supervised-learning/decision-trees-random-forests.md
+      - ml-fundamentals/supervised-learning/svms.md
+      - ml-fundamentals/supervised-learning/gradient-boosting.md
+      - ml-fundamentals/supervised-learning/naive-bayes.md
+    - Unsupervised Learning:
+      - ml-fundamentals/unsupervised-learning/clustering.md
+      - ml-fundamentals/unsupervised-learning/dimensionality-reduction.md
+      - ml-fundamentals/unsupervised-learning/anomaly-detection.md
+    - Evaluation Metrics:
+      - ml-fundamentals/evaluation-metrics/classification-metrics.md
+      - ml-fundamentals/evaluation-metrics/regression-metrics.md
+      - ml-fundamentals/evaluation-metrics/ranking-metrics.md
+      - ml-fundamentals/evaluation-metrics/calibration.md
+    - Feature Engineering:
+      - ml-fundamentals/feature-engineering/feature-selection.md
+      - ml-fundamentals/feature-engineering/feature-transformation.md
+      - ml-fundamentals/feature-engineering/handling-missing-data.md
+      - ml-fundamentals/feature-engineering/encoding-categorical.md
+    - ml-fundamentals/bias-variance-tradeoff.md
+    - ml-fundamentals/regularization.md
+    - ml-fundamentals/cross-validation.md
+    - ml-fundamentals/hyperparameter-tuning.md
+    - ml-fundamentals/probabilistic-foundations.md
+  - Deep Learning:
+    - deep-learning/index.md
+    - Neural Network Basics:
+      - deep-learning/neural-network-basics/perceptrons-mlps.md
+      - deep-learning/neural-network-basics/activation-functions.md
+      - deep-learning/neural-network-basics/backpropagation.md
+      - deep-learning/neural-network-basics/loss-functions.md
+      - deep-learning/neural-network-basics/weight-initialization.md
+    - Optimization:
+      - deep-learning/optimization/sgd-variants.md
+      - deep-learning/optimization/adam-and-beyond.md
+      - deep-learning/optimization/learning-rate-schedules.md
+      - deep-learning/optimization/batch-normalization.md
+    - Architectures:
+      - deep-learning/architectures/cnns.md
+      - deep-learning/architectures/rnns-lstms-grus.md
+      - deep-learning/architectures/transformers.md
+      - deep-learning/architectures/attention-mechanisms.md
+      - deep-learning/architectures/graph-neural-networks.md
+      - deep-learning/architectures/autoencoders-vaes.md
+    - Training Practices:
+      - deep-learning/training-practices/data-augmentation.md
+      - deep-learning/training-practices/dropout-regularization.md
+      - deep-learning/training-practices/transfer-learning.md
+      - deep-learning/training-practices/mixed-precision.md
+      - deep-learning/training-practices/distributed-training.md
+    - deep-learning/debugging-dl-models.md
+  - NLP:
+    - nlp/index.md
+    - Text Preprocessing:
+      - nlp/text-preprocessing/tokenization.md
+      - nlp/text-preprocessing/embeddings.md
+      - nlp/text-preprocessing/subword-methods.md
+    - Classical NLP:
+      - nlp/classical-nlp/tfidf-bow.md
+      - nlp/classical-nlp/named-entity-recognition.md
+      - nlp/classical-nlp/text-classification.md
+    - Language Models:
+      - nlp/language-models/bert-family.md
+      - nlp/language-models/gpt-family.md
+      - nlp/language-models/t5-encoder-decoder.md
+      - nlp/language-models/scaling-laws.md
+    - Fine-Tuning:
+      - nlp/fine-tuning/full-fine-tuning.md
+      - nlp/fine-tuning/lora-peft.md
+      - nlp/fine-tuning/instruction-tuning.md
+      - nlp/fine-tuning/rlhf-dpo.md
+    - Evaluation:
+      - nlp/evaluation/perplexity.md
+      - nlp/evaluation/bleu-rouge.md
+      - nlp/evaluation/llm-as-judge.md
+  - GenAI:
+    - genai/index.md
+    - LLM Internals:
+      - genai/llm-internals/index.md
+      - genai/llm-internals/tokenization-deep-dive.md
+      - genai/llm-internals/positional-encodings.md
+      - genai/llm-internals/attention-variants.md
+      - genai/llm-internals/kv-cache.md
+      - genai/llm-internals/decoding-strategies.md
+      - genai/llm-internals/context-windows.md
+      - genai/llm-internals/mixture-of-experts.md
+    - Inference Optimization:
+      - genai/inference-optimization/index.md
+      - genai/inference-optimization/quantization.md
+      - genai/inference-optimization/model-parallelism.md
+      - genai/inference-optimization/continuous-batching.md
+      - genai/inference-optimization/serving-frameworks.md
+      - genai/inference-optimization/gpu-memory-management.md
+      - genai/inference-optimization/cost-optimization.md
+    - Pre-training:
+      - genai/pretraining/index.md
+      - genai/pretraining/pretraining-objectives.md
+      - genai/pretraining/data-curation.md
+      - genai/pretraining/training-infrastructure.md
+      - genai/pretraining/training-dynamics.md
+    - Multimodal AI:
+      - genai/multimodal/index.md
+      - genai/multimodal/vision-language-models.md
+      - genai/multimodal/diffusion-models.md
+      - genai/multimodal/text-to-image.md
+      - genai/multimodal/speech-audio.md
+      - genai/multimodal/video-understanding.md
+      - genai/multimodal/multimodal-rag.md
+    - RAG:
+      - genai/rag/rag-fundamentals.md
+      - genai/rag/chunking-strategies.md
+      - genai/rag/embedding-models.md
+      - genai/rag/vector-databases.md
+      - genai/rag/retrieval-strategies.md
+      - genai/rag/reranking.md
+      - genai/rag/advanced-rag.md
+    - Prompt Engineering:
+      - genai/prompt-engineering/prompting-techniques.md
+      - genai/prompt-engineering/chain-of-thought.md
+      - genai/prompt-engineering/few-shot-prompting.md
+      - genai/prompt-engineering/prompt-security.md
+    - Agentic Systems:
+      - genai/agentic-systems/tool-use.md
+      - genai/agentic-systems/agent-architectures.md
+      - genai/agentic-systems/multi-agent-orchestration.md
+      - genai/agentic-systems/mcp-a2a-protocols.md
+      - genai/agentic-systems/memory-and-state.md
+    - Production Patterns:
+      - genai/production-patterns/index.md
+      - genai/production-patterns/structured-output.md
+      - genai/production-patterns/streaming-architecture.md
+      - genai/production-patterns/llm-observability.md
+      - genai/production-patterns/model-routing.md
+      - genai/production-patterns/caching-strategies.md
+    - Synthetic Data:
+      - genai/synthetic-data/index.md
+      - genai/synthetic-data/synthetic-data-generation.md
+      - genai/synthetic-data/llm-data-labeling.md
+      - genai/synthetic-data/self-improvement.md
+    - Guardrails & Safety:
+      - genai/guardrails-safety/hallucination-detection.md
+      - genai/guardrails-safety/content-filtering.md
+      - genai/guardrails-safety/alignment-techniques.md
+      - genai/guardrails-safety/red-teaming.md
+      - genai/guardrails-safety/bias-fairness.md
+      - genai/guardrails-safety/copyright-data-governance.md
+      - genai/guardrails-safety/regulation-compliance.md
+    - Evaluation:
+      - genai/evaluation/llm-evaluation-frameworks.md
+      - genai/evaluation/human-evaluation.md
+      - genai/evaluation/benchmarks.md
+  - ML System Design:
+    - ml-system-design/index.md
+    - ml-system-design/design-framework.md
+    - Case Studies:
+      - ml-system-design/case-studies/recommendation-system.md
+      - ml-system-design/case-studies/search-ranking.md
+      - ml-system-design/case-studies/fraud-detection.md
+      - ml-system-design/case-studies/content-moderation.md
+      - ml-system-design/case-studies/ad-click-prediction.md
+      - ml-system-design/case-studies/document-intelligence.md
+      - ml-system-design/case-studies/chatbot-system.md
+      - ml-system-design/case-studies/real-time-personalization.md
+    - GenAI Case Studies:
+      - ml-system-design/genai-case-studies/index.md
+      - ml-system-design/genai-case-studies/rag-enterprise-search.md
+      - ml-system-design/genai-case-studies/llm-gateway.md
+      - ml-system-design/genai-case-studies/code-generation-system.md
+      - ml-system-design/genai-case-studies/ai-agent-platform.md
+      - ml-system-design/genai-case-studies/content-generation-pipeline.md
+      - ml-system-design/genai-case-studies/voice-ai-assistant.md
+      - ml-system-design/genai-case-studies/document-understanding.md
+    - Data Engineering:
+      - ml-system-design/data-engineering/data-pipelines.md
+      - ml-system-design/data-engineering/feature-stores.md
+      - ml-system-design/data-engineering/data-quality.md
+    - Model Serving:
+      - ml-system-design/model-serving/serving-architectures.md
+      - ml-system-design/model-serving/latency-optimization.md
+      - ml-system-design/model-serving/ab-testing.md
+      - ml-system-design/model-serving/model-monitoring.md
+    - MLOps:
+      - ml-system-design/mlops/experiment-tracking.md
+      - ml-system-design/mlops/ci-cd-for-ml.md
+      - ml-system-design/mlops/model-registry.md
+      - ml-system-design/mlops/observability.md
+  - Coding:
+    - coding/index.md
+    - Python for ML:
+      - coding/python-for-ml/numpy-essentials.md
+      - coding/python-for-ml/pandas-essentials.md
+      - coding/python-for-ml/pytorch-essentials.md
+      - coding/python-for-ml/scikit-learn-patterns.md
+    - Implement from Scratch:
+      - coding/implement-from-scratch/linear-regression.md
+      - coding/implement-from-scratch/logistic-regression.md
+      - coding/implement-from-scratch/decision-tree.md
+      - coding/implement-from-scratch/kmeans.md
+      - coding/implement-from-scratch/neural-network.md
+      - coding/implement-from-scratch/attention-mechanism.md
+      - coding/implement-from-scratch/transformer-block.md
+      - coding/implement-from-scratch/training-loop.md
+    - GenAI from Scratch:
+      - coding/genai-from-scratch/index.md
+      - coding/genai-from-scratch/bpe-tokenizer.md
+      - coding/genai-from-scratch/kv-cache.md
+      - coding/genai-from-scratch/sampling-strategies.md
+      - coding/genai-from-scratch/beam-search.md
+      - coding/genai-from-scratch/rope-encoding.md
+      - coding/genai-from-scratch/lora-layer.md
+      - coding/genai-from-scratch/vector-search.md
+    - DSA for ML:
+      - coding/dsa-for-ml/arrays-strings.md
+      - coding/dsa-for-ml/trees-graphs.md
+      - coding/dsa-for-ml/dynamic-programming.md
+      - coding/dsa-for-ml/sorting-searching.md
+      - coding/dsa-for-ml/common-patterns.md
+    - SQL for ML:
+      - coding/sql-for-ml/window-functions.md
+      - coding/sql-for-ml/aggregation-patterns.md
+      - coding/sql-for-ml/data-manipulation.md
+  - Behavioral:
+    - behavioral/index.md
+    - behavioral/star-method.md
+    - behavioral/common-questions.md
+    - behavioral/leadership-principles.md
+    - behavioral/ml-specific-behavioral.md
+    - Company-Specific:
+      - behavioral/company-specific/google.md
+      - behavioral/company-specific/meta.md
+      - behavioral/company-specific/amazon.md
+      - behavioral/company-specific/apple.md
+      - behavioral/company-specific/microsoft.md
+      - behavioral/company-specific/startups.md
+  - Company Guides:
+    - company-guides/index.md
+    - company-guides/google.md
+    - company-guides/meta.md
+    - company-guides/amazon.md
+    - company-guides/apple.md
+    - company-guides/microsoft.md
+    - company-guides/netflix.md
+    - company-guides/openai.md
+    - company-guides/anthropic.md
+    - company-guides/deepmind.md
+  - Resources:
+    - resources/index.md
+    - resources/cheat-sheets.md
+    - resources/papers-to-read.md
+    - resources/recommended-books.md
+    - resources/youtube-channels.md
+    - resources/practice-platforms.md
+  - Progress: progress.md
+  - Contributing: contributing.md

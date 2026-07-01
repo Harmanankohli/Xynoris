@@ -1,0 +1,238 @@
+---
+title: Quantization
+tags: [quantization, inference, optimization, INT8, INT4, GPTQ, AWQ, SmoothQuant]
+---
+
+# Quantization
+
+Reducing the numerical precision of model weights and activations to shrink memory footprint and accelerate inference — the single highest-impact optimization for deploying LLMs on consumer and enterprise hardware.
+
+## TL;DR
+
+Quantization maps high-precision floating-point values (FP32/FP16/BF16) to lower-precision representations (INT8, INT4, FP8) using a scale factor and zero-point. **Post-Training Quantization (PTQ)** calibrates on a small dataset after training; **Quantization-Aware Training (QAT)** simulates quantization during training. For LLMs, **GPTQ** (layer-wise PTQ with Hessian-based rounding) and **AWQ** (activation-aware weight quantization) are the dominant INT4 methods. **SmoothQuant** migrates quantization difficulty from activations to weights for INT8 inference. Quality loss is minimal at INT8, noticeable-but-acceptable at INT4 for most tasks, and FP8 (on H100+) offers near-FP16 quality at INT8-like speed.
+
+## Intuition
+
+Think of quantization like compressing an image from RAW (32-bit) to JPEG (8-bit). A RAW photo captures every subtle gradient, but the file is huge. A well-compressed JPEG looks identical to the naked eye at 1/4 the size. Push compression too far (like 2-bit), and you see artifacts. The art is finding the compression level where the output is indistinguishable from the original for your use case.
+
+For LLMs, most weight values cluster in a narrow range around zero. A 70B-parameter model stored in FP16 needs ~140 GB. At INT4, it needs ~35 GB — fitting on a single A100-80GB or even a high-end consumer GPU. The key insight: not all weights contribute equally to output quality. Some channels carry critical signal; others are noise. Smart quantization methods (GPTQ, AWQ) protect the important channels.
+
+## How It Works
+
+### Quantization Fundamentals
+
+**Uniform quantization** maps a continuous range $[x_{\min}, x_{\max}]$ to discrete integers:
+
+$$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
+
+where $s$ is the **scale factor** and $z$ is the **zero-point**:
+
+$$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
+
+**Dequantization** reverses the process:
+
+$$\hat{x} = s \cdot (x_q - z)$$
+
+### Precision Levels
+
+| Precision | Bits | Range | Memory (70B) | Use Case |
+|-----------|------|-------|--------------|----------|
+| FP32 | 32 | ±3.4e38 | ~280 GB | Training (rarely used now) |
+| BF16 | 16 | ±3.4e38 | ~140 GB | Training standard |
+| FP16 | 16 | ±65504 | ~140 GB | Inference baseline |
+| FP8 (E4M3) | 8 | ±448 | ~70 GB | H100+ inference |
+| INT8 | 8 | [-128, 127] | ~70 GB | PTQ inference |
+| INT4 | 4 | [-8, 7] | ~35 GB | Aggressive compression |
+| INT3 | 3 | [-4, 3] | ~26 GB | Extreme, quality degrades |
+| INT2 | 2 | [-2, 1] | ~18 GB | Research only |
+
+### PTQ vs QAT
+
+```mermaid
+graph LR
+    A[Pretrained Model] --> B{Quantization Approach}
+    B -->|PTQ| C[Calibrate on<br/>small dataset]
+    B -->|QAT| D[Simulate quantization<br/>during fine-tuning]
+    C --> E[Quantized Model]
+    D --> E
+    E --> F[Inference]
+```
+
+**Post-Training Quantization (PTQ):**
+- No retraining needed — apply after training
+- Calibrate using ~128-1024 representative samples
+- Compute optimal scale/zero-point per channel or tensor
+- Fast (minutes to hours) but may lose accuracy at very low bit-widths
+
+**Quantization-Aware Training (QAT):**
+- Simulate quantization during forward pass using fake-quantize nodes
+- Backpropagate through the straight-through estimator (STE)
+- Model learns to compensate for quantization error
+- Better accuracy at extreme compression but requires training data and compute
+
+### GPTQ (Post-Training, Layer-wise)
+
+GPTQ quantizes weights column-by-column using Hessian information to minimize reconstruction error:
+
+1. Process one layer at a time (isolating error propagation)
+2. For each column, compute the Hessian $H = 2X^TX$ from calibration data
+3. Greedily quantize columns, then update remaining columns to compensate:
+   - Quantize column $i$: $\hat{W}_i = \text{quant}(W_i)$
+   - Error: $\delta_i = W_i - \hat{W}_i$
+   - Distribute error: $W_{j>i} \leftarrow W_{j>i} - \frac{\delta_i}{[H^{-1}]_{ii}} \cdot H^{-1}_{ij}$
+4. This is optimal in the least-squares sense per layer
+
+GPTQ achieves near-FP16 quality at INT4 with ~100 calibration samples. It's the standard for 4-bit GPU inference.
+
+### AWQ (Activation-Aware Weight Quantization)
+
+AWQ observes that ~1% of weight channels are disproportionately important because they correspond to large-magnitude activations. Protecting these "salient" channels preserves quality:
+
+1. Run calibration data, measure per-channel activation magnitude: $s_j = |X_j|$
+2. Apply per-channel scaling: $W' = W \cdot \text{diag}(s)^{-\alpha}$, $X' = X \cdot \text{diag}(s)^{\alpha}$
+3. This redistributes quantization difficulty — large-activation channels get more precision headroom
+4. Quantize the scaled weights $W'$ to INT4
+5. At inference, fuse the scaling into the weight (zero overhead)
+
+AWQ is faster than GPTQ (no layer-wise error compensation) and often matches or exceeds GPTQ quality.
+
+### SmoothQuant
+
+SmoothQuant tackles a fundamental problem: activations have outlier channels (values 100x larger than others), making activation quantization destructive. The solution — migrate quantization difficulty from activations to weights:
+
+$$Y = (X \cdot \text{diag}(s)^{-1}) \cdot (\text{diag}(s) \cdot W) = \hat{X} \cdot \hat{W}$$
+
+The smoothing factor $s$ is chosen so that $\hat{X}$ and $\hat{W}$ have similar per-channel variance, making both easier to quantize. Result: W8A8 (8-bit weights AND activations) with minimal quality loss.
+
+### FP8 on H100+
+
+FP8 (E4M3 for forward, E5M2 for backward) provides:
+- 8-bit storage with floating-point distribution (better for outliers than INT8)
+- Native hardware support on H100/B100 (no software emulation)
+- Near-FP16 quality for inference, comparable training results with minor tuning
+- E4M3: range ±448, precision ~0.06 (good for weights/activations)
+- E5M2: range ±57344, precision ~0.5 (good for gradients)
+
+### GGUF (CPU/Edge Format)
+
+GGUF (successor to GGML) is the dominant format for running LLMs on CPUs and edge devices:
+- Supports Q2_K through Q8_0 quantization levels
+- Mixed-precision within a model (some layers at higher precision)
+- K-quant variants use importance-based per-block scaling
+- Runs on CPU (AVX2/ARM NEON) with optional GPU offload
+- Used by llama.cpp, Ollama, and most local inference tools
+
+## Key Equations
+
+**Quantization scale (symmetric):**
+
+$$s = \frac{\max(|x|)}{2^{b-1} - 1}$$
+
+**Quantization scale (asymmetric):**
+
+$$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
+
+**Mean Squared Error from quantization:**
+
+$$\text{MSE} = \mathbb{E}\left[(x - \hat{x})^2\right] = \frac{s^2}{12}$$
+
+This shows MSE grows quadratically with scale — wider ranges mean more error, which is why per-channel quantization (narrower ranges) outperforms per-tensor.
+
+**Signal-to-Quantization-Noise Ratio (SQNR):**
+
+$$\text{SQNR} = 10 \log_{10}\left(\frac{\mathbb{E}[x^2]}{\mathbb{E}[(x - \hat{x})^2]}\right) \approx 6.02b + 1.76 \text{ dB}$$
+
+Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB of SQNR, but perceptual impact on LLM output is often negligible.
+
+**GPTQ objective (per layer):**
+
+$$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
+
+## Code Implementation
+
+```python
+# --- INT8 Dynamic Quantization (PyTorch) ---
+import torch
+
+model_fp16 = AutoModelForCausalLM.from_pretrained("meta-llama/Llama-3-8B", torch_dtype=torch.float16)
+
+# Dynamic quantization: scales computed at runtime per batch
+model_int8 = torch.quantization.quantize_dynamic(
+    model_fp16,
+    {torch.nn.Linear},  # quantize only linear layers
+    dtype=torch.qint8
+)
+# ~50% memory reduction, minimal code change
+
+# --- GPTQ (via AutoGPTQ) ---
+from auto_gptq import AutoGPTQForCausalLM, BaseQuantizeConfig
+
+quantize_config = BaseQuantizeConfig(
+    bits=4,
+    group_size=128,      # quantize 128 weights together
+    damp_percent=0.01,   # Hessian regularization
+    desc_act=True,       # sort by activation magnitude
+)
+
+model = AutoGPTQForCausalLM.from_pretrained(
+    "meta-llama/Llama-3-8B", quantize_config
+)
+model.quantize(calibration_dataset)  # pass ~128 examples
+model.save_quantized("./llama3-8b-gptq-4bit")
+
+# --- AWQ (via AutoAWQ) ---
+from awq import AutoAWQForCausalLM
+
+model = AutoAWQForCausalLM.from_pretrained("meta-llama/Llama-3-8B")
+model.quantize(
+    tokenizer,
+    quant_config={"zero_point": True, "q_group_size": 128, "w_bit": 4}
+)
+model.save_quantized("./llama3-8b-awq-4bit")
+
+# --- Loading GGUF with llama.cpp ---
+# pip install llama-cpp-python
+from llama_cpp import Llama
+
+llm = Llama(
+    model_path="./llama3-8b-Q4_K_M.gguf",
+    n_ctx=4096,
+    n_gpu_layers=-1,  # offload all layers to GPU
+)
+output = llm("Explain quantization:", max_tokens=256)
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+- "Walk me through the tradeoffs between INT8 and INT4 quantization" — INT8 is nearly lossless for inference, INT4 saves 50% more memory with acceptable quality loss for most tasks. INT4 requires smarter methods (GPTQ/AWQ) to maintain quality.
+- "What's the difference between GPTQ and AWQ?" — GPTQ uses Hessian-based layer-wise error compensation (slower calibration, excellent quality). AWQ uses activation-aware scaling to protect salient channels (faster, comparable quality). Both target INT4 GPU inference.
+- "When would you use QAT over PTQ?" — When you need extreme compression (INT4/INT3) on a model where PTQ loses too much quality, or when you have access to training data and can afford the compute. QAT is standard for production deployments where quality is critical.
+- "How does SmoothQuant achieve W8A8?" — By migrating quantization difficulty from activations (which have outliers) to weights using per-channel scaling. The smoothing factor balances the variance between weights and activations.
+
+**What they look for:**
+- Understanding of the quantization math (scale, zero-point, symmetric vs asymmetric)
+- Practical knowledge of when to use which method
+- Awareness of hardware constraints (INT8 on A100 vs FP8 on H100)
+
+## Common Follow-Up Questions
+
+1. **Does quantization affect all layers equally?** — No. Attention output projections and the first/last layers are typically more sensitive. Some frameworks use mixed precision (higher bits for sensitive layers, lower for others).
+2. **What is group-wise quantization?** — Instead of one scale per tensor or per channel, group-wise uses one scale per $g$ consecutive weights (e.g., $g=128$). This narrows the range per group, reducing quantization error at the cost of storing more scales.
+3. **Can you quantize LoRA adapters?** — Yes. The base model is quantized (e.g., INT4 via GPTQ), and the LoRA adapters remain in FP16. This gives INT4 memory savings with FP16 fine-tuning flexibility. Libraries like PEFT support this natively.
+4. **Why not always use the lowest quantization?** — Diminishing returns and cliff effects. INT4 typically loses 0-2% on benchmarks. INT3 can lose 5-15%. INT2 is catastrophic for most models. The exact cutoff depends on model size — larger models are more robust to quantization.
+
+## Common Mistakes
+
+- **Using per-tensor quantization for LLMs**: Per-channel or group-wise is essential. Per-tensor destroys outlier channels that carry critical information.
+- **Quantizing the embedding layer**: Embeddings are large but low-impact — quantize the linear layers first, leave embeddings at higher precision if memory allows.
+- **Ignoring calibration data quality**: GPTQ/AWQ need representative calibration data. Using random noise or the wrong domain degrades quality. Use 128-1024 samples from the target distribution.
+- **Assuming INT4 is always "good enough"**: For code generation, math reasoning, and instruction following, INT4 can degrade noticeably. Always benchmark on your specific task before deploying.
+- **Confusing weight-only quantization with weight+activation quantization**: W4A16 (4-bit weights, 16-bit activations) is common for GPU inference. W8A8 (SmoothQuant) is common for datacenter serving. They solve different problems.
+
+## Connections
+
+- **[GPU Memory Management](gpu-memory-management.md)**: Quantization directly reduces the memory equation terms — understanding GPU memory anatomy shows where the savings come from.
+- **[Serving Frameworks](serving-frameworks.md)**: vLLM, TGI, and TensorRT-LLM all support quantized models natively. Framework choice determines which quantization formats are compatible.
+- **[Cost Optimization](cost-optimization.md)**: Quantization is the primary lever for fitting larger models on cheaper hardware, directly impacting serving cost.
+- **[Model Parallelism](model-parallelism.md)**: Quantization and parallelism are complementary — quantize to fit on fewer GPUs, or use parallelism when quantization alone isn't enough.

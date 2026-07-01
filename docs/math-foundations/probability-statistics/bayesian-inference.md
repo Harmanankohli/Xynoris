@@ -1,0 +1,546 @@
+---
+title: Bayesian Inference
+tags:
+  - category: math-foundations
+  - difficulty: intermediate
+---
+
+# Bayesian Inference
+
+## TL;DR
+
+Bayesian inference treats model parameters as random variables with probability distributions, updated by data via Bayes' theorem. This page covers priors, likelihoods, and posteriors; conjugate prior families with closed-form solutions; MAP vs full Bayesian estimation; MCMC sampling (Metropolis-Hastings and Gibbs); variational inference as optimization; and the deep connection to VAEs through the ELBO. Bayesian methods provide principled uncertainty quantification that frequentist methods struggle to match.
+
+## Intuition
+
+!!! tip "Bayesian Inference as Learning by Updating Beliefs"
+    Imagine you're a doctor seeing a patient. Before any tests, you have a **prior** belief about the diagnosis based on prevalence. The test result is **data** that shifts your belief via the **likelihood**. Your updated belief is the **posterior**. If more tests arrive, the posterior becomes the new prior and you update again. Bayesian inference is this iterative belief-updating loop formalized mathematically. The key advantage: you don't just get a point estimate — you get a full distribution over plausible parameter values, naturally encoding your uncertainty.
+
+## How It Works
+
+### Prior, Likelihood, and Posterior
+
+Bayes' theorem for continuous parameters:
+
+$$\underbrace{p(\theta \mid \mathcal{D})}_{\text{posterior}} = \frac{\overbrace{p(\mathcal{D} \mid \theta)}^{\text{likelihood}} \cdot \overbrace{p(\theta)}^{\text{prior}}}{\underbrace{p(\mathcal{D})}_{\text{marginal likelihood}}}$$
+
+The **marginal likelihood** (evidence) normalizes:
+
+$$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta) \, p(\theta) \, d\theta$$
+
+This integral is typically intractable, which is the central computational challenge of Bayesian inference.
+
+**Prior choices**:
+- **Uninformative / non-informative**: $p(\theta) \propto 1$ (flat prior), Jeffreys prior $p(\theta) \propto \sqrt{\mathcal{I}(\theta)}$
+- **Weakly informative**: Broad distributions that gently regularize (e.g., $\mathcal{N}(0, 10^2)$)
+- **Informative**: Encode genuine domain knowledge (e.g., previous experiment's posterior)
+
+### Conjugate Priors
+
+A prior $p(\theta)$ is **conjugate** to a likelihood $p(\mathcal{D} \mid \theta)$ if the posterior is in the same family as the prior. This yields closed-form updates without integration.
+
+#### Beta-Binomial
+
+Likelihood: $k$ successes in $n$ Bernoulli trials, parameter $p$.
+
+$$p(\mathcal{D} \mid p) = \binom{n}{k} p^k (1-p)^{n-k}$$
+
+Prior: $p \sim \text{Beta}(\alpha, \beta)$
+
+Posterior:
+
+$$p(p \mid \mathcal{D}) \propto p^k(1-p)^{n-k} \cdot p^{\alpha-1}(1-p)^{\beta-1} = p^{\alpha+k-1}(1-p)^{\beta+n-k-1}$$
+
+$$\boxed{p \mid \mathcal{D} \sim \text{Beta}(\alpha + k, \, \beta + n - k)}$$
+
+The posterior mean is a weighted average of prior mean and MLE:
+
+$$\mathbb{E}[p \mid \mathcal{D}] = \frac{\alpha + k}{\alpha + \beta + n} = \underbrace{\frac{\alpha + \beta}{\alpha + \beta + n}}_{\text{prior weight}} \cdot \underbrace{\frac{\alpha}{\alpha + \beta}}_{\text{prior mean}} + \underbrace{\frac{n}{\alpha + \beta + n}}_{\text{data weight}} \cdot \underbrace{\frac{k}{n}}_{\text{MLE}}$$
+
+#### Normal-Normal (Known Variance)
+
+Likelihood: $x_i \sim \mathcal{N}(\mu, \sigma^2)$ with known $\sigma^2$.
+
+Prior: $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$
+
+Posterior:
+
+$$\mu \mid \mathcal{D} \sim \mathcal{N}(\mu_n, \tau_n^2)$$
+
+where:
+
+$$\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}, \qquad \mu_n = \tau_n^2 \left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$$
+
+**Precision** (inverse variance) adds: posterior precision = prior precision + $n \times$ data precision. This is the "information accumulation" view — each observation contributes $1/\sigma^2$ of information.
+
+#### Dirichlet-Multinomial
+
+For $K$-category data with counts $\mathbf{n} = (n_1, \ldots, n_K)$:
+
+Prior: $\boldsymbol{\pi} \sim \text{Dirichlet}(\boldsymbol{\alpha})$
+
+Posterior:
+
+$$\boxed{\boldsymbol{\pi} \mid \mathcal{D} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \mathbf{n})}$$
+
+This is the foundation of Bayesian models for categorical data, topic models (LDA), and language model smoothing.
+
+### MAP vs Full Bayesian
+
+**MAP estimation** collapses the posterior to a point:
+
+$$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D})$$
+
+**Full Bayesian inference** retains the entire posterior $p(\theta \mid \mathcal{D})$ and integrates over uncertainty when making predictions:
+
+$$p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta) \, p(\theta \mid \mathcal{D}) \, d\theta$$
+
+**When to use each**:
+- **MAP**: High-dimensional parameters, computational constraints, need point estimates (e.g., neural network weights)
+- **Full Bayesian**: Small data, need calibrated uncertainty, safety-critical applications (e.g., medical diagnosis, autonomous driving)
+
+The **posterior predictive** from full Bayesian marginalizes over $\theta$, naturally capturing parameter uncertainty — MAP ignores this.
+
+### MCMC: Markov Chain Monte Carlo
+
+When the posterior has no closed form, we sample from it using Markov chains.
+
+#### Metropolis-Hastings
+
+The foundational MCMC algorithm:
+
+1. Start at $\theta^{(0)}$
+2. For $t = 1, 2, \ldots$:
+   - Propose $\theta^* \sim q(\theta^* \mid \theta^{(t)})$ (proposal distribution)
+   - Compute acceptance ratio:
+
+   $$\alpha = \min\left(1, \frac{p(\mathcal{D} \mid \theta^*) p(\theta^*)}{p(\mathcal{D} \mid \theta^{(t)}) p(\theta^{(t)})} \cdot \frac{q(\theta^{(t)} \mid \theta^*)}{q(\theta^* \mid \theta^{(t)})}\right)$$
+
+   - Accept: $\theta^{(t+1)} = \theta^*$ with probability $\alpha$; otherwise $\theta^{(t+1)} = \theta^{(t)}$
+
+**Key property**: The chain's stationary distribution is exactly $p(\theta \mid \mathcal{D})$. After a **burn-in** period, samples approximate the posterior.
+
+#### Gibbs Sampling
+
+Special case of MH where each variable is sampled conditioned on all others:
+
+For $\theta = (\theta_1, \ldots, \theta_d)$:
+
+$$\theta_j^{(t+1)} \sim p(\theta_j \mid \theta_1^{(t+1)}, \ldots, \theta_{j-1}^{(t+1)}, \theta_{j+1}^{(t)}, \ldots, \theta_d^{(t)}, \mathcal{D})$$
+
+**Advantage**: No tuning of proposal distribution; acceptance rate is 100%.
+
+**Requirement**: Must be able to sample from each full conditional $p(\theta_j \mid \theta_{-j}, \mathcal{D})$.
+
+### Variational Inference
+
+Instead of sampling, **variational inference** (VI) turns inference into optimization. We approximate $p(\theta \mid \mathcal{D})$ with a simpler distribution $q(\theta; \phi)$ by minimizing their KL divergence:
+
+$$\phi^* = \arg\min_\phi \, \text{KL}(q(\theta; \phi) \| p(\theta \mid \mathcal{D}))$$
+
+Since KL involves the intractable posterior, we instead maximize the **Evidence Lower Bound** (ELBO):
+
+$$\text{ELBO}(\phi) = \mathbb{E}_{q(\theta;\phi)}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$$
+
+**Derivation**: Start from the log marginal likelihood:
+
+$$\log p(\mathcal{D}) = \text{ELBO}(\phi) + \text{KL}(q \| p(\theta \mid \mathcal{D}))$$
+
+Since $\text{KL} \geq 0$, we have $\log p(\mathcal{D}) \geq \text{ELBO}(\phi)$. Maximizing ELBO tightens the bound and pushes $q$ toward the true posterior.
+
+**Mean-field assumption**: $q(\theta; \phi) = \prod_j q_j(\theta_j; \phi_j)$ — each parameter gets its own variational factor.
+
+### Connection to VAEs (ELBO)
+
+The Variational Autoencoder (VAE) applies variational inference to latent variable models. With latent variables $\mathbf{z}$, data $\mathbf{x}$, and an encoder $q(\mathbf{z} \mid \mathbf{x}; \phi)$:
+
+$$\text{ELBO}(\phi, \theta) = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x};\phi)}[\log p(\mathbf{x} \mid \mathbf{z}; \theta)] - \text{KL}(q(\mathbf{z}\mid\mathbf{x};\phi) \| p(\mathbf{z}))$$
+
+- **First term**: Reconstruction accuracy (decoder quality)
+- **Second term**: Regularization (encoder stays close to prior)
+
+Training maximizes ELBO over both encoder parameters $\phi$ and decoder parameters $\theta$. The reparameterization trick ($\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}$, $\boldsymbol{\epsilon} \sim \mathcal{N}(0, \mathbf{I})$) enables backpropagation through the stochastic sampling.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    subgraph "Bayes' Theorem"
+        PRIOR["Prior p(θ)"]
+        LIKELIHOOD["Likelihood p(D|θ)"]
+        POSTERIOR["Posterior p(θ|D)"]
+        EVIDENCE["Evidence p(D) = ∫p(D|θ)p(θ)dθ"]
+    end
+
+    subgraph "Conjugate Priors"
+        CB["Beta ↔ Binomial"]
+        CN["Normal ↔ Normal (known σ²)"]
+        CD["Dirichlet ↔ Multinomial"]
+    end
+
+    subgraph "Computation"
+        MAP["MAP: argmax p(θ|D)"]
+        MCMC["MCMC Sampling<br/>MH / Gibbs"]
+        VI["Variational Inference<br/>min KL(q || p)"]
+    end
+
+    subgraph "Deep Learning"
+        VAE["VAE<br/>ELBO = Recon - KL"]
+        REPARAM["Reparameterization Trick"]
+    end
+
+    PRIOR --> POSTERIOR
+    LIKELIHOOD --> POSTERIOR
+    EVIDENCE --> POSTERIOR
+    POSTERIOR --> MAP
+    POSTERIOR --> MCMC
+    POSTERIOR --> VI
+    CB -->|"closed form"| POSTERIOR
+    CN -->|"closed form"| POSTERIOR
+    CD -->|"closed form"| POSTERIOR
+    VI -->|"ELBO objective"| VAE
+    VAE --> REPARAM
+    MCMC -->|"exact asymptotically"| POSTERIOR
+    VI -->|"approximate"| POSTERIOR
+```
+
+## Key Equations
+
+1. **Bayes' theorem**: $p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta) \, p(\theta)}{p(\mathcal{D})}$
+2. **Beta-Binomial posterior**: $\text{Beta}(\alpha + k, \beta + n - k)$
+3. **Normal-Normal posterior**: $\mu_n = \tau_n^2\!\left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$, $\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}$
+4. **Dirichlet-Multinomial posterior**: $\text{Dir}(\boldsymbol{\alpha} + \mathbf{n})$
+5. **MH acceptance ratio**: $\alpha = \min\!\left(1, \frac{p(\theta^* \mid \mathcal{D}) \, q(\theta^{(t)} \mid \theta^*)}{p(\theta^{(t)} \mid \mathcal{D}) \, q(\theta^* \mid \theta^{(t)})}\right)$
+6. **ELBO**: $\mathcal{L}(\phi) = \mathbb{E}_{q}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$
+7. **ELBO decomposition**: $\log p(\mathcal{D}) = \text{ELBO} + \text{KL}(q \| p(\theta \mid \mathcal{D}))$
+8. **VAE ELBO**: $\mathcal{L} = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x})}[\log p(\mathbf{x}\mid\mathbf{z})] - \text{KL}(q(\mathbf{z}\mid\mathbf{x}) \| p(\mathbf{z}))$
+9. **Posterior predictive**: $p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta) \, p(\theta \mid \mathcal{D}) \, d\theta$
+
+## Code Implementation
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+from typing import Tuple, Callable
+
+
+def beta_binomial_update(
+    alpha_prior: float,
+    beta_prior: float,
+    successes: int,
+    trials: int,
+) -> Tuple[float, float]:
+    """Closed-form Bayesian update for Beta-Binomial model.
+
+    Args:
+        alpha_prior, beta_prior: Beta prior parameters
+        successes: number of successes observed
+        trials: total number of trials
+
+    Returns:
+        (alpha_post, beta_post) parameters of posterior Beta
+    """
+    alpha_post = alpha_prior + successes
+    beta_post = beta_prior + trials - successes
+    return alpha_post, beta_post
+
+
+def normal_normal_update(
+    mu_prior: float,
+    tau2_prior: float,
+    data: np.ndarray,
+    sigma2: float,
+) -> Tuple[float, float]:
+    """Closed-form Bayesian update for Normal likelihood, Normal prior.
+
+    Args:
+        mu_prior: prior mean
+        tau2_prior: prior variance
+        data: observed data points
+        sigma2: known observation variance
+
+    Returns:
+        (mu_post, tau2_post) parameters of posterior Normal
+    """
+    n = len(data)
+    x_bar = np.mean(data)
+
+    # Precision = 1/variance; precisions add
+    tau2_post = 1.0 / (1.0 / tau2_prior + n / sigma2)
+    mu_post = tau2_post * (mu_prior / tau2_prior + n * x_bar / sigma2)
+
+    return mu_post, tau2_post
+
+
+def visualize_conjugate_updates():
+    """Visualize Beta-Binomial and Normal-Normal sequential updates."""
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+    # --- Beta-Binomial ---
+    x = np.linspace(0, 1, 1000)
+    alpha, beta = 2, 2  # prior
+
+    datasets = [
+        (3, 7, "After 3H, 7T"),
+        (7, 3, "After +7H, +3T"),
+        (20, 5, "After +20H, +5T"),
+    ]
+
+    axes[0].plot(x, stats.beta.pdf(x, alpha, beta), '--',
+                 label=f"Beta({alpha},{beta})", lw=2)
+    for s, f, label in datasets:
+        alpha, beta = alpha + s, beta + f
+        axes[0].plot(x, stats.beta.pdf(x, alpha, beta), lw=2, label=label)
+
+    axes[0].set_xlabel("θ")
+    axes[0].set_ylabel("Density")
+    axes[0].set_title("Beta-Binomial Sequential Updating")
+    axes[0].legend(fontsize=8)
+
+    # --- Normal-Normal ---
+    mu_0, tau2_0 = 0, 4  # prior: N(0, 4)
+    sigma2 = 1  # known observation variance
+
+    x = np.linspace(-4, 4, 1000)
+    axes[1].plot(x, stats.norm.pdf(x, mu_0, np.sqrt(tau2_0)), '--',
+                 label=f"Prior N({mu_0},{tau2_0})", lw=2)
+
+    # Observe data with true mean 2
+    np.random.seed(42)
+    data = np.random.normal(2, 1, 20)
+
+    for n_obs in [1, 5, 10, 20]:
+        mu_post, tau2_post = normal_normal_update(
+            mu_0, tau2_0, data[:n_obs], sigma2
+        )
+        axes[1].plot(x, stats.norm.pdf(x, mu_post, np.sqrt(tau2_post)),
+                     lw=2, label=f"n={n_obs}: N({mu_post:.2f},{tau2_post:.2f})")
+
+    axes[1].axvline(x=2, color='red', linestyle=':', label='True μ=2')
+    axes[1].set_xlabel("μ")
+    axes[1].set_ylabel("Density")
+    axes[1].set_title("Normal-Normal Sequential Updating")
+    axes[1].legend(fontsize=8)
+
+    plt.tight_layout()
+    plt.savefig("conjugate_updates.png", dpi=150)
+    plt.show()
+
+
+def metropolis_hastings(
+    log_target: Callable[[float], float],
+    proposal_std: float,
+    n_samples: int,
+    x0: float = 0.0,
+    burn_in: int = 1000,
+    seed: int = 42,
+) -> np.ndarray:
+    """Metropolis-Hastings sampler for a 1D target distribution.
+
+    Args:
+        log_target: log of the (unnormalized) target density
+        proposal_std: standard deviation of Gaussian proposal
+        n_samples: total samples to generate (including burn-in)
+        x0: initial value
+        burn_in: number of initial samples to discard
+        seed: random seed
+
+    Returns:
+        Array of samples from the target distribution
+    """
+    rng = np.random.default_rng(seed)
+    samples = np.zeros(n_samples)
+    samples[0] = x0
+
+    n_accepted = 0
+    for t in range(1, n_samples):
+        # Propose
+        x_star = samples[t-1] + rng.normal(0, proposal_std)
+
+        # Acceptance ratio (in log space)
+        log_alpha = log_target(x_star) - log_target(samples[t-1])
+        # Symmetric proposal: q(x|x*)/q(x*|x) = 1
+
+        if np.log(rng.uniform()) < min(0, log_alpha):
+            samples[t] = x_star
+            n_accepted += 1
+        else:
+            samples[t] = samples[t-1]
+
+    acceptance_rate = n_accepted / (n_samples - 1)
+    print(f"MH acceptance rate: {acceptance_rate:.3f}")
+
+    return samples[burn_in:]
+
+
+def gibbs_bivariate_normal(
+    rho: float = 0.8,
+    n_samples: int = 5000,
+    seed: int = 42,
+) -> np.ndarray:
+    """Gibbs sampler for bivariate normal with correlation ρ.
+
+    Target: N(0, [[1, ρ], [ρ, 1]])
+
+    Full conditionals:
+        X₁ | X₂ ~ N(ρ*X₂, 1-ρ²)
+        X₂ | X₁ ~ N(ρ*X₁, 1-ρ²)
+    """
+    rng = np.random.default_rng(seed)
+    samples = np.zeros((n_samples, 2))
+    samples[0] = [0, 0]
+
+    for t in range(1, n_samples):
+        # Sample X₁ | X₂
+        samples[t, 0] = rng.normal(rho * samples[t-1, 1], np.sqrt(1 - rho**2))
+        # Sample X₂ | X₁
+        samples[t, 1] = rng.normal(rho * samples[t, 0], np.sqrt(1 - rho**2))
+
+    return samples
+
+
+def variational_inference_demo():
+    """Variational inference for a simple Gaussian model.
+
+    Model: x_i ~ N(μ, 1), μ ~ N(0, 1)
+    VI: q(μ) = N(m, s²), optimize m and s
+    """
+    # True posterior (analytical, for comparison)
+    # With prior N(0,1) and n observations with known σ²=1:
+    # posterior precision = 1 + n, posterior mean = n*x̄/(1+n)
+    np.random.seed(42)
+    true_mu = 2.0
+    data = np.random.normal(true_mu, 1, 20)
+    x_bar = np.mean(data)
+    n = len(data)
+
+    # Analytical posterior
+    post_prec = 1 + n
+    post_var = 1 / post_prec
+    post_mean = n * x_bar / post_prec
+
+    # Variational inference via gradient ascent on ELBO
+    def elbo(m, log_s, data, x_bar, n):
+        """Compute ELBO for q(μ) = N(m, exp(2*log_s))."""
+        s2 = np.exp(2 * log_s)
+        # E_q[log p(D|μ)] = -n/2 * log(2π) - n/2 * E_q[(x̄-μ)²]
+        # E_q[(x̄-μ)²] = (x̄-m)² + s²
+        recon = -0.5 * n * ((x_bar - m)**2 + s2)
+        # -KL(q || p) = 0.5*log(s²) - 0.5*(m² + s² - 1)
+        kl = -0.5 * (m**2 + s2 - 1 - np.log(s2))
+        return recon + kl
+
+    # Simple grid search over m and log_s (for demonstration)
+    m_grid = np.linspace(-1, 3, 200)
+    log_s_grid = np.linspace(-2, 1, 200)
+    M, LOG_S = np.meshgrid(m_grid, log_s_grid)
+
+    ELBO = np.vectorize(lambda m, ls: elbo(m, ls, data, x_bar, n))(M, LOG_S)
+
+    best_idx = np.unravel_index(np.argmax(ELBO), ELBO.shape)
+    m_vi = m_grid[best_idx[1]]
+    s_vi = np.exp(log_s_grid[best_idx[0]])
+
+    print(f"Analytical posterior: N({post_mean:.4f}, {post_var:.4f})")
+    print(f"VI approximation:     N({m_vi:.4f}, {s_vi**2:.4f})")
+
+    # Plot
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+    # ELBO landscape
+    axes[0].contour(M, np.exp(LOG_S), ELBO, levels=30)
+    axes[0].plot(m_vi, s_vi, 'r*', markersize=15, label='VI optimum')
+    axes[0].axvline(post_mean, color='green', linestyle='--', label='True posterior mean')
+    axes[0].set_xlabel("m (mean of q)")
+    axes[0].set_ylabel("s (std of q)")
+    axes[0].set_title("ELBO Landscape")
+    axes[0].legend()
+
+    # Posterior comparison
+    mu_range = np.linspace(-1, 4, 1000)
+    true_post = stats.norm.pdf(mu_range, post_mean, np.sqrt(post_var))
+    vi_post = stats.norm.pdf(mu_range, m_vi, s_vi)
+
+    axes[1].plot(mu_range, true_post, 'g-', lw=2, label='True posterior')
+    axes[1].plot(mu_range, vi_post, 'r--', lw=2, label='VI approximation')
+    axes[1].axvline(true_mu, color='black', linestyle=':', label=f'True μ={true_mu}')
+    axes[1].set_xlabel("μ")
+    axes[1].set_ylabel("Density")
+    axes[1].set_title("True Posterior vs VI Approximation")
+    axes[1].legend()
+
+    plt.tight_layout()
+    plt.savefig("vi_demo.png", dpi=150)
+    plt.show()
+
+
+def run_all():
+    """Run all Bayesian inference demonstrations."""
+    visualize_conjugate_updates()
+
+    # Metropolis-Hastings for N(3, 1) target
+    log_target = lambda x: -0.5 * (x - 3)**2
+    samples = metropolis_hastings(log_target, proposal_std=1.0, n_samples=10000)
+    print(f"MH mean: {np.mean(samples):.4f} (true: 3.0)")
+    print(f"MH std:  {np.std(samples):.4f} (true: 1.0)")
+
+    # Gibbs for bivariate normal
+    gibbs_samples = gibbs_bivariate_normal(rho=0.8, n_samples=10000)
+    print(f"Gibbs correlation: {np.corrcoef(gibbs_samples[:,0], gibbs_samples[:,1])[0,1]:.4f} (true: 0.8)")
+
+    variational_inference_demo()
+
+
+if __name__ == "__main__":
+    run_all()
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Look For"
+    - **"When would you choose Bayesian over frequentist methods?"** When you have meaningful prior information, need calibrated uncertainty estimates, have small data, or work in safety-critical domains. Frequentist is better for large-scale automated decisions where priors are hard to justify.
+    - **"Explain variational inference"**: Approximate intractable posterior with a tractable family by maximizing ELBO = E_q[log likelihood] - KL(q || prior). Trade exactness for speed — VI is much faster than MCMC.
+    - **"What's the ELBO and why does it matter?"** It's a lower bound on the log evidence. Maximizing it simultaneously fits the data (first term) and keeps the approximation close to the prior (second term). It's the training objective for VAEs.
+    - **"Compare MCMC and variational inference"**: MCMC is asymptotically exact but slow; VI is fast but approximate. MCMC for small-scale, VI for large-scale.
+    - **"What's a conjugate prior and why is it useful?"** A prior that yields a posterior in the same family, enabling closed-form updates without integration. Beta-Binomial, Normal-Normal, Dirichlet-Multinomial are the big three.
+
+## Common Follow-Up Questions
+
+!!! question "Q1: What's the difference between the ELBO and the log marginal likelihood?"
+    $\log p(\mathcal{D}) = \text{ELBO}(\phi) + \text{KL}(q(\theta;\phi) \| p(\theta \mid \mathcal{D}))$. Since KL $\geq 0$, the ELBO is a *lower bound* on the log evidence. Maximizing the ELBO is equivalent to minimizing the KL divergence between $q$ and the true posterior.
+
+!!! question "Q2: Why does the VAE use the reparameterization trick?"
+    The ELBO involves an expectation over $q(\mathbf{z} \mid \mathbf{x})$, which involves sampling. Standard gradients can't flow through stochastic nodes. The reparameterization $\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}$ moves the randomness to $\boldsymbol{\epsilon}$ (which doesn't need gradients), making $\mathbf{z}$ a deterministic function of $\phi$.
+
+!!! question "Q3: How do you choose between MCMC and variational inference?"
+    **MCMC**: When you need exact (asymptotically) posteriors, have moderate dimensions, and can afford computation time. **VI**: When you need fast inference, have large datasets or high dimensions, and can tolerate approximation. In practice, VI is used for neural network-based models (VAEs, Bayesian neural nets) and MCMC for smaller scientific models.
+
+!!! question "Q4: What happens when the prior is misspecified?"
+    With enough data, the likelihood dominates and the posterior converges to the truth regardless of the prior (Bernstein-von Mises theorem). In small samples, a bad prior can bias results. This motivates using weakly informative or hierarchical priors that are flexible enough to be "corrected" by data.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Common Pitfalls"
+    - **Confusing MAP with full Bayesian inference**: MAP is a point estimate; it discards the shape of the posterior. Full Bayesian integrates over the posterior, providing calibrated uncertainty.
+    - **Using uninformative priors blindly**: A "flat" prior on $\sigma$ is not flat on $\log\sigma$. Jeffreys priors are parameterization-invariant, but uniform priors are not.
+    - **Ignoring MCMC diagnostics**: Always check convergence (R-hat < 1.01), effective sample size, and trace plots. Poor mixing leads to wrong posteriors.
+    - **Treating VI posteriors as exact**: VI underestimates posterior variance (mode-seeking behavior). The approximation quality depends on the family $q$ chosen — mean-field assumes independence that may not hold.
+    - **Conflating prior strength with prior width**: A $\mathcal{N}(0, 1000)$ prior is "weakly informative" in low dimensions but can cause problems in high dimensions where the prior volume grows exponentially.
+
+## Connections
+
+- **[Probability Fundamentals](probability-fundamentals.md)**: Bayes' theorem is the engine; this page is its full application.
+- **[Distributions](distributions.md)**: Conjugate prior families (Beta-Binomial, Normal-Normal, Dirichlet-Multinomial) are distribution-specific closed-form solutions.
+- **[Estimation Theory](estimation-theory.md)**: MAP estimation bridges Bayesian and frequentist approaches; the L2 = MAP proof connects regularization to priors.
+- **[Entropy & KL Divergence](../information-theory/entropy-kl-divergence.md)**: KL divergence is the core of variational inference and the ELBO.
+- **[Autoencoders & VAEs](../../deep-learning/architectures/autoencoders-vaes.md)**: The VAE is a direct application of variational inference with the ELBO as training objective.
+
+## References
+
+1. Gelman, A. et al. (2013). *Bayesian Data Analysis*, 3rd ed. CRC Press.
+2. Bishop, C.M. (2006). *Pattern Recognition and Machine Learning*, Chapter 10–11. Springer.
+3. Blei, D.M., Kucukelbir, A., & McAuliffe, J.D. (2017). "Variational Inference: A Review for Statisticians." *JASA*, 112(518), 859–877.
+4. Kingma, D.P. & Welling, M. (2014). "Auto-Encoding Variational Bayes." *ICLR*.
+5. Robert, C.P. (2007). *The Bayesian Choice*. Springer.
+6. Neal, R.M. (2003). "Slice Sampling." *Annals of Statistics*, 31(3), 705–767.

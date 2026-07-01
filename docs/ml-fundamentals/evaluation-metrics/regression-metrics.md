@@ -1,0 +1,170 @@
+# Regression Metrics
+
+## TL;DR
+
+Regression metrics measure how far a model's continuous predictions deviate from actual values. MSE penalizes large errors quadratically and is differentiable (good for training), while MAE treats all errors equally and is robust to outliers. R² tells you what fraction of variance your model explains relative to a baseline that always predicts the mean.
+
+## Intuition
+
+Imagine you're predicting house prices. If your model is off by \$10k on one house and \$200k on another, **MSE** will heavily penalize that \$200k miss because it squares the errors — that single outlier dominates the loss. **MAE** treats both misses proportionally — \$10k is one-tenth of \$200k in MAE, but one-four-hundredth in MSE. **R²** answers the question: "How much better is my model than just guessing the average house price every time?" An R² of 0.85 means your model captures 85% of the price variability that the mean would miss.
+
+## How It Works
+
+### Mean Squared Error (MSE)
+
+MSE averages the squared differences between predictions and actuals. Squaring ensures all errors are positive, penalizes large errors disproportionately, and makes the loss function differentiable everywhere — which is why it's the most common training loss for regression. The downside: a single outlier can dominate the metric.
+
+### Root Mean Squared Error (RMSE)
+
+RMSE is just the square root of MSE. It's in the same units as the target variable, making it more interpretable. If you're predicting prices in dollars, RMSE is in dollars while MSE is in dollars-squared.
+
+### Mean Absolute Error (MAE)
+
+MAE averages the absolute differences. It treats every error linearly — being off by 10 is exactly twice as bad as being off by 5. This makes MAE robust to outliers: a few extreme misses don't dominate the metric. However, MAE is not differentiable at zero, which complicates gradient-based optimization.
+
+### R-squared (Coefficient of Determination)
+
+R² compares your model's predictions against a naive baseline that always predicts the target mean. R² = 1 means perfect predictions; R² = 0 means your model is no better than the mean; R² < 0 means the mean would actually be more accurate. R² is unitless, making it useful for comparing models across different datasets or targets.
+
+### MAPE (Mean Absolute Percentage Error)
+
+MAPE expresses error as a percentage of the actual value. This makes it scale-independent — useful when comparing errors across targets with different magnitudes (e.g., predicting revenue for both small and large companies). The critical flaw: MAPE explodes when any actual value is zero or near zero.
+
+### When to Use What
+
+- **MSE**: you care about large errors and want a differentiable loss. Default for training neural networks and linear regression.
+- **RMSE**: same as MSE but when you need interpretable units.
+- **MAE**: your data has outliers and you want a robust evaluation. Also called L1 loss.
+- **R²**: you want to explain model quality to non-technical stakeholders ("our model explains 92% of the variance").
+- **MAPE**: you need a scale-independent percentage error, and your target values are strictly positive and bounded away from zero.
+- **Huber loss**: a hybrid — quadratic for small errors (like MSE), linear for large errors (like MAE). Use when you want differentiability plus outlier robustness.
+
+## Key Equations
+
+**Mean Squared Error (MSE)**
+
+$$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+
+**Root Mean Squared Error (RMSE)**
+
+$$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
+
+**Mean Absolute Error (MAE)**
+
+$$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
+
+**R-squared (Coefficient of Determination)**
+
+$$R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = 1 - \frac{\text{SS}_{\text{res}}}{\text{SS}_{\text{tot}}}$$
+
+where $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i$ is the mean of the true values.
+
+**Mean Absolute Percentage Error (MAPE)**
+
+$$\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|$$
+
+**Huber Loss**
+
+$$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
+
+where $a = y_i - \hat{y}_i$ and $\delta$ is the threshold at which the loss transitions from quadratic to linear.
+
+**Mean Squared Logarithmic Error (MSLE)**
+
+$$\text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} (\log(1 + y_i) - \log(1 + \hat{y}_i))^2$$
+
+Useful when you care about relative rather than absolute errors and targets span several orders of magnitude.
+
+## Code Implementation
+
+### Scikit-Learn
+
+```python
+from sklearn.metrics import (
+    mean_squared_error, mean_absolute_error, r2_score,
+    mean_absolute_percentage_error
+)
+
+y_true = [3.0, -0.5, 2.0, 7.0, 4.5, 8.0, -1.0, 0.5]
+y_pred = [2.5, 0.0, 2.1, 7.8, 4.2, 7.5, -0.8, 0.3]
+
+print(f"MSE:   {mean_squared_error(y_true, y_pred):.4f}")
+print(f"RMSE:  {mean_squared_error(y_true, y_pred, squared=False):.4f}")
+print(f"MAE:   {mean_absolute_error(y_true, y_pred):.4f}")
+print(f"R²:    {r2_score(y_true, y_pred):.4f}")
+print(f"MAPE:  {mean_absolute_percentage_error(y_true, y_pred):.4f}")
+```
+
+### From Scratch
+
+```python
+import numpy as np
+
+def mse(y_true, y_pred):
+    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+    return np.mean((y_true - y_pred) ** 2)
+
+def rmse(y_true, y_pred):
+    return np.sqrt(mse(y_true, y_pred))
+
+def mae(y_true, y_pred):
+    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+    return np.mean(np.abs(y_true - y_pred))
+
+def r_squared(y_true, y_pred):
+    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+    ss_res = np.sum((y_true - y_pred) ** 2)
+    ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)
+    return 1 - ss_res / ss_tot if ss_tot > 0 else 0.0
+
+def mape(y_true, y_pred):
+    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+    nonzero = y_true != 0
+    return np.mean(np.abs((y_true[nonzero] - y_pred[nonzero]) / y_true[nonzero])) * 100
+
+def huber_loss(y_true, y_pred, delta=1.0):
+    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+    a = y_true - y_pred
+    return np.mean(np.where(
+        np.abs(a) <= delta,
+        0.5 * a ** 2,
+        delta * (np.abs(a) - 0.5 * delta)
+    ))
+```
+
+## Interview Angle
+
+Interviewers focus on:
+
+1. **MSE vs. MAE trade-offs.** Why MSE is more common as a training loss (differentiable, convex) but MAE is more robust to outliers. When you'd choose one over the other in practice.
+
+2. **R² interpretation.** What R² < 0 means (model is worse than predicting the mean), why R² can be negative, and why it's not always bounded between 0 and 1 (unlike in simple linear regression).
+
+3. **Outlier sensitivity.** How a single extreme outlier can wreck MSE/RMSE while barely affecting MAE. This is a classic "gotcha" that reveals whether you understand the math, not just the API.
+
+4. **Choosing metrics for the business.** Given a scenario (e.g., forecasting sales, predicting delivery times), which metric aligns with the business objective and why.
+
+**What interviewers look for**: Ability to reason about the mathematical properties of metrics and connect them to real-world consequences (loss functions, outlier handling, interpretability).
+
+## Common Follow-Up Questions
+
+- "Why would R² be negative, and what does that tell you?"
+- "When would you use RMSE over MAE, and vice versa?"
+- "What's the relationship between MSE and Gaussian noise assumptions?"
+- "How do you handle targets that span several orders of magnitude for MAPE?"
+- "Why is Huber loss preferred over MSE in some robust regression settings?"
+- "Can you have a high R² but poor predictions? How?"
+
+## Common Mistakes & Misconceptions
+
+- **Reporting R² on test data without context.** R² can be negative on test data. A negative R² means your model is worse than always predicting the mean — a useful diagnostic, not a sign of a bug.
+- **Using MAPE when targets can be zero.** MAPE divides by the actual value, which explodes when it's zero or near-zero. Use SMAPE or a log-based metric instead.
+- **Confusing MSE and RMSE when reporting.** MSE is in squared units; RMSE is in the original units. Always clarify which you're reporting.
+- **Assuming R² generalizes to nonlinear models.** In linear regression, R² has a clean interpretation. For nonlinear models, the "fraction of variance explained" interpretation breaks down, though R² is still computed the same way.
+- **Ignoring the bias-variance decomposition of MSE.** MSE decomposes into $\text{Bias}^2 + \text{Variance}$. Interviewers sometimes ask you to prove this.
+
+## Connections
+
+- [Classification Metrics](classification-metrics.md) — when your target is discrete rather than continuous
+- [Calibration](calibration.md) — assessing whether predicted probabilities are well-calibrated, a different kind of evaluation
+- [Ranking Metrics](ranking-metrics.md) — when the task is ordering, not regressing to a value

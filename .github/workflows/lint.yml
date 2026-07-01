@@ -1,0 +1,24 @@
+name: Content Lint
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "scripts/**"
+      - "mkdocs.yml"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - run: uv sync
+
+      - name: Run content quality checks
+        run: uv run python scripts/lint_content.py
+
+      - name: Build site (strict mode)
+        run: uv run mkdocs build --strict

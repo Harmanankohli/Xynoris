@@ -1,0 +1,244 @@
+# Gradient Boosting (XGBoost/LightGBM)
+
+## TL;DR
+
+Gradient Boosting builds an ensemble of weak learners (typically decision trees) sequentially, where each new tree corrects the errors of the previous ensemble by fitting the negative gradient of the loss function. XGBoost and LightGBM are optimized implementations that add regularization, efficient split-finding, and histogram-based methods to achieve state-of-the-art performance on structured/tabular data. Gradient Boosting dominates Kaggle competitions and is the standard for tabular ML.
+
+## Intuition
+
+Imagine you're predicting house prices with a simple model that's off by $50K. Instead of building a new model from scratch, you build a small tree that predicts just that $50K error. Now your combined model is off by $5K. You build another tiny tree for the $5K residual. Each step reduces the remaining error. This "correct the mistakes" approach is the essence of boosting.
+
+Think of it like a study group where each student focuses on the topics the group got wrong on the last practice test. The group's collective knowledge improves rapidly.
+
+## How It Works
+
+### Core Algorithm
+
+Start with an initial prediction (e.g., the mean for regression). Then iterate:
+
+1. Compute the negative gradient (pseudo-residuals) of the loss function:
+   $$r_i^{(t)} = -\frac{\partial L(y_i, F(\mathbf{x}_i))}{\partial F(\mathbf{x}_i)} \bigg|_{F = F_{t-1}}$$
+
+2. Fit a new decision tree $h_t$ to the pseudo-residuals $\{(\mathbf{x}_i, r_i^{(t)})\}$.
+
+3. Update the ensemble:
+   $$F_t(\mathbf{x}) = F_{t-1}(\mathbf{x}) + \eta \cdot h_t(\mathbf{x})$$
+
+where $\eta$ is the learning rate (shrinkage) that controls the step size.
+
+### For Different Loss Functions
+
+| Task | Loss Function | Pseudo-Residual ($r_i$) |
+|------|--------------|------------------------|
+| Regression | MSE: $\frac{1}{2}(y - F)^2$ | $y_i - F(\mathbf{x}_i)$ (actual residuals) |
+| Regression | Huber | Clipped residuals |
+| Classification | Log-loss | $y_i - p_i$ (where $p_i = \sigma(F(\mathbf{x}_i))$) |
+
+### XGBoost Enhancements
+
+XGBoost (eXtreme Gradient Boosting) adds several innovations over vanilla gradient boosting:
+
+**Regularized Objective:**
+
+$$\mathcal{L}^{(t)} = \sum_{i=1}^m L(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)) + \Omega(f_t)$$
+
+where the regularization term penalizes tree complexity:
+
+$$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda\sum_{j=1}^{T}w_j^2$$
+
+$T$ = number of leaves, $w_j$ = leaf weights, $\gamma$ = complexity penalty, $\lambda$ = L2 regularization on weights.
+
+**Second-Order Taylor Expansion:**
+
+Uses both first ($g_i$) and second ($h_i$) derivatives of the loss for more accurate splits:
+
+$$g_i = \frac{\partial L}{\partial \hat{y}_i}, \quad h_i = \frac{\partial^2 L}{\partial \hat{y}_i^2}$$
+
+**Optimal Split Gain:**
+
+$$\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma$$
+
+where $G_j = \sum g_i$ and $H_j = \sum h_i$ for each side of the split.
+
+### LightGBM Enhancements
+
+LightGBM (Light Gradient Boosting Machine) focuses on speed and memory efficiency:
+
+- **Histogram-based splitting:** Bins continuous features into 256 discrete bins, reducing split-finding from $O(m)$ to $O(\text{bins})$.
+- **Leaf-wise growth:** Grows the leaf with the largest gain (not level-by-level), producing deeper, more efficient trees.
+- **GOSS (Gradient-based One-Side Sampling):** Keeps all large-gradient samples and randomly samples small-gradient ones, focusing computation on hard examples.
+- **EFB (Exclusive Feature Bundling):** Bundles mutually exclusive sparse features to reduce dimensionality.
+
+```mermaid
+graph TD
+    A[Initial Prediction<br/>e.g., Mean] --> B[Compute Residuals]
+    B --> C[Fit Tree to Residuals]
+    C --> D[Update Ensemble<br/>F = F + η·h]
+    D --> E{Max iterations<br/>reached?}
+    E -->|No| B
+    E -->|Yes| F[Final Model<br/>Sum of all trees]
+```
+
+## Key Equations
+
+| Equation | Name | Variables |
+|----------|------|-----------|
+| $F_t = F_{t-1} + \eta h_t$ | Ensemble Update | $\eta$: learning rate, $h_t$: new tree |
+| $r_i = -\frac{\partial L}{\partial F(\mathbf{x}_i)}$ | Pseudo-Residual | Gradient of loss w.r.t. predictions |
+| $\Omega = \gamma T + \frac{\lambda}{2}\sum w_j^2$ | Regularization | $T$: leaves, $w_j$: leaf weights |
+| $\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right] - \gamma$ | Split Gain | $G$: gradient sum, $H$: hessian sum |
+| $\hat{y} = \sum_{t=1}^T \eta \cdot f_t(\mathbf{x})$ | Final Prediction | $T$: number of boosting rounds |
+
+## Code Implementation
+
+### Scikit-Learn
+
+```python
+from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.datasets import make_classification
+import numpy as np
+
+# Generate data
+X, y = make_classification(n_samples=1000, n_features=20, n_informative=10,
+                           n_classes=2, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# Scikit-Learn Gradient Boosting
+gb = GradientBoostingClassifier(
+    n_estimators=200, learning_rate=0.1, max_depth=3,
+    subsample=0.8, min_samples_split=10, random_state=42
+)
+gb.fit(X_train, y_train)
+print(f"GB Accuracy: {gb.score(X_test, y_test):.4f}")
+
+# Feature importance
+print(f"Feature importances: {gb.feature_importances_}")
+
+# Staged predictions (loss at each iteration)
+train_losses = list(gb.staged_predict_proba(X_train))
+```
+
+### XGBoost
+
+```python
+import xgboost as xgb
+from sklearn.metrics import accuracy_score
+
+# XGBoost Classifier
+xgb_model = xgb.XGBClassifier(
+    n_estimators=200, learning_rate=0.1, max_depth=3,
+    subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
+    use_label_encoder=False, eval_metric='logloss', random_state=42
+)
+xgb_model.fit(X_train, y_train, eval_set=[(X_test, y_test)], verbose=False)
+print(f"XGBoost Accuracy: {xgb_model.score(X_test, y_test):.4f}")
+
+# Native API for more control
+dtrain = xgb.DMatrix(X_train, label=y_train)
+dtest = xgb.DMatrix(X_test, label=y_test)
+params = {'max_depth': 3, 'eta': 0.1, 'objective': 'binary:logistic',
+          'lambda': 1.0, 'alpha': 0.1, 'eval_metric': 'logloss'}
+bst = xgb.train(params, dtrain, num_boost_round=200,
+                evals=[(dtest, 'test')], early_stopping_rounds=20, verbose_eval=False)
+print(f"XGBoost (native) Accuracy: {accuracy_score(y_test, (bst.predict(dtest) > 0.5).astype(int)):.4f}")
+```
+
+### LightGBM
+
+```python
+import lightgbm as lgb
+
+lgb_model = lgb.LGBMClassifier(
+    n_estimators=200, learning_rate=0.1, max_depth=-1, num_leaves=31,
+    subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
+    random_state=42, verbose=-1
+)
+lgb_model.fit(X_train, y_train, eval_set=[(X_test, y_test)],
+              callbacks=[lgb.early_stopping(20, verbose=False)])
+print(f"LightGBM Accuracy: {lgb_model.score(X_test, y_test):.4f}")
+
+# Feature importance (split vs gain)
+print(f"Split importance: {lgb_model.feature_importances_}")
+```
+
+### From Scratch (Simplified)
+
+```python
+import numpy as np
+from sklearn.tree import DecisionTreeRegressor
+
+class GradientBoostingScratch:
+    def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3):
+        self.n_estimators = n_estimators
+        self.lr = learning_rate
+        self.max_depth = max_depth
+
+    def fit(self, X, y):
+        self.trees = []
+        # Initial prediction: log-odds for classification, mean for regression
+        self.init_pred = np.log(np.mean(y) / (1 - np.mean(y))) if set(y) == {0, 1} else np.mean(y)
+        F = np.full(len(y), self.init_pred)
+
+        for _ in range(self.n_estimators):
+            # Pseudo-residuals for log-loss
+            p = 1 / (1 + np.exp(-F))
+            residuals = y - p
+
+            tree = DecisionTreeRegressor(max_depth=self.max_depth)
+            tree.fit(X, residuals)
+            self.trees.append(tree)
+
+            F += self.lr * tree.predict(X)
+
+    def predict_proba(self, X):
+        F = np.full(len(X), self.init_pred)
+        for tree in self.trees:
+            F += self.lr * tree.predict(X)
+        return 1 / (1 + np.exp(-F))
+
+    def predict(self, X, threshold=0.5):
+        return (self.predict_proba(X) >= threshold).astype(int)
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+1. "How does gradient boosting differ from random forests?"
+2. "What are the key innovations in XGBoost?"
+3. "How do you prevent overfitting in gradient boosting?"
+4. "When would you choose LightGBM over XGBoost?"
+
+**What they look for:**
+- Clear distinction: random forests build trees independently (bagging), gradient boosting builds them sequentially (boosting).
+- Knowledge of regularization in XGBoost ($\gamma$, $\lambda$), early stopping, and learning rate as overfitting controls.
+- Awareness of LightGBM's speed advantages (histogram-based, GOSS) for large datasets.
+- Understanding that gradient boosting fits residuals/gradients, not raw targets.
+
+## Common Follow-Up Questions
+
+1. **"What is early stopping and why is it important?"**
+   Monitors validation loss and stops training when it hasn't improved for $k$ rounds. Prevents overfitting and saves computation. Set `early_stopping_rounds` and provide a validation set.
+
+2. **"How do you tune learning rate vs. number of estimators?"**
+   Lower learning rate with more estimators generally gives better performance but takes longer. Common approach: start with `lr=0.1`, find optimal `n_estimators` via CV, then decrease `lr` and increase `n_estimators` proportionally.
+
+3. **"Why does XGBoost use second-order gradients?"**
+   Newton's method (using Hessian) provides a better approximation of the optimal step, leading to faster convergence. The gain formula is derived from the second-order Taylor expansion of the loss.
+
+4. **"How does LightGBM handle categorical features?"**
+   LightGBM natively supports categorical features using a specialized splitting strategy that considers all possible partition subsets of categories (optimal for binary splits). Pass `categorical_feature` parameter.
+
+## Common Mistakes & Misconceptions
+
+- **"Gradient boosting always beats random forests."** — Usually on structured data, but random forests are more robust to hyperparameters and don't require early stopping.
+- **"You don't need to tune hyperparameters for XGBoost."** — Default parameters are reasonable, but `max_depth`, `learning_rate`, `n_estimators`, `subsample`, and regularization parameters significantly affect performance.
+- **"More boosting rounds = better."** — Without early stopping or regularization, gradient boosting overfits heavily. The training loss keeps decreasing while validation loss increases.
+- **"Feature scaling is needed for gradient boosting."** — No. Tree-based models are invariant to monotonic transformations of features.
+
+## Connections
+
+- **[Decision Trees](./decision-trees-random-forests.md)** — Gradient boosting uses shallow decision trees as base learners. Understanding trees is prerequisite.
+- **[Linear Regression](./linear-regression.md)** — Gradient boosting with MSE loss reduces to fitting residuals, analogous to residual regression.
+- **[Logistic Regression](./logistic-regression.md)** — For binary classification, gradient boosting with log-loss effectively performs logistic regression in function space.
+- **[Support Vector Machines](./svms.md)** — Both can handle non-linear boundaries. SVMs use kernel trick; gradient boosting uses additive tree expansion.

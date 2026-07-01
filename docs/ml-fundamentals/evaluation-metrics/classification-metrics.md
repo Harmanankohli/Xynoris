@@ -1,0 +1,202 @@
+# Classification Metrics
+
+## TL;DR
+
+Classification metrics quantify how well a model assigns discrete labels to examples. Accuracy alone is misleading on imbalanced datasets, so you need precision, recall, and F1 to understand the trade-off between false positives and false negatives. AUC-ROC summarizes performance across all thresholds, making it the go-to for model comparison when you don't yet know the operating point.
+
+## Intuition
+
+Think of a spam filter. **Precision** answers: "Of all the emails I flagged as spam, how many were actually spam?" **Recall** answers: "Of all the actual spam emails, how many did I catch?" These two goals are in tension — you can flag every email as spam to get perfect recall but terrible precision, or only flag the most obvious ones for high precision but miss a lot. **F1** is the compromise. **AUC-ROC** asks a different question entirely: "How well does my model rank a random positive example above a random negative one?"
+
+## How It Works
+
+### The Confusion Matrix
+
+Every classification metric derives from the confusion matrix, which cross-tabulates predictions against ground truth:
+
+|  | Predicted Positive | Predicted Negative |
+|---|---|---|
+| **Actual Positive** | TP (true positive) | FN (false negative) |
+| **Actual Negative** | FP (false positive) | TN (true negative) |
+
+### Precision and Recall
+
+**Precision** is the fraction of predicted positives that are correct. It penalizes false positives — important when the cost of a false alarm is high (e.g., wrongly flagging a legitimate transaction as fraud).
+
+**Recall** (sensitivity / true positive rate) is the fraction of actual positives that are caught. It penalizes false negatives — important when missing a positive is costly (e.g., failing to detect cancer).
+
+### F1 Score
+
+F1 is the harmonic mean of precision and recall. The harmonic mean (rather than the arithmetic mean) penalizes extreme imbalances between the two — if either precision or recall is near zero, F1 collapses.
+
+### AUC-ROC
+
+The ROC curve plots true positive rate (recall) vs. false positive rate at every possible classification threshold. AUC-ROC is the area under this curve. A random classifier scores 0.5; a perfect one scores 1.0. The key insight: AUC-ROC equals the probability that the model scores a randomly chosen positive example higher than a randomly chosen negative example.
+
+### PR Curve
+
+The Precision-Recall curve plots precision vs. recall across thresholds. On imbalanced datasets where negatives dominate, ROC curves can look deceptively good because the false positive rate denominator (FP + TN) is huge. PR curves don't have this problem — they focus only on the positive class.
+
+### When to Use What
+
+- **Accuracy**: balanced classes, equal cost of errors.
+- **Precision**: false positives are expensive (spam filters, recommendation systems).
+- **Recall**: false negatives are expensive (disease screening, fraud detection).
+- **F1**: you need a single number balancing precision and recall.
+- **AUC-ROC**: comparing models across all thresholds, balanced or mildly imbalanced data.
+- **PR-AUC**: comparing models on heavily imbalanced data, or when the positive class is rare.
+
+## Key Equations
+
+**Accuracy**
+
+$$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+
+**Precision**
+
+$$\text{Precision} = \frac{TP}{TP + FP}$$
+
+**Recall (True Positive Rate)**
+
+$$\text{Recall} = \frac{TP}{TP + FN}$$
+
+**F1 Score**
+
+$$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2TP}{2TP + FP + FN}$$
+
+**F-beta Score (generalized)**
+
+$$F_\beta = (1 + \beta^2) \cdot \frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$$
+
+where $\beta > 1$ favors recall and $\beta < 1$ favors precision.
+
+**False Positive Rate**
+
+$$\text{FPR} = \frac{FP}{FP + TN}$$
+
+**AUC-ROC**
+
+$$\text{AUC-ROC} = P(\hat{f}(x^+) > \hat{f}(x^-))$$
+
+where $\hat{f}(x^+)$ is the model's predicted score for a random positive example and $\hat{f}(x^-)$ for a random negative. Computed via the trapezoidal rule over the ROC curve.
+
+**PR-AUC**
+
+$$\text{PR-AUC} = \int_0^1 \text{Precision}(r) \, dr$$
+
+where $r$ is recall. Approximated by summing over the precision-recall curve.
+
+## Code Implementation
+
+### Scikit-Learn
+
+```python
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score, f1_score,
+    roc_auc_score, average_precision_score,
+    confusion_matrix, roc_curve, precision_recall_curve
+)
+
+y_true = [1, 0, 1, 1, 0, 1, 0, 0, 1, 0]
+y_pred = [1, 0, 1, 0, 0, 1, 1, 0, 1, 0]
+y_prob = [0.9, 0.1, 0.8, 0.4, 0.3, 0.95, 0.6, 0.2, 0.85, 0.15]
+
+# Threshold-based metrics
+print(f"Accuracy:  {accuracy_score(y_true, y_pred):.3f}")
+print(f"Precision: {precision_score(y_true, y_pred):.3f}")
+print(f"Recall:    {recall_score(y_true, y_pred):.3f}")
+print(f"F1:        {f1_score(y_true, y_pred):.3f}")
+
+# Probability-based metrics
+print(f"AUC-ROC:   {roc_auc_score(y_true, y_prob):.3f}")
+print(f"PR-AUC:    {average_precision_score(y_true, y_prob):.3f}")
+
+# Curves (for plotting)
+fpr, tpr, roc_thresholds = roc_curve(y_true, y_prob)
+prec, rec, pr_thresholds = precision_recall_curve(y_true, y_prob)
+```
+
+### From Scratch
+
+```python
+import numpy as np
+
+def confusion_matrix_metrics(y_true, y_pred):
+    """Compute TP, FP, TN, FN from binary arrays."""
+    y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
+    tp = np.sum((y_true == 1) & (y_pred == 1))
+    fp = np.sum((y_true == 0) & (y_pred == 1))
+    tn = np.sum((y_true == 0) & (y_pred == 0))
+    fn = np.sum((y_true == 1) & (y_pred == 0))
+    return tp, fp, tn, fn
+
+def precision(y_true, y_pred):
+    tp, fp, _, _ = confusion_matrix_metrics(y_true, y_pred)
+    return tp / (tp + fp) if (tp + fp) > 0 else 0.0
+
+def recall(y_true, y_pred):
+    tp, _, _, fn = confusion_matrix_metrics(y_true, y_pred)
+    return tp / (tp + fn) if (tp + fn) > 0 else 0.0
+
+def f1(y_true, y_pred):
+    p, r = precision(y_true, y_pred), recall(y_true, y_pred)
+    return 2 * p * r / (p + r) if (p + r) > 0 else 0.0
+
+def auc_roc(y_true, y_score):
+    """Compute AUC-ROC using the trapezoidal rule."""
+    y_true = np.asarray(y_true)
+    y_score = np.asarray(y_score)
+    # Sort by descending score
+    desc_idx = np.argsort(-y_score)
+    y_true = y_true[desc_idx]
+
+    tps = np.cumsum(y_true == 1)
+    fps = np.cumsum(y_true == 0)
+    total_pos = tps[-1]
+    total_neg = fps[-1]
+
+    tpr = tps / total_pos
+    fpr = fps / total_neg
+
+    # Prepend origin
+    tpr = np.concatenate([[0], tpr])
+    fpr = np.concatenate([[0], fpr])
+
+    # Trapezoidal rule
+    return np.trapz(tpr, fpr)
+```
+
+## Interview Angle
+
+Interviewers typically probe three areas:
+
+1. **When to use which metric.** Given a business scenario (e.g., medical diagnosis, ad click prediction, anomaly detection), justify your metric choice. The key is mapping the cost of false positives vs. false negatives to precision vs. recall.
+
+2. **Imbalanced datasets.** Why accuracy fails when 99% of samples are negative. How PR-AUC is more informative than ROC-AUC when the positive class is rare.
+
+3. **Threshold selection.** How the choice of threshold trades off precision for recall, and why metrics like AUC-ROC that aggregate over all thresholds are useful for model comparison but not for deployment decisions.
+
+**What interviewers look for**: Can you move beyond "higher is better" and reason about what a metric actually measures and when it misleads?
+
+## Common Follow-Up Questions
+
+- "Why use F1 instead of the arithmetic mean of precision and recall?"
+- "When would you prefer PR-AUC over ROC-AUC?"
+- "Your model has 99% accuracy but the client is unhappy — what happened?"
+- "How do you extend these metrics to multi-class classification? (macro, micro, weighted averaging)"
+- "Can precision and recall both be high at the same time? Under what conditions?"
+- "What's the relationship between AUC-ROC and the Wilcoxon-Mann-Whitney statistic?"
+
+## Common Mistakes & Misconceptions
+
+- **Reporting accuracy on imbalanced data.** A model that always predicts the majority class can have 99% accuracy and be useless.
+- **Confusing AUC-ROC with accuracy.** AUC measures ranking quality, not classification correctness at a specific threshold.
+- **Ignoring the threshold.** `predict()` in sklearn defaults to 0.5, which is rarely optimal. Always tune the threshold to your metric of interest.
+- **Averaging precision/recall naively in multiclass.** Micro-averaging pools all TPs/FPs/FNs globally (biased toward the majority class); macro-averaging treats all classes equally.
+- **Assuming higher AUC always means better model.** Two models can have the same AUC-ROC but very different PR curves when the dataset is imbalanced.
+
+## Connections
+
+- [Regression Metrics](regression-metrics.md) — for continuous-valued prediction tasks
+- [Calibration](calibration.md) — a model can rank well (high AUC) but produce poorly calibrated probabilities
+- [Ranking Metrics](ranking-metrics.md) — when the task is ordering items rather than binary classification

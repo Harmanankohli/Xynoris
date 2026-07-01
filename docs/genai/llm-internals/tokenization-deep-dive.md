@@ -1,0 +1,231 @@
+---
+title: "Tokenization Deep Dive"
+tags:
+  - genai
+  - llm-internals
+  - "difficulty: intermediate"
+---
+
+# Tokenization Deep Dive
+
+## TL;DR
+
+Tokenization converts raw text into integer token IDs that a model can process. **Byte Pair Encoding (BPE)** is the dominant algorithm — it iteratively merges the most frequent character pairs until reaching a target vocabulary size. Understanding tokenization matters for interviews because it directly affects cost (tokens = billing units), context window utilization, multilingual performance, and subtle failure modes like trailing whitespace or code formatting. Key alternatives: **WordPiece** (BERT), **SentencePiece** (language-agnostic, used by LLaMA/Gemma), and **Unigram** (probabilistic variant).
+
+## Intuition
+
+Think of tokenization as building a compression dictionary for text. A character-level tokenizer is like ZIP with no learned patterns — it sees every character individually. A word-level tokenizer is like a dictionary — great for common words, but fails on anything new ("ChatGPT" becomes an unknown). BPE is the sweet spot: it learns subword units that handle common patterns efficiently while gracefully decomposing rare words into known pieces. "Tokenization" might become `["Token", "ization"]` — common enough to keep together, but even an unseen word like "tokenizzation" decomposes into `["token", "izz", "ation"]`.
+
+!!! tip "Key Insight"
+    Tokens are not words. A single English word averages ~1.3 tokens. Technical terms, URLs, and non-English text can be 3-5x more expensive per word because they decompose into many subword tokens.
+
+## How It Works
+
+### BPE Step-by-Step
+
+**Training:**
+
+1. Start with a character-level vocabulary (all individual characters + special tokens like `<|endoftext|>`).
+2. Count every adjacent pair of symbols in the training corpus.
+3. Merge the most frequent pair into a new symbol (e.g., `('t', 'h')` → `'th'`).
+4. Update the corpus with the merged symbol.
+5. Repeat steps 2-4 until the vocabulary reaches the target size (e.g., 50,257 for GPT-2, 128,256 for GPT-4).
+
+**Inference (encoding a new string):**
+
+1. Split the input into characters.
+2. Apply the learned merge rules in the order they were learned (earlier = higher priority).
+3. Return the final token IDs.
+
+**Example**: Given merges `('e', 's') → 'es'`, `('th', 'e') → 'the'`, `('es', 't') → 'est'`:
+
+```
+"test" → ['t', 'e', 's', 't']
+       → ['t', 'es', 't']          (merge 'e'+'s')
+       → ['t', 'es', 't']          ('th' not found, skip)
+       → ['t', 'est']              (merge 'es'+'t')
+```
+
+### WordPiece vs SentencePiece vs BPE
+
+| Feature | BPE (GPT-2/4) | WordPiece (BERT) | SentencePiece (LLaMA/Gemma) |
+|---------|---------------|------------------|---------------------------|
+| Merge criterion | Frequency | Likelihood (maximizes LM probability) | Frequency or Unigram |
+| Vocabulary | Pre-tokenized on whitespace + punctuation | Same | Directly on raw text (no pre-tokenization) |
+| Subword prefix | None | `##` for continuations | `▁` (U+2581) for word boundaries |
+| Language support | English-centric (pre-tokenization splits on spaces) | Same | Language-agnostic (no whitespace assumption) |
+| Encoding | Apply merges in order | Greedy longest-match | Viterbi or BPE |
+
+### Vocab Size Trade-offs
+
+| Vocab Size | Pros | Cons |
+|-----------|------|------|
+| Small (~8K) | Compact embedding table, better generalization on rare subwords | More tokens per sequence (wastes context), slower inference (more decode steps) |
+| Medium (~32-50K) | Balanced trade-off | — |
+| Large (~100-200K) | Fewer tokens per sequence, faster inference, better multilingual | Larger embedding matrix, more memory, sparser token frequency estimates |
+
+!!! info "Rule of Thumb"
+    LLaMA 1 used 32K tokens; LLaMA 2 expanded to 32K but later models (LLaMA 3) jumped to 128K to better handle code and multilingual text. GPT-4 uses ~100K (cl100k_base via tiktoken).
+
+### Tokenization Artifacts
+
+Common pitfalls that trip up practitioners:
+
+- **Leading whitespace**: `" answer"` and `"answer"` may tokenize differently. GPT-2 prefixes a special Ġ character for leading spaces.
+- **Trailing whitespace**: Can cause generation issues — some models treat trailing spaces as a signal to start a new token.
+- **Numbers**: `"1234"` might be one token or `["12", "34"]` depending on frequency in training data. This affects arithmetic reasoning.
+- **Code**: Indentation (`"    "`) may tokenize as one token or multiple spaces. Python's significant whitespace makes this critical.
+- **Multilingual**: Non-Latin scripts (Chinese, Arabic) may use 3-5x more tokens per word than English, effectively reducing context window and increasing cost.
+
+## Key Equations
+
+**BPE merge objective** — at each step, select the pair $(a, b)$ that maximizes:
+
+$$(a^*, b^*) = \arg\max_{(a,b)} \text{count}(a, b)$$
+
+where $\text{count}(a, b)$ is the number of times symbols $a$ and $b$ appear adjacent in the current corpus.
+
+**Unigram model objective** (SentencePiece variant) — maximize the log-likelihood of the corpus under a unigram language model:
+
+$$\mathcal{L} = \sum_{i=1}^{|D|} \log P(x_i) = \sum_{i=1}^{|D|} \log \left( \sum_{s \in S(x_i)} \prod_{j} P(s_j) \right)$$
+
+where $S(x_i)$ is the set of all possible segmentations of sentence $x_i$, and $P(s_j)$ is the unigram probability of subword $s_j$.
+
+**Token-to-cost mapping** (for API billing):
+
+$$\text{Cost} = \frac{n_{\text{prompt tokens}} \times p_{\text{prompt}} + n_{\text{completion tokens}} \times p_{\text{completion}}}{1000}$$
+
+## Code Implementation
+
+### Using tiktoken (OpenAI)
+
+```python
+import tiktoken
+
+# Load the encoding for GPT-4 / GPT-4o
+enc = tiktoken.encoding_for_model("gpt-4o")
+
+text = "Tokenization is the foundation of LLMs."
+tokens = enc.encode(text)
+print(f"Token IDs: {tokens}")
+print(f"Token count: {len(tokens)}")
+print(f"Tokens: {[enc.decode([t]) for t in tokens]}")
+# ['Token', 'ization', ' is', ' the', ' foundation', ' of', ' LLM', 's', '.']
+
+# Cost estimation
+cost_per_1k = 0.005  # $0.005 per 1K input tokens for GPT-4o-mini
+n_tokens = len(tokens)
+estimated_cost = (n_tokens / 1000) * cost_per_1k
+print(f"Estimated input cost: ${estimated_cost:.6f}")
+```
+
+### Using SentencePiece (LLaMA, Gemma)
+
+```python
+import sentencepiece as spm
+
+# Load a pre-trained SentencePiece model
+sp = spm.SentencePieceProcessor(model_file="sentencepiece.model")
+
+text = "Tokenization is the foundation of LLMs."
+tokens = sp.encode(text, out_type=str)
+token_ids = sp.encode(text, out_type=int)
+
+print(f"Tokens: {tokens}")
+# ▁Token ization ▁is ▁the ▁foundation ▁of ▁LL M s .
+# Note the ▁ prefix indicating word boundaries
+
+print(f"Token IDs: {token_ids}")
+print(f"Token count: {len(token_ids)}")
+
+# Decoding
+decoded = sp.decode(token_ids)
+assert decoded == text
+```
+
+### From Scratch: Simple BPE
+
+```python
+from collections import Counter
+
+def train_bpe(text: str, num_merges: int) -> list[tuple[str, str]]:
+    """Train BPE on a text corpus, returning merge rules."""
+    # Start with character-level tokens
+    tokens = list(text)
+    merges = []
+
+    for _ in range(num_merges):
+        # Count adjacent pairs
+        pairs = Counter(zip(tokens[:-1], tokens[1:]))
+        if not pairs:
+            break
+
+        # Merge the most frequent pair
+        best_pair = max(pairs, key=pairs.get)
+        merged = best_pair[0] + best_pair[1]
+        merges.append(best_pair)
+
+        # Apply the merge
+        new_tokens = []
+        i = 0
+        while i < len(tokens):
+            if i < len(tokens) - 1 and (tokens[i], tokens[i + 1]) == best_pair:
+                new_tokens.append(merged)
+                i += 2
+            else:
+                new_tokens.append(tokens[i])
+                i += 1
+        tokens = new_tokens
+
+    return merges
+
+def encode_bpe(text: str, merges: list[tuple[str, str]]) -> list[str]:
+    """Encode text using learned BPE merges."""
+    tokens = list(text)
+    for a, b in merges:
+        merged = a + b
+        new_tokens = []
+        i = 0
+        while i < len(tokens):
+            if i < len(tokens) - 1 and tokens[i] == a and tokens[i + 1] == b:
+                new_tokens.append(merged)
+                i += 2
+            else:
+                new_tokens.append(tokens[i])
+                i += 1
+        tokens = new_tokens
+    return tokens
+```
+
+## Interview Angle
+
+- **"Why do LLMs use subword tokenization instead of word-level?"** — Word-level creates huge vocabularies and can't handle out-of-vocabulary words. Character-level is too granular (sequences get long, harder to learn long-range dependencies). Subword is the balance: compact vocabulary, handles rare words by decomposition, and captures common morphemes.
+- **"How does tokenization affect cost?"** — API pricing is per-token. Non-English text, code with indentation, and URLs consume more tokens per character. A 1000-word Chinese prompt may cost 3-5x more than an English one.
+- **"What's the difference between BPE and WordPiece?"** — BPE merges the most frequent pair; WordPiece merges the pair that maximizes the likelihood of the training data under a unigram language model. In practice, the results are very similar. WordPiece uses `##` prefixes for continuations.
+- **"Why did LLaMA 3 increase vocab size to 128K?"** — Better multilingual support and more efficient code tokenization. Larger vocab means fewer tokens per sequence, which reduces inference cost and effectively extends the context window.
+
+## Common Follow-Up Questions
+
+- **Q: What happens if you tokenize with the wrong tokenizer?**
+  A: You get garbage. Tokenizers are not interchangeable — each model has a specific tokenizer trained on specific data. Using GPT-2's tokenizer with LLaMA's weights produces nonsensical embeddings.
+
+- **Q: How does tokenization affect reasoning ability?**
+  A: Numbers tokenized inconsistently ("1234" vs "12" + "34") make arithmetic harder. Models must learn that these subword patterns represent numeric values, adding an implicit learning burden.
+
+- **Q: Can you change a model's tokenizer after training?**
+  A: Not easily. The embedding matrix and output head are tied to the vocabulary. Changing the tokenizer requires retraining or at minimum fine-tuning those layers. Some projects do "tokenizer surgery" to merge or extend vocabularies.
+
+## Common Mistakes
+
+!!! warning "Watch Out"
+    - **Mistake:** Assuming tokens ≈ words. Always check with the actual tokenizer. "Hello, world!" is 4 tokens in GPT-4, not 2.
+    - **Mistake:** Ignoring special tokens. BOS (`<s>`), EOS (`</s>`), PAD, and UNK tokens are part of the vocabulary and affect sequence length calculations.
+    - **Mistake:** Using the wrong tokenizer for token counting. `len(text.split())` does not equal `len(tokenizer.encode(text))`. Always use the model's actual tokenizer.
+    - **Mistake:** Not accounting for tokenization in prompt engineering. A prompt that's "close" to the context limit may blow up when the user's input contains technical terms, URLs, or non-English text.
+
+## Connections
+
+- **→ [Positional Encodings](positional-encodings.md)**: Token IDs feed into the embedding layer, which combines with positional encodings to form the initial hidden states.
+- **→ [Context Windows](context-windows.md)**: Context length is measured in tokens, not words. Tokenization efficiency directly determines how much text fits in the window.
+- **→ [Decoding Strategies](decoding-strategies.md)**: Decoding operates over token logits. The tokenizer defines the output vocabulary.
+- **→ [KV-Cache](kv-cache.md)**: Each token generates a key-value pair. More tokens = more KV-cache memory.

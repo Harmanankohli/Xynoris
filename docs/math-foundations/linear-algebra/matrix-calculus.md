@@ -1,0 +1,296 @@
+---
+title: "Matrix Calculus"
+tags:
+  - category: linear-algebra
+  - difficulty: intermediate
+---
+
+# Matrix Calculus
+
+## TL;DR
+
+Matrix calculus extends single-variable calculus to vectors and matrices, providing the notation and rules to compute gradients, Jacobians, and Hessians efficiently. It is the mathematical backbone of backpropagation, optimization, and every gradient-based ML algorithm. Mastering the common derivative identities — especially for quadratic forms and least squares — lets you derive closed-form solutions and understand what automatic differentiation does under the hood.
+
+## Intuition
+
+!!! tip "The Multivariable Chain Rule Analogy"
+    In single-variable calculus, $\frac{df}{dx}$ tells you how $f$ changes as $x$ nudges. In ML, $f$ is the loss and $x$ is a vector of millions of weights. The gradient $\nabla_\mathbf{w} L$ tells you the direction of steepest increase in loss space. Matrix calculus is just the systematic set of rules for computing these gradients when the functions involve matrix operations — exactly what happens inside every neural network layer.
+
+## How It Works
+
+### Layout Convention
+
+There are two competing layout conventions:
+
+- **Numerator layout** (also called Jacobian formulation): $\frac{\partial \mathbf{y}}{\partial \mathbf{x}}$ is $m \times n$ where $\mathbf{y} \in \mathbb{R}^m$ and $\mathbf{x} \in \mathbb{R}^n$. This is the convention used by most ML frameworks.
+- **Denominator layout** (also called Hessian formulation): the transpose of numerator layout.
+
+We use **numerator layout** throughout this page.
+
+### Gradient of a Scalar with Respect to a Vector
+
+For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient is a column vector:
+
+$$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \in \mathbb{R}^n$$
+
+The gradient points in the direction of steepest ascent. For ML, we move in the direction $-\nabla_\mathbf{w} L$ (gradient descent).
+
+### Jacobian Matrix
+
+For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian is:
+
+$$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix} \in \mathbb{R}^{m \times n}$$
+
+In neural networks, each layer's Jacobian captures how its output changes with respect to its input. Backpropagation chains these Jacobians together via the multivariate chain rule.
+
+### Hessian Matrix
+
+For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives:
+
+$$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix} \in \mathbb{R}^{n \times n}$$
+
+The Hessian is symmetric (by Clairaut's theorem, assuming continuous second derivatives). Its eigenvalues reveal the curvature of $f$:
+- All positive → local minimum
+- All negative → local maximum
+- Mixed → saddle point
+
+### Common Derivative Identities
+
+These identities appear constantly in ML derivations:
+
+**Linear**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{a}^\top \mathbf{x}) = \mathbf{a}$
+
+**Quadratic form**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top) \mathbf{x}$
+
+If $\mathbf{A}$ is symmetric: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = 2\mathbf{A}\mathbf{x}$
+
+**Least squares**: $\frac{\partial}{\partial \mathbf{x}} \|\mathbf{A}\mathbf{x} - \mathbf{b}\|^2 = 2\mathbf{A}^\top(\mathbf{A}\mathbf{x} - \mathbf{b})$
+
+**Matrix product**: $\frac{\partial}{\partial \mathbf{X}} \text{tr}(\mathbf{A}\mathbf{X}\mathbf{B}) = \mathbf{A}^\top \mathbf{B}^\top$
+
+**Trace of quadratic**: $\frac{\partial}{\partial \mathbf{X}} \text{tr}(\mathbf{X}^\top \mathbf{A} \mathbf{X}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{X}$
+
+### Deriving the Closed-Form Linear Regression Solution
+
+The ordinary least squares objective is:
+
+$$L(\boldsymbol{\beta}) = \|\mathbf{X}\boldsymbol{\beta} - \mathbf{y}\|^2 = (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})^\top (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})$$
+
+Expanding:
+
+$$L = \boldsymbol{\beta}^\top \mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{y}^\top \mathbf{X} \boldsymbol{\beta} + \mathbf{y}^\top \mathbf{y}$$
+
+Taking the gradient and setting it to zero:
+
+$$\frac{\partial L}{\partial \boldsymbol{\beta}} = 2\mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{X}^\top \mathbf{y} = \mathbf{0}$$
+
+Solving:
+
+$$\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$$
+
+This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank).
+
+### Connection to Backpropagation
+
+Backpropagation is the chain rule applied through a computation graph. For a composition $f = f_L \circ f_{L-1} \circ \cdots \circ f_1$:
+
+$$\frac{\partial f}{\partial \mathbf{W}_\ell} = \frac{\partial f}{\partial \mathbf{h}_L} \cdot \frac{\partial \mathbf{h}_L}{\partial \mathbf{h}_{L-1}} \cdots \frac{\partial \mathbf{h}_{\ell+1}}{\partial \mathbf{h}_\ell} \cdot \frac{\partial \mathbf{h}_\ell}{\partial \mathbf{W}_\ell}$$
+
+Each factor is a Jacobian matrix. Automatic differentiation computes these products efficiently in reverse order (reverse-mode AD = backpropagation), with cost proportional to evaluating $f$ itself.
+
+### The Multivariate Chain Rule
+
+If $\mathbf{z} = f(\mathbf{y})$ and $\mathbf{y} = g(\mathbf{x})$:
+
+$$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$$
+
+In index notation: $\frac{\partial z_i}{\partial x_j} = \sum_k \frac{\partial z_i}{\partial y_k} \frac{\partial y_k}{\partial x_j}$
+
+This is matrix multiplication of Jacobians — the foundation of backpropagation.
+
+## Visual Explanation
+
+```mermaid
+graph TD
+    A["Scalar Function f(x)"] --> B["Gradient ∇f<br/>Direction of Steepest Ascent"]
+    C["Vector Function f(x)"] --> D["Jacobian J<br/>All First-Order Partials"]
+    A --> E["Hessian H<br/>All Second-Order Partials"]
+    E --> F["Curvature Info:<br/>Min / Max / Saddle"]
+    D --> G["Multivariate Chain Rule:<br/>Jacobian Product"]
+    G --> H["Backpropagation<br/>Reverse-Mode AD"]
+    B --> I["Gradient Descent:<br/>w ← w - η∇L"]
+    J["Common Identities"] --> K["∂/∂x (x^T A x) = 2Ax"]
+    J --> L["∂/∂x ||Ax-b||² = 2A^T(Ax-b)"]
+    K --> M["Normal Equation:<br/>β = (X^T X)⁻¹ X^T y"]
+    L --> M
+```
+
+## Key Equations
+
+1. **Gradient**: $\nabla_\mathbf{x} f = \left[\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right]^\top$
+2. **Jacobian**: $\mathbf{J}_{ij} = \frac{\partial f_i}{\partial x_j}$
+3. **Hessian**: $\mathbf{H}_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}$
+4. **Quadratic form gradient**: $\nabla_\mathbf{x} (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$
+5. **Least squares gradient**: $\nabla_\mathbf{x} \|\mathbf{A}\mathbf{x} - \mathbf{b}\|^2 = 2\mathbf{A}^\top(\mathbf{A}\mathbf{x} - \mathbf{b})$
+6. **Normal equation**: $\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$
+7. **Chain rule (Jacobian form)**: $\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$
+
+## Code Implementation
+
+```python
+import numpy as np
+
+# --- Gradient of Quadratic Form ---
+# f(x) = x^T A x, gradient = (A + A^T) x
+A = np.array([[2, 1], [3, 4]])
+x = np.array([1.0, 2.0])
+
+# Analytical gradient
+grad_analytical = (A + A.T) @ x
+
+# Numerical gradient (finite differences)
+def numerical_gradient(f, x, eps=1e-7):
+    """Compute gradient via central differences."""
+    grad = np.zeros_like(x)
+    for i in range(len(x)):
+        x_plus = x.copy(); x_plus[i] += eps
+        x_minus = x.copy(); x_minus[i] -= eps
+        grad[i] = (f(x_plus) - f(x_minus)) / (2 * eps)
+    return grad
+
+f_quad = lambda x: x @ A @ x
+grad_numerical = numerical_gradient(f_quad, x)
+print(f"Analytical: {grad_analytical}")
+print(f"Numerical:  {grad_numerical}")
+assert np.allclose(grad_analytical, grad_numerical, atol=1e-5)
+
+# --- Least Squares Gradient and Normal Equation ---
+# Solve min ||X beta - y||^2
+np.random.seed(42)
+n, d = 50, 3
+X = np.random.randn(n, d)
+true_beta = np.array([1.0, -2.0, 0.5])
+y = X @ true_beta + 0.1 * np.random.randn(n)
+
+# Closed-form solution (normal equation)
+beta_hat = np.linalg.inv(X.T @ X) @ X.T @ y
+print(f"Estimated β: {beta_hat}")
+print(f"True β:      {true_beta}")
+
+# Verify gradient is zero at solution
+grad_at_solution = 2 * X.T @ (X @ beta_hat - y)
+print(f"Gradient at solution (should be ~0): {np.linalg.norm(grad_at_solution):.10f}")
+
+# --- Jacobian of a Layer (Neural Network Context) ---
+# Layer: y = ReLU(Wx + b)
+def relu(z):
+    return np.maximum(0, z)
+
+def relu_jacobian(z):
+    """Jacobian of ReLU: diagonal matrix of 1s where z > 0."""
+    return np.diag((z > 0).astype(float))
+
+W = np.array([[0.5, -0.3], [0.2, 0.8]])
+b = np.array([0.1, -0.2])
+x = np.array([1.0, 0.5])
+
+z = W @ x + b  # pre-activation
+y = relu(z)     # post-activation
+
+# Jacobian of ReLU w.r.t. pre-activation
+J_relu = relu_jacobian(z)
+print(f"ReLU Jacobian:\n{J_relu}")
+
+# Chain rule: ∂y/∂x = ∂ReLU/∂z · ∂z/∂x = diag(ReLU') · W
+J_total = J_relu @ W
+print(f"∂y/∂x:\n{J_total}")
+
+# --- Hessian Computation ---
+# f(x) = x^T A x + b^T x, Hessian = A + A^T
+def hessian_numerical(f, x, eps=1e-5):
+    """Compute Hessian via finite differences."""
+    n = len(x)
+    H = np.zeros((n, n))
+    f0 = f(x)
+    for i in range(n):
+        for j in range(n):
+            x_pp = x.copy(); x_pp[i] += eps; x_pp[j] += eps
+            x_pm = x.copy(); x_pm[i] += eps; x_pm[j] -= eps
+            x_mp = x.copy(); x_mp[i] -= eps; x_mp[j] += eps
+            x_mm = x.copy(); x_mm[i] -= eps; x_mm[j] -= eps
+            H[i, j] = (f(x_pp) - f(x_pm) - f(x_mp) + f(x_mm)) / (4 * eps**2)
+    return H
+
+b_vec = np.array([1.0, -1.0])
+f_full = lambda x: x @ A @ x + b_vec @ x
+
+H_numerical = hessian_numerical(f_full, x)
+H_analytical = A + A.T
+print(f"Hessian (analytical):\n{H_analytical}")
+print(f"Hessian (numerical):\n{H_numerical}")
+assert np.allclose(H_analytical, H_numerical, atol=1e-3)
+
+# --- Gradient Descent Using Matrix Calculus ---
+def gradient_descent(X, y, lr=0.01, n_iters=1000):
+    """Linear regression via gradient descent."""
+    n, d = X.shape
+    beta = np.zeros(d)
+    losses = []
+    for _ in range(n_iters):
+        residual = X @ beta - y
+        loss = np.mean(residual**2)
+        grad = (2 / n) * X.T @ residual
+        beta -= lr * grad
+        losses.append(loss)
+    return beta, losses
+
+beta_gd, losses = gradient_descent(X, y, lr=0.01, n_iters=500)
+print(f"GD solution: {beta_gd}")
+print(f"Normal eq:   {beta_hat}")
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Ask"
+    - **Derivation**: "Derive the closed-form solution for linear regression using matrix calculus."
+    - **Backpropagation**: "Write out the gradient of a two-layer neural network using the chain rule and matrix notation."
+    - **Hessian analysis**: "The loss function has Hessian with eigenvalues [100, 0.1, -2]. What does this tell you about the optimization landscape?"
+    - **Practical**: "Why do we prefer gradient descent over the normal equation for large-scale linear regression?"
+
+## Common Follow-Up Questions
+
+**Q: When should you use the normal equation vs. gradient descent?**
+A: The normal equation $\hat{\beta} = (X^\top X)^{-1} X^\top y$ requires $O(d^3)$ for the matrix inversion and $O(nd^2)$ to form $X^\top X$. Gradient descent is $O(nd)$ per iteration. When $d$ is large (> 10,000), gradient descent is cheaper. When $n$ is small and $d$ is moderate, the normal equation is exact in one step.
+
+**Q: Why is the Hessian important for optimization?**
+A: The Hessian tells you the curvature of the loss surface. Second-order methods (Newton's method) use $\mathbf{x}_{t+1} = \mathbf{x}_t - \mathbf{H}^{-1} \nabla f$ to take curvature-aware steps. In high dimensions, the Hessian is $O(n^2)$ to store and $O(n^3)$ to invert, so methods like L-BFGS approximate it. The condition number of the Hessian determines how fast gradient descent converges.
+
+**Q: How does automatic differentiation relate to matrix calculus?**
+A: Automatic differentiation (autodiff) computes exact derivatives by decomposing functions into elementary operations and applying the chain rule. Reverse-mode autodiff (backpropagation) computes the gradient of a scalar with respect to all inputs in one backward pass. It's not symbolic differentiation (which builds expression trees) nor numerical differentiation (which uses finite differences). Autodiff gives exact gradients at machine precision, which is why frameworks like PyTorch and JAX use it.
+
+**Q: What's the derivative of the softmax function?**
+A: For softmax $p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$, the Jacobian is $\frac{\partial p_i}{\partial z_j} = p_i(\delta_{ij} - p_j)$, or in matrix form $\mathbf{J} = \text{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top$. This shows up in the gradient of cross-entropy loss.
+
+## Common Mistakes & Misconceptions
+
+!!! warning "Watch Out"
+    - **Confusing gradient and Jacobian layouts**: The gradient of $f: \mathbb{R}^n \to \mathbb{R}$ is a column vector (or row, depending on convention). Be consistent. In PyTorch, `grad` is the same shape as the tensor.
+    - **Forgetting the factor of 2**: $\nabla_\mathbf{x} (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$, which is $2\mathbf{A}\mathbf{x}$ only when $\mathbf{A}$ is symmetric. Forgetting this when $\mathbf{A} \neq \mathbf{A}^\top$ gives the wrong gradient.
+    - **Assuming the Hessian is always invertible**: At saddle points or degenerate critical points, the Hessian may be singular. Newton's method fails in these cases — use Levenberg-Marquardt or trust-region methods instead.
+    - **Numerical vs. analytical gradients**: Always verify analytical gradients against numerical (finite difference) gradients during development. A mismatch usually means a bug in the analytical derivation.
+
+## Connections
+
+- [Vectors & Matrices](./vectors-matrices.md) — Matrix calculus requires fluency with matrix operations, norms, and transposes.
+- [Eigendecomposition](./eigendecomposition.md) — The Hessian's eigenvalues determine curvature and convergence rates of optimization.
+- [Singular Value Decomposition](./svd.md) — The pseudoinverse from SVD provides the least-squares solution when $X^\top X$ is singular.
+- [Derivatives & Gradients](../calculus/derivatives-gradients.md) — Single-variable calculus foundations; matrix calculus generalizes these to vectors/matrices.
+- [Backpropagation](../../deep-learning/neural-network-basics/backpropagation.md) — Backprop is reverse-mode autodiff, which chains Jacobian matrices through the computation graph.
+- [Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md) — The normal equation is the canonical application of matrix calculus to ML.
+
+## References
+
+- Magnus, J. R., & Neudecker, H. (2019). *Matrix Differential Calculus with Applications in Statistics and Econometrics*, 3rd ed. Wiley.
+- Petersen, K. B., & Pedersen, M. S. (2012). *The Matrix Cookbook.* Technical University of Denmark.
+- Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*, Chapters 4 and 6. MIT Press.
+- Baydin, A. G., et al. (2018). *Automatic Differentiation in Machine Learning: A Survey.* JMLR.
