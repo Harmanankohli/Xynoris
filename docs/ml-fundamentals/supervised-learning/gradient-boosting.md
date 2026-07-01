@@ -1,3 +1,12 @@
+---
+title: Gradient Boosting (XGBoost/LightGBM)
+tags:
+  - ml-fundamentals
+  - supervised-learning
+  - gradient-boosting
+  - "difficulty: intermediate"
+---
+
 # Gradient Boosting (XGBoost/LightGBM)
 
 ## TL;DR
@@ -242,3 +251,8 @@ class GradientBoostingScratch:
 - **[Linear Regression](./linear-regression.md)** — Gradient boosting with MSE loss reduces to fitting residuals, analogous to residual regression.
 - **[Logistic Regression](./logistic-regression.md)** — For binary classification, gradient boosting with log-loss effectively performs logistic regression in function space.
 - **[Support Vector Machines](./svms.md)** — Both can handle non-linear boundaries. SVMs use kernel trick; gradient boosting uses additive tree expansion.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the key difference between how gradient boosting and random forests build their ensembles?","options":["Gradient boosting builds trees in parallel while random forests build them sequentially","Gradient boosting builds trees sequentially, each correcting the previous ensemble\'s errors, while random forests build trees independently on bootstrapped samples","Random forests use decision trees while gradient boosting uses linear models","There is no meaningful difference; both use bagging"],"correct":1,"explanation":"Gradient boosting is a sequential method where each new tree fits the residual errors of the current ensemble. Random forests use bagging, training each tree independently on a bootstrap sample with random feature subsets."},{"question":"In XGBoost, what role does the regularization term gamma (γ) play in the split gain formula?","options":["It controls the learning rate for each boosting round","It acts as a minimum gain threshold — a split must exceed γ to be created, pruning unnecessary splits","It scales the gradient statistics for each leaf","It determines the maximum depth of each tree"],"correct":1,"explanation":"Gamma (γ) is subtracted from the computed split gain. A split is only created if the gain exceeds γ, which prunes unnecessary splits and controls tree complexity. Higher γ produces simpler trees."},{"question":"What is the purpose of the learning rate (η) in gradient boosting?","options":["It controls how much each new tree contributes to the ensemble, acting as shrinkage to prevent overfitting","It determines the step size of gradient descent used internally by each tree","It sets the number of boosting rounds","It controls the fraction of samples used per tree"],"correct":0,"explanation":"The learning rate scales each tree\'s contribution: F_t = F_{t-1} + η·h_t. Smaller η requires more trees but generally improves generalization by preventing any single tree from dominating the ensemble."},{"question":"Why does LightGBM use GOSS (Gradient-based One-Side Sampling)?","options":["To reduce memory usage by compressing feature values","To focus computation on hard-to-learn samples by keeping all large-gradient instances and sampling small-gradient ones","To handle missing values more efficiently","To enable parallel training across multiple GPUs"],"correct":1,"explanation":"GOSS keeps all instances with large gradients (hard examples) and randomly samples a subset of small-gradient instances. This focuses computational effort on the samples that contribute most to model improvement while reducing training time."},{"question":"When using gradient boosting for binary classification with log-loss, what are the pseudo-residuals that each new tree fits?","options":["The raw class labels (0 or 1)","The difference between the true label and the predicted probability: y_i - p_i","The second derivative of the loss function","The gradient of the regularization term"],"correct":1,"explanation":"For log-loss, the pseudo-residual is y_i - p_i, where p_i is the current predicted probability (passed through the sigmoid). This is the negative gradient of the loss with respect to the model\'s current predictions."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

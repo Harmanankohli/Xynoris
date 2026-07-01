@@ -1,3 +1,11 @@
+---
+title: Leadership Principles
+tags:
+  - behavioral
+  - leadership-principles
+  - "difficulty: beginner"
+---
+
 # Leadership Principles
 
 Many top tech companies evaluate candidates against a set of leadership principles or cultural values. Understanding these — and preparing stories that map to them — gives you a significant advantage. This page covers the major frameworks: Amazon's Leadership Principles, Google's hiring attributes, and how to prepare for each.
@@ -142,3 +150,8 @@ One story can cover multiple principles. When telling it, emphasize the principl
 - [ ] For Amazon: know which LP each interviewer is evaluating (recruiter usually tells you)
 - [ ] For Google: prepare to walk through your reasoning process, not just outcomes
 - [ ] Have at least one story about failure, one about conflict, and one about ambiguity
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"How does Amazon structure its behavioral interview evaluation across interviewers?","options":["Each interviewer evaluates all leadership principles","Each interviewer is assigned 2-3 specific leadership principles to evaluate","The hiring manager evaluates all principles alone","Interviewers pick principles randomly on the day"],"correct":1,"explanation":"Amazon assigns each interviewer 2-3 specific LPs to evaluate. This means every answer must clearly demonstrate those principles, and candidates should ask their recruiter which LPs each interviewer is focused on."},{"question":"In the Google \"General Cognitive Ability\" evaluation, what are interviewers actually assessing?","options":["Raw IQ and problem-solving speed","How you approach novel problems and your reasoning process","Your ability to memorize algorithmic solutions","Your knowledge of Google\u0027s internal tools"],"correct":1,"explanation":"Google explicitly does not evaluate raw IQ. They want to see how you reason through novel problems — walking through your thought process, considering multiple approaches, and reasoning about tradeoffs."},{"question":"What is the key difference between Amazon\u0027s and Google\u0027s view of leadership?","options":["Amazon values titles while Google does not","Amazon emphasizes long-term ownership; Google emphasizes emergent leadership — stepping up when needed regardless of title","They are identical in practice","Google does not evaluate leadership"],"correct":1,"explanation":"Amazon\u0027s Ownership LP focuses on thinking long-term and acting on behalf of the company. Google\u0027s Leadership attribute is about emergent leadership — taking initiative when you see a problem, not waiting for a formal role or title."},{"question":"When preparing stories for a Meta interview, which emphasis is most aligned with their values?","options":["Detailed long-term planning and risk avoidance","Moving fast, being bold, and demonstrating impact at scale","Hierarchical decision-making and formal processes","Privacy-first design and discretion"],"correct":1,"explanation":"Meta emphasizes \"Move Fast\" and \"Be Bold.\" They want to see candidates who ship quickly, take calculated risks, and quantify their impact in terms of users affected at scale."},{"question":"What is the recommended strategy for mapping stories to leadership principles?","options":["Create one unique story per principle with no overlap","Build a mapping table where one story can cover multiple principles, shifting narrative emphasis based on what\u0027s being evaluated","Only prepare stories for the most commonly asked principles","Memorize a separate story for every possible question"],"correct":1,"explanation":"The guide recommends building a mapping table where stories cover multiple principles. When telling a story, you shift the weight of your narrative to emphasize the specific principle the interviewer is evaluating, making your preparation more efficient."}]'></div>
+<script src="../../assets/javascripts/quiz.js"></script>

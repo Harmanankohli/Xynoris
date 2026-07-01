@@ -1,3 +1,12 @@
+---
+title: Advanced RAG
+tags:
+  - genai
+  - rag
+  - advanced-rag
+  - "difficulty: advanced"
+---
+
 # Advanced RAG
 
 ## TL;DR
@@ -244,3 +253,8 @@ Query → Query Classifier (simple/complex)
 - **→ [Embedding Models](embedding-models.md)**: HyDE's effectiveness depends on how well the embedding model captures hypothetical-answer semantics.
 - **→ [Chunking Strategies](chunking-strategies.md)**: RAPTOR's quality depends on the initial chunking granularity.
 - **→ [Vector Databases](vector-databases.md)**: RAPTOR stores all tree levels in the vector DB; graph RAG may use a graph DB alongside the vector DB.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"How does HyDE (Hypothetical Document Embeddings) improve retrieval quality?","options":["By fine-tuning the embedding model on the query domain","By generating a hypothetical answer and embedding it instead of the short query, which is closer in embedding space to real documents","By expanding the query with synonyms from a thesaurus","By retrieving more documents and filtering them with a classifier"],"correct":1,"explanation":"A hypothetical answer is much closer in embedding space to real documents than a short, often vague query. For example, What causes Parkinson disease is vague, but a generated answer about dopamine-producing neurons is much closer to real medical documents in the embedding space."},{"question":"What is the key advantage of RAPTOR over naive single-level retrieval?","options":["It eliminates the need for an embedding model","It builds a hierarchical summary tree so the system can retrieve both global context and fine-grained detail from different levels","It reduces the number of LLM calls needed for generation","It only works with graph databases"],"correct":1,"explanation":"RAPTOR builds a hierarchical tree by clustering and summarizing chunks at multiple levels. At query time, a broad question matches the root summary while a specific question matches a leaf chunk. This gives the system both global context and fine-grained detail without stuffing everything into the prompt."},{"question":"In multi-hop RAG, what happens if an error occurs in the first retrieval hop?","options":["The system automatically retries with a different embedding model","The error cascades to all subsequent hops since each hop depends on prior results","The system falls back to naive RAG automatically","The error is isolated to that hop and does not affect later hops"],"correct":1,"explanation":"In multi-hop RAG, each hop formulates a new query based on what was retrieved in previous hops. An error in hop 1 means the wrong information is used to formulate the hop 2 query, causing the error to cascade through all subsequent hops. This is why evaluating retrieval quality at each hop independently is critical."},{"question":"When is HyDE likely to hurt rather than help retrieval quality?","options":["When the query is very long and detailed","When used for factual verification queries where the LLM may generate plausible but incorrect hypothetical answers","When the embedding model supports instruction prefixes","When the document corpus is very small"],"correct":1,"explanation":"HyDE generates a hypothetical answer that may contain hallucinated facts. If the LLM generates a plausible but wrong answer, retrieval will find documents supporting the wrong answer rather than the correct one. HyDE is best for broad or creative queries, not fact-checking or factual verification."},{"question":"What is the recommended system architecture for routing between naive and advanced RAG?","options":["Always use advanced RAG for every query to maximize quality","Use a lightweight query complexity classifier to route simple queries to naive RAG and complex queries to advanced RAG","Let the user choose which RAG mode to use","Use multi-hop RAG for all queries since it always produces better results"],"correct":1,"explanation":"A query complexity classifier (lightweight model or rule-based system) routes simple queries to the fast naive RAG path and complex queries to advanced techniques. This avoids wasting cost and latency on easy questions while still handling hard queries properly. Always using advanced RAG would triple costs unnecessarily."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

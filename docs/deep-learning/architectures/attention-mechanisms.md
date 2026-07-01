@@ -1,3 +1,12 @@
+---
+title: Attention Mechanisms
+tags:
+  - deep-learning
+  - architectures
+  - attention
+  - "difficulty: intermediate"
+---
+
 # Attention Mechanisms
 
 Attention allows models to dynamically focus on relevant parts of the input when producing each element of the output, replacing fixed-size bottleneck representations with flexible, content-dependent information retrieval.
@@ -368,3 +377,8 @@ def cross_attention(decoder_out, encoder_out, W_q, W_k, W_v, W_o, num_heads):
 - **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: Attention was originally developed to help RNNs handle long sequences. Understanding the seq2seq bottleneck motivates why attention was invented.
 - **[CNNs](cnns.md)**: Convolution is a restricted form of attention with a fixed local window. Deformable attention bridges the gap.
 - **[Graph Neural Networks](graph-neural-networks.md)**: Graph attention networks (GAT) use attention to weight messages from neighboring nodes.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"In cross-attention, where do Q, K, and V come from?","options":["Q, K, V all come from the same sequence","Q comes from the decoder, K and V come from the encoder","K comes from the decoder, Q and V come from the encoder","Q comes from the encoder, K and V come from the decoder"],"correct":1,"explanation":"Cross-attention lets one sequence attend to another. The queries come from the decoder (the sequence generating output), while the keys and values come from the encoder (the sequence being read). This is how the decoder retrieves relevant information from the input."},{"question":"What happens if you remove the output projection W^O from multi-head attention?","options":["The model runs faster with identical quality","The heads are concatenated but never mixed, preventing cross-head interactions","The attention weights no longer sum to 1","The model can no longer use causal masking"],"correct":1,"explanation":"Without W^O, each head operates independently and their outputs are simply concatenated. The model cannot learn cross-head interactions to combine different perspectives (e.g., syntactic and semantic patterns) into a unified representation."},{"question":"What is the key difference between dot-product and additive attention?","options":["Dot-product attention uses softmax while additive does not","Additive attention can handle keys and queries of different dimensions, while dot-product requires d_k = d_q","Dot-product attention is always more accurate","Additive attention does not use learned parameters"],"correct":1,"explanation":"Additive attention computes compatibility via a small feed-forward network, which can project keys and queries of different dimensions into a shared space. Dot-product attention requires d_k = d_q for the matrix multiplication to work, but is much faster on GPUs due to optimized matrix operations."},{"question":"In Grouped-Query Attention (GQA), how does it reduce computation compared to standard multi-head attention?","options":["It removes the softmax computation entirely","Multiple query heads share the same key-value heads, reducing KV-cache size","It uses fewer attention layers overall","It applies attention only to a random subset of tokens"],"correct":1,"explanation":"GQA reduces the number of distinct key-value heads (h_kv < h_q), with multiple query heads sharing each KV head. This reduces the KV-cache size during inference and speeds up generation while maintaining most of the representational capacity of full multi-head attention."},{"question":"Why must the mask be applied before softmax, not after?","options":["Applying before softmax is computationally cheaper","Setting masked positions to -∞ before softmax ensures they receive exactly zero weight after normalization","Softmax requires all inputs to be non-negative","Applying after softmax would make the weights sum to more than 1"],"correct":1,"explanation":"Applying the mask before softmax (adding -∞ to masked positions) ensures that after the exponential in softmax, those positions contribute zero to the normalization. Applying after softmax would require manually setting weights to zero and renormalizing, which breaks gradient flow."}]'></div>
+<script src="../../assets/javascripts/quiz.js"></script>

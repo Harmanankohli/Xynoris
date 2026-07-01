@@ -1,3 +1,12 @@
+---
+title: Job Matching System
+tags:
+  - ml-system-design
+  - marketplace
+  - job-matching
+  - "difficulty: intermediate"
+---
+
 # Job Matching System
 
 ## Problem Statement
@@ -348,6 +357,11 @@ Optimize for downstream metrics, not just clicks.
 - Name and demographic bias in ranking
 - Keyword matching instead of semantic understanding
 - Not considering career trajectory (just matching current skills)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is job matching fundamentally different from one-sided recommendation?","options":["Job matching requires faster latency","Job matching has two decision-makers — both the candidate and employer must say yes, requiring prediction of both sides","Job matching has more data than other recommendation systems","Job matching doesn\\'t need personalization"],"correct":1,"explanation":"Unlike one-sided recommendation, job matching has asymmetric objectives: candidates want attractive jobs (measured by clicks, applications), employers want qualified candidates (measured by reviews, interviews, hires). Relevance = P(candidate applies) × P(employer hires | application)."},{"question":"What is the recommended multi-stage pipeline for job matching?","options":["Single model scoring all jobs","Retrieval (dual encoder) → re-ranking (cross-encoder) → business rules","Keyword matching only","Random sampling with A/B testing"],"correct":1,"explanation":"The pipeline uses: (1) dual encoder for fast retrieval of top 1000 candidates from millions of jobs, (2) cross-encoder for accurate re-ranking of top 50, (3) business rules for final top 10. Dual encoders enable precomputed embeddings; cross-encoders see full query-document interaction."},{"question":"What are the main sources of bias in job matching systems?","options":["Only gender bias exists","Name bias, gender bias, age bias (graduation year proxy), school bias, and company bias","Bias doesn\\'t affect job matching systems","Only explicit discriminatory filters cause bias"],"correct":1,"explanation":"Bias sources include: name bias (ethnicity/gender inference from names), gender bias (stereotypical associations), age bias (graduation year as proxy), school bias (prestigious school advantage), and company bias (big tech advantage). Mitigation includes name anonymization, debiasing embeddings, and fairness constraints."},{"question":"Why should job matching optimize for hires rather than just clicks or applications?","options":["Hires are easier to measure","Clicks and applications can be gamed — a system that generates applications but no hires wastes both candidates\\' and employers\\' time","Hires are the only metric that matters","Clicks are a leading indicator of hires"],"correct":1,"explanation":"Optimizing for clicks or applications alone creates misaligned incentives — the system might recommend attractive-sounding jobs that don\\'t match qualifications. Hire rate (applications that lead to hire) measures true match quality and aligns both sides of the marketplace."},{"question":"What approach handles the semantic gap between \\\"PyTorch\\\" and \\\"TensorFlow\\\" in skill matching?","options":["Exact keyword matching only","Embedding-based semantic matching that understands both are deep learning frameworks, using cosine similarity between skill embeddings","Ignoring the difference and matching both","Requiring users to specify all framework variants"],"correct":1,"explanation":"Semantic matching goes beyond keyword overlap by embedding skills into a dense vector space where \\\"PyTorch\\\" and \\\"TensorFlow\\\" are close together. This captures that both are deep learning frameworks, enabling matches that keyword matching would miss."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>
 
 ---
 

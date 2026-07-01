@@ -1,3 +1,12 @@
+---
+title: Implement a Neural Network from Scratch
+tags:
+  - coding
+  - implement-from-scratch
+  - neural-network
+  - "difficulty: advanced"
+---
+
 # Implement a Neural Network from Scratch
 
 A feedforward neural network with one hidden layer is the minimum viable deep learning model. Implementing it from scratch tests your understanding of forward propagation, backpropagation, and the chain rule -- the core mechanics behind all deep learning.
@@ -225,3 +234,8 @@ Instead of computing gradients on the full dataset (expensive) or a single sampl
 - **Not caching intermediates**: Backprop needs Z1, A1, X from the forward pass. Forgetting to cache means recomputing or, worse, using stale values.
 - **Softmax without stability**: `np.exp(large_number)` overflows to inf. The max-subtraction trick is mandatory.
 - **One-hot encoding off-by-one**: `one_hot[arange(m), y] = 1` is correct. Using wrong axis or forgetting to zero-initialize first causes silent errors.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is He initialization preferred over Xavier initialization for ReLU networks?","options":["He initialization is faster to compute","He initialization scales weights by sqrt(2/n_in), which accounts for ReLU zeroing out half the activations, preserving variance through layers","Xavier initialization only works for sigmoid activations","He initialization guarantees convergence"],"correct":1,"explanation":"ReLU sets roughly half of its inputs to zero, halving the variance of activations. He initialization compensates by using sqrt(2/n_in) instead of Xavier's sqrt(1/n_in), keeping the variance of activations stable across layers and preventing vanishing/exploding gradients."},{"question":"Why can two linear layers without activation functions be collapsed into a single layer?","options":["They have too many parameters","A linear function composed with a linear function is still linear: W₂(W₁x + b₁) + b₂ = W'x + b'","Linear layers always produce zero outputs","The gradient becomes undefined"],"correct":1,"explanation":"Matrix multiplication is associative: W₂(W₁x) = (W₂W₁)x = W'x. Without a nonlinear activation between layers, the composition of two linear transformations is just another linear transformation. ReLU introduces the nonlinearity that gives neural networks their expressive power."},{"question":"What is the elegant result of differentiating softmax + cross-entropy loss with respect to the logits?","options":["dZ₂ = A₂ · (1 - A₂)","dZ₂ = A₂ - Y (the softmax output minus the one-hot target)","dZ₂ = Y - A₂","dZ₂ = log(A₂) - log(Y)"],"correct":1,"explanation":"For softmax output with cross-entropy loss, the gradient with respect to the pre-activation logits simplifies to (A₂ - Y). This remarkably clean result is why softmax + cross-entropy is the standard pairing for multi-class classification."},{"question":"What happens if you initialize all weights to zero in a neural network?","options":["Training converges faster","All neurons learn identical features because they receive identical gradients (symmetry problem)","The network cannot make predictions","The gradients become infinity"],"correct":1,"explanation":"Zero initialization causes all neurons in a layer to compute the same output and receive the same gradients. They update identically and remain symmetric throughout training. Random initialization breaks this symmetry so each neuron can learn different features."},{"question":"Why does the ReLU derivative convention use (z > 0) instead of (z >= 0)?","options":["It is computationally faster","At z = 0 the derivative is technically undefined, but convention assigns 0 to avoid activating dead neurons","It produces better gradients","(z >= 0) would cause a division by zero"],"correct":1,"explanation":"ReLU is not differentiable at z = 0 (the left and right derivatives disagree). Convention uses 0 at the origin via (z > 0) rather than 1 via (z >= 0). Using (z >= 0) would treat zero-valued pre-activations as active, which can cause issues with dead neurons."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

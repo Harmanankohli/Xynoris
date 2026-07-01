@@ -1,5 +1,8 @@
 ---
 title: Contributing
+tags:
+  - contributing
+  - "difficulty: beginner"
 ---
 
 # Contributing to EpochZero

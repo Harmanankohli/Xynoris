@@ -1,3 +1,12 @@
+---
+title: Privacy and Compliance
+tags:
+  - ml-system-design
+  - infrastructure
+  - privacy
+  - "difficulty: intermediate"
+---
+
 # Privacy and Compliance
 
 ## GDPR for ML
@@ -281,3 +290,8 @@ Privacy and compliance come up when discussing **responsible AI**, **production 
 2. **What is a practical privacy budget?** — ε = 1-8 is typical. ε = 1 provides strong privacy but significant accuracy loss. ε = 8 is a practical starting point.
 3. **How do you audit a model for bias?** — Measure demographic parity, equalized odds, and calibration across protected attributes. Use a balanced test set and document findings in a model card.
 4. **How does the EU AI Act affect ML teams?** — High-risk systems (credit, hiring, medical) need formal risk assessment, human oversight, logging, and conformity assessment before deployment.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the practical approach to handling GDPR\\'s right to deletion for ML models?","options":["Retrain the entire model without the user\\'s data every time","Design systems so personal data is never in the training set — use aggregated, anonymized features, so deletion only affects raw data","Use machine unlearning algorithms to remove the user\\'s influence","Ignore the request since models don\\'t store individual data"],"correct":1,"explanation":"The best approach is data minimization: never include PII in training data. Use aggregated, anonymized features instead. When deletion is requested, only delete the raw data — the model was never trained on PII directly. This is both correct and practical."},{"question":"What is the typical privacy budget (epsilon) for differential privacy in production ML?","options":["Epsilon = 0.01 for maximum privacy","Epsilon = 1-8 is typical, balancing privacy guarantees with model accuracy","Epsilon = 100 for minimal privacy overhead","Epsilon is not used in practice"],"correct":1,"explanation":"Epsilon = 1 provides strong privacy but 5-15% accuracy drop. Epsilon = 3-8 is practical for most use cases with 1-5% accuracy impact. Epsilon > 10 provides minimal privacy guarantees. The trade-off is: stronger privacy requires more noise, which reduces model accuracy."},{"question":"What are the four CDS exemption criteria under the 21st Century Cures Act?","options":["Must be cloud-based, open-source, FDA-approved, and HIPAA-compliant","Not intended to process medical images, intended for clinician use, intended for independent review, and intended to enable clinical review of evidence","Must be free, accessible, documented, and tested","Must process fewer than 100 predictions per day and cost less than $1000"],"correct":1,"explanation":"The four criteria for CDS exemption are: (1) not intended to acquire/process medical images/signals/patterns, (2) intended for clinician use (not patient-facing), (3) intended for independent review by healthcare professionals, (4) intended to enable clinical review of evidence, not replace it."},{"question":"What is the key difference between cross-device and cross-silo federated learning?","options":["Cross-device uses more powerful hardware","Cross-device involves millions of mobile devices with data never leaving the device; cross-silo involves few organizations (hospitals, banks) sharing model updates","Cross-silo is always more accurate","There is no difference"],"correct":1,"explanation":"Cross-device federated learning involves millions of mobile devices (e.g., Google\\'s Gboard) where data never leaves the device. Cross-silo involves few organizations (hospitals, banks) where data stays within each organization. Both use only gradients/model updates for communication."},{"question":"What fairness metric requires equal true positive rates and false positive rates across demographic groups?","options":["Demographic parity","Equalized odds","Calibration","Individual fairness"],"correct":1,"explanation":"Equalized odds requires equal TPR and FPR across groups — meaning the model performs equally well for all demographics. Demographic parity only requires equal positive rates. Calibration requires predicted probabilities match observed rates. Each captures different aspects of fairness."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

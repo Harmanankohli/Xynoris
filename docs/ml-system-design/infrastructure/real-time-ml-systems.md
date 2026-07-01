@@ -1,3 +1,12 @@
+---
+title: Real-Time ML Systems
+tags:
+  - ml-system-design
+  - infrastructure
+  - real-time
+  - "difficulty: intermediate"
+---
+
 # Real-Time ML Systems
 
 ## Why Real-Time ML
@@ -287,3 +296,8 @@ Real-time ML comes up when discussing **low-latency systems**, **feature freshne
 2. **How do you handle late-arriving events?** — Watermarks in Flink/Spark handle late events. Define a tolerance (e.g., 1 hour) and update features when late events arrive.
 3. **When should you use real-time vs. batch features?** — If the feature's value degrades within hours (pricing, fraud), use real-time. If it is stable for days (user demographics), use batch.
 4. **How do you debug real-time feature issues?** — Log all feature values with predictions. Compare real-time features against batch recomputation for the same requests.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is Welford\\'s online algorithm used for in real-time ML?","options":["Updating model weights incrementally","Computing running mean and variance in O(1) memory and time per update, without storing all data","Detecting data drift in streaming data","Compressing feature vectors for storage"],"correct":1,"explanation":"Welford\\'s online algorithm maintains running statistics (mean, variance) incrementally. Each new data point updates the statistics in O(1) time and O(1) memory, without needing to store the entire history. This is essential for real-time feature computation."},{"question":"Why is exactly-once processing important for ML feature computation but not for model predictions?","options":["Features require exactly-once because duplicate feature updates cause inflated counts and corrupted running averages; duplicate predictions are usually acceptable","Predictions require exactly-once more than features","Both require exactly-once equally","Neither requires exactly-once"],"correct":0,"explanation":"Counting features and running averages are corrupted by duplicate processing (e.g., double-counted purchases inflate counts). Model predictions can usually tolerate duplicates (a cached prediction returned twice is harmless). This is why exactly-once semantics matter more for features than predictions."},{"question":"What is the latency-throughput trade-off in stream processing?","options":["There is no trade-off — you can always have both","Smaller batch sizes give lower latency but lower throughput; larger batch sizes give higher throughput but higher per-request latency","Larger batches always give both lower latency and higher throughput","Latency and throughput are independent metrics"],"correct":1,"explanation":"Event-at-a-time processing gives sub-millisecond latency but lower throughput (each event has overhead). Micro-batching (100ms windows) increases throughput by amortizing overhead but adds wait time. The choice depends on whether the use case prioritizes latency (fraud detection) or throughput (feature materialization)."},{"question":"Which stream processing engine is considered the gold standard for complex event processing?","options":["Kafka Streams","Apache Flink","Spark Structured Streaming","Apache Beam"],"correct":1,"explanation":"Apache Flink is the gold standard for complex stream processing, offering true event-time processing, exactly-once semantics, complex event patterns, and SQL support. Kafka Streams is simpler (embeddable, Kafka-only). Spark Structured Streaming has higher latency (~100ms)."},{"question":"When should you use online learning vs. batch retraining?","options":["Always use online learning for all models","Use online learning when distributions shift rapidly, new items appear constantly, or data is too large for batch; use batch for deep neural networks","Always use batch retraining for reliability","Online learning and batch retraining are interchangeable"],"correct":1,"explanation":"Online learning is ideal for rapidly changing distributions, cold-start for new items, and simple models (linear, FM). It\\'s not suitable for deep neural networks due to catastrophic forgetting risk. Batch retraining is better for complex models where stability matters more than adaptation speed."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

@@ -1,3 +1,12 @@
+---
+title: Monitoring & Iteration
+tags:
+  - ml-system-design
+  - framework
+  - monitoring
+  - "difficulty: intermediate"
+---
+
 # Monitoring & Iteration
 
 Step 8 of the ML system design framework. Anticipating what can go wrong, detecting it when it does, and building the feedback loops that drive continuous improvement. Deployment is not the finish line — production ML is where the real work begins.
@@ -392,3 +401,8 @@ Accelerate the flywheel by investing in faster retraining pipelines, richer feed
 - Forgetting about training-serving skew — it's the most common production ML bug.
 - Not discussing cost monitoring for GenAI systems.
 - Proposing retraining without discussing what data window to use.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the difference between data drift and concept drift?","options":["Data drift is a change in input features P(X); concept drift is a change in the feature-label relationship P(Y|X)","Data drift only affects deep learning models; concept drift only affects tree ensembles","Data drift requires retraining while concept drift can be ignored","There is no meaningful difference — both terms describe the same phenomenon"],"correct":0,"explanation":"Data drift (covariate shift) occurs when the distribution of input features P(X) changes, such as new product categories appearing. Concept drift occurs when the relationship between features and labels P(Y|X) changes, such as spam patterns evolving. Both degrade model performance but require different detection and mitigation strategies."},{"question":"What PSI value threshold typically triggers model retraining?","options":["PSI below 0.1","PSI between 0.1 and 0.2","PSI above 0.2","PSI exactly equal to 0.5"],"correct":2,"explanation":"A PSI above 0.2 indicates a significant distribution shift that warrants retraining. PSI between 0.1 and 0.2 warrants investigation but may not require immediate action, and PSI below 0.1 indicates stable distributions."},{"question":"Why is slice-based evaluation critical even when overall model metrics appear healthy?","options":["Slice-based evaluation is faster to compute than aggregate metrics","Overall metrics can hide poor performance on important subgroups like new users or specific geographies","Slices are required by regulatory frameworks for all ML deployments","Aggregate metrics are always unreliable and should never be reported"],"correct":1,"explanation":"Overall metrics like average AUC can mask significant performance differences across user segments, geographies, devices, or content types. A model may perform well for power users but fail for new users. Slice-based evaluation identifies these hidden failure modes."},{"question":"What is the most effective strategy for breaking a positive feedback loop in a recommendation system?","options":["Train the model on a longer historical data window","Use exploration strategies like epsilon-greedy or Thompson sampling to show non-optimal items","Increase the model capacity to better capture user preferences","Deploy the model more frequently to reduce staleness"],"correct":1,"explanation":"Exploration strategies like epsilon-greedy and Thompson sampling deliberately show a fraction of users non-optimal items. This breaks the amplifying cycle where popular items get more exposure, which generates more clicks, which makes the model recommend them even more, leading to popularity bias and filter bubbles."},{"question":"What is the primary difference between scheduled and triggered retraining?","options":["Scheduled retraining is always more expensive than triggered retraining","Scheduled retraining runs at fixed intervals regardless of performance; triggered retraining activates when drift or performance thresholds are exceeded","Triggered retraining requires no monitoring infrastructure","Scheduled retraining uses more recent data than triggered retraining"],"correct":1,"explanation":"Scheduled retraining runs at a fixed cadence (daily, weekly) which is predictable but may retrain unnecessarily or miss sudden drift. Triggered retraining activates when monitoring detects that drift or performance degradation has crossed a threshold, making it more responsive but requiring robust monitoring infrastructure."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

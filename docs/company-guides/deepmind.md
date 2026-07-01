@@ -1,3 +1,11 @@
+---
+title: DeepMind Interview Guide
+tags:
+  - company-guides
+  - deepmind
+  - "difficulty: intermediate"
+---
+
 # DeepMind Interview Guide
 
 DeepMind, a subsidiary of Alphabet, is one of the world's premier AI research labs. Known for AlphaGo, AlphaFold, and groundbreaking work in reinforcement learning, DeepMind operates more like an academic research lab than a typical tech company. The interview process is deeply research-oriented and highly selective.
@@ -86,3 +94,8 @@ Read DeepMind's recent publications, especially in areas relevant to the role yo
 - [Attention Is All You Need (Vaswani et al.)](https://arxiv.org/abs/1706.03762)
 - [AlphaFold Paper (Jumper et al.)](https://www.nature.com/articles/s41586-021-03819-2)
 - [Mathematics for Machine Learning (Deisenroth et al.)](https://mml-book.github.io/)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What distinguishes DeepMind'\''s interview process from typical FAANG interviews?","options":["It has no coding rounds","It is more research-oriented and mathematically rigorous, with a higher ML bar","It focuses primarily on system design","It only requires a phone screen"],"correct":1,"explanation":"DeepMind'\''s interview is more research-oriented and mathematically rigorous than FAANG interviews. While the coding bar is similar to Google'\''s, the ML bar is significantly higher, and academic research experience is a major advantage."},{"question":"What is the key difference between Research Scientist and Research Engineer roles at DeepMind?","options":["Research Scientists only write papers while Research Engineers only write code","Research Scientists lead projects and publish papers; Research Engineers build infrastructure and contribute through implementation","There is no difference between the two roles","Research Engineers require a PhD while Research Scientists do not"],"correct":1,"explanation":"Research Scientists lead research projects, define questions, and publish papers. Research Engineers build the infrastructure and systems that make research possible, and contribute to research through implementation. Both involve deep ML work."},{"question":"What type of problems are common in DeepMind'\''s coding interviews?","options":["Simple string manipulation and basic loops","Algorithm-heavy problems involving mathematical or scientific computing, such as dynamic programming and numerical methods","Frontend UI implementation tasks","Database query optimization problems"],"correct":1,"explanation":"DeepMind'\''s coding interviews are algorithm-heavy, often involving mathematical or scientific computing problems. Expect questions on dynamic programming, graph algorithms, numerical methods, and data structure design with a research flavor."},{"question":"What does the ML breadth round at DeepMind test?","options":["Your expertise in a single ML subfield","Your knowledge across multiple ML areas including CV, NLP, RL, optimization, and probabilistic modeling in one interview","Your understanding of business metrics","Your coding speed and accuracy"],"correct":1,"explanation":"The breadth round tests your knowledge across ML — you might be asked about computer vision, NLP, reinforcement learning, optimization, probabilistic modeling, and neuroscience-inspired approaches all in one interview. DeepMind values researchers who can connect ideas across subfields."},{"question":"What quality does DeepMind particularly value in candidates regarding long-term thinking?","options":["Focus on quarterly business targets","Candidates who think about fundamental questions and solving intelligence, not just incremental improvements","Prioritizing short-term project delivery","Specializing in a single narrow technical area"],"correct":1,"explanation":"DeepMind is motivated by the goal of solving intelligence. Candidates who think about fundamental questions rather than just incremental improvements stand out. This long-term, ambitious thinking aligns with DeepMind'\''s research philosophy."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

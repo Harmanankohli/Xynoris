@@ -1,3 +1,12 @@
+---
+title: Edge and On-Device ML
+tags:
+  - ml-system-design
+  - infrastructure
+  - edge-ml
+  - "difficulty: intermediate"
+---
+
 # Edge and On-Device ML
 
 ## Why Edge ML
@@ -295,3 +304,8 @@ Edge ML comes up when discussing **latency-sensitive applications**, **privacy-p
 2. **What is the most effective compression technique?** — Quantization (INT8) for the best size/accuracy trade-off. For LLMs, GPTQ/AWQ INT4 quantization.
 3. **How do you update models on millions of devices?** — Staged rollout (1% → 10% → 100%), monitor crash rates and quality metrics, support rollback.
 4. **Can you fine-tune on-device?** — Yes, but only the last layers or adapter layers. Full fine-tuning is too expensive for mobile hardware.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the most effective compression technique for the best size/accuracy trade-off?","options":["Pruning","Knowledge distillation","Quantization to INT8","Neural architecture search"],"correct":2,"explanation":"Quantization to INT8 provides the best size/accuracy trade-off — 4x size reduction and 2-4x speed improvement with only 1-2% accuracy drop. For LLMs, GPTQ/AWQ INT4 quantization is preferred. Pruning and distillation are complementary but quantization is the first step."},{"question":"What is Apple\\'s Private Cloud Compute approach for handling requests too complex for on-device models?","options":["Process requests on standard cloud servers with encryption","Encrypted requests processed on stateless servers with no data retention, publicly auditable code, and cryptographic attestation","Send unencrypted requests to Apple\\'s data centers","Offload computation to nearby iPhones via peer-to-peer networking"],"correct":1,"explanation":"Private Cloud Compute ensures privacy through: no data retention (request processed then deleted), stateless servers (no persistent storage), publicly auditable code, and cryptographic attestation (device verifies server integrity). This extends on-device privacy guarantees to the cloud."},{"question":"What is the standard format for on-device LLM inference?","options":["ONNX Runtime Mobile","TFLite","GGUF optimized for CPU inference via llama.cpp","Core ML"],"correct":2,"explanation":"GGUF has become the standard for on-device LLM inference, with multiple quantization levels (Q4_K_M, Q5_K_M, etc.) optimized for CPU inference via llama.cpp. It supports efficient CPU-based inference without requiring GPU hardware."},{"question":"What are the three fundamental advantages of edge ML over cloud ML?","options":["Better accuracy, larger models, more training data","Latency (sub-10ms), privacy (data never leaves device), and offline capability","Lower cost, easier deployment, simpler architecture","Faster training, more features, better monitoring"],"correct":1,"explanation":"Edge ML trades model complexity for three key advantages: latency (no network round-trip, sub-10ms inference), privacy (data never leaves the device), and offline capability (works without connectivity). These are fundamental architectural trade-offs."},{"question":"What is the recommended strategy for updating models on millions of devices?","options":["Push updates to all devices simultaneously","Staged rollout (1% → 10% → 100%) with monitoring of crash rates and quality metrics, supporting rollback","Never update models after initial deployment","Let users manually download updates"],"correct":1,"explanation":"Staged rollout minimizes risk: start with 1% of devices, monitor crash rates and quality metrics, then gradually expand to 10% and 100%. Support instant rollback if issues are detected. This is critical because you cannot instantly switch models on all devices."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

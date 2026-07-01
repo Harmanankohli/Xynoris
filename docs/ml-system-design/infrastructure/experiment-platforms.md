@@ -1,3 +1,12 @@
+---
+title: Experiment Platforms
+tags:
+  - ml-system-design
+  - infrastructure
+  - experimentation
+  - "difficulty: intermediate"
+---
+
 # Experiment Platforms
 
 ## Why Build an Experiment Platform
@@ -286,3 +295,8 @@ Experiment platforms come up when discussing **A/B testing**, **safe model rollo
 2. **What if your experiment has network effects?** — Use cluster randomization (randomize at the community/group level) or switchback designs (alternate treatment and control periods).
 3. **How do you experiment on ML models specifically?** — Same A/B infrastructure, but additional concerns: model latency as a guardrail, feature store consistency, and gradual rollout with auto-rollback on metric degradation.
 4. **Bayesian vs. frequentist for experiments?** — Frequentist for regulatory/compliance needs (clear error rate guarantees). Bayesian for faster decisions with prior knowledge. Most companies use frequentist for simplicity.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is user-level randomization preferred over session-level for most A/B tests?","options":["User-level is faster to implement","User-level prevents within-user interference — the same user doesn\\'t see different treatments in different sessions","Session-level produces fewer samples","User-level requires less infrastructure"],"correct":1,"explanation":"User-level randomization ensures each user consistently sees the same treatment, preventing interference where the same user experiences different variants across sessions. This gives cleaner causal estimates, though it has higher variance per user than session-level assignment."},{"question":"What is the purpose of a long-term holdout group in an experiment platform?","options":["To reduce the cost of experiments","Reserve 5-10% of users who never receive any treatment to measure cumulative experiment drift and catch long-term negative effects","To serve as a control group for individual experiments","To test experimental infrastructure"],"correct":1,"explanation":"A long-term holdout (5-10% of users never receiving treatment) measures the cumulative effect of all experiments over time. It catches cases where individual experiments show positive short-term metrics but collectively degrade long-term user experience."},{"question":"What is the key advantage of sequential testing over traditional fixed-sample A/B tests?","options":["It requires fewer metrics to track","It allows checking results continuously while controlling false positive rates, enabling early stopping for success or futility","It eliminates the need for randomization","It produces more accurate results than fixed-sample tests"],"correct":1,"explanation":"Sequential testing methods (mSPRT, always-valid confidence sequences) produce p-values valid at every look, not just the planned endpoint. This enables early stopping when the treatment is clearly winning or has no chance of reaching significance, without inflating false positive rates."},{"question":"What is CUPED and why did LinkedIn pioneer its use?","options":["A new type of neural network for recommendation systems","Covariate-adjusted variance reduction using pre-experiment data to increase experiment sensitivity","A data pipeline framework for experiment logging","A dashboard tool for visualizing A/B test results"],"correct":1,"explanation":"CUPED (Controlled-experiment Using Pre-Experiment Data) reduces variance by adjusting for pre-experiment covariates (e.g., user activity before the experiment). This increases statistical power, allowing experiments to detect smaller effects with the same sample size."},{"question":"What should you check before analyzing A/B test results to validate the experiment?","options":["Only the primary metric","Sample Ratio Mismatch (SRM) — verify the observed traffic split matches the designed split","All secondary metrics first","The p-value of the control group"],"correct":1,"explanation":"Sample Ratio Mismatch (SRM) checks whether the observed traffic split matches the designed split (e.g., 50/50). If you designed 50/50 but observe 48/52, something is wrong — likely a bug in assignment or filtering. Analyzing results from a broken experiment produces unreliable conclusions."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

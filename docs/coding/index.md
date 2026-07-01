@@ -1,3 +1,140 @@
+---
+title: Coding for ML Interviews
+tags:
+  - coding
+  - "difficulty: intermediate"
+---
+
 # Coding for ML Interviews
 
-Python, implement-from-scratch, DSA, and SQL.
+## TL;DR
+
+Python libraries, implement-from-scratch challenges, data structures & algorithms for ML, and SQL — everything you need to ace the coding rounds of ML interviews. This section bridges the gap between "I understand the theory" and "I can write the code."
+
+## Why This Section Matters
+
+ML coding interviews are different from generic software engineering interviews. You'll be asked to implement algorithms from scratch (no sklearn), optimize data pipelines (pandas/numpy), solve ML-flavored DSA problems, and write SQL for data analysis. The bar is clean, correct, efficient code — not just pseudocode.
+
+!!! tip "The Most Common Mistake"
+    Candidates who ace theory questions but fumble the coding round. Interviewers want to see you write real, runnable Python — not whiteboard pseudocode. Practice implementing algorithms from scratch until the code flows naturally.
+
+## Self-Assessment
+
+1. **Implement linear regression from scratch using only NumPy — gradient descent, not closed-form.**
+   → [Linear Regression from Scratch](implement-from-scratch/linear-regression.md)
+
+2. **Write a BPE tokenizer that can encode and decode text.**
+   → [BPE Tokenizer](genai-from-scratch/bpe-tokenizer.md)
+
+3. **Implement top-p (nucleus) sampling given a logits vector.**
+   → [Sampling Strategies](genai-from-scratch/sampling-strategies.md)
+
+4. **Write a SQL query using window functions to compute a rolling average.**
+   → [Window Functions](sql-for-ml/window-functions.md)
+
+5. **Implement KV-cache for transformer inference.**
+   → [KV-Cache](genai-from-scratch/kv-cache.md)
+
+## Subsections
+
+### [:material-language-python: Python for ML](python-for-ml/numpy-essentials.md)
+
+The four libraries that power 90% of ML work: NumPy for numerical computing, Pandas for data manipulation, PyTorch for deep learning, and scikit-learn for classical ML. Cheat-sheet style — function signatures, common patterns, and gotchas.
+
+**Key takeaway:** Know NumPy broadcasting rules, Pandas groupby/merge patterns, PyTorch tensor operations and autograd, and scikit-learn's fit/predict/transform API. These come up in every coding round.
+
+**Pages:**
+
+- [NumPy Essentials](python-for-ml/numpy-essentials.md) — Broadcasting, vectorization, common operations
+- [Pandas Essentials](python-for-ml/pandas-essentials.md) — DataFrames, groupby, merge, pivot, performance tips
+- [PyTorch Essentials](python-for-ml/pytorch-essentials.md) — Tensors, autograd, nn.Module, training loops
+- [Scikit-Learn Patterns](python-for-ml/scikit-learn-patterns.md) — Pipelines, transformers, custom estimators
+
+---
+
+### [:material-hammer-wrench: Implement from Scratch](implement-from-scratch/linear-regression.md)
+
+Classic ML algorithms implemented from scratch using only NumPy. Each page includes clean code, step-by-step explanation, complexity analysis, and "what the interviewer is testing."
+
+**Key takeaway:** Interviewers test whether you understand the *mechanics* — not just the API call. Implementing backpropagation by hand proves you understand how gradients flow. Implementing a decision tree proves you understand information gain.
+
+**Pages:**
+
+- [Linear Regression](implement-from-scratch/linear-regression.md) — Gradient descent, closed-form, convergence
+- [Logistic Regression](implement-from-scratch/logistic-regression.md) — Sigmoid, cross-entropy, binary classification
+- [Decision Tree](implement-from-scratch/decision-tree.md) — Information gain, Gini impurity, pruning
+- [K-Means](implement-from-scratch/kmeans.md) — Centroid initialization, convergence, K-Means++
+- [Neural Network](implement-from-scratch/neural-network.md) — Forward pass, backpropagation, training loop
+- [Attention Mechanism](implement-from-scratch/attention-mechanism.md) — Scaled dot-product attention, multi-head
+- [Transformer Block](implement-from-scratch/transformer-block.md) — Self-attention + FFN + residual + LayerNorm
+- [Training Loop](implement-from-scratch/training-loop.md) — Gradient accumulation, mixed precision, checkpointing
+
+---
+
+### [:material-code-braces: GenAI from Scratch](genai-from-scratch/bpe-tokenizer.md)
+
+LLM-specific implementations that come up in GenAI coding rounds. These are distinct from classic ML implementations — they test your understanding of how LLMs actually work under the hood.
+
+**Key takeaway:** BPE tokenization, KV-cache, and sampling strategies are the most frequently asked GenAI coding problems. If you can implement these three, you'll handle most GenAI coding interviews.
+
+**Pages:**
+
+- [BPE Tokenizer](genai-from-scratch/bpe-tokenizer.md) — Byte-Pair Encoding from scratch, vocabulary building
+- [KV-Cache](genai-from-scratch/kv-cache.md) — Key-value cache for autoregressive inference
+- [Sampling Strategies](genai-from-scratch/sampling-strategies.md) — Greedy, top-k, top-p, temperature scaling
+- [Beam Search](genai-from-scratch/beam-search.md) — Beam search with length normalization
+- [RoPE Encoding](genai-from-scratch/rope-encoding.md) — Rotary Position Embedding implementation
+- [LoRA Layer](genai-from-scratch/lora-layer.md) — Low-rank adaptation as nn.Module wrapper
+- [Vector Search](genai-from-scratch/vector-search.md) — LSH, HNSW, approximate nearest neighbor
+
+---
+
+### [:material-graph: DSA for ML](dsa-for-ml/arrays-strings.md)
+
+Data structures and algorithms problems that appear specifically in ML interviews — not generic LeetCode, but problems flavored with ML context (processing embeddings, implementing algorithms used in ML systems, handling large-scale data).
+
+**Key takeaway:** ML interviews often combine DSA with ML knowledge. You might be asked to implement a trie for autocomplete, a priority queue for beam search, or graph algorithms for knowledge graphs.
+
+**Pages:**
+
+- [Arrays & Strings](dsa-for-ml/arrays-strings.md) — Vectorized operations, sliding window, two pointers
+- [Trees & Graphs](dsa-for-ml/trees-graphs.md) — BST, tries, BFS/DFS, topological sort
+- [Dynamic Programming](dsa-for-ml/dynamic-programming.md) — Memoization, tabulation, sequence alignment
+- [Sorting & Searching](dsa-for-ml/sorting-searching.md) — Binary search variants, merge sort, quickselect
+- [Common Patterns](dsa-for-ml/common-patterns.md) — Sliding window, two pointers, heap patterns
+
+---
+
+### [:material-database: SQL for ML](sql-for-ml/window-functions.md)
+
+SQL problems typical of ML data science rounds — window functions for time-series features, aggregation patterns for dataset construction, and data manipulation for feature engineering.
+
+**Key takeaway:** Window functions (ROW_NUMBER, RANK, LAG, LEAD, running aggregates) are the most important SQL concept for ML interviews. They're used to compute features over time, build training datasets, and analyze model performance.
+
+**Pages:**
+
+- [Window Functions](sql-for-ml/window-functions.md) — ROW_NUMBER, RANK, LAG, LEAD, running aggregates
+- [Aggregation Patterns](sql-for-ml/aggregation-patterns.md) — GROUP BY, HAVING, conditional aggregation, pivoting
+- [Data Manipulation](sql-for-ml/data-manipulation.md) — JOINs, CTEs, subqueries, CASE WHEN
+
+## Recommended Reading Order
+
+1. **Python for ML** — refresh library knowledge (reference as needed)
+2. **Implement from Scratch** — start with linear/logistic regression, then trees, then neural nets
+3. **GenAI from Scratch** — BPE tokenizer → KV-cache → sampling strategies
+4. **DSA for ML** — practice problems by pattern
+5. **SQL for ML** — window functions first, then aggregation patterns
+
+## Connections to Other Sections
+
+| Coding Topic | Connects To |
+|---|---|
+| Linear Regression from Scratch | [Linear Regression](../ml-fundamentals/supervised-learning/linear-regression.md) |
+| Neural Network from Scratch | [Backpropagation](../deep-learning/neural-network-basics/backpropagation.md) |
+| Attention Mechanism from Scratch | [Attention Mechanisms](../deep-learning/architectures/attention-mechanisms.md) |
+| Transformer Block from Scratch | [Transformers](../deep-learning/architectures/transformers.md) |
+| BPE Tokenizer | [Tokenization Deep Dive](../genai/llm-internals/tokenization-deep-dive.md) |
+| KV-Cache | [KV-Cache Theory](../genai/llm-internals/kv-cache.md) |
+| Sampling Strategies | [Decoding Strategies](../genai/llm-internals/decoding-strategies.md) |
+| LoRA Layer | [LoRA & PEFT](../nlp/fine-tuning/lora-peft.md) |
+| Vector Search | [Vector Databases](../genai/rag/vector-databases.md) |

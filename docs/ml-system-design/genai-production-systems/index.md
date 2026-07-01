@@ -1,3 +1,11 @@
+---
+title: GenAI Production Systems
+tags:
+  - ml-system-design
+  - genai
+  - "difficulty: beginner"
+---
+
 # GenAI Production Systems
 
 ## Overview

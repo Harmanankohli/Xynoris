@@ -1,3 +1,12 @@
+---
+title: Requirements & Scope
+tags:
+  - ml-system-design
+  - framework
+  - requirements
+  - "difficulty: beginner"
+---
+
 # Requirements & Scope
 
 The first 5 minutes of any ML system design interview set the trajectory for the entire session. Requirements clarification isn't bureaucratic overhead — it's the step that determines whether you're solving the right problem. A perfect model optimizing the wrong objective is worthless. A "good enough" model solving a precisely defined problem ships and creates value.
@@ -327,3 +336,10 @@ These are the most common ways candidates fail at this step.
 > Let me summarize: we're building a real-time fraud detection system at 30K peak TPS, 50ms latency budget, optimizing for fraud recall with a false positive guardrail, dealing with delayed labels. I'll focus on the model and feature pipeline — shall I start with features? *(Synthesis: demonstrates the transition from requirements to design)*"
 
 This response takes 3–4 minutes and covers the critical requirements. Notice how each question constrains the subsequent design. The candidate hasn't mentioned a single model name — and that's exactly right at this stage.
+
+---
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"In an ML system design interview, why is it better to spend 3-5 minutes on requirements before discussing model architecture?","options":["It wastes time so the interviewer sees you are thorough","It ensures you solve the right problem and constrains downstream design choices","Interviewers grade requirements questions separately from the design","It lets you show off knowledge of business metrics"],"correct":1,"explanation":"Requirements clarification determines whether you are solving the right problem. Every answer constrains subsequent design choices — a 50ms latency budget eliminates deep neural nets, and a 10B-item catalog requires ANN retrieval. Solving the wrong problem perfectly is worthless."},{"question":"Which of the following is a non-functional requirement for an ML system?","options":["The model ranks top-K items from a catalog","The API must return predictions within 200ms at p99","The system optimizes for purchase probability","The model accepts user context and outputs product IDs"],"correct":1,"explanation":"Non-functional requirements describe how the system behaves in production — latency, availability, scale, cost, and privacy. The other options are functional requirements that describe what the system does (task type, I/O, objective)."},{"question":"Given 100M monthly active users each making 5 requests per day, what is the approximate peak QPS (assuming a 3-5x peak multiplier)?","options":["~5,800 QPS","~17,000-29,000 QPS","~500,000 QPS","~100,000 QPS"],"correct":1,"explanation":"Daily requests = 100M × 5 = 500M. Average QPS = 500M / 86,400 ≈ 5,800. Applying a 3-5x peak multiplier gives 17,000-29,000 QPS. The average QPS alone (5,800) is not the peak."},{"question":"What are the three variants of the cold-start problem that should all be addressed during requirements?","options":["Model cold start, feature cold start, data cold start","New users, new items, new platform","Slow users, fast users, inactive users","Training cold start, serving cold start, monitoring cold start"],"correct":1,"explanation":"The three cold-start variants are new users (no interaction history), new items (no engagement signals), and new platform (no data at all). Each requires different solutions — demographics or popularity for new users, content-based features for new items, and transfer learning for new platforms."},{"question":"A candidate spends 10 minutes asking clarifying questions without synthesizing answers. What anti-pattern does this demonstrate?","options":["Jumping to the model","Asking too many questions","Ignoring non-functional requirements","No scope"],"correct":1,"explanation":"Asking too many questions without synthesis wastes time and turns the interview into an interrogation. The fix is to ask 5-6 high-impact questions, then summarize your understanding of the problem and constraints before transitioning into design."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

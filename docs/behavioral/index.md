@@ -1,3 +1,10 @@
+---
+title: Behavioral Interview Prep
+tags:
+  - behavioral
+  - "difficulty: beginner"
+---
+
 # Behavioral Interview Prep
 
 Behavioral interviews evaluate how you've handled real situations in the past as a predictor of future performance. For ML roles, these interviews carry significant weight — often 30-40% of your evaluation. Technical skills get you to the onsite; behavioral performance determines whether you get the offer.

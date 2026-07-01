@@ -1,3 +1,12 @@
+---
+title: Dating and Social Matching System
+tags:
+  - ml-system-design
+  - marketplace
+  - matching
+  - "difficulty: advanced"
+---
+
 # Dating and Social Matching System
 
 ## Problem Statement
@@ -390,6 +399,11 @@ Ensure feed isn't all the same "type":
 - Pure popularity-based systems (self-fulfilling prophecies)
 - Ignoring the exploration-exploitation tradeoff
 - Not accounting for user intent (casual vs serious)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why must dating apps optimize for reciprocal interest rather than one-sided attraction?","options":["One-sided attraction is too computationally expensive","A match requires both users to swipe right — showing profiles where only one side is interested wastes both users\\' time","Reciprocal interest is easier to predict","Dating apps don\\'t need to consider both sides"],"correct":1,"explanation":"Reciprocal interest prediction computes P(match) = P(A swipes right on B) × P(B swipes right on A). Optimizing for mutual interest prevents wasting user time on matches that will never materialize, improving engagement and retention."},{"question":"What is the primary problem with ELO-like attractiveness scoring systems in dating apps?","options":["They are too computationally expensive","They create a \\\"rich get richer\\\" dynamic where popular users get all attention, making the platform unusable for most users","They cannot handle new users","They are inaccurate for all users"],"correct":1,"explanation":"ELO-like systems concentrate attention on top-rated users, creating inequality where the bottom 50% of users get very few matches. This makes the platform unusable for most users, driving churn. Fairness mechanisms like visibility equity and popularity damping are needed."},{"question":"What exploration strategy helps prevent filter bubbles in dating apps?","options":["Only showing users similar to those they\\'ve swiped right on","Reserving 10-20% of feed slots for diverse profiles, using multi-armed bandit approaches (ε-greedy, UCB, Thompson Sampling)","Removing all personalization","Showing only popular profiles"],"correct":1,"explanation":"Exploration prevents filter bubbles by showing diverse profiles. ε-greedy explores randomly with probability ε, UCB explores uncertain profiles, and Thompson Sampling balances exploration and exploitation. This helps users discover preferences they didn\\'t know they had."},{"question":"What is the cold start problem for new users in dating apps and how is it solved?","options":["New users have too many matches — solved by limiting visibility","New users have no swipe history or preference model — solved with onboarding surveys, popular profile initial display, profile features, and rapid learning from first swipes","New users always churn immediately","Cold start doesn\\'t affect dating apps"],"correct":1,"explanation":"Cold start means no preference model and no engagement signals. Solutions include: onboarding survey for explicit preferences, showing popular profiles initially, using profile features (photos, bio) for initial matching, and rapidly learning from the first few swipes to update preferences."},{"question":"What metric hierarchy should dating apps optimize beyond just match rate?","options":["Only DAU/MAU matters","Matches → conversations → dates — optimizing for matches alone doesn\\'t capture real-world relationship success","Only revenue from premium features","Only time spent on the app"],"correct":1,"explanation":"The funnel metrics hierarchy matters: matches alone don\\'t capture quality. Conversation rate (% matches that lead to messages) and date rate (% users who go on dates) are better indicators of platform success. Optimizing only for matches can encourage low-quality connections."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>
 
 ---
 

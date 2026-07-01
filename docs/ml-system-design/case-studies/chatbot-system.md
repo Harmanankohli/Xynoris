@@ -1,3 +1,12 @@
+---
+title: Design a Chatbot System
+tags:
+  - ml-system-design
+  - case-studies
+  - chatbot
+  - "difficulty: advanced"
+---
+
 # Design a Chatbot System
 
 ## Problem Statement
@@ -283,3 +292,8 @@ User message arrives (1M conversations/day, ~50 turns avg, ~50M turns/day ≈ 58
 | 19-23 min | Safety & Quality | Hallucination mitigation, safety classifier, PII detection |
 | 23-27 min | Serving & Scale | vLLM continuous batching, 500ms TTFT, session store, auto-scaling |
 | 27-30 min | Evaluation & Iteration | Human evaluation, CSAT feedback loop, knowledge freshness monitoring |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why does the chatbot system use RAG (Retrieval-Augmented Generation) instead of pure generative responses?","options":["RAG is faster than pure generation","RAG grounds responses in retrieved knowledge base documents, reducing hallucination and ensuring factual accuracy for customer support","RAG eliminates the need for a safety classifier","RAG requires less training data than fine-tuning a generative model"],"correct":1,"explanation":"Pure generative chatbots hallucinate confidently. RAG retrieves relevant knowledge base passages and conditions the LLM response on them, grounding answers in factual content and reducing the risk of fabricated information."},{"question":"How does the system detect user frustration and what action does it take?","options":["It measures response latency and escalates if the bot is slow","It detects repeated questions, negative sentiment trajectory, and explicit frustration signals, then auto-escalates to a human agent","It asks the user to rate their satisfaction after every turn","It transfers to a human only when the user explicitly requests it"],"correct":1,"explanation":"Frustration is detected through repeated intents (same question 3+ times), declining sentiment over turns, and explicit signals like this is useless. When detected, the system auto-escalates to a human agent with full conversation context."},{"question":"What retrieval fusion strategy does the system use to combine dense and sparse search results?","options":["Simple average of scores from both retrievers","Reciprocal Rank Fusion (RRF) to merge dense embedding and BM25 sparse results","Always prefer dense retrieval results over sparse","Random selection between dense and sparse results"],"correct":1,"explanation":"RRF merges results from dense retrieval (semantic similarity via embeddings) and sparse retrieval (exact keyword matches via BM25) by combining their rank positions. This captures both semantic relevance and exact keyword matches."},{"question":"Why is the safety classifier run on LLM-generated responses before they are sent to users?","options":["To improve the grammatical quality of responses","To detect and block harmful content, hallucination risks, PII leakage, and policy violations before the user sees them","To reduce the latency of response delivery","To classify the intent of the user message"],"correct":1,"explanation":"LLMs can generate harmful content, leak PII, or produce hallucinated advice with high confidence. The safety classifier acts as a guardrail, blocking responses that exceed an unsafe category threshold and generating safe fallbacks instead."},{"question":"How does the system handle multi-turn conversations that exceed LLM context limits?","options":["It starts a new conversation and loses previous context","It summarizes older turns into condensed context every 5 turns, maintains a structured state object, and uses a sliding window of the last 5 full turns plus the state summary","It truncates the earliest turns without summarization","It increases the LLM context window dynamically"],"correct":1,"explanation":"Long conversations are managed by periodically summarizing older turns into a condensed representation, maintaining a structured JSON state with key entities and decisions, and feeding the LLM the last 5 full turns plus the summary to stay within context limits."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

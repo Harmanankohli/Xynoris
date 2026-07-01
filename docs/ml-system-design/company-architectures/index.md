@@ -1,3 +1,11 @@
+---
+title: Company ML Architectures
+tags:
+  - ml-system-design
+  - company-architectures
+  - "difficulty: beginner"
+---
+
 # Company ML Architectures
 
 How top companies build ML systems — deep dives into architecture, infrastructure, and engineering culture.

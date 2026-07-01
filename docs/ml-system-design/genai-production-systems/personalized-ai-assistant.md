@@ -1,3 +1,12 @@
+---
+title: Personalized AI Assistant
+tags:
+  - ml-system-design
+  - genai
+  - personalization
+  - "difficulty: advanced"
+---
+
 # Personalized AI Assistant
 
 ## Problem Statement
@@ -364,3 +373,8 @@ graph TB
 - No user control over memory (trust erosion)
 - Ignoring context limits (memories crowd out task context)
 - Same personalization across devices (voice needs different adaptation than web)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What are the four types of memory in a personalized AI assistant?","options":["Cache, buffer, database, and file storage","Episodic, semantic, procedural, and relational","Short-term, medium-term, long-term, and permanent","User, system, context, and session memory"],"correct":1,"explanation":"Episodic memory stores specific interactions (vector DB), semantic memory stores facts and preferences (key-value store), procedural memory stores how the user likes things done, and relational memory stores relationships between entities (graph store)."},{"question":"What is the recommended token budget allocation for personalization context?","options":["System prompt 50%, memories 50%","System prompt 10%, memories 25%, conversation history 40%, task context 25%","Equal allocation across all context types","Conversation history 80%, everything else 20%"],"correct":1,"explanation":"The recommended allocation reserves 10% for system prompt, 25% for memories, 40% for conversation history, and 25% for task context, with 20% of the total window reserved for response generation. This prevents memories from crowding out task context."},{"question":"How should contradictory memories be resolved?","options":["Always trust the oldest memory","Delete both and start fresh","Recency wins, explicit corrections override, with confidence scoring","Average the conflicting values"],"correct":2,"explanation":"Contradictions are resolved by recency (newer memories take precedence), explicit corrections (user-stated overrides inferred facts), and confidence scoring (higher-confidence memories are preferred). This prevents stale information from overriding current preferences."},{"question":"What privacy category requires explicit user consent before storing?","options":["Communication preferences and topic interests","Passwords, financial account numbers, and health information","Personal relationships, work context, location, and calendar data","Expertise level and output format preferences"],"correct":2,"explanation":"The CONSENT_REQUIRED category includes personal relationships, work context/employer, location information, and calendar/schedule. These are sensitive but not inherently private — the user may want the assistant to know them, but only with explicit permission."},{"question":"What is the expected improvement in task completion from personalization, based on A/B testing?","options":["1-5% improvement","5-10% improvement","15-25% improvement","50%+ improvement"],"correct":2,"explanation":"A/B testing personalized vs generic assistant over 14 days with 1000+ users shows expected 15-25% improvement in task completion and 10-20% improvement in retention. This demonstrates the significant business value of personalization."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

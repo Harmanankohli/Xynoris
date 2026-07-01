@@ -1,3 +1,128 @@
+---
+title: Deep Learning
+tags:
+  - deep-learning
+  - "difficulty: intermediate"
+---
+
 # Deep Learning
 
-Neural network architectures and training techniques.
+## TL;DR
+
+Neural network architectures, optimization techniques, and training practices — from perceptrons to transformers to distributed training. This section covers everything you need to understand, implement, and debug deep learning models in interviews and production.
+
+## Why This Section Matters
+
+Deep learning powers the most impactful ML systems today: LLMs, image recognition, speech synthesis, recommendation engines, and autonomous vehicles. Interviewers test both conceptual understanding ("explain backpropagation") and practical skills ("your model isn't converging — debug it").
+
+!!! tip "The Most-Asked Topic"
+    Transformers and attention mechanisms are now the single most-asked deep learning topic in interviews. If you only deep-dive into one area, make it the [Transformers](architectures/transformers.md) page.
+
+## Self-Assessment
+
+1. **Walk through backpropagation on a 3-layer network — what's the computational complexity?**
+   → [Backpropagation](neural-network-basics/backpropagation.md)
+
+2. **Why does Adam converge faster than vanilla SGD? What are its failure modes?**
+   → [Adam & Beyond](optimization/adam-and-beyond.md)
+
+3. **Explain multi-head attention — why multiple heads instead of one big head?**
+   → [Attention Mechanisms](architectures/attention-mechanisms.md)
+
+4. **Your training loss is oscillating wildly. What are the likely causes and fixes?**
+   → [Debugging DL Models](debugging-dl-models.md)
+
+5. **When would you use transfer learning vs. training from scratch?**
+   → [Transfer Learning](training-practices/transfer-learning.md)
+
+## Subsections
+
+### [:material-brain: Neural Network Basics](neural-network-basics/perceptrons-mlps.md)
+
+The foundations of deep learning. How neurons compute, how activations introduce non-linearity, how backpropagation trains networks, how loss functions define objectives, and how weight initialization affects training stability.
+
+**Key takeaway:** Backpropagation is just the chain rule applied recursively through a computational graph. Understanding this makes everything else — from vanilla MLPs to transformers — click.
+
+**Pages:**
+
+- [Perceptrons & MLPs](neural-network-basics/perceptrons-mlps.md) — Single neurons, feedforward networks, universal approximation
+- [Activation Functions](neural-network-basics/activation-functions.md) — ReLU, GELU, Swish, softmax, vanishing gradients
+- [Backpropagation](neural-network-basics/backpropagation.md) — Chain rule, computational graphs, step-by-step numerical example
+- [Loss Functions](neural-network-basics/loss-functions.md) — Cross-entropy, MSE, contrastive, triplet, focal loss
+- [Weight Initialization](neural-network-basics/weight-initialization.md) — Xavier, He, why initialization matters
+
+---
+
+### [:material-chart-line: Optimization](optimization/sgd-variants.md)
+
+Training neural networks is optimization in a high-dimensional, non-convex landscape. These pages cover the optimizers, learning rate strategies, and normalization techniques that make training work in practice.
+
+**Key takeaway:** Adam is the default optimizer, but SGD with momentum often generalizes better for vision tasks. Learning rate schedules (warmup + cosine decay) are standard for transformer training.
+
+**Pages:**
+
+- [SGD Variants](optimization/sgd-variants.md) — Momentum, Nesterov, mini-batch SGD
+- [Adam & Beyond](optimization/adam-and-beyond.md) — Adam, AdamW, LAMB, AdaFactor, when each shines
+- [Learning Rate Schedules](optimization/learning-rate-schedules.md) — Warmup, cosine decay, one-cycle, cyclical LR
+- [Batch Normalization](optimization/batch-normalization.md) — BatchNorm, LayerNorm, GroupNorm, RMSNorm
+
+---
+
+### [:material-layers: Architectures](architectures/cnns.md)
+
+The major neural network architectures that power modern AI. From CNNs for images to RNNs for sequences to transformers for everything — plus specialized architectures for graphs, generation, and attention.
+
+**Key takeaway:** Transformers replaced RNNs because attention is parallelizable and captures long-range dependencies. Understanding the transformer architecture (positional encoding, multi-head attention, feed-forward layers, decoder masking) is the single most important DL topic for interviews.
+
+**Pages:**
+
+- [CNNs](architectures/cnns.md) — Convolution, pooling, ResNet, EfficientNet, modern vision backbones
+- [RNNs, LSTMs, GRUs](architectures/rnns-lstms-grus.md) — Sequential processing, gating mechanisms, vanishing gradients
+- [Transformers](architectures/transformers.md) — Self-attention, positional encoding, encoder-decoder, decoder-only
+- [Attention Mechanisms](architectures/attention-mechanisms.md) — Dot-product, additive, multi-head, cross-attention, self-attention
+- [Graph Neural Networks](architectures/graph-neural-networks.md) — Message passing, GCN, GAT, graph-level tasks
+- [Autoencoders & VAEs](architectures/autoencoders-vaes.md) — Latent spaces, reconstruction loss, ELBO, generative models
+
+---
+
+### [:material-hammer-wrench: Training Practices](training-practices/data-augmentation.md)
+
+The practical skills that separate research prototypes from production models. Data augmentation, regularization, transfer learning, mixed precision, and distributed training — the techniques that make large-scale training work.
+
+**Key takeaway:** Transfer learning is the default for most applied ML problems. Start with a pre-trained model, fine-tune on your data. Only train from scratch if you have massive domain-specific data and no good pre-trained model.
+
+**Pages:**
+
+- [Data Augmentation](training-practices/data-augmentation.md) — Image, text, and audio augmentation strategies
+- [Dropout & Regularization](training-practices/dropout-regularization.md) — Dropout, weight decay, early stopping, label smoothing
+- [Transfer Learning](training-practices/transfer-learning.md) — Pre-training, fine-tuning, feature extraction, domain adaptation
+- [Mixed Precision](training-practices/mixed-precision.md) — FP16, BF16, loss scaling, AMP
+- [Distributed Training](training-practices/distributed-training.md) — Data parallelism, model parallelism, FSDP, DeepSpeed
+
+---
+
+### [:material-bug: Debugging DL Models](debugging-dl-models.md)
+
+When things go wrong — and they will — you need a systematic approach to diagnose and fix. This page covers the most common failure modes and their solutions.
+
+**Key takeaway:** Most DL bugs fall into a few categories: data issues (wrong labels, leakage), training issues (learning rate, batch size), and architecture issues (gradient flow, capacity). Start with the simplest possible model and add complexity incrementally.
+
+## Recommended Reading Order
+
+1. **Neural Network Basics** — understand how networks compute and learn
+2. **Optimization** — how to train effectively
+3. **Architectures** — CNNs → RNNs → Transformers → specialized architectures
+4. **Training Practices** — production-grade training techniques
+5. **Debugging** — when things go wrong (reference as needed)
+
+## Connections to Other Sections
+
+| Deep Learning Topic | Connects To |
+|---|---|
+| Backpropagation | [Computational Graphs](../math-foundations/calculus/computational-graphs.md), [Matrix Calculus](../math-foundations/linear-algebra/matrix-calculus.md) |
+| Loss Functions | [Entropy & KL Divergence](../math-foundations/information-theory/entropy-kl-divergence.md) |
+| Transformers | [LLM Internals](../genai/llm-internals/index.md), [Attention from Scratch](../coding/implement-from-scratch/attention-mechanism.md) |
+| Transfer Learning | [LoRA & PEFT](../nlp/fine-tuning/lora-peft.md) |
+| Autoencoders & VAEs | [Information-Theoretic ML](../math-foundations/information-theory/information-theoretic-ml.md) |
+| Batch Normalization | [Implement: Neural Network](../coding/implement-from-scratch/neural-network.md) |
+| Distributed Training | [Model Parallelism](../genai/inference-optimization/model-parallelism.md) |

@@ -1,3 +1,12 @@
+---
+title: Ad Auction Design
+tags:
+  - ml-system-design
+  - ads
+  - auction-design
+  - "difficulty: advanced"
+---
+
 # Ad Auction Design
 
 ## Problem Statement
@@ -480,3 +489,8 @@ Some platforms use a two-stage approach:
 4. **Reserve pricing** is a powerful tool for revenue optimization — don't forget it in auction design
 5. **Multi-slot auctions** introduce position bias that must be modeled and accounted for
 6. **Long-term ecosystem health** matters more than short-term revenue — an auction that bleeds advertisers dry is a bad auction
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"In a GSP auction, how is the price paid by an advertiser at position i calculated?","options":["Their own bid amount","The bid of the advertiser at position i+1","(Ad Rank of advertiser at i+1 / Quality Score of advertiser at i) + $0.01","The average bid across all advertisers"],"correct":2,"explanation":"GSP charges each advertiser the minimum bid needed to maintain their position. This is computed as the next advertiser Ad Rank divided by the winner Quality Score, plus one cent."},{"question":"Which auction mechanism makes truthful bidding a dominant strategy?","options":["Generalized Second-Price (GSP)","First-Price Auction","VCG (Vickrey-Clarke-Groves) Mechanism","Reserve Price Auction"],"correct":2,"explanation":"VCG is strategy-proof, meaning each advertiser maximizes their utility by bidding their true value. GSP does not have this property, and first-price auctions incentivize bid shading."},{"question":"Why did the display ad industry shift from second-price to first-price auctions around 2019?","options":["First-price auctions are simpler to implement","Header bidding allowed bidders to see clearing prices and game second-price auctions, making first-price more transparent","Second-price auctions were banned by regulators","First-price auctions always generate more revenue"],"correct":1,"explanation":"Header bidding created bid-passing where bidders could observe clearing prices and exploit second-price auctions. First-price auctions became preferred for their transparency and simpler mechanics, despite requiring bid shading."},{"question":"What is the primary purpose of Quality Score in ad auctions?","options":["To increase the platform revenue per impression","To align incentives by rewarding relevant ads with lower costs and better positions","To prevent advertisers from bidding above a maximum threshold","To reduce the computational cost of running the auction"],"correct":1,"explanation":"Quality Score creates a virtuous cycle: relevant ads get better positions at lower costs, improving user experience and advertiser ROI. A $1 bid with quality score 2.0 beats a $1.50 bid with quality score 1.0."},{"question":"How does the cascade model describe user attention in multi-slot ad auctions?","options":["Users click on all ads with equal probability regardless of position","Users view ads top-to-bottom and clicking an ad above reduces examination of ads below","Users randomly select which ad to examine first","Users always examine all ads before clicking any"],"correct":1,"explanation":"The cascade model captures that users view ads sequentially from top to bottom. Clicking an ad at a higher position reduces the probability that ads below it are even examined, creating position-dependent click probabilities."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

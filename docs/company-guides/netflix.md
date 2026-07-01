@@ -1,3 +1,11 @@
+---
+title: Netflix ML Interview Guide
+tags:
+  - company-guides
+  - netflix
+  - "difficulty: intermediate"
+---
+
 # Netflix ML Interview Guide
 
 Netflix is a data-driven company where ML powers the recommendation engine, content personalization, streaming quality optimization, and content acquisition strategy. The interview process is known for being unique — highly collaborative, low on competitive coding, and focused on real-world problem solving.
@@ -77,3 +85,8 @@ Netflix uses Python, PyTorch, Jupyter notebooks, Spark, and their internal ML pl
 - [Metaflow ML Framework](https://metaflow.org/)
 - [Netflix Recommendation System papers](https://research.netflix.com/research-area/recommendations)
 - [Interpretable Machine Learning by Christoph Molnock](https://christophm.github.io/interpretable-ml-book/)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is Netflix'\''s most distinctive interview stage?","options":["A live coding competition","A take-home assignment where you build a complete ML solution over several days","A group whiteboard session","A timed algorithm quiz"],"correct":1,"explanation":"Netflix'\''s most distinctive stage is the take-home assignment — you receive a real-world ML problem with a dataset and several days to build a complete solution. The evaluation focuses on your approach, not just accuracy."},{"question":"What does Netflix evaluate most in the take-home assignment?","options":["Only the final model accuracy score","Your approach to data exploration, feature engineering, model selection, evaluation methodology, and code quality","How quickly you submit the assignment","Whether you use Netflix'\''s internal tools"],"correct":1,"explanation":"Netflix evaluates the full ML workflow — data exploration, feature engineering, model selection, evaluation methodology, and code quality. A polished write-up explaining your decisions and trade-offs is also important."},{"question":"What is a key aspect of Netflix'\''s culture fit round?","options":["It is a casual conversation with no impact on hiring","Candidates are genuinely screened out on culture — interviewers challenge assumptions and push back on ideas","It only evaluates technical skills","It assesses knowledge of Netflix shows and movies"],"correct":1,"explanation":"Netflix'\''s culture round is not a soft round — candidates are genuinely screened out on culture. Interviewers will challenge your assumptions and push back on your ideas. This reflects Netflix'\''s culture of candid feedback and direct communication."},{"question":"What seniority level does Netflix primarily hire for ML engineering roles?","options":["Entry-level and new graduates","Mid-level engineers with 2–3 years of experience","Senior engineers (L5+ equivalent) with 5+ years of experience","Only principal engineers and above"],"correct":1,"explanation":"Netflix primarily hires senior engineers (L5+ equivalent). Junior roles are rare. Most ML engineers at Netflix have 5+ years of experience, reflecting the company'\''s emphasis on autonomy and self-direction."},{"question":"What is Netflix'\''s approach to coding questions compared to other FAANG companies?","options":["They ask harder LeetCode problems than Google","They rarely ask LeetCode-style questions, focusing more on practical coding and system design","They use the same standardized coding format as Amazon","They do not evaluate coding at all"],"correct":1,"explanation":"Netflix rarely asks LeetCode-style coding questions. Instead, they focus on practical coding (data manipulation, ML pipelines) and system design, reflecting their emphasis on real-world problem solving over competitive programming."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

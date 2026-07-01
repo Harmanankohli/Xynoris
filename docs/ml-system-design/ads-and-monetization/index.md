@@ -1,3 +1,11 @@
+---
+title: Ads & Monetization
+tags:
+  - ml-system-design
+  - ads
+  - "difficulty: beginner"
+---
+
 # Ads & Monetization
 
 Computational advertising is one of the largest and most sophisticated applications of machine learning. Digital advertising generates over $600 billion annually, and nearly every decision in the ad delivery pipeline — from which ad to show, to how much to charge, to whether the ad is high-quality — is powered by ML systems.

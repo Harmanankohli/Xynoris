@@ -1,3 +1,11 @@
+---
+title: Prompting Techniques
+tags:
+  - genai
+  - prompt-engineering
+  - "difficulty: beginner"
+---
+
 # Prompting Techniques
 
 ## TL;DR
@@ -148,3 +156,8 @@ Yes — assigning a role like "you are a medical doctor" may cause the model to 
 - **Prompt Security**: All prompting techniques are vulnerable to injection attacks. Understanding the mechanics of prompting is prerequisite to understanding how attackers exploit it.
 - **Fine-Tuning**: The alternative to prompting when you need persistent behavior changes. Fine-tuning replaces the need for long prompts but requires training data and compute.
 - **Retrieval-Augmented Generation (RAG)**: RAG is essentially dynamic few-shot prompting where the "examples" are retrieved documents rather than hardcoded demonstrations.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the recommended starting point when working with instruction-tuned LLMs?","options":["Always use few-shot with 10+ examples","Start with zero-shot and add complexity only if needed","Begin with role prompting for every task","Use chain-of-thought from the first attempt"],"correct":1,"explanation":"Instruction-tuned models like GPT-4 and Claude are specifically trained to follow zero-shot instructions well. Always try zero-shot first. Adding examples wastes tokens and adds latency if the model already handles the task correctly without them."},{"question":"Why does the order of few-shot examples matter?","options":["The model processes examples randomly regardless of order","Recency bias in attention means the model weights the most recent examples more heavily","The first example sets the output format and cannot be changed","Order only matters for classification tasks, not generation"],"correct":1,"explanation":"Research shows that placing examples semantically similar to the actual query last improves performance. This is because recency bias in the attention mechanism causes the model to weight the most recent examples more heavily when inferring the task pattern."},{"question":"Can role prompting cause hallucination?","options":["No, role prompting only affects the system prompt, not generation quality","Yes, assigning an expert role activates authority style without guaranteeing factual accuracy","No, role prompting always improves accuracy","Only if the role is not a real profession"],"correct":1,"explanation":"Assigning a role like \"you are a medical doctor\" activates the style and vocabulary of authority but does not guarantee factual accuracy. The model may generate confident-sounding but fabricated advice. Role prompting affects style more than accuracy."},{"question":"How does few-shot prompting differ from fine-tuning?","options":["Few-shot changes the model weights; fine-tuning changes the prompt","Few-shot changes the prompt (input context); fine-tuning changes the model weights","They are identical in effect but differ in cost","Few-shot requires labeled data; fine-tuning does not"],"correct":1,"explanation":"Few-shot provides examples in the prompt at inference time without any gradient updates. Fine-tuning actually modifies the model weights through training. Few-shot is cheaper and faster but limited by context length and doesn\'t teach truly new capabilities."},{"question":"What is the main risk of using too many few-shot examples?","options":["The model will overfit to the examples during inference","It consumes context window, adds latency, and examples beyond 3-5 show diminishing returns","The model will copy the examples verbatim instead of generalizing","Few-shot examples beyond 3 are ignored by modern LLMs"],"correct":1,"explanation":"More examples consume context window tokens and increase latency. Research consistently shows diminishing returns beyond 3-5 diverse examples. Quality and diversity of examples matter far more than quantity. Two diverse examples outperform ten similar ones."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

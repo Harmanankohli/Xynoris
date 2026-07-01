@@ -1,3 +1,12 @@
+---
+title: Common Patterns for ML Interviews
+tags:
+  - coding
+  - dsa
+  - patterns
+  - "difficulty: intermediate"
+---
+
 # Common Patterns for ML Interviews
 
 This page catalogs recurring algorithmic patterns that appear in ML interviews. Recognizing these patterns lets you quickly map unfamiliar problems to known solutions.
@@ -349,3 +358,8 @@ def backtrack(candidates, path, result):
 3. **Start with brute force.** State the naive O(n²) or O(2^n) solution, then optimize using the pattern.
 4. **Combine patterns.** Many problems require two patterns: hash map + sliding window, heap + BFS, etc.
 5. **Practice pattern transitions.** If one pattern doesn't work, quickly pivot to another. This flexibility impresses interviewers.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the primary benefit of the two-pointer technique?","options":["It reduces space complexity to O(1)","It eliminates nested loops, reducing O(n²) to O(n)","It works only on sorted arrays","It eliminates the need for extra data structures"],"correct":1,"explanation":"Two pointers traverse from different positions and converge or diverge, eliminating the need for a nested loop. This reduces time complexity from O(n²) to O(n) for problems like pair finding and partitioning."},{"question":"In the Union-Find data structure, what does path compression do?","options":["It sorts the parent array","It flattens the tree structure during find operations for near-constant time lookups","It merges smaller trees into larger ones","It prevents cycles in the graph"],"correct":1,"explanation":"Path compression makes every node on the find path point directly to the root. Combined with union by rank, this gives amortized near-O(1) (inverse Ackermann) time per operation."},{"question":"Which pattern is most appropriate for the problem clue 'next greater element'?","options":["Sliding window","Binary search","Monotonic stack","BFS"],"correct":2,"explanation":"A monotonic stack maintains elements in decreasing order. When a larger element is encountered, it pops smaller elements and assigns the current element as their 'next greater,' solving the problem in O(n)."},{"question":"What is the time complexity of the Merge K Sorted Lists solution using a heap?","options":["O(nk)","O(n log k)","O(n log n)","O(nk log k)"],"correct":1,"explanation":"With k lists and n total elements, each heap operation is O(log k). Since we do n heap operations total, the time complexity is O(n log k)."},{"question":"When should you choose BFS over DFS for graph traversal?","options":["When detecting cycles","When finding shortest path in unweighted graphs","When performing topological sort","When space is a primary concern"],"correct":1,"explanation":"BFS explores nodes level by level, guaranteeing the shortest path in unweighted graphs. DFS is better for cycle detection, topological sort, and when memory is constrained (uses O(h) vs O(w) space)."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

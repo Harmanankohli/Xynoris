@@ -1,3 +1,11 @@
+---
+title: Anthropic Interview Guide
+tags:
+  - company-guides
+  - anthropic
+  - "difficulty: intermediate"
+---
+
 # Anthropic Interview Guide
 
 Anthropic is an AI safety company building Claude, one of the most capable AI assistants available. Founded by former OpenAI researchers, Anthropic focuses on building reliable, interpretable, and steerable AI systems. The interview process reflects their emphasis on safety research, intellectual rigor, and collaborative problem-solving.
@@ -86,3 +94,8 @@ Anthropic uses Python, PyTorch, JAX, and their internal training infrastructure.
 - [A Mathematical Framework for Transformer Circuits (Elhage et al.)](https://transformer-circuits.pub/2021/framework/index.html)
 - [Alignment Forum](https://www.alignmentforum.org/)
 - [AI Safety Fundamentals Course](https://aisafetyfundamentals.com/)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What unique interview stage does Anthropic include that most other tech companies do not?","options":["A live coding competition","A written analysis exercise on a technical or policy topic","A group design session with other candidates","A presentation to the entire company"],"correct":1,"explanation":"Anthropic includes a writing exercise where candidates write a 1–3 page analysis on a technical or policy topic. This reflects the company'\''s emphasis on clear communication and careful reasoning about complex topics."},{"question":"What does Anthropic'\''s dedicated alignment round assess?","options":["Your ability to align project timelines with business goals","Your thinking on AI alignment topics like RLHF limitations, deceptive alignment, and interpretability","Your experience with alignment tools like version control","Your ability to align team members on a shared vision"],"correct":1,"explanation":"The alignment round assesses your thinking on AI alignment — topics like how to measure model alignment, limitations of RLHF, deceptive alignment, and the role of interpretability. Anthropic wants candidates who have genuinely thought deeply about these issues."},{"question":"What kind of answers does Anthropic interviewers value in the technical phone screen?","options":["Quick, confident responses to show expertise","Precise, well-reasoned answers over quick responses","Brief yes/no answers to move through more questions","Answers that reference Anthropic'\''s products exclusively"],"correct":1,"explanation":"Anthropic interviewers value precise, well-reasoned answers over quick responses. This reflects the company'\''s culture of careful reasoning and intellectual rigor rather than speed."},{"question":"Which research area is Anthropic particularly known for leading in?","options":["Computer vision and image recognition","Mechanistic interpretability","Robotics and control systems","Natural language processing benchmarks"],"correct":1,"explanation":"Anthropic is a leader in mechanistic interpretability — understanding the internal workings of neural networks. Having understanding or genuine interest in this area is a strong signal during the interview process."},{"question":"What does Anthropic evaluate in the writing exercise?","options":["The length and vocabulary sophistication of your writing","The quality of your reasoning, not just your conclusion","Whether you agree with Anthropic'\''s published positions","Your ability to write code documentation"],"correct":1,"explanation":"Anthropic evaluates the quality of your reasoning in the writing exercise, not just your conclusion. They want to see balanced arguments, intellectual honesty, and the ability to reason about complex trade-offs."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

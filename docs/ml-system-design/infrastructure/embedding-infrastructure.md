@@ -1,3 +1,12 @@
+---
+title: Embedding Infrastructure
+tags:
+  - ml-system-design
+  - infrastructure
+  - embeddings
+  - "difficulty: intermediate"
+---
+
 # Embedding Infrastructure
 
 ## Why Embedding Infrastructure
@@ -285,3 +294,8 @@ Embedding infrastructure comes up when discussing **search systems**, **recommen
 2. **HNSW vs. IVF-PQ — when to use which?** — HNSW for < 100M vectors where memory is available. IVF-PQ for > 100M vectors or memory-constrained environments.
 3. **How do you handle embedding drift?** — Monitor retrieval quality metrics over time. If recall drops, re-embed with the current model.
 4. **Can you mix embedding models in one index?** — No — vectors from different models are not comparable. Use separate indexes or re-embed everything with one model.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the primary trade-off when increasing HNSW M and ef_search parameters?","options":["Lower recall but faster build time","Higher recall but more memory and slower queries","Lower memory usage but worse recall","No trade-off — higher values are always better"],"correct":1,"explanation":"Higher M (max connections per node) and ef_search (query-time search width) improve recall but increase memory usage and reduce QPS. For example, M=32/ef_search=200 gives 99% recall at 2000 QPS with 2x memory, while M=16/ef_search=100 gives 95% recall at 5000 QPS with 1x memory."},{"question":"When should you choose IVF-PQ over HNSW for vector indexing?","options":["Always — IVF-PQ is superior in all cases","When you have more than 100M vectors or are memory-constrained","When you need the highest possible recall","When your vectors are less than 128 dimensions"],"correct":1,"explanation":"IVF-PQ is preferred for billions of vectors or memory-constrained environments. It partitions vectors into clusters (IVF) and compresses sub-vectors (PQ), reducing memory 4-8x with some recall loss. HNSW is better for smaller datasets where memory is available."},{"question":"What happens when you change the embedding model for a production system?","options":["Nothing — existing embeddings remain valid","All cached embeddings become invalid and require full re-indexing with blue-green deployment","Only new embeddings use the new model","The system automatically maps old embeddings to the new space"],"correct":1,"explanation":"Vectors from different embedding models are not comparable. When you change the model, you must re-embed everything and rebuild the index. Blue-green deployment (build new index alongside old, swap when ready) ensures zero downtime during the transition."},{"question":"What is the recommended vector database choice for teams already using PostgreSQL with fewer than 1M vectors?","options":["Pinecone for managed simplicity","Qdrant for performance","pgvector — adds vector similarity search without new infrastructure","Milvus for massive scale"],"correct":2,"explanation":"pgvector adds vector similarity search as a PostgreSQL extension — no new infrastructure needed. Create a vector column, add an HNSW index, and query with cosine similarity. It\\'s ideal for teams with existing PostgreSQL who want to avoid operational complexity of a new system."},{"question":"What is CLIP and how does it enable multi-modal search?","options":["A compression algorithm for reducing embedding dimensions","A model that trains text and image encoders to produce similar embeddings for matching text-image pairs","A database for storing multi-modal data","A ranking algorithm for search results"],"correct":1,"explanation":"CLIP trains both a text encoder and an image encoder to produce similar embeddings for matching text-image pairs. This enables searching images with text queries (and vice versa) by computing cosine similarity between text and image embeddings in the shared vector space."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

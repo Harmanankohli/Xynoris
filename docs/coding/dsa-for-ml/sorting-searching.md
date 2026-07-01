@@ -1,3 +1,12 @@
+---
+title: Sorting & Searching for ML Interviews
+tags:
+  - coding
+  - dsa
+  - sorting
+  - "difficulty: intermediate"
+---
+
 # Sorting & Searching for ML Interviews
 
 Sorting and searching underpin data preprocessing, nearest-neighbor lookup, and model evaluation in ML. Interview problems test efficient selection, comparison-based sorting, and binary search variants that map directly to ML pipelines.
@@ -262,3 +271,8 @@ def find_median_sorted_arrays(nums1: list[int], nums2: list[int]) -> float:
 3. **Selection over sorting:** If you only need the top-K, don't sort the whole array. Use quickselect or a heap.
 4. **ML applications matter:** When you solve a sorting problem, mention how it applies to data preprocessing, model evaluation, or retrieval systems.
 5. **Practice invariants:** Binary search correctness depends on loop invariants. Always define what lo and hi mean and when the search terminates.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the average time complexity of quickselect for finding the k-th largest element?","options":["O(n log n)","O(n)","O(n²)","O(k)"],"correct":1,"explanation":"Quickselect has O(n) average time because it only recurses into one side of the partition. The expected work follows the geometric series n + n/2 + n/4 + ... = 2n, giving O(n). Worst case is O(n²)."},{"question":"What is the key insight behind binary search on answer space?","options":["The array must be sorted","Any monotonic predicate can be binary searched","It only works on integers","It requires O(n) extra space"],"correct":1,"explanation":"Binary search works on any monotonic predicate, not just sorted arrays. If a condition is false for the first k values and true for the rest, binary search efficiently finds the boundary k."},{"question":"Why is merge sort preferred over quicksort for linked lists?","options":["Merge sort is faster for linked lists","Merge sort is stable and does not require random access","Quicksort cannot be implemented on linked lists","Merge sort uses less memory for linked lists"],"correct":1,"explanation":"Merge sort is stable and accesses elements sequentially, which suits linked lists. Quicksort relies on random access for efficient partitioning, which linked lists do not support."},{"question":"In the rotated sorted array search, how do you determine which half is sorted?","options":["Compare mid with the target","Compare nums[lo] with nums[mid]","Check if the array length is even or odd","Compare nums[mid] with nums[hi]"],"correct":1,"explanation":"If nums[lo] <= nums[mid], the left half is sorted. Otherwise, the right half is sorted. This comparison lets you determine which half to search based on where the target falls."},{"question":"What does the count inversions algorithm measure?","options":["The number of duplicate elements","The number of pairs (i,j) where i < j but arr[i] > arr[j]","The number of sorted elements","The number of swaps needed for bubble sort"],"correct":1,"explanation":"Inversions count pairs that are out of order. This measure is equivalent to Kendall\\'s tau rank correlation and indicates how far an array is from being sorted. The merge-sort based algorithm computes it in O(n log n)."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

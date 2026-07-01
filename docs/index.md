@@ -1,5 +1,8 @@
 ---
 title: EpochZero
+tags:
+  - home
+  - "difficulty: beginner"
 ---
 
 # EpochZero

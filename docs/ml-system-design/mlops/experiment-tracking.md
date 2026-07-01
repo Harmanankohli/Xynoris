@@ -1,3 +1,12 @@
+---
+title: Experiment Tracking
+tags:
+  - ml-system-design
+  - mlops
+  - experiment-tracking
+  - "difficulty: intermediate"
+---
+
 # Experiment Tracking
 
 ## TL;DR
@@ -272,3 +281,8 @@ Experiment tracking comes up when discussing **reproducibility**, **collaboratio
 - **Model Registry** is where the best experiments are promoted. The tracking system informs which run to promote.
 - **CI/CD for ML** uses experiment metrics to gate promotions (e.g., "only promote if val_auc > 0.85").
 - **Observability** continues tracking after deployment, monitoring production metrics alongside training metrics.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What five categories of information should every experiment record capture?","options":["Accuracy, loss, F1, AUC, and latency","Code version, data version, hyperparameters, metrics, and environment","Training data, test data, validation data, predictions, and errors","Model architecture, optimizer, learning rate, batch size, and epochs"],"correct":1,"explanation":"The five categories are: (1) code — git commit hash, (2) data — dataset version/hash, (3) hyperparameters — every knob that was turned, (4) metrics — aggregate and per-epoch curves, (5) environment — library versions, GPU type, container image. All five are needed for reproducibility."},{"question":"When should an organization invest in structured experiment tracking?","options":["Only when they have 100+ experiments","As soon as they have more than 2 people working on models or more than 10 experiments to compare","Only after deploying to production","Never — notebooks are sufficient"],"correct":1,"explanation":"Structured tracking pays for itself when you have >2 people (collaboration needs) or >10 experiments (comparison needs). Without tracking, results are scattered across notebooks, team members can\\'t build on each other\\'s work, and reproducing results becomes guesswork."},{"question":"Why should you log per-epoch metrics rather than only final metrics?","options":["Per-epoch metrics use less storage","Per-epoch curves are needed to diagnose overfitting, learning rate issues, and convergence problems — final metrics alone hide these failure modes","Final metrics are always sufficient","Per-epoch metrics are required by MLflow"],"correct":1,"explanation":"Training and validation loss curves reveal overfitting (validation loss increases while training loss decreases), learning rate issues (loss oscillates or plateaus), and convergence problems. Final metrics alone can\\'t diagnose these issues — a model with good final metrics might have been better at epoch 50."},{"question":"How should you handle distributed training in experiment tracking?","options":["Log from every GPU independently","Log from the rank-0 process only, aggregating metrics across workers before logging","Don\\'t track distributed training runs","Log only the master node\\'s metrics without aggregation"],"correct":1,"explanation":"In distributed training, only the rank-0 process should log to avoid duplicate entries. Metrics should be aggregated across all workers (e.g., averaging loss across GPUs) before logging. MLflow and W&B handle this natively with distributed training integrations."},{"question":"What is the most common mistake in experiment tracking?","options":["Tracking too many experiments","Tracking only final metrics without per-epoch curves, and not versioning the training data","Using the wrong tracking tool","Logging too many hyperparameters"],"correct":1,"explanation":"The two most common mistakes are: (1) tracking only final metrics — you need per-epoch curves to diagnose training issues, and (2) no data versioning — two runs with the same code and hyperparameters but different data snapshots are not comparable. Both undermine the core value of tracking."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

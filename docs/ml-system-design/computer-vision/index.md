@@ -1,3 +1,11 @@
+---
+title: Computer Vision Systems
+tags:
+  - ml-system-design
+  - computer-vision
+  - "difficulty: beginner"
+---
+
 # Computer Vision Systems
 
 Production computer vision goes beyond training a model on a benchmark dataset. These case studies cover the systems that power image classification, object detection, visual search, document processing, and video analysis at scale — where engineering decisions around serving, cost, latency, and reliability matter as much as model choice.

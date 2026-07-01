@@ -1,3 +1,12 @@
+---
+title: Ad Relevance and Quality
+tags:
+  - ml-system-design
+  - ads
+  - ad-quality
+  - "difficulty: advanced"
+---
+
 # Ad Relevance and Quality
 
 ## Problem Statement
@@ -490,3 +499,8 @@ graph TB
 4. **Adversarial actors** will continuously probe the system — design for an arms race, not a one-time check
 5. **Landing page quality** is often overlooked but critical — users blame the platform for bad post-click experiences
 6. **Frequency capping and ad load** are levers for long-term revenue optimization, not just UX concerns
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is Quality Score described as multiplicative in the ad auction?","options":["It is multiplied by the number of ad impressions","A 2x quality improvement is as valuable as a 2x bid increase in determining Ad Rank","Quality Score is multiplied across all advertisers to determine the winner","It scales logarithmically with bid amount"],"correct":1,"explanation":"Ad Rank = Bid x Quality Score, so Quality Score has a multiplicative effect. A high-quality ad with a lower bid can outrank a low-quality ad with a higher bid, creating a direct incentive for quality."},{"question":"What is cloaking in the context of ad policy enforcement?","options":["Hiding ad text behind images to evade text classifiers","Showing a clean landing page to platform crawlers but a malicious page to real users","Using multiple advertiser accounts to distribute policy-violating ads","Gradually changing an approved ad to include policy violations"],"correct":1,"explanation":"Cloaking is an adversarial technique where the advertiser serves different content to the platform crawler versus actual users. Countermeasures include random user-agent crawling and analyzing user reports for discrepancies."},{"question":"Which approach to ad-query semantic matching offers the best accuracy but is most expensive at serving time?","options":["TF-IDF / BM25","Bi-encoder with dot product similarity","BERT-based cross-encoder","Knowledge graph entity linking"],"correct":2,"explanation":"BERT cross-encoders jointly encode the query and ad, producing the most accurate relevance scores. However, they require a forward pass for every query-ad pair, making them too expensive for scoring thousands of candidates at serving time."},{"question":"What is the primary purpose of frequency capping in ad serving?","options":["To limit the total number of ads shown to all users combined","To prevent a single user from seeing the same ad too often, reducing ad fatigue and maintaining CTR","To cap the maximum bid an advertiser can place","To limit how many different ads an advertiser can run simultaneously"],"correct":1,"explanation":"Frequency capping limits how often the same ad is shown to an individual user. Without caps, repeated exposure leads to ad fatigue, declining CTR, reduced user satisfaction, and diminishing advertiser ROI."},{"question":"How does the multi-stage policy pipeline balance speed and accuracy?","options":["All stages run in parallel and votes are aggregated","Rule-based filters handle obvious violations in <1ms, ML classifiers handle general cases in ~5ms, and human reviewers handle edge cases over minutes to hours","The pipeline runs all content through human review first, then ML for validation","Only the most recent model is used to minimize latency"],"correct":1,"explanation":"The pipeline uses a cascade: fast rule-based filters catch obvious violations with high precision, ML classifiers handle the broader middle ground, and human reviewers tackle ambiguous or high-stakes edge cases. This balances latency with accuracy."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

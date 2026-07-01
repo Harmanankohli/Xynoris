@@ -1,3 +1,11 @@
+---
+title: Apple ML Interview Guide
+tags:
+  - company-guides
+  - apple
+  - "difficulty: intermediate"
+---
+
 # Apple ML Interview Guide
 
 Apple is known for its privacy-first approach to ML, powering Siri, on-device ML, computational photography, and Apple Intelligence. The interview process reflects Apple's emphasis on product quality, privacy, and working within hardware constraints.
@@ -76,3 +84,8 @@ Apple's process can take 4–8 weeks, sometimes longer. Team matching and intern
 - [LeetCode Apple-tagged problems](https://leetcode.com/company/apple/)
 - [Federated Learning overview (Google)](https://ai.googleblog.com/2017/04/federated-learning-collaborative.html)
 - [On-Device ML Guide (TensorFlow Lite)](https://www.tensorflow.org/lite)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is a key differentiator of Apple'\''s approach to ML compared to other big tech companies?","options":["Apple focuses exclusively on cloud-based ML","Apple prioritizes a privacy-first approach with on-device inference","Apple does not use deep learning","Apple outsources all ML work to third parties"],"correct":1,"explanation":"Apple is the most privacy-conscious of the big tech companies, emphasizing differential privacy, federated learning, and on-device inference rather than relying on cloud processing of user data."},{"question":"How does Apple'\''s interview process differ from other FAANG companies?","options":["It is completely standardized across all teams","You typically interview directly with the team you would join, making it more team-specific","There are no behavioral interviews","The process only has two stages"],"correct":1,"explanation":"Apple'\''s process is more team-specific than other FAANG companies. You typically interview directly with the team you would join, which means the technical focus varies by team (e.g., NLP vs. computer vision vs. on-device ML)."},{"question":"What additional constraints must you consider in Apple'\''s ML system design rounds?","options":["Only cloud infrastructure costs","Model size, latency, battery consumption, and on-device vs. cloud trade-offs","Only training data availability","Only model accuracy metrics"],"correct":1,"explanation":"Apple'\''s ML design rounds focus on on-device challenges where constraints are tighter than cloud-based design. You must consider model size, latency, battery consumption, Neural Engine capabilities, and on-device vs. cloud trade-offs."},{"question":"What ML experience is particularly valuable for most Apple ML roles?","options":["Large-scale distributed training experience","On-device ML experience such as model quantization, pruning, and knowledge distillation","Reinforcement learning research","Database administration and SQL optimization"],"correct":1,"explanation":"On-device ML experience is very important for most Apple ML roles. Experience with model quantization, pruning, knowledge distillation, or Core ML deployment is highly valued."},{"question":"What does Apple value most in code quality during coding interviews?","options":["Speed of implementation above all else","Clean, efficient, and readable code over messy but correct solutions","Using only Apple-specific programming languages","Implementing solutions in the fewest lines possible"],"correct":1,"explanation":"Apple values code quality and readability — messy but correct solutions may not score well. They emphasize craftsmanship, thorough testing, and attention to detail more than most other tech companies."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

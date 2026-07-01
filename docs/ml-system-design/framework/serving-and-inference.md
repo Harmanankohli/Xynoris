@@ -1,3 +1,12 @@
+---
+title: Serving & Inference
+tags:
+  - ml-system-design
+  - framework
+  - model-serving
+  - "difficulty: intermediate"
+---
+
 # Serving & Inference
 
 Step 6 of the ML system design framework. Designing the production serving system that delivers predictions at scale. A brilliant model is worthless if it can't serve predictions within latency budgets, handle production traffic, and degrade gracefully under failure.
@@ -359,3 +368,10 @@ Serving costs are a first-class design constraint, not an afterthought.
 - Not mentioning caching — it's almost always relevant.
 - Ignoring cost as a serving constraint.
 - Treating LLM serving like traditional ML serving without acknowledging KV-cache, streaming, and token economics.
+
+---
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the most common production pattern for serving ML predictions that balances latency and freshness?","options":["Pure batch serving for all predictions","Pure real-time computation for every request","Hybrid: pre-compute base embeddings offline, real-time dot product and re-ranking at request time","Shadow mode serving with no user-facing predictions"],"correct":2,"explanation":"The hybrid pattern pre-computes expensive features and embeddings offline (e.g., nightly), then performs lightweight real-time operations like dot products and re-ranking at request time. This balances ultra-low latency with reasonable freshness and is the most common production pattern."},{"question":"What is the primary purpose of PagedAttention in vLLM?","options":["To increase model accuracy during inference","To dynamically manage KV-cache memory like virtual memory, reducing fragmentation and enabling higher throughput","To compress model weights for faster loading","To parallelize training across multiple GPUs"],"correct":1,"explanation":"PagedAttention divides the KV-cache into fixed-size blocks (like OS memory pages) and uses a block table for indirection. This eliminates memory fragmentation from variable-length sequences and enables dynamic memory sharing across requests, significantly increasing serving throughput."},{"question":"Which model-level optimization typically offers the largest latency reduction with the smallest accuracy impact?","options":["Architecture simplification (2-5x reduction, moderate accuracy drop)","Quantization to FP16 (1.5-4x reduction, minimal accuracy drop)","Pruning (1.5-3x reduction, small-to-moderate accuracy drop)","ONNX conversion (1.2-2x reduction, no accuracy drop)"],"correct":1,"explanation":"FP16 quantization typically achieves 1.5-4x latency reduction with minimal accuracy impact, offering the best ratio of speedup to accuracy preservation. INT8 quantization is slightly more aggressive. Distillation can achieve 2-10x but requires training a separate model."},{"question":"What is training-serving skew and why is it described as the #1 production ML bug?","options":["A difference in model architecture between training and serving","When features are computed differently during training versus serving, causing the model to receive different inputs in production than it was trained on","When the training data is too old for the serving traffic","When GPU hardware differs between training and inference clusters"],"correct":1,"explanation":"Training-serving skew occurs when the feature pipeline used at serving time differs from the one used during training — different transformations, stale values, or missing features. A feature store that uses the same pipeline for both is the core solution."},{"question":"For LLM serving, what does streaming accomplish and why is it important for user experience?","options":["It increases the total generation speed of the model","It sends tokens to the client as they are generated, reducing time-to-first-token and perceived latency even though total latency is the same","It reduces server memory usage by not buffering the response","It allows multiple users to share the same model instance"],"correct":1,"explanation":"Streaming sends each token to the client as soon as it is generated rather than waiting for the full response. This reduces time-to-first-token (TTFT) to under 500ms, dramatically improving perceived responsiveness even though the total generation time is unchanged."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

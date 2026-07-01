@@ -1,3 +1,12 @@
+---
+title: Marketplace Pricing and Incentives
+tags:
+  - ml-system-design
+  - marketplace
+  - pricing
+  - "difficulty: advanced"
+---
+
 # Marketplace Pricing and Incentives
 
 ## Problem Statement
@@ -357,6 +366,11 @@ s.t. total_incentive_budget ≤ B
 - Optimizing short-term revenue at expense of marketplace health
 - Ignoring fairness (certain segments consistently underserved)
 - Not tracking long-term effects of incentives
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is causal inference essential when measuring incentive ROI?","options":["Causal inference is faster to compute","Incentivized users might have converted anyway — correlation between incentive and behavior does not equal causation, leading to overestimated ROI","Causal inference eliminates the need for A/B testing","All incentives have the same ROI"],"correct":1,"explanation":"The core problem is that incentivized users might have converted anyway (selection bias). Naive ROI = revenue_from_incentivized / incentive_cost overestimates impact. Causal methods (randomized experiments, diff-in-diff, double ML) isolate the true incremental effect of the incentive."},{"question":"What is the recommended approach for supply-side churn prevention?","options":["Wait until users churn, then offer win-back campaigns","Predict churn risk using ML (activity trends, earnings trends, support tickets) and trigger tiered retention actions based on risk level","Offer the same incentive to all users","Ignore churn — new users will replace them"],"correct":1,"explanation":"Churn prediction uses gradient boosted trees to score P(churn in 30 days) per provider. Low-risk users get engagement emails, medium-risk get personalized offers, high-risk get direct outreach with retention bonuses. This targeted approach is more cost-effective than blanket incentives."},{"question":"How should a marketplace optimize take rates across different seller segments?","options":["Use the same take rate for all sellers","Segment by seller maturity: lower rates for new sellers (attract supply), standard for established, higher for premium (value-added services), volume discounts for high-volume (retention)","Maximize take rate for all sellers","Let sellers set their own rates"],"correct":1,"explanation":"Segmented take rates balance marketplace health: lower rates attract new supply, standard rates maintain established sellers, premium rates capture value-added services, and volume discounts retain high-volume sellers. One-size-fits-all rates fail to account for different seller elasticities."},{"question":"What are the competing objectives in marketplace multi-objective optimization?","options":["Only revenue and growth matter","Revenue, growth, quality, and fairness — these compete and must be balanced with explicit weights","Only customer satisfaction matters","There are no competing objectives"],"correct":1,"explanation":"Marketplace health requires balancing: revenue (take rate × volume), growth (new users and transactions), quality (ratings and retention), and fairness (equal access across segments). These compete — maximizing revenue can hurt growth if take rates are too high."},{"question":"What metric should trigger a win-back campaign for churned marketplace providers?","options":["When their rating drops below 3.0","When churn prediction model scores them as high-risk (> 0.7 probability of churning in 30 days)","After 30 days of inactivity","When they receive a negative review"],"correct":1,"explanation":"The churn prediction model scores providers based on activity trends, earnings trends, support tickets, and other signals. When P(churn) exceeds 0.7, a win-back campaign is triggered with personalized incentives. This proactive approach is more effective than waiting for actual churn."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>
 
 ---
 

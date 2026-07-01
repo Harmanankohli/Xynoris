@@ -1,3 +1,10 @@
+---
+title: Generative AI
+tags:
+  - genai
+  - "difficulty: beginner"
+---
+
 # Generative AI
 
 The definitive GenAI interview prep section — from LLM internals to production systems.

@@ -1,3 +1,12 @@
+---
+title: Synthetic Data Generation
+tags:
+  - genai
+  - synthetic-data
+  - data-generation
+  - "difficulty: intermediate"
+---
+
 # Synthetic Data Generation
 
 Creating artificial training data using LLMs to augment, replace, or bootstrap datasets when real data is scarce, expensive, or privacy-restricted.
@@ -323,3 +332,8 @@ class EvolInstruct:
 - **[Self-Improvement](self-improvement.md)**: Self-Instruct and self-improvement are closely related — the model generates its own training data. The key difference is whether the data is for capability improvement or alignment.
 - **[Copyright and Data Governance](../guardrails-safety/copyright-data-governance.md)**: Synthetic data can reduce copyright risk, but the generator model's training data raises the same questions. Track provenance for both real and synthetic data.
 - **[Model Collapse](self-improvement.md)**: Training on synthetic data without care leads to model collapse. Understanding this risk is essential for any synthetic data pipeline.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is model collapse in the context of synthetic data generation?","options":["The model runs out of memory during training","Errors in synthetic data compound over successive generations, reducing diversity and quality","The model overfits to the validation set","The model stops improving after a fixed number of epochs"],"correct":1,"explanation":"Model collapse occurs when a model trains on its own synthetic output across multiple generations. Errors and biases get amplified each cycle, causing the output distribution to narrow and degrade over time."},{"question":"How does Evol-Instruct differ from Self-Instruct?","options":["Evol-Instruct uses human annotators while Self-Instruct is fully automated","Evol-Instruct evolves existing instructions to increase complexity, while Self-Instruct generates new instructions from seed tasks","Evol-Instruct only works for code generation tasks","Self-Instruct requires a reward model while Evol-Instruct does not"],"correct":1,"explanation":"Evol-Instruct takes existing instructions and applies strategies like deepening, widening, and mutation to make them more complex. Self-Instruct generates entirely new instructions by sampling demonstrations from a seed pool."},{"question":"What is the key innovation of Humpback compared to Self-Instruct?","options":["It uses a larger seed dataset","It uses the model itself as a quality filter, not just a generator","It generates data in multiple languages","It requires no prompt engineering"],"correct":1,"explanation":"Humpback extends Self-Instruct by having the model score and filter its own outputs for quality, rather than only generating data. This self-alignment step ensures only high-quality examples are kept for training."},{"question":"Why is embedding-based clustering used in synthetic data filtering?","options":["To increase the speed of data generation","To ensure diversity by detecting and removing near-duplicate examples","To convert text into numerical format for storage","To improve the reward model accuracy"],"correct":1,"explanation":"Embedding-based clustering groups similar synthetic examples together. By subsampling from clusters, you ensure the final dataset covers a diverse range of patterns rather than many minor variations of the same example."},{"question":"Can synthetic data fully replace real data for training LLMs?","options":["Yes, if you generate enough examples","Yes, but only for code generation tasks","No, synthetic data augments real data but carries the biases and limitations of the generator model","No, synthetic data is only useful for pre-training, not fine-tuning"],"correct":2,"explanation":"Synthetic data is valuable for augmentation, bootstrapping, and covering rare scenarios, but it inherits the generator model biases. Real data is still needed for grounding, validation, and evaluating true generalization."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

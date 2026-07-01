@@ -1,3 +1,11 @@
+---
+title: "Design Semantic Search for E-Commerce"
+tags:
+  - ml-system-design
+  - search-ranking
+  - semantic-search
+  - "difficulty: advanced"
+---
 # Design Semantic Search for E-Commerce
 
 ## Problem Statement
@@ -250,3 +258,8 @@ Total: ~40ms p50, ~80ms p99
 - Practical knowledge of ANN algorithm tradeoffs
 - Ability to reason about query-document asymmetry
 - Scalability thinking (sharding, caching, fallback strategies)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is a bi-encoder used for retrieval instead of a cross-encoder?","options":["Bi-encoders are always more accurate","Bi-encoders independently encode query and document, enabling pre-computed document embeddings and ANN search in O(log n), while cross-encoders require O(n) forward passes per query","Cross-encoders cannot handle long documents","Bi-encoders require less training data"],"correct":1,"explanation":"Cross-encoders jointly process each (query, document) pair through a full transformer, requiring one forward pass per candidate. For 100M documents, this is infeasible. Bi-encoders encode documents offline and compute only the query embedding at serving time, enabling sub-millisecond ANN search."},{"question":"Why is the query-document asymmetry problem critical for e-commerce semantic search?","options":["Queries and documents always have the same structure","Queries are 2-5 word free text while documents are structured with title, description, and attributes, so using the same encoder naively produces poor results","Document length does not affect embedding quality","Queries always contain product names"],"correct":1,"explanation":"A 3-word query and a 500-word product description encoded by the same model produce very different quality embeddings. Solutions include separate encoders for queries and documents, prefix tokens (E5 approach), asymmetric truncation, or ColBERT late interaction for fine-grained token-level matching."},{"question":"What is the recommended batch size for contrastive learning of dense retrieval models and why?","options":["Batch size 16 is sufficient","256-1024 to provide enough in-batch negatives for effective contrastive learning","Batch size 1 for maximum gradient diversity","Batch size does not affect contrastive learning"],"correct":1,"explanation":"Contrastive learning with in-batch negatives needs large batches because each query gets B-1 negatives from other items in the batch. With small batches (16), there are too few negatives and the training signal is weak. Large batches (256-1024) provide diverse, informative negatives."},{"question":"What index architecture is recommended for a 500M product catalog with 1024-dimensional embeddings?","options":["Exact brute-force search for maximum recall","ScaNN or FAISS IVF-PQ with 256 shards for the memory/latency tradeoff, achieving ~15ms total retrieval latency","HNSW with a single index for simplicity","No indexing, compute embeddings at query time"],"correct":1,"explanation":"500M x 1024 x 4 bytes = ~2TB of raw vectors. IVF-PQ compresses this to ~200GB with 93% recall, while ScaNN achieves ~300GB with 96% recall. With 256 shards queried in parallel, total retrieval latency is ~15ms including 5ms query encoding and 10ms ANN search."},{"question":"What is the most common mistake when deploying semantic search for e-commerce?","options":["Using too large an embedding dimension","Ignoring exact-match queries like brand names and SKUs by running pure semantic search instead of hybrid BM25 + dense retrieval","Training the model for too many epochs","Using a pre-trained model without fine-tuning"],"correct":1,"explanation":"Exact-match queries like iPhone 15 Pro Max 256GB or product SKUs are best served by keyword search. Pure semantic search may return similar but wrong products. Always run hybrid search combining BM25 for exact matching with dense retrieval for semantic understanding."}]'></div>
+<script src="../../../../assets/javascripts/quiz.js"></script>

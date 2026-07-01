@@ -1,3 +1,9 @@
+---
+title: "Resources"
+tags:
+  - resources
+  - "difficulty: beginner"
+---
 # Resources
 
 A curated collection of reference material, reading lists, and tools to accelerate your ML interview preparation. Each page is designed to be practical — skip the noise, focus on what actually moves the needle.

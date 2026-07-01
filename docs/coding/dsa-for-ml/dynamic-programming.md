@@ -1,3 +1,12 @@
+---
+title: Dynamic Programming for ML Interviews
+tags:
+  - coding
+  - dsa
+  - dynamic-programming
+  - "difficulty: advanced"
+---
+
 # Dynamic Programming for ML Interviews
 
 Dynamic programming (DP) is central to many ML algorithms: sequence alignment in bioinformatics, Viterbi decoding in HMMs, backtracking in CRFs, and attention computation. ML interviews test DP through problems that directly map to these algorithmic foundations.
@@ -208,3 +217,8 @@ def max_subarray(nums: list[int]) -> int:
 3. **Recognize DP patterns:** If you can define "the answer for the first i elements," you likely have a DP problem. Common patterns: prefix/suffix, interval, subset, knapsack.
 4. **Connect to ML:** When discussing Viterbi, mention HMMs. When discussing edit distance, mention NLP evaluation. Interviewers reward this domain knowledge.
 5. **Practice reconstruction:** Many DP problems ask for the optimal value AND the solution path. Practice backtracking through the DP table.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the time complexity of the optimized LIS solution using binary search?","options":["O(n²)","O(n log n)","O(n)","O(n² log n)"],"correct":1,"explanation":"The optimized LIS uses bisect to maintain a tails array, doing O(log n) binary search per element. This reduces the time from O(n²) dynamic programming to O(n log n)."},{"question":"In the Viterbi algorithm, what does the backptr table store?","options":["The log probability of each state","The previous state that maximized the path probability to each current state","The emission probability for each observation","The initial state distribution"],"correct":1,"explanation":"The backptr table records which previous state led to the maximum probability at each time step. This enables backtracking to recover the most likely hidden state sequence after the forward pass."},{"question":"What is the key insight behind Kadane\\'s algorithm for Maximum Subarray?","options":["Use divide and conquer to split the array","At each position, decide whether to extend the current subarray or start a new one","Sort the array and pick the largest elements","Use a sliding window of fixed size"],"correct":1,"explanation":"Kadane\\'s algorithm maintains a running sum and resets it when it becomes negative. At each position, it decides whether to extend the previous subarray or start fresh, achieving O(n) time."},{"question":"How can the edit distance DP table space be reduced from O(mn)?","options":["Use a hash map instead of a 2D array","Keep only the previous row, reducing to O(min(m,n))","Use recursion with memoization","Compress the strings first"],"correct":1,"explanation":"Since each row of the DP table only depends on the previous row, you can keep just two rows (or one with careful updating), reducing space from O(mn) to O(min(m,n))."},{"question":"Which ML algorithm is described as \\'DP over HMM state sequences\\'?","options":["Forward-backward algorithm","Viterbi algorithm","Beam search","Needleman-Wunsch alignment"],"correct":1,"explanation":"The Viterbi algorithm uses dynamic programming to find the most likely sequence of hidden states in an HMM. It maintains log probabilities at each time step and backtracks to recover the optimal path."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

@@ -1,3 +1,12 @@
+---
+title: Ranking Metrics
+tags:
+  - ml-fundamentals
+  - evaluation-metrics
+  - ranking
+  - "difficulty: intermediate"
+---
+
 # Ranking Metrics
 
 ## TL;DR
@@ -212,3 +221,8 @@ Interviewers probe ranking metrics in these contexts:
 - [Classification Metrics](classification-metrics.md) — ranking metrics reduce to classification metrics (precision, recall) when k=1 and relevance is binary
 - [Calibration](calibration.md) — a well-calibrated model produces better ranking scores, even if ranking metrics don't directly measure calibration
 - [Regression Metrics](regression-metrics.md) — when the goal is predicting a relevance score rather than ordering items
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why does NDCG normalize DCG by dividing by the ideal DCG (IDCG)?","options":["To make the metric always equal 1.0","To make it comparable across queries with different numbers of relevant documents","To penalize models that return too many results","To convert the metric to a percentage"],"correct":1,"explanation":"Raw DCG values depend on the number of relevant documents and their relevance scores, making them incomparable across queries. Dividing by IDCG (the best possible DCG) normalizes the score to [0,1], allowing meaningful averaging across queries with varying numbers of relevant items."},{"question":"In which scenario is MRR the most appropriate ranking metric?","options":["Web search with graded relevance judgments","A recommendation system returning 50 items","Question answering where exactly one correct answer exists","A document retrieval system evaluated at TREC"],"correct":2,"explanation":"MRR measures how quickly the first relevant result appears, making it ideal when there is exactly one correct answer (e.g., question answering, navigational search). It only considers the position of the first relevant result, ignoring everything else."},{"question":"What is the key difference between NDCG and MAP in terms of relevance handling?","options":["NDCG uses binary relevance; MAP uses graded relevance","NDCG uses graded relevance; MAP uses binary relevance","Both use binary relevance but NDCG applies a stronger position discount","Both use graded relevance but MAP normalizes differently"],"correct":1,"explanation":"NDCG supports graded relevance (e.g., highly relevant, somewhat relevant, not relevant), making it suitable for web search where results have varying usefulness. MAP is defined for binary relevance (relevant or not), which is standard in academic IR benchmarks like TREC."},{"question":"Why does DCG use a logarithmic discount rather than a linear one for position weighting?","options":["Logarithmic is faster to compute than linear","A linear discount would still overvalue deep positions relative to real user behavior","Logarithmic guarantees the metric stays in [0,1]","Linear discounts cause division-by-zero errors at position 1"],"correct":1,"explanation":"Most users only look at the first few results, so the value of positions drops off rapidly. A linear discount still gives too much weight to deep positions. The logarithmic discount better matches real user attention patterns, where the difference between position 1 and 2 matters far more than between position 99 and 100."},{"question":"What is a common mistake when averaging NDCG scores across multiple queries?","options":["Using NDCG@10 instead of NDCG@5","Concatenating all results into a single ranked list and computing one NDCG","Normalizing by the number of relevant documents before averaging","Computing NDCG separately per query and then taking the mean"],"correct":1,"explanation":"NDCG@k must be computed per query first, then averaged. Concatenating all results across queries and computing a single NDCG is incorrect because it mixes results from different queries, each with different numbers of relevant documents and relevance distributions."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

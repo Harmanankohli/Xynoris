@@ -1,3 +1,12 @@
+---
+title: Training Pipelines
+tags:
+  - ml-system-design
+  - infrastructure
+  - training
+  - "difficulty: intermediate"
+---
+
 # Training Pipelines
 
 ## Orchestration Frameworks
@@ -297,3 +306,8 @@ Training pipelines come up when discussing **ML system architecture**, **reprodu
 2. **How often should you retrain?** — Depends on data drift rate. Weekly for stable distributions, daily for fast-changing (e.g., pricing), triggered by monitoring for adaptive.
 3. **How do you version training data?** — DVC for file-based data, Delta Lake time-travel for warehouse data, or hash-based fingerprints for reproducibility without full snapshots.
 4. **Airflow vs. Kubeflow — when to choose which?** — Airflow if your ML pipeline is part of a larger data ecosystem. Kubeflow if you need GPU scheduling, container isolation, and are already on Kubernetes.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What are the three pillars of reproducibility in ML training pipelines?","options":["Speed, accuracy, and cost","Data versioning, code versioning, and environment versioning","Training, validation, and testing","Features, models, and metrics"],"correct":1,"explanation":"Reproducibility requires: (1) data versioning (hash or snapshot of training data), (2) code versioning (git commit hash, dependency lock files), and (3) environment versioning (Docker image, CUDA/cuDNN versions, random seeds). All three must be recorded for every training run."},{"question":"What is the difference between data parallelism and pipeline parallelism in distributed training?","options":["They are the same thing","Data parallelism splits data across GPUs with replicated models; pipeline parallelism splits model layers across GPUs","Data parallelism is always faster","Pipeline parallelism requires fewer GPUs"],"correct":1,"explanation":"Data parallelism replicates the model on each GPU and splits the training data — each GPU processes different batches. Pipeline parallelism splits the model layers across GPUs — data flows through the pipeline with each GPU processing its assigned layers. They can be combined for very large models."},{"question":"What scheduling pattern should trigger model retraining for a fraud detection system?","options":["Periodic (cron) schedule only","Performance-triggered — retrain when drift or performance degradation is detected, combined with daily scheduled retraining","Event-triggered only when new labeled data arrives","Continuous online learning"],"correct":1,"explanation":"Fraud detection needs both scheduled retraining (daily, to combat expected drift) and performance-triggered retraining (when monitoring detects sudden shifts indicating new fraud patterns). The combination ensures both proactive and reactive model freshness."},{"question":"What quality gate should prevent a bad model from being deployed?","options":["Only checking if training completed without errors","Comparing new model metrics against baseline and blocking deployment on regression (e.g., AUC drop > 0.01, latency SLA violation)","Checking only the model file size","Running the model on a single test example"],"correct":1,"explanation":"Quality gates compare new model metrics against the current production baseline. If the primary metric regresses beyond a threshold (e.g., AUC drops > 0.01) or latency SLA is violated, deployment is blocked. This prevents bad models from reaching production due to data shifts or training instability."},{"question":"Why is Metaflow designed to be Python-native with built-in versioning?","options":["Python is the only language that supports ML","To make ML infrastructure accessible to data scientists — every run automatically snapshots code + data + environment without requiring infrastructure expertise","Python models are always more accurate","It reduces the need for distributed training"],"correct":1,"explanation":"Metaflow\\'s Python-native design with automatic versioning makes ML infrastructure accessible to data scientists who may not have deep infrastructure expertise. Every run snapshots code, data, and environment automatically, enabling reproducibility without manual discipline."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

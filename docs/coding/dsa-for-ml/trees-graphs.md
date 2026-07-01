@@ -1,3 +1,12 @@
+---
+title: Trees & Graphs for ML Interviews
+tags:
+  - coding
+  - dsa
+  - trees
+  - "difficulty: intermediate"
+---
+
 # Trees & Graphs for ML Interviews
 
 Trees and graphs appear constantly in ML: decision trees, computational graphs, knowledge graphs, and neural network architectures. ML interviews test these structures through problems that mirror real model-building scenarios.
@@ -227,3 +236,8 @@ def count_components(n: int, edges: list[tuple[int, int]]) -> int:
 3. **Draw the graph:** Always sketch the graph or tree structure. Visual thinking prevents off-by-one errors in pointer manipulation.
 4. **ML context:** For computational graphs, always discuss execution order (topological sort) and memory optimization (recomputing vs storing activations).
 5. **Union-Find is underrated:** Many graph problems in ML (clustering, connected components) reduce to Union-Find. Practice path compression and union by rank.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What traversal order does level order traversal of a binary tree use?","options":["Depth-first with a stack","Breadth-first with a queue","Inorder with recursion","Preorder with a stack"],"correct":1,"explanation":"Level order traversal uses BFS with a queue. It processes all nodes at each depth level before moving to the next, mirroring layer-by-layer processing in neural networks."},{"question":"In the Lowest Common Ancestor solution, when is the current node returned as the LCA?","options":["When both left and right subtrees return non-null values","When the node is a leaf","When the node equals p or q","When the node has no children"],"correct":0,"explanation":"The current node is the LCA when both recursive calls (left and right) return non-null values, meaning p and q are in different subtrees. If only one side returns non-null, that result propagates up."},{"question":"How does the cycle detection algorithm in directed graphs use three colors?","options":["WHITE = unvisited, GRAY = in current path, BLACK = fully processed","WHITE = processed, GRAY = unvisited, BLACK = in current path","WHITE = leaf, GRAY = internal, BLACK = root","WHITE = even depth, GRAY = odd depth, BLACK = visited twice"],"correct":0,"explanation":"WHITE nodes are unvisited, GRAY nodes are on the current DFS path (ancestors), and BLACK nodes are fully processed. A back edge to a GRAY node indicates a cycle."},{"question":"What condition must be met for topological sort to return a valid ordering?","options":["The graph must be connected","All nodes must have in-degree > 0","The number of sorted nodes must equal the total number of nodes","The graph must be a tree"],"correct":2,"explanation":"If the topological sort processes fewer nodes than exist, a cycle is present and no valid ordering exists. The check len(order) == num_nodes ensures all nodes were placed."},{"question":"What is the time complexity of the connected components solution using Union-Find with path compression?","options":["O(V²)","O(V + E)","O(V + E * α(n))","O(V * E)"],"correct":2,"explanation":"With path compression and union by rank, each find/union operation is amortized O(α(n)), where α is the inverse Ackermann function (effectively constant). Processing all edges gives O(V + E * α(n))."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

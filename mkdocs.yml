@@ -37,10 +37,16 @@ theme:
 
 plugins:
   - search
+  - tags
   - awesome-pages
   - minify:
       minify_html: true
   - glightbox
+  - social:
+      cards: true
+      cards_layout_options:
+        background_color: "#6A1B9A"
+        color: "#FFFFFF"
 
 markdown_extensions:
   - admonition
@@ -84,6 +90,7 @@ extra:
       link: https://linkedin.com/in/example
       name: LinkedIn
   generator: false
+  tags_file: tags.md
   analytics:
     provider: google
     property: G-XXXXXXXXXX
@@ -511,4 +518,5 @@ nav:
     - resources/youtube-channels.md
     - resources/practice-platforms.md
   - Progress: progress.md
+  - Tags: tags.md
   - Contributing: contributing.md

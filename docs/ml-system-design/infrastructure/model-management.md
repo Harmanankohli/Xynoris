@@ -1,3 +1,12 @@
+---
+title: Model Management
+tags:
+  - ml-system-design
+  - infrastructure
+  - model-management
+  - "difficulty: intermediate"
+---
+
 # Model Management
 
 ## Model Registry
@@ -274,3 +283,8 @@ Model management comes up when discussing **ML governance**, **production ML ope
 2. **How do you handle model deprecation?** — Mark as deprecated in registry, set a removal date, notify consumers, and archive after the grace period.
 3. **What is the most important thing in a model registry?** — The link between model artifact and training data + code. Without this, you cannot reproduce or debug.
 4. **How do you manage LLM costs?** — Track tokens per request, cache common responses, use smaller models for simple tasks, set budget alerts per team.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the most important piece of information stored in a model registry?","options":["The model file size","The link between model artifact and training data + code version, enabling full reproducibility","The number of parameters in the model","The training GPU type used"],"correct":1,"explanation":"The link between model artifact and training data + code version is the most critical registry information. Without this chain, you cannot reproduce or debug the model. This enables full reproducibility — given the same data, code, and environment, you get the same model."},{"question":"What does semantic versioning (major.minor.patch) mean for ML models?","options":["Major = new features required/different API, minor = same API/better performance, patch = hotfix/no behavioral change","Major = retrain, minor = hyperparameter tuning, patch = code fix","Major = new dataset, minor = new model architecture, patch = bug fix","All versions are equivalent"],"correct":0,"explanation":"Major version (v2.0.0) indicates breaking changes like new input features. Minor version (v1.1.0) indicates improvements with the same API, like retraining on newer data. Patch version (v1.0.1) indicates fixes with no behavioral change, like fixing a preprocessing bug."},{"question":"What deployment strategy enables instant rollback if a new model causes issues?","options":["Direct deployment replacing the old model","Blue-green deployment — both versions run simultaneously and traffic switches atomically","Manual deployment with a 24-hour soak period","Deploying to a single server first"],"correct":1,"explanation":"Blue-green deployment runs both the old (blue) and new (green) versions simultaneously. Traffic switches from blue to green after validation. If issues are detected, switching back to blue provides instant rollback — no re-deployment needed."},{"question":"What are the five version layers in LLM management?","options":["Input, processing, output, storage, and monitoring","Base model, fine-tuned model, prompt template, system prompt, and RAG context","Training, validation, testing, staging, and production","Code, data, model, features, and metrics"],"correct":1,"explanation":"LLM management has five version layers: base model (quarterly changes), fine-tuned model (monthly), prompt template (weekly), system prompt (daily), and RAG context (continuous). Each layer changes at a different frequency and requires different management strategies."},{"question":"What automated checks should block model deployment?","options":["Only checking if the model file loads correctly","Metric regression (AUC drop > 0.01), latency SLA violation (p99 > 50ms), fairness gap (> 5%), and data quality issues (> 1% null features)","Only checking model accuracy against a test set","Any check that finds any difference from the previous model"],"correct":1,"explanation":"Automated deployment gates should check multiple dimensions: metric regression against baseline, latency SLA compliance, fairness constraints across demographic groups, and data quality of input features. These catch different failure modes before they reach production."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

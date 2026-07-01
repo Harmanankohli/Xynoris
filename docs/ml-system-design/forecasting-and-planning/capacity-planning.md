@@ -1,3 +1,12 @@
+---
+title: Capacity Planning with ML
+tags:
+  - ml-system-design
+  - forecasting
+  - capacity-planning
+  - "difficulty: intermediate"
+---
+
 # Capacity Planning with ML
 
 ## Problem Statement
@@ -347,3 +356,8 @@ s.t. constraints hold for all ξ in uncertainty set
 - **Stochastic Optimization**: Birge & Louveaux, "Introduction to Stochastic Programming"
 - **Auto-Scaling**: "Google Cloud Autoscaling" documentation
 - **Fleet Management**: Berbeglia et al., "Static Pickup and Delivery Problems" (2010)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"In capacity planning, why is Monte Carlo simulation preferred over a single point forecast when determining capacity levels?","options":["It is computationally cheaper than solving an optimization problem","It captures the full distribution of outcomes under demand uncertainty, enabling risk-aware decisions","It eliminates the need for a demand forecast model entirely","It always produces the globally optimal capacity level"],"correct":1,"explanation":"Monte Carlo simulation samples from the demand distribution many times to approximate the full range of outcomes. This lets planners evaluate risk metrics like VaR and CVaR, and choose capacity that satisfies service-level chance constraints — something a single point forecast cannot provide."},{"question":"In the Erlang C model for call center staffing, what does the formula compute?","options":["The expected revenue per agent given a staffing level","The probability that an arriving call must wait, given the number of agents, arrival rate, and service rate","The optimal shift schedule that minimizes total labor cost","The average handle time for a given call type"],"correct":1,"explanation":"Erlang C returns the probability that a call waits (P_wait) given N agents, arrival rate λ, and service rate μ. Staffing is determined by finding the smallest N such that this probability meets the service target."},{"question":"What is the key difference between stochastic optimization and robust optimization in capacity planning?","options":["Stochastic optimizes expected cost over sampled scenarios while robust minimizes worst-case cost over an uncertainty set","Stochastic requires no distribution assumptions while robust does","Robust is always cheaper than stochastic in practice","They are identical except for naming conventions"],"correct":0,"explanation":"Stochastic optimization minimizes the expected cost across scenarios drawn from a probability distribution, often with chance constraints. Robust optimization instead protects against the worst case within a defined uncertainty set, which is more conservative but requires no distributional assumption."},{"question":"Why does predictive (ML-based) auto-scaling outperform reactive CPU-threshold scaling for cloud infrastructure?","options":["It uses less compute to run the scaling algorithm","It provisions capacity before the demand spike arrives, avoiding the scaling lag inherent in reactive approaches","It eliminates the need for latency SLOs","It removes all cost associated with idle resources"],"correct":1,"explanation":"Reactive scaling only triggers after a metric threshold is breached, introducing minutes of lag while instances start up. Predictive scaling uses demand forecasts to pre-provision capacity ahead of spikes, achieving both lower latency violations and better cost efficiency through right-sizing."},{"question":"What is a typical target range for CPU utilization in cloud capacity planning, and why not aim for 100%?","options":["10-20%, because servers should be mostly idle for safety","40-50%, because anything higher causes frequent outages","60-80%, to maintain headroom for demand spikes and avoid latency SLO violations","95-99%, because maximizing utilization always minimizes cost"],"correct":2,"explanation":"A 60-80% utilization target balances cost efficiency against resilience. At near-100% utilization, queueing delays spike non-linearly, making it nearly impossible to absorb sudden traffic bursts without violating latency SLOs. The 20-40% headroom acts as a buffer for unpredictable spikes."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

@@ -1,3 +1,9 @@
+---
+title: "Study Plans"
+tags:
+  - study-plans
+  - "difficulty: beginner"
+---
 # Study Plans
 
 Structured preparation schedules for ML/AI/GenAI interviews at top tech companies. Each plan covers the same core material — theory, coding, system design, and behavioral prep — but at different intensities.

@@ -1,3 +1,11 @@
+---
+title: Health and Science — ML System Design
+tags:
+  - ml-system-design
+  - health-science
+  - "difficulty: beginner"
+---
+
 # Health and Science — ML System Design
 
 > Healthcare and scientific applications represent some of the most impactful — and most challenging — domains for ML system design. The stakes are measured in human lives, the data is messy and regulated, and the bar for trust is extraordinarily high.

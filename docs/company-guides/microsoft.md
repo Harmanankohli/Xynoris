@@ -1,3 +1,11 @@
+---
+title: Microsoft ML Interview Guide
+tags:
+  - company-guides
+  - microsoft
+  - "difficulty: intermediate"
+---
+
 # Microsoft ML Interview Guide
 
 Microsoft has made massive investments in ML through Azure AI, GitHub Copilot, Bing/Cortana, and its partnership with OpenAI. The interview process is structured and candidate-friendly, with clear communication at every stage.
@@ -77,3 +85,8 @@ Microsoft is generally responsive — expect 1–2 weeks from onsite to offer de
 - [LeetCode Microsoft-tagged problems](https://leetcode.com/company/microsoft/)
 - [Responsible AI Resources (Microsoft)](https://www.microsoft.com/en-us/ai/responsible-ai)
 - [DeepSpeed Documentation](https://www.deepspeed.ai/)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is Microsoft'\''s \"As Appropriate\" (AA) interview?","options":["A standard coding round for all candidates","A final interview with a senior leader who has hiring authority, conducted if the loop went well","A peer interview with potential teammates","An optional interview for candidates who want to negotiate compensation"],"correct":1,"explanation":"The AA interview is conducted by a senior leader (typically a director or VP) who has hiring authority. If you make it to the AA, it means the other interviewers have already signaled a positive hire recommendation — it is a good sign."},{"question":"What cultural trait does Microsoft emphasize most, influenced by Satya Nadella?","options":["Competitive individualism","Growth mindset — learning and curiosity over fixed expertise","Strict adherence to hierarchical decision-making","Prioritizing speed over quality"],"correct":1,"explanation":"Microsoft'\''s culture, heavily influenced by Satya Nadella, emphasizes growth mindset — learning and curiosity over fixed expertise. Candidates should demonstrate they are lifelong learners who embrace challenges."},{"question":"Which Microsoft ML framework is used for distributed training?","options":["PyTorch Lightning","DeepSpeed","TensorFlow Distribution Strategy","Horovod"],"correct":1,"explanation":"DeepSpeed is Microsoft'\''s own framework for distributed training, supporting model parallelism and efficient large-scale training. Understanding distributed training concepts like DeepSpeed is valuable for Microsoft ML roles."},{"question":"How does Microsoft approach responsible AI in their ML design rounds?","options":["It is not discussed in interviews","They value discussion of fairness, explainability, and bias detection as part of ML system design","They only care about model accuracy","Responsible AI is discussed only in ethics-specific roles"],"correct":1,"explanation":"Microsoft values discussion of responsible AI — fairness, explainability, and bias detection — in their ML design rounds. This reflects Microsoft'\''s serious approach to AI ethics and is a differentiator for candidates."},{"question":"How does Microsoft'\''s coding difficulty compare to Google'\''s?","options":["It is significantly harder","It tends to be slightly easier, but ML design and behavioral rounds are equally rigorous","It is identical in all aspects","Microsoft does not have coding rounds"],"correct":1,"explanation":"Microsoft'\''s coding rounds tend to be slightly easier than Google'\''s, but the ML design and behavioral rounds are equally rigorous. The AA interview adds an additional layer of evaluation that other companies do not have."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

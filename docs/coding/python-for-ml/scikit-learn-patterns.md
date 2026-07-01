@@ -1,3 +1,12 @@
+---
+title: Scikit-Learn Patterns
+tags:
+  - coding
+  - python
+  - scikit-learn
+  - "difficulty: intermediate"
+---
+
 # Scikit-Learn Patterns
 
 Cheat-sheet for ML interviews: the estimator API, pipelines, model selection, evaluation, and common workflows.
@@ -301,3 +310,8 @@ loaded_pipe = joblib.load('model.joblib')
 | `random_state` | Set it for reproducibility in interviews and experiments |
 | Sparse vs dense | `OneHotEncoder` returns sparse by default — use `sparse_output=False` for dense |
 | `n_jobs=-1` | Uses all CPU cores for parallel CV/grid search |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the correct order of operations in the scikit-learn estimator API?","options":["predict → fit → score","fit → predict → score","__init__ → fit → predict","__init__ → predict → fit"],"correct":2,"explanation":"Every scikit-learn estimator follows the pattern: instantiate with hyperparameters (__init__), fit on training data (fit), then make predictions (predict). Hyperparameters are set in __init__, not passed to fit."},{"question":"Why should you never call fit_transform() on test data?","options":["It will raise a ValueError","It causes data leakage — test statistics are used to transform test features, giving unrealistically good metrics","It overwrites the training data","It is not supported for test data"],"correct":1,"explanation":"fit_transform() on test data computes statistics (mean, variance) from the test set and uses them for transformation. This leaks test information into the pipeline, producing overly optimistic evaluation metrics."},{"question":"How do you reference a parameter of a step inside a Pipeline for GridSearchCV?","options":["Use dot notation: pipe.model.C","Use double underscores: \\'model__C\\'","Use single underscore: \\'model_C\\'","Pass it directly as \\'C\\'"],"correct":1,"explanation":"Double underscore syntax (stepname__paramname) is used to reach nested parameters in a pipeline. For example, \\'model__C\\' sets the C parameter of the \\'model\\' step in the pipeline."},{"question":"What does average=\\'macro\\' mean in f1_score()?","options":["It weights F1 by class frequency","It computes F1 for each class and takes the unweighted mean — treating all classes equally","It computes a single F1 from globally pooled TP/FP/FN","It is equivalent to accuracy"],"correct":1,"explanation":"macro averaging computes the metric independently for each class and takes the unweighted average. This treats all classes equally regardless of their frequency, making it appropriate for imbalanced datasets."},{"question":"Why use SMOTE inside a pipeline rather than applying it before train_test_split?","options":["SMOTE requires a pipeline to function","Applying SMOTE before splitting causes synthetic samples in the test set, leading to data leakage","Pipelines make SMOTE run faster","SMOTE only works with Pipeline objects from imbalanced-learn"],"correct":1,"explanation":"SMOTE generates synthetic minority samples. If applied before splitting, synthetic samples derived from test data end up in training, causing leakage. Using SMOTE inside a pipeline ensures it is only applied during fit (training), not during predict (test)."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

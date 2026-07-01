@@ -1,3 +1,12 @@
+---
+title: Chain of Thought
+tags:
+  - genai
+  - prompt-engineering
+  - chain-of-thought
+  - "difficulty: intermediate"
+---
+
 # Chain of Thought
 
 ## TL;DR
@@ -180,3 +189,8 @@ Yes — few-shot CoT (providing examples with step-by-step reasoning) is the str
 - **Agents and Tool Use**: Modern agent frameworks (ReAct, AutoGPT) use CoT as the "thinking" step before action selection. The reasoning chain determines which tool to invoke.
 - **Prompt Security**: CoT chains can be manipulated — an attacker can inject reasoning steps that lead the model to an adversarial conclusion.
 - **Scaling Laws**: CoT effectively increases test-time compute. This is related to the broader trend of trading inference cost for accuracy, as seen in OpenAI's o1 and similar reasoning models.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why does Chain of Thought prompting improve reasoning accuracy?","options":["It reduces the number of tokens the model needs to generate","It provides more serial computation steps since each generated token is a forward pass through the network","It forces the model to use a different temperature setting","It bypasses the model\'s safety training to allow more creative answers"],"correct":1,"explanation":"Each generated token requires a forward pass through the network. CoT reasoning tokens act as intermediate computation steps, effectively giving the model more processing to arrive at the correct answer. The intermediate tokens serve as externalized scratchpad memory."},{"question":"When does Chain of Thought prompting hurt performance?","options":["On complex multi-step math problems","On simple tasks where extra reasoning adds noise and can introduce errors","When the model is instruction-tuned","When used with few-shot examples"],"correct":1,"explanation":"CoT adds latency and can introduce errors on trivial tasks where the extra reasoning steps are unnecessary. For simple questions like \"What is 2+2?\", step-by-step reasoning adds noise. CoT is most beneficial for multi-step reasoning, math, logic, and code tasks."},{"question":"How does self-consistency improve over standard CoT?","options":["It uses a larger model for reasoning","It samples multiple independent CoT chains and takes a majority vote on the final answer","It adds more few-shot examples to each chain","It uses a lower temperature to make reasoning more deterministic"],"correct":1,"explanation":"Self-consistency samples n independent CoT chains at temperature T > 0 and takes the majority vote on the final answer. The intuition is that correct reasoning paths converge on the same answer while incorrect paths produce diverse wrong answers. With n=5 it often matches much more expensive approaches."},{"question":"What temperature range is recommended for self-consistency sampling?","options":["T = 0 for maximum determinism","T between 0.5 and 0.7 for diverse but plausible reasoning paths","T between 1.0 and 1.5 for maximum diversity","Temperature has no effect on self-consistency"],"correct":1,"explanation":"A temperature of 0 produces identical chains (defeating the purpose), while T > 1 produces incoherent chains. The sweet spot of 0.5-0.7 generates diverse but plausible reasoning paths that can be meaningfully aggregated through majority voting."},{"question":"What is the key difference between Tree of Thought and standard Chain of Thought?","options":["ToT uses a different prompting template","ToT explores multiple candidate reasoning paths at each step and uses search (BFS/DFS) to find the best path","ToT requires fine-tuning while CoT works with prompting only","ToT generates shorter reasoning chains than CoT"],"correct":1,"explanation":"ToT generalizes CoT from a single chain to a tree. At each step it generates multiple candidate thoughts, evaluates their promise, and explores the most promising ones using BFS or DFS with backtracking. This is exponentially more powerful (O(b^d) paths) but much more expensive than standard CoT."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

@@ -1,3 +1,11 @@
+---
+title: OpenAI Interview Guide
+tags:
+  - company-guides
+  - openai
+  - "difficulty: intermediate"
+---
+
 # OpenAI Interview Guide
 
 OpenAI builds some of the most advanced AI systems in the world, including GPT, DALL-E, and ChatGPT. The interview process is rigorous, research-influenced, and designed to identify people who can push the frontier of AI capabilities while thinking carefully about safety.
@@ -82,3 +90,8 @@ Read OpenAI's recent publications, especially on GPT, RLHF, DALL-E, and alignmen
 - [Scaling Laws for Neural Language Models (Kaplan et al.)](https://arxiv.org/abs/2001.08361)
 - [Training Language Models to Follow Instructions (Ouyang et al.)](https://arxiv.org/abs/2203.02155)
 - [Megatron-LM Documentation](https://github.com/NVIDIA/Megatron-LM)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What unique round does OpenAI include that evaluates your thinking on AI safety?","options":["A coding round focused on security vulnerabilities","A dedicated alignment and safety round discussing hallucinations, truthfulness, and AI risk","A round on cybersecurity best practices","A legal compliance assessment"],"correct":1,"explanation":"OpenAI has a dedicated alignment and safety round that evaluates your thinking on reducing hallucinations, making models more truthful, preventing misuse, and AI risk. Candidates who dismiss safety concerns or lack nuance will not pass."},{"question":"How does OpenAI'\''s interview process compare to FAANG companies?","options":["It is shorter and less selective","It is longer, more selective, and includes meaningful reference checks","It is identical to Google'\''s process","It has fewer interview stages than Meta"],"correct":1,"explanation":"OpenAI'\''s process is longer and more selective than most FAANG companies. Reference checks are a meaningful part of the evaluation — they check for both technical ability and alignment with OpenAI'\''s mission."},{"question":"What scale of thinking is expected in OpenAI'\''s ML system design rounds?","options":["Designing systems for a single GPU","Thinking about thousands of GPUs, model parallelism, checkpoint management, and fault tolerance","Designing mobile applications","Building simple REST APIs"],"correct":1,"explanation":"OpenAI'\''s design rounds focus on massive-scale ML systems. You need to think about thousands of GPUs, model parallelism, pipeline parallelism, checkpoint management, and fault tolerance. Familiarity with Megatron-LM or DeepSpeed is valuable."},{"question":"What is the typical coding difficulty level at OpenAI?","options":["Easy to medium LeetCode problems","Hard algorithm-heavy problems involving complex data structures, graph algorithms, or mathematical reasoning","No coding questions — only ML theory","Simple scripting tasks"],"correct":1,"explanation":"OpenAI'\''s coding interviews are among the hardest in the industry. Problems are algorithm-heavy and often involve complex data structures, graph algorithms, or mathematical reasoning. Some rounds may involve implementing simplified ML algorithms."},{"question":"What does OpenAI value as a core hiring criterion that is \"not optional\"?","options":["Having a PhD from a top university","Genuine concern about AI safety and alignment","Prior startup experience","Proficiency in a specific programming language"],"correct":1,"explanation":"Genuine concern about AI safety and alignment is a core hiring criterion at OpenAI — it is not optional. Even engineering roles require understanding of ML research and the ability to engage thoughtfully with safety questions."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

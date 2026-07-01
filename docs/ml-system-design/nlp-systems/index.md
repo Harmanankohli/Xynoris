@@ -1,3 +1,10 @@
+---
+title: "NLP Systems"
+tags:
+  - ml-system-design
+  - nlp-systems
+  - "difficulty: intermediate"
+---
 # NLP Systems
 
 Production NLP goes far beyond calling an LLM API. These case studies cover the systems that power entity extraction, sentiment analysis, text classification, machine translation, and summarization at scale — where engineering decisions around latency, cost, accuracy, and reliability matter as much as model choice.

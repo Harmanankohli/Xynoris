@@ -1,3 +1,11 @@
+---
+title: "45-Min Walkthrough: AI Agent Platform for Customer Service"
+tags:
+  - ml-system-design
+  - mock-interviews
+  - ai-agents
+  - "difficulty: advanced"
+---
 # 45-Min Walkthrough: AI Agent Platform for Customer Service
 
 A timed, minute-by-minute script simulating a real 45-minute ML system design interview for an AI agent platform that automates customer service interactions.
@@ -628,3 +636,8 @@ We'd track CSAT and resolution rate. If CSAT drops, we'd investigate. We'd do A/
 6. **Continuous improvement is mandatory**: The agent will make mistakes. A feedback loop from failures → training → improvement is essential for long-term success.
 
 7. **Compliance is not optional**: PCI-DSS, GDPR, and AI disclosure requirements must be built in from the start, not added as an afterthought.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the key differentiator between a customer service AI agent and a simple chatbot?","options":["Agents use larger language models","Agents take actions (issue refunds, update orders) via tool use with guardrails, not just answer questions","Agents are always more accurate","Agents don\\'t need a knowledge base"],"correct":1,"explanation":"The key differentiator is tool use — agents call APIs to issue refunds, update orders, and take actions. Each tool call has validation (parameter checking, duplicate detection, amount limits) and guardrails. A chatbot only answers questions; an agent gets things done."},{"question":"What guardrails should validate every agent action before execution?","options":["Only check if the action is permitted","Validate action type, verify parameters (order exists, amount within limits), check for duplicates, verify customer identity, and log for audit","Only log the action for later review","Let the LLM decide if the action is safe"],"correct":1,"explanation":"Pre-action guardrails form a defense layer: (1) validate action type is permitted, (2) verify parameters are valid (order exists, amount < $100), (3) check for duplicates (has this refund already been issued?), (4) verify customer identity, (5) log for audit. Without these, agents are a liability."},{"question":"When should an AI agent escalate to a human?","options":["Never — agents should handle everything","Customer requests human, issue outside scope, agent fails after 3 turns, very negative sentiment, action exceeds authority, or agent confidence is low","Only when the customer explicitly asks","After every 10th interaction"],"correct":1,"explanation":"Escalation triggers include: (1) explicit human request, (2) out-of-scope issues (legal, security), (3) failed resolution after 3 turns, (4) very negative sentiment, (5) actions exceeding authority (refund > $100), (6) low confidence. The handoff must include full conversation context."},{"question":"What is the layered defense against hallucination in customer service agents?","options":["Only prompt engineering","Prompt engineering (no hallucination instruction) + context-only instruction + faithfulness verification + confidence scoring + citation verification","Only using a more powerful model","Relying on the knowledge base alone"],"correct":1,"explanation":"Layered defense: (1) system prompt instructs no hallucination, (2) context-only instruction (don\\'t use parametric knowledge), (3) post-generation faithfulness check against knowledge base, (4) confidence scoring with refusal threshold, (5) citation verification. No single layer is sufficient."},{"question":"What is the expected autonomous resolution rate target for an AI customer service agent?","options":["100% of all tickets","60%+ autonomous resolution with CSAT not dropping below human baseline of 4.2","20% — most tickets need humans","90% — only edge cases need humans"],"correct":1,"explanation":"The target is 60%+ autonomous resolution while maintaining customer satisfaction at or above the human baseline (4.2/5 CSAT). This means the agent handles 60K of 100K daily tickets, reducing human agent load by 60% while maintaining quality. Over-automating hurts CSAT."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

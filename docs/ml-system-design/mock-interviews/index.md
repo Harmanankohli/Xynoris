@@ -1,3 +1,10 @@
+---
+title: "Mock Interview Walkthroughs"
+tags:
+  - ml-system-design
+  - mock-interviews
+  - "difficulty: intermediate"
+---
 # Mock Interview Walkthroughs
 
 Timed, step-by-step scripts simulating real ML system design interviews — 30-minute and 45-minute formats. Practice with a timer, record yourself, and compare against the scripts to identify gaps.

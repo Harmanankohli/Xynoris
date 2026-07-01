@@ -1,3 +1,11 @@
+---
+title: "Text Classification Pipelines"
+tags:
+  - ml-system-design
+  - nlp-systems
+  - text-classification
+  - "difficulty: intermediate"
+---
 # Text Classification Pipelines
 
 > **Problem**: Design a system to automatically categorize support tickets, emails, and documents into a hierarchical taxonomy — handling intent detection, multi-label classification, active learning, and evolving categories in production.
@@ -288,3 +296,8 @@ Ticket: {ticket_text}
 6. **Multi-label is a product decision**: Not every system needs it. Ask the interviewer whether documents can genuinely belong to multiple categories before designing for it.
 
 7. **Cascaded LLM approach**: Fast classifier for 90% of traffic, LLM for the hard 10%. This shows cost awareness and practical engineering.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is hierarchical classification preferred over flat classification when the taxonomy has 1000+ categories?","options":["Flat classification is always slower","Hierarchical avoids class imbalance and confusion between similar fine-grained categories","Hierarchical requires less training data","Flat classification cannot produce confidence scores"],"correct":1,"explanation":"Flat classification with 1000+ classes suffers from severe class imbalance (some categories have 100K examples, others 50) and confusion between similar categories. Hierarchical classification decomposes the problem into manageable sub-problems at each level."},{"question":"What is the primary risk of using local classifiers (separate model per level) in hierarchical classification?","options":["Higher latency at inference time","Error propagation where mistakes at L1 cascade to L2 and L3","Requires more training data than a global classifier","Cannot handle multi-label classification"],"correct":1,"explanation":"Local classifiers optimize each level independently, so an incorrect L1 prediction routes the document to the wrong L2 classifier, compounding errors. Confidence calibration and error correction models are common mitigations."},{"question":"In a multi-label text classification system, which approach is most practical for production deployment?","options":["Label powerset transformation","Classifier chains with sequential predictions","Binary relevance with per-label threshold tuning","Training a single softmax classifier over all label combinations"],"correct":2,"explanation":"Per-label threshold tuning is the most practical production approach because it allows independent optimization of each label decision boundary, is simple to maintain, and handles evolving label sets without retraining the entire model."},{"question":"What is the recommended approach for handling new categories added to the taxonomy?","options":["Retrain the entire model from scratch on all data","Use an LLM for zero-shot classification of the new category while collecting training data, then retrain","Ignore the new category until enough data is collected","Add the category as a rule-based keyword match permanently"],"correct":1,"explanation":"LLMs provide zero-shot capability for immediate support of new categories. As labeled data accumulates from active learning and human review, a fine-tuned model can be retrained to handle the category more efficiently and accurately."},{"question":"Why should integrity signals like P(hide) and P(report) be included in the ranking objective rather than applied as post-hoc filters?","options":["Post-hoc filters are too slow for real-time systems","The model will learn to maximize engagement including harmful content if integrity is not in the objective","Post-hoc filters cannot be A/B tested","Including integrity in the objective eliminates the need for human review"],"correct":1,"explanation":"When integrity is applied only after ranking, the model optimizes purely for engagement and may learn that harmful content generates clicks. By including P(hide) and P(report) as negative terms in the multi-objective score, the model learns to avoid content that triggers negative user reactions."}]'></div>
+<script src="../../../../assets/javascripts/quiz.js"></script>

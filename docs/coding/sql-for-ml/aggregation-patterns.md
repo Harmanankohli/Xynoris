@@ -1,3 +1,12 @@
+---
+title: Aggregation Patterns
+tags:
+  - coding
+  - sql
+  - aggregation
+  - "difficulty: intermediate"
+---
+
 # Aggregation Patterns
 
 Aggregation is the bread and butter of SQL for ML pipelines. Interviews test whether you can write clean, correct GROUP BY queries, use HAVING to filter aggregated results, handle NULLs properly, and combine multiple aggregate functions in a single pass.
@@ -305,3 +314,8 @@ GROUP BY age_group;
 3. Compute a weekly cohort retention table: for each signup week, show the fraction of users active in weeks 1, 2, 3, and 4 after signup.
 4. Given a table of model predictions (model_id, sample_id, predicted_label, actual_label), compute precision and recall per model using conditional aggregation.
 5. Identify the top 5 product categories by revenue in each region using GROUP BY with a subsequent ranking step.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the key difference between COUNT(*) and COUNT(column) when the column contains NULL values?","options":["COUNT(*) ignores NULLs but COUNT(column) counts them","COUNT(column) ignores NULLs but COUNT(*) counts all rows","Both ignore NULLs","Both count all rows including NULLs"],"correct":1,"explanation":"COUNT(column) only counts non-NULL values in that column, while COUNT(*) counts every row regardless of NULLs. This is a frequent interview gotcha—knowing which to use depends on whether NULL rows should be included in the count."},{"question":"You want to filter groups where the average salary exceeds 50,000. Which clause should you use?","options":["WHERE AVG(salary) > 50000","HAVING AVG(salary) > 50000","FILTER AVG(salary) > 50000","GROUP BY AVG(salary) > 50000"],"correct":1,"explanation":"HAVING filters groups after aggregation, while WHERE filters rows before aggregation. You cannot use aggregate functions in WHERE because they have not been computed yet at that stage."},{"question":"In the pattern SUM(CASE WHEN event_type = '\''purchase'\'' THEN amount ELSE 0 END), what happens to rows where event_type is not '\''purchase'\''?","options":["They are excluded from the sum","They contribute 0 to the sum","They cause an error","They contribute NULL to the sum"],"correct":1,"explanation":"The ELSE 0 clause ensures non-matching rows contribute zero to the sum. Without ELSE, CASE returns NULL, and SUM ignores NULLs—both approaches exclude non-matching rows from the total, but using ELSE 0 makes the intent explicit."},{"question":"What does GROUP BY CUBE(platform, device_type) produce that GROUP BY ROLLUP(platform, device_type) does not?","options":["A grand total row","Subtotals per platform","Subtotals per device_type independently of platform","Individual (platform, device_type) pairs"],"correct":2,"explanation":"CUBE produces subtotals for every combination of grouped columns, including device_type alone. ROLLUP only produces subtotals from the most granular level upward—so it gives (platform, device_type), platform-level, and grand total, but misses device_type-level subtotals."},{"question":"What does the GROUPING() function help you determine in a ROLLUP or CUBE query?","options":["The number of rows in each group","Whether a NULL in the result came from the data or from the rollup operation","The percentage of NULL values in a column","The sort order of the grouped columns"],"correct":1,"explanation":"GROUPING() returns 1 when a column'\''s NULL represents a rollup subtotal and 0 when the NULL came from actual data. This lets you use CASE to display meaningful labels like '\''ALL'\'' instead of ambiguous NULL values."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

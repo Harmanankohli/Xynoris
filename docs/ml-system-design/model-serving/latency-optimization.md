@@ -1,3 +1,11 @@
+---
+title: "Latency Optimization"
+tags:
+  - ml-system-design
+  - model-serving
+  - latency
+  - "difficulty: intermediate"
+---
 # Latency Optimization
 
 ## TL;DR
@@ -251,3 +259,8 @@ Interviewers test whether you understand the **latency budget**. A good answer d
 - **Serving Architectures**: Quantization and distillation make serverless viable by reducing cold start and model load time. Caching works across all architectures.
 - **Model Monitoring**: Quantized models may drift differently; cache hit rates are a monitoring signal. Distilled models may fail on edge cases the teacher handled.
 - **A/B Testing**: Test optimized vs. original model to quantify real-world accuracy impact before full rollout.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the effective latency formula when using caching and what does a 90% hit rate achieve?","options":["T_avg = T_model for all requests","T_avg = hit_rate × T_cache + (1 - hit_rate) × T_model — with 90% hit rate, 1ms cache and 50ms model gives 5.9ms average","Caching doesn\\'t affect latency","T_avg = T_cache always"],"correct":1,"explanation":"With T_cache=1ms, T_model=50ms, and hit_rate=0.9: T_avg = 0.9×1 + 0.1×50 = 5.9ms. A 90% cache hit rate reduces average latency from 50ms to under 6ms — a 8.5x improvement. Cache hit rate is the single most impactful optimization for repeated inputs."},{"question":"What is the distillation loss formula combining hard labels and soft teacher knowledge?","options":["L = cross_entropy only","L = α × CE(student, labels) + (1-α) × T² × KL(teacher_logits/T, student_logits/T)","L = MSE between teacher and student outputs","L = KL divergence only"],"correct":1,"explanation":"The distillation loss combines: (1) standard cross-entropy with true labels, and (2) KL divergence between teacher and student soft distributions at temperature T. The T² scaling ensures gradient magnitudes remain stable. DistilBERT retains 97% of BERT\\'s accuracy using this approach."},{"question":"When should you use mixed precision (FP16/FP32) instead of full INT8 quantization?","options":["Always use INT8 for maximum speed","When INT8 quantization drops accuracy too much — use FP16 for most layers and FP32 for sensitive layers like attention softmax","Never use mixed precision","Only for training, never for inference"],"correct":1,"explanation":"Mixed precision uses FP16 for most computations (2x speedup, negligible accuracy loss) and FP32 for sensitive layers (attention softmax, loss computation). This is the best of both worlds when full INT8 quantization causes unacceptable accuracy degradation."},{"question":"What is semantic caching and when is it better than exact-match caching?","options":["Semantic caching stores larger results","Semantic caching uses embedding similarity to find similar past inputs (e.g., cosine > 0.95), handling paraphrases and minor variations that exact-match caching misses","Semantic caching is always slower","They are the same thing"],"correct":1,"explanation":"Exact-match caching only hits on identical inputs. Semantic caching encodes inputs into embeddings and returns cached predictions for semantically similar inputs (cosine similarity > threshold). This handles paraphrases: \\\"return policy\\\" and \\\"what is your return policy\\\" match semantically."},{"question":"What is the trade-off in dynamic batching between batch size and per-request latency?","options":["Larger batches always reduce latency","Larger batches improve throughput but increase per-request latency (waiting for batch to fill) — optimal batch size maximizes QPS while staying within latency SLA","Smaller batches always reduce latency","Batch size doesn\\'t affect latency"],"correct":1,"explanation":"Dynamic batching collects requests over a time window (max-wait-time) or until batch reaches max-batch-size. Larger batches amortize GPU overhead (higher throughput) but each request waits longer for the batch to fill. The optimal batch size maximizes QPS within your latency SLA."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

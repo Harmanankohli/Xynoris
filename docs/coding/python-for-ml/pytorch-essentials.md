@@ -1,3 +1,12 @@
+---
+title: PyTorch Essentials
+tags:
+  - coding
+  - python
+  - pytorch
+  - "difficulty: intermediate"
+---
+
 # PyTorch Essentials
 
 Cheat-sheet for ML interviews: tensors, autograd, building models, training loops, and common gotchas.
@@ -307,3 +316,8 @@ def forward(self, x):
 | Mixed precision | `with torch.amp.autocast('cuda'): loss = model(x)` |
 | Top-k predictions | `torch.topk(logits, k=5, dim=1)` |
 | Softmax to probs | `torch.softmax(logits, dim=1)` |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the difference between torch.from_numpy() and torch.tensor()?","options":["They are identical","from_numpy shares memory with the NumPy array, tensor copies the data","from_numpy always creates float64, tensor creates float32","tensor shares memory, from_numpy copies"],"correct":1,"explanation":"torch.from_numpy() creates a tensor that shares memory with the NumPy array — modifying one affects the other. torch.tensor() always copies the data, making it safe from side effects."},{"question":"Why must you call optimizer.zero_grad() before each backward pass?","options":["To free GPU memory","To reset the learning rate","Because gradients accumulate by default — without zeroing, gradients from previous steps add to current ones","To switch the model to training mode"],"correct":2,"explanation":"PyTorch accumulates gradients by default (useful for gradient accumulation strategies). Without calling zero_grad(), gradients from all previous backward passes accumulate, leading to incorrect weight updates."},{"question":"What mistake does CrossEntropyLoss silently tolerate but hurts training?","options":["Passing integer targets instead of long tensors","Applying softmax to logits before passing them in","Using a learning rate that is too high","Forgetting to call model.train()"],"correct":1,"explanation":"CrossEntropyLoss applies softmax internally. If you apply softmax before passing logits, softmax is applied twice, which compresses the probability distribution and hurts gradient flow during training."},{"question":"What is the difference between view() and reshape()?","options":["view is faster but requires contiguous memory; reshape handles non-contiguous tensors automatically","reshape is faster but requires contiguous memory","They are identical in all cases","view creates a copy, reshape creates a view"],"correct":0,"explanation":"view() requires the tensor to have contiguous memory layout and will fail on transposed tensors. reshape() handles non-contiguous tensors by automatically calling contiguous() when needed, making it more flexible."},{"question":"Why should you call model.eval() during inference?","options":["It disables gradient computation","It changes Dropout and BatchNorm behavior — Dropout stops zeroing elements and BatchNorm uses running statistics","It moves the model to CPU","It freezes all model parameters"],"correct":1,"explanation":"model.eval() switches Dropout to pass-through mode (no elements zeroed) and BatchNorm to use running mean/variance instead of batch statistics. Without this, inference results are non-deterministic and incorrect."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

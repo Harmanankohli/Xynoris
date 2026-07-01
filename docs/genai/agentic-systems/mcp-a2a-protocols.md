@@ -1,3 +1,12 @@
+---
+title: MCP & A2A Protocols
+tags:
+  - genai
+  - agentic-systems
+  - mcp
+  - "difficulty: advanced"
+---
+
 # MCP & A2A Protocols
 
 ## TL;DR
@@ -364,3 +373,8 @@ A: Yes. An agent can expose its capabilities via A2A (so other agents can delega
 - **Multi-Agent Orchestration**: A2A is the protocol for multi-agent systems that span multiple deployments. LangGraph handles intra-system agents; A2A handles inter-system agents.
 - **Memory & State**: MCP resources can expose memory systems. A2A tasks carry state through their lifecycle. Both protocols need state management patterns.
 - **Open Standards**: MCP (Anthropic, open-source) and A2A (Google, open-source) are the two emerging standards for agent interoperability. Understanding both is essential for system design interviews.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the primary distinction between MCP and A2A in terms of what they connect?","options":["MCP connects agents to agents; A2A connects agents to tools","MCP connects agents to tools; A2A connects agents to agents","MCP handles authentication; A2A handles data transfer","MCP is for local connections; A2A is for remote connections only"],"correct":1,"explanation":"MCP (Model Context Protocol) is a standard for connecting LLMs to external tools and data sources, acting as a universal plugin interface. A2A (Agent-to-Agent Protocol) enables independently deployed agents to discover, communicate, and delegate tasks to each other. They solve fundamentally different connectivity problems."},{"question":"In the A2A protocol, what is an Agent Card and how is it discovered?","options":["A certificate for TLS authentication, discovered via DNS TXT records","A JSON document describing agent capabilities, discovered at /.well-known/agent.json","A binary protocol buffer shared during the handshake phase","An API key that grants access to the agent\'s internal tools"],"correct":1,"explanation":"An Agent Card is a JSON document published by each A2A agent that describes its name, capabilities (streaming, push notifications), skills, and authentication requirements. Clients discover it by fetching the well-known URL /.well-known/agent.json, similar to how web services expose metadata."},{"question":"Which MCP transport option runs the server as a subprocess and communicates over stdin/stdout?","options":["SSE (Server-Sent Events)","Streamable HTTP","stdio","WebSocket"],"correct":2,"explanation":"The stdio transport runs the MCP server as a subprocess of the client application. The client sends JSON-RPC messages to the server\'s stdin and reads responses from its stdout. This is the simplest transport, ideal for local tool integrations with minimal latency overhead."},{"question":"In the A2A task lifecycle, which sequence of statuses is correct?","options":["pending → active → done","submitted → working → completed or failed","created → processing → finished","initialized → running → terminated"],"correct":1,"explanation":"A2A tasks follow a defined lifecycle: submitted (task created) → working (agent is processing) → completed or failed. Additional statuses like input-required and canceled are also supported. The client can track progress via SSE streaming, polling, or webhook push notifications."},{"question":"Why are MCP and A2A considered complementary rather than competing protocols?","options":["They were developed by the same organization for different use cases","MCP handles agent-to-tool communication while A2A handles agent-to-agent communication at different layers of the stack","They operate on different network layers — MCP is application-layer while A2A is transport-layer","MCP only works with Anthropic models while A2A only works with Google models"],"correct":1,"explanation":"MCP and A2A operate at different levels of the agent stack. MCP standardizes how an agent discovers and invokes tools (databases, APIs, file systems). A2A standardizes how independently deployed agents communicate, delegate tasks, and exchange results. An agent can use MCP internally for its tools while exposing A2A for inter-agent collaboration."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

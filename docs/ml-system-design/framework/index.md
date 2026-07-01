@@ -1,3 +1,11 @@
+---
+title: System Design Framework Overview
+tags:
+  - ml-system-design
+  - framework
+  - "difficulty: beginner"
+---
+
 # System Design Framework Overview
 
 An 8-step framework for tackling ML and LLM system design interviews. This is your mental checklist — use it to stay organized, cover every critical area, and demonstrate depth without getting lost in the weeds.

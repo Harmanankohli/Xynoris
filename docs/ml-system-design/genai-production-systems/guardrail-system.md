@@ -1,3 +1,12 @@
+---
+title: LLM Guardrail System
+tags:
+  - ml-system-design
+  - genai
+  - guardrails
+  - "difficulty: advanced"
+---
+
 # LLM Guardrail System
 
 ## Problem Statement
@@ -321,3 +330,8 @@ Key metrics to track:
 - Using only LLM-based guardrails (too slow, too expensive)
 - No feedback loop (blocked requests should inform guardrail improvement)
 - Blocking without explanation (user needs to know why and how to fix)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why do input guardrails run before the LLM call rather than after?","options":["Input guardrails are more accurate than output guardrails","Rejecting bad input is cheaper than generating and filtering bad output","Output guardrails cannot detect prompt injection","LLM providers require input filtering"],"correct":1,"explanation":"Running input guardrails first follows the fail-fast principle. Rejecting a malicious or out-of-scope input before invoking the LLM saves the cost of inference and avoids the risk of the model generating harmful content that must then be filtered."},{"question":"What is the recommended total latency budget for input guardrails?","options":["< 5ms","< 30ms","< 100ms","< 250ms"],"correct":1,"explanation":"The recommended total input guardrail budget is under 30ms, combining prompt injection detection (<10ms), PII detection (<5ms), and content policy checking (<15ms). This keeps guardrail overhead to less than 10% of typical LLM latency."},{"question":"Which guardrail approach is best suited for hallucination detection?","options":["Regex pattern matching","Lightweight classifier like DeBERTa","LLM-based checker using a smaller model","Blocklist filtering"],"correct":2,"explanation":"Hallucination detection requires understanding semantic faithfulness between context and response, which is too nuanced for regex or simple classifiers. A smaller LLM (e.g., Mistral-7B) can evaluate whether claims are SUPPORTED, NOT_SUPPORTED, or PARTIALLY_SUPPORTED against source material."},{"question":"What is the recommended strategy for handling non-critical guardrails like hallucination and factual accuracy?","options":["Run them synchronously before returning the response","Run them asynchronously after response delivery","Skip them entirely to reduce latency","Only run them during A/B testing"],"correct":1,"explanation":"The hybrid strategy runs safety-critical guardrails (injection, PII, toxicity) synchronously, while quality-focused checks (hallucination, factual accuracy) run asynchronously post-response. This balances latency with comprehensive safety coverage."},{"question":"What is the maximum number of retries recommended when output guardrails fail?","options":["0 — always return a fallback immediately","1 retry with explicit guardrail context added to the prompt","3 retries with progressively stricter prompts","Unlimited retries until the output passes"],"correct":1,"explanation":"Maximum 1 retry is recommended. When re-prompting, include the guardrail feedback (e.g., 'Only use information from the provided context'). If the second attempt still fails, return a safe fallback message rather than continuing to burn tokens."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

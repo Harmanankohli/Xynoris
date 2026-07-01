@@ -1,3 +1,12 @@
+---
+title: Implement K-Means Clustering from Scratch
+tags:
+  - coding
+  - implement-from-scratch
+  - kmeans
+  - "difficulty: intermediate"
+---
+
 # Implement K-Means Clustering from Scratch
 
 K-Means is the foundational unsupervised clustering algorithm. It partitions data into K clusters by iteratively assigning points to the nearest centroid and recomputing centroids. It is simple, fast, and a frequent interview implementation task.
@@ -194,3 +203,8 @@ Typically t << m, so K-Means scales linearly with dataset size.
 - **Not running multiple restarts**: A single run can produce terrible results. The `n_init` loop is essential.
 - **Updating centroids in-place during assignment**: If you modify centroids while computing distances, you corrupt the computation.
 - **Off-by-one in broadcasting**: `X[:, np.newaxis]` creates shape `(m, 1, n)`. Forgetting the new axis gives a shape mismatch.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the key idea behind K-Means++ initialization compared to random initialization?","options":["It runs faster than random initialization","It picks initial centroids that are spread apart, proportional to squared distance from existing centroids","It guarantees finding the global optimum","It only selects centroids from the boundary of the data"],"correct":1,"explanation":"K-Means++ selects each subsequent centroid with probability proportional to its squared distance from the nearest existing centroid. This spreads them apart and provably gives an O(log K)-competitive approximation, avoiding the pitfall of all centroids landing in the same region."},{"question":"What happens if a cluster becomes empty during the update step of K-Means?","options":["The algorithm terminates with an error","The empty cluster keeps its previous centroid or is reinitialized to a random data point","The cluster is removed and K is decremented","All points are reassigned to fill the cluster"],"correct":1,"explanation":"If no points are assigned to a centroid, np.mean of an empty array would return NaN. The implementation handles this by reinitializing the empty centroid to a random data point, preventing NaN propagation."},{"question":"Why does K-Means use squared Euclidean distance instead of Euclidean distance?","options":["Squared distance is faster to compute and preserves the argmin ordering","Euclidean distance cannot be computed in high dimensions","Squared distance is required for the update step","They produce different cluster assignments"],"correct":0,"explanation":"Both distances produce the same argmin for assignment, but squared distance avoids the expensive square root operation. The K-Means objective (inertia) is defined in terms of squared distances, and the mean-based update step is optimal for minimizing squared error."},{"question":"How does the convergence check work in the K-Means implementation?","options":["It checks if labels stop changing between iterations","It checks if the total centroid shift (sum of squared differences) falls below a tolerance","It checks if inertia reaches zero","It checks if the number of iterations exceeds max_iter"],"correct":1,"explanation":"The convergence check computes Σ(μ_new - μ_old)² across all centroids. When this total shift drops below tol, centroids have stabilized. K-Means is guaranteed to converge because the objective is bounded below and non-increasing at each step."},{"question":"Why is the outer n_init loop necessary when fitting K-Means?","options":["It improves the time complexity","It reduces the chance of getting stuck in a bad local minimum by running multiple times with different initializations","It is required for K-Means++ to work","It handles the empty cluster problem"],"correct":1,"explanation":"K-Means is sensitive to initialization and can converge to poor local minima. Running n_init independent runs and keeping the lowest-inertia result significantly reduces the probability of a bad outcome. A single run can produce terrible clusters."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

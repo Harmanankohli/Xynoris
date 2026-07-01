@@ -1,3 +1,10 @@
+---
+title: "Recommendation Systems"
+tags:
+  - ml-system-design
+  - recommendation-systems
+  - "difficulty: beginner"
+---
 # Recommendation Systems
 
 ## Why Recommendations Dominate ML System Design Interviews

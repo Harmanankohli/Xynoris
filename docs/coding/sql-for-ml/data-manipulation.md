@@ -1,3 +1,12 @@
+---
+title: Data Manipulation
+tags:
+  - coding
+  - sql
+  - data-manipulation
+  - "difficulty: intermediate"
+---
+
 # Data Manipulation
 
 ML interviews test data manipulation SQL to verify you can prepare, clean, and transform data for model training. This covers INSERT, UPDATE, DELETE, MERGE/UPSERT, Common Table Expressions (CTEs), subqueries, and data cleaning patterns.
@@ -388,3 +397,8 @@ In ML pipelines, TRUNCATE is common before reprocessing a feature table. Use DEL
 3. Write a deduplication query that keeps the row with the highest confidence score when multiple rows share the same (user_id, prediction_date) key.
 4. Build a data cleaning pipeline using CTEs that: removes NULL labels, standardizes categorical values, imputes missing numeric features with medians, and creates missingness indicator flags.
 5. Use a correlated subquery to compute, for each user, the average time gap between consecutive events—and rewrite it using LAG for comparison.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What happens to a CTE in most databases when it is defined with the WITH clause?","options":["It is materialized as a temporary table automatically","It is inlined by the optimizer into the main query","It is stored on disk for the session duration","It creates a permanent view in the database"],"correct":1,"explanation":"CTEs do not materialize by default in most databases—the optimizer inlines them into the main query. They exist for readability and logical structure, not performance. Some databases like PostgreSQL support MATERIALIZED hints to force materialization."},{"question":"Why is EXISTS generally preferred over IN for large datasets when checking for matching rows?","options":["EXISTS supports more data types than IN","EXISTS short-circuits after finding the first match, while IN scans the entire subquery","IN cannot use indexes but EXISTS always can","EXISTS returns the matching rows while IN returns only booleans"],"correct":1,"explanation":"EXISTS stops evaluating as soon as it finds one matching row, making it more efficient for large datasets. IN must collect and compare all values from the subquery result set before returning."},{"question":"In PostgreSQL'\''s INSERT ... ON CONFLICT syntax, what does the EXCLUDED keyword refer to?","options":["Rows that failed the conflict check","The row that was proposed for insertion but caused the conflict","The primary key of the conflicting row","A system-generated conflict resolution table"],"correct":1,"explanation":"EXCLUDED refers to the row that was proposed for insertion. In the ON CONFLICT DO UPDATE SET clause, you use EXCLUDED.column_name to access values from the rejected row and apply them as updates to the existing row."},{"question":"In ML pipelines, why is soft delete (setting deleted_at) often preferred over physical DELETE?","options":["Soft delete is faster than DELETE","Soft delete preserves training data lineage for reproducibility","DELETE is not supported in most databases","Soft delete automatically creates backups"],"correct":1,"explanation":"Physical DELETE removes rows permanently, making it impossible to reproduce past training runs. Soft delete marks rows as removed while keeping the data intact, preserving lineage and enabling audit trails for model training."},{"question":"What does the pattern COALESCE(age, median_value) combined with CASE WHEN age IS NULL THEN 1 ELSE 0 END accomplish in feature engineering?","options":["It removes all rows with missing ages from the dataset","It imputes missing values and simultaneously creates a missingness indicator feature","It converts NULL values to zero permanently","It flags imputed values for deletion before training"],"correct":1,"explanation":"This is a common ML pattern: COALESCE fills in missing values with a sensible default (median), while the CASE expression creates a binary flag indicating which rows had missing data. The flag captures information loss from imputation and can itself be a useful feature."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

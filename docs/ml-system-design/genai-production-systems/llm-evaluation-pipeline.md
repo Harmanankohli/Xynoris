@@ -1,3 +1,12 @@
+---
+title: LLM Evaluation Pipeline
+tags:
+  - ml-system-design
+  - genai
+  - llm-evaluation
+  - "difficulty: advanced"
+---
+
 # LLM Evaluation Pipeline
 
 ## Problem Statement
@@ -300,3 +309,8 @@ graph TB
 - Using a single metric (accuracy alone misses safety, tone, completeness)
 - Evaluating only on easy cases (your production will be harder than your test set)
 - Changing the eval and model simultaneously (confounded results)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the core principle of eval-driven development for LLMs?","options":["Write evaluations after deploying to production","Write evaluations before changing prompts or models","Use only automated metrics, never human evaluation","Evaluate only on easy cases to ensure high scores"],"correct":1,"explanation":"Eval-driven development mirrors test-driven development: define success criteria and build eval datasets before making changes. This establishes baseline scores that candidate changes can be compared against, preventing regressions from slipping through."},{"question":"What is the recommended Cohen\\'s kappa threshold for validating an LLM-as-judge against human labels?","options":["Greater than 0.3","Greater than 0.5","Greater than 0.7","Greater than 0.95"],"correct":2,"explanation":"A Cohen\\'s kappa greater than 0.7 indicates substantial agreement between the LLM judge and human evaluators. This calibration step is essential before trusting automated evaluation — if the judge doesn\\'t agree with humans, its scores are unreliable."},{"question":"Why are regression evals described as permanent and never deleted?","options":["They are required by regulatory compliance","Every bug fix adds a regression eval to prevent the same issue from recurring","They are cheaper to maintain than unit evals","They provide the highest signal per dollar"],"correct":1,"explanation":"Regression evals capture production incidents and edge cases as permanent test cases. They ensure that previously fixed bugs never resurface, similar to regression tests in software engineering. Deleting them risks reintroducing known failures."},{"question":"What is the recommended budget allocation for evaluation spend?","options":["70% human evaluation, 20% LLM-as-judge, 10% reference metrics","70% LLM-as-judge, 20% human evaluation, 10% reference metrics","Equal thirds across all methods","100% LLM-as-judge for cost efficiency"],"correct":1,"explanation":"The recommended allocation is 70% automated LLM-as-judge (for scale and fast iteration), 20% human evaluation (for calibration and edge cases), and 10% reference-based metrics (for regression detection). This balances cost with coverage."},{"question":"What CI/CD gating rule applies to regression evals?","options":["Must pass 100% of regression evals","No more than 2% score drop compared to baseline","No more than 5% score drop with approval","Regression evals are not gating, only informational"],"correct":1,"explanation":"Regression evals have a hard gate of no more than 2% score drop. This catches subtle regressions that might not trigger unit test failures but would degrade user experience. Unit evals must pass 100%, while integration evals allow up to 5% drop as a soft gate."}]'></div>
+<script src='../../../assets/javascripts/quiz.js'></script>

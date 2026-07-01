@@ -1,3 +1,12 @@
+---
+title: Regression Metrics
+tags:
+  - ml-fundamentals
+  - evaluation-metrics
+  - regression
+  - "difficulty: beginner"
+---
+
 # Regression Metrics
 
 ## TL;DR
@@ -168,3 +177,8 @@ Interviewers focus on:
 - [Classification Metrics](classification-metrics.md) — when your target is discrete rather than continuous
 - [Calibration](calibration.md) — assessing whether predicted probabilities are well-calibrated, a different kind of evaluation
 - [Ranking Metrics](ranking-metrics.md) — when the task is ordering, not regressing to a value
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What does a negative R-squared value on test data indicate?","options":["The model has overfit the training data","There is a bug in the R-squared calculation","The model performs worse than a baseline that always predicts the mean","The target variable needs to be log-transformed"],"correct":2,"explanation":"R-squared compares the model to a naive baseline that always predicts the target mean. R-squared < 0 means the model's residual sum of squares exceeds the total sum of squares, meaning the mean would be a more accurate predictor. This is a useful diagnostic, not a bug."},{"question":"Why is MSE more commonly used as a training loss than MAE despite MAE being more robust to outliers?","options":["MSE always produces lower loss values","MSE is differentiable everywhere and convex, making gradient-based optimization straightforward","MAE cannot handle negative errors","MSE is more interpretable since it uses squared units"],"correct":1,"explanation":"MSE is differentiable everywhere (including at zero error) and is convex, which makes gradient descent optimization well-behaved. MAE is not differentiable at zero (the absolute value function has a kink), which complicates gradient-based training. This mathematical property is why MSE is the default training loss."},{"question":"Under what condition does MAPE produce undefined or infinite values?","options":["When predictions are negative","When the target variable has outliers","When any actual value is zero or near-zero","When the model has high bias"],"correct":2,"explanation":"MAPE divides by the actual value (|y_true - y_pred| / |y_true|), so when y_true is zero or near-zero, the metric explodes to infinity. This is MAPE's critical flaw — use SMAPE or a log-based metric when targets can be zero."},{"question":"What does Huber loss combine, and why is it useful?","options":["It combines R-squared and MAE for better interpretability","It uses MSE for small errors (differentiable, convex) and MAE for large errors (outlier-robust)","It combines MSE and MAPE to handle both absolute and percentage errors","It uses L1 regularization with L2 loss for feature selection during training"],"correct":1,"explanation":"Huber loss is quadratic (like MSE) for small errors below a threshold delta, giving it smooth gradients for optimization. For large errors above delta, it becomes linear (like MAE), preventing outliers from dominating the loss. This gives you differentiability plus outlier robustness."},{"question":"If two features have wildly different scales (e.g., income in thousands and age in years), which regression metric is most affected?","options":["MAE, because it uses absolute differences","R-squared, because it normalizes by total variance","MSE, because large-scale features will dominate the squared errors","All metrics are equally affected since they all use raw differences"],"correct":2,"explanation":"MSE squares the errors, so features with larger scales produce disproportionately large squared errors that dominate the loss. A $10k error on income (squared = 100M) dwarfs a 5-year error on age (squared = 25). This is why feature scaling matters for MSE-based training."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

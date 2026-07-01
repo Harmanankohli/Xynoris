@@ -1,3 +1,12 @@
+---
+title: Arrays & Strings for ML Interviews
+tags:
+  - coding
+  - dsa
+  - arrays
+  - "difficulty: intermediate"
+---
+
 # Arrays & Strings for ML Interviews
 
 Arrays and strings are the most frequently tested data structures in ML interviews. Unlike generic coding interviews, ML-specific questions emphasize numerical computation, tensor manipulation, and data pipeline operations.
@@ -155,3 +164,8 @@ def group_anagrams(words: list[str]) -> list[list[str]]:
 3. **Consider edge cases:** Empty arrays, single elements, all identical values, negative numbers.
 4. **Think in passes:** Many array problems reduce to "can you solve it in one or two passes?" Prefix sums, suffix products, and two-pointer techniques are your tools.
 5. **ML context matters:** When the interviewer mentions features, tensors, or batches, connect the algorithm to the ML application. This distinguishes ML candidates from generic SWE candidates.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the time complexity of the Two Sum solution using a hash map?","options":["O(n²)","O(n log n)","O(n)","O(1)"],"correct":2,"explanation":"The hash map approach makes a single pass through the array, doing O(1) lookups at each step. This gives O(n) time complexity with O(n) space for the hash map."},{"question":"In the Sliding Window Maximum solution, what data structure is used to maintain the window?","options":["A max-heap","A sorted list","A monotonic deque","A balanced BST"],"correct":2,"explanation":"A monotonic deque stores indices in decreasing order of their values. This allows O(1) access to the maximum and efficient removal of out-of-window elements, achieving O(n) overall time."},{"question":"How does the Product of Array Except Self solution achieve O(1) extra space (excluding output)?","options":["It uses division to compute the total product","It uses a single reverse pass","It uses two passes (left and right) with a running product variable","It sorts the array first"],"correct":2,"explanation":"The solution uses a forward pass to accumulate prefix products into the result array, then a backward pass that multiplies in suffix products using a single running variable, avoiding additional arrays."},{"question":"What is the key condition that triggers a window start update in the Longest Substring Without Repeats solution?","options":["The character has appeared anywhere in the string","The character has appeared at or after the current window start","The window size exceeds a threshold","The character is a duplicate of the previous character"],"correct":1,"explanation":"The window start only moves forward when a repeated character is found within the current window (char_index[ch] >= start). Characters seen before the window start are irrelevant."},{"question":"What technique does the Rotate Array solution use to achieve O(1) space?","options":["Cyclic replacements","Three reverses","A temporary array","Recursive swapping"],"correct":1,"explanation":"The three-reverse technique first reverses the entire array, then reverses the first k elements and the remaining elements separately. This achieves rotation in O(n) time and O(1) space."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

@@ -1,3 +1,12 @@
+---
+title: Implement a Decision Tree from Scratch
+tags:
+  - coding
+  - implement-from-scratch
+  - decision-tree
+  - "difficulty: intermediate"
+---
+
 # Implement a Decision Tree from Scratch
 
 Decision trees recursively split data into purer subsets. They are the building block of random forests and gradient-boosted trees, which dominate tabular ML. Implementing one from scratch tests your ability to write recursive algorithms and think about information theory.
@@ -191,3 +200,8 @@ The bottleneck is `_best_split` iterating over all unique thresholds. Real imple
 - **O(m³) threshold search**: Re-computing entropy from scratch for every threshold. Sorting the feature and using cumulative counts reduces this to O(m log m).
 - **Not handling multi-class**: Binary splits still work for multi-class, but the entropy calculation must handle K > 2. Forgetting this breaks on non-binary targets.
 - **Off-by-one in threshold comparison**: Using `<` instead of `<=` for the left split can cause identical samples to go to different branches.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What does a perfectly balanced binary node have as its entropy value?","options":["0","1","0.5","log₂(2)"],"correct":1,"explanation":"A perfectly balanced binary split has equal probabilities (p₁ = p₂ = 0.5). Plugging into entropy: H = -(0.5·log₂(0.5) + 0.5·log₂(0.5)) = 1. A pure node has entropy 0."},{"question":"Why does the implementation use <= threshold for the left split instead of < threshold?","options":["It is faster to compute","It ensures identical samples go to the same branch","It produces higher information gain","It is required by the entropy formula"],"correct":1,"explanation":"Using <= ensures that all samples with the same feature value end up in the same branch. Using < could split identical samples across branches, which is inconsistent and can cause bugs in prediction."},{"question":"What is the time complexity of _best_split for one node in the worst case?","options":["O(m·n)","O(m·n·log m)","O(m²·n)","O(n·m²·log m)"],"correct":2,"explanation":"For each of n features, the code iterates over all unique thresholds (up to m values). For each threshold, computing entropy on the split subsets costs O(m). This gives O(m·n·m) = O(m²·n) per node."},{"question":"What happens when _best_split finds no split that improves impurity?","options":["It raises an error","It returns (None, None, 0) and the node becomes a leaf","It splits on the first feature","It increases max_depth"],"correct":1,"explanation":"The method initializes best_gain to 0 and only updates when gain > 0. If no split improves impurity, feature and threshold remain None. The caller _build_tree checks for feature is None and returns a leaf with the majority class."},{"question":"Why are decision trees considered a greedy algorithm?","options":["They use gradient descent to minimize loss","Each split is chosen to be locally optimal without considering future splits","They always find the globally optimal tree","They process data in random order"],"correct":1,"explanation":"Decision trees select the best split at each node based only on the current impurity reduction, without considering how future splits will be affected. This greedy approach does not guarantee a globally optimal tree, but it is computationally tractable."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

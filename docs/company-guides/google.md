@@ -1,3 +1,11 @@
+---
+title: Google ML Interview Guide
+tags:
+  - company-guides
+  - google
+  - "difficulty: intermediate"
+---
+
 # Google ML Interview Guide
 
 Google is one of the largest employers of machine learning engineers in the world, with ML deeply integrated into Search, Ads, YouTube, Cloud, Waymo, and dozens of other products. Their interview process is known for being rigorous, standardized, and heavily focused on fundamentals.
@@ -78,3 +86,8 @@ Yes, Google typically allows reapplication after 12 months, though this can vary
 - [LeetCode Google-tagged problems](https://leetcode.com/company/google/)
 - [Google Research Publications](https://research.google/pubs/)
 - [System Design Interview – ML Section by Alex Xu](https://www.amazon.com/System-Design-Interview-insiders-guide/dp/B08CMF2CQF)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is unique about Google'\''s hiring model compared to other tech companies?","options":["The interviewing team makes the hiring decision directly","A separate hiring committee reviews interviewer feedback rather than the interviewing team alone","The CEO personally approves every hire","There is no review process — offers are made immediately"],"correct":1,"explanation":"Google uses a committee-based hiring model where interviewer feedback is reviewed by a separate hiring committee rather than the interviewing team alone. This adds objectivity but can slow down the process by 1–2 weeks."},{"question":"What does \"Googleyness\" refer to in Google'\''s interview process?","options":["Having a Google employee referral","Assessing collaboration, dealing with ambiguity, intellectual humility, and leadership","Knowledge of all Google products","Having prior experience at a tech startup"],"correct":1,"explanation":"Googleyness is a behavioral interview assessing collaboration, dealing with ambiguity, intellectual humility, and leadership. Google values people who are proactive, work well in teams, and can navigate complex organizational dynamics."},{"question":"For senior ML roles (L5+) at Google, which round carries significant weight?","options":["The recruiter screen","The ML design round","The Googleyness round only","No single round matters more than others"],"correct":1,"explanation":"For senior roles (L5+), the ML design round carries significant weight. For junior roles, coding rounds are weighted more heavily. The ML design round tests holistic thinking about ML systems, not just model selection."},{"question":"What does Google value more than framework knowledge?","options":["Competitive programming rankings","Deep understanding of algorithms, data structures, and ML theory","Number of GitHub contributions","Social media presence"],"correct":1,"explanation":"Google values strong fundamentals — deep understanding of algorithms, data structures, and ML theory matters more than framework knowledge. This reflects Google'\''s emphasis on candidates who can adapt across problem domains."},{"question":"How long does Google typically allow before you can reapply after a failed interview?","options":["6 months","12 months","24 months","Reapplication is not allowed"],"correct":1,"explanation":"Google typically allows reapplication after 12 months, though this can vary by recruiter. This gives candidates time to strengthen their skills before attempting the process again."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

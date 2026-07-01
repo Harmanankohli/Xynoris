@@ -1,3 +1,12 @@
+---
+title: Implement Linear Regression from Scratch
+tags:
+  - coding
+  - implement-from-scratch
+  - linear-regression
+  - "difficulty: beginner"
+---
+
 # Implement Linear Regression from Scratch
 
 Linear regression predicts a continuous output by learning a linear relationship between input features and a target variable. It is the "hello world" of ML implementations and the foundation for understanding gradient-based optimization.
@@ -112,3 +121,8 @@ For large datasets, consider stochastic gradient descent (SGD) which computes gr
 - **Not vectorizing**: Implementing the inner loop over samples in Python is 100x slower and signals unfamiliarity with NumPy.
 - **Ignoring feature scaling**: With features on very different scales, gradient descent converges slowly. A good candidate mentions standardization even if they don't implement it.
 - **Predicting before fitting**: `predict()` called before `fit()` returns `None`-dot-product. Should either raise an error or document the precondition.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is the loss function multiplied by 1/2 in linear regression?","options":["To normalize the loss to [0,1]","To simplify the gradient by canceling the 2 from the derivative of the squared term","To make the loss convex","To prevent numerical overflow"],"correct":1,"explanation":"The derivative of (1/2)(ŷ - y)² with respect to ŷ is (ŷ - y). Without the 1/2 factor, the gradient would have a coefficient of 2. The 1/2 cancels this, giving a cleaner gradient formula. It does not change the optimal solution."},{"question":"What is the shape of the gradient dw = X.T.dot(error) / m when X is (m, n) and error is (m,)?","options":["(m, n)","(n, m)","(n,)","(m,)"],"correct":2,"explanation":"X.T has shape (n, m) and error has shape (m,). The dot product (n, m) @ (m,) yields shape (n,), which is one gradient value per weight. This is the vectorized form of the gradient across all samples."},{"question":"What is the most common shape mismatch bug in linear regression gradient computation?","options":["Using X.dot(error) instead of X.T.dot(error)","Forgetting to divide by m","Using y_pred instead of error","Adding bias to the gradient"],"correct":0,"explanation":"X.dot(error) attempts (m, n) @ (m,) which has incompatible inner dimensions. The correct form X.T.dot(error) is (n, m) @ (m,). This is the number one shape mismatch bug candidates introduce."},{"question":"Why is zero initialization acceptable for linear regression but not for neural networks?","options":["Linear regression uses a smaller learning rate","Linear regression has a convex loss surface, so initialization does not affect the final solution","Neural networks require He initialization by definition","Zero initialization makes linear regression converge faster"],"correct":1,"explanation":"Linear regression has a convex loss surface with a single global minimum, so any initialization converges to the same solution. Neural networks have non-convex loss surfaces where zero initialization causes symmetry — all neurons learn identical features."},{"question":"What is the consequence of forgetting to divide the gradient by m (number of samples)?","options":["The model will not converge","The effective learning rate scales with dataset size, causing instability on larger datasets","The loss becomes negative","The weights are updated in the wrong direction"],"correct":1,"explanation":"Without dividing by m, the gradient is a sum rather than an average. This means larger datasets produce larger gradients, making the effective learning rate proportional to dataset size. Training becomes unstable as the dataset grows."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

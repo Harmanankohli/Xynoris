@@ -1,3 +1,135 @@
+---
+title: ML Fundamentals
+tags:
+  - ml-fundamentals
+  - "difficulty: beginner"
+---
+
 # ML Fundamentals
 
-Core machine learning concepts every ML engineer should master.
+## TL;DR
+
+The core building blocks of machine learning — the algorithms, concepts, and evaluation techniques that underpin every ML system. This section covers supervised learning, unsupervised learning, evaluation metrics, feature engineering, and the foundational concepts (bias-variance, regularization, cross-validation) that interviewers expect you to know cold.
+
+## Why This Section Matters
+
+Every ML interview — whether at a startup or FAANG — starts here. System design questions assume you know these concepts. Coding rounds test whether you can implement them. Behavioral rounds ask you to reason about trade-offs between them. Skipping this section is building on sand.
+
+!!! tip "Interview Reality"
+    At top companies, ML fundamentals questions aren't warm-ups — they're filters. A weak answer on "explain bias-variance tradeoff" or "when would you use precision vs. recall" can end a loop early.
+
+## Self-Assessment
+
+Can you answer these confidently? If yes, you may only need targeted review:
+
+1. **When would you choose precision over recall, and vice versa?**
+   → [Classification Metrics](evaluation-metrics/classification-metrics.md)
+
+2. **What's the difference between L1 and L2 regularization? When would you use each?**
+   → [Regularization](regularization.md)
+
+3. **How does gradient boosting differ from random forests?**
+   → [Gradient Boosting](supervised-learning/gradient-boosting.md)
+
+4. **How do you handle features with missing values without throwing away data?**
+   → [Handling Missing Data](feature-engineering/handling-missing-data.md)
+
+5. **What's the difference between K-Means and DBSCAN? When would you pick one over the other?**
+   → [Clustering](unsupervised-learning/clustering.md)
+
+## Subsections
+
+### [:material-school: Supervised Learning](supervised-learning/linear-regression.md)
+
+The workhorses of ML. These are the models that power most production systems — from logistic regression for CTR prediction to gradient boosting for fraud detection to SVMs for text classification.
+
+**Key takeaway:** Understand the loss function, optimization method, and bias-variance profile of each model. Interviewers will ask "why this model and not that one?"
+
+**Pages:**
+
+- [Linear Regression](supervised-learning/linear-regression.md) — OLS, gradient descent, closed-form solution
+- [Logistic Regression](supervised-learning/logistic-regression.md) — Sigmoid, cross-entropy, decision boundaries
+- [Decision Trees & Random Forests](supervised-learning/decision-trees-random-forests.md) — Splitting criteria, ensemble methods, feature importance
+- [Support Vector Machines](supervised-learning/svms.md) — Margin maximization, kernels, the kernel trick
+- [Gradient Boosting](supervised-learning/gradient-boosting.md) — XGBoost, LightGBM, CatBoost, the industry workhorse
+- [Naive Bayes](supervised-learning/naive-bayes.md) — Generative models, conditional independence, text classification
+
+---
+
+### [:material-chart-scatter-plot: Unsupervised Learning](unsupervised-learning/clustering.md)
+
+Finding structure in unlabeled data. Clustering for segmentation, dimensionality reduction for visualization and feature extraction, anomaly detection for fraud and monitoring.
+
+**Key takeaway:** PCA is eigendecomposition of the covariance matrix. K-Means minimizes within-cluster variance. These connections to linear algebra and optimization come up in interviews.
+
+**Pages:**
+
+- [Clustering](unsupervised-learning/clustering.md) — K-Means, DBSCAN, Hierarchical, evaluation metrics
+- [Dimensionality Reduction](unsupervised-learning/dimensionality-reduction.md) — PCA, t-SNE, UMAP, when to use each
+- [Anomaly Detection](unsupervised-learning/anomaly-detection.md) — Isolation Forest, LOF, autoencoders for anomaly detection
+
+---
+
+### [:material-chart-bar: Evaluation Metrics](evaluation-metrics/classification-metrics.md)
+
+Choosing the right metric is half the battle. A model optimized for the wrong metric will look great in offline evaluation and fail in production. These pages cover when to use which metric and why.
+
+**Key takeaway:** For imbalanced classification, AUC-ROC can be misleading — use PR-AUC instead. For ranking, NDCG matters more than accuracy. For regression, know when MSE vs. MAE is appropriate.
+
+**Pages:**
+
+- [Classification Metrics](evaluation-metrics/classification-metrics.md) — Precision, recall, F1, AUC-ROC, PR-AUC
+- [Regression Metrics](evaluation-metrics/regression-metrics.md) — MSE, MAE, R², MAPE, Huber loss
+- [Ranking Metrics](evaluation-metrics/ranking-metrics.md) — NDCG, MAP, MRR, interleaving
+- [Calibration](evaluation-metrics/calibration.md) — Reliability diagrams, Brier score, Platt scaling
+
+---
+
+### [:material-wrench: Feature Engineering](feature-engineering/feature-selection.md)
+
+"Garbage in, garbage out" — feature quality often matters more than model choice. These pages cover how to select, transform, and handle features in production ML systems.
+
+**Key takeaway:** Feature engineering is where domain knowledge meets ML. The best features often come from understanding the problem, not from the fanciest algorithm.
+
+**Pages:**
+
+- [Feature Selection](feature-engineering/feature-selection.md) — Filter, wrapper, embedded methods, importance scores
+- [Feature Transformation](feature-engineering/feature-transformation.md) — Scaling, log transforms, polynomial features
+- [Handling Missing Data](feature-engineering/handling-missing-data.md) — Imputation strategies, missingness as a feature
+- [Encoding Categorical Variables](feature-engineering/encoding-categorical.md) — One-hot, target encoding, embeddings
+
+---
+
+### [:material-cog: Core Concepts](bias-variance-tradeoff.md)
+
+The foundational ideas that connect everything else. Bias-variance tradeoff explains why models underfit or overfit. Regularization controls complexity. Cross-validation estimates generalization. Hyperparameter tuning finds the best configuration.
+
+**Key takeaway:** Every model choice is a bias-variance tradeoff. More complex models reduce bias but increase variance. Regularization adds bias to reduce variance. Understanding this triangle is the key to ML intuition.
+
+**Pages:**
+
+- [Bias-Variance Tradeoff](bias-variance-tradeoff.md) — Decomposing error, underfitting vs. overfitting
+- [Regularization](regularization.md) — L1, L2, elastic net, dropout as regularization
+- [Cross-Validation](cross-validation.md) — K-fold, stratified, time-series splits, nested CV
+- [Hyperparameter Tuning](hyperparameter-tuning.md) — Grid search, random search, Bayesian optimization
+- [Probabilistic Foundations](probabilistic-foundations.md) — Bayes' theorem, MLE, MAP, probability distributions
+
+## Recommended Reading Order
+
+1. **Core Concepts** — bias-variance, regularization, cross-validation (foundational to everything)
+2. **Supervised Learning** — start with linear/logistic regression, then trees, then boosting
+3. **Evaluation Metrics** — understand how to measure before optimizing
+4. **Feature Engineering** — practical skills that complement any model
+5. **Unsupervised Learning** — clustering, dimensionality reduction, anomaly detection
+
+## Connections to Other Sections
+
+| ML Fundamentals Topic | Connects To |
+|---|---|
+| Gradient Boosting | [Implement from Scratch: Decision Tree](../coding/implement-from-scratch/decision-tree.md) |
+| Dimensionality Reduction (PCA) | [Eigendecomposition](../math-foundations/linear-algebra/eigendecomposition.md), [SVD](../math-foundations/linear-algebra/svd.md) |
+| Classification Metrics | [Entropy & KL Divergence](../math-foundations/information-theory/entropy-kl-divergence.md) |
+| Regularization | [Lagrange Multipliers](../math-foundations/calculus/multivariable-calculus.md), [MLE/MAP](../math-foundations/probability-statistics/estimation-theory.md) |
+| Probabilistic Foundations | [Probability Fundamentals](../math-foundations/probability-statistics/probability-fundamentals.md) |
+| Feature Engineering | [Feature Engineering at Scale](../ml-system-design/framework/feature-engineering-at-scale.md) |
+| A/B Testing Metrics | [Hypothesis Testing](../math-foundations/probability-statistics/hypothesis-testing.md) |

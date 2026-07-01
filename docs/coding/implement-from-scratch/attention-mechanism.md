@@ -1,3 +1,12 @@
+---
+title: Implement the Attention Mechanism from Scratch
+tags:
+  - coding
+  - implement-from-scratch
+  - attention
+  - "difficulty: advanced"
+---
+
 # Implement the Attention Mechanism from Scratch
 
 The attention mechanism is the core building block of the Transformer architecture. It computes a weighted sum of values, where the weights are determined by the compatibility between queries and keys. Understanding it is essential for modern NLP, vision, and multimodal models.
@@ -215,3 +224,10 @@ The `seq_len²` term is the bottleneck for long sequences. This is why efficient
 - **Shape errors in split/merge**: Reshaping `(seq_len, d_model)` to `(n_heads, seq_len, d_k)` requires `d_model = n_heads * d_k`. Forgetting to check this assertion causes silent shape bugs.
 - **Masking after softmax**: Masking must happen before softmax. After softmax, masked positions already have non-zero probability.
 - **Using the same weights for all heads**: The projections must be different per head (or equivalently, one big matrix that gets split).
+
+---
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why is the dot product in scaled dot-product attention divided by √d_k?","options":["To make the computation faster by reducing matrix dimensions","To prevent large dot products from pushing softmax into saturation regions where gradients vanish","To ensure the output has the same scale as the input","To normalize the key vectors to unit length"],"correct":1,"explanation":"As d_k grows, the dot products Q·Kᵀ grow in magnitude (variance scales with d_k). Large values push softmax into its saturation regions where gradients are extremely small, causing vanishing gradients during training. Dividing by √d_k keeps the logits in a well-behaved range."},{"question":"What is the shape transformation that occurs during head splitting in multi-head attention?","options":["(seq_len, d_model) → (seq_len, n_heads, d_k) via reshape only","(seq_len, d_model) → (n_heads, seq_len, d_k) via reshape then transpose","(seq_len, d_model) → (d_model, n_heads, seq_len) via transpose only","(n_heads, d_model) → (seq_len, n_heads, d_k) via reshape"],"correct":1,"explanation":"The split reshapes (seq_len, d_model) to (seq_len, n_heads, d_k) then transposes to (n_heads, seq_len, d_k). This makes each head's slice contiguous in memory so each head can attend independently. The transpose is critical — without it, the reshape would interleave head dimensions incorrectly."},{"question":"In scaled dot-product attention, where must masking be applied relative to softmax?","options":["After softmax, to zero out unwanted positions","Before softmax, by setting masked positions to -inf so they get zero probability after softmax","Masking is not related to softmax","During the weighted sum of values, not during softmax"],"correct":1,"explanation":"Masking must happen before softmax. Setting masked positions to -inf ensures softmax assigns them zero probability. If masking were applied after softmax, the masked positions would already have non-zero probability, and removing them would break the normalization (probabilities would no longer sum to 1)."},{"question":"Why does multi-head attention use multiple parallel heads instead of a single larger attention operation?","options":["Multiple heads are computationally cheaper than one large head","Each head can learn different attention patterns — one might attend to adjacent tokens while another captures long-range semantic relationships","Multiple heads are required for the softmax to converge","A single head cannot process sequences longer than d_model tokens"],"correct":1,"explanation":"Multiple heads let the model attend to different types of relationships simultaneously. One head might learn positional (adjacent token) patterns while another captures semantic similarity across distant tokens. A single attention operation can only learn one weighted combination of values."},{"question":"What is the time complexity of the attention scores computation Q·Kᵀ/√d_k for a sequence of length n with d_model dimensions?","options":["O(n · d_model)","O(n² · d_model)","O(n² · d_k) per head, so O(n² · d_model) total","O(n · d_model²)"],"correct":2,"explanation":"Each head computes Q·Kᵀ where Q and K are (n, d_k), producing an (n, n) matrix. This is O(n² · d_k) per head. With h heads where d_k = d_model/h, the total is O(n² · d_model). The n² term is the bottleneck for long sequences, motivating efficient attention variants."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

@@ -1,3 +1,12 @@
+---
+title: Implement Logistic Regression from Scratch
+tags:
+  - coding
+  - implement-from-scratch
+  - logistic-regression
+  - "difficulty: beginner"
+---
+
 # Implement Logistic Regression from Scratch
 
 Logistic regression is the standard binary classifier. Despite the name, it is a classification algorithm that uses the sigmoid function to map a linear combination of features to a probability. Understanding it deeply is prerequisite to understanding neural networks.
@@ -137,3 +146,8 @@ Identical to linear regression -- the sigmoid adds only O(m) per iteration.
 - **Multi-class misuse**: Logistic regression as implemented here is strictly binary. For multi-class, you need softmax regression (one-vs-rest or softmax).
 - **Threshold confusion**: Some candidates apply sigmoid twice (once in `predict_proba`, again in `predict`), which changes the effective threshold.
 - **Forgetting sigmoid entirely**: Implementing linear regression's forward pass without the activation -- the model still "trains" but outputs unbounded values, not probabilities.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why does the sigmoid implementation use two different formulas for positive and negative z values?","options":["To improve computational speed","To avoid numerical overflow: e^(-z) overflows for large negative z, so the equivalent form e^z/(1+e^z) is used instead","To increase precision for small values","To match the mathematical definition exactly"],"correct":1,"explanation":"When z is very negative, e^(-z) becomes extremely large and overflows. The np.where trick uses 1/(1+e^(-z)) for z >= 0 and e^z/(1+e^z) for z < 0. Both are mathematically equivalent but avoid the overflow case."},{"question":"Why are the gradient formulas for logistic regression identical to linear regression?","options":["They use the same loss function","The sigmoid derivative σ'(z) = σ(z)(1-σ(z)) combines with the log loss derivative to simplify to the same form","It is a coincidence","They share the same activation function"],"correct":1,"explanation":"The derivative of binary cross-entropy with respect to z yields (ŷ - y), which has the same form as the MSE gradient in linear regression. This elegant simplification comes from the specific pairing of sigmoid activation with log loss."},{"question":"What is the purpose of clipping predictions before computing the log loss?","options":["To speed up computation","To prevent log(0) which equals negative infinity, causing NaN losses","To normalize predictions to [0,1]","To improve model accuracy"],"correct":1,"explanation":"Even with a numerically stable sigmoid, floating-point arithmetic can produce exactly 0 or 1. Taking log(0) yields -inf, which propagates NaN through the loss. Clipping to [eps, 1-eps] avoids this."},{"question":"Where is the decision boundary of a logistic regression classifier?","options":["Where ŷ = 0","Where ŷ = 1","Where σ(X·w + b) = 0.5, which means X·w + b = 0","Where the loss is minimized"],"correct":2,"explanation":"The sigmoid outputs 0.5 when its input is 0. The decision boundary is the hyperplane defined by X·w + b = 0. Points on one side are classified as class 0, and on the other side as class 1, assuming the default threshold of 0.5."},{"question":"What happens if you apply sigmoid twice — once in predict_proba and again in predict?","options":["The model becomes more accurate","The effective threshold changes from 0.5 to σ(0.5) ≈ 0.62, biasing predictions toward class 0","It causes a runtime error","Nothing changes because sigmoid is idempotent"],"correct":1,"explanation":"Applying sigmoid twice maps the threshold through the sigmoid function: σ(0.5) ≈ 0.62. This means predictions must exceed 0.62 probability to be classified as class 1, effectively shifting the decision boundary and biasing toward class 0."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

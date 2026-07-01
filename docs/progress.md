@@ -1,5 +1,8 @@
 ---
 title: Progress Dashboard
+tags:
+  - progress
+  - "difficulty: beginner"
 hide:
   - navigation
   - toc

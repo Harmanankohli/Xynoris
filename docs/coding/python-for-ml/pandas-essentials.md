@@ -1,3 +1,12 @@
+---
+title: Pandas Essentials
+tags:
+  - coding
+  - python
+  - pandas
+  - "difficulty: beginner"
+---
+
 # Pandas Essentials
 
 Cheat-sheet for ML interviews: DataFrames, indexing, groupby, merging, and data cleaning patterns.
@@ -261,3 +270,8 @@ df['int_col'] = pd.to_numeric(df['int_col'], downcast='integer')
 - `query()` can be faster than boolean indexing for large DataFrames.
 - `eval()` for complex multi-column arithmetic: `df.eval('c = a + b * 2')`.
 - Avoid chained indexing for assignment: `df.loc[mask, 'col'] = val` not `df[mask]['col'] = val` (triggers `SettingWithCopyWarning` and may not work).
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the key difference between loc and iloc slicing?","options":["loc is faster than iloc","loc uses label-based indexing with inclusive ends, iloc uses integer positions with exclusive end","iloc supports boolean masks, loc does not","loc only works on rows, iloc works on both rows and columns"],"correct":1,"explanation":"loc is label-based and inclusive on both ends of slices, while iloc is integer position-based and follows Python convention with exclusive end. This is a common interview gotcha."},{"question":"What does df.groupby(\\'category\\')[\\'score\\'].transform(lambda x: (x - x.mean()) / x.std()) return?","options":["One row per group with the z-score summary","A Series with the same index as the original, containing per-group z-scores","A DataFrame with group labels as index","An error because transform cannot take lambda functions"],"correct":1,"explanation":"transform applies a function per group and broadcasts the result back to the original shape and index. This is ideal for creating normalized features that align with the original rows."},{"question":"What is the default join type in pd.merge()?","options":["left","right","outer","inner"],"correct":3,"explanation":"pd.merge() defaults to how=\\'inner\\', which only keeps rows that match in both DataFrames. This can silently drop unmatched rows, so always check len() before and after merging."},{"question":"How do you create a conditional column with multiple conditions in pandas?","options":["df.apply() with if/elif","np.select() with a list of conditions and choices","df.where() with multiple arguments","df.query() with chained conditions"],"correct":1,"explanation":"np.select() takes a list of boolean conditions and corresponding choices, with an optional default value. It is vectorized and much faster than df.apply() with row-level logic."},{"question":"What does df.ffill() do?","options":["Fills missing values with the mean of the column","Forward fills — propagates the last valid observation forward","Fills missing values with zero","Drops rows containing any missing values"],"correct":1,"explanation":"ffill() (forward fill) propagates the last valid observation forward to fill gaps. This is commonly used in time series data where the previous value is a reasonable estimate for missing entries."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

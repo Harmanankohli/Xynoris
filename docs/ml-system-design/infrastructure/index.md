@@ -1,3 +1,11 @@
+---
+title: ML Infrastructure
+tags:
+  - ml-system-design
+  - infrastructure
+  - "difficulty: beginner"
+---
+
 # ML Infrastructure
 
 Cross-cutting production concerns that apply to every ML system — from feature platforms to GPU management.

@@ -1,3 +1,11 @@
+---
+title: Forecasting and Planning Systems
+tags:
+  - ml-system-design
+  - forecasting
+  - "difficulty: beginner"
+---
+
 # Forecasting and Planning Systems
 
 ## Overview

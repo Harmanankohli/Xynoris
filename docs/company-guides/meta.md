@@ -1,3 +1,11 @@
+---
+title: Meta ML Interview Guide
+tags:
+  - company-guides
+  - meta
+  - "difficulty: intermediate"
+---
+
 # Meta ML Interview Guide
 
 Meta (formerly Facebook) is a leader in applied ML, powering the News Feed ranking, ads targeting, content moderation, Instagram recommendations, and Reality Labs' AR/VR systems. The company values rapid iteration, empirical rigor, and engineers who can move from research to production quickly.
@@ -77,3 +85,8 @@ ML Engineers focus on production ML systems and infrastructure. Research Scienti
 - [LeetCode Meta-tagged problems](https://leetcode.com/company/facebook/)
 - [Recommendation Systems Course (Google)](https://developers.google.com/machine-learning/recommendation)
 - [System Design for ML by Chip Huyen](https://huyenchip.com/machine-learning-systems-design/toc.html)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is Meta'\''s behavioral interview round internally called?","options":["The Leadership Round","The Jedi Interview","The Culture Fit Assessment","The Ownership Round"],"correct":1,"explanation":"Meta'\''s behavioral round is internally called the \"Jedi\" interview. It assesses your ability to work in a fast-paced environment, handle disagreements, drive impact, and demonstrate ownership."},{"question":"Why is Meta'\''s hiring process faster than Google'\''s?","options":["Meta has fewer interview stages","There is no separate hiring committee — the interviewing team makes the hiring decision","Meta uses AI to make hiring decisions","Candidates skip the phone screen"],"correct":1,"explanation":"Meta'\''s process is faster because there is no separate hiring committee. The interviewing team makes the hiring decision directly, which speeds up turnaround to 1–2 weeks after onsite, compared to Google'\''s committee review."},{"question":"Which round is considered the single most important round for ML candidates at Meta?","options":["The coding round","The ML system design round","The behavioral Jedi round","The recruiter screen"],"correct":1,"explanation":"The ML system design round is the single most important round for ML candidates at Meta. A strong performance here can compensate for a weaker coding round, but not the reverse."},{"question":"What ML framework does Meta develop internally?","options":["TensorFlow","PyTorch","JAX","Caffe"],"correct":1,"explanation":"Meta develops PyTorch internally, so familiarity with PyTorch is a plus. However, the coding interviews themselves are language and framework agnostic."},{"question":"What cultural value does Meta prioritize most in candidates?","options":["Careful deliberation before any action","Speed of execution — shipping ML solutions quickly and iterating based on empirical results","Extensive documentation before coding","Working in isolation to maximize individual output"],"correct":1,"explanation":"Meta prioritizes speed of execution — candidates who can ship ML solutions quickly and iterate based on empirical results. This aligns with Meta'\''s \"Move Fast\" culture and emphasis on learning from failures."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

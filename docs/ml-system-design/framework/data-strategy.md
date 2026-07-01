@@ -1,3 +1,12 @@
+---
+title: Data Strategy
+tags:
+  - ml-system-design
+  - framework
+  - data-strategy
+  - "difficulty: intermediate"
+---
+
 # Data Strategy
 
 Data is the foundation of every ML system. A mediocre model with excellent data will outperform an excellent model with mediocre data — every time. Yet data strategy is the step most candidates rush through, treating it as a checkbox before getting to the "interesting" model architecture.
@@ -363,3 +372,8 @@ flowchart TD
 | Not mentioning biases | Biases in data become biases in the model | Name at least 2 relevant biases and mitigations |
 | Skipping privacy | Legal and ethical red flag | At minimum mention PII handling and compliance |
 | Assuming unlimited clean data | Unicorns don't exist | Discuss data volume constraints and learning curves |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"Why do most production ML systems rely primarily on implicit signals rather than explicit feedback?","options":["Implicit signals are always more accurate than explicit ratings","Implicit signals have much higher volume despite being noisier","Explicit signals are too expensive to collect in any system","Implicit signals never suffer from position or popularity bias"],"correct":1,"explanation":"Implicit signals like clicks, dwell time, and purchases are generated at far greater volume than explicit ratings or reviews. While they are noisier, the sheer volume compensates. The key insight is that a user reading an article for 3 minutes provides a stronger signal than a 5-star rating from another user."},{"question":"What does a Cohen Kappa (κ) value of 0.35 indicate about inter-annotator agreement?","options":["Poor agreement — the annotation task must be redesigned","Fair agreement — proceed with caution and use multiple annotators","Substantial agreement — good quality for most ML tasks","Excellent agreement — labels are high confidence"],"correct":1,"explanation":"A κ of 0.35 falls in the Fair range (0.21–0.40), meaning annotators agree only moderately beyond chance. This warrants caution and the use of multiple annotators per item to improve label quality through aggregation."},{"question":"Which privacy technique adds calibrated noise to per-sample gradients during training to provide provable privacy guarantees?","options":["K-anonymity","L-diversity","Federated learning","Differential privacy (DP-SGD)"],"correct":3,"explanation":"DP-SGD (Differentially Private Stochastic Gradient Descent) clips per-sample gradients and adds calibrated Gaussian noise before averaging. The privacy budget ε controls the trade-off between privacy strength and model utility, with typical accuracy loss of 2–5%."},{"question":"What is the primary risk of using LLMs as labelers without human validation?","options":["Systematic LLM biases become label biases, creating circular training risks","LLMs are too slow to label data at scale","LLMs cannot produce structured JSON output","LLMs cost more than human annotators for every task type"],"correct":0,"explanation":"Using LLMs as labelers introduces systematic biases into the training data — model biases become baked into the labels. There is also a circular risk of training a model on model-generated labels. Best practices include validating on a human-labeled sample and ensembling multiple prompts for diversity."},{"question":"How is position bias typically corrected during model training?","options":["By removing all positional features from the model","By only training on items that appeared in the first position","By using inverse propensity weighting based on P(examine | position)","By switching from implicit to explicit signals entirely"],"correct":2,"explanation":"Position bias is corrected by weighting each training example by the inverse of the examination probability at its position. P(examine | position) can be estimated from randomized result logging, propensity score estimation, or regression on position vs. CTR."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>

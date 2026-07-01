@@ -1,3 +1,10 @@
+---
+title: "Search & Ranking Systems"
+tags:
+  - ml-system-design
+  - search-ranking
+  - "difficulty: beginner"
+---
 # Search & Ranking Systems
 
 The second most common ML system design domain — from semantic search to learning-to-rank and query understanding.

@@ -1,3 +1,11 @@
+---
+title: RAG Fundamentals
+tags:
+  - genai
+  - rag
+  - "difficulty: beginner"
+---
+
 # RAG Fundamentals
 
 ## TL;DR
@@ -162,3 +170,8 @@ A strong answer structures the system as: **Ingestion Pipeline → Vector Store 
 - **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense, sparse, and hybrid approaches each have tradeoffs.
 - **→ [Reranking](reranking.md)**: Post-retrieval reranking is the highest-ROI improvement to naive RAG.
 - **→ [Advanced RAG](advanced-rag.md)**: Query decomposition, HyDE, and multi-hop RAG build on the fundamentals here.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question":"What is the primary advantage of RAG over pure parametric generation?","options":["It trains faster than fine-tuning","It grounds responses in external, up-to-date knowledge to reduce hallucination","It eliminates the need for an embedding model","It always produces shorter responses"],"correct":1,"explanation":"RAG retrieves relevant documents at query time and conditions generation on them, grounding the LLM in external knowledge. This reduces hallucination and keeps answers current without retraining the model."},{"question":"What are the five stages of the canonical RAG pipeline in order?","options":["Embed, Store, Search, Rerank, Generate","Index, Query, Retrieve, Augment, Generate","Parse, Chunk, Embed, Retrieve, Answer","Train, Index, Search, Filter, Output"],"correct":1,"explanation":"The canonical RAG pipeline is: Index (offline embedding and storage), Query (embed the user question), Retrieve (similarity search), Augment (concatenate chunks with query), and Generate (LLM produces the answer). Each stage has distinct offline vs. online latency characteristics."},{"question":"Which metric measures what fraction of the top-k retrieved documents are actually relevant?","options":["BLEU score","Recall@k or Precision@k","F1 score of the generated answer","Perplexity of the LLM output"],"correct":1,"explanation":"Precision@k measures the fraction of relevant documents among the top-k retrieved results. Recall@k measures what fraction of all relevant documents were captured in the top-k. These are standard retrieval quality metrics used to evaluate RAG systems independently from generation quality."},{"question":"What is the recommended approach when retrieved context scores are below a confidence threshold?","options":["Generate an answer anyway using parametric knowledge","Return \"I don\'t know\" instead of hallucinating an answer","Retrieve more documents until confidence improves","Fall back to fine-tuned model for low-confidence queries"],"correct":1,"explanation":"When no retrieved document scores above a threshold, the system should say \"I don\'t know\" rather than attempt to answer from low-quality context. This prevents hallucination and maintains user trust. Always design a fallback path for low-confidence retrieval."},{"question":"Which of the following is NOT a common cause of RAG failure?","options":["Answer split across chunk boundaries","Embedding model domain mismatch with query corpus","Retrieved context contradicting the model\'s parametric knowledge","Using cosine similarity instead of dot product for retrieval"],"correct":3,"explanation":"Cosine similarity vs dot product is a valid design choice, not a failure mode. Common RAG failures include bad chunking (splitting answers across boundaries), embedding domain mismatch, retrieval misses, and context window overflow from stuffing too many chunks."}]'></div>
+<script src="../../../assets/javascripts/quiz.js"></script>
