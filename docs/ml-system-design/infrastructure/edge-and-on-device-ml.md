@@ -1,0 +1,297 @@
+# Edge and On-Device ML
+
+## Why Edge ML
+
+Running ML models on-device rather than in the cloud offers three fundamental advantages:
+
+| Advantage | Description | Example |
+|-----------|-------------|---------|
+| **Latency** | No network round-trip, sub-10ms inference | Real-time camera effects |
+| **Privacy** | Data never leaves the device | On-device voice assistant |
+| **Offline** | Works without connectivity | Navigation, translation |
+
+> Edge ML trades model complexity for speed, privacy, and availability.
+
+---
+
+## Model Compression
+
+Large cloud models must be compressed to fit on-device constraints (memory, compute, power).
+
+### Quantization
+
+Reduce numerical precision from FP32 to INT8 or INT4:
+
+| Precision | Size Reduction | Speed Improvement | Accuracy Impact |
+|-----------|---------------|-------------------|-----------------|
+| **FP32** | 1x (baseline) | 1x | None |
+| **FP16** | 2x | 2x | Negligible |
+| **INT8** | 4x | 2-4x | 1-2% drop |
+| **INT4** | 8x | 3-5x | 2-5% drop |
+
+### Quantization Methods
+
+| Method | Description | Quality |
+|--------|-------------|---------|
+| **Post-training (PTQ)** | Quantize after training, calibrate on data | Good for INT8 |
+| **Quantization-aware training (QAT)** | Simulate quantization during training | Better for INT4 |
+| **GPTQ** | Layer-wise quantization for LLMs | Best for INT4 LLMs |
+| **AWQ** | Activation-aware weight quantization | Best quality for INT4 |
+
+### Pruning
+
+Remove unnecessary weights or structures:
+
+| Method | Description | Compression |
+|--------|-------------|-------------|
+| **Unstructured pruning** | Zero out individual weights | 2-5x (requires sparse hardware) |
+| **Structured pruning** | Remove entire channels/layers | 2-4x (hardware-friendly) |
+| **Movement pruning** | Prune based on weight trajectory during training | Better accuracy retention |
+
+### Knowledge Distillation
+
+Train a smaller "student" model to mimic a larger "teacher" model:
+
+```mermaid
+graph TB
+    TEACHER[Large Teacher Model<br/>95% accuracy] --> SOFT[Soft Predictions<br/>probability distribution]
+    HARD[Ground Truth Labels] --> STUDENT[Small Student Model]
+    SOFT --> STUDENT
+    STUDENT --> OUTPUT[Student Output<br/>92% accuracy<br/>10x smaller]
+```
+
+| Distillation Type | Description | Example |
+|-------------------|-------------|---------|
+| **Logit distillation** | Match output probabilities | BERT → DistilBERT |
+| **Feature distillation** | Match intermediate representations | ResNet-50 → MobileNet |
+| **Self-distillation** | Model teaches itself | Born-again networks |
+
+### Neural Architecture Search (NAS)
+
+Automatically find efficient architectures for edge:
+
+| Method | Search Space | Cost |
+|--------|-------------|------|
+| **DARTS** | Differentiable architecture | GPU hours |
+| **Once-for-All (OFA)** | Train once, extract many architectures | Single training run |
+| **Hardware-aware NAS** | Optimize for specific device | Device-specific |
+
+---
+
+## Deployment Formats
+
+| Format | Platform | Framework | Key Feature |
+|--------|----------|-----------|-------------|
+| **TFLite** | Android, IoT | TensorFlow | Wide hardware support |
+| **Core ML** | iOS, macOS | Apple | Apple Neural Engine integration |
+| **ONNX Runtime Mobile** | Cross-platform | Any (via ONNX) | Framework-agnostic |
+| **GGUF** | Desktop, server | llama.cpp | CPU-optimized LLM inference |
+| **ExecuTorch** | Mobile, edge | PyTorch | PyTorch-native |
+| **MediaPipe** | Mobile, web | Google | Pre-built ML pipelines |
+
+### TFLite
+
+The most widely deployed edge ML format. Convert and quantize with TensorFlow Lite:
+
+```python
+converter = tf.lite.TFLiteConverter.from_saved_model("saved_model/")
+converter.optimizations = [tf.lite.Optimize.DEFAULT]
+converter.target_spec.supported_types = [tf.float16]
+tflite_model = converter.convert()
+```
+
+### Core ML
+
+Apple's on-device ML format with Neural Engine support:
+
+```python
+import coremltools as ct
+
+model = ct.convert(
+    pytorch_model,
+    inputs=[ct.ImageType(shape=(1, 3, 224, 224))],
+    compute_units=ct.ComputeUnit.ALL,
+)
+model.save("Model.mlpackage")
+```
+
+### GGUF
+
+The standard for on-device LLM inference. Quantize LLMs to GGUF format with multiple quantization levels (Q4_K_M, Q5_K_M, etc.) optimized for CPU inference via llama.cpp.
+
+---
+
+## On-Device Training
+
+### Federated Learning on Mobile
+
+```mermaid
+graph TB
+    SERVER[Cloud Server] -->|download model| PHONE1[Phone 1]
+    SERVER -->|download model| PHONE2[Phone 2]
+    SERVER -->|download model| PHONE3[Phone 3]
+
+    PHONE1 -->|local training| UPDATE1[Local Update]
+    PHONE2 -->|local training| UPDATE2[Local Update]
+    PHONE3 -->|local training| UPDATE3[Local Update]
+
+    UPDATE1 -->|upload gradients| SERVER
+    UPDATE2 -->|upload gradients| SERVER
+    UPDATE3 -->|upload gradients| SERVER
+```
+
+| Challenge | Solution |
+|-----------|----------|
+| **Limited compute** | Train on-device during charging/idle |
+| **Non-IID data** | Personalized federated learning |
+| **Communication** | Gradient compression, sparsification |
+| **Privacy** | Differential privacy, secure aggregation |
+
+### On-Device Personalization
+
+Adapt models to individual users without sending data to the cloud:
+
+| Approach | Description | Example |
+|----------|-------------|---------|
+| **Fine-tune last layer** | Update only final classification layer | Keyboard predictions |
+| **Adapter layers** | Add small trainable modules | Personalized voice |
+| **Retrieval augmentation** | Build personal knowledge base | Smart reply |
+| **Prompt tuning** | Learn user-specific prompts | LLM personalization |
+
+---
+
+## Hardware
+
+### Mobile NPUs (Neural Processing Units)
+
+| Chip | Vendor | Performance | Devices |
+|------|--------|-------------|---------|
+| **Apple Neural Engine** | Apple | 15.8 TOPS (A17 Pro) | iPhone, iPad, Mac |
+| **Qualcomm AI Engine** | Qualcomm | 45 TOPS (Snapdragon 8 Gen 3) | Android flagships |
+| **Google Tensor** | Google | 8 TOPS (Tensor G3) | Pixel phones |
+| **Samsung Exynos NPU** | Samsung | 14.7 TOPS (Exynos 2400) | Galaxy phones |
+| **MediaTek APU** | MediaTek | 46 TOPS (Dimensity 9300) | Mid-range phones |
+
+### Edge TPUs and Accelerators
+
+| Device | Performance | Power | Use Case |
+|--------|-------------|-------|----------|
+| **Google Coral Edge TPU** | 4 TOPS | 2W | IoT, embedded |
+| **Intel Movidius** | 4 TOPS | 1W | Drones, cameras |
+| **NVIDIA Jetson Orin** | 275 TOPS | 15-60W | Robotics, autonomous |
+| **Hailo-8** | 26 TOPS | 2.5W | Video analytics |
+
+---
+
+## Model Updates
+
+### Over-the-Air (OTA) Delivery
+
+| Strategy | Description | Risk |
+|----------|-------------|------|
+| **Full model replacement** | Download entire new model | Large download, rollback hard |
+| **Delta updates** | Download only changes | Smaller download, complex |
+| **Layer updates** | Update specific layers | Medium download, targeted |
+| **Adapter updates** | Download new adapter weights | Tiny download, base model unchanged |
+
+### A/B Testing on Device
+
+```mermaid
+graph TB
+    CONFIG[Config Server] -->|assign| D1[Device Group A<br/>Model v1]
+    CONFIG -->|assign| D2[Device Group B<br/>Model v2]
+
+    D1 -->|metrics| COLLECT[Metrics Collection]
+    D2 -->|metrics| COLLECT
+
+    COLLECT --> ANALYZE[Analysis]
+    ANALYZE --> DECIDE{Winner?}
+    DECIDE -->|v2| ROLLOUT[Rollout v2 to all]
+```
+
+Challenges: devices may be offline, metrics arrive delayed, and you cannot instantly switch models on all devices.
+
+---
+
+## Apple Intelligence
+
+Apple's approach to on-device and cloud AI:
+
+### On-Device LLMs
+
+| Component | Description |
+|-----------|-------------|
+| **Foundation model** | ~3B parameter model on-device |
+| **Adapters** | Task-specific fine-tuned layers |
+| **Semantic index** | On-device knowledge of user data |
+| **Intent system** | Routes requests to appropriate model/tool |
+
+### Private Cloud Compute
+
+For requests too complex for on-device models:
+
+```mermaid
+graph LR
+    DEVICE[Device] -->|encrypted request| PCC[Private Cloud Compute]
+    PCC -->|process| MODEL[Larger Model]
+    MODEL -->|encrypted response| DEVICE
+    PCC -.->|no data retention| AUDIT[Audit Log]
+```
+
+| Property | Implementation |
+|----------|---------------|
+| **No data retention** | Request processed, then deleted |
+| **Stateless** | No persistent storage on server |
+| **Verifiable** | Publicly auditable code |
+| **Cryptographic attestation** | Device verifies server integrity |
+
+---
+
+## Power and Memory Constraints
+
+### Power Budget
+
+| Device | Power Budget | Implication |
+|--------|-------------|-------------|
+| **Smartphone** | 1-3W sustained | Must use NPU, cannot sustain GPU |
+| **Smartwatch** | 100-500mW | Ultra-lightweight models only |
+| **IoT sensor** | 10-100mW | MCU-class, tiny models |
+| **Edge server** | 50-200W | Can run larger models |
+
+### Memory Constraints
+
+| Device | Available RAM | Model Size Limit |
+|--------|--------------|-----------------|
+| **Smartphone** | 6-12 GB (shared) | ~1-2 GB for model |
+| **Smartwatch** | 1-2 GB (shared) | ~50-100 MB |
+| **IoT device** | 256 MB - 1 GB | ~10-50 MB |
+| **Jetson Orin** | 8-64 GB (dedicated) | ~4-30 GB |
+
+### Optimization Strategies
+
+| Strategy | Memory Savings | Latency Impact |
+|----------|---------------|----------------|
+| **Weight sharing** | 2-4x | Slight increase |
+| **Activation checkpointing** | 50% | Recomputation cost |
+| **Streaming inference** | Constant memory | Slight increase |
+
+---
+
+## Interview Angle
+
+Edge ML comes up when discussing **latency-sensitive applications**, **privacy-preserving ML**, or **mobile ML systems**. Key talking points:
+
+- **Why**: Latency (< 10ms), privacy (data stays on device), offline capability.
+- **Compression**: Quantization (INT8/INT4), pruning, distillation — trade accuracy for size/speed.
+- **Formats**: TFLite for Android, Core ML for Apple, ONNX for cross-platform, GGUF for on-device LLMs.
+- **Hardware**: Apple Neural Engine, Qualcomm AI Engine, Google Edge TPU, NVIDIA Jetson.
+- **Apple Intelligence**: On-device foundation model + adapters, Private Cloud Compute for complex requests.
+
+---
+
+## Common Follow-Up Questions
+
+1. **How do you decide what to run on-device vs. cloud?** — Run on-device if latency < 10ms is needed, data is sensitive, or offline capability is required. Use cloud for complex models, batch processing, or when on-device accuracy is insufficient.
+2. **What is the most effective compression technique?** — Quantization (INT8) for the best size/accuracy trade-off. For LLMs, GPTQ/AWQ INT4 quantization.
+3. **How do you update models on millions of devices?** — Staged rollout (1% → 10% → 100%), monitor crash rates and quality metrics, support rollback.
+4. **Can you fine-tune on-device?** — Yes, but only the last layers or adapter layers. Full fine-tuning is too expensive for mobile hardware.

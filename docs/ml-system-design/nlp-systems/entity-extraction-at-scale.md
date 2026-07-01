@@ -1,0 +1,230 @@
+# Entity Extraction at Scale
+
+> **Problem**: Design a system to extract structured entities (people, organizations, products, dates, monetary values) from unstructured text across billions of documents — powering knowledge graphs, search enrichment, and product catalog augmentation.
+
+## Requirements
+
+### Functional
+- Extract named entities from text across multiple domains (news, e-commerce, support tickets)
+- Support entity types: PERSON, ORG, LOCATION, DATE, MONEY, PRODUCT, CUSTOM types
+- Incremental processing as new documents arrive
+- Link extracted entities to a canonical knowledge base (Wikidata, internal KB)
+- Provide confidence scores per extraction
+
+### Non-Functional
+- **Scale**: Billions of documents, millions of new documents/day
+- **Latency**: < 200ms for real-time extraction (single document); batch throughput > 10K docs/sec
+- **Accuracy**: Entity-level F1 > 0.92 on standard benchmarks (CoNLL, OntoNotes)
+- **Extensibility**: Add new entity types without retraining the entire pipeline
+- **Cost**: < $0.001 per document for batch processing
+
+## Architecture Overview
+
+```mermaid
+flowchart TB
+    subgraph Ingestion
+        A[Document Sources] --> B[Message Queue<br/>Kafka / SQS]
+    end
+
+    subgraph Extraction Pipeline
+        B --> C[Preprocessor<br/>language detect, cleaning]
+        C --> D{Real-time or Batch?}
+        D -->|Real-time| E[Online NER Model<br/>GPU inference service]
+        D -->|Batch| F[Batch NER Pipeline<br/>Spark + model workers]
+        E --> G[Entity Linker]
+        F --> G
+    end
+
+    subgraph Post-Processing
+        G --> H[Confidence Filter<br/>threshold ≥ 0.85]
+        H --> I[Canonicalization<br/>alias resolution, dedup]
+        I --> J[Knowledge Graph<br/>Neo4j / Neptune]
+    end
+
+    subgraph Feedback Loop
+        J --> K[Human Review Queue]
+        K --> L[Annotation Platform]
+        L --> M[Model Retraining]
+        M --> E
+        M --> F
+    end
+
+    J --> N[Search Index<br/>Elasticsearch]
+    J --> O[API / Downstream Services]
+```
+
+## NER Approaches
+
+### Classical Sequence Labeling
+
+| Approach | Architecture | Strengths | Weaknesses |
+|----------|-------------|-----------|------------|
+| CRF | Linear chain CRF with hand-crafted features | Fast, interpretable | Feature engineering bottleneck |
+| BiLSTM-CRF | BiLSTM encoder + CRF decoding layer | Captures context well, strong baseline | Slow inference, no subword info |
+| Transformer-CRF | BERT/RoBERTa encoder + CRF head | State-of-the-art on benchmarks | Expensive at scale, GPU-heavy |
+| Span-based | Classify all spans directly | Handles overlapping entities | O(n²) span enumeration |
+
+### Modern Approaches
+
+```
+Traditional Pipeline (BiLSTM-CRF):
+┌─────────┐   ┌──────────┐   ┌──────────┐   ┌─────────┐
+│ Tokens   │→ │ Embedding│→ │ BiLSTM   │→ │ CRF     │→ Tags
+│          │   │ (GloVe)  │   │ (2-layer)│   │ Decode  │
+└─────────┘   └──────────┘   └──────────┘   └─────────┘
+
+LLM-based Extraction:
+┌─────────┐   ┌──────────────────────────────┐   ┌──────────┐
+│ Text     │→ │ "Extract all organizations   │→ │ Parse    │→ Entities
+│          │   │  from: {text}"              │   │ Response │
+└─────────┘   └──────────────────────────────┘   └──────────┘
+```
+
+### LLM-Powered Extraction
+
+| Method | Prompt Strategy | Use Case | Trade-off |
+|--------|----------------|----------|-----------|
+| Zero-shot | "Extract entities from: {text}" | Simple domains, few entity types | Lower precision, cheapest |
+| Few-shot | 3-5 examples in prompt | Domain-specific types | Good precision, moderate cost |
+| Fine-tuned SLM | Train on domain corpus | High-volume, consistent schema | Best accuracy, upfront investment |
+| Structured output | JSON schema enforcement | API integration, strict format | Reliable parsing, slower |
+
+**Interview tip**: Start with a fine-tuned transformer (BERT-base) for the bulk pipeline. Use LLMs for few-shot extraction of rare/new entity types where labeled data is scarce. This hybrid approach shows pragmatism.
+
+## Knowledge Graph Construction
+
+### Entity Linking Pipeline
+
+```mermaid
+flowchart LR
+    A[Raw Entity Mention] --> B[Candidate Generation<br/>alias table, fuzzy match]
+    B --> C[Ranking Model<br/>context similarity, popularity]
+    C --> D[Link / Create New]
+    D --> E[Canonical Entity ID]
+    E --> F[Knowledge Graph Edge]
+```
+
+- **Alias tables**: Map surface forms to canonical entities ("Google" → Q95, "Alphabet Inc" → Q95)
+- **Disambiguation**: Use document context to resolve "Apple" (company vs fruit)
+- **Novel entities**: When no candidate scores above threshold, create a new canonical entity with provenance
+
+### Graph Schema
+
+| Node Type | Properties | Example |
+|-----------|-----------|---------|
+| PERSON | name, aliases, description | "Tim Cook" |
+| ORG | name, type, industry, founded | "Apple Inc", tech, 1976 |
+| LOCATION | name, geo coordinates, type | "Cupertino, CA" |
+| PRODUCT | name, category, price_range | "iPhone 15" |
+| EVENT | name, date, location | "WWDC 2024" |
+
+| Edge Type | Meaning | Example |
+|-----------|---------|---------|
+| WORKS_AT | employment | Tim Cook → Apple |
+| LOCATED_IN | headquarters | Apple → Cupertino |
+| PRODUCES | manufacturing | Apple → iPhone 15 |
+| ACQUIRED | M&A | Apple → Beats (2014) |
+
+## Scale Architecture
+
+### Batch Processing
+
+- **Framework**: Apache Spark with model parallelism across workers
+- **Partitioning**: Hash partition by document source for locality
+- **Deduplication**: SimHash on document content to skip near-duplicates
+- **Checkpointing**: Save extraction state every 10K documents for fault tolerance
+- **Throughput**: ~50K docs/sec on 100 GPU workers with distilled models
+
+### Incremental Processing
+
+| Strategy | When to Use | Mechanism |
+|----------|-------------|-----------|
+| Full reprocess | Schema change, new entity types | Re-run entire corpus |
+| Delta processing | New documents only | Kafka consumer groups |
+| Incremental update | Entity graph changes only | CDC on entity table |
+| Windowed reprocess | Drift detected in quality metrics | Sliding window over time |
+
+**Interview tip**: Mention that real systems rarely do full reprocessing. Design for incremental from day one — it's a common follow-up question.
+
+### Model Distillation for Scale
+
+```
+Teacher: BERT-large (340M params, ~10ms/doc on A100)
+    ↓ distillation
+Student: DistilBERT (66M params, ~3ms/doc on T4)
+    ↓ quantization (INT8)
+Production: DistilBERT-INT8 (~1.5ms/doc on T4)
+```
+
+Accuracy trade-off: ~1-2% F1 drop for 6x throughput improvement.
+
+## Evaluation
+
+### Metrics
+
+| Metric | Definition | Target |
+|--------|-----------|--------|
+| Entity-level Precision | Correct entities / predicted entities | > 0.93 |
+| Entity-level Recall | Correct entities / true entities | > 0.90 |
+| Entity-level F1 | Harmonic mean of P and R | > 0.92 |
+| Slot Filling Accuracy | Correct type + span + value | > 0.88 |
+| Linking Accuracy | Correct KB link given correct mention | > 0.95 |
+
+### Error Analysis Framework
+
+| Error Type | Example | Mitigation |
+|-----------|---------|------------|
+| Boundary errors | "New York" vs "New York City" | Span-based models, post-processing heuristics |
+| Type confusion | "Apple" as ORG vs PRODUCT | Context-aware models, entity type priors |
+| Missed entities | Rare entity not in training data | Data augmentation, LLM few-shot fallback |
+| Spurious entities | "The rock" as entity when it's a phrase | Confidence thresholding, negative mining |
+
+## Product Catalog Enrichment (Real-World)
+
+### Amazon / eBay Use Case
+
+```mermaid
+flowchart TB
+    A[Seller Product Listing<br/>title, description, images] --> B[NLP Entity Extraction<br/>brand, model, size, color]
+    A --> C[CV Attribute Extraction<br/>color, pattern, material]
+    B --> D[Attribute Fusion]
+    C --> D
+    D --> E[Catalog Matching<br/>existing product or new?]
+    E -->|Match| F[Link to Existing ASIN]
+    E -->|New| G[Create New Catalog Entry]
+    F --> H[Enrich with Extracted Attributes]
+    G --> H
+    H --> I[Structured Product Page]
+```
+
+Key challenges:
+- **Seller text quality**: Misspellings, abbreviations, non-English fragments
+- **Schema alignment**: Map free-text attributes to structured taxonomy
+- **Deduplication**: Same product listed by multiple sellers with different descriptions
+- **Scale**: Millions of new listings per day, need real-time processing for search indexing
+
+## Interview Tips
+
+1. **Start simple, add complexity**: Begin with a BiLSTM-CRF or fine-tuned BERT. Don't jump to LLMs unless the interviewer pushes for it.
+
+2. **Address the full pipeline**: Extraction is only 30% of the system — entity linking, deduplication, and graph construction are where production complexity lives.
+
+3. **Discuss trade-offs explicitly**: LLM vs fine-tuned model is a latency/accuracy/cost trade-off. Show you can quantify it.
+
+4. **Mention hybrid approaches**: Use a fast model for 90% of documents, route low-confidence extractions to a more powerful model or human review.
+
+5. **Know your benchmarks**: CoNLL-2003 (F1 ~94-96%), OntoNotes 5.0 (F1 ~91-93%), ACE 2005. These are table stakes for NER discussions.
+
+6. **Don't forget evaluation**: Propose a human evaluation pipeline alongside automatic metrics — production NER has edge cases that F1 doesn't capture.
+
+7. **Entity linking is underrated**: Many candidates stumble when asked "what happens after extraction?" Linking to a canonical KB is critical for downstream value.
+
+## Common Pitfalls
+
+| Pitfall | Why It Happens | Fix |
+|---------|---------------|-----|
+| Over-reliance on LLMs | Easiest to prototype | Benchmark cost/latency; use for cold-start only |
+| Ignoring entity linking | Extraction feels like the hard part | Design linking from the start — it's where value compounds |
+| No feedback loop | Annotation is expensive | Budget 10-20% of project cost for ongoing annotation |
+| Static entity types | Business needs evolve | Design taxonomy versioning and model fine-tuning pipelines |
+| Single-language assumption | English-first thinking | Plan for multilingual from day one (multilingual BERT, language detection) |

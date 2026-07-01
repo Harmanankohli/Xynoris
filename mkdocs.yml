@@ -297,6 +297,16 @@ nav:
   - ML System Design:
     - ml-system-design/index.md
     - ml-system-design/design-framework.md
+    - Framework:
+      - ml-system-design/framework/index.md
+      - ml-system-design/framework/requirements-and-scope.md
+      - ml-system-design/framework/metrics-design.md
+      - ml-system-design/framework/data-strategy.md
+      - ml-system-design/framework/feature-engineering-at-scale.md
+      - ml-system-design/framework/model-selection-and-training.md
+      - ml-system-design/framework/serving-and-inference.md
+      - ml-system-design/framework/evaluation-and-experimentation.md
+      - ml-system-design/framework/monitoring-and-iteration.md
     - Case Studies:
       - ml-system-design/case-studies/recommendation-system.md
       - ml-system-design/case-studies/search-ranking.md
@@ -306,6 +316,69 @@ nav:
       - ml-system-design/case-studies/document-intelligence.md
       - ml-system-design/case-studies/chatbot-system.md
       - ml-system-design/case-studies/real-time-personalization.md
+    - Recommendation Systems:
+      - ml-system-design/recommendation-systems/index.md
+      - ml-system-design/recommendation-systems/collaborative-filtering-at-scale.md
+      - ml-system-design/recommendation-systems/content-based-recommendations.md
+      - ml-system-design/recommendation-systems/two-tower-models.md
+      - ml-system-design/recommendation-systems/multi-objective-ranking.md
+      - ml-system-design/recommendation-systems/sequential-recommendations.md
+      - ml-system-design/recommendation-systems/cold-start-strategies.md
+      - ml-system-design/recommendation-systems/feed-ranking.md
+    - Search & Ranking:
+      - ml-system-design/search-and-ranking/index.md
+      - ml-system-design/search-and-ranking/semantic-search.md
+      - ml-system-design/search-and-ranking/learning-to-rank.md
+      - ml-system-design/search-and-ranking/query-understanding.md
+      - ml-system-design/search-and-ranking/hybrid-search.md
+      - ml-system-design/search-and-ranking/search-relevance-evaluation.md
+      - ml-system-design/search-and-ranking/autocomplete-and-suggestions.md
+    - Ads & Monetization:
+      - ml-system-design/ads-and-monetization/index.md
+      - ml-system-design/ads-and-monetization/click-through-rate-prediction.md
+      - ml-system-design/ads-and-monetization/conversion-prediction.md
+      - ml-system-design/ads-and-monetization/bid-optimization.md
+      - ml-system-design/ads-and-monetization/ad-auction-design.md
+      - ml-system-design/ads-and-monetization/ad-relevance-and-quality.md
+    - Trust & Safety:
+      - ml-system-design/trust-and-safety/index.md
+      - ml-system-design/trust-and-safety/fraud-detection-deep-dive.md
+      - ml-system-design/trust-and-safety/account-integrity.md
+      - ml-system-design/trust-and-safety/content-moderation-at-scale.md
+      - ml-system-design/trust-and-safety/spam-and-abuse-detection.md
+      - ml-system-design/trust-and-safety/risk-scoring.md
+    - NLP Systems:
+      - ml-system-design/nlp-systems/index.md
+      - ml-system-design/nlp-systems/entity-extraction-at-scale.md
+      - ml-system-design/nlp-systems/sentiment-analysis-systems.md
+      - ml-system-design/nlp-systems/text-classification-pipelines.md
+      - ml-system-design/nlp-systems/machine-translation.md
+      - ml-system-design/nlp-systems/summarization-systems.md
+    - Computer Vision:
+      - ml-system-design/computer-vision/index.md
+      - ml-system-design/computer-vision/image-classification-at-scale.md
+      - ml-system-design/computer-vision/object-detection-systems.md
+      - ml-system-design/computer-vision/image-search-and-similarity.md
+      - ml-system-design/computer-vision/ocr-and-document-processing.md
+      - ml-system-design/computer-vision/video-analysis-pipelines.md
+    - Forecasting & Planning:
+      - ml-system-design/forecasting-and-planning/index.md
+      - ml-system-design/forecasting-and-planning/demand-forecasting.md
+      - ml-system-design/forecasting-and-planning/supply-chain-optimization.md
+      - ml-system-design/forecasting-and-planning/eta-prediction.md
+      - ml-system-design/forecasting-and-planning/dynamic-pricing.md
+      - ml-system-design/forecasting-and-planning/capacity-planning.md
+    - Marketplace & Matching:
+      - ml-system-design/marketplace-and-matching/index.md
+      - ml-system-design/marketplace-and-matching/two-sided-marketplace-matching.md
+      - ml-system-design/marketplace-and-matching/job-matching-systems.md
+      - ml-system-design/marketplace-and-matching/dating-and-social-matching.md
+      - ml-system-design/marketplace-and-matching/marketplace-pricing-and-incentives.md
+    - Health & Science:
+      - ml-system-design/health-and-science/index.md
+      - ml-system-design/health-and-science/clinical-prediction-systems.md
+      - ml-system-design/health-and-science/drug-discovery-ml.md
+      - ml-system-design/health-and-science/medical-imaging-systems.md
     - GenAI Case Studies:
       - ml-system-design/genai-case-studies/index.md
       - ml-system-design/genai-case-studies/rag-enterprise-search.md
@@ -315,6 +388,48 @@ nav:
       - ml-system-design/genai-case-studies/content-generation-pipeline.md
       - ml-system-design/genai-case-studies/voice-ai-assistant.md
       - ml-system-design/genai-case-studies/document-understanding.md
+    - GenAI Production Systems:
+      - ml-system-design/genai-production-systems/index.md
+      - ml-system-design/genai-production-systems/llm-evaluation-pipeline.md
+      - ml-system-design/genai-production-systems/fine-tuning-platform.md
+      - ml-system-design/genai-production-systems/guardrail-system.md
+      - ml-system-design/genai-production-systems/multi-agent-orchestration-system.md
+      - ml-system-design/genai-production-systems/semantic-data-pipeline.md
+      - ml-system-design/genai-production-systems/conversational-ai-platform.md
+      - ml-system-design/genai-production-systems/ai-powered-search-rewrite.md
+      - ml-system-design/genai-production-systems/personalized-ai-assistant.md
+    - Infrastructure:
+      - ml-system-design/infrastructure/index.md
+      - ml-system-design/infrastructure/feature-platforms.md
+      - ml-system-design/infrastructure/experiment-platforms.md
+      - ml-system-design/infrastructure/ml-platform-design.md
+      - ml-system-design/infrastructure/training-pipelines.md
+      - ml-system-design/infrastructure/model-management.md
+      - ml-system-design/infrastructure/data-quality-systems.md
+      - ml-system-design/infrastructure/online-offline-consistency.md
+      - ml-system-design/infrastructure/embedding-infrastructure.md
+      - ml-system-design/infrastructure/real-time-ml-systems.md
+      - ml-system-design/infrastructure/gpu-infrastructure.md
+      - ml-system-design/infrastructure/privacy-and-compliance.md
+      - ml-system-design/infrastructure/edge-and-on-device-ml.md
+    - Company Architectures:
+      - ml-system-design/company-architectures/index.md
+      - ml-system-design/company-architectures/netflix.md
+      - ml-system-design/company-architectures/uber.md
+      - ml-system-design/company-architectures/airbnb.md
+      - ml-system-design/company-architectures/spotify.md
+      - ml-system-design/company-architectures/doordash.md
+      - ml-system-design/company-architectures/linkedin.md
+      - ml-system-design/company-architectures/pinterest.md
+      - ml-system-design/company-architectures/stripe.md
+    - Mock Interviews:
+      - ml-system-design/mock-interviews/index.md
+      - ml-system-design/mock-interviews/30-min-recommendation.md
+      - ml-system-design/mock-interviews/30-min-fraud-detection.md
+      - ml-system-design/mock-interviews/45-min-search-ranking.md
+      - ml-system-design/mock-interviews/45-min-rag-system.md
+      - ml-system-design/mock-interviews/30-min-feed-ranking.md
+      - ml-system-design/mock-interviews/45-min-ai-agent.md
     - Data Engineering:
       - ml-system-design/data-engineering/data-pipelines.md
       - ml-system-design/data-engineering/feature-stores.md

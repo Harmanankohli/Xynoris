@@ -1,0 +1,341 @@
+# ETA Prediction System
+
+## Problem Statement
+
+Design an ETA prediction system for ride-sharing or food delivery that decomposes the problem into route ETA, preparation time, and wait time, providing accurate and calibrated time estimates to users.
+
+---
+
+## Why It Matters
+
+| Domain | ETA Accuracy Target | Business Impact |
+|--------|-------------------|-----------------|
+| Ride-sharing (Uber/Lyft) | MAE < 2 min at 15-min ETA | Rider trust, driver utilization |
+| Food delivery (DoorDash) | MAE < 3 min at 30-min ETA | Customer satisfaction, repeat orders |
+| Logistics (FedEx/UPS) | ±5% of total delivery time | Customer experience, planning |
+
+Users are more sensitive to **late** predictions than early ones — asymmetric loss matters.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    subgraph Input Features
+        A[Route / Map Data] --> F
+        B[Real-time Traffic] --> F
+        C[Historical Patterns] --> F
+        D[Weather] --> F
+        E[Driver / Courier State] --> F
+    end
+
+    subgraph ETA Decomposition
+        F --> G[Route ETA Model]
+        F --> H[Pickup Wait Model]
+        F --> I[Prep Time Model]
+        F --> J[Dropoff Time Model]
+    end
+
+    subgraph Aggregation
+        G --> K[Total ETA]
+        H --> K
+        I --> K
+        J --> K
+    end
+
+    K --> L[Calibration Layer]
+    L --> M[User-Facing ETA Display]
+
+    L --> N[Confidence Interval]
+    N --> M
+
+    style G fill:#f9f,stroke:#333
+    style L fill:#bbf,stroke:#333
+```
+
+---
+
+## ETA Decomposition
+
+### Ride-Sharing (Uber/Lyft)
+
+```
+Total ETA = Pickup Wait + Trip Duration
+
+Pickup Wait = f(driver_supply, demand, distance_to_nearest_driver)
+Trip Duration = f(route_length, traffic, road_type, time_of_day)
+```
+
+### Food Delivery (DoorDash)
+
+```
+Total ETA = Pickup Wait + Prep Time + Delivery Duration + Dropoff Time
+
+Pickup Wait = time until dasher arrives at restaurant
+Prep Time = restaurant food preparation time
+Delivery Duration = restaurant → customer drive time
+Dropoff Time = parking, walking to door
+```
+
+**Interview tip**: Decomposing ETA into sub-components is the single most important design decision. It enables targeted modeling and better error analysis.
+
+---
+
+## Feature Engineering
+
+### Route Features
+
+| Feature | Description | Importance |
+|---------|------------|------------|
+| Distance (km) | Total route distance | High |
+| Number of turns | Intersection complexity | Medium |
+| Road type mix | Highway vs local road ratio | High |
+| Elevation changes | Uphill segments | Low |
+| Speed limit | Per-segment speed limits | Medium |
+
+### Real-Time Traffic
+
+| Feature | Description | Source |
+|---------|------------|--------|
+| Current speed per segment | Live probe data | GPS traces from fleet |
+| Speed ratio | Current speed / free-flow speed | Derived |
+| Congestion level | Categorical per road segment | Traffic APIs |
+| Incident flags | Accidents, construction | External feeds |
+| Time since last update | Staleness indicator | System metadata |
+
+### Temporal Features
+
+| Feature | Encoding |
+|---------|----------|
+| Hour of day | Cyclical (sin/cos) |
+| Day of week | One-hot or cyclical |
+| Is holiday | Binary |
+| Is event (stadium, concert) | Binary + proximity |
+| Minutes since midnight | Continuous |
+
+### Context Features
+
+| Feature | Domain |
+|---------|--------|
+| Weather (rain, snow, temperature) | All |
+| Driver rating | Ride-sharing |
+| Restaurant prep speed history | Food delivery |
+| Number of items in order | Food delivery |
+| Surge multiplier | Ride-sharing |
+
+---
+
+## Model Architectures
+
+### Segment-Level Prediction
+
+Break route into road segments. Predict speed/time for each:
+
+```
+Route ETA = Σ (segment_length_i / predicted_speed_i)
+```
+
+Each segment prediction uses:
+- Segment features (road type, speed limit)
+- Real-time traffic for that segment
+- Temporal context
+
+**Model**: Gradient boosted trees per segment, or a graph neural network over the road network.
+
+### Graph Neural Network Approach
+
+Model the road network as a graph:
+- **Nodes**: Intersections
+- **Edges**: Road segments with features (length, speed limit, road type)
+- **Edge weights**: Predicted travel time
+
+```mermaid
+flowchart LR
+    A[Road Network Graph] --> B[GNN Encoder]
+    C[Real-time Traffic] --> B
+    D[Temporal Features] --> B
+    B --> E[Edge-level Travel Time]
+    E --> F[Route Aggregation]
+    F --> G[Total ETA]
+```
+
+GNNs can propagate traffic information spatially — congestion on one road affects adjacent roads.
+
+### DeepETA (Uber)
+
+Uber's approach decomposes ETA into:
+
+1. **Map matching**: Snap GPS to road segments
+2. **Route inference**: Predict likely route (not just shortest)
+3. **Segment-level time**: ML per segment
+4. **Global correction**: Adjust for overall conditions
+
+Key innovation: **multi-hypothesis routing** — predict multiple possible routes and weight by likelihood.
+
+### DoorDash Approach
+
+1. **Prep time model**: Restaurant-specific, order-size-aware, time-of-day adjusted
+2. **Dasher model**: Time for dasher to reach restaurant (depends on assignment)
+3. **Delivery model**: Restaurant → customer with traffic
+4. **Calibration**: Post-hoc isotonic regression to fix systematic bias
+
+---
+
+## Real-Time Updates
+
+ETA is not static — it must update as conditions change:
+
+```
+t=0: Order placed, initial ETA = 35 min
+t=5:  Dasher assigned, ETA updated = 32 min
+t=15: Food ready, ETA updated = 22 min
+t=20: Dasher en route, ETA updated = 12 min
+t=30: Delivered
+```
+
+### Update Strategy
+
+| Trigger | Action |
+|---------|--------|
+| New traffic data | Re-predict route ETA |
+| Dasher assigned | Update pickup wait component |
+| Order status change | Update prep time component |
+| Route deviation | Re-route and re-estimate |
+
+---
+
+## Multi-Modal ETA
+
+For platforms offering multiple transport modes:
+
+| Mode | Special Considerations |
+|------|----------------------|
+| Driving | Traffic, parking, tolls |
+| Walking | Elevation, pedestrian paths, crosswalks |
+| Cycling | Bike lanes, elevation, bike availability |
+| Transit | Schedules, transfers, walking to/from stops |
+| Rideshare | Pickup wait + trip duration |
+
+Each mode needs its own model, but shared features (time of day, weather) can be reused.
+
+---
+
+## Evaluation Metrics
+
+### Point Accuracy
+
+| Metric | Formula | Typical Target |
+|--------|---------|---------------|
+| MAE | mean(\|actual - predicted\|) | < 2 min for 15-min trips |
+| MAPE | mean(\|error\| / actual) * 100 | < 15% |
+| RMSE | sqrt(mean(error²)) | < 3 min for 15-min trips |
+
+### Percentile Accuracy
+
+| Metric | Description |
+|--------|------------|
+| P50 error | Median absolute error |
+| P90 error | 90th percentile error (worst cases) |
+| P95 error | 95th percentile error |
+
+### Calibration
+
+| Metric | Description |
+|--------|------------|
+| Coverage | % of actuals falling within predicted interval |
+| Reliability diagram | Predicted probability vs observed frequency |
+| Over/under-prediction ratio | Bias direction |
+
+### User-Perceived Accuracy
+
+Users care about:
+1. **On-time rate**: % of deliveries arriving by the ETA shown at order time
+2. **ETA stability**: How much does the ETA change between updates?
+3. **Worst-case experience**: P95 latency of "very late" deliveries
+
+**Interview tip**: Always discuss asymmetric loss. Being 5 min late is worse than being 5 min early. Calibrate predictions to be slightly conservative.
+
+---
+
+## Calibration Layer
+
+Raw model predictions are often biased. Add a calibration layer:
+
+```python
+# Post-hoc calibration
+calibrated_eta = model_prediction * calibration_factor
+
+# Where calibration_factor is learned from validation set
+# to minimize asymmetric loss or achieve target coverage
+```
+
+### Isotonic Regression
+
+Non-parametric calibration: learn a monotonic function mapping predicted ETA → calibrated ETA. Applied post-training.
+
+### Conformal Prediction
+
+For prediction intervals:
+```
+1. Compute residuals on calibration set
+2. For new prediction, add interval based on residual quantile
+3. Guarantees coverage under exchangeability assumption
+```
+
+---
+
+## Serving Architecture
+
+```
+┌──────────────────────────────────────────────┐
+│              ETA Service                       │
+│                                                │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │ Feature  │  │  Model   │  │Calibration│   │
+│  │ Service  │──│ Inference │──│  Layer    │   │
+│  └──────────┘  └──────────┘  └──────────┘   │
+│       ▲              │              │          │
+│       │              ▼              ▼          │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐   │
+│  │ Traffic  │  │  Route   │  │  Client  │   │
+│  │  Feed    │  │  Cache   │  │ Response │   │
+│  └──────────┘  └──────────┘  └──────────┘   │
+└──────────────────────────────────────────────┘
+
+Latency target: < 100ms for initial ETA
+              : < 50ms for ETA updates
+```
+
+---
+
+## Interview Tips
+
+1. **Always decompose** — show you understand ETA = pickup + route + prep + dropoff
+2. **Discuss asymmetric loss** — being late is worse than early
+3. **Mention real-time updates** — ETA should improve as more info arrives
+4. **Graph neural networks** — natural fit for road networks, mention as advanced approach
+5. **Calibration is critical** — model accuracy ≠ user-perceived accuracy
+6. **Know the real systems** — Uber DeepETA, DoorDash prep time model
+7. **Multi-modal** — mention if the platform supports different transport modes
+8. **Latency constraints** — ETA must be computed in < 100ms at scale
+
+---
+
+## Common Pitfalls
+
+- Predicting only point estimates without confidence intervals
+- Ignoring asymmetric loss (users hate late more than early)
+- Not decomposing ETA into components (harder to debug and improve)
+- Static model that doesn't adapt to real-time traffic
+- Ignoring calibration (model may be accurate on average but biased for specific conditions)
+- Not handling edge cases (road closures, extreme weather, new roads)
+
+---
+
+## Key References
+
+- **Uber DeepETA**: "DeepETA: How Uber Predicts Arrival Times" (Uber Engineering Blog, 2022)
+- **DoorDash ETA**: "Predicting Delivery Time" (DoorDash Engineering Blog)
+- **Graph Neural Networks for Traffic**: Li et al., "Diffusion Convolutional Recurrent Neural Network" (2018)
+- **Conformal Prediction**: Vovk et al., "Algorithmic Learning in a Random World" (2005)

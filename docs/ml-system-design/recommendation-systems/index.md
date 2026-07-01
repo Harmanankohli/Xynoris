@@ -1,0 +1,101 @@
+# Recommendation Systems
+
+## Why Recommendations Dominate ML System Design Interviews
+
+Recommendation systems are the **single most common ML system design interview topic**. Every major tech company — Meta, Google, Netflix, Spotify, Amazon, LinkedIn, TikTok, Uber, Airbnb — has recommendations at the core of their product. If you're interviewing for an ML engineer role at any consumer-facing company, you will almost certainly get a recommendation question.
+
+**Why they're so popular with interviewers**:
+- They touch every layer of the ML stack: data pipelines, feature engineering, model architecture, serving infrastructure, evaluation, and experimentation.
+- They require balancing competing objectives (engagement vs. satisfaction, relevance vs. diversity, speed vs. accuracy).
+- They have real scale constraints (millions of QPS, sub-second latency, billions of items).
+- They test both ML depth (model architecture, loss functions, training) and systems depth (serving, caching, indexing).
+
+## The Standard Recommender Pipeline
+
+Every production recommendation system follows the same multi-stage architecture. Understanding this pipeline is the foundation for every recommendation case study.
+
+```mermaid
+graph TB
+    subgraph Offline
+        A[User Events<br/>Clicks, Views, Purchases] --> B[Feature Pipeline<br/>Spark / Flink]
+        B --> C[Feature Store<br/>Redis + Offline]
+        A --> D[Training Data<br/>S3 / HDFS]
+        D --> E[Model Training<br/>GPU Cluster]
+        E --> F[Model Registry<br/>Versioned Models]
+    end
+
+    subgraph Online
+        G[User Request] --> H[API Gateway]
+        H --> I[User Feature Fetch<br/>Redis, <5ms]
+        H --> J[Stage 1: Retrieval<br/>100M → 1000 items]
+        J --> K[Stage 2: Pre-Ranking<br/>1000 → 200 items]
+        K --> L[Stage 3: Ranking<br/>200 → 50 items]
+        L --> M[Stage 4: Re-Ranking<br/>Business Rules, Diversity]
+        M --> N[Response<br/>20-50 items to client]
+    end
+
+    F --> J
+    F --> K
+    F --> L
+    C --> I
+    C --> J
+    C --> K
+    C --> L
+```
+
+### Stage Breakdown
+
+| Stage | Candidates In | Candidates Out | Model Type | Latency Budget |
+|-------|--------------|----------------|------------|----------------|
+| **Retrieval** | 100M+ (full catalog) | ~1,000 | Two-tower ANN, collaborative filtering, rule-based | 30-50ms |
+| **Pre-Ranking** | ~1,000 | ~200 | Lightweight DNN (~10M params) | 20-30ms |
+| **Ranking** | ~200 | ~50 | Heavy DNN, multi-task (~100M+ params) | 50-100ms |
+| **Re-Ranking** | ~50 | ~20-50 | Business rules, diversity, fairness | 10-20ms |
+
+**Why stages?** You cannot score 100M items with a large neural network in real-time — it would take hours. Instead, each stage trades off **recall** (not missing good items) for **precision** (correctly ranking the remaining items). The cheap model in retrieval is designed for high recall; the expensive model in ranking is designed for high precision.
+
+### Key Design Decisions Across the Pipeline
+
+| Decision | Options | Trade-off |
+|----------|---------|-----------|
+| Retrieval method | Two-tower ANN, graph-based, collaborative filtering | Speed vs. quality |
+| Ranking model | Gradient-boosted trees, deep neural network, hybrid | Interpretability vs. expressiveness |
+| Multi-objective | Weighted sum, MMoE, PLE, constrained optimization | Simplicity vs. task isolation |
+| Feature store | Redis (hot), DynamoDB (warm), S3 (cold) | Latency vs. cost |
+| ANN index | FAISS, ScaNN, HNSW | Memory vs. speed vs. recall |
+| Training cadence | Daily batch, hourly incremental, streaming | Freshness vs. cost |
+
+## Where to Start
+
+If you're new to recommendation system design, start with the **[Collaborative Filtering at Scale](collaborative-filtering-at-scale.md)** page. It covers the foundational concepts (matrix factorization, implicit feedback, sparsity) that underpin every other page.
+
+Then proceed through the pages in this order for a progressive deepening of knowledge:
+
+| Order | Page | Why This Order |
+|-------|------|---------------|
+| 1 | [Collaborative Filtering at Scale](collaborative-filtering-at-scale.md) | Foundation: matrix factorization, ALS, NCF |
+| 2 | [Two-Tower Models](two-tower-models.md) | Core retrieval architecture used in every system |
+| 3 | [Content-Based Recommendations](content-based-recommendations.md) | How to understand items (multi-modal features) |
+| 4 | [Multi-Objective Ranking](multi-objective-ranking.md) | Balancing competing objectives (MMoE, PLE) |
+| 5 | [Feed Ranking](feed-ranking.md) | Full pipeline in action (social media feed) |
+| 6 | [Sequential Recommendations](sequential-recommendations.md) | Session-based models (SASRec, BERT4Rec) |
+| 7 | [Cold-Start Strategies](cold-start-strategies.md) | Handling new users and items |
+
+## Reference Case Study
+
+The full end-to-end case study at **[Design a Recommendation System](../case-studies/recommendation-system.md)** walks through a complete recommendation system for an e-commerce platform. It covers problem formulation, data, model, serving, evaluation, and edge cases in the format expected in a 30-minute system design interview.
+
+Use the case study as a **template** — the structure (Problem → Data → Model → Serving → Evaluation → Edge Cases) applies to every recommendation interview question.
+
+## Quick Reference: Common Interview Questions
+
+| Question | Key Concepts | Relevant Page |
+|----------|-------------|---------------|
+| "Design Netflix recommendations" | Collaborative filtering, two-tower, multi-objective | [Collaborative Filtering](collaborative-filtering-at-scale.md), [Multi-Objective](multi-objective-ranking.md) |
+| "Design TikTok's For You Page" | Content understanding, sequential models, fast feedback | [Content-Based](content-based-recommendations.md), [Sequential](sequential-recommendations.md) |
+| "Design YouTube's ranking" | Two-stage (retrieval + ranking), multi-task learning | [Two-Tower](two-tower-models.md), [Multi-Objective](multi-objective-ranking.md) |
+| "Design a social media feed" | Multi-stage pipeline, integrity, diversity | [Feed Ranking](feed-ranking.md) |
+| "How do you handle new users?" | Onboarding, bandits, transfer learning | [Cold-Start](cold-start-strategies.md) |
+| "How do you handle new items?" | Content features, exploration, editorial curation | [Cold-Start](cold-start-strategies.md) |
+| "Design Spotify recommendations" | Audio features, session models, playlist generation | [Content-Based](content-based-recommendations.md), [Sequential](sequential-recommendations.md) |
+| "How do you balance engagement and quality?" | Multi-objective ranking, integrity signals | [Multi-Objective](multi-objective-ranking.md), [Feed Ranking](feed-ranking.md) |
