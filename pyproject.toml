@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Your structured path to AI/ML/GenAI roles at top tech companies"
 requires-python = ">=3.11"
 dependencies = [
-    "mkdocs-material>=9.5",
+    "mkdocs-material[imaging]>=9.5",
     "mkdocs-awesome-pages-plugin",
     "mkdocs-minify-plugin",
     "mkdocs-glightbox",

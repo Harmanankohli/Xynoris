@@ -11,9 +11,11 @@ window.MathJax = {
   }
 };
 
-document$.subscribe(() => {
-  MathJax.startup.output.clearCache();
-  MathJax.typesetClear();
-  MathJax.texReset();
-  MathJax.typesetPromise();
+document$.subscribe(function () {
+  if (typeof MathJax !== "undefined" && MathJax.startup && MathJax.startup.output) {
+    MathJax.startup.output.clearCache();
+    MathJax.typesetClear();
+    MathJax.texReset();
+    MathJax.typesetPromise();
+  }
 });

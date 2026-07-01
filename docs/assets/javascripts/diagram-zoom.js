@@ -1,0 +1,201 @@
+(function () {
+  "use strict";
+
+  var overlay = null;
+  var currentScale = 1;
+  var minScale = 0.5;
+  var maxScale = 5;
+  var translateX = 0;
+  var translateY = 0;
+  var isDragging = false;
+  var dragStartX = 0;
+  var dragStartY = 0;
+  var startTranslateX = 0;
+  var startTranslateY = 0;
+
+  function createOverlay() {
+    if (overlay) return overlay;
+
+    overlay = document.createElement("div");
+    overlay.className = "diagram-zoom-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", "Diagram zoom view");
+
+    var toolbar = document.createElement("div");
+    toolbar.className = "diagram-zoom-toolbar";
+
+    var zoomInBtn = document.createElement("button");
+    zoomInBtn.type = "button";
+    zoomInBtn.className = "diagram-zoom-btn";
+    zoomInBtn.textContent = "+";
+    zoomInBtn.setAttribute("aria-label", "Zoom in");
+    zoomInBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setScale(currentScale * 1.3);
+    });
+
+    var zoomOutBtn = document.createElement("button");
+    zoomOutBtn.type = "button";
+    zoomOutBtn.className = "diagram-zoom-btn";
+    zoomOutBtn.textContent = "−";
+    zoomOutBtn.setAttribute("aria-label", "Zoom out");
+    zoomOutBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setScale(currentScale / 1.3);
+    });
+
+    var resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "diagram-zoom-btn";
+    resetBtn.textContent = "Reset";
+    resetBtn.setAttribute("aria-label", "Reset zoom");
+    resetBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      currentScale = 1;
+      translateX = 0;
+      translateY = 0;
+      applyTransform();
+    });
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "diagram-zoom-btn diagram-zoom-close";
+    closeBtn.textContent = "✕";
+    closeBtn.setAttribute("aria-label", "Close zoom view");
+    closeBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      closeOverlay();
+    });
+
+    toolbar.appendChild(zoomInBtn);
+    toolbar.appendChild(zoomOutBtn);
+    toolbar.appendChild(resetBtn);
+    toolbar.appendChild(closeBtn);
+
+    var container = document.createElement("div");
+    container.className = "diagram-zoom-container";
+
+    overlay.appendChild(toolbar);
+    overlay.appendChild(container);
+
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closeOverlay();
+    });
+
+    overlay.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      var delta = e.deltaY > 0 ? 0.9 : 1.1;
+      setScale(currentScale * delta);
+    }, { passive: false });
+
+    container.addEventListener("mousedown", function (e) {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      startTranslateX = translateX;
+      startTranslateY = translateY;
+      container.style.cursor = "grabbing";
+      e.preventDefault();
+    });
+
+    document.addEventListener("mousemove", function (e) {
+      if (!isDragging) return;
+      translateX = startTranslateX + (e.clientX - dragStartX);
+      translateY = startTranslateY + (e.clientY - dragStartY);
+      applyTransform();
+    });
+
+    document.addEventListener("mouseup", function () {
+      if (!isDragging) return;
+      isDragging = false;
+      var container = overlay.querySelector(".diagram-zoom-container");
+      if (container) container.style.cursor = "grab";
+    });
+
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  function applyTransform() {
+    var container = overlay.querySelector(".diagram-zoom-container");
+    var svg = container.querySelector("svg");
+    if (svg) {
+      svg.style.transform = "translate(" + translateX + "px, " + translateY + "px) scale(" + currentScale + ")";
+    }
+  }
+
+  function setScale(newScale) {
+    currentScale = Math.max(minScale, Math.min(maxScale, newScale));
+    applyTransform();
+  }
+
+  function openOverlay(svgElement) {
+    var ov = createOverlay();
+    var container = ov.querySelector(".diagram-zoom-container");
+    container.innerHTML = "";
+
+    var clone = svgElement.cloneNode(true);
+    clone.removeAttribute("style");
+    clone.style.maxWidth = "none";
+    clone.style.maxHeight = "none";
+    clone.style.width = "auto";
+    clone.style.height = "auto";
+    clone.style.transformOrigin = "center center";
+    clone.style.cursor = "grab";
+    container.appendChild(clone);
+
+    currentScale = 1;
+    translateX = 0;
+    translateY = 0;
+
+    ov.classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeOverlay() {
+    if (overlay) {
+      overlay.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && overlay && overlay.classList.contains("active")) {
+      closeOverlay();
+    }
+  });
+
+  function addZoomHints() {
+    var diagrams = document.querySelectorAll("pre.mermaid, .mermaid");
+    diagrams.forEach(function (el) {
+      if (el.getAttribute("data-zoom-ready")) return;
+      el.setAttribute("data-zoom-ready", "true");
+      el.style.cursor = "zoom-in";
+      el.setAttribute("title", "Click to zoom");
+
+      el.addEventListener("click", function (e) {
+        var svg = el.querySelector("svg");
+        if (!svg) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openOverlay(svg);
+      });
+    });
+  }
+
+  function init() {
+    setTimeout(addZoomHints, 500);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  if (typeof document$ !== "undefined" && typeof document$.subscribe === "function") {
+    document$.subscribe(function () {
+      setTimeout(addZoomHints, 500);
+    });
+  }
+})();

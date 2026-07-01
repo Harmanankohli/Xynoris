@@ -26,7 +26,7 @@ A curated collection of reference material, reading lists, and tools to accelera
 
 **If you have 3+ months:** Follow the full progression — cheat sheets for foundations, books for depth, papers for cutting-edge understanding, and platforms for consistent practice.
 
-**If you're targeting a specific company:** Check the [Company Guides](../company-guides/) section. These resource pages give you general preparation; company guides tell you what to prioritize.
+**If you're targeting a specific company:** Check the [Company Guides](../company-guides/index.md) section. These resource pages give you general preparation; company guides tell you what to prioritize.
 
 ## A Note on Resource Overload
 
