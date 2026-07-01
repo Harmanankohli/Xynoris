@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Content quality linter for the ML Interview Forge MkDocs site.
+Content quality linter for the EpochZero MkDocs site.
 
 Checks:
   1. Frontmatter: every .md file under docs/ must have YAML frontmatter

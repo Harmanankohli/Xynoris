@@ -2,9 +2,9 @@
 title: Contributing
 ---
 
-# Contributing to ML Interview Forge
+# Contributing to EpochZero
 
-This guide explains how to author content for ML Interview Forge. Whether you're a human contributor or an AI agent, follow these standards to ensure consistency.
+This guide explains how to author content for EpochZero. Whether you're a human contributor or an AI agent, follow these standards to ensure consistency.
 
 ## Templates
 

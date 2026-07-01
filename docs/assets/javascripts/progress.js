@@ -1,11 +1,11 @@
 /**
- * Progress Tracker for ML Interview Forge
+ * Progress Tracker for EpochZero
  * Stores completion state in localStorage, no backend required.
  */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "ml-interview-forge-progress";
+  const STORAGE_KEY = "epochzero-progress";
 
   const CATEGORIES = {
     "ml-fundamentals": {

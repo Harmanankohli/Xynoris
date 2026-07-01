@@ -1,4 +1,4 @@
-# ML Interview Forge
+# EpochZero
 
 Your structured path to AI/ML/GenAI roles at top tech companies.
 
@@ -8,8 +8,8 @@ A comprehensive, open-source study platform for engineers preparing for AI/ML/Ge
 
 ## Features
 
-- **140+ concept pages** covering ML fundamentals through GenAI
-- **8 ML system design case studies** with architecture diagrams
+- **230+ concept pages** covering ML fundamentals through GenAI
+- **50+ ML system design case studies** with architecture diagrams
 - **Interactive quizzes** and flashcards for self-assessment
 - **Company-specific guides** for Google, Meta, Amazon, Apple, Microsoft, Netflix, OpenAI, Anthropic, and DeepMind
 - **Study plans** for 4-week, 8-week, and 12-week timelines
@@ -20,8 +20,8 @@ A comprehensive, open-source study platform for engineers preparing for AI/ML/Ge
 
 ```bash
 # Clone the repo
-git clone https://github.com/example/ai-interview-prep.git
-cd ai-interview-prep
+git clone https://github.com/example/epochzero.git
+cd epochzero
 
 # Install dependencies (requires uv: https://docs.astral.sh/uv/)
 uv sync

@@ -1,6 +1,6 @@
 # How to Use This Site
 
-ML Interview Forge is a structured prep platform for engineers targeting AI, ML, and GenAI roles. This guide covers how to navigate the site, study effectively, and use each feature to maximize your interview readiness.
+EpochZero is a structured prep platform for engineers targeting AI, ML, and GenAI roles. This guide covers how to navigate the site, study effectively, and use each feature to maximize your interview readiness.
 
 ## Who This Site Is For
 
