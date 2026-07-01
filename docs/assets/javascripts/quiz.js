@@ -79,7 +79,7 @@
     // Persistent state for the current attempt.
     var state = {
       currentIndex: 0,
-      answers: [],      // user-selected option index per question (null = not answered)
+      answers: new Array(questions.length).fill(null),
       score: 0,
       finished: false,
     };
