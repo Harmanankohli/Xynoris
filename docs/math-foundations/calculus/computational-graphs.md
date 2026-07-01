@@ -1,9 +1,9 @@
 ---
 title: "Computational Graphs"
 tags:
-  - category: math-foundations
+  - math-foundations
   - calculus
-  - difficulty: intermediate
+  - "difficulty: intermediate"
 ---
 
 # Computational Graphs

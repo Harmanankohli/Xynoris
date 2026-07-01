@@ -1,0 +1,112 @@
+---
+title: Two-Sequence DP
+tags:
+  - coding
+  - dsa
+  - dynamic-programming
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Two-Sequence DP
+
+## 3. Longest Common Subsequence (Medium)
+
+**Problem:** Find the length of the longest common subsequence of two strings.
+
+**Recurrence:** If `s1[i-1] == s2[j-1]`: `dp[i][j] = dp[i-1][j-1] + 1`. Else: `max(dp[i-1][j], dp[i][j-1])`.
+
+```python
+def longest_common_subsequence(text1: str, text2: str) -> int:
+    m, n = len(text1), len(text2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if text1[i-1] == text2[j-1]:
+                dp[i][j] = dp[i-1][j-1] + 1
+            else:
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+    return dp[m][n]
+```
+
+**Time:** O(m·n) | **Space:** O(m·n), reducible to O(min(m,n))
+
+**ML connection:** Sequence alignment in bioinformatics, diff algorithms, string similarity metrics.
+
+---
+
+## 4. Edit Distance (Medium)
+
+**Problem:** Find the minimum number of operations (insert, delete, replace) to convert word1 to word2.
+
+```python
+def min_distance(word1: str, word2: str) -> int:
+    m, n = len(word1), len(word2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    for i in range(m + 1): dp[i][0] = i
+    for j in range(n + 1): dp[0][j] = j
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if word1[i-1] == word2[j-1]:
+                dp[i][j] = dp[i-1][j-1]
+            else:
+                dp[i][j] = 1 + min(dp[i-1][j],    # delete
+                                    dp[i][j-1],    # insert
+                                    dp[i-1][j-1])  # replace
+    return dp[m][n]
+```
+
+**Time:** O(m·n) | **Space:** O(m·n)
+
+**ML connection:** Levenshtein distance for spelling correction, fuzzy string matching, DNA sequence alignment.
+
+---
+
+## 5. Distinct Subsequences (Hard)
+
+**Problem:** Count the number of subsequences of `s` that equal `t`.
+
+**Recurrence:** If `s[i-1] == t[j-1]`: `dp[i][j] = dp[i-1][j-1] + dp[i-1][j]`. Else: `dp[i][j] = dp[i-1][j]`.
+
+```python
+def num_distinct(s: str, t: str) -> int:
+    m, n = len(s), len(t)
+    dp = [0] * (n + 1)
+    dp[0] = 1
+    for i in range(1, m + 1):
+        for j in range(n, 0, -1):
+            if s[i-1] == t[j-1]:
+                dp[j] += dp[j-1]
+    return dp[n]
+```
+
+**Time:** O(m·n) | **Space:** O(n)
+
+---
+
+## 6. Interleaving String (Medium)
+
+**Problem:** Check if s3 is an interleaving of s1 and s2 (characters maintain relative order).
+
+```python
+def is_interleave(s1: str, s2: str, s3: str) -> bool:
+    if len(s1) + len(s2) != len(s3):
+        return False
+    m, n = len(s1), len(s2)
+    dp = [False] * (n + 1)
+    for i in range(m + 1):
+        for j in range(n + 1):
+            if i == 0 and j == 0:
+                dp[j] = True
+            elif i == 0:
+                dp[j] = dp[j-1] and s2[j-1] == s3[j-1]
+            elif j == 0:
+                dp[j] = dp[j] and s1[i-1] == s3[i-1]
+            else:
+                dp[j] = (dp[j] and s1[i-1] == s3[i+j-1]) or (dp[j-1] and s2[j-1] == s3[i+j-1])
+    return dp[n]
+```
+
+**Time:** O(m·n) | **Space:** O(n)

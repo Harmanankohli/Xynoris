@@ -1,9 +1,9 @@
 ---
 title: "Derivatives & Gradients"
 tags:
-  - category: math-foundations
+  - math-foundations
   - calculus
-  - difficulty: intermediate
+  - "difficulty: intermediate"
 ---
 
 # Derivatives & Gradients

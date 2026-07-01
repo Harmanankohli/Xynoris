@@ -1,0 +1,152 @@
+---
+title: Trie Patterns
+tags:
+  - coding
+  - dsa
+  - tries
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Trie Patterns
+
+## Pattern Overview
+
+A **trie** (prefix tree) is a tree-like data structure for efficient string operations. Each node represents a character, and paths from root to marked nodes form stored words.
+
+**When to use:** Prefix search, autocomplete, word validation, word break problems.
+
+## TrieNode Structure
+
+```python
+class TrieNode:
+    def __init__(self):
+        self.children = {}  # char -> TrieNode
+        self.is_end = False
+```
+
+---
+
+## 1. Implement Trie (Prefix Tree) (Medium)
+
+**Problem:** Implement a trie with `insert`, `search`, and `startsWith`.
+
+```python
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def search(self, word: str) -> bool:
+        node = self._find(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix: str) -> bool:
+        return self._find(prefix) is not None
+
+    def _find(self, prefix: str) -> TrieNode | None:
+        node = self.root
+        for ch in prefix:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+```
+
+**Time:** O(L) per operation where L = word length | **Space:** O(N·L) total for N words
+
+**ML connection:** Tokenizer vocabulary storage, autocomplete in search systems, prefix-based feature matching.
+
+---
+
+## 2. Design Add and Search Words Data Structure (Medium)
+
+**Problem:** Support `addWord` and `search` where `search` supports `.` as a wildcard matching any single character.
+
+```python
+class WordDictionary:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def add_word(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def search(self, word: str) -> bool:
+        return self._dfs(word, 0, self.root)
+
+    def _dfs(self, word: str, i: int, node: TrieNode) -> bool:
+        if i == len(word):
+            return node.is_end
+        if word[i] == '.':
+            return any(self._dfs(word, i + 1, child) for child in node.children.values())
+        if word[i] not in node.children:
+            return False
+        return self._dfs(word, i + 1, node.children[word[i]])
+```
+
+**Time:** O(L) for add, O(26^L) worst case for search with wildcards | **Space:** O(N·L)
+
+---
+
+## 3. Word Search II (Hard)
+
+**Problem:** Given a 2D board and a list of words, find all words that can be formed by adjacent cells.
+
+**Approach:** Build a trie from the word list, then DFS on the board using the trie for efficient pruning.
+
+```python
+def find_words(board: list[list[str]], words: list[str]) -> list[str]:
+    # Build trie
+    root = TrieNode()
+    for word in words:
+        node = root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+        node.word = word  # store the word at the end node
+
+    rows, cols = len(board), len(board[0])
+    result = set()
+
+    def dfs(r: int, c: int, node: TrieNode) -> None:
+        if r < 0 or r >= rows or c < 0 or c >= cols:
+            return
+        ch = board[r][c]
+        if ch == '#' or ch not in node.children:
+            return
+
+        node = node.children[ch]
+        if node.is_end:
+            result.add(node.word)
+
+        board[r][c] = '#'  # mark visited
+        dfs(r+1, c, node)
+        dfs(r-1, c, node)
+        dfs(r, c+1, node)
+        dfs(r, c-1, node)
+        board[r][c] = ch  # unmark
+
+    for r in range(rows):
+        for c in range(cols):
+            dfs(r, c, root)
+
+    return list(result)
+```
+
+**Time:** O(m·n·4^L) but trie pruning makes it practical | **Space:** O(N·L) for trie
+
+**Key optimization:** The trie allows us to stop exploring a path immediately when no word has the current prefix. This is much faster than searching for each word independently.

@@ -1,0 +1,65 @@
+---
+title: Heap / Priority Queue
+tags:
+  - coding
+  - dsa
+  - heap
+  - priority-queue
+  - "difficulty: beginner"
+---
+
+# Heap / Priority Queue
+
+## TL;DR
+
+A heap provides O(log n) insert and O(1) peek at the min (or max). Python's `heapq` is a min-heap — negate values for max-heap behavior. Essential for top-K problems, streaming data, and scheduling.
+
+## When to Use This Pattern
+
+| Signal in Problem | Pattern |
+|---|---|
+| "K-th largest/smallest" | Heap of size k |
+| "Merge k sorted" | Min-heap of k heads |
+| "Streaming median" | Two heaps (max + min) |
+| "Schedule by priority" | Max-heap |
+
+## Template: Top-K with Min-Heap
+
+```python
+import heapq
+
+def top_k(stream, k):
+    heap = []
+    for val in stream:
+        if len(heap) < k:
+            heapq.heappush(heap, val)
+        elif val > heap[0]:
+            heapq.heapreplace(heap, val)
+    return heap  # k largest elements
+```
+
+## Decision Guide
+
+| Scenario | Best Choice |
+|---|---|
+| Top-K from stream | Min-heap of size k |
+| Merge K sorted lists | Min-heap of k elements |
+| Continuous median | Two heaps (max-heap lower, min-heap upper) |
+| Find max repeatedly | Max-heap (negate values) |
+| K-th largest in array | Quickselect for O(n) average |
+
+## Complexity
+
+| Operation | Time |
+|---|---|
+| Push | O(log n) |
+| Pop | O(log n) |
+| Peek | O(1) |
+| Heapify | O(n) |
+| Top-K (heap of size k) | O(n log k) |
+
+## Common Mistakes
+
+- **Max-heap:** Python only has min-heap. Negate values: push `-val`, pop `-heapq.heappop(heap)`
+- **heapq.nlargest:** Convenient but creates a full sorted list internally — less efficient for streaming
+- **Stale heap entries:** In some designs, mark entries as deleted rather than removing them

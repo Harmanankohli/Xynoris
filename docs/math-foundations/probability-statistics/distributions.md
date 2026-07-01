@@ -1,8 +1,8 @@
 ---
 title: Distributions
 tags:
-  - category: math-foundations
-  - difficulty: intermediate
+  - math-foundations
+  - "difficulty: intermediate"
 ---
 
 # Distributions

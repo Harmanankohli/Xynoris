@@ -1,0 +1,102 @@
+---
+title: Basic Stack Problems
+tags:
+  - coding
+  - dsa
+  - stack
+  - "difficulty: easy"
+  - "difficulty: medium"
+---
+
+# Basic Stack Problems
+
+## 1. Valid Parentheses (Easy)
+
+**Problem:** Given a string with `()[]{}`, determine if the brackets are valid (properly nested and matched).
+
+**Approach:** Stack — push opening brackets, pop and verify match on closing brackets.
+
+```python
+def is_valid(s: str) -> bool:
+    stack = []
+    pairs = {')': '(', ']': '[', '}': '{'}
+    for ch in s:
+        if ch in pairs:
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+        else:
+            stack.append(ch)
+    return len(stack) == 0
+```
+
+**Time:** O(n) | **Space:** O(n)
+
+**Common mistakes:**
+- Not checking if stack is empty before `stack[-1]`
+- Not checking if stack is empty at the end (unmatched opening brackets)
+
+---
+
+## 2. Min Stack (Medium)
+
+**Problem:** Design a stack that supports `push`, `pop`, `top`, and `getMin` — all in O(1).
+
+**Approach:** Two stacks — one for values, one for minimums. Or store `(value, current_min)` tuples.
+
+```python
+class MinStack:
+    def __init__(self):
+        self.stack = []       # values
+        self.min_stack = []   # running minimums
+
+    def push(self, val: int) -> None:
+        self.stack.append(val)
+        min_val = min(val, self.min_stack[-1] if self.min_stack else val)
+        self.min_stack.append(min_val)
+
+    def pop(self) -> None:
+        self.stack.pop()
+        self.min_stack.pop()
+
+    def top(self) -> int:
+        return self.stack[-1]
+
+    def get_min(self) -> int:
+        return self.min_stack[-1]
+```
+
+**Time:** O(1) per operation | **Space:** O(n)
+
+**Why it works:** `min_stack[i]` stores the minimum of all elements from index 0 to i. Popping from both stacks maintains this invariant.
+
+**Alternative:** Single stack with `(value, current_min)` tuples — same complexity, slightly cleaner.
+
+---
+
+## 3. Evaluate Reverse Polish Notation (Medium)
+
+**Problem:** Evaluate an arithmetic expression in Reverse Polish Notation (postfix).
+
+**Approach:** Stack — push numbers, pop two when an operator is encountered, push the result.
+
+```python
+def eval_rpn(tokens: list[str]) -> int:
+    stack = []
+    for token in tokens:
+        if token in {'+', '-', '*', '/'}:
+            b, a = stack.pop(), stack.pop()  # order matters
+            if token == '+': stack.append(a + b)
+            elif token == '-': stack.append(a - b)
+            elif token == '*': stack.append(a * b)
+            else: stack.append(int(a / b))  # truncate toward zero
+        else:
+            stack.append(int(token))
+    return stack[0]
+```
+
+**Time:** O(n) | **Space:** O(n)
+
+**Common mistake:** Operator order — `b` is popped first (right operand), then `a` (left operand). For subtraction and division, order matters: `a - b`, not `b - a`.
+
+**Note on division:** Python's `//` rounds toward negative infinity. For truncation toward zero, use `int(a / b)`.

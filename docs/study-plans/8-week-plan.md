@@ -59,9 +59,9 @@ Rate yourself (1-5) on each area before you begin. This helps you allocate extra
 |---|---|---|
 | **Mon** | Unsupervised | [Clustering](../ml-fundamentals/unsupervised-learning/clustering.md), [Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md), [Anomaly Detection](../ml-fundamentals/unsupervised-learning/anomaly-detection.md), implement k-means from scratch ([guide](../coding/implement-from-scratch/kmeans.md)) |
 | **Tue** | Python for ML | [NumPy Essentials](../coding/python-for-ml/numpy-essentials.md), [Pandas Essentials](../coding/python-for-ml/pandas-essentials.md), [Scikit-learn Patterns](../coding/python-for-ml/scikit-learn-patterns.md) |
-| **Wed** | DSA — Arrays & Trees | [Arrays & Strings](../coding/dsa-for-ml/arrays-strings.md), [Trees & Graphs](../coding/dsa-for-ml/trees-graphs.md), 3 LeetCode medium problems |
-| **Thu** | DSA — DP & Sorting | [Dynamic Programming](../coding/dsa-for-ml/dynamic-programming.md), [Sorting & Searching](../coding/dsa-for-ml/sorting-searching.md), 3 LeetCode medium problems |
-| **Fri** | DSA — Patterns | [Common Patterns](../coding/dsa-for-ml/common-patterns.md), 4 LeetCode medium problems (mixed topics) |
+| **Wed** | DSA — Arrays & Trees | [Arrays & Hashing](../coding/dsa-patterns/arrays-and-hashing/index.md), [Trees](../coding/dsa-patterns/trees/index.md), 3 LeetCode medium problems |
+| **Thu** | DSA — DP & Binary Search | [1-D DP](../coding/dsa-patterns/dynamic-programming-1d/index.md), [Binary Search](../coding/dsa-patterns/binary-search/index.md), 3 LeetCode medium problems |
+| **Fri** | DSA — Patterns | [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md), 4 LeetCode medium problems (mixed topics) |
 | **Sat** | SQL & Review | [Window Functions](../coding/sql-for-ml/window-functions.md), [Aggregation Patterns](../coding/sql-for-ml/aggregation-patterns.md), [Data Manipulation](../coding/sql-for-ml/data-manipulation.md), 2 SQL problems |
 
 **Week 2 Checkpoint:** Can you implement k-means from scratch? Can you solve a medium LeetCode tree problem in under 25 minutes? Can you write a SQL window function query from memory?

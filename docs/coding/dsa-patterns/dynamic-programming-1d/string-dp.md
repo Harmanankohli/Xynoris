@@ -1,0 +1,118 @@
+---
+title: String DP
+tags:
+  - coding
+  - dsa
+  - dynamic-programming
+  - strings
+  - "difficulty: medium"
+---
+
+# String DP
+
+## 5. Longest Palindromic Substring (Medium)
+
+**Problem:** Find the longest palindromic substring.
+
+**Approach:** Expand around center — for each index (and each pair of adjacent indices), expand outward while characters match.
+
+```python
+def longest_palindrome(s: str) -> str:
+    def expand(left: int, right: int) -> str:
+        while left >= 0 and right < len(s) and s[left] == s[right]:
+            left -= 1
+            right += 1
+        return s[left + 1:right]
+
+    result = ''
+    for i in range(len(s)):
+        odd = expand(i, i)
+        even = expand(i, i + 1)
+        result = max(result, odd, even, key=len)
+    return result
+```
+
+**Time:** O(n²) | **Space:** O(1)
+
+**Alternative:** DP approach with `dp[i][j] = is s[i..j] palindrome?` — same time complexity, O(n²) space.
+
+---
+
+## 6. Palindromic Substrings (Medium)
+
+**Problem:** Count all palindromic substrings.
+
+```python
+def count_substrings(s: str) -> int:
+    count = 0
+    def expand(left: int, right: int) -> None:
+        nonlocal count
+        while left >= 0 and right < len(s) and s[left] == s[right]:
+            count += 1
+            left -= 1
+            right += 1
+
+    for i in range(len(s)):
+        expand(i, i)      # odd length
+        expand(i, i + 1)   # even length
+    return count
+```
+
+**Time:** O(n²) | **Space:** O(1)
+
+---
+
+## 7. Decode Ways (Medium)
+
+**Problem:** Count the number of ways to decode a string of digits into letters (1→A, 2→B, ..., 26→Z).
+
+**Recurrence:** `dp[i] = dp[i-1]` (if valid single digit) + `dp[i-2]` (if valid two-digit)
+
+```python
+def num_decodings(s: str) -> int:
+    if s[0] == '0':
+        return 0
+
+    prev2, prev1 = 1, 1
+    for i in range(1, len(s)):
+        curr = 0
+        if s[i] != '0':
+            curr += prev1
+        if s[i-1] == '1' or (s[i-1] == '2' and s[i] <= '6'):
+            curr += prev2
+        prev2, prev1 = prev1, curr
+
+    return prev1
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Edge cases:** '0' (invalid single digit), leading zeros, '00' (invalid)
+
+---
+
+## 8. Word Break (Medium)
+
+**Problem:** Determine if a string can be segmented into words from a dictionary.
+
+**Recurrence:** `dp[i] = True` if any `dp[j]` is True and `s[j:i]` is in the dictionary.
+
+```python
+def word_break(s: str, word_dict: list[str]) -> bool:
+    word_set = set(word_dict)
+    n = len(s)
+    dp = [False] * (n + 1)
+    dp[0] = True
+
+    for i in range(1, n + 1):
+        for j in range(i):
+            if dp[j] and s[j:i] in word_set:
+                dp[i] = True
+                break
+
+    return dp[n]
+```
+
+**Time:** O(n² · L) where L = max word length | **Space:** O(n)
+
+**ML connection:** Tokenization as a word break problem — greedy BPE vs optimal segmentation.

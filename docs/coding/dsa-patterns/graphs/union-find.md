@@ -1,0 +1,97 @@
+---
+title: Union Find
+tags:
+  - coding
+  - dsa
+  - graphs
+  - union-find
+  - "difficulty: medium"
+---
+
+# Union Find
+
+**Union Find** (Disjoint Set Union) tracks connected components with near-constant-time operations. Two optimizations: **path compression** (flatten tree during find) and **union by rank** (attach smaller tree under larger).
+
+## Template
+
+```python
+class UnionFind:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x: int) -> int:
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])  # path compression
+        return self.parent[x]
+
+    def union(self, x: int, y: int) -> bool:
+        px, py = self.find(x), self.find(y)
+        if px == py:
+            return False  # already connected
+        if self.rank[px] < self.rank[py]:
+            px, py = py, px
+        self.parent[py] = px
+        if self.rank[px] == self.rank[py]:
+            self.rank[px] += 1
+        return True
+```
+
+**Time:** O(α(n)) per operation — inverse Ackermann, effectively O(1)
+
+---
+
+## 11. Graph Valid Tree (Medium)
+
+**Problem:** Determine if a given graph is a valid tree (connected + no cycles).
+
+```python
+def valid_tree(n: int, edges: list[list[int]]) -> bool:
+    if len(edges) != n - 1:
+        return False  # tree has exactly n-1 edges
+    uf = UnionFind(n)
+    for u, v in edges:
+        if not uf.union(u, v):
+            return False  # cycle detected
+    return True
+```
+
+**Time:** O(n·α(n)) ≈ O(n) | **Space:** O(n)
+
+**Key insight:** A tree has exactly n-1 edges AND is connected. If `union` returns False (same component), a cycle exists.
+
+---
+
+## 12. Number of Connected Components (Medium)
+
+**Problem:** Count connected components in an undirected graph.
+
+```python
+def count_components(n: int, edges: list[list[int]]) -> int:
+    uf = UnionFind(n)
+    for u, v in edges:
+        uf.union(u, v)
+    return len(set(uf.find(i) for i in range(n)))
+```
+
+**Time:** O(n·α(n)) | **Space:** O(n)
+
+---
+
+## 13. Redundant Connection (Medium)
+
+**Problem:** Find the edge that creates a cycle in a graph that started as a tree.
+
+```python
+def find_redundant_connection(edges: list[list[int]]) -> list[int]:
+    n = len(edges)
+    uf = UnionFind(n + 1)
+    for u, v in edges:
+        if not uf.union(u, v):
+            return [u, v]
+    return []
+```
+
+**Time:** O(n·α(n)) | **Space:** O(n)
+
+**Key insight:** The first edge where `union` returns False (nodes already connected) is the redundant edge.

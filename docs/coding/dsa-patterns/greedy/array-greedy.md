@@ -1,0 +1,102 @@
+---
+title: Array Greedy
+tags:
+  - coding
+  - dsa
+  - greedy
+  - "difficulty: medium"
+---
+
+# Array Greedy
+
+## 1. Maximum Subarray (Medium)
+
+**Problem:** Find the contiguous subarray with the largest sum.
+
+**Approach:** Kadane's algorithm — at each step, decide: extend the current subarray or start a new one.
+
+```python
+def max_sub_array(nums: list[int]) -> int:
+    curr_sum = max_sum = nums[0]
+    for num in nums[1:]:
+        curr_sum = max(num, curr_sum + num)
+        max_sum = max(max_sum, curr_sum)
+    return max_sum
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Key insight:** If the running sum goes negative, it's better to start fresh at the current element.
+
+**ML connection:** Finding maximum gain/loss segments in time-series data, identifying best training windows.
+
+---
+
+## 2. Jump Game (Medium)
+
+**Problem:** Given jump lengths at each position, determine if you can reach the last index.
+
+**Approach:** Track the farthest reachable index. If at any point the current index exceeds it, return False.
+
+```python
+def can_jump(nums: list[int]) -> bool:
+    farthest = 0
+    for i, jump in enumerate(nums):
+        if i > farthest:
+            return False
+        farthest = max(farthest, i + jump)
+    return True
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+---
+
+## 3. Jump Game II (Medium)
+
+**Problem:** Find the minimum number of jumps to reach the last index.
+
+**Approach:** BFS-like — track current range and farthest reachable. Increment jumps at each range boundary.
+
+```python
+def jump(nums: list[int]) -> int:
+    jumps = 0
+    current_end = 0
+    farthest = 0
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == current_end:
+            jumps += 1
+            current_end = farthest
+    return jumps
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Key insight:** Each "level" of the BFS represents one jump. Process all positions in the current level before incrementing the jump count.
+
+---
+
+## 4. Gas Station (Medium)
+
+**Problem:** Find the starting gas station to complete a circular route, or -1 if impossible.
+
+**Approach:** If total gas >= total cost, a solution exists. Find the start by resetting when the tank goes negative.
+
+```python
+def can_complete_circuit(gas: list[int], cost: list[int]) -> int:
+    if sum(gas) < sum(cost):
+        return -1
+    start = 0
+    tank = 0
+    for i in range(len(gas)):
+        tank += gas[i] - cost[i]
+        if tank < 0:
+            start = i + 1
+            tank = 0
+    return start
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Proof:** If we can't reach station `j` from station `i`, then we can't reach `j` from any station between `i` and `j` either (they'd have even less fuel).

@@ -1,0 +1,134 @@
+---
+title: Top-K Patterns
+tags:
+  - coding
+  - dsa
+  - heap
+  - top-k
+  - "difficulty: easy"
+  - "difficulty: medium"
+---
+
+# Top-K Patterns
+
+## 1. Kth Largest Element in a Stream (Easy)
+
+**Problem:** Design a class that finds the kth largest element in a stream.
+
+**Approach:** Min-heap of size k. The top of the heap is the kth largest.
+
+```python
+import heapq
+
+class KthLargest:
+    def __init__(self, k: int, nums: list[int]):
+        self.k = k
+        self.heap = nums
+        heapq.heapify(self.heap)
+        while len(self.heap) > k:
+            heapq.heappop(self.heap)
+
+    def add(self, val: int) -> int:
+        heapq.heappush(self.heap, val)
+        if len(self.heap) > self.k:
+            heapq.heappop(self.heap)
+        return self.heap[0]
+```
+
+**Time:** O(n log k) init, O(log k) per add | **Space:** O(k)
+
+**Key insight:** A min-heap of size k keeps the k largest elements. The smallest of these (heap top) is the kth largest overall.
+
+---
+
+## 2. Last Stone Weight (Easy)
+
+**Problem:** Repeatedly smash the two heaviest stones. If they differ, the difference remains. Return the last stone's weight (or 0).
+
+**Approach:** Max-heap (negate values in Python's min-heap).
+
+```python
+import heapq
+
+def last_stone_weight(stones: list[int]) -> int:
+    heap = [-s for s in stones]
+    heapq.heapify(heap)
+    while len(heap) > 1:
+        y = -heapq.heappop(heap)
+        x = -heapq.heappop(heap)
+        if y != x:
+            heapq.heappush(heap, -(y - x))
+    return -heap[0] if heap else 0
+```
+
+**Time:** O(n log n) | **Space:** O(n)
+
+---
+
+## 3. K Closest Points to Origin (Medium)
+
+**Problem:** Find the k points closest to the origin.
+
+**Approach 1:** Max-heap of size k.
+
+```python
+import heapq
+
+def k_closest(points: list[list[int]], k: int) -> list[list[int]]:
+    heap = [(-(x*x + y*y), x, y) for x, y in points[:k]]
+    heapq.heapify(heap)
+    for x, y in points[k:]:
+        dist = -(x*x + y*y)
+        if dist > heap[0][0]:
+            heapq.heapreplace(heap, (dist, x, y))
+    return [[x, y] for _, x, y in heap]
+```
+
+**Approach 2:** Quickselect — O(n) average.
+
+**ML connection:** K-nearest neighbors, finding closest embeddings in vector search.
+
+---
+
+## 4. Kth Largest Element in an Array (Medium)
+
+**Problem:** Find the kth largest element without fully sorting.
+
+**Approach 1:** Min-heap of size k → O(n log k)
+
+```python
+import heapq
+
+def find_kth_largest(nums: list[int], k: int) -> int:
+    return heapq.nlargest(k, nums)[-1]
+```
+
+**Approach 2:** Quickselect → O(n) average
+
+```python
+import random
+
+def find_kth_largest_qs(nums: list[int], k: int) -> int:
+    target = len(nums) - k
+
+    def quickselect(left, right):
+        pivot = random.randint(left, right)
+        nums[pivot], nums[right] = nums[right], nums[pivot]
+        store = left
+        for i in range(left, right):
+            if nums[i] <= nums[right]:
+                nums[store], nums[i] = nums[i], nums[store]
+                store += 1
+        nums[store], nums[right] = nums[right], nums[store]
+
+        if store == target:
+            return nums[store]
+        elif store < target:
+            return quickselect(store + 1, right)
+        else:
+            return quickselect(left, store - 1)
+
+    return quickselect(0, len(nums) - 1)
+```
+
+**Trade-offs:** Heap is O(n log k) guaranteed. Quickselect is O(n) average but O(n²) worst case. In interviews, both are acceptable.

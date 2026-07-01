@@ -1,0 +1,107 @@
+---
+title: BFS Patterns
+tags:
+  - coding
+  - dsa
+  - trees
+  - bfs
+  - "difficulty: medium"
+---
+
+# BFS Patterns
+
+## 7. Binary Tree Level Order Traversal (Medium)
+
+**Problem:** Return the level order traversal of a binary tree's node values.
+
+```python
+from collections import deque
+
+def level_order(root: TreeNode | None) -> list[list[int]]:
+    if not root:
+        return []
+    result = []
+    queue = deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left: queue.append(node.left)
+            if node.right: queue.append(node.right)
+        result.append(level)
+    return result
+```
+
+**Time:** O(n) | **Space:** O(n)
+
+**Key technique:** Process the queue in batches of `len(queue)` to separate levels.
+
+**Variations:**
+- **Zigzag level order:** Alternate left-to-right and right-to-left per level
+- **Bottom-up level order:** Reverse the result at the end
+
+---
+
+## 8. Binary Tree Right Side View (Medium)
+
+**Problem:** Return the values visible from the right side of the tree (last node at each level).
+
+**Approach 1:** BFS — take the last element of each level.
+
+```python
+from collections import deque
+
+def right_side_view(root: TreeNode | None) -> list[int]:
+    if not root:
+        return []
+    result = []
+    queue = deque([root])
+    while queue:
+        for i in range(len(queue)):
+            node = queue.popleft()
+            if node.left: queue.append(node.left)
+            if node.right: queue.append(node.right)
+        result.append(node.val)  # last node in level
+    return result
+```
+
+**Approach 2:** DFS — visit right before left, record the first node at each depth.
+
+```python
+def right_side_view_dfs(root: TreeNode | None) -> list[int]:
+    result = []
+    def dfs(node, depth):
+        if not node:
+            return
+        if depth == len(result):
+            result.append(node.val)
+        dfs(node.right, depth + 1)
+        dfs(node.left, depth + 1)
+    dfs(root, 0)
+    return result
+```
+
+**Time:** O(n) | **Space:** O(h)
+
+---
+
+## 9. Count Good Nodes in Binary Tree (Medium)
+
+**Problem:** A node is "good" if no ancestor has a greater value. Count good nodes.
+
+```python
+def good_nodes(root: TreeNode | None) -> int:
+    def dfs(node: TreeNode | None, max_so_far: int) -> int:
+        if not node:
+            return 0
+        count = 1 if node.val >= max_so_far else 0
+        new_max = max(max_so_far, node.val)
+        return count + dfs(node.left, new_max) + dfs(node.right, new_max)
+
+    return dfs(root, float('-inf'))
+```
+
+**Time:** O(n) | **Space:** O(h)
+
+**Key insight:** Track the maximum value on the path from root. A node is "good" if its value >= this maximum.

@@ -1,0 +1,113 @@
+---
+title: Shortest Path Problems
+tags:
+  - coding
+  - dsa
+  - graphs
+  - dijkstra
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Shortest Path Problems
+
+## 1. Network Delay Time (Medium)
+
+**Problem:** Find the time for a signal to reach all nodes from a source node. Return -1 if impossible.
+
+**Approach:** Classic Dijkstra — shortest path from source to all nodes. Answer is the max of all shortest distances.
+
+```python
+import heapq
+from collections import defaultdict
+
+def network_delay_time(times: list[list[int]], n: int, k: int) -> int:
+    graph = defaultdict(list)
+    for u, v, w in times:
+        graph[u].append((v, w))
+
+    dist = {}
+    heap = [(0, k)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u in dist:
+            continue
+        dist[u] = d
+        for v, w in graph[u]:
+            if v not in dist:
+                heapq.heappush(heap, (d + w, v))
+
+    return max(dist.values()) if len(dist) == n else -1
+```
+
+**Time:** O((V+E) log V) | **Space:** O(V+E)
+
+---
+
+## 2. Cheapest Flights Within K Stops (Medium)
+
+**Problem:** Find the cheapest price from src to dst with at most k stops.
+
+**Approach:** Modified Bellman-Ford with at most k+1 edges, or BFS with level limit.
+
+```python
+from collections import defaultdict, deque
+
+def find_cheapest_price(n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:
+    graph = defaultdict(list)
+    for u, v, w in flights:
+        graph[u].append((v, w))
+
+    # BFS with levels (each level = one more stop)
+    dist = {src: 0}
+    queue = deque([(src, 0, 0)])  # (node, cost, stops)
+
+    while queue:
+        node, cost, stops = queue.popleft()
+        if stops > k:
+            continue
+        for neighbor, price in graph[node]:
+            new_cost = cost + price
+            if new_cost < dist.get(neighbor, float('inf')):
+                dist[neighbor] = new_cost
+                queue.append((neighbor, new_cost, stops + 1))
+
+    return dist.get(dst, -1)
+```
+
+**Time:** O(E·K) | **Space:** O(V+E)
+
+**Why standard Dijkstra doesn't work:** The k-stops constraint means a shorter path might use more stops, and a longer path might use fewer. Dijkstra's greedy choice doesn't account for this.
+
+---
+
+## 3. Swim in Rising Water (Hard)
+
+**Problem:** Find the minimum time t such that you can reach (n-1, n-1) from (0, 0) where all cells on the path have value ≤ t.
+
+**Approach:** Dijkstra treating the grid as a graph — the "distance" is the maximum value on the path.
+
+```python
+import heapq
+
+def swim_in_water(grid: list[list[int]]) -> int:
+    n = len(grid)
+    heap = [(grid[0][0], 0, 0)]  # (max_val_so_far, row, col)
+    visited = {(0, 0)}
+
+    while heap:
+        max_val, r, c = heapq.heappop(heap)
+        if r == n-1 and c == n-1:
+            return max_val
+        for dr, dc in [(0,1),(0,-1),(1,0),(-1,0)]:
+            nr, nc = r+dr, c+dc
+            if 0 <= nr < n and 0 <= nc < n and (nr, nc) not in visited:
+                visited.add((nr, nc))
+                heapq.heappush(heap, (max(max_val, grid[nr][nc]), nr, nc))
+
+    return -1
+```
+
+**Time:** O(n² log n) | **Space:** O(n²)
+
+**Key insight:** Instead of minimizing sum of edge weights, we minimize the maximum value on the path. Dijkstra still works because the "cost" is monotonic.

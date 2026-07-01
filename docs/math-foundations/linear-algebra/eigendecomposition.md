@@ -1,8 +1,8 @@
 ---
 title: "Eigendecomposition"
 tags:
-  - category: linear-algebra
-  - difficulty: intermediate
+  - linear-algebra
+  - "difficulty: intermediate"
 ---
 
 # Eigendecomposition

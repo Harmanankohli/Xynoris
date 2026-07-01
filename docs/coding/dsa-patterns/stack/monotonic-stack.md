@@ -1,0 +1,134 @@
+---
+title: Monotonic Stack
+tags:
+  - coding
+  - dsa
+  - stack
+  - monotonic-stack
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Monotonic Stack
+
+A monotonic stack maintains elements in strictly increasing or decreasing order. When a new element violates the order, elements are popped until the invariant is restored. Each element is pushed and popped at most once, giving O(n) total time.
+
+## When to Use
+
+- **Next greater element:** Monotonic decreasing stack (pop smaller elements)
+- **Next smaller element:** Monotonic increasing stack (pop larger elements)
+- **Histogram problems:** Monotonic increasing stack
+
+---
+
+## 4. Generate Parentheses (Medium)
+
+**Problem:** Generate all valid combinations of `n` pairs of parentheses.
+
+**Approach:** Backtracking with a stack-like constraint — track open and close counts.
+
+```python
+def generate_parenthesis(n: int) -> list[str]:
+    result = []
+
+    def backtrack(current: str, open_count: int, close_count: int) -> None:
+        if len(current) == 2 * n:
+            result.append(current)
+            return
+        if open_count < n:
+            backtrack(current + '(', open_count + 1, close_count)
+        if close_count < open_count:
+            backtrack(current + ')', open_count, close_count + 1)
+
+    backtrack('', 0, 0)
+    return result
+```
+
+**Time:** O(4^n / sqrt(n)) — Catalan number | **Space:** O(n) recursion depth
+
+**Note:** Not strictly a stack problem, but tests understanding of valid parentheses structure. The constraint `close_count < open_count` ensures validity at every step.
+
+---
+
+## 5. Daily Temperatures (Medium)
+
+**Problem:** For each day, find how many days you must wait until a warmer temperature.
+
+**Approach:** Monotonic decreasing stack of indices. When current temperature is warmer than stack top, pop and record the difference.
+
+```python
+def daily_temperatures(temps: list[int]) -> list[int]:
+    n = len(temps)
+    result = [0] * n
+    stack = []  # indices of days waiting for a warmer day
+
+    for i, temp in enumerate(temps):
+        while stack and temps[stack[-1]] < temp:
+            prev_day = stack.pop()
+            result[prev_day] = i - prev_day
+        stack.append(i)
+
+    return result
+```
+
+**Time:** O(n) | **Space:** O(n)
+
+**Key insight:** The stack stores indices of days that haven't found a warmer day yet. When a warmer day arrives, all cooler days on the stack get their answer.
+
+---
+
+## 6. Car Fleet (Medium)
+
+**Problem:** Cars at different positions with different speeds head toward a target. A faster car that catches a slower car forms a fleet (travels at the slower speed). How many fleets arrive at the target?
+
+**Approach:** Sort by position descending (closest to target first). Use a stack — if a car's time to target is greater than the fleet ahead, it forms a new fleet.
+
+```python
+def car_fleet(target: int, position: list[int], speed: list[int]) -> int:
+    cars = sorted(zip(position, speed), reverse=True)
+    stack = []  # times to reach target for each fleet
+
+    for pos, spd in cars:
+        time = (target - pos) / spd
+        if not stack or time > stack[-1]:
+            stack.append(time)
+
+    return len(stack)
+```
+
+**Time:** O(n log n) | **Space:** O(n)
+
+**Key insight:** Cars closer to the target are processed first. If a car behind takes less time, it catches up and joins the fleet. If it takes more time, it's a new (slower) fleet.
+
+---
+
+## 7. Largest Rectangle in Histogram (Hard)
+
+**Problem:** Find the area of the largest rectangle that fits entirely within the histogram.
+
+**Approach:** Monotonic increasing stack of indices. When a shorter bar is found, pop taller bars and compute their maximum rectangle.
+
+```python
+def largest_rectangle_area(heights: list[int]) -> int:
+    stack = []  # indices of increasing heights
+    max_area = 0
+
+    for i, h in enumerate(heights + [0]):  # sentinel 0 to flush stack
+        while stack and heights[stack[-1]] > h:
+            height = heights[stack.pop()]
+            width = i if not stack else i - stack[-1] - 1
+            max_area = max(max_area, height * width)
+        stack.append(i)
+
+    return max_area
+```
+
+**Time:** O(n) | **Space:** O(n)
+
+**Key insight:** When popping a bar at index `j`, the width of its rectangle extends from `stack[-1] + 1` (new stack top) to `i - 1` (current index). The sentinel `0` at the end ensures all bars are processed.
+
+**Why this works:** Each bar "waits" in the stack until a shorter bar arrives. At that point, the shorter bar defines the right boundary, and the new stack top defines the left boundary.
+
+**Prerequisite for:** Maximal Rectangle (2D DP problem — apply this row by row on accumulated heights).
+
+**Common mistake:** Forgetting the sentinel value — without it, remaining bars in the stack are never processed.

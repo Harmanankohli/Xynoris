@@ -1,9 +1,9 @@
 ---
 title: "Multivariable Calculus"
 tags:
-  - category: math-foundations
+  - math-foundations
   - calculus
-  - difficulty: intermediate
+  - "difficulty: intermediate"
 ---
 
 # Multivariable Calculus

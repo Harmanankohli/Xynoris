@@ -89,19 +89,34 @@ LLM-specific implementations that come up in GenAI coding rounds. These are dist
 
 ---
 
-### [:material-graph: DSA for ML](dsa-for-ml/arrays-strings.md)
+### [:material-graph: DSA Patterns](dsa-patterns/index.md)
 
-Data structures and algorithms problems that appear specifically in ML interviews — not generic LeetCode, but problems flavored with ML context (processing embeddings, implementing algorithms used in ML systems, handling large-scale data).
+Comprehensive DSA resource organized by pattern — 18 pattern categories, 150 curated NeetCode problems, reusable code templates, and ML connections. Master the patterns, not individual problems.
 
-**Key takeaway:** ML interviews often combine DSA with ML knowledge. You might be asked to implement a trie for autocomplete, a priority queue for beam search, or graph algorithms for knowledge graphs.
+**Key takeaway:** Recognizing patterns lets you map unfamiliar problems to known solutions. Each pattern has a reusable template that handles 80%+ of problems in that category.
 
 **Pages:**
 
-- [Arrays & Strings](dsa-for-ml/arrays-strings.md) — Vectorized operations, sliding window, two pointers
-- [Trees & Graphs](dsa-for-ml/trees-graphs.md) — BST, tries, BFS/DFS, topological sort
-- [Dynamic Programming](dsa-for-ml/dynamic-programming.md) — Memoization, tabulation, sequence alignment
-- [Sorting & Searching](dsa-for-ml/sorting-searching.md) — Binary search variants, merge sort, quickselect
-- [Common Patterns](dsa-for-ml/common-patterns.md) — Sliding window, two pointers, heap patterns
+- [Pattern Overview & Progress Tracker](dsa-patterns/index.md) — Roadmap, quick-start guide, NeetCode 150 tracker
+- [Arrays & Hashing](dsa-patterns/arrays-and-hashing/index.md) — Hash maps, frequency counting, grouping (9 problems)
+- [Two Pointers](dsa-patterns/two-pointers/index.md) — Converging pointers, sorted arrays (5 problems)
+- [Sliding Window](dsa-patterns/sliding-window/index.md) — Fixed and variable window (6 problems)
+- [Stack](dsa-patterns/stack/index.md) — Matching, monotonic stack (7 problems)
+- [Binary Search](dsa-patterns/binary-search/index.md) — Search space reduction (7 problems)
+- [Linked List](dsa-patterns/linked-list/index.md) — Reversal, fast/slow, merge (11 problems)
+- [Trees](dsa-patterns/trees/index.md) — DFS, BFS, BST patterns (15 problems)
+- [Heap / Priority Queue](dsa-patterns/heap-priority-queue/index.md) — Top-K, streaming (7 problems)
+- [Backtracking](dsa-patterns/backtracking/index.md) — Subsets, permutations, combinations (9 problems)
+- [Tries](dsa-patterns/tries/trie-patterns.md) — Prefix tree patterns (3 problems)
+- [Graphs](dsa-patterns/graphs/index.md) — BFS/DFS, topological sort, union find (13 problems)
+- [Advanced Graphs](dsa-patterns/advanced-graphs/index.md) — Dijkstra, MST (6 problems)
+- [1-D Dynamic Programming](dsa-patterns/dynamic-programming-1d/index.md) — Linear, string, sequence DP (12 problems)
+- [2-D Dynamic Programming](dsa-patterns/dynamic-programming-2d/index.md) — Grid, two-sequence, interval DP (11 problems)
+- [Greedy](dsa-patterns/greedy/index.md) — Array, interval, string greedy (8 problems)
+- [Intervals](dsa-patterns/intervals/index.md) — Sort + sweep (6 problems)
+- [Math & Geometry](dsa-patterns/math-and-geometry/index.md) — Matrix, number theory (8 problems)
+- [Bit Manipulation](dsa-patterns/bit-manipulation/index.md) — XOR, shifts, counting bits (7 problems)
+- [Pattern Cheat Sheet](dsa-patterns/cheat-sheet/pattern-cheat-sheet.md) — All 18 templates on one page
 
 ---
 

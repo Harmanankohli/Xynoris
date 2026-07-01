@@ -1,0 +1,127 @@
+---
+title: Advanced Heap Problems
+tags:
+  - coding
+  - dsa
+  - heap
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Advanced Heap Problems
+
+## 5. Task Scheduler (Medium)
+
+**Problem:** Given tasks and cooldown `n`, find the minimum time to complete all tasks (same task must have at least `n` units between executions).
+
+**Approach:** Greedy + max-heap. Always schedule the most frequent task.
+
+```python
+from collections import Counter
+import heapq
+
+def least_interval(tasks: list[str], n: int) -> int:
+    count = Counter(tasks)
+    max_heap = [-c for c in count.values()]
+    heapq.heapify(max_heap)
+
+    time = 0
+    while max_heap:
+        temp = []
+        cycle = n + 1
+        while cycle > 0 and max_heap:
+            cnt = -heapq.heappop(max_heap)
+            if cnt > 1:
+                temp.append(-(cnt - 1))
+            cycle -= 1
+            time += 1
+        for item in temp:
+            heapq.heappush(max_heap, item)
+        if max_heap:
+            time += cycle  # idle time
+
+    return time
+```
+
+**Time:** O(n) where n = total tasks | **Space:** O(1) — at most 26 task types
+
+**Key insight:** The bottleneck is the most frequent task. Idle slots = `(max_freq - 1) * (cooldown - count_of_max_freq_tasks + 1)`.
+
+---
+
+## 6. Design Twitter (Medium)
+
+**Problem:** Design a simplified Twitter with `postTweet`, `getNewsFeed`, `follow`, `unfollow`.
+
+**Approach:** OOP design + merge k sorted lists (recent tweets from followees using a heap).
+
+```python
+import heapq
+from collections import defaultdict
+
+class Twitter:
+    def __init__(self):
+        self.time = 0
+        self.tweets = defaultdict(list)     # userId -> [(time, tweetId)]
+        self.following = defaultdict(set)    # userId -> set of followees
+
+    def post_tweet(self, userId: int, tweetId: int) -> None:
+        self.tweets[userId].append((self.time, tweetId))
+        self.time -= 1  # min-heap: earlier time = more recent
+
+    def get_news_feed(self, userId: int) -> list[int]:
+        candidates = self.tweets[userId][-10:]  # last 10 tweets
+        for followee in self.following[userId]:
+            candidates.extend(self.tweets[followee][-10:])
+        heapq.heapify(candidates)
+        feed = []
+        while candidates and len(feed) < 10:
+            _, tweetId = heapq.heappop(candidates)
+            feed.append(tweetId)
+        return feed
+
+    def follow(self, followerId: int, followeeId: int) -> None:
+        if followerId != followeeId:
+            self.following[followerId].add(followeeId)
+
+    def unfollow(self, followerId: int, followeeId: int) -> None:
+        self.following[followerId].discard(followeeId)
+```
+
+**Time:** O(k log f) for `getNewsFeed` where f = followees
+
+---
+
+## 7. Find Median from Data Stream (Hard)
+
+**Problem:** Design a data structure that supports adding numbers and finding the median.
+
+**Approach:** Two heaps — max-heap for the lower half, min-heap for the upper half. Balance so they differ by at most 1.
+
+```python
+import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.lo = []  # max-heap (negated) for lower half
+        self.hi = []  # min-heap for upper half
+
+    def add_num(self, num: int) -> None:
+        heapq.heappush(self.lo, -num)
+        # Ensure max of lo <= min of hi
+        heapq.heappush(self.hi, -heapq.heappop(self.lo))
+        # Balance sizes: lo can have at most 1 more than hi
+        if len(self.hi) > len(self.lo):
+            heapq.heappush(self.lo, -heapq.heappop(self.hi))
+
+    def find_median(self) -> float:
+        if len(self.lo) > len(self.hi):
+            return -self.lo[0]
+        return (-self.lo[0] + self.hi[0]) / 2
+```
+
+**Time:** O(log n) per add, O(1) per find | **Space:** O(n)
+
+**Key technique:** The max-heap (lower half) contains the smaller elements, the min-heap (upper half) contains the larger elements. The median is always at the tops of the two heaps.
+
+**ML connection:** Streaming median for real-time feature normalization, online statistics for anomaly detection.

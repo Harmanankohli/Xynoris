@@ -1,0 +1,101 @@
+---
+title: Arrays & Hashing
+tags:
+  - coding
+  - dsa
+  - arrays
+  - hashing
+  - "difficulty: beginner"
+---
+
+# Arrays & Hashing
+
+## TL;DR
+
+Hash maps trade O(n) space for O(1) lookup, turning O(n²) brute-force problems into O(n) single-pass solutions. This is the most fundamental pattern — nearly every other pattern builds on it.
+
+## When to Use This Pattern
+
+| Signal in Problem | Pattern |
+|---|---|
+| "Find duplicates" | Hash set |
+| "Group by property" | Hash map with derived key |
+| "Count occurrences" | Counter / hash map |
+| "Check if exists" | Hash set |
+| "Two elements that sum to..." | Hash map (complement lookup) |
+
+## Core Technique
+
+**Brute force:** For each element, scan all others → O(n²)
+
+**With hash map:** Store each element as you go, look up complement in O(1) → O(n)
+
+```python
+# Hash map lookup pattern
+def find_pairs(nums: list[int], target: int) -> list[tuple[int, int]]:
+    seen = set()
+    pairs = []
+    for num in nums:
+        complement = target - num
+        if complement in seen:
+            pairs.append((complement, num))
+        seen.add(num)
+    return pairs
+```
+
+## Templates
+
+### Hash Map (defaultdict / Counter)
+
+```python
+from collections import defaultdict, Counter
+
+# Grouping
+groups = defaultdict(list)
+for item in items:
+    key = derive_key(item)
+    groups[key].append(item)
+
+# Counting
+count = Counter(items)
+most_common = count.most_common(k)
+```
+
+### Hash Set
+
+```python
+seen = set()
+for item in items:
+    if item in seen:
+        return True  # duplicate found
+    seen.add(item)
+```
+
+## Decision Guide
+
+| Scenario | Best Choice | Why |
+|---|---|---|
+| Need O(1) lookup | Hash map / set | Constant-time average |
+| Need ordering | Sort + binary search | Hash doesn't preserve order |
+| Need grouping | Hash map with list values | Key → group mapping |
+| Need counting | Counter | Built-in frequency analysis |
+| Memory constrained | Sort in-place | O(1) space vs O(n) |
+
+## Complexity Characteristics
+
+- **Time:** O(n) typical — single pass with O(1) hash operations
+- **Space:** O(n) — storing n elements in hash structure
+
+## Common Mistakes
+
+- **Mutable keys:** Lists can't be dict keys; use tuples instead
+- **Hash collisions:** Rare in interviews, but know that worst-case hash lookup is O(n)
+- **Off-by-one in counting:** `Counter` handles this correctly; manual counting often has bugs
+- **Modifying dict during iteration:** Collect keys first, then modify
+
+## ML Connections
+
+- **Token frequency counting** in NLP pipelines (Counter is your best friend)
+- **Feature hashing** for high-dimensional sparse features
+- **Caching** repeated computations in inference (memoization with dict)
+- **Deduplication** of training examples (hash set)

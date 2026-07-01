@@ -1,8 +1,8 @@
 ---
 title: "Vectors & Matrices"
 tags:
-  - category: linear-algebra
-  - difficulty: intermediate
+  - linear-algebra
+  - "difficulty: intermediate"
 ---
 
 # Vectors & Matrices

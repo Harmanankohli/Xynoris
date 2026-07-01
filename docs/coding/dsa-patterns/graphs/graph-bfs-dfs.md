@@ -1,0 +1,108 @@
+---
+title: Graph BFS/DFS Problems
+tags:
+  - coding
+  - dsa
+  - graphs
+  - bfs
+  - dfs
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Graph BFS/DFS Problems
+
+## 6. Clone Graph (Medium)
+
+**Problem:** Deep copy a graph where each node has a list of neighbors.
+
+**Approach:** BFS/DFS with hash map mapping old nodes to cloned nodes.
+
+```python
+def clone_graph(node: 'Node | None') -> 'Node | None':
+    if not node:
+        return None
+
+    cloned = {node: Node(node.val)}
+    queue = deque([node])
+
+    while queue:
+        curr = queue.popleft()
+        for neighbor in curr.neighbors:
+            if neighbor not in cloned:
+                cloned[neighbor] = Node(neighbor.val)
+                queue.append(neighbor)
+            cloned[curr].neighbors.append(cloned[neighbor])
+
+    return cloned[node]
+```
+
+**Time:** O(V+E) | **Space:** O(V)
+
+---
+
+## 7. Walls and Gates (Medium)
+
+**Problem:** Fill each empty room with its distance to the nearest gate.
+
+**Approach:** Multi-source BFS from all gates simultaneously.
+
+```python
+from collections import deque
+
+def walls_and_gates(rooms: list[list[int]]) -> None:
+    rows, cols = len(rooms), len(rooms[0])
+    queue = deque()
+
+    for r in range(rows):
+        for c in range(cols):
+            if rooms[r][c] == 0:
+                queue.append((r, c))
+
+    while queue:
+        r, c = queue.popleft()
+        for dr, dc in [(0,1),(0,-1),(1,0),(-1,0)]:
+            nr, nc = r+dr, c+dc
+            if 0 <= nr < rows and 0 <= nc < cols and rooms[nr][nc] == 2147483647:
+                rooms[nr][nc] = rooms[r][c] + 1
+                queue.append((nr, nc))
+```
+
+**Time:** O(m·n) | **Space:** O(m·n)
+
+---
+
+## 8. Word Ladder (Hard)
+
+**Problem:** Find the shortest transformation sequence from `beginWord` to `endWord`, changing one character at a time, using only words in `wordList`.
+
+**Approach:** BFS on word transformations. Use a set for O(1) word lookup.
+
+```python
+from collections import deque
+
+def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
+    word_set = set(word_list)
+    if end_word not in word_set:
+        return 0
+
+    queue = deque([(begin_word, 1)])
+    visited = {begin_word}
+
+    while queue:
+        word, length = queue.popleft()
+        for i in range(len(word)):
+            for c in 'abcdefghijklmnopqrstuvwxyz':
+                new_word = word[:i] + c + word[i+1:]
+                if new_word == end_word:
+                    return length + 1
+                if new_word in word_set and new_word not in visited:
+                    visited.add(new_word)
+                    queue.append((new_word, length + 1))
+
+    return 0
+```
+
+**Time:** O(n·L²) where n = wordList size, L = word length | **Space:** O(n·L)
+
+**Optimization:** Bidirectional BFS — search from both ends, meet in the middle.

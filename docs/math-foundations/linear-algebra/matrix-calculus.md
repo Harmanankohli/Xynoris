@@ -1,8 +1,8 @@
 ---
 title: "Matrix Calculus"
 tags:
-  - category: linear-algebra
-  - difficulty: intermediate
+  - linear-algebra
+  - "difficulty: intermediate"
 ---
 
 # Matrix Calculus

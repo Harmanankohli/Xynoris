@@ -1,0 +1,87 @@
+---
+title: Graphs
+tags:
+  - coding
+  - dsa
+  - graphs
+  - bfs
+  - dfs
+  - "difficulty: beginner"
+---
+
+# Graphs
+
+## TL;DR
+
+Graphs model relationships between entities. Four key techniques cover most interview problems: **BFS** (shortest path in unweighted), **DFS** (connected components, cycles), **Topological Sort** (dependency ordering), and **Union Find** (dynamic connectivity).
+
+## Representations
+
+```python
+# Adjacency list (preferred for sparse graphs)
+graph = defaultdict(list)
+for u, v in edges:
+    graph[u].append(v)
+    graph[v].append(u)  # undirected
+
+# Adjacency matrix (dense graphs)
+matrix = [[0] * n for _ in range(n)]
+matrix[u][v] = 1
+```
+
+## Templates
+
+### BFS (Shortest Path in Unweighted Graph)
+
+```python
+from collections import deque
+
+def bfs(graph, start):
+    visited = {start}
+    queue = deque([(start, 0)])
+    while queue:
+        node, dist = queue.popleft()
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, dist + 1))
+```
+
+### DFS (Connected Components)
+
+```python
+def dfs(graph, node, visited):
+    visited.add(node)
+    for neighbor in graph[node]:
+        if neighbor not in visited:
+            dfs(graph, neighbor, visited)
+```
+
+### Grid BFS/DFS (Islands)
+
+```python
+def explore_grid(grid, r, c, visited):
+    if (r < 0 or r >= len(grid) or c < 0 or c >= len(grid[0])
+            or (r, c) in visited or grid[r][c] == 0):
+        return
+    visited.add((r, c))
+    for dr, dc in [(0,1),(0,-1),(1,0),(-1,0)]:
+        explore_grid(grid, r+dr, c+dc, visited)
+```
+
+## Decision Guide
+
+| Scenario | Best Choice |
+|---|---|
+| Shortest path (unweighted) | BFS |
+| Connected components, cycle detection | DFS |
+| Dependency ordering | Topological Sort |
+| Dynamic connectivity, union of sets | Union Find |
+| Grid problems | BFS or DFS |
+
+## ML Connections
+
+- **Knowledge graphs:** Entity relationships, reasoning chains
+- **Dependency graphs:** Pipeline orchestration, feature dependency resolution
+- **Graph Neural Networks:** Message passing on graph-structured data
+- **Recommendation graphs:** User-item interactions

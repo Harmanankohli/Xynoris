@@ -1,0 +1,140 @@
+---
+title: Advanced DP
+tags:
+  - coding
+  - dsa
+  - dynamic-programming
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Advanced DP
+
+## 7. Best Time to Buy and Sell Stock with Cooldown (Medium)
+
+**Problem:** Buy/sell stocks with unlimited transactions, but must wait one day after selling before buying again.
+
+**Approach:** State machine DP with three states: hold, sold, rest.
+
+```python
+def max_profit(prices: list[int]) -> int:
+    hold, sold, rest = float('-inf'), 0, 0
+    for price in prices:
+        prev_hold, prev_sold, prev_rest = hold, sold, rest
+        hold = max(prev_hold, prev_rest - price)   # keep holding or buy
+        sold = prev_hold + price                     # sell today
+        rest = max(prev_rest, prev_sold)             # rest or cooldown
+    return max(sold, rest)
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+---
+
+## 8. Coin Change II (Medium)
+
+**Problem:** Count the number of combinations (not permutations) that make up an amount.
+
+```python
+def change(amount: int, coins: list[int]) -> int:
+    dp = [0] * (amount + 1)
+    dp[0] = 1
+    for coin in coins:          # outer loop: coins (avoids counting permutations)
+        for i in range(coin, amount + 1):
+            dp[i] += dp[i - coin]
+    return dp[amount]
+```
+
+**Time:** O(amount · coins) | **Space:** O(amount)
+
+**Key:** Iterate coins in the outer loop. If the inner loop iterated coins, we'd count permutations (e.g., 1+2 and 2+1 as different).
+
+---
+
+## 9. Target Sum (Medium)
+
+**Problem:** Add +/- to each number to reach a target sum. Count ways.
+
+**Approach:** Convert to subset sum — find subset P where `P = (target + total) / 2`.
+
+```python
+from collections import Counter
+
+def find_target_sum_ways(nums: list[int], target: int) -> int:
+    total = sum(nums)
+    if (target + total) % 2 != 0 or abs(target) > total:
+        return 0
+    subset_sum = (target + total) // 2
+
+    dp = [0] * (subset_sum + 1)
+    dp[0] = 1
+    for num in nums:
+        for j in range(subset_sum, num - 1, -1):
+            dp[j] += dp[j - num]
+    return dp[subset_sum]
+```
+
+**Time:** O(n · subset_sum) | **Space:** O(subset_sum)
+
+---
+
+## 10. Burst Balloons (Hard)
+
+**Problem:** Burst balloons to maximize coins. Bursting balloon `i` gives `nums[i-1] * nums[i] * nums[i+1]` coins.
+
+**Approach:** Interval DP — think about which balloon is burst LAST in each subarray, not first.
+
+```python
+def max_coins(nums: list[int]) -> int:
+    nums = [1] + nums + [1]
+    n = len(nums)
+    dp = [[0] * n for _ in range(n)]
+
+    for length in range(2, n):  # gap between i and j
+        for i in range(0, n - length):
+            j = i + length
+            for k in range(i + 1, j):  # k is the last balloon burst in (i, j)
+                dp[i][j] = max(dp[i][j],
+                    dp[i][k] + dp[k][j] + nums[i] * nums[k] * nums[j])
+
+    return dp[0][n-1]
+```
+
+**Time:** O(n³) | **Space:** O(n²)
+
+**Key insight:** Instead of "which balloon to burst first," think "which balloon is burst last in range (i, j)." The last balloon gets the boundary values as multipliers.
+
+---
+
+## 11. Regular Expression Matching (Hard)
+
+**Problem:** Implement regex matching with `.` (any single char) and `*` (zero or more of preceding char).
+
+```python
+def is_match(s: str, p: str) -> bool:
+    m, n = len(s), len(p)
+    dp = [[False] * (n + 1) for _ in range(m + 1)]
+    dp[0][0] = True
+
+    # Handle patterns like a*, a*b*, a*b*c* that can match empty string
+    for j in range(2, n + 1):
+        if p[j-1] == '*':
+            dp[0][j] = dp[0][j-2]
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if p[j-1] == '*':
+                # Zero occurrences of preceding char
+                dp[i][j] = dp[i][j-2]
+                # One or more occurrences (if preceding char matches)
+                if p[j-2] == '.' or p[j-2] == s[i-1]:
+                    dp[i][j] = dp[i][j] or dp[i-1][j]
+            elif p[j-1] == '.' or p[j-1] == s[i-1]:
+                dp[i][j] = dp[i-1][j-1]
+
+    return dp[m][n]
+```
+
+**Time:** O(m·n) | **Space:** O(m·n)
+
+**Key insight:** `*` can match zero or more of the preceding character. Zero: `dp[i][j-2]`. More: if current chars match, `dp[i-1][j]` (stay at same `*` pattern).

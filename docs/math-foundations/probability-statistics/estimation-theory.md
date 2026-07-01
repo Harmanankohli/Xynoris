@@ -1,8 +1,8 @@
 ---
 title: Estimation Theory
 tags:
-  - category: math-foundations
-  - difficulty: intermediate
+  - math-foundations
+  - "difficulty: intermediate"
 ---
 
 # Estimation Theory

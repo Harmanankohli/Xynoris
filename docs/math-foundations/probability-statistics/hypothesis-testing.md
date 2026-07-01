@@ -1,8 +1,8 @@
 ---
 title: Hypothesis Testing
 tags:
-  - category: math-foundations
-  - difficulty: intermediate
+  - math-foundations
+  - "difficulty: intermediate"
 ---
 
 # Hypothesis Testing

@@ -1,0 +1,133 @@
+---
+title: Opposite Direction Two Pointers
+tags:
+  - coding
+  - dsa
+  - two-pointers
+  - "difficulty: easy"
+  - "difficulty: medium"
+---
+
+# Opposite Direction Two Pointers
+
+## 1. Valid Palindrome (Easy)
+
+**Problem:** Determine if a string is a palindrome considering only alphanumeric characters and ignoring case.
+
+**Approach:** Two pointers from both ends, skip non-alphanumeric characters.
+
+```python
+def is_palindrome(s: str) -> bool:
+    left, right = 0, len(s) - 1
+    while left < right:
+        while left < right and not s[left].isalnum():
+            left += 1
+        while left < right and not s[right].isalnum():
+            right -= 1
+        if s[left].lower() != s[right].lower():
+            return False
+        left += 1
+        right -= 1
+    return True
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Common mistake:** Not handling empty string or single character — both are palindromes by definition.
+
+---
+
+## 2. Two Sum II — Input Array Is Sorted (Medium)
+
+**Problem:** Given a sorted array, find two numbers that sum to target. Return 1-indexed positions.
+
+**Approach:** Two pointers — if sum is too small, move left right; if too large, move right left.
+
+```python
+def two_sum_sorted(numbers: list[int], target: int) -> list[int]:
+    left, right = 0, len(numbers) - 1
+    while left < right:
+        total = numbers[left] + numbers[right]
+        if total == target:
+            return [left + 1, right + 1]
+        elif total < target:
+            left += 1
+        else:
+            right -= 1
+    return []
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Why two pointers over hash map:** Input is sorted, so we get O(1) space instead of O(n).
+
+---
+
+## 3. 3Sum (Medium)
+
+**Problem:** Find all unique triplets that sum to zero.
+
+**Approach:** Sort the array. Fix one element, use two pointers on the remainder. Skip duplicates at every level.
+
+```python
+def three_sum(nums: list[int]) -> list[list[int]]:
+    nums.sort()
+    result = []
+    for i in range(len(nums) - 2):
+        # Skip duplicates for the fixed element
+        if i > 0 and nums[i] == nums[i - 1]:
+            continue
+        left, right = i + 1, len(nums) - 1
+        while left < right:
+            total = nums[i] + nums[left] + nums[right]
+            if total < 0:
+                left += 1
+            elif total > 0:
+                right -= 1
+            else:
+                result.append([nums[i], nums[left], nums[right]])
+                # Skip duplicates for both pointers
+                while left < right and nums[left] == nums[left + 1]:
+                    left += 1
+                while left < right and nums[right] == nums[right - 1]:
+                    right -= 1
+                left += 1
+                right -= 1
+    return result
+```
+
+**Time:** O(n²) | **Space:** O(1) extra (excluding output)
+
+**Key technique:** Duplicate skipping at three levels — outer loop, left pointer, right pointer.
+
+**Common mistake:** Not skipping duplicates → duplicate triplets in output.
+
+**Variations:**
+- **3Sum Closest:** Find triplet with sum closest to target
+- **4Sum:** Fix two elements + two pointers → O(n³)
+
+---
+
+## 4. Container With Most Water (Medium)
+
+**Problem:** Given n vertical lines, find two that form a container holding the most water.
+
+**Approach:** Two pointers from both ends. Always move the shorter line inward — moving the taller line can never increase area (width decreases, height bounded by shorter line).
+
+```python
+def max_area(height: list[int]) -> int:
+    left, right = 0, len(height) - 1
+    max_water = 0
+    while left < right:
+        water = min(height[left], height[right]) * (right - left)
+        max_water = max(max_water, water)
+        if height[left] < height[right]:
+            left += 1
+        else:
+            right -= 1
+    return max_water
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Proof of correctness:** At each step, we've already found the best container using the shorter line (because we started with maximum width). Moving it inward is the only chance to find a taller line that compensates for the reduced width.

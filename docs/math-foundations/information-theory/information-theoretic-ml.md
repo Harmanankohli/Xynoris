@@ -1,8 +1,8 @@
 ---
 title: "Information-Theoretic ML"
 tags:
-  - category: math-foundations
-  - difficulty: intermediate
+  - math-foundations
+  - "difficulty: intermediate"
 ---
 
 # Information-Theoretic ML

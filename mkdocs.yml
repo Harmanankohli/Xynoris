@@ -476,12 +476,85 @@ nav:
       - coding/genai-from-scratch/rope-encoding.md
       - coding/genai-from-scratch/lora-layer.md
       - coding/genai-from-scratch/vector-search.md
-    - DSA for ML:
-      - coding/dsa-for-ml/arrays-strings.md
-      - coding/dsa-for-ml/trees-graphs.md
-      - coding/dsa-for-ml/dynamic-programming.md
-      - coding/dsa-for-ml/sorting-searching.md
-      - coding/dsa-for-ml/common-patterns.md
+    - DSA Patterns:
+      - coding/dsa-patterns/index.md
+      - Arrays & Hashing:
+        - coding/dsa-patterns/arrays-and-hashing/index.md
+        - coding/dsa-patterns/arrays-and-hashing/hash-map-patterns.md
+        - coding/dsa-patterns/arrays-and-hashing/array-manipulation.md
+        - coding/dsa-patterns/arrays-and-hashing/set-and-counting.md
+      - Two Pointers:
+        - coding/dsa-patterns/two-pointers/index.md
+        - coding/dsa-patterns/two-pointers/opposite-direction.md
+        - coding/dsa-patterns/two-pointers/trapping-rain-water.md
+      - Sliding Window:
+        - coding/dsa-patterns/sliding-window/index.md
+        - coding/dsa-patterns/sliding-window/fixed-and-variable-window.md
+        - coding/dsa-patterns/sliding-window/advanced-window.md
+      - Stack:
+        - coding/dsa-patterns/stack/index.md
+        - coding/dsa-patterns/stack/basic-stack.md
+        - coding/dsa-patterns/stack/monotonic-stack.md
+      - Binary Search:
+        - coding/dsa-patterns/binary-search/index.md
+        - coding/dsa-patterns/binary-search/classic-binary-search.md
+        - coding/dsa-patterns/binary-search/search-space-reduction.md
+      - Linked List:
+        - coding/dsa-patterns/linked-list/index.md
+        - coding/dsa-patterns/linked-list/basic-operations.md
+        - coding/dsa-patterns/linked-list/fast-slow-pointers.md
+        - coding/dsa-patterns/linked-list/advanced-linked-list.md
+      - Trees:
+        - coding/dsa-patterns/trees/index.md
+        - coding/dsa-patterns/trees/tree-basics.md
+        - coding/dsa-patterns/trees/bfs-patterns.md
+        - coding/dsa-patterns/trees/bst-patterns.md
+        - coding/dsa-patterns/trees/advanced-trees.md
+      - Heap / Priority Queue:
+        - coding/dsa-patterns/heap-priority-queue/index.md
+        - coding/dsa-patterns/heap-priority-queue/top-k-patterns.md
+        - coding/dsa-patterns/heap-priority-queue/advanced-heap.md
+      - Backtracking:
+        - coding/dsa-patterns/backtracking/index.md
+        - coding/dsa-patterns/backtracking/subsets-and-combinations.md
+        - coding/dsa-patterns/backtracking/permutations-and-search.md
+      - Tries:
+        - coding/dsa-patterns/tries/trie-patterns.md
+      - Graphs:
+        - coding/dsa-patterns/graphs/index.md
+        - coding/dsa-patterns/graphs/grid-traversal.md
+        - coding/dsa-patterns/graphs/graph-bfs-dfs.md
+        - coding/dsa-patterns/graphs/topological-sort.md
+        - coding/dsa-patterns/graphs/union-find.md
+      - Advanced Graphs:
+        - coding/dsa-patterns/advanced-graphs/index.md
+        - coding/dsa-patterns/advanced-graphs/shortest-path.md
+        - coding/dsa-patterns/advanced-graphs/mst-and-advanced.md
+      - 1-D Dynamic Programming:
+        - coding/dsa-patterns/dynamic-programming-1d/index.md
+        - coding/dsa-patterns/dynamic-programming-1d/climbing-and-house-robber.md
+        - coding/dsa-patterns/dynamic-programming-1d/string-dp.md
+        - coding/dsa-patterns/dynamic-programming-1d/sequence-dp.md
+      - 2-D Dynamic Programming:
+        - coding/dsa-patterns/dynamic-programming-2d/index.md
+        - coding/dsa-patterns/dynamic-programming-2d/grid-dp.md
+        - coding/dsa-patterns/dynamic-programming-2d/two-sequence-dp.md
+        - coding/dsa-patterns/dynamic-programming-2d/advanced-dp.md
+      - Greedy:
+        - coding/dsa-patterns/greedy/index.md
+        - coding/dsa-patterns/greedy/array-greedy.md
+        - coding/dsa-patterns/greedy/interval-and-string-greedy.md
+      - Intervals:
+        - coding/dsa-patterns/intervals/index.md
+        - coding/dsa-patterns/intervals/interval-problems.md
+      - Math & Geometry:
+        - coding/dsa-patterns/math-and-geometry/index.md
+        - coding/dsa-patterns/math-and-geometry/math-problems.md
+      - Bit Manipulation:
+        - coding/dsa-patterns/bit-manipulation/index.md
+        - coding/dsa-patterns/bit-manipulation/bit-problems.md
+      - Cheat Sheet:
+        - coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md
     - SQL for ML:
       - coding/sql-for-ml/window-functions.md
       - coding/sql-for-ml/aggregation-patterns.md

@@ -1,8 +1,8 @@
 ---
 title: Probability Fundamentals
 tags:
-  - category: math-foundations
-  - difficulty: intermediate
+  - math-foundations
+  - "difficulty: intermediate"
 ---
 
 # Probability Fundamentals

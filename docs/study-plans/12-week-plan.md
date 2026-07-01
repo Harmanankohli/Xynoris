@@ -70,7 +70,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity �
 | **Day 14** | Dimensionality Reduction | [Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md), [Anomaly Detection](../ml-fundamentals/unsupervised-learning/anomaly-detection.md) |
 | **Day 15** | Python for ML | [Pandas Essentials](../coding/python-for-ml/pandas-essentials.md), [Scikit-learn Patterns](../coding/python-for-ml/scikit-learn-patterns.md) |
 | **Day 16** | Ranking & Calibration | [Ranking Metrics](../ml-fundamentals/evaluation-metrics/ranking-metrics.md), [Calibration](../ml-fundamentals/evaluation-metrics/calibration.md) |
-| **Day 17** | DSA Basics | [Arrays & Strings](../coding/dsa-for-ml/arrays-strings.md), [Sorting & Searching](../coding/dsa-for-ml/sorting-searching.md) |
+| **Day 17** | DSA Basics | [Arrays & Hashing](../coding/dsa-patterns/arrays-and-hashing/index.md), [Binary Search](../coding/dsa-patterns/binary-search/index.md) |
 | **Day 18** | Review & Practice | 3 LeetCode easy/medium problems, review all ML fundamentals from memory |
 
 **Week 3 Checkpoint:** Can you explain k-means, PCA, and when to use clustering vs dimensionality reduction? Are you comfortable with pandas and scikit-learn basics?
@@ -147,8 +147,8 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity �
 | **Day 44** | Multi-Agent & Memory | [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md), [Memory & State](../genai/agentic-systems/memory-and-state.md) |
 | **Day 45** | Safety & Guardrails | [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [Alignment Techniques](../genai/guardrails-safety/alignment-techniques.md) |
 | **Day 46** | GenAI Evaluation | [LLM Evaluation Frameworks](../genai/evaluation/llm-evaluation-frameworks.md), [Human Evaluation](../genai/evaluation/human-evaluation.md), [Benchmarks](../genai/evaluation/benchmarks.md) |
-| **Day 47** | DSA Trees & Graphs | [Trees & Graphs](../coding/dsa-for-ml/trees-graphs.md), 2 LeetCode medium problems |
-| **Day 48** | DSA DP & Patterns | [Dynamic Programming](../coding/dsa-for-ml/dynamic-programming.md), [Common Patterns](../coding/dsa-for-ml/common-patterns.md), 2 LeetCode medium problems |
+| **Day 47** | DSA Trees & Graphs | [Trees](../coding/dsa-patterns/trees/index.md), [Graphs](../coding/dsa-patterns/graphs/index.md), 2 LeetCode medium problems |
+| **Day 48** | DSA DP & Patterns | [1-D DP](../coding/dsa-patterns/dynamic-programming-1d/index.md), [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md), 2 LeetCode medium problems |
 
 **Week 8 Checkpoint:** Can you explain the RLHF training pipeline end-to-end? Can you design an agentic system with tool use? Can you solve a medium LeetCode tree problem in under 25 minutes?
 
@@ -193,7 +193,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity �
 | Day | Focus | Activities |
 |---|---|---|
 | **Day 61** | SQL | [Window Functions](../coding/sql-for-ml/window-functions.md), [Aggregation Patterns](../coding/sql-for-ml/aggregation-patterns.md), [Data Manipulation](../coding/sql-for-ml/data-manipulation.md), 3 SQL practice problems |
-| **Day 62** | Coding — Mixed | [Common Patterns](../coding/dsa-for-ml/common-patterns.md), 3 LeetCode medium problems (timed, 25 min each) |
+| **Day 62** | Coding — Mixed | [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md), 3 LeetCode medium problems (timed, 25 min each) |
 | **Day 63** | Coding — Hard | 2 LeetCode medium-hard problems (timed), focus on weakest topic |
 | **Day 64** | Behavioral — STAR | [STAR Method](../behavioral/star-method.md), [Common Behavioral Questions](../behavioral/common-questions.md), write out 6 STAR stories |
 | **Day 65** | Behavioral — ML & Company | [ML-Specific Behavioral](../behavioral/ml-specific-behavioral.md), [Leadership Principles](../behavioral/leadership-principles.md), read your target [Company Guide](../company-guides/index.md) |
@@ -206,7 +206,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity �
 | Day | Focus | Activities |
 |---|---|---|
 | **Day 67** | Mock — System Design #1 | Pick a case study at random, set a 35-min timer, design on paper. Review [Design Framework](../ml-system-design/design-framework.md) after |
-| **Day 68** | Mock — Coding #1 | 2 medium LeetCode problems back-to-back (45 min total, no hints). Review [Common Patterns](../coding/dsa-for-ml/common-patterns.md) after |
+| **Day 68** | Mock — Coding #1 | 2 medium LeetCode problems back-to-back (45 min total, no hints). Review [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md) after |
 | **Day 69** | Mock — Behavioral #1 | Practice 5 behavioral questions aloud (record yourself or use a friend). Review [STAR Method](../behavioral/star-method.md) for improvements |
 | **Day 70** | Mock — System Design #2 | Different case study than Day 67. Time yourself. Compare your design to the reference on the site |
 | **Day 71** | Mock — Coding & Behavioral #2 | 2 medium-hard LeetCode problems (45 min). Then practice 3 more behavioral questions |

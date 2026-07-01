@@ -1,0 +1,123 @@
+---
+title: Sequence DP
+tags:
+  - coding
+  - dsa
+  - dynamic-programming
+  - "difficulty: medium"
+---
+
+# Sequence DP
+
+## 9. Coin Change (Medium)
+
+**Problem:** Find the fewest coins to make up an amount. Each coin can be used unlimited times.
+
+**Recurrence:** `dp[amount] = min(dp[amount - coin] + 1)` for each coin.
+
+```python
+def coin_change(coins: list[int], amount: int) -> int:
+    dp = [float('inf')] * (amount + 1)
+    dp[0] = 0
+    for i in range(1, amount + 1):
+        for coin in coins:
+            if coin <= i and dp[i - coin] != float('inf'):
+                dp[i] = min(dp[i], dp[i - coin] + 1)
+    return dp[amount] if dp[amount] != float('inf') else -1
+```
+
+**Time:** O(amount · coins) | **Space:** O(amount)
+
+**Note:** This is an unbounded knapsack variant — each coin can be used multiple times.
+
+---
+
+## 10. Maximum Product Subarray (Medium)
+
+**Problem:** Find the contiguous subarray with the largest product.
+
+**Key insight:** Track both max AND min at each position — a negative number times the minimum becomes the maximum.
+
+```python
+def max_product(nums: list[int]) -> int:
+    result = nums[0]
+    curr_max = curr_min = nums[0]
+
+    for num in nums[1:]:
+        if num < 0:
+            curr_max, curr_min = curr_min, curr_max
+        curr_max = max(num, curr_max * num)
+        curr_min = min(num, curr_min * num)
+        result = max(result, curr_max)
+
+    return result
+```
+
+**Time:** O(n) | **Space:** O(1)
+
+**Why track min?** `negative * negative = positive`. The worst minimum can become the best maximum.
+
+---
+
+## 11. Longest Increasing Subsequence (Medium)
+
+**Problem:** Find the length of the longest strictly increasing subsequence.
+
+**Approach 1:** DP — O(n²)
+
+```python
+def length_of_lis(nums: list[int]) -> int:
+    n = len(nums)
+    dp = [1] * n
+    for i in range(1, n):
+        for j in range(i):
+            if nums[j] < nums[i]:
+                dp[i] = max(dp[i], dp[j] + 1)
+    return max(dp)
+```
+
+**Approach 2:** Binary search — O(n log n)
+
+```python
+import bisect
+
+def length_of_lis_bs(nums: list[int]) -> int:
+    tails = []  # tails[i] = smallest tail of all increasing subsequences of length i+1
+    for num in nums:
+        pos = bisect.bisect_left(tails, num)
+        if pos == len(tails):
+            tails.append(num)
+        else:
+            tails[pos] = num
+    return len(tails)
+```
+
+**Time:** O(n log n) | **Space:** O(n)
+
+**Key insight for binary search:** `tails` is always sorted. `tails[i]` stores the smallest possible tail element for subsequences of length `i+1`.
+
+---
+
+## 12. Partition Equal Subset Sum (Medium)
+
+**Problem:** Can the array be partitioned into two subsets with equal sum?
+
+**Approach:** 0/1 knapsack — can we select elements summing to `total/2`?
+
+```python
+def can_partition(nums: list[int]) -> bool:
+    total = sum(nums)
+    if total % 2:
+        return False
+    target = total // 2
+    dp = [False] * (target + 1)
+    dp[0] = True
+    for num in nums:
+        for j in range(target, num - 1, -1):  # reverse to avoid using same element twice
+            dp[j] = dp[j] or dp[j - num]
+    return dp[target]
+```
+
+**Time:** O(n · target) | **Space:** O(target)
+
+**Key technique:** Iterate `j` in reverse to ensure each element is used at most once (0/1 knapsack).

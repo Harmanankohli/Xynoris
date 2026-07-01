@@ -1,0 +1,134 @@
+---
+title: Topological Sort
+tags:
+  - coding
+  - dsa
+  - graphs
+  - topological-sort
+  - "difficulty: medium"
+---
+
+# Topological Sort
+
+**Topological sort** orders vertices in a DAG such that for every edge `u → v`, `u` comes before `v`. Used for dependency resolution, scheduling, and cycle detection in directed graphs.
+
+## Kahn's Algorithm (BFS)
+
+```python
+from collections import deque, defaultdict
+
+def topo_sort(num_nodes, edges):
+    graph = defaultdict(list)
+    in_degree = [0] * num_nodes
+    for u, v in edges:
+        graph[u].append(v)
+        in_degree[v] += 1
+
+    queue = deque(i for i in range(num_nodes) if in_degree[i] == 0)
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbor in graph[node]:
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                queue.append(neighbor)
+
+    return order if len(order) == num_nodes else []  # empty if cycle
+```
+
+## DFS with Post-Order
+
+```python
+def topo_sort_dfs(num_nodes, edges):
+    graph = defaultdict(list)
+    for u, v in edges:
+        graph[u].append(v)
+
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color = [WHITE] * num_nodes
+    order = []
+    has_cycle = False
+
+    def dfs(node):
+        nonlocal has_cycle
+        if has_cycle:
+            return
+        color[node] = GRAY
+        for neighbor in graph[node]:
+            if color[neighbor] == GRAY:  # back edge = cycle
+                has_cycle = True
+                return
+            if color[neighbor] == WHITE:
+                dfs(neighbor)
+        color[node] = BLACK
+        order.append(node)
+
+    for i in range(num_nodes):
+        if color[i] == WHITE:
+            dfs(i)
+
+    return order[::-1] if not has_cycle else []
+```
+
+---
+
+## 9. Course Schedule (Medium)
+
+**Problem:** Determine if you can finish all courses given prerequisites (detect cycle in directed graph).
+
+```python
+from collections import deque, defaultdict
+
+def can_finish(num_courses: int, prerequisites: list[list[int]]) -> bool:
+    graph = defaultdict(list)
+    in_degree = [0] * num_courses
+    for course, prereq in prerequisites:
+        graph[prereq].append(course)
+        in_degree[course] += 1
+
+    queue = deque(i for i in range(num_courses) if in_degree[i] == 0)
+    count = 0
+    while queue:
+        node = queue.popleft()
+        count += 1
+        for neighbor in graph[node]:
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                queue.append(neighbor)
+
+    return count == num_courses
+```
+
+**Time:** O(V+E) | **Space:** O(V+E)
+
+**Key insight:** If all nodes are processed (count == num_courses), there's no cycle. If some nodes remain, they form a cycle.
+
+---
+
+## 10. Course Schedule II (Medium)
+
+**Problem:** Return a valid course ordering, or empty if impossible.
+
+```python
+def find_order(num_courses: int, prerequisites: list[list[int]]) -> list[int]:
+    graph = defaultdict(list)
+    in_degree = [0] * num_courses
+    for course, prereq in prerequisites:
+        graph[prereq].append(course)
+        in_degree[course] += 1
+
+    queue = deque(i for i in range(num_courses) if in_degree[i] == 0)
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbor in graph[node]:
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                queue.append(neighbor)
+
+    return order if len(order) == num_courses else []
+```
+
+**ML connection:** DAG scheduling for ML training pipelines, feature dependency resolution, build system ordering.

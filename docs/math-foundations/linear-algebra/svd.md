@@ -1,8 +1,8 @@
 ---
 title: "Singular Value Decomposition"
 tags:
-  - category: linear-algebra
-  - difficulty: intermediate
+  - linear-algebra
+  - "difficulty: intermediate"
 ---
 
 # Singular Value Decomposition

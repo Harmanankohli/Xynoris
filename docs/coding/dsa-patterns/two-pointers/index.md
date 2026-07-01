@@ -1,0 +1,69 @@
+---
+title: Two Pointers
+tags:
+  - coding
+  - dsa
+  - two-pointers
+  - "difficulty: beginner"
+---
+
+# Two Pointers
+
+## TL;DR
+
+Two pointers traverse a data structure from different positions, converging or moving in the same direction. This eliminates nested loops, reducing O(n²) to O(n) for many problems on sorted data.
+
+## When to Use This Pattern
+
+| Signal in Problem | Pattern |
+|---|---|
+| Sorted array, find pair/triplet | Opposite-direction two pointers |
+| Palindrome check | Opposite-direction two pointers |
+| Partition / move elements | Same-direction two pointers |
+| Container/area optimization | Opposite-direction two pointers |
+
+## Prerequisites
+
+- Array must be **sorted** (or sortable) for opposite-direction pattern
+- For unsorted arrays, consider hash map approach instead
+
+## Templates
+
+### Opposite Direction (Converging)
+
+```python
+def two_pointers(arr):
+    left, right = 0, len(arr) - 1
+    while left < right:
+        current = arr[left] + arr[right]  # or some condition
+        if current == target:
+            return [left, right]
+        elif current < target:
+            left += 1
+        else:
+            right -= 1
+```
+
+### Same Direction (Fast/Slow)
+
+Covered in [Linked List — Fast/Slow Pointers](../linked-list/fast-slow-pointers.md).
+
+## Decision Guide
+
+| Scenario | Best Choice |
+|---|---|
+| Sorted array + pair finding | Two pointers (O(1) space) |
+| Unsorted array + pair finding | Hash map (O(n) time, O(n) space) |
+| Three elements → sort + fix one + two pointers | O(n²) |
+
+## Complexity
+
+- **Two pointers on sorted array:** O(n) time, O(1) space
+- **Three pointers (3Sum):** O(n²) time, O(1) space
+- **Four pointers (4Sum):** O(n³) time, O(1) space
+
+## Common Mistakes
+
+- **Forgetting to skip duplicates** in 3Sum — causes duplicate triplets
+- **Off-by-one:** `left < right` vs `left <= right` depends on the problem
+- **Not sorting first** when the input isn't guaranteed sorted

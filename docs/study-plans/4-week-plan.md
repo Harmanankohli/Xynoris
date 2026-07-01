@@ -256,7 +256,7 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 
 ### Day 26 — Coding Deep Dive & SQL
 
-- [ ] Review: [Common Patterns](../coding/dsa-for-ml/common-patterns.md)
+- [ ] Review: [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md)
 - [ ] Review: [Window Functions](../coding/sql-for-ml/window-functions.md)
 - [ ] Review: [Aggregation Patterns](../coding/sql-for-ml/aggregation-patterns.md)
 - [ ] Practice: 4 LeetCode medium/hard problems (mixed topics, timed)

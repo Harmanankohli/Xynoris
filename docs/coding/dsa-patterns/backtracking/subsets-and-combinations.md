@@ -1,0 +1,124 @@
+---
+title: Subsets & Combinations
+tags:
+  - coding
+  - dsa
+  - backtracking
+  - "difficulty: medium"
+---
+
+# Subsets & Combinations
+
+## 1. Subsets (Medium)
+
+**Problem:** Return all possible subsets (the power set) of a set of distinct integers.
+
+```python
+def subsets(nums: list[int]) -> list[list[int]]:
+    result = []
+
+    def backtrack(start: int, path: list[int]) -> None:
+        result.append(path[:])
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            backtrack(i + 1, path)
+            path.pop()
+
+    backtrack(0, [])
+    return result
+```
+
+**Time:** O(n · 2^n) | **Space:** O(n) recursion depth
+
+**Key insight:** At each position, we either include or exclude the element. `start` ensures we only consider elements after the current position (avoids duplicates).
+
+---
+
+## 2. Subsets II (Medium)
+
+**Problem:** Return all unique subsets of an array that may contain duplicates.
+
+```python
+def subsets_with_dup(nums: list[int]) -> list[list[int]]:
+    nums.sort()
+    result = []
+
+    def backtrack(start: int, path: list[int]) -> None:
+        result.append(path[:])
+        for i in range(start, len(nums)):
+            # Skip duplicates at the same level
+            if i > start and nums[i] == nums[i - 1]:
+                continue
+            path.append(nums[i])
+            backtrack(i + 1, path)
+            path.pop()
+
+    backtrack(0, [])
+    return result
+```
+
+**Time:** O(n · 2^n) | **Space:** O(n)
+
+**Key technique:** Sort first, then skip duplicates with `if i > start and nums[i] == nums[i-1]`. The `i > start` condition ensures we still use duplicates at deeper levels (just not at the same level).
+
+---
+
+## 3. Combination Sum (Medium)
+
+**Problem:** Find all unique combinations that sum to target. Each element can be used unlimited times.
+
+```python
+def combination_sum(candidates: list[int], target: int) -> list[list[int]]:
+    result = []
+
+    def backtrack(start: int, path: list[int], remaining: int) -> None:
+        if remaining == 0:
+            result.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if candidates[i] > remaining:
+                break  # pruning: sorted, so all later candidates are too large
+            path.append(candidates[i])
+            backtrack(i, path, remaining - candidates[i])  # i, not i+1 (reuse allowed)
+            path.pop()
+
+    candidates.sort()
+    backtrack(0, [], target)
+    return result
+```
+
+**Time:** O(n^(target/min)) | **Space:** O(target/min) recursion depth
+
+**Key difference from Subsets:** `start = i` (not `i+1`) allows reusing the same element.
+
+---
+
+## 4. Combination Sum II (Medium)
+
+**Problem:** Find unique combinations summing to target. Each element used at most once. Input may contain duplicates.
+
+```python
+def combination_sum2(candidates: list[int], target: int) -> list[list[int]]:
+    candidates.sort()
+    result = []
+
+    def backtrack(start: int, path: list[int], remaining: int) -> None:
+        if remaining == 0:
+            result.append(path[:])
+            return
+        for i in range(start, len(candidates)):
+            if candidates[i] > remaining:
+                break
+            if i > start and candidates[i] == candidates[i - 1]:
+                continue  # skip duplicates
+            path.append(candidates[i])
+            backtrack(i + 1, path, remaining - candidates[i])  # i+1 (no reuse)
+            path.pop()
+
+    backtrack(0, [], target)
+    return result
+```
+
+**Time:** O(2^n) | **Space:** O(n)
+
+**Key differences from Combination Sum:** `i+1` (no reuse) and duplicate skipping.

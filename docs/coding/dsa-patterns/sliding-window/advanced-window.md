@@ -1,0 +1,140 @@
+---
+title: Advanced Window Problems
+tags:
+  - coding
+  - dsa
+  - sliding-window
+  - deque
+  - "difficulty: medium"
+  - "difficulty: hard"
+---
+
+# Advanced Window Problems
+
+## 4. Permutation in String (Medium)
+
+**Problem:** Check if s2 contains a permutation of s1 as a substring.
+
+**Approach:** Fixed-size window (size = `len(s1)`) with character frequency matching. Use a "matches" counter tracking how many characters have matching frequencies.
+
+```python
+from collections import Counter
+
+def check_inclusion(s1: str, s2: str) -> bool:
+    if len(s1) > len(s2):
+        return False
+
+    count1 = Counter(s1)
+    count2 = Counter()
+    matches = 0
+
+    for i, ch in enumerate(s2):
+        count2[ch] = count2.get(ch, 0) + 1
+
+        # Update matches for the added character
+        if count2[ch] == count1.get(ch, 0):
+            matches += 1
+        elif count2[ch] == count1.get(ch, 0) + 1:
+            matches -= 1
+
+        # Remove leftmost character when window exceeds size
+        if i >= len(s1):
+            left_ch = s2[i - len(s1)]
+            if count2[left_ch] == count1.get(left_ch, 0):
+                matches += 1
+            elif count2[left_ch] == count1.get(left_ch, 0) + 1:
+                matches -= 1
+            count2[left_ch] -= 1
+
+        if matches == len(count1):
+            return True
+
+    return False
+```
+
+**Time:** O(n) | **Space:** O(26) = O(1)
+
+**Key technique:** Instead of comparing full Counter objects each step, track a `matches` count — increment when a character reaches the target frequency, decrement when it exceeds.
+
+---
+
+## 5. Minimum Window Substring (Hard)
+
+**Problem:** Find the smallest substring of `s` that contains all characters of `t`.
+
+**Approach:** Variable-size window. Expand until all characters of `t` are covered, then shrink to find the minimum.
+
+```python
+from collections import Counter
+
+def min_window(s: str, t: str) -> str:
+    need = Counter(t)
+    missing = len(t)  # total characters still needed
+    left = 0
+    best_start, best_len = 0, float('inf')
+
+    for right, ch in enumerate(s):
+        if need[ch] > 0:
+            missing -= 1
+        need[ch] -= 1
+
+        # All characters covered — shrink from left
+        while missing == 0:
+            if right - left + 1 < best_len:
+                best_start, best_len = left, right - left + 1
+            need[s[left]] += 1
+            if need[s[left]] > 0:
+                missing += 1
+            left += 1
+
+    return s[best_start:best_start + best_len] if best_len != float('inf') else ''
+```
+
+**Time:** O(n) | **Space:** O(t) where t = unique characters in `t`
+
+**Step-by-step:**
+1. Expand `right` until all characters of `t` are in the window (`missing == 0`)
+2. Record the window if it's the smallest so far
+3. Shrink `left` until the window becomes invalid (missing a character)
+4. Repeat
+
+**Common mistake:** Not handling duplicate characters in `t` — need to count each occurrence.
+
+---
+
+## 6. Sliding Window Maximum (Hard)
+
+**Problem:** Return the maximum value in each sliding window of size `k`.
+
+**Approach:** Monotonic decreasing deque — the front is always the maximum. Store indices, not values.
+
+```python
+from collections import deque
+
+def max_sliding_window(nums: list[int], k: int) -> list[int]:
+    dq = deque()  # stores indices, nums[dq[0]] is the max
+    result = []
+
+    for i, num in enumerate(nums):
+        # Remove indices outside the window
+        while dq and dq[0] <= i - k:
+            dq.popleft()
+
+        # Maintain decreasing order: remove smaller elements from back
+        while dq and nums[dq[-1]] <= num:
+            dq.pop()
+
+        dq.append(i)
+
+        # Start recording once we have a full window
+        if i >= k - 1:
+            result.append(nums[dq[0]])
+
+    return result
+```
+
+**Time:** O(n) — each element is pushed and popped at most once | **Space:** O(k)
+
+**Key technique:** The deque stores indices in decreasing order of their values. The front is always the window's maximum. When a new element is larger, all smaller elements at the back are useless (they'll never be the max), so remove them.
+
+**ML connection:** Streaming max/min for real-time feature computation, rolling statistics in time-series analysis, peak detection in signal processing.
