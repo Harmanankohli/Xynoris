@@ -108,7 +108,7 @@ flowchart TD
 
 ### Hashing for Deduplication
 
-```
+```text
 Image → Resize (32×32) → Grayscale → DCT → Top-left 8×8 → Binary hash (64 bits)
 
 Similarity = 1 - (Hamming distance / 64)
@@ -132,7 +132,7 @@ Threshold: distance < 10 → near-duplicate
 
 ### Triplet Mining
 
-```
+```text
 Anchor: Running shoe image
 Positive: Same product, different angle
 Negative: Different product (hard negative: similar shoe from another brand)
@@ -258,7 +258,7 @@ flowchart TB
 
 ### CLIP-Based Multimodal Search
 
-```
+```text
 Text query: "red dress with floral pattern"
     ↓ CLIP text encoder
 Text embedding (512-dim)
@@ -270,7 +270,7 @@ Retrieved images matching the description
 
 ### Composed Image Retrieval
 
-```
+```text
 Query: Reference image of a blue sofa + text "but in green"
     ↓
 Combined embedding = image_embedding + text_delta

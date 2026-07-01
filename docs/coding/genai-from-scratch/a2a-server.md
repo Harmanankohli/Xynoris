@@ -30,7 +30,7 @@ Every A2A server exposes an Agent Card at `/.well-known/agent.json`. This JSON d
 
 Tasks follow a strict state machine:
 
-```
+```text
 submitted → working → completed
                    ↘ failed
 ```
@@ -66,7 +66,7 @@ The JSON-RPC 2.0 request envelope:
 
 The SSE wire format for streaming:
 
-```
+```text
 event: TaskStatusUpdateEvent
 data: {"jsonrpc":"2.0","method":"tasks/statusUpdate","params":{...}}
 

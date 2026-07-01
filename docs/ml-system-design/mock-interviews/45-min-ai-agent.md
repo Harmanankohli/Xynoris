@@ -168,7 +168,7 @@ We'd measure resolution rate and customer satisfaction. If the agent resolves 60
 
 **Knowledge Base Structure**:
 
-```
+```text
 Knowledge Base (10,000+ articles):
   → FAQs (5,000): common questions and answers
   → Policies (2,000): return policy, shipping policy, warranty
@@ -183,7 +183,7 @@ Indexing:
 
 **Training Data Pipeline**:
 
-```
+```text
 Historical Conversations (1M+)
   → Quality Filter
     - Remove low-CSAT conversations (< 3/5)
@@ -237,7 +237,7 @@ I'd design a **multi-layered agent architecture** with an LLM core, tool use, me
 
 **High-Level Architecture**:
 
-```
+```text
 Customer Message
   → Message Router (classify channel, detect language)
   → Conversation Manager (maintain state, history)
@@ -263,7 +263,7 @@ Customer Message
 | **Response Generator** | Generate natural, empathetic response | LLM with persona prompt and few-shot examples |
 
 **System Prompt**:
-```
+```text
 You are a customer service agent for [Company]. 
 
 Your capabilities:
@@ -331,7 +331,7 @@ tools = [
 
 **Guardrails — The Safety Layer**:
 
-```
+```text
 Pre-action Guardrails:
   → Validate action type (is this a permitted action?)
   → Validate parameters (is order_id valid? is amount within limits?)
@@ -348,7 +348,7 @@ Post-response Guardrails:
 
 **Escalation Logic**:
 
-```
+```text
 Escalate when:
   1. Customer explicitly requests a human agent
   2. Issue is outside agent's scope (legal, account security, complaints)
@@ -390,7 +390,7 @@ We'd use GPT-4 as the agent. When a customer asks a question, we'd search the kn
 
 **Serving Architecture**:
 
-```
+```text
 Customer Channels:
   Chat → WebSocket Gateway
   Email → Email Processor (parse incoming, send responses)
@@ -438,7 +438,7 @@ All channels converge to:
 
 **Human Handoff Architecture**:
 
-```
+```text
 Agent decides to escalate
   → Generate conversation summary (LLM call, ~500ms)
   → Route to appropriate human queue
@@ -486,7 +486,7 @@ We'd deploy the LLM behind a REST API. When a customer sends a message, we'd cal
 
 **Automated Evaluation Pipeline**:
 
-```
+```text
 Daily Evaluation:
   → Sample 1000 conversations from production
   → Automated scoring:
@@ -501,7 +501,7 @@ Daily Evaluation:
 
 **Human Evaluation**:
 
-```
+```text
 Weekly Review:
   → Sample 200 conversations
   → Human reviewers rate:
@@ -543,7 +543,7 @@ Weekly Review:
 
 **Continuous Improvement Loop**:
 
-```
+```text
 Production Conversations
   → Identify failures (low CSAT, hallucinations, wrong actions)
   → Categorize failure modes

@@ -42,7 +42,7 @@ Originally a data compression algorithm adapted for NLP by Sennrich et al. (2016
 4. Repeat step 2–3 for $V - |V_0|$ merges, where $V$ is the target vocabulary size and $|V_0|$ is the initial character vocabulary
 
 **Example:**
-```
+```text
 Corpus (with counts): "low" (5), "lower" (2), "newest" (6), "widest" (3)
 
 Initial: l o w </w> → ['l', 'o', 'w', '</w>']
@@ -57,7 +57,7 @@ Step 5: ('lo', 'w') → 'low'
 ```
 
 **Encoding a new word:** Apply the learned merges in the same order:
-```
+```text
 "lowest" → ['l', 'o', 'w', 'e', 's', 't', '</w>']
          → apply merge ('e','s') → ['l', 'o', 'w', 'es', 't', '</w>']
          → apply merge ('es','t') → ['l', 'o', 'w', 'est', '</w>']
@@ -77,7 +77,7 @@ $$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \times \text{freq}(
 This is essentially mutual information — it prefers merging pairs that co-occur more than expected by chance. Compare with BPE, which would simply pick the pair with the highest $\text{freq}(ab)$.
 
 **Encoding (greedy longest-match):**
-```
+```text
 "unrelated" → try "unrelated" (not in vocab)
             → try "unrelat" (not in vocab)
             → try "unrela" (not in vocab)
@@ -120,7 +120,7 @@ A framework, not a specific algorithm. It implements both BPE and Unigram but wi
 - **Reversible**: `decode(encode(text)) == text` exactly, including whitespace and special characters.
 - **Works on raw text**: No need for a separate pre-tokenizer. This is essential for languages without whitespace (Chinese, Japanese) and for code.
 
-```
+```text
 Input:  "Hello world"
 Tokens: ["▁Hello", "▁world"]
 Input:  "你好世界"
@@ -294,9 +294,9 @@ text = sp.decode(ids)  # "Hello world"
 
 - **[Tokenization](tokenization.md)**: Subword methods are a specific category of tokenization strategy, sitting between word-level and character-level approaches.
 - **[Embeddings](embeddings.md)**: Each subword token has its own embedding vector. The embedding table size is vocab_size × embed_dim.
-- **[BERT Family](../../language-models/bert-family.md)**: BERT uses WordPiece tokenization; understanding BERT requires understanding how WordPiece handles OOV via `##` continuation markers.
-- **[GPT Family](../../language-models/gpt-family.md)**: GPT-2/3/4 use byte-level BPE, which guarantees zero OOV at the cost of sometimes producing unintuitive splits.
-- **[T5](../../language-models/t5-encoder-decoder.md)**: T5 uses SentencePiece with a shared encoder-decoder vocabulary of 32K tokens.
+- **[BERT Family](../language-models/bert-family.md)**: BERT uses WordPiece tokenization; understanding BERT requires understanding how WordPiece handles OOV via `##` continuation markers.
+- **[GPT Family](../language-models/gpt-family.md)**: GPT-2/3/4 use byte-level BPE, which guarantees zero OOV at the cost of sometimes producing unintuitive splits.
+- **[T5](../language-models/t5-encoder-decoder.md)**: T5 uses SentencePiece with a shared encoder-decoder vocabulary of 32K tokens.
 
 ## Knowledge Check
 

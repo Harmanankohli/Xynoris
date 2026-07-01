@@ -141,7 +141,7 @@ $$\text{KV}_{\text{INT8}} = \text{round}\left(\frac{\text{KV} - \text{zero\_poin
 
 When multiple requests share the same prefix (system prompt, common instructions), cache the KV for that prefix and reuse it:
 
-```
+```text
 Request 1: [system_prompt] + [user_query_A]
 Request 2: [system_prompt] + [user_query_B]
 Request 3: [system_prompt] + [user_query_C]

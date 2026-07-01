@@ -25,13 +25,13 @@ Imagine a hospital with specialized doctors. A general practitioner (dense FFN) 
 
 A standard Transformer layer has:
 
-```
+```text
 Attention → LayerNorm → FFN → LayerNorm
 ```
 
 An MoE layer replaces the FFN:
 
-```
+```text
 Attention → LayerNorm → MoE(FFN_1, FFN_2, ..., FFN_n) → LayerNorm
 ```
 

@@ -145,7 +145,7 @@ def process_user_request(request: Request):
 
 ### Request Flow
 
-```
+```text
 User types in IDE (50K concurrent developers, ~5 completions/min/dev)
   → IDE plugin captures prefix + suffix + cursor context
   → Context gatherer collects open files, imports, retrieved snippets (~20ms)

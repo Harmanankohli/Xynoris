@@ -73,7 +73,7 @@ This is an **agent execution framework** built on top of LLMs with structured to
 
 ### Agent Execution Loop
 
-```
+```text
 while not done and steps < max_steps:
     1. Assemble context: system prompt + memory + conversation + observations
     2. Call LLM: generate next action (tool call or final answer)
@@ -203,7 +203,7 @@ The platform executes the tool and returns the observation:
 ### Multi-Agent Patterns
 
 **Supervisor** (orchestrator delegates subtasks):
-```
+```text
 Supervisor: "Break down: research competitors and draft a report"
   → Worker 1: research competitors (tools: web_search, read_file)
   → Worker 2: draft report (tools: write_file)
@@ -211,14 +211,14 @@ Supervisor: "Break down: research competitors and draft a report"
 ```
 
 **Handoff** (transfer control between agents):
-```
+```text
 Triage Agent: "This is a billing question"
   → Hand off to Billing Agent with conversation context
   → Billing Agent: resolve using billing tools
 ```
 
 **Parallel** (independent work):
-```
+```text
 Supervisor: "Summarize these 5 documents"
   → 5 Workers in parallel, each summarizing one document
   → Supervisor: merge summaries
@@ -234,7 +234,7 @@ Supervisor: "Summarize these 5 documents"
 
 ### Execution Flow
 
-```
+```text
 User request arrives (1,000 concurrent agent sessions)
   → Session manager (load/create session): ~5ms
   → Supervisor agent (plan task): ~2s (LLM call)

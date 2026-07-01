@@ -56,13 +56,13 @@ The cloud provider manages infrastructure entirely. Functions spin up on demand,
 
 **Latency decomposition** for real-time serving:
 
-```
+```text
 T_total = T_network + T_deserialize + T_inference + T_serialize + T_network
 ```
 
 **Cost model** for choosing architecture:
 
-```
+```text
 Cost_batch = (compute_hours × cost_per_hour) / predictions_per_run
 Cost_realtime = instances × cost_per_instance_hour / QPS
 Cost_serverless = invocations × cost_per_invocation + cold_start_penalty
@@ -70,7 +70,7 @@ Cost_serverless = invocations × cost_per_invocation + cold_start_penalty
 
 **Batch staleness**:
 
-```
+```text
 staleness = current_time - batch_completion_time
 ```
 

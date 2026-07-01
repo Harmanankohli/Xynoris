@@ -34,7 +34,7 @@ Despite the diversity of healthcare applications, several patterns recur:
 
 ### 1. The Data Scarcity Pattern
 
-```
+```text
 Small labeled dataset → Pre-train on unlabeled data → Fine-tune on task
 ```
 
@@ -46,7 +46,7 @@ Medical data is expensive to label (requires expert clinicians), governed by pri
 
 ### 2. The Human-AI Collaboration Pattern
 
-```
+```text
 AI generates predictions → Clinician reviews and decides → Feedback loop
 ```
 
@@ -58,7 +58,7 @@ Almost no healthcare ML system operates fully autonomously. The system design mu
 
 ### 3. The Regulatory Compliance Pattern
 
-```
+```text
 Intended use definition → Risk classification → Validation → Clearance → Post-market surveillance
 ```
 
@@ -70,7 +70,7 @@ Any ML system that influences clinical decisions must navigate regulatory framew
 
 ### 4. The Fairness and Bias Pattern
 
-```
+```text
 Training data → Demographic analysis → Bias mitigation → Ongoing monitoring
 ```
 

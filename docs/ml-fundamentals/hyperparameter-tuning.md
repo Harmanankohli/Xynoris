@@ -26,7 +26,7 @@ Default hyperparameters are chosen for "typical" problems. Your problem is not t
 
 Exhaustively evaluates all combinations from a predefined grid.
 
-```
+```text
 param_grid = {
     'C': [0.01, 0.1, 1, 10, 100],
     'gamma': [0.001, 0.01, 0.1, 1]

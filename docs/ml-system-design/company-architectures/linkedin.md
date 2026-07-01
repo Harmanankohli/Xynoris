@@ -68,7 +68,7 @@ graph TD
 
 LinkedIn optimizes for multiple objectives simultaneously:
 
-```
+```text
 score = w1 * P(like) + w2 * P(comment) + w3 * P(share) + w4 * dwell_time - w5 * P(hide) - w6 * P(report)
 ```
 

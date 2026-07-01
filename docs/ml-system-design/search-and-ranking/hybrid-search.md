@@ -60,7 +60,7 @@ graph LR
 
 ### BM25 Scoring
 
-```
+```text
 BM25(D, Q) = Σ IDF(qi) × [f(qi, D) × (k1 + 1)] / [f(qi, D) + k1 × (1 - b + b × |D|/avgdl)]
 ```
 
@@ -107,7 +107,7 @@ BM25(D, Q) = Σ IDF(qi) × [f(qi, D) × (k1 + 1)] / [f(qi, D) + k1 × (1 - b + b
 
 The simplest and most widely used fusion method. No training data required.
 
-```
+```text
 RRF_score(d) = Σ 1 / (k + rank_i(d))
 ```
 
@@ -127,7 +127,7 @@ Doc B wins — it ranks well in both lists, even though it's #1 in neither.
 
 ### Weighted Combination
 
-```
+```text
 hybrid_score(d) = α × BM25_score(d) + (1-α) × dense_score(d)
 ```
 
@@ -169,7 +169,7 @@ Newer models blur the line between sparse and dense retrieval:
 
 SPLADE learns which terms to weight and which to expand, producing a sparse vector over the vocabulary:
 
-```
+```text
 Query: "wireless headphones"
 SPLADE sparse vector:
   wireless: 2.3
@@ -185,7 +185,7 @@ SPLADE sparse vector:
 
 ColBERT encodes each token independently and uses MaxSim (maximum similarity) at retrieval time:
 
-```
+```text
 Query tokens: [wireless, headphones, noise, cancelling]
 Document tokens: [sony, wh-1000xm5, wireless, noise, cancelling, headphone, review]
 
@@ -255,7 +255,7 @@ graph TD
 
 Adjust α (BM25 vs. dense weight) based on query characteristics:
 
-```
+```text
 if query is navigational (brand/entity detected):
     α = 0.8 (favor BM25 for exact match)
 elif query is long-tail (>5 words, no entities):

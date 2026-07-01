@@ -93,7 +93,7 @@ Only declared capabilities are active. If a server doesn't declare `tools`, the 
 
 ### Connection Lifecycle
 
-```
+```text
 initialize → initialized → [tools/list, resources/read, prompts/get, ...] → shutdown
 ```
 
@@ -184,7 +184,7 @@ Resources expose data the LLM can read — they're the "get" side of the protoco
 
 **URI-based access**: Every resource has a URI. The client reads a resource by calling `resources/read` with the URI.
 
-```
+```text
 file:///home/user/project/README.md
 postgres://db/users/123
 github://repo/owner/name/issues

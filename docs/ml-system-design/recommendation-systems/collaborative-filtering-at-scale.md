@@ -82,7 +82,7 @@ The workhorse for large-scale collaborative filtering. Netflix Prize winner Bell
 
 **How it works**: Alternating between fixing user factors and solving for item factors, and vice versa. Each sub-problem is a regularized least-squares problem with a closed-form solution.
 
-```
+```text
 while not converged:
     Fix V, solve for each u_i: u_i = (V^T C_i V + λI)^{-1} V^T C_i p_i
     Fix U, solve for each v_j: v_j = (U^T C_j U + λI)^{-1} U^T C_j p_j

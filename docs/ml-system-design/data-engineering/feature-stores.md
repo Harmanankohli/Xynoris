@@ -54,7 +54,7 @@ This is the hardest problem a feature store solves. When generating training dat
 
 The feature store handles this by joining features to events using timestamps:
 
-```
+```text
 training_row = event_at_time_t LEFT JOIN feature_values WHERE feature_timestamp <= t
 ```
 

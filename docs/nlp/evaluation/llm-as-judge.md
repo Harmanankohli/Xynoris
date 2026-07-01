@@ -32,7 +32,7 @@ LLM-as-Judge is the same tradeoff: dramatically more capable of evaluating quali
 
 **Pointwise scoring**: Rate a single output on a Likert scale.
 
-```
+```text
 Rate the following response on a scale of 1-5 for helpfulness, accuracy, and clarity.
 [Query] ...
 [Response] ...
@@ -42,7 +42,7 @@ Output: "Helpfulness: 4, Accuracy: 5, Clarity: 4"
 
 **Pairwise comparison**: Choose between two outputs (A vs B) or declare a tie.
 
-```
+```text
 Given the following query, which response is better?
 [Query] ...
 [Response A] ...
@@ -53,7 +53,7 @@ Output: "Response A is better because ..."
 
 **Reference-guided**: Compare output against a gold standard.
 
-```
+```text
 Given the reference answer, rate how well the candidate response covers the key points.
 [Query] ...
 [Reference] ...

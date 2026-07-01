@@ -143,7 +143,7 @@ This is a **document understanding pipeline** combining classification, extracti
 - **Model**: GPT-4o (API) or InternVL2 (self-hosted).
 - **Prompt**:
 
-```
+```text
 Extract the following fields from this {document_type}:
 - vendor_name: string
 - invoice_date: date (YYYY-MM-DD)
@@ -199,7 +199,7 @@ Per-document-type validation rules:
 
 ### Processing Flow
 
-```
+```text
 Document arrives (2M/month, ~700K/day, ~8 docs/sec sustained, ~50 peak)
   → Preprocessing (rotate, denoise, convert): ~200ms
   → Classification (EfficientNet): ~10ms

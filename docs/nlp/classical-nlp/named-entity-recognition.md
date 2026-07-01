@@ -35,7 +35,7 @@ The standard approach for converting entity spans into per-token labels:
 - **I-XXX**: Inside (continuation) of an entity of type XXX
 - **O**: Outside any entity
 
-```
+```text
 Token:   Barack  Obama  visited  New    York   City   on  Monday
 BIO:     B-PER  I-PER  O        B-LOC  I-LOC  I-LOC  O   B-DATE
 ```
@@ -255,7 +255,7 @@ class BiLSTMCRF(nn.Module):
 
 - **[Text Classification](text-classification.md)**: NER can be viewed as a more granular form of classification — per-token instead of per-document. Both often use similar feature extraction and modeling approaches.
 - **[TF-IDF & Bag of Words](tfidf-bow.md)**: Classical NER systems used TF-IDF-style features (word shape, POS tag, surrounding context) as input to CRF models.
-- **[BERT Family](../../language-models/bert-family.md)**: BERT-based models are the current standard for NER, providing contextualized embeddings that capture word sense disambiguation.
+- **[BERT Family](../language-models/bert-family.md)**: BERT-based models are the current standard for NER, providing contextualized embeddings that capture word sense disambiguation.
 - **[Sequence Labeling](../../deep-learning/architectures/rnns-lstms-grus.md)**: BiLSTM-CRF is the classic neural architecture for NER, combining recurrent encoding with structured prediction.
 
 ## Knowledge Check

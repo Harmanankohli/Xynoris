@@ -148,7 +148,7 @@ In-batch negatives are mostly easy (random items from unrelated users). To impro
 
 The entire item catalog (100M items) is encoded through the item tower offline:
 
-```
+```text
 Item Catalog (100M items)
     → Item Tower Inference (batched on GPU, ~1 hour for 100M)
     → L2 Normalize

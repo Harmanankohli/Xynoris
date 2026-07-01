@@ -238,7 +238,7 @@ class TransactionFeatureJob:
 
 ### Score Combination
 
-```
+```text
 final_score = w1 * xgb_score + w2 * dnn_score + w3 * gnn_score + w4 * ae_score
 
 # Thresholds tuned per-action:
@@ -298,7 +298,7 @@ graph LR
 
 ### Fraud Ring Detection
 
-```
+```text
 Identified patterns:
 - Multiple users sharing the same device → synthetic identity ring
 - Card testing: same card, many small merchants, rapid succession
@@ -387,7 +387,7 @@ graph TB
 
 ### Score Fusion
 
-```
+```text
 Decision logic:
 1. Apply hard rules → may auto-decline or auto-approve
 2. Compute ML score

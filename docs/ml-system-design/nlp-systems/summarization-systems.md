@@ -81,7 +81,7 @@ flowchart TB
 
 Production systems often combine both:
 
-```
+```text
 1. Extractive pass: Select top-K sentences (reduce input by 80%)
 2. Abstractive pass: Generate fluent summary from extracted sentences
 3. Faithfulness check: Verify abstractive output against source
@@ -126,7 +126,7 @@ flowchart LR
 
 ### Action Item Extraction
 
-```
+```text
 Meeting transcript:
   "Sarah: I'll update the design doc by Friday."
   "John: Let's schedule a follow-up for next Tuesday."
@@ -247,7 +247,7 @@ flowchart LR
 
 ### Prompt Engineering for Summarization
 
-```
+```text
 System: You are a meeting summarizer. Given the transcript, produce:
 1. Executive Summary (2-3 sentences)
 2. Key Discussion Points (bullet list)

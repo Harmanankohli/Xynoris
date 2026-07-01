@@ -64,7 +64,7 @@ This is a **real-time multimodal conversational system** with three core ML comp
 
 ### Latency Budget
 
-```
+```text
 Target: <1 second from user stops speaking to AI starts responding
 
 User stops speaking
@@ -135,7 +135,7 @@ User stops speaking
 - **Model**: GPT-4o-mini (API) or Llama-3-8B (self-hosted). Optimized for short, conversational responses.
 - **Prompt template**:
 
-```
+```text
 You are a helpful customer service voice assistant for {company_name}.
 Keep responses concise (1-3 sentences). Speak naturally — avoid bullet points, lists, or markdown.
 If you need to look up information, use the available tools.
@@ -178,7 +178,7 @@ Customer just said: {latest_transcript}
 
 ### Call Flow
 
-```
+```text
 Incoming call (10K concurrent, ~100 new calls/sec)
   → Media server accepts SIP/WebRTC connection: ~50ms
   → ASR streaming session created: ~20ms

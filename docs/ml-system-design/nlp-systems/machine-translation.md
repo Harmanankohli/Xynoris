@@ -71,7 +71,7 @@ flowchart TB
 
 ### Transformer-Based NMT
 
-```
+```text
 Source: "The cat sat on the mat"
          ↓
 ┌──────────────────────────────┐
@@ -104,7 +104,7 @@ Target: "Le chat s'assit sur le tapis"
 
 ### The Pivot Language Problem
 
-```
+```text
 Bad (pivot through English):
   Thai → English → Hindi  (double translation error)
 
@@ -165,7 +165,7 @@ flowchart LR
 
 General-purpose models produce adequate translations but miss domain terminology:
 
-```
+```text
 General model: "The patient presented with a cold" 
   → French: "Le patient s'est présenté avec un rhume" ✓
 
@@ -185,7 +185,7 @@ General model: "The margin call was triggered by the volatility spike"
 
 ### Terminology-Aware Translation
 
-```
+```text
 Glossary entry: "machine learning" → French: "apprentissage automatique" (not "apprentissage machine")
 
 Constraint: Force-decode glossary terms during beam search

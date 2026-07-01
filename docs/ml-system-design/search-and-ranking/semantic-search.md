@@ -77,7 +77,7 @@ Train the bi-encoder with contrastive loss: pull relevant (query, document) pair
 
 **Loss function**: InfoNCE (Noise Contrastive Estimation)
 
-```
+```text
 L = -log(exp(sim(q, d+) / τ) / Σ exp(sim(q, di) / τ))
 ```
 
@@ -134,7 +134,7 @@ Where `d+` is the positive document and `di` ranges over all negatives in the ba
 
 ### Index Architecture at Scale
 
-```
+```text
 500M products × 1024 dimensions × 4 bytes = ~2TB raw vectors
 
 Options:
@@ -188,7 +188,7 @@ A critical challenge: queries and documents have very different structures and l
 
 ### Distributed Search Flow
 
-```
+```text
 Query arrives at load balancer
   → Route to query service (stateless, autoscale)
   → Encode query embedding (~5ms)

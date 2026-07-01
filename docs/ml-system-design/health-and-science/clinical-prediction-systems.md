@@ -186,7 +186,7 @@ Clinical data is inherently irregular — vitals every hour, labs every 6 hours,
 
 Predict multiple outcomes simultaneously to share representations:
 
-```
+```text
 Shared Encoder (temporal) → Patient Embedding
     ├── Sepsis Head → P(sepsis in 6h)
     ├── Readmission Head → P(readmission in 30d)
@@ -256,7 +256,7 @@ Clinicians won't trust a black box. Explainability isn't optional — it's a cli
 
 ### Presenting to Clinicians
 
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │  SEPSIS RISK ALERT — Patient #4521              │
 │  ████████████████████░░░░░░  Risk: 0.78 (HIGH)  │

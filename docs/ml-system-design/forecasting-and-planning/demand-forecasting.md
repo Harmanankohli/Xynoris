@@ -104,7 +104,7 @@ flowchart TD
 
 Real businesses need forecasts at multiple levels that are **coherent** (they add up):
 
-```
+```text
 National Total
 ├── Region A
 │   ├── Store 1
@@ -170,7 +170,7 @@ Products with many zero-demand periods (spare parts, niche grocery items).
 
 ### Croston's Method
 
-```
+```text
 If demand occurs:
     Update demand estimate: q_new = q_old + α(demand - q_old)
     Update interval estimate: p_new = p_old + α(interval - p_old)
@@ -200,7 +200,7 @@ Point forecasts alone are insufficient for decision-making. Inventory optimizati
 
 ### Quantile Loss
 
-```
+```text
 L_τ(y, ŷ) = τ * max(y - ŷ, 0) + (1 - τ) * max(ŷ - y, 0)
 ```
 
@@ -246,7 +246,7 @@ Used to train models that directly optimize for specific quantiles rather than m
 
 ## Serving Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │              Forecast Service                     │
 │  ┌───────────┐  ┌───────────┐  ┌───────────┐   │

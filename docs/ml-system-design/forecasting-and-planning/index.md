@@ -36,7 +36,7 @@ Neither alone is sufficient. ML without optimization gives predictions without a
 ### 3. Hierarchical Reconciliation
 
 Forecasts at multiple granularities must be coherent (they must add up):
-```
+```text
 National = Region A + Region B + Region C
 Region A = Store 1 + Store 2 + ...
 Store 1 = SKU A + SKU B + ...
@@ -108,7 +108,7 @@ Most forecasting systems share common feature categories:
 
 ### Model Selection Framework
 
-```
+```text
 Data Size + Complexity → Model Choice:
 
 Small data, simple patterns → Statistical (ETS, ARIMA, Prophet)

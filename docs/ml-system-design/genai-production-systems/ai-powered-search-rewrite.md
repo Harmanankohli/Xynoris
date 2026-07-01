@@ -208,7 +208,7 @@ Output JSON array of strings.
 ```
 
 Example:
-```
+```text
 User: "how to train a puppy"
 Follow-ups:
 1. "puppy training schedule by age"

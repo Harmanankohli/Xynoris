@@ -103,7 +103,7 @@ graph TB
 
 Historical CTR features are among the most predictive. They require a real-time counting system:
 
-```
+```text
 historical_ctr = (clicks + alpha * prior_ctr) / (impressions + alpha)
 
 where alpha is a smoothing parameter (Bayesian prior)
@@ -111,7 +111,7 @@ where alpha is a smoothing parameter (Bayesian prior)
 
 **Time-decayed CTR** is preferred over lifetime CTR:
 
-```
+```text
 decayed_ctr = sum(click_t * exp(-lambda * (now - t))) / sum(impression_t * exp(-lambda * (now - t)))
 ```
 
@@ -132,13 +132,13 @@ Common windows: 1 hour, 6 hours, 24 hours, 7 days, 30 days. Each window captures
 - Requires extensive manual feature engineering
 - Cannot learn complex nonlinear feature interactions automatically
 
-```
+```text
 p(click) = sigmoid(w^T * x + b)
 ```
 
 Google's **FTRL-Proximal** (Follow The Regularized Leader) was the standard online learning algorithm:
 
-```
+```text
 w_{t+1} = argmin_w { g_t^T * w + (1/2 * eta_t) * ||w - w_t||_2^2 + lambda_1 * ||w||_1 }
 ```
 
@@ -212,7 +212,7 @@ FM component captures 2nd-order interactions; DNN captures higher-order interact
 
 Introduces the cross network that explicitly learns bounded-degree feature interactions:
 
-```
+```text
 x_{l+1} = x_0 * x_l^T * w_l + b_l + x_l
 ```
 
@@ -237,7 +237,7 @@ Key insight: Not all historical behaviors are equally relevant. DIN computes att
 
 Extends DIN by modeling the temporal evolution of user interests using GRU with attention:
 
-```
+```text
 h_t = GRU(h_{t-1}, e_t)  // interest evolution
 a_t = attention(h_t, ad)  // interest-specific attention
 ```
@@ -258,7 +258,7 @@ Raw model scores are often poorly calibrated — a model might output 0.7 for ex
 
 Fit a logistic regression on model outputs:
 
-```
+```text
 calibrated_p = sigmoid(a * logit(raw_p) + b)
 ```
 
@@ -268,7 +268,7 @@ Parameters a and b are learned on a held-out calibration set. Simple and effecti
 
 A non-parametric approach that fits a monotonically increasing function to the calibration curve:
 
-```
+```text
 calibrated_p = isotonic_fit(raw_p)
 ```
 
@@ -306,7 +306,7 @@ Batch retraining (daily/weekly) is insufficient for CTR models because:
 
 **Online learning** updates model parameters continuously with streaming data:
 
-```
+```text
 For each new (x, y) from impression/click stream:
     prediction = model.predict(x)
     loss = cross_entropy(y, prediction)
@@ -326,7 +326,7 @@ In CTR data, negatives (non-clicks) vastly outnumber positives (clicks). Typical
 
 **Negative downsampling** randomly keeps only a fraction `r` of negatives:
 
-```
+```text
 downsampled_loss = -[y * log(p) + (1/r) * (1-y) * log(1-p)]
 ```
 
@@ -353,7 +353,7 @@ Benefits:
 
 ### Latency Budget
 
-```
+```text
 Total: < 10ms
 ├── Feature lookup: 2-3ms (from feature store / cache)
 ├── Feature preprocessing: 1ms

@@ -157,7 +157,7 @@ After each user interaction, the session model should update its prediction. For
 
 **Optimized approach**: Use a **key-value cache** for the Transformer's attention layers. Only compute the query for the new item; reuse cached keys and values for all previous items. This reduces per-step cost to $O(1)$ attention computations instead of $O(n)$.
 
-```
+```text
 Step 1: Encode items [1] → cache K1, V1
 Step 2: Encode item [2], attend to cached [K1,V1] → cache K2, V2
 Step 3: Encode item [3], attend to cached [K1,K2,V1,V2] → cache K3, V3

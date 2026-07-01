@@ -74,7 +74,7 @@ flowchart TB
 
 ### Modern Approaches
 
-```
+```text
 Traditional Pipeline (BiLSTM-CRF):
 ┌─────────┐   ┌──────────┐   ┌──────────┐   ┌─────────┐
 │ Tokens   │→ │ Embedding│→ │ BiLSTM   │→ │ CRF     │→ Tags
@@ -156,7 +156,7 @@ flowchart LR
 
 ### Model Distillation for Scale
 
-```
+```text
 Teacher: BERT-large (340M params, ~10ms/doc on A100)
     ↓ distillation
 Student: DistilBERT (66M params, ~3ms/doc on T4)

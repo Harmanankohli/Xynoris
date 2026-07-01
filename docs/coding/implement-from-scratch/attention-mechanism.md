@@ -16,7 +16,7 @@ The attention mechanism is the core building block of the Transformer architectu
 Given a sequence of tokens represented as a matrix **X** of shape (seq_len, d_model):
 
 **Scaled Dot-Product Attention**:
-```
+```text
 Q = X·W_Q    # queries,  shape (seq_len, d_k)
 K = X·W_K    # keys,     shape (seq_len, d_k)
 V = X·W_V    # values,   shape (seq_len, d_v)
@@ -27,7 +27,7 @@ Attention(Q, K, V) = softmax(Q·Kᵀ / √d_k) · V
 The scaling factor `1/√d_k` prevents the dot products from growing too large, which would push softmax into regions with tiny gradients.
 
 **Multi-Head Attention**: Run h attention heads in parallel, each with its own projections, then concatenate and project:
-```
+```text
 head_i = Attention(X·W_Qᵢ, X·W_Kᵢ, X·W_Vᵢ)
 MultiHead(X) = Concat(head_1, ..., head_h) · W_O
 ```

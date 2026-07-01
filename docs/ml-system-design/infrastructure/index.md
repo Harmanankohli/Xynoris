@@ -64,7 +64,7 @@ graph TB
 
 The most common production ML architecture:
 
-```
+```text
 Data → Feature Store → Training Pipeline → Model Registry → Online Serving
               ↓
        Online Store → Real-Time Feature Serving
@@ -76,7 +76,7 @@ Data → Feature Store → Training Pipeline → Model Registry → Online Servi
 
 Simpler architecture for non-real-time use cases:
 
-```
+```text
 Data → Spark Pipeline → Training → Model → Batch Inference → Output Table
 ```
 
@@ -86,7 +86,7 @@ Data → Spark Pipeline → Training → Model → Batch Inference → Output Ta
 
 For rapidly changing distributions:
 
-```
+```text
 Events → Kafka → Flink (feature computation) → Online Model → Predictions
                         ↓
                  Model Update (online learning)
@@ -98,7 +98,7 @@ Events → Kafka → Flink (feature computation) → Online Model → Prediction
 
 For knowledge-intensive GenAI applications:
 
-```
+```text
 Documents → Embedding → Vector Store → Retrieval → LLM → Response
 ```
 

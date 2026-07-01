@@ -103,7 +103,7 @@ where $B_{ij} = b_{\text{clip}(i-j, -k, k)}$ and $b$ is a learned vector of $2k+
 
 T5 can be fine-tuned on multiple tasks simultaneously by mixing training examples with task prefixes:
 
-```
+```text
 Input:  "mnli premise: The cat sat on the mat hypothesis: The cat was comfortable"
 Output: "entailment"
 

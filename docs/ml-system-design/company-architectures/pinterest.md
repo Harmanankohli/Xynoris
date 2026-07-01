@@ -130,7 +130,7 @@ graph TD
 
 Pinterest predicts multiple engagement types:
 
-```
+```text
 score = w1 * P(save) + w2 * P(click) + w3 * P(close_up) - w4 * P(hide)
 ```
 
@@ -193,7 +193,7 @@ graph TD
 
 ### eCPM Optimization
 
-```
+```text
 eCPM = P(click) * bid * quality_factor
 ```
 

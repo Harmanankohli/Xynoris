@@ -71,7 +71,7 @@ flowchart TB
 
 Standard sentiment gives one score per document. ABSA decomposes it:
 
-```
+```text
 Input: "The camera quality is amazing but the battery dies too fast."
 
 Output:
@@ -91,7 +91,7 @@ Output:
 
 ### Aspect Taxonomy Design
 
-```
+```text
 E-commerce Product:
 ├── Quality
 │   ├── Build quality
@@ -134,7 +134,7 @@ Different channels have different sentiment baselines:
 - Social media skews positive (brands get more engagement on positive content)
 - Support tickets are almost always negative by nature
 
-```
+```text
 Normalization: z-score per channel
 normalized_score = (raw_score - channel_mean) / channel_std
 ```

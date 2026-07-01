@@ -145,7 +145,7 @@ Every fine-tuned model is automatically compared against its base model on:
 - A general capability eval (to detect catastrophic forgetting)
 
 Report:
-```
+```text
 Model: legal-assistant-v3 (fine-tuned on llama-3.1-8b)
 Base: llama-3.1-8b-instruct
 

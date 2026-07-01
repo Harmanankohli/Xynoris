@@ -67,7 +67,7 @@ sequenceDiagram
 
 **Implementation (Orca's scheduling loop):**
 
-```
+```text
 while has_pending_requests():
     # Select which requests to process this iteration
     batch = scheduler.get_next_batch()

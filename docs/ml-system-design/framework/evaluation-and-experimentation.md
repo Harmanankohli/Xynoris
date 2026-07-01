@@ -120,7 +120,7 @@ Before running an experiment, define:
 
 **Sample size formula (simplified):**
 
-```
+```text
 n = (Z_α/2 + Z_β)² × 2 × σ² / δ²
 ```
 

@@ -142,7 +142,7 @@ We'd measure accuracy — like how often the user clicks on a recommendation. An
 
 **Feature Engineering**:
 
-```
+```text
 User Features:
   - watch_history_sequence: [title_1, title_2, ...] (last 50 interactions)
   - genre_distribution: vector of genre preferences (exponential decay)
@@ -242,7 +242,7 @@ Score the 500 candidates with a richer model that sees all features.
 
 **Model**: Deep & Cross Network (DCN-v2) or a feature-interaction model like DeepFM. These capture both low-order and high-order feature interactions efficiently.
 
-```
+```text
 Input Features (user + item + context, ~200 dimensions)
     → Embedding Layer (categorical features)
     → Cross Network (explicit feature interactions)
@@ -279,7 +279,7 @@ I'd use a neural collaborative filtering model. We'd embed users and items, then
 
 **Serving Pipeline**:
 
-```
+```text
 User Request
   → API Gateway (auth, rate limiting)
   → Recommendation Service

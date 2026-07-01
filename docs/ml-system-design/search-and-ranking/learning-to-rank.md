@@ -136,7 +136,7 @@ graph LR
 
 ### Two-Stage Ranking Pipeline
 
-```
+```text
 Stage 1: LambdaMART (1,000 → 50)
   - 500+ features: BM25, document quality, freshness, engagement
   - ~5ms for 1,000 documents
@@ -207,7 +207,7 @@ graph TD
 
 Debias click labels by upweighting clicks on lower positions:
 
-```
+```text
 debiased_label = click / P(examine at position)
 
 Example:

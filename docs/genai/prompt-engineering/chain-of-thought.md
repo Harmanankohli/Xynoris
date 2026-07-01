@@ -25,7 +25,7 @@ CoT was introduced by Wei et al. (2022). The key insight: adding "Let's think st
 
 **Zero-shot CoT** — append a reasoning trigger:
 
-```
+```text
 Q: A bat and a ball cost $1.10 total. The bat costs $1.00 more
 than the ball. How much does the ball cost?
 
@@ -34,7 +34,7 @@ Let's think step by step.
 
 **Few-shot CoT** — provide examples with reasoning chains:
 
-```
+```text
 Q: Roger has 5 tennis balls. He buys 2 cans of 3 each. How many?
 A: Roger starts with 5. He buys 2 cans × 3 = 6 balls. 5 + 6 = 11.
 The answer is 11.

@@ -144,7 +144,7 @@ This is a **binary classification** problem: given (user, ad, context), predict 
 
 ### Serving Flow
 
-```
+```text
 Ad request (10B+ /day ≈ 120K QPS peak)
   → Ad Server receives request
   → Candidate retrieval (return 100-500 candidate ads)

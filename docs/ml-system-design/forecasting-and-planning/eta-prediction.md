@@ -69,7 +69,7 @@ flowchart TD
 
 ### Ride-Sharing (Uber/Lyft)
 
-```
+```text
 Total ETA = Pickup Wait + Trip Duration
 
 Pickup Wait = f(driver_supply, demand, distance_to_nearest_driver)
@@ -78,7 +78,7 @@ Trip Duration = f(route_length, traffic, road_type, time_of_day)
 
 ### Food Delivery (DoorDash)
 
-```
+```text
 Total ETA = Pickup Wait + Prep Time + Delivery Duration + Dropoff Time
 
 Pickup Wait = time until dasher arrives at restaurant
@@ -141,7 +141,7 @@ Dropoff Time = parking, walking to door
 
 Break route into road segments. Predict speed/time for each:
 
-```
+```text
 Route ETA = Σ (segment_length_i / predicted_speed_i)
 ```
 
@@ -195,7 +195,7 @@ Key innovation: **multi-hypothesis routing** — predict multiple possible route
 
 ETA is not static — it must update as conditions change:
 
-```
+```text
 t=0: Order placed, initial ETA = 35 min
 t=5:  Dasher assigned, ETA updated = 32 min
 t=15: Food ready, ETA updated = 22 min
@@ -286,7 +286,7 @@ Non-parametric calibration: learn a monotonic function mapping predicted ETA →
 ### Conformal Prediction
 
 For prediction intervals:
-```
+```text
 1. Compute residuals on calibration set
 2. For new prediction, add interval based on residual quantile
 3. Guarantees coverage under exchangeability assumption
@@ -296,7 +296,7 @@ For prediction intervals:
 
 ## Serving Architecture
 
-```
+```text
 ┌──────────────────────────────────────────────┐
 │              ETA Service                       │
 │                                                │

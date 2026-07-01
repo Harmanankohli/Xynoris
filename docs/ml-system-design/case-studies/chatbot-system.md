@@ -171,7 +171,7 @@ This is a **multi-component conversational AI system** combining:
 
 ### Serving Flow
 
-```
+```text
 User message arrives (1M conversations/day, ~50 turns avg, ~50M turns/day ≈ 580 turns/sec)
   → Session Manager (load conversation state): ~5ms
   → Intent Classification (DeBERTa ONNX): ~10ms

@@ -131,7 +131,7 @@ Shards the sequence dimension for operations that TP can't parallelize — Layer
 
 Production training typically combines TP + PP + DP:
 
-```
+```text
 Example: 256 GPUs, 70B model
 - TP = 8 (within node, NVLink)
 - PP = 4 (across 4 nodes)

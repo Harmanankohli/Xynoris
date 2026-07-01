@@ -89,7 +89,7 @@ sequenceDiagram
 
 ### Latency Budget
 
-```
+```text
 Total auction cycle: ~100ms
 ├── Network (exchange ↔ DSP): ~30ms round trip
 ├── Bid computation (DSP internal): <10ms
@@ -124,7 +124,7 @@ A typical bid request contains:
 
 ### Fixed Bid (Baseline)
 
-```
+```text
 bid = fixed_amount  // same for every impression
 ```
 
@@ -132,7 +132,7 @@ Simple but ignores value variance. An impression likely to convert is worth more
 
 ### Target CPA (Cost Per Acquisition)
 
-```
+```text
 bid = pCVR * target_CPA
 ```
 
@@ -144,7 +144,7 @@ bid = pCVR * target_CPA
 
 ### Target ROAS (Return on Ad Spend)
 
-```
+```text
 bid = pCVR * expected_conversion_value * (1 / target_ROAS)
 ```
 
@@ -154,7 +154,7 @@ bid = pCVR * expected_conversion_value * (1 / target_ROAS)
 
 ### Maximize Conversions
 
-```
+```text
 bid = pCVR * value_per_conversion * budget_remaining / expected_opportunities_remaining
 ```
 
@@ -196,20 +196,20 @@ In **second-price auctions** (older standard), you pay the second-highest bid, s
 
 Model the probability of winning as a function of bid amount:
 
-```
+```text
 win_rate(bid) = P(competitor_max_bid < bid)
 ```
 
 The optimal shaded bid maximizes:
 
-```
+```text
 E[value - bid | win] * P(win)
 = (value - bid) * win_rate(bid)
 ```
 
 Taking the derivative and setting to zero:
 
-```
+```text
 win_rate'(bid) * (value - bid) - win_rate(bid) = 0
 ```
 
@@ -230,7 +230,7 @@ Use historical auction outcomes to estimate the distribution of competing bids. 
 
 Maintain a posterior distribution over competing bids:
 
-```
+```text
 P(competitor_bid | observed_wins, observed_losses)
 ```
 
@@ -240,7 +240,7 @@ Update the posterior with each auction result. Bid at a percentile of the poster
 
 Train a model that takes (true_value, auction_features) and outputs the optimal shaded bid:
 
-```
+```text
 shaded_bid = model(true_value, win_rate_features, competition_features, budget_state)
 ```
 
@@ -272,7 +272,7 @@ Without pacing, an advertiser with a $1000/day budget might:
 
 For each bid request, decide whether to participate:
 
-```
+```text
 participation_rate = budget_remaining / time_remaining * adjustment_factor
 random_draw < participation_rate → bid, else → skip
 ```
@@ -284,7 +284,7 @@ random_draw < participation_rate → bid, else → skip
 
 Scale all bids by a pacing multiplier:
 
-```
+```text
 adjusted_bid = base_bid * pacing_multiplier
 pacing_multiplier = f(budget_spend_rate, target_spend_rate)
 ```
@@ -296,7 +296,7 @@ pacing_multiplier = f(budget_spend_rate, target_spend_rate)
 
 Use a proportional-integral-derivative controller:
 
-```
+```text
 error = target_spend_rate - actual_spend_rate
 multiplier = Kp * error + Ki * integral(error) + Kd * d(error)/dt
 ```
@@ -313,7 +313,7 @@ multiplier = Kp * error + Ki * integral(error) + Kd * d(error)/dt
 
 Formalize pacing as a constrained optimization:
 
-```
+```text
 maximize: sum of conversion_value for won auctions
 subject to: total_spend <= daily_budget
             spend_rate smooth over time periods
@@ -321,7 +321,7 @@ subject to: total_spend <= daily_budget
 
 Solve with Lagrangian relaxation:
 
-```
+```text
 L = sum(conversion_value_i * bid_i) - lambda * (sum(bid_i * win_i) - budget)
 ```
 
@@ -369,7 +369,7 @@ Traditional bid optimization treats each auction independently. RL considers seq
 
 #### Deep Deterministic Policy Gradient (DDPG)
 
-```
+```text
 policy: state -> bid_amount (continuous)
 critic: (state, bid) -> expected_cumulative_value
 ```
@@ -380,7 +380,7 @@ Train with experience replay from historical auction data.
 
 Learn a model of the auction environment:
 
-```
+```text
 P(win | bid, competition)  // win probability model
 P(competition_t+1 | competition_t)  // competition dynamics
 ```
@@ -415,7 +415,7 @@ Your optimal bid depends on what competitors will bid. If competition is weak, y
 
 ### Auction-Level Competition Features
 
-```
+```text
 - win_rate_at_bid(current_bid) // from historical data
 - estimated_clearing_price // from recent auctions
 - num_bidders // if available from exchange

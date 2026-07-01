@@ -22,7 +22,7 @@ Entropy: `H = -Σ pᵢ log₂(pᵢ)`  (ranges 0 to log₂(K))
 where `pᵢ` is the fraction of samples belonging to class `i`.
 
 **Information gain** from a split:
-```
+```text
 Gain = I(parent) - (n_left/n)·I(left) - (n_right/n)·I(right)
 ```
 

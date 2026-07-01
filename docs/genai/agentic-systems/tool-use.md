@@ -58,7 +58,7 @@ The model decides based on context. If you ask "What's 2+2?" it answers directly
 
 ### 3. Execution Loop
 
-```
+```text
 User → LLM → [tool_call] → Runtime executes → [tool_result] → LLM → Final response
 ```
 

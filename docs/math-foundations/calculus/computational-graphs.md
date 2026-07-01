@@ -30,7 +30,7 @@ A computational graph $G = (V, E)$ encodes a function as a composition of elemen
 
 **Example**: $L = (x \cdot w + b)^2$
 
-```
+```text
         L
         |
      [square]

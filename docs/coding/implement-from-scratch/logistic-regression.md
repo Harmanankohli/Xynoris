@@ -13,7 +13,7 @@ Logistic regression is the standard binary classifier. Despite the name, it is a
 
 ## The Math
 
-```
+```text
 z = X·w + b
 ŷ = σ(z) = 1 / (1 + e⁻ᶻ)
 
@@ -21,7 +21,7 @@ Loss = -(1/m) Σ [y·log(ŷ) + (1-y)·log(1-ŷ)]   # binary cross-entropy
 ```
 
 Gradients (surprisingly clean):
-```
+```text
 ∂Loss/∂w = (1/m) Xᵀ(ŷ - y)
 ∂Loss/∂b = (1/m) Σ(ŷ - y)
 ```

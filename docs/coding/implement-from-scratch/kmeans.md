@@ -16,17 +16,17 @@ K-Means is the foundational unsupervised clustering algorithm. It partitions dat
 Given data points **x₁, ..., xₘ** and K centroids **μ₁, ..., μₖ**:
 
 **Assignment step**: For each point, assign it to the nearest centroid:
-```
+```text
 cᵢ = argmin_k ||xᵢ - μₖ||²
 ```
 
 **Update step**: Recompute each centroid as the mean of its assigned points:
-```
+```text
 μₖ = (1/|Cₖ|) Σ_{xᵢ ∈ Cₖ} xᵢ
 ```
 
 **Objective** (inertia, to minimize):
-```
+```text
 J = Σᵢ ||xᵢ - μ_{cᵢ}||²
 ```
 

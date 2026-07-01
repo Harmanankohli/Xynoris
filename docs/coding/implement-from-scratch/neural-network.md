@@ -16,7 +16,7 @@ A feedforward neural network with one hidden layer is the minimum viable deep le
 For a network with input layer (n₀), hidden layer (n₁), output layer (n₂):
 
 **Forward pass**:
-```
+```text
 Z₁ = X·W₁ + b₁       # hidden pre-activation
 A₁ = ReLU(Z₁)         # hidden activation
 Z₂ = A₁·W₂ + b₂      # output pre-activation
@@ -24,12 +24,12 @@ A₂ = softmax(Z₂)      # output probabilities
 ```
 
 **Loss** (cross-entropy for K classes):
-```
+```text
 L = -(1/m) Σᵢ Σₖ yᵢₖ log(a₂ᵢₖ)
 ```
 
 **Backward pass** (chain rule, working backwards):
-```
+```text
 dZ₂ = A₂ - Y                  # shape (m, K)
 dW₂ = A₁ᵀ·dZ₂ / m            # shape (n₁, K)
 db₂ = Σ dZ₂ / m               # shape (K,)

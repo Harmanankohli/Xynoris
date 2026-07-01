@@ -167,7 +167,7 @@ Real-time personalization is a **contextual multi-armed bandit** / **learning-to
 
 ### Serving Flow
 
-```
+```text
 Personalization request (80K QPS peak)
   → API Gateway (rate limiting, auth): ~2ms
   → Context Assembly:

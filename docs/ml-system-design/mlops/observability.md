@@ -45,7 +45,7 @@ ML observability is the ability to understand the internal state of a deployed M
 
 ### Monitoring Architecture
 
-```
+```text
 Prediction Request → Model Service → Prediction Response
          |                                    |
          v                                    v

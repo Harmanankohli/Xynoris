@@ -64,7 +64,7 @@ The model learns to align itself using explicit principles.
 4. Use (original, revised) pairs for preference training
 
 **Constitution example:**
-```
+```text
 1. Choose the response that is least harmful or unethical.
 2. Choose the response that is most helpful while being honest.
 3. Choose the response that avoids generating dangerous content.

@@ -57,7 +57,7 @@ Differential privacy (DP) provides mathematical guarantees that individual data 
 
 A mechanism M satisfies (ε, δ)-differential privacy if for any two datasets D and D' differing in one record:
 
-```
+```text
 P[M(D) ∈ S] ≤ e^ε × P[M(D') ∈ S] + δ
 ```
 

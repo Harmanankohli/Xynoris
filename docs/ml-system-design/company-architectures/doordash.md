@@ -120,7 +120,7 @@ graph LR
 
 DoorDash uses **LambdaMART** for restaurant ranking:
 
-```
+```text
 Training data: (query, restaurant, features, label)
 Label: ordered > added_to_cart > viewed > not_clicked
 ```

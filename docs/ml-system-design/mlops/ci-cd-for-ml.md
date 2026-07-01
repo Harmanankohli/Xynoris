@@ -54,7 +54,7 @@ After code is merged to main:
 
 ### Testing Pyramid for ML
 
-```
+```text
         /  E2E (shadow/canary)  \
        /  Integration (full pipeline)  \
       /  Component (data validation, training, evaluation)  \

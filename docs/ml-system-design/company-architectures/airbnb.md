@@ -65,7 +65,7 @@ graph TD
 
 Airbnb uses a **pairwise ranking model** (LambdaMART and neural variants):
 
-```
+```text
 Loss = Σ max(0, margin - (score(booked) - score(not_booked)))
 ```
 
@@ -115,7 +115,7 @@ graph TD
 
 The model predicts **booking probability at each price point**:
 
-```
+```text
 optimal_price = argmax_p(price * P(booking | price, listing, market))
 ```
 
@@ -229,7 +229,7 @@ Airbnb predicts the likelihood a guest will have a positive experience:
 
 Every host gets a composite quality score:
 
-```
+```text
 host_quality = f(response_rate, acceptance_rate, cancellation_rate, review_score, superhost_status)
 ```
 

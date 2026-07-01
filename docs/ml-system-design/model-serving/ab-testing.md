@@ -30,7 +30,7 @@ The ML twist: unlike UI changes (which affect every user the same way), model ch
 
 ### Traffic Routing
 
-```
+```text
 request → hash(user_id) % 100 → group assignment
   0–89: control (model A)
   90–99: treatment (model B)  [10% traffic]
@@ -61,7 +61,7 @@ Don't jump from 0% to 50% treatment traffic:
 
 **Sample size for detecting a difference** (binary metric):
 
-```
+```text
 n = (Z_α/2 + Z_β)² × 2 × p × (1 - p) / δ²
 ```
 
@@ -72,7 +72,7 @@ Where:
 - `δ` = minimum detectable effect (e.g., 0.01 for 1 percentage point)
 
 Example: Baseline CTR = 5%, want to detect 0.5% absolute improvement at 95% confidence/80% power:
-```
+```text
 n = (1.96 + 0.84)² × 2 × 0.05 × 0.95 / 0.005² ≈ 29,800 per group
 ```
 
@@ -80,7 +80,7 @@ n = (1.96 + 0.84)² × 2 × 0.05 × 0.95 / 0.005² ≈ 29,800 per group
 
 **Confidence interval for the difference**:
 
-```
+```text
 CI = (p_B - p_A) ± Z_α/2 × sqrt(p_A(1-p_A)/n_A + p_B(1-p_B)/n_B)
 ```
 

@@ -82,7 +82,7 @@ The randomization unit determines how users are assigned to treatment groups. Th
 
 Consistent hashing ensures deterministic assignment:
 
-```
+```text
 bucket = hash(user_id + experiment_id) % 100
 if bucket < 50: treatment
 else: control
@@ -179,7 +179,7 @@ A/B tests optimize for *learning* (which variant is best). Bandits optimize for 
 3. Serve the variant with the highest sample.
 4. Update the winning variant's distribution with the observed outcome.
 
-```
+```text
 Prior: Beta(1, 1) — uniform
 After 10 successes, 5 failures: Beta(11, 6)
 Sample from Beta(11, 6) and Beta(1, 1), pick higher
@@ -189,7 +189,7 @@ Sample from Beta(11, 6) and Beta(1, 1), pick higher
 
 Deterministic alternative: always serve the variant with the highest upper confidence bound.
 
-```
+```text
 UCB(a) = mean_reward(a) + sqrt(2 * ln(total_plays) / plays(a))
 ```
 
@@ -220,7 +220,7 @@ Every experiment monitors guardrails — metrics that should not degrade:
 
 A single composite metric that captures the experiment's net effect:
 
-```
+```text
 OEC = 0.4 × click_rate + 0.3 × session_duration + 0.3 × return_rate - 0.1 × page_load_time_penalty
 ```
 

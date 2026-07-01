@@ -87,7 +87,7 @@ This is an imbalanced classification problem — fraud is ~0.1% of transactions.
 
 **Decision Framework** — Not binary, but tiered:
 
-```
+```text
 Score Range    Decision          Volume
 ─────────────────────────────────────────
 > 0.95         Auto-block        ~0.05%
@@ -143,7 +143,7 @@ We'd use precision and recall. We want high precision so we don't block legitima
 **Feature Engineering** — Three categories:
 
 **1. Transaction Features (per-transaction)**:
-```
+```text
 - amount_log: log(transaction_amount)
 - merchant_category: one-hot encoded
 - is_international: currency mismatch between user and merchant
@@ -152,7 +152,7 @@ We'd use precision and recall. We want high precision so we don't block legitima
 ```
 
 **2. Behavioral Features (user-level, real-time aggregated)**:
-```
+```text
 - txn_count_1h: transactions in last 1 hour
 - txn_count_24h: transactions in last 24 hours
 - unique_merchants_24h: distinct merchants in last 24 hours
@@ -165,7 +165,7 @@ We'd use precision and recall. We want high precision so we don't block legitima
 ```
 
 **3. Graph Features (network-level)**:
-```
+```text
 - shared_devices_with_other_accounts: how many accounts use this device?
 - merchant_chargeback_rate: historical fraud rate at this merchant
 - card_velocity: how many transactions on this card in last hour
@@ -205,7 +205,7 @@ I'd use a **layered approach** — rules engine + ML model — rather than a sin
 
 **Layer 1: Rules Engine (Fast Path)**:
 
-```
+```text
 Hard rules (auto-block):
   - Stolen card list match
   - Velocity: > 10 transactions in 5 minutes
@@ -231,7 +231,7 @@ Rules handle ~30% of transactions with zero ML latency. They also handle known f
 | **Feature interactions** | Automatically captures feature interactions without manual engineering |
 | **Robustness** | Less sensitive to feature scaling and missing values |
 
-```
+```text
 Model Pipeline:
   Input: ~80 features (transaction + behavioral + graph)
   → LightGBM (1000 trees, max_depth=8, learning_rate=0.05)
@@ -277,7 +277,7 @@ I'd use a deep learning model — maybe an LSTM to process the sequence of trans
 
 **Real-time Scoring Pipeline**:
 
-```
+```text
 Payment Gateway
   → Transaction Enrichment Service
     → Fetch user features from Redis (~2ms)

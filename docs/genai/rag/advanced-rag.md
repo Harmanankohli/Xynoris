@@ -227,7 +227,7 @@ Advanced RAG techniques come up in system design when naive RAG fails on your qu
 | Entity-relationship queries | Graph RAG | Graph traversal + LLM |
 
 **System architecture for advanced RAG**:
-```
+```text
 Query → Query Classifier (simple/complex)
   ├── Simple → Naive RAG (fast path, ~2s)
   └── Complex → Query Decomposition → Parallel Sub-Retrieval → Merge → LLM Synthesis (~5-8s)

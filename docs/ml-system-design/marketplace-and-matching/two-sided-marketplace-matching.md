@@ -72,7 +72,7 @@ flowchart TD
 
 Classic problem: match riders to drivers to minimize total pickup time.
 
-```
+```text
 Given:
   Riders R = {r1, r2, ..., rn}
   Drivers D = {d1, d2, ..., dm}
@@ -110,7 +110,7 @@ Real-time matching can't wait for all riders to arrive:
 
 Predict the quality of a rider-driver match:
 
-```
+```text
 P(good_match | rider_features, driver_features, context)
 ```
 
@@ -130,7 +130,7 @@ Predict pickup time for each possible driver-rider pair (see [ETA Prediction](..
 
 ### Cancellation Probability
 
-```
+```text
 P(cancel | rider_features, driver_features, wait_time, ETA)
 ```
 
@@ -138,7 +138,7 @@ High cancellation probability → prefer alternative match.
 
 ### Conversion Probability (Airbnb)
 
-```
+```text
 P(booking | guest_features, listing_features, search_context)
 ```
 
@@ -171,7 +171,7 @@ flowchart LR
 
 ### Geospatial Indexing
 
-```
+```text
 Options:
 - Quadtree: Hierarchical spatial partitioning
 - H3 (Uber): Hexagonal hierarchical spatial index
@@ -197,7 +197,7 @@ When demand exceeds supply in a zone:
 
 Proactively suggest drivers move to anticipated high-demand areas:
 
-```
+```text
 Recommendation = argmax_zone (expected_demand - current_supply) * surge_multiplier
 Subject to: driver willingness, distance constraint
 ```
@@ -227,7 +227,7 @@ Matching must balance multiple goals simultaneously:
 
 ### Optimization Formulation
 
-```
+```text
 max  w1 * match_quality + w2 * driver_utilization - w3 * pickup_time
 s.t. every rider gets a match within max_wait_time
      driver workload balanced
@@ -251,7 +251,7 @@ No single solution dominates — choose based on business priorities.
 
 Two-sided marketplaces have strong network effects:
 
-```
+```text
 More drivers → shorter wait → more riders → more earnings → more drivers
 Fewer drivers → longer wait → fewer riders → less earnings → fewer drivers
 ```

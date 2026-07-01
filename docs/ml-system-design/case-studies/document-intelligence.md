@@ -143,7 +143,7 @@ This is a **multi-task system** combining several ML problems:
 
 ### Document Processing Pipeline
 
-```
+```text
 Document upload (10M/day ≈ 115 docs/sec)
   → Document parsing (OCR + layout extraction): ~1-2 sec/page
   → Document classification: ~200ms
@@ -156,7 +156,7 @@ Document upload (10M/day ≈ 115 docs/sec)
 
 ### Search & QA Serving
 
-```
+```text
 Search query (5K QPS)
   → Query embedding: ~5ms
   → Vector search (Qdrant HNSW): ~10ms for top-100

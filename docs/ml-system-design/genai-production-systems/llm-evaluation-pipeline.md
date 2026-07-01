@@ -140,7 +140,7 @@ For tasks with ground-truth answers: BLEU, ROUGE, exact match, semantic similari
 
 Show evaluators two outputs (current vs candidate) for the same input. Blind the order. Collect preference + reasoning.
 
-```
+```text
 Question: "Explain quantum computing to a 10-year-old"
 
 [ ] Response A is clearly better
@@ -199,7 +199,7 @@ graph LR
 Hand-curated, human-verified examples. Expensive to create, high signal. Size: 100-500 per task type.
 
 Structure:
-```
+```text
 evals/
 ├── golden/
 │   ├── summarization_v3.jsonl

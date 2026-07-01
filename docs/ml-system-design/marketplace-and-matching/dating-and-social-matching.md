@@ -93,7 +93,7 @@ P(right_swipe | viewer, profile) = sigmoid(
 
 ### Deep Preference Model
 
-```
+```text
 Input: viewer_features ⊕ profile_features
 Model: Multi-layer neural network
 Output: P(right swipe)
@@ -114,7 +114,7 @@ Not all users are equally popular. A naive system will show popular users to eve
 
 Borrowed from chess ratings:
 
-```
+```text
 If user A swipes right on user B:
   B's rating increases (they're desirable to A)
   A's rating adjusts based on A's selectivity
@@ -147,7 +147,7 @@ Microsoft's TrueSkill adapted for dating:
 
 A match requires **both** users to swipe right. Predict:
 
-```
+```text
 P(match) = P(A swipes right on B) × P(B swipes right on A)
 ```
 
@@ -180,7 +180,7 @@ flowchart LR
 
 ### Multi-Armed Bandit Approach
 
-```
+```text
 Each user profile is an "arm"
 Reward = reciprocal match probability
 
@@ -205,7 +205,7 @@ Strategies:
 
 ### The Problem
 
-```
+```text
 Without fairness constraints:
 - Top 10% of users (by attractiveness) get 80% of likes
 - Bottom 50% of users get very few matches
@@ -238,7 +238,7 @@ Without fairness constraints:
 
 ### Funnel Metrics
 
-```
+```text
 Profile Shown → Liked → Matched → Messaged → Conversation → Date → Relationship
 
 Conversion rates at each stage measure system quality
@@ -270,7 +270,7 @@ Conversion rates at each stage measure system quality
 
 ### New Users
 
-```
+```text
 No swipe history → no preference model
 No matches → no engagement signal
 
@@ -283,7 +283,7 @@ Solutions:
 
 ### New Profiles (Supply Side)
 
-```
+```text
 New profile has no desirability score
 No one has seen them yet
 

@@ -104,7 +104,7 @@ Hierarchical approach:
 
 Some documents genuinely belong to multiple categories:
 
-```
+```text
 Input: "I was charged twice for my subscription and the app keeps crashing"
 
 Labels:
@@ -195,7 +195,7 @@ flowchart LR
 
 ### Taxonomy Versioning
 
-```
+```text
 v1.0: Original taxonomy (50 L1 categories)
 v1.1: Added "AI Features" under "Technical" (backward compatible)
 v2.0: Merged "Billing" and "Payments" into "Financial" (breaking change)
@@ -245,7 +245,7 @@ flowchart LR
 
 ### LLM Classification Prompt Design
 
-```
+```text
 System: You are a support ticket classifier. Given the ticket text,
 classify it into the taxonomy below. Return JSON with:
 - l1_category, l2_category, l3_category

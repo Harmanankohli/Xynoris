@@ -83,7 +83,7 @@ Beyond schema, monitor the statistical properties of your data.
 
 ### PSI Calculation
 
-```
+```text
 PSI = Σ (actual_% - expected_%) × ln(actual_% / expected_%)
 
 PSI < 0.1  → No significant shift
@@ -189,7 +189,7 @@ Google's anomaly detection for ML data:
 
 ### Composite Quality Score
 
-```
+```text
 quality_score = w1 × completeness + w2 × accuracy + w3 × consistency + w4 × timeliness
 
 where w1 + w2 + w3 + w4 = 1

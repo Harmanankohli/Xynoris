@@ -133,7 +133,7 @@ graph LR
 
 **Landing page crawling:** Periodically crawl landing pages to assess quality. Challenge: pages can change after approval.
 
-```
+```text
 Crawl schedule:
 - New ads: Within 1 hour of submission
 - Active ads: Weekly
@@ -150,14 +150,14 @@ Crawl schedule:
 The ad must be relevant to what the user is searching for (or what content they're viewing).
 
 #### Exact Match
-```
+```text
 Query: "running shoes"
 Ad keyword: [running shoes]
 → Match
 ```
 
 #### Broad Match (ML-Based)
-```
+```text
 Query: "best sneakers for jogging"
 Ad keyword: [running shoes]
 → ML determines semantic relevance
@@ -196,7 +196,7 @@ graph LR
 
 ### Relevance Model Architecture
 
-```
+```text
 Input: [CLS] query [SEP] ad_title ad_description [SEP]
    ↓
 BERT Encoder
@@ -233,7 +233,7 @@ How many ads to show is a critical UX decision:
 
 Limit how often a user sees the same ad:
 
-```
+```text
 frequency_cap = {
     impressions_per_user_per_day: 3,
     impressions_per_user_per_week: 10,
@@ -361,7 +361,7 @@ graph TD
 
 ### Quality-Adjusted Ad Rank
 
-```
+```text
 Ad Rank = Bid × Quality Score × Expected Extension Impact
 ```
 
@@ -378,7 +378,7 @@ A high-quality ad can outbid a lower-quality ad even with a lower bid.
 
 In GSP auctions, the price you pay depends on Quality Score:
 
-```
+```text
 price = (next_ad_rank / your_quality_score) + $0.01
 ```
 

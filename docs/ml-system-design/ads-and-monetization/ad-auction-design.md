@@ -70,7 +70,7 @@ The dominant mechanism in search advertising (Google Ads, Microsoft Ads).
 2. Assign slots in order of Ad Rank
 3. Each advertiser pays the minimum bid needed to maintain their position
 
-```
+```text
 price_i = (ad_rank_{i+1} / quality_score_i) + $0.01
 ```
 
@@ -98,7 +98,7 @@ The theoretically optimal mechanism for multi-item auctions.
 1. Allocate ads to maximize total value (social welfare)
 2. Each advertiser pays their **externality** — the value they impose on others by participating
 
-```
+```text
 price_i = (total_value_without_i) - (total_value_of_others_with_i)
 ```
 
@@ -137,7 +137,7 @@ A's VCG price = 7.00 - 4.00 = 3.00 (but capped by slot value structure in multi-
 
 ### Second-Price (Vickrey) Auction
 
-```
+```text
 Winner: highest bidder
 Price: second-highest bid + $0.01
 ```
@@ -148,7 +148,7 @@ Price: second-highest bid + $0.01
 
 ### First-Price Auction
 
-```
+```text
 Winner: highest bidder
 Price: their own bid
 ```
@@ -184,7 +184,7 @@ Price: their own bid
 
 ### Ad Rank Formula
 
-```
+```text
 Ad Rank = Bid × Quality Score × [Expected Impact of Extensions]
 ```
 
@@ -249,7 +249,7 @@ A minimum price below which the publisher won't sell an ad impression. If no bid
 
 #### Static Reserve
 
-```
+```text
 reserve_price = f(ad_slot, page_category, user_segment)
 ```
 
@@ -257,7 +257,7 @@ Set based on historical data for each inventory type. Simple but doesn't adapt t
 
 #### Dynamic Reserve (ML-Based)
 
-```
+```text
 reserve_price = model(ad_slot, user, time, competition_level, historical_clearing_price)
 ```
 
@@ -271,7 +271,7 @@ Factors in:
 
 Theoretically optimal reserve price in a single-item auction:
 
-```
+```text
 reserve = argmax_p { p * (1 - F(p)) }
 ```
 
@@ -301,7 +301,7 @@ A single page may have multiple ad slots (e.g., top, sidebar, bottom). The aucti
 
 Users are more likely to click ads in higher positions regardless of relevance:
 
-```
+```text
 P(click | ad, position) = P(click | ad) × position_bias(position)
 ```
 
@@ -316,7 +316,7 @@ P(click | ad, position) = P(click | ad) × position_bias(position)
 
 **Approach 1: Rank by full Ad Rank, price by next-position Ad Rank**
 
-```
+```text
 Rank ads by: bid_i × quality_score_i × position_bias(position_i)
 Price for position j: (ad_rank_{j+1}) / (quality_score_j × position_bias(j))
 ```
@@ -328,7 +328,7 @@ This is the standard GSP extension for multi-slot.
 1. First, allocate ads to maximize total value (considering position bias)
 2. Then, price each slot using VCG pricing
 
-```
+```text
 price_i = (total_welfare_without_i) - (total_welfare_of_others_with_i)
 ```
 
@@ -336,7 +336,7 @@ price_i = (total_welfare_without_i) - (total_welfare_of_others_with_i)
 
 Users view ads top-to-bottom. An ad at position 1 is seen before position 2. This creates dependencies:
 
-```
+```text
 P(clicked at position j) = P(examine position j) × P(click | examined)
 P(examine j) = P(examine j-1) × (1 - P(click at j-1)) × continuation_rate
 ```
@@ -365,7 +365,7 @@ On platforms like Google Search, social feeds, and content sites, ads appear alo
 
 ### Ad Load Optimization
 
-```
+```text
 revenue(ad_load) = ad_impressions × revenue_per_impression
 user_experience(ad_load) = f(ad_load)  // decreasing function
 

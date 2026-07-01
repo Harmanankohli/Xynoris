@@ -62,7 +62,7 @@ Incentives and pricing require causal thinking:
 ### 5. Network Effects
 
 Marketplace value increases with participants:
-```
+```text
 More riders → more drivers → shorter wait → more riders (positive feedback)
 Fewer riders → fewer drivers → longer wait → fewer riders (death spiral)
 ```
@@ -137,7 +137,7 @@ Fairness should be a core design principle, not an afterthought.
 
 All marketplaces have conversion funnels:
 
-```
+```text
 Impression → Interest → Application/Request → Acceptance → Transaction → Retention
 
 Each stage has its own:

@@ -23,3 +23,11 @@ Problems requiring mathematical insight rather than standard data structures. Ke
 | Fast exponentiation | Compute x^n in O(log n) |
 | Digit extraction | Reverse integer, happy number |
 | Coordinate hashing | Detect squares, point problems |
+| GCD / LCM | Fraction simplification, cycle detection |
+| Modular inverse | Hash function design, combinatorics |
+
+## ML Connection
+
+- **Matrix rotation and transposition** appear in image augmentation pipelines and convolutional filter operations
+- **Modular arithmetic** is used in hash-based feature engineering, consistent hashing for distributed systems, and reservoir sampling
+- **Coordinate geometry** underlies bounding box calculations in object detection, IoU computation, and spatial indexing for nearest-neighbor search

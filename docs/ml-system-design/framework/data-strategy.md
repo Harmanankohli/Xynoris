@@ -82,7 +82,7 @@ flowchart LR
 
 The strongest systems fuse multiple signal types:
 
-```
+```text
 Engagement score = w1 × click + w2 × (dwell_time > 30s) + w3 × share + w4 × rating
 
 Where weights are learned from a small labeled dataset or calibrated against
@@ -176,7 +176,7 @@ Labels are the ground truth your model learns from. Noisy labels directly degrad
 
 Measure agreement between annotators using Cohen's Kappa (κ):
 
-```
+```text
 κ = (observed_agreement - expected_agreement) / (1 - expected_agreement)
 
 Interpretation:
@@ -219,7 +219,7 @@ Biases in training data propagate to model predictions. Identifying and mitigati
 
 Position bias is the most pervasive bias in recommendation and search. Users click on the first result far more often — not because it's the best, but because it's first.
 
-```
+```text
 Position bias correction:
   P(click | relevant, position) = P(click | relevant) × P(examine | position)
 

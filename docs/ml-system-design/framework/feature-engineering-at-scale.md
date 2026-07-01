@@ -107,7 +107,7 @@ The freshness requirement determines how you compute features. This is one of th
 
 This is the fundamental tension in feature engineering:
 
-```
+```text
 Freshness ←──────────────────────────────────────→ Cost
 
   Batch (daily)     NRT (minutes)     Real-time (ms)
@@ -296,7 +296,7 @@ Not all features help. At scale, you need to be deliberate about which features 
 
 Each feature has a cost. At scale, this matters:
 
-```
+```text
 Feature value = (AUC improvement × business value) - (computation cost + storage cost + latency cost)
 
 Example:

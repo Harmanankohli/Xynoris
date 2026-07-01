@@ -117,7 +117,7 @@ This is a **controlled text generation system** with personalization and quality
 - **Fine-tuning**: LoRA on 50K (brief, context, approved_content) triples to internalize brand voice.
 - **Prompt structure**:
 
-```
+```text
 You are a marketing copywriter for {brand_name}.
 
 Brand voice: {voice_description}
@@ -164,7 +164,7 @@ Generate {channel} content:
 
 ### Generation Pipeline
 
-```
+```text
 Campaign brief arrives (1 campaign → 100K+ content pieces)
   → Template selection (by channel + campaign type): <1ms
   → Segment/user batch creation (batch of 1,000): ~10ms

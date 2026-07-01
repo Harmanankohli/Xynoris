@@ -88,7 +88,7 @@ $$
 
 ### Mermaid Diagrams
 
-````
+````text
 ```mermaid
 graph TD
     A[Start] --> B[Process]

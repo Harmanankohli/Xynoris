@@ -125,7 +125,7 @@ The final fraud score is: `score = 0.6 * XGBoost_score + 0.25 * GNN_score + 0.15
 
 ### Real-Time Flow
 
-```
+```text
 Transaction arrives (10K TPS)
   → Kafka ingestion (< 5ms)
   → Parallel:

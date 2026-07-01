@@ -95,7 +95,7 @@ graph LR
 T5's pre-training objective: mask random contiguous spans (not individual tokens) and train the model to output the masked spans separated by sentinel tokens. This is a form of denoising autoencoding.
 
 **Example:**
-```
+```text
 Input:  "The <X> brown fox <Y> over the lazy dog"
 Output: "<X> quick <Y> jumped <Z>"
 ```
@@ -122,7 +122,7 @@ Designed for code models. Transform each training example by splitting it into t
 - **PSM**: Prefix + Suffix → Middle (the model sees prefix, then suffix, then generates middle)
 - **SPM**: Suffix + Prefix → Middle (suffix first, then prefix, then generate)
 
-```
+```text
 Original: def hello():\n    print("world")\n    return True
 FIM (PSM): <PRE> def hello():\n <SUF>\n    return True <MID> print("world")
 ```

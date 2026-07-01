@@ -38,6 +38,6 @@ def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
 
 ## ML Connection
 
-- Time-range feature engineering
-- Event overlap detection
-- Scheduling in ML pipelines
+- **Time-range feature engineering**: computing overlap counts between user sessions or event windows
+- **Event overlap detection**: finding concurrent requests in serving systems, detecting conflicting scheduled training jobs
+- **Scheduling in ML pipelines**: allocating GPU time slots, managing data processing windows, coordinating distributed training across time intervals

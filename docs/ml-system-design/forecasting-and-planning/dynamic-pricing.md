@@ -72,7 +72,7 @@ flowchart TD
 
 ### Supply-Demand Imbalance
 
-```
+```text
 Surge Multiplier = f(demand, supply, time, location)
 
 If demand/supply ratio > threshold → apply surge
@@ -127,7 +127,7 @@ def compute_surge(demand, supply, base_multiplier=1.0):
 
 ### Expected Marginal Seat Revenue (EMSR)
 
-```
+```text
 For each fare class j:
     EMSR_j = p_j * P(demand_j > seats_remaining)
 
@@ -148,7 +148,7 @@ Traditional revenue management uses historical booking curves. ML adds:
 
 ### Definition
 
-```
+```text
 Price Elasticity of Demand (PED) = % change in quantity / % change in price
 
 PED < -1: Elastic (price-sensitive)
@@ -193,7 +193,7 @@ Naive correlation between price and demand is **biased**:
 
 ### Design Considerations
 
-```
+```text
 Randomization unit:
 - User-level: Simple, but network effects
 - Market-level: Better for network effects, needs more data
@@ -242,7 +242,7 @@ Randomization unit:
 
 ### Monitoring
 
-```
+```text
 Competitor Price Tracker:
 1. Scrape competitor prices (legally, respecting ToS)
 2. Match products across competitors
@@ -277,7 +277,7 @@ Different prices for different customers based on their predicted willingness to
 
 ### Ethical Framework
 
-```
+```text
 Acceptable:
 - Segment-based pricing (new vs returning customers)
 - Volume discounts

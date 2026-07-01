@@ -22,7 +22,7 @@ Think of prompting like giving instructions to a highly capable but literal-mind
 
 Zero-shot provides only the task description with no examples. The model relies entirely on pre-trained knowledge.
 
-```
+```text
 Classify the sentiment of this review as positive or negative:
 "The food was amazing but the service was terrible."
 ```
@@ -35,7 +35,7 @@ This works when the task aligns with patterns the model saw during pre-training.
 
 Few-shot prepends $k$ input-output examples before the actual query. The model infers the task pattern from these demonstrations.
 
-```
+```text
 Classify the sentiment:
 
 Review: "Loved every minute!" -> positive
@@ -49,7 +49,7 @@ The number of examples $k$ typically ranges from 2 to 8. More examples help with
 
 Role prompting assigns the model a persona or expertise domain via a system message or initial instruction.
 
-```
+```text
 You are a senior ML engineer at Google with 10 years of experience
 in recommendation systems. Evaluate this architecture proposal...
 ```

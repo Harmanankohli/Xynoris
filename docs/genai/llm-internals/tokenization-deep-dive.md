@@ -39,7 +39,7 @@ Think of tokenization as building a compression dictionary for text. A character
 
 **Example**: Given merges `('e', 's') → 'es'`, `('th', 'e') → 'the'`, `('es', 't') → 'est'`:
 
-```
+```text
 "test" → ['t', 'e', 's', 't']
        → ['t', 'es', 't']          (merge 'e'+'s')
        → ['t', 'es', 't']          ('th' not found, skip)

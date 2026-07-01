@@ -157,7 +157,7 @@ Every training run must record: git commit hash, dependency versions (`requireme
 
 ### The Reproducibility Checklist
 
-```
+```text
 [ ] Data version hash recorded
 [ ] Code commit hash recorded
 [ ] All hyperparameters logged
@@ -188,7 +188,7 @@ Split data across GPUs, replicate the model on each GPU:
 
 Split the model layers across GPUs:
 
-```
+```text
 GPU 0: Layers 1-8
 GPU 1: Layers 9-16
 GPU 2: Layers 17-24
@@ -201,7 +201,7 @@ Data flows through the pipeline; each GPU processes its layers and passes activa
 
 Split individual layers (matrices) across GPUs. Used for attention heads in transformers:
 
-```
+```text
 GPU 0: Attention heads 1-8
 GPU 1: Attention heads 9-16
 ```

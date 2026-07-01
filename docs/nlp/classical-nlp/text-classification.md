@@ -295,7 +295,7 @@ class MultinomialNB:
 
 - **[TF-IDF & Bag of Words](tfidf-bow.md)**: TF-IDF features are the standard input for classical text classifiers. Understanding TF-IDF is a prerequisite for understanding the classical pipeline.
 - **[Named Entity Recognition](named-entity-recognition.md)**: NER is per-token classification, while text classification is per-document. Both use similar modeling approaches but different output structures.
-- **[BERT Family](../../language-models/bert-family.md)**: BERT and its variants are the standard backbone for text classification. The `[CLS]` token's representation is designed specifically for this task.
+- **[BERT Family](../language-models/bert-family.md)**: BERT and its variants are the standard backbone for text classification. The `[CLS]` token's representation is designed specifically for this task.
 - **[Logistic Regression](../../ml-fundamentals/supervised-learning/logistic-regression.md)**: Logistic regression is the workhorse classifier for TF-IDF features in text classification.
 - **[Classification Metrics](../../ml-fundamentals/evaluation-metrics/classification-metrics.md)**: Precision, recall, F1, and confusion matrices are essential for evaluating text classifiers, especially with imbalanced data.
 - **[Transfer Learning](../../deep-learning/training-practices/transfer-learning.md)**: Fine-tuning pre-trained language models for text classification is the canonical example of transfer learning in NLP.

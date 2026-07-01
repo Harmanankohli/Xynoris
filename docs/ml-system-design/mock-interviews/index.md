@@ -15,7 +15,7 @@ Timed, step-by-step scripts simulating real ML system design interviews — 30-m
 
 ### Practice Protocol
 
-```
+```text
 Step 1: Pick a scenario (start with 30-min if new to system design)
 Step 2: Set a timer for the exact duration
 Step 3: Talk out loud — record yourself (audio or video)

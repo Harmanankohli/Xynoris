@@ -115,7 +115,7 @@ flowchart LR
 
 ### Temporal Modeling
 
-```
+```text
 Clip-level classification:
   [f1, f2, ..., f16] → Video Transformer → Action label
 

@@ -59,7 +59,7 @@ An experiment record captures five categories of information:
 
 Structure experiments into a hierarchy:
 
-```
+```text
 Project: churn-prediction
   Experiment: baseline-logistic-regression
     Run: lr-0.001-batch-32-20240115

@@ -188,7 +188,7 @@ After ranking, the top 100 posts may be dominated by a single content type, crea
 
 The feed must mix different content types with controlled ratios:
 
-```
+```text
 For each feed position (1-30):
     if position is ad_slot:
         Select from ad candidates (highest bid × relevance)

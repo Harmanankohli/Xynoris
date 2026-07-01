@@ -91,7 +91,7 @@ graph TD
 
 **Message passing:** Each atom aggregates information from its neighbors iteratively. After K layers, each atom embedding captures the K-hop neighborhood.
 
-```
+```text
 h_v^(k) = UPDATE(h_v^(k-1), AGGREGATE({h_u^(k-1) : u ∈ N(v)}))
 ```
 

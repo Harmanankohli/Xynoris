@@ -273,7 +273,7 @@ class SimpleLSTM:
 
 - **[Transformers](transformers.md)**: Transformers replaced RNNs by processing all positions in parallel via self-attention, eliminating the sequential bottleneck.
 - **[Attention Mechanisms](attention-mechanisms.md)**: Attention was originally developed to help RNNs handle long sequences by allowing direct access to any encoder hidden state.
-- **[Regularization](../ml-fundamentals/regularization.md)**: Recurrent dropout (applying dropout to the same positions across time steps) is essential for RNN generalization.
+- **[Regularization](../../ml-fundamentals/regularization.md)**: Recurrent dropout (applying dropout to the same positions across time steps) is essential for RNN generalization.
 - **[Autoencoders & VAEs](autoencoders-vaes.md)**: Sequence-to-sequence autoencoders use RNN encoder-decoder pairs for text generation and compression.
 
 ## Knowledge Check

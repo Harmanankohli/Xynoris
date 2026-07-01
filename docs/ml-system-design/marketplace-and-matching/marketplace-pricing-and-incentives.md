@@ -73,7 +73,7 @@ flowchart TD
 
 ### What Is Take Rate?
 
-```
+```text
 Take Rate = Marketplace Fee / Transaction Value
 
 Example: Uber takes 25% of ride fare
@@ -93,7 +93,7 @@ Example: Uber takes 25% of ride fare
 
 ### ML for Take Rate Optimization
 
-```
+```text
 Optimize: take_rate to maximize total_revenue
 
 total_revenue = take_rate × transaction_volume × avg_transaction_value
@@ -167,7 +167,7 @@ flowchart LR
 
 ### Personalized Pricing
 
-```
+```text
 P(convert | user, promo_type, discount_amount)
 
 Optimize: promo_type and discount_amount per user
@@ -182,7 +182,7 @@ Subject to: total budget constraint
 
 Did the incentive **cause** the behavior, or would it have happened anyway?
 
-```
+```text
 Naive estimate: ROI = revenue_from_incentivized / incentive_cost
 Problem: Incentivized users might have converted anyway
 ```
@@ -199,7 +199,7 @@ Problem: Incentivized users might have converted anyway
 
 ### A/B Testing Incentives
 
-```
+```text
 Treatment group: Receives incentive
 Control group: No incentive (or different incentive)
 
@@ -211,7 +211,7 @@ Measure:
 
 ### Budget Optimization
 
-```
+```text
 max  Σ_i ROI_i * budget_i      # Total return
 s.t. Σ_i budget_i ≤ total_budget  # Budget constraint
      budget_i ≥ min_budget         # Minimum per segment
@@ -225,7 +225,7 @@ s.t. Σ_i budget_i ≤ total_budget  # Budget constraint
 
 ### Predict Supply-Side Churn
 
-```
+```text
 P(churn in next 30 days | features)
 
 Features:
@@ -249,7 +249,7 @@ Features:
 
 ### ML Model
 
-```
+```text
 Model: Gradient boosted trees (tabular features)
 Output: P(churn) per provider per period
 Evaluation: AUC-ROC, precision at high recall
@@ -286,7 +286,7 @@ flowchart TD
 
 ### Optimization Problem
 
-```
+```text
 max  w1*revenue + w2*growth + w3*quality + w4*fairness
 s.t. total_incentive_budget ≤ B
      take_rate ∈ [min_rate, max_rate]

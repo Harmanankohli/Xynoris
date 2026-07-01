@@ -158,7 +158,7 @@ flowchart TD
 
 ### Architecture
 
-```
+```text
 Standard (single-label):
   Image → Backbone → GlobalAvgPool → FC → Softmax → [class_1, ..., class_N]
   (one-hot, mutually exclusive)

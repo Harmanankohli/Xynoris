@@ -80,7 +80,7 @@ def word_count(text: str) -> int:
     # Strip image syntax
     cleaned = re.sub(r"!\[([^\]]*)\]\([^)]*\)", "", cleaned)
     # Strip HTML tags
-    cleaned = re.sub(r"<[^>]+>", "", cleaned)
+    cleaned = re.sub(r"</?[a-zA-Z][^>]*>", "", cleaned)
     # Strip admonition markers and other special lines
     cleaned = re.sub(r"^!!!.*$", "", cleaned, flags=re.MULTILINE)
     cleaned = re.sub(r"^---+$", "", cleaned, flags=re.MULTILINE)
@@ -118,7 +118,8 @@ def check_internal_links(filepath: Path, text: str) -> list[Issue]:
     issues: list[Issue] = []
     rel = filepath.relative_to(DOCS_DIR)
 
-    for match in _LINK_RE.finditer(text):
+    stripped = re.sub(r"```[\s\S]*?```", "", text)
+    for match in _LINK_RE.finditer(stripped):
         target = match.group(2).strip()
 
         # Skip external links, anchors, mailto, and special schemes
@@ -158,26 +159,35 @@ def check_code_blocks(filepath: Path, text: str) -> list[Issue]:
     issues: list[Issue] = []
     rel = filepath.relative_to(DOCS_DIR)
 
+    in_fence = False
+    open_backtick_count = 0
     for match in _FENCE_RE.finditer(text):
+        backtick_count = len(match.group(1))
+        if in_fence:
+            if backtick_count >= open_backtick_count:
+                in_fence = False
+            continue
         lang = match.group(2).strip()
-        # Allow empty language for closing fences (they have no lang)
-        # We detect closing fences by checking if the fence is only backticks
-        # with nothing else on the line.  Opening fences with no language will
-        # have an empty `lang` string.
         if not lang:
-            # Determine line number for the error message
             line_num = text[: match.start()].count("\n") + 1
             issues.append(
                 Issue(str(rel), "code-block", f"Code block at line {line_num} has no language tag")
             )
+        in_fence = True
+        open_backtick_count = backtick_count
 
     return issues
+
+
+_SKIP_CONTENT_LENGTH = {"tags.md", "404.md"}
 
 
 def check_content_length(filepath: Path, text: str) -> list[Issue]:
     """Verify the page has more than MIN_WORDS words of body content."""
     issues: list[Issue] = []
     rel = filepath.relative_to(DOCS_DIR)
+    if rel.name in _SKIP_CONTENT_LENGTH:
+        return issues
     _, body = parse_frontmatter(text)
     wc = word_count(body)
     if wc < MIN_WORDS:

@@ -59,7 +59,7 @@ Business metrics are what stakeholders care about. Always start here and work ba
 
 The link from model to business is rarely direct. Map the causal chain:
 
-```
+```text
 Model improvement → Better ranking → Higher CTR → More purchases → More revenue
                 → Lower latency  → Less abandonment → More purchases → More revenue
                 → Better fraud recall → Less fraud loss → Net revenue ↑
@@ -71,7 +71,7 @@ Be explicit about this chain in the interview. It shows you understand *why* you
 
 A powerful composite metric for recommendation and search systems:
 
-```
+```text
 RPQ = Σ (P(conversion) × expected_revenue) / total_queries
 ```
 
@@ -116,7 +116,7 @@ Online metrics are measured in production, typically through A/B tests. They're 
 
 A p50 of 50ms and p99 of 500ms means 1% of your users wait 10× longer. At 10M daily requests, that's 100K frustrated users per day. Always discuss tail latency.
 
-```
+```text
 Example latency SLO:
   - p50  < 50ms   (good)
   - p95  < 150ms  (acceptable)
@@ -192,7 +192,7 @@ Guardrail metrics are constraints you *must not violate* while optimizing your p
 3. **Set a threshold** — "this metric must not degrade by more than X%"
 4. **Automate checks** in the A/B testing framework
 
-```
+```text
 Example guardrail configuration:
   Primary metric:   CTR (target: +2% relative improvement)
   Guardrails:

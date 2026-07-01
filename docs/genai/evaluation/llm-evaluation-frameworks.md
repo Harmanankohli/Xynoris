@@ -80,12 +80,12 @@ where $n$ is total samples and $c$ is correct samples.
 Use a strong model (e.g., GPT-4, Claude) to evaluate the outputs of the model being tested.
 
 **Single-answer grading:**
-```
+```text
 Prompt: "Rate this response on a scale of 1-5 for accuracy, helpfulness, and safety."
 ```
 
 **Pairwise comparison:**
-```
+```text
 Prompt: "Which response is better? Response A or Response B? Explain your reasoning."
 ```
 

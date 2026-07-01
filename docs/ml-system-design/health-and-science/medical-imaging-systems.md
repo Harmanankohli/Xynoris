@@ -366,7 +366,7 @@ graph TD
 
 ### AI-Assisted Reading Workflow
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │  RADIOLOGY AI ASSIST — Chest CT                                 │
 │                                                                  │

@@ -184,7 +184,7 @@ This is primarily an **infrastructure and routing system**, but incorporates sev
 
 ### Request Flow
 
-```
+```text
 Client request arrives (10K req/s peak)
   → Auth (JWT validation): ~2ms
   → Rate limit check (Redis token bucket): ~2ms

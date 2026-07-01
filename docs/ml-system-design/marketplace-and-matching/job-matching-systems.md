@@ -75,7 +75,7 @@ flowchart TD
 
 Unlike one-sided recommendation, job matching has **two decision-makers**:
 
-```
+```text
 Candidate applies → Employer reviews → Both must say yes
 
 Relevance = P(candidate applies) × P(employer hires | application)
@@ -122,7 +122,7 @@ skill_embedding = {
 
 Sequence of roles encodes career progression:
 
-```
+```text
 Junior Engineer → Senior Engineer → Staff Engineer → Engineering Manager
 ```
 
@@ -183,7 +183,7 @@ flowchart LR
 
 ### Model Architecture
 
-```
+```text
 Option 1: Dual Encoder
   - Separate encoders for candidate and job
   - Fast inference (precompute embeddings)
@@ -240,7 +240,7 @@ flowchart LR
 
 ### Job Change Prediction
 
-```
+```text
 Input: Sequence of (role, company, duration, skills) tuples
 Output: Next likely role, company, timing
 
@@ -283,7 +283,7 @@ Model: Transformer or LSTM over career sequence
 
 ### Fairness Metrics
 
-```
+```text
 Demographic Parity: P(recommended | group A) = P(recommended | group B)
 Equal Opportunity: P(recommended | qualified, group A) = P(recommended | qualified, group B)
 ```
@@ -305,7 +305,7 @@ Equal Opportunity: P(recommended | qualified, group A) = P(recommended | qualifi
 
 ### Funnel Optimization
 
-```
+```text
 Impression → Click → Application → Review → Interview → Offer → Hire
 
 Each stage has its own conversion model.

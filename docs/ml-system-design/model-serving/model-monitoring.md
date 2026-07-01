@@ -61,7 +61,7 @@ Not every drift warrants an alert. Design a tiered system:
 
 **Population Stability Index (PSI)**:
 
-```
+```text
 PSI = Σ (p_i - q_i) × ln(p_i / q_i)
 ```
 
@@ -69,7 +69,7 @@ Where p_i is the production distribution proportion in bin i, q_i is the trainin
 
 **Jensen-Shannon Divergence**:
 
-```
+```text
 JSD(P || Q) = 0.5 × KL(P || M) + 0.5 × KL(Q || M)
 where M = 0.5 × (P + Q)
 ```
@@ -78,7 +78,7 @@ Bounded in [0, 1], symmetric, and always finite — preferred over KL divergence
 
 **KS Statistic** (for continuous features):
 
-```
+```text
 D = max|F_production(x) - F_training(x)|
 ```
 
@@ -86,7 +86,7 @@ The maximum absolute difference between empirical CDFs. Reject null (no drift) i
 
 **Windowed monitoring** (exponential moving average for smoothed metrics):
 
-```
+```text
 EMA_t = α × metric_t + (1 - α) × EMA_{t-1}
 ```
 

@@ -39,7 +39,7 @@ For LLM streaming, **SSE is the default choice**. The server pushes tokens; the 
 
 The LLM API returns a stream of chunks, each containing one or more tokens:
 
-```
+```text
 data: {"choices":[{"delta":{"content":"Hello"}}]}
 data: {"choices":[{"delta":{"content":" world"}}]}
 data: {"choices":[{"delta":{"content":"!"}}]}
@@ -72,7 +72,7 @@ sequenceDiagram
 
 When streaming structured JSON, you accumulate partial JSON strings. Each partial is *not* valid JSON yet:
 
-```
+```text
 chunk 1: '{"name":'
 chunk 2: '"Alice",'
 chunk 3: '"age":'
@@ -85,7 +85,7 @@ Only parse after the stream completes. With constrained decoding, the final pars
 
 Tool calls stream as deltas too — partial function names and partial JSON arguments:
 
-```
+```text
 data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"name":"get_wea"}}]}}]}
 data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"name":"ther","arguments":""}}]}}]}
 data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"ci"}}]}}]}

@@ -54,7 +54,7 @@ Generate instruction-following data from a small seed set of human-written tasks
 6. Add back to the task pool and repeat
 
 **Prompt template:**
-```
+```text
 Here are some tasks:
 1. {seed_task_1}
 2. {seed_task_2}

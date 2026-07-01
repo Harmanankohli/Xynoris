@@ -75,7 +75,7 @@ flowchart TD
 
 ### Safety Stock Formula (ML-Enhanced)
 
-```
+```text
 Safety Stock = Z_α * √(LT * σ²_d + d̄² * σ²_LT)
 
 Where:
@@ -90,7 +90,7 @@ Traditional approach uses historical averages. ML approach predicts each compone
 
 ### Multi-Echelon Inventory
 
-```
+```text
 Supplier → Regional DC → Local DC → Store → Customer
 
 Each stage holds inventory. Optimize globally, not locally.
@@ -146,7 +146,7 @@ Classic operations research problem: find optimal routes for a fleet of vehicles
 
 ### ML + OR Hybrid Approach
 
-```
+```text
 ┌─────────────────────────────────────────┐
 │           ML Layer                       │
 │  • Predict delivery times per segment    │
@@ -184,7 +184,7 @@ Lead time = time from placing an order to receiving goods. Variability is the re
 
 ### Model Approach
 
-```
+```text
 Predict: P(lead_time_days | features)
 
 Output: Point estimate + distribution (for safety stock)
@@ -218,7 +218,7 @@ Short-term demand signal detection using real-time data:
 
 ML model to predict supplier reliability:
 
-```
+```text
 Risk Score = f(
     delivery_delay_history,
     quality_rejection_rate,

@@ -23,7 +23,7 @@ Imagine you're tutoring a student who's never seen a particular type of word pro
 
 A $k$-shot prompt consists of $k$ demonstration pairs $(x_i, y_i)$ followed by the query $x_{k+1}$:
 
-```
+```text
 Input: "This movie was fantastic!" -> Output: positive
 Input: "Terrible waste of time." -> Output: negative
 Input: "The cinematography was stunning but the plot was thin." -> Output:
@@ -63,7 +63,7 @@ Example order significantly impacts performance. The **recency bias** in transfo
 
 The format of demonstrations matters as much as content:
 
-```
+```text
 # Good: clear delimiter, consistent structure
 Review: "Great product!" -> Sentiment: positive
 Review: "Awful experience." -> Sentiment: negative

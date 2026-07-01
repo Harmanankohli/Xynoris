@@ -110,7 +110,7 @@ The registry is the metadata layer — it does not store feature values, but sto
 
 Feature lineage answers: "Where did this feature come from, and what breaks if I change the source?" A lineage graph tracks:
 
-```
+```text
 raw_events → filtered_purchases → user_purchase_count_7d → churn_model_v3
 ```
 

@@ -318,8 +318,8 @@ class VAECell:
 - **[Transformers](transformers.md)**: VAE-Transformer hybrids are used for text generation, dialogue systems, and music generation.
 - **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: Sequence VAEs use RNN encoders and decoders for text and time series generation.
 - **[Graph Neural Networks](graph-neural-networks.md)**: Graph VAEs and VGAEs learn node embeddings for link prediction and graph generation.
-- **[Regularization](../ml-fundamentals/regularization.md)**: The KL term in VAEs acts as a regularizer on the latent space, analogous to weight decay in supervised learning.
-- **[Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)**: Autoencoders are a nonlinear generalization of PCA. With a linear encoder and decoder and MSE loss, a vanilla autoencoder learns the same subspace as PCA.
+- **[Regularization](../../ml-fundamentals/regularization.md)**: The KL term in VAEs acts as a regularizer on the latent space, analogous to weight decay in supervised learning.
+- **[Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)**: Autoencoders are a nonlinear generalization of PCA. With a linear encoder and decoder and MSE loss, a vanilla autoencoder learns the same subspace as PCA.
 - **[Information-Theoretic ML](../../math-foundations/information-theory/information-theoretic-ml.md)**: Full ELBO derivation, variational inference theory, and the information-theoretic interpretation of the VAE objective.
 
 ## Knowledge Check

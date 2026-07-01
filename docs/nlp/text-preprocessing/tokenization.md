@@ -66,7 +66,7 @@ The dominant approach in modern NLP. Splits text into units between characters a
 **Key insight:** A small vocabulary (30K–50K) can represent virtually any text by composing subword units. The algorithm learns which splits are most efficient from the training corpus.
 
 **Example with BPE:**
-```
+```text
 "tokenization" → ["token", "ization"]
 "tokenize"     → ["token", "ize"]
 "tokens"       → ["token", "s"]
@@ -203,7 +203,7 @@ print(output.ids)      # [4521, 892, 31, 7734, 2019]
 
 - **[Subword Methods](subword-methods.md)**: Deep dive into BPE, WordPiece, and SentencePiece algorithms — the specific algorithms that implement subword tokenization.
 - **[Embeddings](embeddings.md)**: How token IDs get mapped to dense vectors. Tokenization determines the embedding table size.
-- **[BERT Family](../../language-models/bert-family.md)**: BERT's WordPiece tokenizer handles OOV differently from GPT's BPE, with implications for downstream performance.
+- **[BERT Family](../language-models/bert-family.md)**: BERT's WordPiece tokenizer handles OOV differently from GPT's BPE, with implications for downstream performance.
 - **[Text Preprocessing](../index.md)**: Tokenization is typically the first step in any NLP pipeline, before lowercasing, stemming, or other normalization.
 
 ## Knowledge Check

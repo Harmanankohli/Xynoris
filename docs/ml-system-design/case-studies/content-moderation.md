@@ -139,7 +139,7 @@ Additionally, it's a **cascaded system** — lightweight models filter obvious c
 
 ### Serving Flow
 
-```
+```text
 Content upload (500K items/min ≈ 8.3K items/sec)
   → Content ingestion (Kafka): ~10ms
   → Parallel processing:

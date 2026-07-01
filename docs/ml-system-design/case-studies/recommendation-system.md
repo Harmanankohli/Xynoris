@@ -118,7 +118,7 @@ Run three recall strategies in parallel, each returning ~500 candidates:
 
 ### Serving Architecture
 
-```
+```text
 User Request (100K QPS)
     → API Gateway (rate limiting, auth)
     → User Feature Fetch (Redis, <5ms p99)

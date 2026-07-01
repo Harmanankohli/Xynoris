@@ -142,7 +142,7 @@ We'd measure accuracy — whether the answer is correct. We could also look at u
 
 **Document Processing Pipeline**:
 
-```
+```text
 Source Systems (Confluence, Drive, Slack, Email, Code Docs)
   → Connectors (crawl/API)
   → Document Parser
@@ -242,7 +242,7 @@ We'd split documents into chunks of 500 tokens, embed them with an embedding mod
 Naive top-K vector search isn't enough. I'd use a multi-stage retrieval pipeline.
 
 **Stage 1: Query Understanding**:
-```
+```text
 User Query: "What did the VP of Engineering say about Q4 roadmap?"
   → Query Classification: multi-hop, factual
   → Query Decomposition:
@@ -261,7 +261,7 @@ User Query: "What did the VP of Engineering say about Q4 roadmap?"
 | **Metadata Filter** | Access control, recency, source type | Pre-filter on vector DB |
 
 **Merge**: Reciprocal Rank Fusion (RRF)
-```
+```text
 RRF_score(d) = Σ 1 / (k + rank_i(d))   for each retrieval path i
 k = 60 (standard smoothing parameter)
 ```
@@ -295,7 +295,7 @@ From the top 10 re-ranked chunks, assemble the context for the LLM:
 
 For complex queries that require information from multiple documents:
 
-```
+```text
 Approach: Iterative Retrieval
   Round 1: Retrieve initial set based on full query
   Round 2: Identify gaps → generate sub-queries → retrieve additional context
@@ -374,7 +374,7 @@ Answer based only on the context above. Cite your sources."""
 
 **Hallucination Mitigation** — Layered defense:
 
-```
+```text
 Layer 1: Prompt engineering (system prompt instructs no hallucination)
 Layer 2: Context-only instruction (don't use parametric knowledge)
 Layer 3: Faithfulness verification (post-generation check)
@@ -417,7 +417,7 @@ We'd pass the retrieved chunks to GPT-4 with a prompt like "Answer the question 
 
 **System Architecture**:
 
-```
+```text
 User Interface (Slack bot / Web app / API)
   → API Gateway (auth, rate limiting)
   → Query Service
@@ -449,7 +449,7 @@ User Interface (Slack bot / Web app / API)
 | **Document chunk cache** | Frequently accessed chunks | ~60% | 1 hour |
 
 **Streaming for Better UX**:
-```
+```text
 Instead of waiting for the full response:
   → Stream tokens from the LLM as they're generated
   → First token in < 2 seconds
@@ -467,7 +467,7 @@ Instead of waiting for the full response:
 | Prompt compression | Reduce context tokens without losing information |
 
 **Model Routing**:
-```
+```text
 Query Complexity Classifier:
   → Simple factual: Llama 8B (fast, cheap)
   → Complex reasoning: Llama 70B (slower, better)
@@ -500,7 +500,7 @@ We'd deploy the LLM behind a REST API. When a user asks a question, we'd retriev
 
 **Automated Evaluation Pipeline**:
 
-```
+```text
 Weekly Evaluation Run:
   → Sample 500 queries from production logs
   → Run through RAG pipeline
@@ -532,7 +532,7 @@ Weekly Evaluation Run:
 | Document staleness | Avg age of indexed documents | > 7 days |
 
 **Feedback Loop**:
-```
+```text
 User Feedback (thumbs up/down)
   → Downvoted answers reviewed by humans
   → Identify failure mode: retrieval miss? hallucination? outdated info?

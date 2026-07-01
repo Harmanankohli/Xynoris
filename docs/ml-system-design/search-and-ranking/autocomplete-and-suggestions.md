@@ -45,7 +45,7 @@ graph LR
 
 A trie (prefix tree) stores all known queries and enables fast prefix lookup.
 
-```
+```text
 Trie structure:
 root
 ├── n
@@ -108,7 +108,7 @@ Elasticsearch and Lucene use FSTs for autocomplete. An FST is a deterministic ac
 
 ### Query Log Processing
 
-```
+```text
 Raw query logs (10B queries/month)
   → Normalize (lowercase, trim, Unicode normalize)
   → Deduplicate and count frequencies
@@ -120,7 +120,7 @@ Raw query logs (10B queries/month)
 
 ### Scoring Formula
 
-```
+```text
 suggestion_score = α × log(frequency)
                  + β × recency_boost(age)
                  + γ × click_through_rate
@@ -237,7 +237,7 @@ graph LR
 
 Don't show 10 variations of the same query:
 
-```
+```text
 Bad:  "nike shoes", "nike shoe", "nike shoes men", "nike shoes women", ...
 Good: "nike shoes", "nike air max", "nike running shoes", "nike store near me", ...
 ```
@@ -279,7 +279,7 @@ Good: "nike shoes", "nike air max", "nike running shoes", "nike store near me", 
 
 ### LLM Integration Pattern
 
-```
+```text
 User types: "best laptop for"
   → Traditional autocomplete: "best laptop for college", "best laptop for gaming"
   → LLM-powered: "best laptop for college students 2024",

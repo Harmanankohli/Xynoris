@@ -135,7 +135,7 @@ This is a **Retrieval-Augmented Generation (RAG)** pipeline with four core ML co
 - **Model**: GPT-4o (API) or self-hosted Llama-3-70B with 4-bit AWQ quantization.
 - **Prompt template**:
 
-```
+```text
 You are an enterprise search assistant. Answer the user's question using ONLY the provided sources.
 Cite each claim with [1], [2], etc. If the sources don't contain the answer, say "I don't have enough information."
 
@@ -155,7 +155,7 @@ Answer:
 
 ### Request Flow
 
-```
+```text
 User query arrives (1,000 concurrent users, ~10 req/s avg, ~100 req/s peak)
   → Query rewrite (expand acronyms, correct typos): ~50ms
   → Dense retrieval (Qdrant ANN, top-20): ~15ms

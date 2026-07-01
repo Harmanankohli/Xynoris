@@ -13,7 +13,7 @@ The Transformer block is the core repeatable unit of the Transformer architectur
 
 ## Architecture
 
-```
+```text
 Input X
    |
    ├──→ LayerNorm → MultiHeadAttention → + (residual) → H₁

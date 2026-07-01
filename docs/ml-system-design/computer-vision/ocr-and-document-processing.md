@@ -131,7 +131,7 @@ flowchart LR
 
 ### Template-Free Extraction Model
 
-```
+```text
 OCR output:
   "ACME Corp"
   "Date: 01/15/2024"
@@ -201,7 +201,7 @@ flowchart LR
 
 ### VLM Prompt Design
 
-```
+```text
 System: Extract structured data from this receipt/invoice image.
 Return JSON with fields:
 - vendor_name, vendor_address

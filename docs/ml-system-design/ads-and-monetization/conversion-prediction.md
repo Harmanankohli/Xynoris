@@ -92,7 +92,7 @@ When a user clicks an ad, we don't immediately know if they'll convert. Conversi
 
 Wait for the full attribution window before labeling. Problem: training data is always T days stale.
 
-```
+```text
 For click at time t:
     Wait until t + attribution_window
     Label = 1 if conversion observed, else 0
@@ -105,7 +105,7 @@ For click at time t:
 
 Account for the fact that recent clicks have incomplete observation windows:
 
-```
+```text
 loss = (1/w_i) * L(y_hat_i, y_i)
 
 where w_i = P(observation complete for click i)
@@ -117,7 +117,7 @@ Clicks near the end of the training window are downweighted because we haven't f
 
 Model the conversion as a survival analysis problem:
 
-```
+```text
 P(conversion by time t | click) = 1 - exp(-integral of hazard rate from 0 to t)
 ```
 
@@ -139,7 +139,7 @@ Combine to get unbiased conversion probability.
 
 A user's journey to conversion often involves multiple ad touches:
 
-```
+```text
 Day 1: See display ad (impression)
 Day 3: Click search ad
 Day 5: See social ad (impression)
@@ -164,7 +164,7 @@ Which touch gets credit for the conversion?
 
 The Shapley value from cooperative game theory assigns credit based on marginal contribution:
 
-```
+```text
 phi_i = sum over all subsets S not containing i of:
     (|S|! * (n-|S|-1)! / n!) * [v(S union {i}) - v(S)]
 ```
@@ -194,7 +194,7 @@ With 0.5% conversion rate, a model that always predicts "no conversion" achieves
 
 #### Weighted Cross-Entropy
 
-```
+```text
 L = -w_pos * y * log(p) - (1-y) * log(1-p)
 
 where w_pos = num_negatives / num_positives
@@ -206,7 +206,7 @@ Simple, effective, but the weight must be tuned.
 
 Downweights easy examples and focuses on hard ones:
 
-```
+```text
 FL(p_t) = -alpha_t * (1 - p_t)^gamma * log(p_t)
 ```
 
@@ -223,7 +223,7 @@ where gamma controls the focusing effect (gamma=0 is standard CE, gamma=2 is typ
 
 For conversion prediction, calibration is critical because pCVR is multiplied by bid value:
 
-```
+```text
 L = E[(y * log(p/y) + (1-y) * log((1-p)/(1-y)))^2]
 ```
 
@@ -240,7 +240,7 @@ This directly optimizes for calibration quality.
 
 **Industry standard:** Negative downsampling with calibration correction (same as CTR prediction):
 
-```
+```text
 corrected_p = p / (p + (1-p) / r)
 ```
 
@@ -298,7 +298,7 @@ The goal of advertising isn't to find users who will convert — it's to find us
 
 ### Uplift (Incrementality)
 
-```
+```text
 uplift = P(convert | shown ad) - P(convert | not shown ad)
 ```
 

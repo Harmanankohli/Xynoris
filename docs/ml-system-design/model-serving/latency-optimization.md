@@ -64,7 +64,7 @@ GPU inference is bandwidth-bound for small batches; batching amortizes kernel la
 
 **Quantization range mapping** (affine quantization):
 
-```
+```text
 q = round(x / scale + zero_point)
 x_dequant = (q - zero_point) × scale
 scale = (x_max - x_min) / (q_max - q_min)
@@ -72,7 +72,7 @@ scale = (x_max - x_min) / (q_max - q_min)
 
 **Distillation loss**:
 
-```
+```text
 L_total = α × L_CE(y_student, y_true) + (1 - α) × T² × L_KL(softmax(z_teacher/T), softmax(z_student/T))
 ```
 
@@ -80,7 +80,7 @@ T² scaling ensures gradient magnitudes remain stable as temperature increases.
 
 **Cache effective latency**:
 
-```
+```text
 T_avg = hit_rate × T_cache + (1 - hit_rate) × T_model
 ```
 
@@ -88,7 +88,7 @@ If T_cache = 1 ms, T_model = 50 ms, and hit_rate = 0.8: T_avg = 10.8 ms.
 
 **Dynamic batching throughput**:
 
-```
+```text
 QPS = batch_size / (T_wait + T_inference(batch_size))
 ```
 

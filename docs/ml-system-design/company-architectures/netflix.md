@@ -53,7 +53,7 @@ Each row is a **candidate generation** → **ranking** pipeline. Candidate gener
 
 Netflix does not optimize for a single metric. The ranking function is a weighted combination:
 
-```
+```text
 score = w1 * P(play) + w2 * P(complete | play) + w3 * E[star rating] + w4 * P(engage in 7d)
 ```
 
@@ -157,7 +157,7 @@ Before greenlighting a show, Netflix analyzes:
 ### Content Valuation Model
 
 Netflix builds per-title value models:
-```
+```text
 title_value = f(subscribers_acquired, retention_impact, viewing_hours, competitive_differentiation)
 ```
 

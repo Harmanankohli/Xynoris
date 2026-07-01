@@ -15,13 +15,13 @@ Linear regression predicts a continuous output by learning a linear relationship
 
 Given inputs **X** (m samples, n features) and targets **y**, we learn weights **w** and bias **b** to minimize mean squared error:
 
-```
+```text
 ŷ = X·w + b
 Loss = (1/2m) Σ(ŷ - y)²
 ```
 
 Gradients:
-```
+```text
 ∂Loss/∂w = (1/m) Xᵀ(ŷ - y)
 ∂Loss/∂b = (1/m) Σ(ŷ - y)
 ```

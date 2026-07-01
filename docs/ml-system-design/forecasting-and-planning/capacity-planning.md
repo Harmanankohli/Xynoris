@@ -70,7 +70,7 @@ flowchart TD
 ### Call Center Staffing
 
 **Erlang C Model (classic OR approach):**
-```
+```text
 Given:
   λ = arrival rate (calls/hour)
   μ = service rate (calls/hour/agent)
@@ -145,7 +145,7 @@ flowchart TD
 
 ### ML for Infrastructure
 
-```
+```text
 Predict:
   - Request rate per service (time series)
   - CPU/memory per request type
@@ -199,7 +199,7 @@ for zone in all_zones:
 
 ### Maintenance Scheduling
 
-```
+```text
 Predict:
   - Vehicle breakdown probability (features: mileage, age, last service)
   - Maintenance cost (preventive vs corrective)
@@ -252,7 +252,7 @@ def simulate_capacity(demand_forecast, capacity, n_simulations=10000):
 
 ### Output
 
-```
+```text
 For each capacity level:
   - Expected service level: P(demand ≤ capacity)
   - Expected cost: holding + shortage + operational
@@ -267,7 +267,7 @@ Recommended capacity: minimize expected cost subject to service level constraint
 
 ### Stochastic Optimization
 
-```
+```text
 min  E[cost(x, ξ)]     # Expected cost over demand scenarios ξ
 s.t. P(service_level ≥ target) ≥ 1 - α   # Chance constraint
      x ∈ feasible set
@@ -275,7 +275,7 @@ s.t. P(service_level ≥ target) ≥ 1 - α   # Chance constraint
 
 ### Robust Optimization
 
-```
+```text
 min  max_{ξ ∈ uncertainty_set} cost(x, ξ)   # Worst-case cost
 s.t. constraints hold for all ξ in uncertainty set
 ```

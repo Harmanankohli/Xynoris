@@ -28,7 +28,7 @@ Imagine an open-book exam. A student who memorized a textbook (pure LLM) might c
 
 4. **Augmentation**: Retrieved chunks are concatenated with the original query into a structured prompt. A typical prompt template:
 
-```
+```text
 Context: {retrieved_chunks}
 Question: {user_query}
 Answer based only on the context above.

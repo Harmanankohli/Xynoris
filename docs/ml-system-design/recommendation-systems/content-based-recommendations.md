@@ -206,7 +206,7 @@ New content needs exposure to collect initial signals:
 
 ### Feature Pipeline
 
-```
+```text
 Video Upload
     → Transcode (multiple resolutions)
     → Content Understanding (parallel: visual, audio, text)

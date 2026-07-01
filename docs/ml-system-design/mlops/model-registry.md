@@ -41,7 +41,7 @@ A model registry is a centralized catalog for managing ML model versions through
 
 ### Model Lifecycle
 
-```
+```text
 Training Run → Register Version → Stage: None
                                     ↓
                               Evaluation Passes

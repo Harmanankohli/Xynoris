@@ -122,7 +122,7 @@ Goal: From 1B+ documents, retrieve the top 1,000 candidates in <50ms.
 
 ### Serving Flow
 
-```
+```text
 Query arrives (50K QPS)
   → Query Understanding (spell correction, synonym expansion, intent): ~10ms
   → Parallel Retrieval:

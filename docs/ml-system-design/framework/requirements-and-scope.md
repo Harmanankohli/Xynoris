@@ -81,7 +81,7 @@ Interviewers expect you to reason about scale with rough math. This isn't about 
 
 ### QPS Estimation
 
-```
+```text
 Given:
   - 100M monthly active users (MAU)
   - Average user makes 5 requests/day
@@ -93,7 +93,7 @@ Peak QPS       = 3–5× average ≈ 17K–29K QPS
 
 ### Data Volume Estimation
 
-```
+```text
 Given:
   - 500M events/day
   - Each event ≈ 1 KB (user_id, item_id, timestamp, action, features)
@@ -105,7 +105,7 @@ Annual data  = 15 TB × 12 = 180 TB/year
 
 ### Storage Estimation
 
-```
+```text
 Given:
   - 2 years of training data retention
   - Feature store: 100 features × 100M users × 1 KB = 100 GB
@@ -119,7 +119,7 @@ Total               ≈ 360–400 TB
 
 ### Compute Estimation
 
-```
+```text
 Given:
   - Model: 100M parameter neural net
   - Training: 3 epochs over 500M samples/day
@@ -216,7 +216,7 @@ When the problem involves LLMs or generative AI, add these dimensions to your re
 
 LLM inference is expensive. Always estimate it:
 
-```
+```text
 Given:
   - Input: 2,000 tokens (system prompt + user query + context)
   - Output: 500 tokens

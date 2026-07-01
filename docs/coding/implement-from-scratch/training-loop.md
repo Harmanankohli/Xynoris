@@ -13,7 +13,7 @@ The training loop is the connective tissue of every ML system. It handles batchi
 
 ## What a Training Loop Must Do
 
-```
+```text
 for each epoch:
     shuffle training data
     for each mini-batch:

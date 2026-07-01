@@ -99,7 +99,7 @@ graph LR
 
 Use LLMs for complex rewrites that rule-based systems miss:
 
-```
+```text
 Input:  "that samsung phone with the good camera under 500"
 Output: "samsung galaxy phone best camera price < 500 USD"
 
@@ -131,7 +131,7 @@ Output: "wireless earbuds similar to apple airpods price < 100"
 
 ### NER Pipeline
 
-```
+```text
 Query: "nike air max 90 mens black size 10 under 150"
 
 Entities extracted:
@@ -194,7 +194,7 @@ This structured query can now route to the appropriate index (product search) wi
 
 Break the query into semantically meaningful segments:
 
-```
+```text
 Query: "best wireless noise cancelling headphones under 200"
 
 Segments:
@@ -255,7 +255,7 @@ graph TD
 
 ### Personalization Architecture
 
-```
+```text
 Query: "apple"
   → User context: past searches for iPhones, AirPods
   → Intent classification: navigational (Apple Inc.)

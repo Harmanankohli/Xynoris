@@ -29,7 +29,7 @@ Interviewers ask this to test your ability to design a distributed AI system wit
 
 One agent with tools handles everything. Simple but doesn't scale to complex tasks.
 
-```
+```text
 User → Agent (with tools) → Response
 ```
 
@@ -37,7 +37,7 @@ User → Agent (with tools) → Response
 
 A supervisor decomposes tasks and delegates to specialist agents.
 
-```
+```text
 User → Supervisor → Research Agent
                    → Writing Agent
                    → Code Agent
@@ -48,7 +48,7 @@ User → Supervisor → Research Agent
 
 Multi-level delegation tree. Each supervisor manages a subset of agents.
 
-```
+```text
 User → Orchestrator → Research Lead → Web Search Agent
                                      → Document Agent
                      → Writing Lead → Draft Agent
@@ -59,7 +59,7 @@ User → Orchestrator → Research Lead → Web Search Agent
 
 Multiple agents work on the same task independently, results are merged.
 
-```
+```text
 User → [Agent A, Agent B, Agent C] → Merger → Response
 ```
 
@@ -273,7 +273,7 @@ def prepare_handoff_context(current_state: TaskState, target_agent: str) -> dict
 
 Every orchestration gets a trace with nested spans:
 
-```
+```text
 Trace: task_abc123
 ├── Supervisor: decompose_task (120ms, 450 tokens)
 ├── Research Agent: web_search (1.2s, 1200 tokens)

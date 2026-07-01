@@ -39,7 +39,7 @@ graph TD
 **Step 2 — Vectorize:** For each document, create a vector of length $|V|$ where entry $i$ is the count of word $i$ in the document.
 
 **Example:**
-```
+```text
 Doc 1: "the cat sat on the mat"
 Doc 2: "the dog sat on the log"
 

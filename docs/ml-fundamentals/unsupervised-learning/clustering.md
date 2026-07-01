@@ -265,7 +265,7 @@ labels_db = dbscan(X, eps=0.5, min_pts=5)
 - **[Dimensionality Reduction](./dimensionality-reduction.md)** — Often a preprocessing step before clustering (PCA for denoising, UMAP for visualization).
 - **[Feature Scaling](../feature-engineering/feature-transformation.md)** — Critical preprocessing for distance-based clustering algorithms.
 - **[Anomaly Detection](./anomaly-detection.md)** — DBSCAN's noise points are a form of anomaly detection; Isolation Forest and LOF blur the line between clustering and outlier detection.
-- **[K-Nearest Neighbors](../supervised-learning/knn.md)** — DBSCAN's neighborhood concept directly uses distance metrics similar to KNN.
+- **K-Nearest Neighbors** — DBSCAN's neighborhood concept directly uses distance metrics similar to KNN.
 
 ## Knowledge Check
 

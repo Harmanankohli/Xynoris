@@ -44,7 +44,7 @@ $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)
 
 **Matrix dimension walkthrough** for a single head:
 
-```
+```text
 Input:  X ∈ ℝ^(n × d_model)  — sequence of n tokens, each d_model dimensional
 
 Project:
@@ -118,7 +118,7 @@ $$Q = YW^Q \quad (\text{from decoder}), \quad K = XW^K, \quad V = XW^V \quad (\t
 This is how the decoder "reads" the encoder output. The decoder queries the encoder's key-value pairs, retrieving relevant information for each generation step.
 
 **Cross-attention dimensions:**
-```
+```text
 Decoder output:  Y ∈ ℝ^(m × d_model)   — m decoder tokens
 Encoder output:  X ∈ ℝ^(n × d_model)   — n encoder tokens
 
@@ -139,7 +139,7 @@ $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)
 $$\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
 
 **Multi-head dimensions:**
-```
+```text
 d_model = 512, h = 8, d_k = d_v = 64
 
 Per head:

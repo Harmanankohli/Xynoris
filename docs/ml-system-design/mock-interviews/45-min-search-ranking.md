@@ -161,7 +161,7 @@ We'd measure CTR and conversion rate. If users click on the top results and buy 
 The quality of the ranking model depends entirely on the quality of training labels. For search, labels come from implicit feedback, which is noisy and biased.
 
 **Approach 1: Click-based labels**
-```
+```text
 For each (query, product) pair:
   label = f(clicks, position, dwell_time, purchases)
 
@@ -173,7 +173,7 @@ Solution: position-debiased labels using inverse propensity weighting
 ```
 
 **Approach 2: Human judgments**
-```
+```text
 For a sample of queries:
   Human raters judge each result on a 4-point scale:
     4: Perfect match (exactly what the user wants)
@@ -221,7 +221,7 @@ We'd use click data as labels — if users click on a product, that's a positive
 I'd organize features into four categories.
 
 **1. Query Features**:
-```
+```text
 - query_tokens: tokenized query text
 - query_length: number of tokens
 - query_type: classified intent (navigational/product/attribute/informational)
@@ -233,7 +233,7 @@ I'd organize features into four categories.
 ```
 
 **2. Product Features**:
-```
+```text
 - text_relevance_bm25: BM25 score between query and product title/description
 - text_relevance_embedding: cosine similarity between query embedding and product embedding
 - product_rating: average review rating (1-5)
@@ -247,7 +247,7 @@ I'd organize features into four categories.
 ```
 
 **3. Query-Product Interaction Features**:
-```
+```text
 - historical_ctr: CTR of this product for this query (if available)
 - category_match: whether product category matches query category
 - brand_match: whether product brand matches query brand
@@ -257,7 +257,7 @@ I'd organize features into four categories.
 ```
 
 **4. User Features**:
-```
+```text
 - user_purchase_history: category/brand preferences
 - user_price_sensitivity: average price of purchases
 - user_brand_loyalty: how often user buys the same brand
@@ -302,7 +302,7 @@ We'd use BM25 to match query terms with product titles. We'd also use the produc
 
 I'd use a **four-stage pipeline**, with each stage trading off latency for model complexity.
 
-```
+```text
 Query
   → Stage 1: Query Understanding (spell check, expansion, intent)
   → Stage 2: Retrieval (~1000 candidates from 500M products)
@@ -327,7 +327,7 @@ Two parallel retrieval paths, then merge:
 | Semantic | ANN search on query/product embeddings | Conceptual matches |
 
 **Merge**: Reciprocal Rank Fusion (RRF) — combine the two ranked lists:
-```
+```text
 RRF_score(d) = Σ 1 / (k + rank_i(d))   for each retrieval path i
 ```
 
@@ -340,7 +340,7 @@ RRF_score(d) = Σ 1 / (k + rank_i(d))   for each retrieval path i
 The core model. I'd use a **LambdaMART** or **neural LTR model**.
 
 **Option A: LambdaMART (Gradient Boosted Trees)**
-```
+```text
 - Input: ~200 features per (query, product) pair
 - Output: relevance score
 - Loss: LambdaRank (directly optimizes NDCG)
@@ -349,7 +349,7 @@ The core model. I'd use a **LambdaMART** or **neural LTR model**.
 ```
 
 **Option B: Neural LTR (DCN-v2 or Transformer-based)**
-```
+```text
 - Input: query tokens + product features + cross features
 - Architecture: Deep & Cross Network
   → Embedding layer (categorical features)
@@ -394,7 +394,7 @@ I'd use BM25 to retrieve candidate products, then re-rank them with a learning-t
 
 **Serving Pipeline**:
 
-```
+```text
 User Query
   → Load Balancer
   → Search Service

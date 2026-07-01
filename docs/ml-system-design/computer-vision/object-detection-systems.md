@@ -146,7 +146,7 @@ flowchart TD
 
 ### LiDAR Point Cloud Processing
 
-```
+```text
 Raw point cloud (N × 4: x, y, z, intensity)
     ↓
 Voxelization (divide space into 3D grid)
@@ -232,7 +232,7 @@ BEV (Bird's Eye View) projection
 
 ### IoU (Intersection over Union)
 
-```
+```text
 IoU = Area of Overlap / Area of Union
 
 ┌─────────┐

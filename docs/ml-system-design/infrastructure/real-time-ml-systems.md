@@ -178,7 +178,7 @@ Updating model weights as data arrives, without retraining from scratch.
 
 The algorithm behind Google's real-time ad CTR model:
 
-```
+```text
 For each new example (x, y):
     1. Predict: p = sigmoid(w · x)
     2. Compute gradient: g = (p - y) * x

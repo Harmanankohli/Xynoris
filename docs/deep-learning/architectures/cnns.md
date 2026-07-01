@@ -45,7 +45,7 @@ Pooling reduces spatial dimensions by summarizing local regions:
 
 A typical CNN block follows **Conv → BatchNorm → ReLU**. Modern architectures stack these blocks with increasing channels and decreasing spatial dimensions:
 
-```
+```text
 Input (3, 224, 224)
   → Conv 64 filters, 3×3, pad=1  →  (64, 224, 224)
   → MaxPool 2×2, stride 2        →  (64, 112, 112)
@@ -244,7 +244,7 @@ def max_pool2d(X, pool_size=2, stride=2):
 
 - **[Transformers](transformers.md)**: Vision Transformers (ViT) challenge CNN dominance in image tasks by using self-attention over image patches.
 - **[Attention Mechanisms](attention-mechanisms.md)**: Convolution can be viewed as a restricted form of attention with a fixed local window.
-- **[Regularization](../ml-fundamentals/regularization.md)**: Dropout, weight decay, and data augmentation are critical for training deep CNNs.
+- **[Regularization](../../ml-fundamentals/regularization.md)**: Dropout, weight decay, and data augmentation are critical for training deep CNNs.
 - **[Data Augmentation](../training-practices/data-augmentation.md)**: CNNs benefit enormously from augmentation strategies like random crops, flips, and color jitter.
 
 ## Knowledge Check

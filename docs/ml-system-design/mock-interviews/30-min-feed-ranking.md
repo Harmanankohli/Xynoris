@@ -1,5 +1,5 @@
 ---
-title: 30-Min Walkthrough: Social Media Feed Ranking
+title: "30-Min Walkthrough: Social Media Feed Ranking"
 tags:
   - ml-system-design
   - mock-interviews
@@ -163,7 +163,7 @@ We'd measure CTR, likes, comments, and shares. We want to maximize engagement â€
 **Feature Categories**:
 
 **1. User Features**:
-```
+```text
 - user_id_embedding: learned user representation (128-d)
 - follower_count: social graph size
 - interest_categories: top-N interest categories from engagement history
@@ -174,7 +174,7 @@ We'd measure CTR, likes, comments, and shares. We want to maximize engagement â€
 ```
 
 **2. Content Features**:
-```
+```text
 - content_type: text / image / video / link / story
 - content_embedding: multimodal embedding (text + image)
 - creator_embedding: learned creator representation
@@ -189,7 +189,7 @@ We'd measure CTR, likes, comments, and shares. We want to maximize engagement â€
 ```
 
 **3. Interaction Features**:
-```
+```text
 - user_creator_affinity: historical engagement with this creator
 - user_content_similarity: embedding similarity between user interests and content
 - social_proof: how many of user's friends engaged with this content
@@ -198,7 +198,7 @@ We'd measure CTR, likes, comments, and shares. We want to maximize engagement â€
 ```
 
 **4. Context Features**:
-```
+```text
 - time_of_day: morning/afternoon/evening/night
 - day_of_week: weekday vs weekend
 - device_type: mobile vs desktop
@@ -208,7 +208,7 @@ We'd measure CTR, likes, comments, and shares. We want to maximize engagement â€
 
 **Feature Engineering â€” Real-time Aggregation**:
 
-```
+```text
 Streaming Pipeline (Kafka â†’ Flink):
   - user_engagement_rate_1h: rolling engagement rate in last hour
   - user_content_type_preference: real-time content type preferences
@@ -265,7 +265,7 @@ Fast model (logistic regression or small GBDT) to filter obviously irrelevant co
 
 **Model**: Deep neural network with multi-task learning.
 
-```
+```text
 Input: ~200 features (user + content + interaction + context)
   â†’ Shared layers: 3 hidden layers (512, 256, 128)
   â†’ Task-specific heads:
@@ -326,7 +326,7 @@ I'd use a deep learning model that takes in user features and post features, and
 
 **Feed Assembly Pipeline**:
 
-```
+```text
 User Opens App
   â†’ Feed Service
     â†’ Fetch Pre-computed Candidates (~5ms)

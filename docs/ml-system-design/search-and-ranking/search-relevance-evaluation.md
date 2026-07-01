@@ -50,13 +50,13 @@ The gold standard for ranking evaluation with graded relevance.
 
 **DCG (Discounted Cumulative Gain)**:
 
-```
+```text
 DCG@K = Σ_{i=1}^{K} (2^{rel_i} - 1) / log2(i + 1)
 ```
 
 **NDCG@K**:
 
-```
+```text
 NDCG@K = DCG@K / IDCG@K
 ```
 
@@ -86,7 +86,7 @@ NDCG@3 = 15.13 / 22.63 = 0.669
 
 Measures how quickly the user finds the first relevant result.
 
-```
+```text
 MRR = (1/|Q|) × Σ 1/rank_i
 ```
 
@@ -105,7 +105,7 @@ Where `rank_i` is the position of the first relevant result for query i.
 
 Average precision across all queries, considering the full ranking.
 
-```
+```text
 AP@K = (1/min(K, R)) × Σ_{i=1}^{K} Precision@i × rel_i
 ```
 
@@ -125,7 +125,7 @@ AP = (1.0 + 0.67 + 0.6) / 3 = 0.756
 
 ### Precision@K and Recall@K
 
-```
+```text
 Precision@K = (relevant docs in top-K) / K
 Recall@K = (relevant docs in top-K) / (total relevant docs)
 ```
@@ -152,7 +152,7 @@ Recall@K = (relevant docs in top-K) / (total relevant docs)
 
 Models the probability that a user stops at each position:
 
-```
+```text
 ERR = Σ_{i=1}^{K} (1/i) × Π_{j=1}^{i-1} (1 - R_j) × R_i
 ```
 
@@ -196,7 +196,7 @@ graph LR
 
 ### Click-Through Rate (CTR)
 
-```
+```text
 CTR = clicks / impressions
 ```
 
@@ -211,7 +211,7 @@ CTR = clicks / impressions
 
 ### Query Reformulation Rate
 
-```
+```text
 Reformulation rate = queries followed by a reformulation / total queries
 ```
 
@@ -228,7 +228,7 @@ Reformulation rate = queries followed by a reformulation / total queries
 
 Pogo-sticking: user clicks a result, quickly returns to search results, and clicks a different result.
 
-```
+```text
 Pogo-sticking rate = sessions with back-and-click-different / total sessions
 ```
 
@@ -242,7 +242,7 @@ Pogo-sticking rate = sessions with back-and-click-different / total sessions
 
 ### Session Success Rate
 
-```
+```text
 Session success = sessions with a conversion event / total sessions
 ```
 
@@ -285,7 +285,7 @@ Interleaving merges two rankings into a single result page and measures which ra
 
 #### Team-Draft Interleaving
 
-```
+```text
 Algorithm:
 1. Randomly decide which ranker goes first
 2. For each position:
@@ -311,7 +311,7 @@ Winner: Ranker with more credited clicks
 
 Use a large language model to judge query-document relevance, replacing or augmenting human raters.
 
-```
+```text
 Prompt: "Rate the relevance of this search result for the given query on a scale of 0-4.
 
 Query: best wireless headphones for gym

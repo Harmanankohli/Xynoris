@@ -42,7 +42,7 @@ The original agent pattern. The model alternates between:
 
 This loop continues until the task is complete.
 
-```
+```text
 Thought: I need to find the population of France.
 Action: search("population of France 2024")
 Observation: 68.17 million (2024 estimate)
