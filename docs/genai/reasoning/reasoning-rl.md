@@ -42,18 +42,18 @@ The key insight from DeepSeek-R1: **binary verifiable rewards are enough**. You 
 
 ```mermaid
 graph TD
-    A[Base Model: DeepSeek-V3] --> B[Stage 1: Cold Start SFT]
+    A["Base Model: DeepSeek-V3"] --> B["Stage 1: Cold Start SFT"]
     B --> C[Small set of long CoT examples]
-    C --> D[Stage 2: RLVR with GRPO]
-    D --> E[Binary rewards: answer correct?]
+    C --> D["Stage 2: RLVR with GRPO"]
+    D --> E["Binary rewards: answer correct?"]
     E --> F{Emergent behaviors}
     F --> G[Long chain-of-thought]
     F --> H[Self-verification]
     F --> I[Backtracking on errors]
     F --> J["Reflection (\"wait, let me recheck\")"]
-    D --> K[Stage 3: Rejection Sampling SFT]
+    D --> K["Stage 3: Rejection Sampling SFT"]
     K --> L[Filter high-quality RL traces]
-    L --> M[Stage 4: RLVR Round 2]
+    L --> M["Stage 4: RLVR Round 2"]
     M --> N[Final Reasoning Model]
 ```
 

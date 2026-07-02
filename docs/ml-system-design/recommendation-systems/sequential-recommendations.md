@@ -37,9 +37,9 @@ Traditional collaborative filtering treats each interaction independently — it
 ```mermaid
 graph TB
     subgraph Session History
-        A[Item 1: Running Shoes] --> B[Item 2: Running Shorts]
-        B --> C[Item 3: GPS Watch]
-        C --> D[Item 4: ???]
+        A["Item 1: Running Shoes"] --> B["Item 2: Running Shorts"]
+        B --> C["Item 3: GPS Watch"]
+        C --> D["Item 4: ???"]
     end
 
     subgraph Sequential Model
@@ -138,8 +138,8 @@ graph LR
     G --> H[Final User Representation<br/>128-d]
 
     subgraph Gating
-        I[gate = σ(W·[session;profile] + b)]
-        J[output = gate ⊙ session + (1-gate) ⊙ profile]
+        I["gate = σ(W·[session;profile"] + b)]
+        J["output = gate ⊙ session + (1-gate) ⊙ profile"]
     end
 ```
 

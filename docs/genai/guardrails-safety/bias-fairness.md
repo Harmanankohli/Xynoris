@@ -171,9 +171,9 @@ graph LR
     C[Arabic Bias] --> D
     D --> E[Multilingual Model]
 
-    E --> F[English: Well-Debiased]
-    E --> G[Chinese: Moderate Bias]
-    E --> H[Low-Resource: High Bias]
+    E --> F["English: Well-Debiased"]
+    E --> G["Chinese: Moderate Bias"]
+    E --> H["Low-Resource: High Bias"]
 ```
 
 **Key issues:**

@@ -44,7 +44,7 @@ flowchart TD
     Q13 -->|Yes| INT[Intervals]
     Q13 -->|No| Q14{Locally optimal?}
     Q14 -->|Yes| GR[Greedy]
-    Q14 -->|No| OT[Other: Math, Bits, Stack]
+    Q14 -->|No| OT["Other: Math, Bits, Stack"]
 ```
 
 ## All 18 Patterns at a Glance

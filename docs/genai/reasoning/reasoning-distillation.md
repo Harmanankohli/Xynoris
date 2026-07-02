@@ -34,7 +34,7 @@ Sample the teacher model on a large set of problems:
 
 ```mermaid
 graph LR
-    A[Math/Code Problems] --> B[Teacher: R1-671B]
+    A[Math/Code Problems] --> B["Teacher: R1-671B"]
     B --> C[Generate N traces per problem]
     C --> D[Raw traces with reasoning]
 ```
@@ -104,9 +104,9 @@ The best results often come from combining both:
 
 ```mermaid
 graph TD
-    A[Teacher: R1-671B] --> B[Generate traces]
+    A["Teacher: R1-671B"] --> B[Generate traces]
     B --> C[Filter by correctness]
-    C --> D[SFT Student: 7B]
+    C --> D["SFT Student: 7B"]
     D --> E[Distilled 7B model]
     E --> F[RL on Student]
     F --> G[RLVR with GRPO]

@@ -58,15 +58,15 @@ flowchart LR
 ```mermaid
 flowchart TD
     subgraph "Before Compression"
-        M1[Msg 1: full] --> M2[Msg 2: full]
-        M2 --> M3[Msg 3: full]
-        M3 --> M4[Msg 4: full]
-        M4 --> M5[Msg 5: full]
+        M1["Msg 1: full"] --> M2["Msg 2: full"]
+        M2 --> M3["Msg 3: full"]
+        M3 --> M4["Msg 4: full"]
+        M4 --> M5["Msg 5: full"]
     end
 
     subgraph "After Compression"
-        S[Summary of msgs 1-3] --> M4b[Msg 4: full]
-        M4b --> M5b[Msg 5: full]
+        S[Summary of msgs 1-3] --> M4b["Msg 4: full"]
+        M4b --> M5b["Msg 5: full"]
     end
 ```
 
@@ -102,11 +102,11 @@ Explicit data structures that track agent progress, decisions, and intermediate 
 ```mermaid
 flowchart LR
     subgraph "Agent State Schema"
-        T[Task Status: in_progress]
-        S[Step: 3/7]
-        R[Results: {step1: ..., step2: ...}]
-        D[Decisions: {chose approach A}]
-        E[Errors: {step 2 failed, retried}]
+        T["Task Status: in_progress"]
+        S["Step: 3/7"]
+        R["Results: {step1: ..., step2: ...}"]
+        D["Decisions: {chose approach A}"]
+        E["Errors: {step 2 failed, retried}"]
     end
 ```
 

@@ -39,15 +39,15 @@ Every LLM request creates a **trace** — a tree of **spans** representing the f
 
 ```mermaid
 flowchart TD
-    A[Trace: User Request] --> B[Span: Query Rewrite]
-    A --> C[Span: Retrieval]
-    C --> D[Span: Vector Search]
-    C --> E[Span: Reranking]
-    A --> F[Span: LLM Call]
-    F --> G[Span: Token Generation]
-    A --> H[Span: Tool Execution]
-    H --> I[Span: API Call]
-    A --> J[Span: Response Assembly]
+    A["Trace: User Request"] --> B["Span: Query Rewrite"]
+    A --> C["Span: Retrieval"]
+    C --> D["Span: Vector Search"]
+    C --> E["Span: Reranking"]
+    A --> F["Span: LLM Call"]
+    F --> G["Span: Token Generation"]
+    A --> H["Span: Tool Execution"]
+    H --> I["Span: API Call"]
+    A --> J["Span: Response Assembly"]
 ```
 
 Each span captures:

@@ -95,11 +95,11 @@ graph TD
     B --> D[Distillation from Teacher]
     C --> C1[DeepSeek-R1 recipe]
     C --> C2[o-series recipe]
-    D --> D1[R1-distill: SFT on teacher CoT]
+    D --> D1["R1-distill: SFT on teacher CoT"]
     C1 --> E[Reasoning Model]
     D1 --> E
     E --> F{Inference Strategy}
-    F --> G[Direct: long CoT]
+    F --> G["Direct: long CoT"]
     F --> H[Self-consistency voting]
     F --> I[Best-of-N + verifier]
     F --> J[Tree search / MCTS]

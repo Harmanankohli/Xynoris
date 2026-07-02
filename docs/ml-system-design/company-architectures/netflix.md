@@ -93,7 +93,7 @@ graph LR
         D[Ranker B item 2]
     end
     E[User Clicks] --> F[Credit Assignment]
-    F --> G[Winner: Ranker A or B]
+    F --> G["Winner: Ranker A or B"]
 ```
 
 Interleaving requires far fewer users than traditional A/B tests to detect ranking differences — often 10-100x more sensitive.

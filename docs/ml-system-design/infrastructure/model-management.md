@@ -76,7 +76,7 @@ Every model version must link to:
 graph LR
     M[Model v2.1.0] --> D[Training Data<br/>events_2024-01-15.parquet]
     M --> C[Code<br/>commit abc123]
-    M --> E[Environment<br/>docker:train-v2.1@sha256:xyz]
+    M --> E["Environment<br/>docker:train-v2.1@sha256:xyz"]
     M --> H[Hyperparams<br/>lr=0.001, epochs=50]
     M --> MET[Metrics<br/>auc=0.97, latency=12ms]
 ```

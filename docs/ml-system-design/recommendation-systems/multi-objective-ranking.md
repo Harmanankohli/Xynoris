@@ -199,17 +199,17 @@ graph LR
     C --> E[Final Ranking]
 
     subgraph Hard Constraints
-        C1[Content Policy: Remove violating items]
-        C2[Diversity: Max 3 items per category in top 20]
-        C3[Freshness: At least 2 items < 24h old]
-        C4[Creator Fairness: Max 2 items per creator]
+        C1["Content Policy: Remove violating items"]
+        C2["Diversity: Max 3 items per category in top 20"]
+        C3["Freshness: At least 2 items < 24h old"]
+        C4["Creator Fairness: Max 2 items per creator"]
     end
 
     subgraph Soft Adjustments
-        D1[Freshness Boost: +10% for items < 6h old]
-        D2[New Creator Boost: +15% for creators < 30 days]
-        D3[Engagement Boost: +5% for items with rising engagement]
-        D4[Diversity Penalty: -10% per duplicate category]
+        D1["Freshness Boost: +10% for items < 6h old"]
+        D2["New Creator Boost: +15% for creators < 30 days"]
+        D3["Engagement Boost: +5% for items with rising engagement"]
+        D4["Diversity Penalty: -10% per duplicate category"]
     end
 ```
 

@@ -61,7 +61,7 @@ flowchart TD
     subgraph Serving
         M --> O[Forecast Store]
         N --> O
-        O --> P[Downstream: Inventory / Pricing / Staffing]
+        O --> P["Downstream: Inventory / Pricing / Staffing"]
     end
 
     style K fill:#f9f,stroke:#333

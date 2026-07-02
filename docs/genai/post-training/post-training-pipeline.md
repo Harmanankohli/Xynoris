@@ -85,7 +85,7 @@ graph TD
     A[Current Policy] --> B[Generate Responses]
     B --> C[Rank with Reward Model / Judge]
     C --> D[Create Preference Pairs]
-    D --> E[Train: DPO / PPO]
+    D --> E["Train: DPO / PPO"]
     E --> F[Updated Policy]
     F --> A
     G[Evaluation] -->|Regression detected| H[Curate targeted data]

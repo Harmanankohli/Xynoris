@@ -72,7 +72,7 @@ graph TD
     A[Incoming Data] --> B{Labeled anomalies available?}
     B -->|Yes| C[Supervised Classification]
     B -->|No| D{Data distribution known?}
-    D -->|Yes, Gaussian-like| E[Statistical: Z-Score / Mahalanobis]
+    D -->|Yes, Gaussian-like| E["Statistical: Z-Score / Mahalanobis"]
     D -->|No / Complex| F{High-dimensional?}
     F -->|No| G[Isolation Forest / LOF]
     F -->|Yes| H[Isolation Forest / Autoencoder]

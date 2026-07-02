@@ -98,16 +98,16 @@ The factor of 6 comes from the approximation that each token requires ~2 FLOPs p
 ```mermaid
 graph LR
     subgraph Prefill
-        P1[Input: Full prompt<br/>hundreds-thousands of tokens]
-        P2[Operation: GEMM<br/>matrix × matrix]
-        P3[Bottleneck: Compute<br/>high GPU utilization]
-        P4[Metric: TTFT]
+        P1["Input: Full prompt<br/>hundreds-thousands of tokens"]
+        P2["Operation: GEMM<br/>matrix × matrix"]
+        P3["Bottleneck: Compute<br/>high GPU utilization"]
+        P4["Metric: TTFT"]
     end
     subgraph Decode
-        D1[Input: 1 token<br/>+ KV cache]
-        D2[Operation: GEMV<br/>matrix × vector]
-        D3[Bottleneck: Memory BW<br/>low GPU utilization]
-        D4[Metric: TBT]
+        D1["Input: 1 token<br/>+ KV cache"]
+        D2["Operation: GEMV<br/>matrix × vector"]
+        D3["Bottleneck: Memory BW<br/>low GPU utilization"]
+        D4["Metric: TBT"]
     end
 ```
 

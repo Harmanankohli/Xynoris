@@ -205,19 +205,19 @@ For millions of documents, API costs dominate. Optimize aggressively.
 ```mermaid
 graph TB
     A[1M Documents] --> B[Classifier]
-    B --> C[Simple: 60% - 600K docs]
-    B --> D[Medium: 30% - 300K docs]
-    B --> E[Complex: 10% - 100K docs]
+    B --> C["Simple: 60% - 600K docs"]
+    B --> D["Medium: 30% - 300K docs"]
+    B --> E["Complex: 10% - 100K docs"]
 
-    C --> F[Mini Model: $90]
-    D --> G[Standard Model: $450]
-    E --> H[Premium Model: $1500]
+    C --> F["Mini Model: $90"]
+    D --> G["Standard Model: $450"]
+    E --> H["Premium Model: $1500"]
 
-    F --> I[Total: $2040]
+    F --> I["Total: $2040"]
     G --> I
     H --> I
 
-    I --> J[vs All Premium: $15000]
+    I --> J["vs All Premium: $15000"]
 ```
 
 **Savings: 86% cost reduction by routing by complexity.**

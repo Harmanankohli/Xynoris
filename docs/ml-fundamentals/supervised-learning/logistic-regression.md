@@ -64,8 +64,8 @@ $$P(y = k \mid \mathbf{x}) = \frac{e^{\mathbf{w}_k^T \mathbf{x}}}{\sum_{j=1}^{K}
 
 ```mermaid
 graph LR
-    A[Input Features x] --> B[Linear: z = w·x + b]
-    B --> C[Sigmoid: σz]
+    A[Input Features x] --> B["Linear: z = w·x + b"]
+    B --> C["Sigmoid: σz"]
     C --> D{p ≥ 0.5?}
     D -->|Yes| E[Class 1]
     D -->|No| F[Class 0]

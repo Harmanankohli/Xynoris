@@ -28,9 +28,9 @@ graph LR
     A[User Request] --> B[API Gateway]
     B --> C[User Feature Store]
     B --> D[Candidate Generation]
-    D --> E[Recall: ANN Search]
-    D --> F[Recall: Collaborative Filtering]
-    D --> G[Recall: Trending / Rule-Based]
+    D --> E["Recall: ANN Search"]
+    D --> F["Recall: Collaborative Filtering"]
+    D --> G["Recall: Trending / Rule-Based"]
     E --> H[Ranking Model]
     F --> H
     G --> H

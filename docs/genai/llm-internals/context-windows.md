@@ -140,7 +140,7 @@ LLMs attend poorly to information in the middle of long contexts:
 
 ```mermaid
 graph LR
-    A[Beginning: High Attention] --> B[Middle: Low Attention] --> C[End: High Attention]
+    A["Beginning: High Attention"] --> B["Middle: Low Attention"] --> C["End: High Attention"]
 ```
 
 **Experiment** (Liu et al., 2023): Place a key fact at different positions in a long context. Performance peaks when the fact is at the beginning or end, dropping significantly in the middle.

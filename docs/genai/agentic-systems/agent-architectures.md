@@ -64,11 +64,11 @@ Separates planning from execution:
 ```mermaid
 flowchart TD
     U[User Query] --> P[Planner LLM]
-    P -->|Plan: [Step1, Step2, Step3]| E1[Executor: Step 1]
+    P -->|Plan: [Step1, Step2, Step3]| E1["Executor: Step 1"]
     E1 -->|Result 1| R1{Replanner}
-    R1 -->|Revised plan| E2[Executor: Step 2]
+    R1 -->|Revised plan| E2["Executor: Step 2"]
     E2 -->|Result 2| R2{Replanner}
-    R2 -->|Final plan| E3[Executor: Step 3]
+    R2 -->|Final plan| E3["Executor: Step 3"]
     E3 -->|Result 3| F[Final Answer]
 ```
 

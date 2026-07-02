@@ -87,13 +87,13 @@ Each GPU computes its shard independently, then results are concatenated. For at
 graph LR
     subgraph GPU 0
         X --> QKV0[QKV Split 0]
-        QKV0 --> Attn0[Attention Heads 0:h/2]
+        QKV0 --> Attn0["Attention Heads 0:h/2"]
         Attn0 --> Proj0[Output Proj Col 0]
         X --> MLP0[MLP Col 0]
     end
     subgraph GPU 1
         X --> QKV1[QKV Split 1]
-        QKV1 --> Attn1[Attention Heads h/2:h]
+        QKV1 --> Attn1["Attention Heads h/2:h"]
         Attn1 --> Proj1[Output Proj Col 1]
         X --> MLP1[MLP Col 1]
     end
@@ -145,11 +145,11 @@ graph TD
     subgraph "Node Group 1 (DP rank 0)"
         subgraph "PP Stage 0-3"
             subgraph "TP 0-7"
-                G0[GPU 0-7:<br/>Layers 0-17]
+                G0["GPU 0-7:<br/>Layers 0-17"]
             end
-            G1[GPU 8-15:<br/>Layers 18-35]
-            G2[GPU 16-23:<br/>Layers 36-53]
-            G3[GPU 24-31:<br/>Layers 54-71]
+            G1["GPU 8-15:<br/>Layers 18-35"]
+            G2["GPU 16-23:<br/>Layers 36-53"]
+            G3["GPU 24-31:<br/>Layers 54-71"]
         end
     end
     subgraph "Node Group 2 (DP rank 1)"

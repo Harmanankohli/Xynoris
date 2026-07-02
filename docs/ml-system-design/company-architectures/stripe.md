@@ -28,7 +28,7 @@ Stripe's ML problems have unique characteristics:
 ```mermaid
 graph TD
     A[Payment Request] --> B[ML Pipeline]
-    B --> C[Radar: Fraud Detection]
+    B --> C["Radar: Fraud Detection"]
     B --> D[Adaptive Acceptance]
     B --> E[Intelligent Routing]
     B --> F[Revenue Recovery]

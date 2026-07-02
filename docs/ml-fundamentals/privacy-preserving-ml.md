@@ -76,14 +76,14 @@ Federated learning (McMahan et al., 2017) trains a shared model across decentral
 
 ```mermaid
 graph TD
-    A[Server: Global Model] --> B["Send model to devices"]
-    B --> C[Device 1: Local training]
-    B --> D[Device 2: Local training]
-    B --> E[Device N: Local training]
+    A["Server: Global Model"] --> B["Send model to devices"]
+    B --> C["Device 1: Local training"]
+    B --> D["Device 2: Local training"]
+    B --> E["Device N: Local training"]
     C --> F["Send model updates"]
     D --> F
     E --> F
-    F --> G[Server: Aggregate updates]
+    F --> G["Server: Aggregate updates"]
     G --> A
 ```
 

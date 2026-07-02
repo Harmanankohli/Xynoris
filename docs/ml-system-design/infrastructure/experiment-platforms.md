@@ -103,15 +103,15 @@ When multiple experiments run simultaneously, they can interfere with each other
 ```mermaid
 graph LR
     subgraph "Layer System"
-        L1[Layer 1: UI Experiments]
-        L2[Layer 2: ML Model Experiments]
-        L3[Layer 3: Backend Experiments]
+        L1["Layer 1: UI Experiments"]
+        L2["Layer 2: ML Model Experiments"]
+        L3["Layer 3: Backend Experiments"]
     end
 
-    E1[Exp A: New Button] --> L1
-    E2[Exp B: New Layout] --> L1
-    E3[Exp C: New Ranking Model] --> L2
-    E4[Exp D: New Caching] --> L3
+    E1["Exp A: New Button"] --> L1
+    E2["Exp B: New Layout"] --> L1
+    E3["Exp C: New Ranking Model"] --> L2
+    E4["Exp D: New Caching"] --> L3
 
     L1 --> USERS[Users]
     L2 --> USERS

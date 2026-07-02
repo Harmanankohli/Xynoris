@@ -80,7 +80,7 @@ $$P(x_j \mid C_k) = P(j \in C_k)^{x_j} (1 - P(j \in C_k))^{1 - x_j}$$
 
 ```mermaid
 graph LR
-    A[Input: x₁, x₂, ..., xₙ] --> B[P x₁|Cₖ]
+    A["Input: x₁, x₂, ..., xₙ"] --> B[P x₁|Cₖ]
     A --> C[P x₂|Cₖ]
     A --> D[P xₙ|Cₖ]
     E[Prior P Cₖ] --> F[Multiply All]

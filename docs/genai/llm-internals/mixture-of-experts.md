@@ -86,9 +86,9 @@ Each expert can be on a different GPU (expert parallelism):
 ```mermaid
 graph TD
     A[Token] --> B[Router]
-    B -->|Expert 2| C[GPU 0: Expert 1, 2]
-    B -->|Expert 5| D[GPU 1: Expert 3, 4, 5]
-    B -->|Expert 7| E[GPU 2: Expert 6, 7, 8]
+    B -->|Expert 2| C["GPU 0: Expert 1, 2"]
+    B -->|Expert 5| D["GPU 1: Expert 3, 4, 5"]
+    B -->|Expert 7| E["GPU 2: Expert 6, 7, 8"]
     C --> F[All-Reduce]
     D --> F
     E --> F

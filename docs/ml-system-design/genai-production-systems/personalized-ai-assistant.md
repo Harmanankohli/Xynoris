@@ -88,9 +88,9 @@ class InteractionSummary:
 ```mermaid
 graph TB
     subgraph "Memory Layers"
-        A[Episodic: Specific interactions]
-        B[Semantic: Facts and preferences]
-        C[Procedural: How user likes things done]
+        A["Episodic: Specific interactions"]
+        B["Semantic: Facts and preferences"]
+        C["Procedural: How user likes things done"]
     end
 
     A --> D[Vector Store]

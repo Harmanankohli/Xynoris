@@ -40,7 +40,7 @@ graph TD
     A[Pre-trained Base Model] --> B[Mid-Training / Annealing]
     B --> C[Supervised Fine-Tuning]
     C --> D[Preference Optimization]
-    D --> E[RLVR: Reasoning Training]
+    D --> E["RLVR: Reasoning Training"]
     E --> F[Safety Training]
     F --> G[Final Model]
     

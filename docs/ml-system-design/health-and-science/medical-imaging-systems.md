@@ -297,8 +297,8 @@ Medical findings are rare by definition — most screening images are normal:
 ```mermaid
 graph TD
     A[ML Model Developed] --> B{Risk Classification}
-    B -->|Low risk - triage only| C[510(k) - Class II]
-    B -->|Medium risk - diagnostic aid| D[510(k) or De Novo]
+    B -->|Low risk - triage only| C["510(k) - Class II"]
+    B -->|Medium risk - diagnostic aid| D["510(k) or De Novo"]
     B -->|High risk - autonomous| E[PMA - Class III]
 
     C --> F[Predicate device comparison]
@@ -356,7 +356,7 @@ graph TD
     C --> C1[Only for low-risk,<br/>high-volume screening<br/>e.g., diabetic retinopathy]
     D --> D1[Most common model<br/>Human in the loop]
     E --> E2[Catches human misses<br/>Quality assurance]
-    F --> F3[Stroke: urgent cases first<br/>Reduces time-to-treatment]
+    F --> F3["Stroke: urgent cases first<br/>Reduces time-to-treatment"]
 
     style C fill:#ffcdd2
     style D fill:#c8e6c9

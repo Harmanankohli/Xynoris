@@ -43,7 +43,7 @@ where $T_t$ is trend, $S_t$ is seasonal, and $R_t$ is residual (irregular).
 ```mermaid
 graph TD
     A[Raw Time Series] --> B{Stationary?}
-    B -->|No| C[Transform: differencing, log, etc.]
+    B -->|No| C["Transform: differencing, log, etc."]
     C --> D[Apply Model]
     B -->|Yes| D
     D --> E[Forecast Transformed Series]

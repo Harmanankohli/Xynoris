@@ -157,9 +157,9 @@ P(match) = P(A swipes right on B) × P(B swipes right on A)
 flowchart LR
     A[User A Embedding] --> C[Interaction Model]
     B[User B Embedding] --> C
-    C --> D[P(A → B)]
-    C --> E[P(B → A)]
-    D --> F[P(reciprocal match)]
+    C --> D["P(A → B)"]
+    C --> E["P(B → A)"]
+    D --> F["P(reciprocal match)"]
     E --> F
 ```
 

@@ -174,12 +174,12 @@ graph TB
         B --> D[Fine-tuned v1.1]
 
         B --> E[Metadata]
-        E --> E1[Base: llama-3.1-8b]
-        E --> E2[Dataset: legal_v2.jsonl]
-        E --> E3[Config: lr=2e-5, epochs=3]
-        E --> E4[LoRA rank: 32]
+        E --> E1["Base: llama-3.1-8b"]
+        E --> E2["Dataset: legal_v2.jsonl"]
+        E --> E3["Config: lr=2e-5, epochs=3"]
+        E --> E4["LoRA rank: 32"]
         E --> E5[Eval scores]
-        E --> E6[Training cost: $47.20]
+        E --> E6["Training cost: $47.20"]
     end
 ```
 

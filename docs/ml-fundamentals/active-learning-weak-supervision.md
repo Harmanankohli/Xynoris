@@ -28,7 +28,7 @@ Weak supervision is like asking three teaching assistants to grade all 10,000 pr
 
 ```mermaid
 graph TD
-    A[Start: Small labeled set L, large unlabeled pool U] --> B[Train model on L]
+    A["Start: Small labeled set L, large unlabeled pool U"] --> B[Train model on L]
     B --> C[Score all samples in U]
     C --> D["Select most informative samples (query strategy)"]
     D --> E[Send to human annotator]

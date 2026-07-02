@@ -32,10 +32,10 @@ graph LR
     style C fill:#fff3e0
     style D fill:#fce4ec
 
-    A -.- G[ML: Target-disease<br/>association]
-    B -.- H[ML: Virtual screening,<br/>molecular generation]
-    C -.- I[ML: Property prediction,<br/>multi-objective optimization]
-    D -.- J[ML: ADMET prediction,</>toxicity modeling]
+    A -.- G["ML: Target-disease<br/>association"]
+    B -.- H["ML: Virtual screening,<br/>molecular generation"]
+    C -.- I["ML: Property prediction,<br/>multi-objective optimization"]
+    D -.- J["ML: ADMET prediction,</>toxicity modeling"]
 ```
 
 ### Where ML Adds Value
@@ -436,7 +436,7 @@ graph LR
     C[Novel Chemical Space<br/>Macro cycles, PROTACs] --> B
     B --> D[Unreliable Predictions]
 
-    D --> E[Mitigation:<br/>Uncertainty quantification,<br/>applicability domain,<br/>ensemble disagreement]
+    D --> E["Mitigation:<br/>Uncertainty quantification,<br/>applicability domain,<br/>ensemble disagreement"]
 
     style D fill:#ffcdd2
     style E fill:#c8e6c9

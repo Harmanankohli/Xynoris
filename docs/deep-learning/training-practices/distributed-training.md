@@ -57,9 +57,9 @@ ZeRO (Zero Redundancy Optimizer) shards optimizer states, gradients, and optiona
 ```mermaid
 graph TD
     subgraph "Data Parallelism"
-        D[Training Data] -->|Split| G1[GPU 0: Model Copy + Batch 0]
-        D -->|Split| G2[GPU 1: Model Copy + Batch 1]
-        D -->|Split| G3[GPU 2: Model Copy + Batch 2]
+        D[Training Data] -->|Split| G1["GPU 0: Model Copy + Batch 0"]
+        D -->|Split| G2["GPU 1: Model Copy + Batch 1"]
+        D -->|Split| G3["GPU 2: Model Copy + Batch 2"]
         G1 -->|All-Reduce Gradients| G2
         G2 -->|All-Reduce Gradients| G3
         G1 --> UP[Update Weights]
@@ -67,10 +67,10 @@ graph TD
         G3 --> UP
     end
     subgraph "Pipeline Parallelism (4 stages)"
-        IN[Input] --> S1[GPU 0: Layers 0-3]
-        S1 --> S2[GPU 1: Layers 4-7]
-        S2 --> S3[GPU 2: Layers 8-11]
-        S3 --> S4[GPU 3: Layers 12-15]
+        IN[Input] --> S1["GPU 0: Layers 0-3"]
+        S1 --> S2["GPU 1: Layers 4-7"]
+        S2 --> S3["GPU 2: Layers 8-11"]
+        S3 --> S4["GPU 3: Layers 12-15"]
         S4 --> OUT[Output]
     end
 ```

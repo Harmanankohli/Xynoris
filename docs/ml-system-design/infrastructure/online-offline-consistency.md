@@ -235,12 +235,12 @@ LLM-based systems have their own forms of training-serving skew:
 ```mermaid
 graph TB
     subgraph "Evaluation"
-        E_CTX[Context: 5 documents<br/>500 tokens each]
+        E_CTX["Context: 5 documents<br/>500 tokens each"]
         E_MODEL[Model Response<br/>High quality]
     end
 
     subgraph "Production"
-        P_CTX[Context: 20 documents<br/>2000 tokens each]
+        P_CTX["Context: 20 documents<br/>2000 tokens each"]
         P_MODEL[Model Response<br/>Degraded quality]
     end
 

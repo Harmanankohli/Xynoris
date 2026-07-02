@@ -45,9 +45,9 @@ graph TD
     D --> D2[Risk Assessment]
     D --> D3[Continuous Improvement]
 
-    E --> E1[US: Executive Order]
-    E --> E2[China: AI Regulations]
-    E --> E3[UK: Pro-Innovation]
+    E --> E1["US: Executive Order"]
+    E --> E2["China: AI Regulations"]
+    E --> E3["UK: Pro-Innovation"]
 ```
 
 ### 1. EU AI Act

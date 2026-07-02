@@ -292,7 +292,7 @@ graph TD
     G -->|Yes| H[Enforcement discretion - exempt]
     G -->|No| I[FDA clearance required]
     F --> J{Risk class?}
-    J -->|Low| K[510(k) - Class II]
+    J -->|Low| K["510(k) - Class II"]
     J -->|High| L[PMA - Class III]
 
     style H fill:#c8e6c9

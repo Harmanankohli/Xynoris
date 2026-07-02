@@ -142,9 +142,9 @@ class AgentExecutor:
 ```mermaid
 graph TB
     subgraph "Memory Layers"
-        A[Short-Term: Conversation Context]
-        B[Working: Task State]
-        C[Long-Term: Persistent Storage]
+        A["Short-Term: Conversation Context"]
+        B["Working: Task State"]
+        C["Long-Term: Persistent Storage"]
     end
 
     A -->|Current conversation| D[Token Window]
@@ -197,10 +197,10 @@ Model Context Protocol provides standardized tool access:
 ```mermaid
 graph LR
     A[Agent] --> B[MCP Client]
-    B --> C[MCP Server: Database]
-    B --> D[MCP Server: Web Search]
-    B --> E[MCP Server: Code Sandbox]
-    B --> F[MCP Server: File System]
+    B --> C["MCP Server: Database"]
+    B --> D["MCP Server: Web Search"]
+    B --> E["MCP Server: Code Sandbox"]
+    B --> F["MCP Server: File System"]
 ```
 
 Benefits: standardized interface, permission management, tool discovery.
@@ -288,16 +288,16 @@ Trace: task_abc123
 
 ```mermaid
 graph TB
-    A[Task Cost: $0.023] --> B[Supervisor: $0.003]
-    A --> C[Research: $0.008]
-    A --> D[Code: $0.010]
-    A --> E[Synthesis: $0.002]
+    A["Task Cost: $0.023"] --> B["Supervisor: $0.003"]
+    A --> C["Research: $0.008"]
+    A --> D["Code: $0.010"]
+    A --> E["Synthesis: $0.002"]
 
-    C --> C1[LLM: $0.005]
-    C --> C2[Search API: $0.003]
+    C --> C1["LLM: $0.005"]
+    C --> C2["Search API: $0.003"]
 
-    D --> D1[LLM: $0.007]
-    D --> D2[Sandbox: $0.003]
+    D --> D1["LLM: $0.007"]
+    D --> D2["Sandbox: $0.003"]
 ```
 
 Track per-agent, per-tool, per-task costs. Set budgets at task and user levels.
@@ -363,15 +363,15 @@ graph TB
     end
 
     subgraph "Worker Pool"
-        B[Worker 1: Sessions 1-100]
-        C[Worker 2: Sessions 101-200]
-        D[Worker N: Sessions N*100...]
+        B["Worker 1: Sessions 1-100"]
+        C["Worker 2: Sessions 101-200"]
+        D["Worker N: Sessions N*100..."]
     end
 
     subgraph "Shared State"
-        E[Redis: Session State]
-        F[PostgreSQL: Task History]
-        G[S3: Artifacts]
+        E["Redis: Session State"]
+        F["PostgreSQL: Task History"]
+        G["S3: Artifacts"]
     end
 
     A --> B

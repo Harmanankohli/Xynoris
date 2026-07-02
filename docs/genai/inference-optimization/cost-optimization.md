@@ -55,8 +55,8 @@ If multiple requests share the same system prompt or few-shot examples, compute 
 ```mermaid
 graph LR
     subgraph Without Caching
-        R1[Request 1:<br/>System + Query A] --> P1[Process full prompt]
-        R2[Request 2:<br/>System + Query B] --> P2[Process full prompt]
+        R1["Request 1:<br/>System + Query A"] --> P1[Process full prompt]
+        R2["Request 2:<br/>System + Query B"] --> P2[Process full prompt]
     end
     subgraph With Caching
         R3[Request 1] --> C[Shared prefix<br/>KV cache]

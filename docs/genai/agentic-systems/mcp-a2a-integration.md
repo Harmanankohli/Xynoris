@@ -149,17 +149,17 @@ Multiple agents, each with their own MCP tool connections, communicating via A2A
 graph TD
     subgraph "Research Agent"
         RA[A2A Server + Server]
-        RMC[MCP: Search, Web Scraper]
+        RMC["MCP: Search, Web Scraper"]
     end
 
     subgraph "Code Agent"
         CA[A2A Server + Client]
-        CMC[MCP: GitHub, Terminal]
+        CMC["MCP: GitHub, Terminal"]
     end
 
     subgraph "Writing Agent"
         WA[A2A Server + Client]
-        WMC[MCP: Docs, Editor]
+        WMC["MCP: Docs, Editor"]
     end
 
     RA <-->|A2A| CA
@@ -214,17 +214,17 @@ graph TB
 
     subgraph "Team A Agent"
         TA[A2A Server]
-        TAMCP[MCP: Team A Tools]
+        TAMCP["MCP: Team A Tools"]
     end
 
     subgraph "Team B Agent"
         TB[A2A Server]
-        TBMCP[MCP: Team B Tools]
+        TBMCP["MCP: Team B Tools"]
     end
 
     subgraph "External Agent"
         EXT[A2A Server]
-        EXTMCP[MCP: External Tools]
+        EXTMCP["MCP: External Tools"]
     end
 
     SUP -->|A2A| TA

@@ -49,9 +49,9 @@ Multiple agents work on the same input concurrently. A combiner merges results.
 ```mermaid
 flowchart TD
     U[User Input] --> S[Splitter]
-    S --> A1[Agent A: Perspective 1]
-    S --> A2[Agent B: Perspective 2]
-    S --> A3[Agent C: Perspective 3]
+    S --> A1["Agent A: Perspective 1"]
+    S --> A2["Agent B: Perspective 2"]
+    S --> A3["Agent C: Perspective 3"]
     A1 --> C[Combiner / Aggregator]
     A2 --> C
     A3 --> C
@@ -106,8 +106,8 @@ Agents argue different positions and a judge synthesizes the best answer.
 
 ```mermaid
 flowchart TD
-    U[Question] --> A1[Agent: Pro Argument]
-    U --> A2[Agent: Con Argument]
+    U[Question] --> A1["Agent: Pro Argument"]
+    U --> A2["Agent: Con Argument"]
     A1 --> D[Debate Round]
     A2 --> D
     D -->|Round 2| A1

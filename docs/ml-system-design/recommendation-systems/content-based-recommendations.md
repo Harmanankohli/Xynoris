@@ -48,7 +48,7 @@ graph TB
     subgraph Serving
         L --> M[ANN Search<br/>FAISS over 500M Videos]
         G --> M
-        M --> N[Ranking Model<br/>P(watch_complete)]
+        M --> N["Ranking Model<br/>P(watch_complete)"]
         N --> O[Re-Ranking<br/>Diversity, Freshness, Creator Fairness]
         O --> P[Response<br/>For You Page]
     end

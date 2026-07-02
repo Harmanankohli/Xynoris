@@ -187,9 +187,9 @@ When multiple orders are nearby, DoorDash batches them for a single dasher:
 
 ```mermaid
 graph TD
-    A[Order 1: Restaurant A] --> D[Batching Algorithm]
-    B[Order 2: Restaurant B] --> D
-    C[Order 3: Restaurant A] --> D
+    A["Order 1: Restaurant A"] --> D[Batching Algorithm]
+    B["Order 2: Restaurant B"] --> D
+    C["Order 3: Restaurant A"] --> D
     D --> E[Optimal Batch]
     E --> F[Dasher Assignment]
 ```

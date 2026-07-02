@@ -65,7 +65,7 @@ graph TD
     D -->|Yes| F{Training Loss Decreases on Full Data?}
     F -->|No| G[LR too high/low, Data issues]
     F -->|Yes| H{Val Loss Decreases?}
-    H -->|No| I[Overfitting: Regularize, Augment, Reduce Model]
+    H -->|No| I["Overfitting: Regularize, Augment, Reduce Model"]
     H -->|Yes| J[Model is Working! Tune Hyperparameters]
 ```
 

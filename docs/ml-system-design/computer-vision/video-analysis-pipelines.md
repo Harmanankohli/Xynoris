@@ -145,7 +145,7 @@ Hierarchical:
 ```mermaid
 flowchart LR
     A[Frame t] --> B[Object Detector<br/>YOLO / DETR]
-    B --> C[Detections: bounding boxes]
+    B --> C["Detections: bounding boxes"]
     D[Frame t-1 tracks] --> E[Prediction<br/>Kalman filter]
     C & E --> F[Association<br/>Hungarian algorithm]
     F --> G[Updated Tracks<br/>ID assignment]

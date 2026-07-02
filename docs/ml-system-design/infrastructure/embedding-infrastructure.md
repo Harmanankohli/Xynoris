@@ -207,13 +207,13 @@ graph LR
     end
 
     subgraph "Image Encoder"
-        I[Image: sunset photo] --> IE[Image Transformer]
+        I["Image: sunset photo"] --> IE[Image Transformer]
         IE --> IV[Image Embedding<br/>512-dim]
     end
 
     TV --> SIM[Cosine Similarity]
     IV --> SIM
-    SIM --> SCORE[Score: 0.92]
+    SIM --> SCORE["Score: 0.92"]
 ```
 
 CLIP trains both encoders to produce similar embeddings for matching text-image pairs.

@@ -357,9 +357,9 @@ Train conversion models without centralizing user data:
 
 ```mermaid
 graph LR
-    A[Device 1: Local Model Update] --> D[Aggregation Server]
-    B[Device 2: Local Model Update] --> D
-    C[Device N: Local Model Update] --> D
+    A["Device 1: Local Model Update"] --> D[Aggregation Server]
+    B["Device 2: Local Model Update"] --> D
+    C["Device N: Local Model Update"] --> D
     D --> E[Global Model Update]
     E --> A
     E --> B
@@ -385,10 +385,10 @@ Run conversion prediction on the user's device using a lightweight model:
 graph TD
     A[Click Log] --> B[Join with Conversion Log]
     B --> C{Conversion within window?}
-    C -->|Yes| D[Positive: conversion event]
+    C -->|Yes| D["Positive: conversion event"]
     C -->|No| E{Click old enough?}
-    E -->|Yes| F[Negative: no conversion]
-    E -->|No| G[Pending: incomplete observation]
+    E -->|Yes| F["Negative: no conversion"]
+    E -->|No| G["Pending: incomplete observation"]
     D --> H[Training Dataset]
     F --> H
     H --> I[Delayed Label Correction]

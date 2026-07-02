@@ -205,9 +205,9 @@ Best Practice: Dual encoder for retrieval, cross-encoder for re-ranking
 
 ```mermaid
 flowchart LR
-    A[All Jobs] --> B[Retrieval: Dual Encoder]
+    A[All Jobs] --> B["Retrieval: Dual Encoder"]
     B --> C[Top 1000]
-    C --> D[Re-ranking: Cross-Encoder]
+    C --> D["Re-ranking: Cross-Encoder"]
     D --> E[Top 50]
     E --> F[Business Rules]
     F --> G[Top 10]

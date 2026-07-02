@@ -58,17 +58,17 @@ graph TD
     A --> D[Sample CoT #3]
     A --> E[Sample CoT #4]
     A --> F[Sample CoT #5]
-    B --> G[Answer: 270]
-    C --> H[Answer: 270]
-    D --> I[Answer: 280]
-    E --> J[Answer: 270]
-    F --> K[Answer: 270]
+    B --> G["Answer: 270"]
+    C --> H["Answer: 270"]
+    D --> I["Answer: 280"]
+    E --> J["Answer: 270"]
+    F --> K["Answer: 270"]
     G --> L[Majority Vote]
     H --> L
     I --> L
     J --> L
     K --> L
-    L --> M[Final: 270]
+    L --> M["Final: 270"]
 ```
 
 **Key insight**: Independent samples are more likely to agree on correct answers than incorrect ones. Errors are diverse; correctness is consistent.
@@ -143,7 +143,7 @@ Critique: Let me verify. 60 × 2.5 = 150 ✓, 80 × 1.5 = 120 ✓, 150 + 120 = 2
 
 ```mermaid
 graph TD
-    A[Start: Need better accuracy] --> B{Task has verifier?}
+    A["Start: Need better accuracy"] --> B{Task has verifier?}
     B -->|Yes, fast verifier| C{Budget?}
     B -->|No verifier| D{Can prompt for self-check?}
     C -->|Low latency budget| E[Best-of-N + ORM]

@@ -103,7 +103,7 @@ flowchart LR
     D -->|Success| C
     D -->|Error| E[claude-sonnet-4-20250514]
     E -->|Success| C
-    E -->|Error| F[Fallback: cached / error]
+    E -->|Error| F["Fallback: cached / error"]
 ```
 
 ```python
@@ -132,10 +132,10 @@ Route across providers for cost optimization and reliability:
 ```mermaid
 flowchart TD
     A[Request] --> B{Router}
-    B -->|Simple| C[OpenAI: gpt-4o-mini]
-    B -->|Code| D[Anthropic: Claude]
-    B -->|Reasoning| E[OpenAI: o1]
-    B -->|Long context| F[Google: Gemini]
+    B -->|Simple| C["OpenAI: gpt-4o-mini"]
+    B -->|Code| D["Anthropic: Claude"]
+    B -->|Reasoning| E["OpenAI: o1"]
+    B -->|Long context| F["Google: Gemini"]
     C --> G[Response]
     D --> G
     E --> G

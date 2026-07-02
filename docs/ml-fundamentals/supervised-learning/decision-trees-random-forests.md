@@ -46,12 +46,12 @@ For regression, the impurity measure is typically MSE: $\frac{1}{m}\sum(y_i - \b
 
 ```mermaid
 graph TD
-    A[Root Node<br/>All Data] -->|Income > 50K?| B[Node: Age > 30?]
-    A -->|No| C[Node: Education?]
-    B -->|Yes| D[Leaf: Approve]
-    B -->|No| E[Leaf: Deny]
-    C -->|College| F[Leaf: Approve]
-    C -->|High School| G[Leaf: Deny]
+    A[Root Node<br/>All Data] -->|Income > 50K?| B["Node: Age > 30?"]
+    A -->|No| C["Node: Education?"]
+    B -->|Yes| D["Leaf: Approve"]
+    B -->|No| E["Leaf: Deny"]
+    C -->|College| F["Leaf: Approve"]
+    C -->|High School| G["Leaf: Deny"]
 ```
 
 ### Random Forests

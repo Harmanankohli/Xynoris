@@ -30,11 +30,11 @@ Interviewers ask this to test your ability to design a production conversational
 ```mermaid
 graph TB
     subgraph "Conversation Context"
-        A[System Prompt: Persona + Rules]
-        B[Knowledge Context: Retrieved docs]
-        C[Conversation History: Recent turns]
-        D[User Profile: Account info, history]
-        E[Current State: Intent, slots, workflow]
+        A["System Prompt: Persona + Rules"]
+        B["Knowledge Context: Retrieved docs"]
+        C["Conversation History: Recent turns"]
+        D["User Profile: Account info, history"]
+        E["Current State: Intent, slots, workflow"]
     end
 
     A --> F[Token Budget Manager]

@@ -40,7 +40,7 @@ flowchart TB
     end
 
     subgraph Processing Pipeline
-        B --> H[Content Classifier<br/>type: meeting, doc, article]
+        B --> H["Content Classifier<br/>type: meeting, doc, article"]
         H --> I{Document Length}
         I -->|Short < 2K tokens| J[Direct Summarization<br/>single-pass model]
         I -->|Long 2K-100K tokens| K[Hierarchical Summarization<br/>chunk → aggregate]

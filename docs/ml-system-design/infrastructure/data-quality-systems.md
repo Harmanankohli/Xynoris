@@ -215,9 +215,9 @@ Example weights for ML use case: completeness (0.3), accuracy (0.3), consistency
 ```mermaid
 graph TB
     DETECT[Detection] --> CLASSIFY[Classify Severity]
-    CLASSIFY --> P0[P0: Pipeline Broken]
-    CLASSIFY --> P1[P1: Schema Change]
-    CLASSIFY --> P2[P2: Drift Detected]
+    CLASSIFY --> P0["P0: Pipeline Broken"]
+    CLASSIFY --> P1["P1: Schema Change"]
+    CLASSIFY --> P2["P2: Drift Detected"]
 
     P0 --> FIX0[Fix pipeline, replay data]
     P1 --> FIX1[Update schema, reprocess]

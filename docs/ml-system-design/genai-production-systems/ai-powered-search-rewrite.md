@@ -250,7 +250,7 @@ graph TB
 graph TB
     A[Query] --> B[Cache Check]
     B -->|Hit| C[Return Cached Enhancement]
-    B -->|Miss| D[Parallel: Search + LLM]
+    B -->|Miss| D["Parallel: Search + LLM"]
     D --> E[Search Results Ready]
     D --> F[LLM Enhancement Ready]
     E --> G[Show Search Results Immediately]

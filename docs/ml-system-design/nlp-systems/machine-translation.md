@@ -49,7 +49,7 @@ flowchart TB
         H & I & J --> K[Quality Estimator<br/>COMET-QE / supervised]
         K --> L{Quality<br/>≥ threshold?}
         L -->|High| M[Return Translation]
-        L -->|Low| N[Fallback: LLM Translation<br/>or human post-edit queue]
+        L -->|Low| N["Fallback: LLM Translation<br/>or human post-edit queue"]
     end
 
     subgraph Post-Processing

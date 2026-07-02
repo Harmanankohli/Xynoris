@@ -120,11 +120,11 @@ Reuse the KV-cache computation for shared prompt prefixes. When many requests sh
 ```mermaid
 flowchart LR
     subgraph "Request 1"
-        A1[System Prompt + Context] --> B1[KV-Cache: computed]
+        A1[System Prompt + Context] --> B1["KV-Cache: computed"]
         C1[User Query 1] --> D1[Generate]
     end
     subgraph "Request 2"
-        A2[System Prompt + Context] --> B2[KV-Cache: reused!]
+        A2[System Prompt + Context] --> B2["KV-Cache: reused!"]
         C2[User Query 2] --> D2[Generate]
     end
 ```

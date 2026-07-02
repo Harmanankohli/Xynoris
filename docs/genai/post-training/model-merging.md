@@ -29,9 +29,9 @@ The key theoretical insight is **linear mode connectivity**: for models fine-tun
 
 ```mermaid
 graph LR
-    A[Base Model θ₀] --> B[Fine-tune A: θ₁ = θ₀ + δ₁]
-    A --> C[Fine-tune B: θ₂ = θ₀ + δ₂]
-    B --> D[Merged: θ_m = α·θ₁ + (1-α)·θ₂]
+    A[Base Model θ₀] --> B["Fine-tune A: θ₁ = θ₀ + δ₁"]
+    A --> C["Fine-tune B: θ₂ = θ₀ + δ₂"]
+    B --> D["Merged: θ_m = α·θ₁ + (1-α)·θ₂"]
     C --> D
     D --> E[Preserves both capabilities]
 ```

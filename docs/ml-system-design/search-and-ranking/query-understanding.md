@@ -220,15 +220,15 @@ Query understanding feeds directly into faceted search — the filter sidebar on
 
 ```mermaid
 graph TD
-    A[Query: wireless headphones] --> B[Query Understanding]
-    B --> C[Category: Headphones]
-    B --> D[Feature: Wireless]
+    A["Query: wireless headphones"] --> B[Query Understanding]
+    B --> C["Category: Headphones"]
+    B --> D["Feature: Wireless"]
     C --> E[Available Facets]
     D --> E
-    E --> F[Brand: Sony 45, Bose 32, JBL 28...]
-    E --> G[Price: $25-50, $50-100, $100-200...]
-    E --> H[Feature: Noise Cancelling 60, Mic 85...]
-    E --> I[Rating: 4+ stars 120, 3+ stars 180...]
+    E --> F["Brand: Sony 45, Bose 32, JBL 28..."]
+    E --> G["Price: $25-50, $50-100, $100-200..."]
+    E --> H["Feature: Noise Cancelling 60, Mic 85..."]
+    E --> I["Rating: 4+ stars 120, 3+ stars 180..."]
 ```
 
 ### Dynamic Facet Generation

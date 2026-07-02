@@ -60,7 +60,7 @@ S4 (Gu et al., 2022) made SSMs practical by solving two problems:
 
 ```mermaid
 graph LR
-    A[Input x_t] --> B[Discretize: ΔA, ΔB]
+    A[Input x_t] --> B["Discretize: ΔA, ΔB"]
     B --> C[Recurrent State Update]
     C --> D[Output y_t]
     B --> E[FFT Convolution]

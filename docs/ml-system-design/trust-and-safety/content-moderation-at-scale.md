@@ -202,10 +202,10 @@ graph TB
 ```mermaid
 graph TB
     subgraph "Severity Levels"
-        P0[P0 - Critical: CSAM, Terrorism, Imminent Violence]
-        P1[P1 - High: Hate Speech, Graphic Violence, Self-Harm]
-        P2[P2 - Medium: Harassment, Nudity, Misinformation]
-        P3[P3 - Low: Spam, Mild Policy Violations]
+        P0["P0 - Critical: CSAM, Terrorism, Imminent Violence"]
+        P1["P1 - High: Hate Speech, Graphic Violence, Self-Harm"]
+        P2["P2 - Medium: Harassment, Nudity, Misinformation"]
+        P3["P3 - Low: Spam, Mild Policy Violations"]
     end
 
     subgraph "Response"

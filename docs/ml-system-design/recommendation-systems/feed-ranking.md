@@ -26,12 +26,12 @@ Social media feed ranking is a **multi-stage pipeline** — each stage reduces t
 
 ```mermaid
 graph TB
-    A[All Possible Posts<br/>Billions] --> B[Stage 1: Candidate Sourcing<br/>~10,000 candidates]
+    A[All Possible Posts<br/>Billions] --> B["Stage 1: Candidate Sourcing<br/>~10,000 candidates"]
 
-    B --> C[Stage 2: First-Pass Ranking<br/>Lightweight model, ~500 candidates]
-    C --> D[Stage 3: Second-Pass Ranking<br/>Heavy model, ~100 candidates]
-    D --> E[Stage 4: Blending<br/>Mix organic + creator + ads]
-    E --> F[Stage 5: Insertion<br/>Insert into feed position]
+    B --> C["Stage 2: First-Pass Ranking<br/>Lightweight model, ~500 candidates"]
+    C --> D["Stage 3: Second-Pass Ranking<br/>Heavy model, ~100 candidates"]
+    D --> E["Stage 4: Blending<br/>Mix organic + creator + ads"]
+    E --> F["Stage 5: Insertion<br/>Insert into feed position"]
     F --> G[Final Feed<br/>~30-50 posts served]
 
     H[Content Integrity<br/>Policy, Misinformation, Spam] --> C
@@ -134,11 +134,11 @@ If integrity is applied only after ranking (as a filter), the model will learn t
 
 ```mermaid
 graph TB
-    A[Ranking Model] --> B[P(click)]
-    A --> C[P(like)]
-    A --> D[P(share)]
-    A --> E[P(hide) ← NEGATIVE]
-    A --> F[P(report) ← NEGATIVE]
+    A[Ranking Model] --> B["P(click)"]
+    A --> C["P(like)"]
+    A --> D["P(share)"]
+    A --> E["P(hide) ← NEGATIVE"]
+    A --> F["P(report) ← NEGATIVE"]
     A --> G[Misclassification Score ← NEGATIVE]
 
     B --> H[Weighted Multi-Objective Score]

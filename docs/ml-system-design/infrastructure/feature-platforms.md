@@ -32,9 +32,9 @@ graph TB
     end
 
     subgraph "Computation Layer"
-        BATCH[Batch: Spark / SQL]
-        STREAMCOMP[Streaming: Flink / Kafka Streams]
-        ONDEMAND[On-Demand: Request-time]
+        BATCH["Batch: Spark / SQL"]
+        STREAMCOMP["Streaming: Flink / Kafka Streams"]
+        ONDEMAND["On-Demand: Request-time"]
     end
 
     subgraph "Feature Platform"

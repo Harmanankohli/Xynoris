@@ -60,14 +60,14 @@ graph TD
         L1 --> L2[Conv Layer 2 - Textures]
         L2 --> L3[Conv Layer 3 - Parts]
         L3 --> L4[Conv Layer 4 - Objects]
-        L4 --> H1[Head: 1000 ImageNet Classes]
+        L4 --> H1["Head: 1000 ImageNet Classes"]
     end
     subgraph "Transfer Learning (Target Task)"
         A2[Input] --> F1[Frozen Conv 1]
         F1 --> F2[Frozen Conv 2]
         F2 --> F3[Frozen Conv 3]
         F3 --> T1[Conv 4 - Fine-tuned]
-        T1 --> H2[New Head: 10 Medical Classes]
+        T1 --> H2["New Head: 10 Medical Classes"]
     end
 ```
 

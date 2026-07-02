@@ -141,7 +141,7 @@ graph LR
 
     E --> J[Concatenate]
     I --> J
-    J --> K[Output Layer<br/>σ → P(click)]
+    J --> K["Output Layer<br/>σ → P(click)"]
 ```
 
 **GMF (Generalized Matrix Factorization)**: Element-wise product of user and item embeddings — captures linear interaction, equivalent to traditional MF.

@@ -49,10 +49,10 @@ Monitor validation loss during training and stop when it begins to increase whil
 ```mermaid
 graph TD
     subgraph "Training (with dropout, p=0.5)"
-        I[Input] --> N1[Neuron 1: ON]
-        I --> N2[Neuron 2: OFF]
-        I --> N3[Neuron 3: ON]
-        I --> N4[Neuron 4: OFF]
+        I[Input] --> N1["Neuron 1: ON"]
+        I --> N2["Neuron 2: OFF"]
+        I --> N3["Neuron 3: ON"]
+        I --> N4["Neuron 4: OFF"]
         N1 --> O[Output]
         N3 --> O
     end

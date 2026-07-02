@@ -28,8 +28,8 @@ But the LLM will make mistakes. Maybe it confuses "technical billing issues" wit
 ```mermaid
 graph TD
     A[Labeling Task] --> B{Clear Criteria?}
-    B -->|Yes| C[LLM: Good]
-    B -->|No| D[LLM: Poor]
+    B -->|Yes| C["LLM: Good"]
+    B -->|No| D["LLM: Poor"]
 
     C --> C1[Sentiment Analysis]
     C --> C2[Topic Classification]

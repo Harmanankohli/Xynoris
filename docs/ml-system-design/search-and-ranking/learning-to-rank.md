@@ -121,13 +121,13 @@ The cross-encoder jointly processes `[CLS] query [SEP] document [SEP]` through a
 
 ```mermaid
 graph LR
-    A[Query: wireless headphones] --> B[Tokenizer]
-    C[Doc: Sony WH-1000XM5...] --> B
+    A["Query: wireless headphones"] --> B[Tokenizer]
+    C["Doc: Sony WH-1000XM5..."] --> B
     B --> D[CLS query SEP doc SEP]
     D --> E[BERT / MiniLM<br/>12-24 layers]
     E --> F[CLS embedding]
     F --> G[Linear head]
-    G --> H[Relevance score: 0.94]
+    G --> H["Relevance score: 0.94"]
 ```
 
 **Why cross-encoders are more accurate**: Full attention between every query token and every document token. Bi-encoders can only compare pre-computed representations — they miss token-level interactions.

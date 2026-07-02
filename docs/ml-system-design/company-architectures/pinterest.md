@@ -68,9 +68,9 @@ graph LR
     B --> C[Sofa Detected]
     B --> D[Lamp Detected]
     B --> E[Rug Detected]
-    C --> F[Shop Similar: Sofa]
-    D --> G[Shop Similar: Lamp]
-    E --> H[Shop Similar: Rug]
+    C --> F["Shop Similar: Sofa"]
+    D --> G["Shop Similar: Lamp"]
+    E --> H["Shop Similar: Rug"]
 ```
 
 ### Visual Embedding Architecture

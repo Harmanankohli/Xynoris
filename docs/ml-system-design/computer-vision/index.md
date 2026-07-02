@@ -173,7 +173,7 @@ flowchart TD
     R -->|No, varied| T[LayoutLMv3 / VLM]
     
     G --> U{Real-time stream?}
-    U -->|Yes| V[Cascaded: detect → track → classify]
+    U -->|Yes| V["Cascaded: detect → track → classify"]
     U -->|No, batch| W[Full analysis pipeline]
 ```
 
