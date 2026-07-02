@@ -63,6 +63,10 @@ graph LR
 
 1. **Mixup Interpolation:**
    $$\tilde{x} = \lambda x_i + (1 - \lambda) x_j$$
+
+
+
+
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
    - $x_i, x_j$: two input samples
    - $y_i, y_j$: their corresponding labels (one-hot)
@@ -71,6 +75,10 @@ graph LR
 
 2. **CutMix Replacement:**
    $$\tilde{x} = M \odot x_i + (1 - M) \odot x_j$$
+
+
+
+
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
    - $M$: binary mask indicating which patch to keep from $x_i$
    - $\odot$: element-wise multiplication

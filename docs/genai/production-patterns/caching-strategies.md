@@ -223,6 +223,10 @@ Typical: $\tau = 0.95$ gives FPR ≈ 2-5%. $\tau = 0.90$ gives FPR ≈ 10-15%. T
 **Prefix caching efficiency** — if the shared prefix is $P$ tokens and the unique suffix is $S$ tokens:
 
 $$\text{Cost with cache} = P \cdot c_{\text{cached}} + S \cdot c_{\text{full}}$$
+
+
+
+
 $$\text{Cost without cache} = (P + S) \cdot c_{\text{full}}$$
 
 With Anthropic's pricing ($c_{\text{cached}} = 0.1 \cdot c_{\text{full}}$): a 90% prefix saves 81% of input cost.

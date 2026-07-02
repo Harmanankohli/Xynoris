@@ -32,6 +32,10 @@ $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 Momentum addresses oscillation by maintaining an exponentially decaying moving average of past gradients — a velocity vector:
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
+
+
+
+
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 
 where $\beta \in [0, 1)$ is the momentum coefficient (typically 0.9). The velocity accumulates gradients that point in the same direction and cancels out gradients that oscillate. In the valley analogy: the component along the valley floor keeps accumulating, while the across-wall component flips sign each step and averages toward zero.
@@ -43,6 +47,10 @@ where $\beta \in [0, 1)$ is the momentum coefficient (typically 0.9). The veloci
 Standard momentum computes the gradient at the current position, then applies the velocity. NAG reverses the order conceptually: it first takes a tentative step using the current velocity, then computes the gradient at that lookahead position:
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
+
+
+
+
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 
 The gradient is evaluated at the "lookahead" position $\theta_t - \eta \beta v_{t-1}$ rather than $\theta_t$. This corrective term is the key difference. If the velocity is about to carry us past the optimum, the lookahead gradient pulls us back. NAG has provably better convergence on convex functions ($O(1/t^2)$ vs $O(1/t)$ for standard momentum).
@@ -65,12 +73,20 @@ $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 
 **Momentum update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
+
+
+
+
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 - $v_t$: velocity (momentum buffer)
 - $\beta$: momentum coefficient (typically 0.9)
 
 **Nesterov update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
+
+
+
+
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 
 **Mini-batch gradient:**

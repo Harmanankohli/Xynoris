@@ -30,6 +30,10 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$P(\text{no match}) = \frac{365}{365} \cdot \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{343}{365} = \frac{365!}{343! \cdot 365^{23}} \approx 0.4927$$
 
+
+
+
+
     $$P(\text{at least one match}) = 1 - 0.4927 \approx 0.5073$$
 
     The probability exceeds 50% with just 23 people — surprisingly low because we are counting *any* pair, not a specific birthday. With 70 people, the probability is 99.9%.
@@ -64,6 +68,10 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
     If the car is behind door 3 ($C_3$), the host *cannot* open door 3: $P(H_3 \mid C_3) = 0$.
 
     $$P(C_1 \mid H_3) = \frac{P(H_3 \mid C_1) P(C_1)}{P(H_3)} = \frac{\frac{1}{2} \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{1}{3}$$
+
+
+
+
 
     $$P(C_2 \mid H_3) = \frac{P(H_3 \mid C_2) P(C_2)}{P(H_3)} = \frac{1 \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{2}{3}$$
 
@@ -124,9 +132,21 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$E = \frac{1}{6}(1) + \frac{5}{6}(1 + E)$$
 
+
+
+
+
     $$E = \frac{1}{6} + \frac{5}{6} + \frac{5}{6}E$$
 
+
+
+
+
     $$E - \frac{5}{6}E = 1$$
+
+
+
+
 
     $$\frac{1}{6}E = 1 \implies E = 6$$
 
@@ -156,6 +176,10 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
     Solving: $E_1 = 1 + \frac{5}{6}E_0$ and $E_0 = 1 + \frac{1}{6}E_1 + \frac{5}{6}E_0$.
 
     $$\frac{1}{6}E_0 = 1 + \frac{1}{6}E_1 \implies E_0 = 6 + E_1 = 6 + 1 + \frac{5}{6}E_0$$
+
+
+
+
 
     $$\frac{1}{6}E_0 = 7 \implies E_0 = 42$$
 
@@ -189,6 +213,10 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
     (If we get H, we are done. If we get T, we go back to start — not back to state H!)
 
     $$\frac{1}{2}E_0 = 1 + \frac{1}{2}(1 + \frac{1}{2}E_0) = 1 + \frac{1}{2} + \frac{1}{4}E_0$$
+
+
+
+
 
     $$\frac{1}{4}E_0 = \frac{3}{2} \implies E_0 = 6$$
 
@@ -264,7 +292,15 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$P(D \mid T^+) = \frac{P(T^+ \mid D) P(D)}{P(T^+)}$$
 
+
+
+
+
     $$P(T^+) = P(T^+ \mid D)P(D) + P(T^+ \mid \neg D)P(\neg D) = 0.95 \times 0.01 + 0.05 \times 0.99 = 0.0095 + 0.0495 = 0.059$$
+
+
+
+
 
     $$P(D \mid T^+) = \frac{0.0095}{0.059} \approx 0.161$$
 
@@ -286,6 +322,10 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
     - She flips T and Bob flips T (prob 1/4), and then the game restarts with Alice's turn.
 
     $$p = \frac{1}{2} + \frac{1}{4}p$$
+
+
+
+
 
     $$\frac{3}{4}p = \frac{1}{2} \implies p = \frac{2}{3}$$
 
@@ -355,6 +395,10 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
     For item $i < k$:
 
     $$P(\text{item } i \text{ selected after } k) = P(\text{not replaced by } k) \cdot P(\text{was selected before})$$
+
+
+
+
     $$= \left(1 - \frac{1}{k}\right) \cdot \frac{1}{k-1} = \frac{k-1}{k} \cdot \frac{1}{k-1} = \frac{1}{k}$$
 
     Every item has equal probability $1/k$ of being selected. ✓
@@ -417,6 +461,10 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$E[T_k] = \frac{1}{p_k} = \frac{n}{n-k+1}$$
 
+
+
+
+
     $$E[T] = \sum_{k=1}^{n} E[T_k] = \sum_{k=1}^{n} \frac{n}{n-k+1} = n \sum_{j=1}^{n} \frac{1}{j} = n H_n$$
 
     where $H_n = \sum_{j=1}^n 1/j$ is the $n$-th harmonic number, $H_n \approx \ln n + \gamma$ ($\gamma \approx 0.5772$).
@@ -448,7 +496,15 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$E[X(X-1)] = p \cdot \frac{2}{p^3} = \frac{2}{p^2}$$
 
+
+
+
+
     $$E[X^2] = \frac{2}{p^2} + \frac{1}{p}$$
+
+
+
+
 
     $$\text{Var}(X) = \frac{2}{p^2} + \frac{1}{p} - \frac{1}{p^2} = \frac{1-p}{p^2} = \frac{q}{p^2}$$
 

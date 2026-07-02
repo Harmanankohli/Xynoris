@@ -79,6 +79,10 @@ graph TD
 
 2. **L2 Regularization (Weight Decay):**
    $$L_{\text{total}} = L_{\text{data}} + \frac{\lambda}{2} \|\theta\|_2^2$$
+
+
+
+
    $$\nabla_\theta L_{\text{total}} = \nabla_\theta L_{\text{data}} + \lambda \theta$$
    - $L_{\text{data}}$: original loss (e.g., cross-entropy)
    - $\lambda$: regularization strength (hyperparameter)

@@ -26,6 +26,10 @@ Imagine reading a sentence with all word positions scrambled — you'd lose mean
 Each position $p$ gets a $d$-dimensional vector where each dimension uses a sine or cosine at a different frequency:
 
 $$PE_{(p, 2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right)$$
+
+
+
+
 $$PE_{(p, 2i+1)} = \cos\left(\frac{p}{10000^{2i/d}}\right)$$
 
 where $i$ is the dimension index and $d$ is the model dimension. The key property: $PE_{p+k}$ can be expressed as a linear function of $PE_p$, so the model can learn to attend to relative positions.

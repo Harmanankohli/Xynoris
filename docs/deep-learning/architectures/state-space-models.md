@@ -38,11 +38,19 @@ The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ mem
 A continuous-time state space model:
 
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
+
+
+
+
 $$y(t) = \boldsymbol{C} h(t)$$
 
 Discretized with step size $\Delta$:
 
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
+
+
+
+
 $$y_t = \boldsymbol{C} h_t$$
 
 where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$.

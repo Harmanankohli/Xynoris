@@ -76,7 +76,15 @@ graph TD
 
 3. **Dynamic Loss Scaling:**
    $$L_{\text{scaled}} = S \cdot L$$
+
+
+
+
    $$\nabla_\theta L_{\text{scaled}} = S \cdot \nabla_\theta L$$
+
+
+
+
    $$\theta \leftarrow \theta - \eta \cdot \frac{\nabla_\theta L_{\text{scaled}}}{S}$$
    - $S$: loss scale factor (dynamically adjusted)
    - If no overflow detected for $N$ steps: $S \leftarrow S \times 2$

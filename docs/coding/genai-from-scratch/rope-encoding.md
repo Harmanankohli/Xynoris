@@ -279,6 +279,10 @@ $$z' = z \cdot e^{im\theta_i} = z \cdot (\cos(m\theta_i) + j\sin(m\theta_i))$$
 Expanding:
 
 $$\text{Re}(z') = x_{2i}\cos(m\theta_i) - x_{2i+1}\sin(m\theta_i)$$
+
+
+
+
 $$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
 
 This matches the matrix rotation exactly.

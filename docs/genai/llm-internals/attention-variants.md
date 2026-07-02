@@ -27,7 +27,15 @@ For input $X \in \mathbb{R}^{N \times d}$:
 
 $$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
 
+
+
+
+
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K_i^T}{\sqrt{d_k}}\right) V_i$$
+
+
+
+
 
 $$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
 
@@ -38,6 +46,10 @@ Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and 
 All query heads share the same key and value:
 
 $$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
+
+
+
+
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
 
@@ -77,6 +89,10 @@ Standard attention materializes the full $N \times N$ attention matrix in HBM (h
 **Online softmax trick**: For numerical stability, track the running maximum $m$ and sum $l$:
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+
+
+
+
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
 
 **Complexity**: Same $O(N^2 d)$ FLOPs, but HBM accesses drop from $O(N^2 + Nd)$ to $O(N^2 d^2 / M)$ where $M$ is SRAM size.

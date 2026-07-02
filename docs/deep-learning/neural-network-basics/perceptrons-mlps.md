@@ -30,6 +30,10 @@ A single perceptron computes:
 
 $$z = \mathbf{w}^T \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b$$
 
+
+
+
+
 $$\hat{y} = \sigma(z)$$
 
 where $\sigma$ is an activation function (originally a step function, now typically ReLU or sigmoid). The perceptron learns by adjusting $w_i$ and $b$ to minimize classification errors.
@@ -58,7 +62,15 @@ The universal approximation theorem (Cybenko 1989, Hornik 1991) states that a si
 For an MLP with $L$ layers, the forward pass is a sequence of matrix multiplications and nonlinearities:
 
 $$\mathbf{h}^{(0)} = \mathbf{x}$$
+
+
+
+
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \quad l = 1, \ldots, L-1$$
+
+
+
+
 $$\hat{y} = g\left(\mathbf{W}^{(L)} \mathbf{h}^{(L-1)} + \mathbf{b}^{(L)}\right)$$
 
 where $g$ is the output activation (softmax for classification, identity for regression).

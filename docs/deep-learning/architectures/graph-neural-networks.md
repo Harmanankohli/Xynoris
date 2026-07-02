@@ -86,6 +86,10 @@ GraphSAGE (Sample and Aggregate) uses neighborhood sampling and aggregation func
 
 $$h_{\mathcal{N}(i)}^{(l)} = \text{AGG}(\{h_j^{(l)} : j \in \mathcal{S}(i)\})$$
 
+
+
+
+
 $$h_i^{(l+1)} = \sigma(W^{(l)} [h_i^{(l)} \| h_{\mathcal{N}(i)}^{(l)}])$$
 
 where $\mathcal{S}(i)$ is a fixed-size random sample of neighbors. Aggregation options:
@@ -151,7 +155,15 @@ The 1-WL test iteratively refines node labels by aggregating neighbor labels. A 
 ### Parameters per GNN Layer
 
 $$\text{GCN: } d_l \times d_{l+1}$$
+
+
+
+
 $$\text{GAT: } d_l \times d_{l+1} + 2d_{l+1} \text{ (per head)}$$
+
+
+
+
 $$\text{MPNN: depends on } \phi \text{ and } \psi$$
 
 ## Code Implementation

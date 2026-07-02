@@ -81,7 +81,15 @@ $$\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}$$
 In practice with AdamW:
 
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+
+
+
+
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+
+
+
+
 $$\theta_t \leftarrow \theta_{t-1} - \eta \left(\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_{t-1}\right)$$
 
 where $g_t = \nabla_\theta \mathcal{L}$, $\hat{m}_t, \hat{v}_t$ are bias-corrected estimates, and $\lambda$ is the weight decay coefficient.

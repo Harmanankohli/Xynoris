@@ -30,6 +30,10 @@ The key insight: the chain rule lets us decompose a complex derivative into a pr
 Compute the output of each layer sequentially and cache intermediate values:
 
 $$z^{(l)} = W^{(l)} a^{(l-1)} + b^{(l)}$$
+
+
+
+
 $$a^{(l)} = \sigma(z^{(l)})$$
 
 where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because we'll need them for the backward pass.
@@ -52,6 +56,10 @@ $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
 
 **Parameter gradients:**
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
+
+
+
+
 $$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
 
 The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
@@ -77,9 +85,25 @@ Let's work through a tiny network: 1 input, 1 hidden neuron (sigmoid), 1 output 
 **Forward pass:**
 
 $$z_1 = 0.8 \times 0.5 + 0.1 = 0.5$$
+
+
+
+
 $$a_1 = \sigma(0.5) = \frac{1}{1 + e^{-0.5}} = 0.6225$$
+
+
+
+
 $$z_2 = 0.5 \times 0.6225 + (-0.2) = 0.1112$$
+
+
+
+
 $$\hat{y} = \sigma(0.1112) = 0.5278$$
+
+
+
+
 $$\mathcal{L} = \frac{1}{2}(0.5278 - 1)^2 = 0.1115$$
 
 **Backward pass:**
@@ -88,28 +112,68 @@ First, note that $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
 
 $$\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.5278 - 1 = -0.4722$$
 
+
+
+
+
 $$\sigma'(z_2) = 0.5278 \times (1 - 0.5278) = 0.2493$$
+
+
+
+
 
 $$\delta_2 = (-0.4722) \times 0.2493 = -0.1177$$
 
+
+
+
+
 $$\frac{\partial \mathcal{L}}{\partial w_2} = \delta_2 \cdot a_1 = -0.1177 \times 0.6225 = -0.0733$$
+
+
+
+
 
 $$\frac{\partial \mathcal{L}}{\partial b_2} = \delta_2 = -0.1177$$
 
 Now propagate to hidden layer:
 
 $$\delta_1 = w_2 \cdot \delta_2 \cdot \sigma'(z_1) = 0.5 \times (-0.1177) \times (0.6225 \times 0.3775)$$
+
+
+
+
 $$= 0.5 \times (-0.1177) \times 0.2350 = -0.01384$$
 
+
+
+
+
 $$\frac{\partial \mathcal{L}}{\partial w_1} = \delta_1 \cdot x = -0.01384 \times 0.5 = -0.00692$$
+
+
+
+
 
 $$\frac{\partial \mathcal{L}}{\partial b_1} = \delta_1 = -0.01384$$
 
 **Update with $\alpha = 0.5$:**
 
 $$w_1 \leftarrow 0.8 - 0.5 \times (-0.00692) = 0.8035$$
+
+
+
+
 $$b_1 \leftarrow 0.1 - 0.5 \times (-0.01384) = 0.1069$$
+
+
+
+
 $$w_2 \leftarrow 0.5 - 0.5 \times (-0.0733) = 0.5367$$
+
+
+
+
 $$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
 
 After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $w_1$ increased slightly. Running this for many iterations converges toward the target.

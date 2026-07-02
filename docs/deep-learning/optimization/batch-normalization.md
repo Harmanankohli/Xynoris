@@ -31,7 +31,15 @@ Given a mini-batch of activations $\{x_1, \ldots, x_B\}$ along the batch dimensi
 
 **Training:**
 $$\mu_B = \frac{1}{B}\sum_{i=1}^{B} x_i, \quad \sigma_B^2 = \frac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$$
+
+
+
+
 $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$$
+
+
+
+
 $$y_i = \gamma \hat{x}_i + \beta$$
 
 **Inference:**
@@ -50,6 +58,10 @@ $$y_i = \gamma \cdot \frac{x_i - \mu_{\text{running}}}{\sqrt{\sigma_{\text{runni
 Normalizes across the feature dimension for each individual sample:
 
 $$\mu_i = \frac{1}{D}\sum_{d=1}^{D} x_{i,d}, \quad \sigma_i^2 = \frac{1}{D}\sum_{d=1}^{D} (x_{i,d} - \mu_i)^2$$
+
+
+
+
 $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}$$
 
 where $D$ is the number of features (hidden dimension in transformers).
@@ -77,6 +89,10 @@ GroupNorm bridges BatchNorm and LayerNorm. It works well with small batch sizes 
 Simplifies LayerNorm by removing the mean-centering step, using only the root-mean-square:
 
 $$\text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^{D} x_d^2}$$
+
+
+
+
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d$$
 
 No $\beta$ (bias), no mean subtraction. This is ~10-15% faster than LayerNorm because it skips the mean computation.

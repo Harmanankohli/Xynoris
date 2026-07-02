@@ -32,8 +32,20 @@ $$K_{\text{cache}} = K_{\text{prompt}}, \quad V_{\text{cache}} = V_{\text{prompt
 For each new token, compute only the new token's query, key, and value. Append the new key and value to the cache, then attend against the full cached context:
 
 $$q_t = x_t W_Q, \quad k_t = x_t W_K, \quad v_t = x_t W_V$$
+
+
+
+
 $$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
+
+
+
+
 $$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
+
+
+
+
 $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}}\right) V_{\text{cache}}$$
 
 ## Key Equations

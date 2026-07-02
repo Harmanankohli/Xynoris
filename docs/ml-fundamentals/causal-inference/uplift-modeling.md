@@ -58,7 +58,15 @@ Simple but the model can ignore the treatment variable if other features are mor
 Train separate models for treated and control:
 
 $$\hat{\mu}_1(x) = \mathbb{E}[Y \mid T = 1, X = x]$$
+
+
+
+
 $$\hat{\mu}_0(x) = \mathbb{E}[Y \mid T = 0, X = x]$$
+
+
+
+
 $$\hat{\tau}(x) = \hat{\mu}_1(x) - \hat{\mu}_0(x)$$
 
 Each model fits its own outcome function. The difference is the estimated uplift.

@@ -29,6 +29,10 @@ Adam maintains two exponential moving averages per parameter:
 **Update rules:**
 
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+
+
+
+
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 
 Since $m_0 = 0$ and $v_0 = 0$, these estimates are biased toward zero in early steps. Bias correction compensates:
@@ -66,6 +70,10 @@ LAMB extends AdamW for large-batch training of transformers (e.g., BERT). The pr
 LAMB adds a layer-wise trust ratio:
 
 $$r_t = \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t$$
+
+
+
+
 $$\theta_{t+1} = \theta_t - \eta \cdot \phi\left(\frac{\|\theta_t\|}{\|r_t\|}\right) \cdot r_t$$
 
 where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\| / \|r_t\|$ ensures that the update magnitude is proportional to the weight magnitude per layer, preventing any single layer from receiving disproportionately large updates. This allows BERT to train in 76 minutes on 1024 TPUs.
@@ -74,6 +82,10 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
 
 **Adam first and second moments:**
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+
+
+
+
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 - $g_t$: gradient at step $t$
 - $\beta_1$: first moment decay (default 0.9)

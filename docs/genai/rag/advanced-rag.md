@@ -84,7 +84,15 @@ Build a knowledge graph from documents, then retrieve entities and relationships
 **HyDE pipeline**: Let $g$ be the LLM generator, $f$ be the embedding model, and $\mathcal{D}$ be the corpus.
 
 $$\hat{d} = g(q) \quad \text{(hypothetical document)}$$
+
+
+
+
 $$\mathbf{e} = f(\hat{d}) \quad \text{(embed the hypothetical)}$$
+
+
+
+
 $$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
 
 **RAPTOR tree**: At level $\ell$, cluster summaries $S^{(\ell)}$ into groups $C_1^{(\ell)}, \ldots, C_m^{(\ell)}$, then:
@@ -94,6 +102,10 @@ $$S_j^{(\ell+1)} = \text{LLM}(\text{summarize}(C_j^{(\ell)}))$$
 **Multi-hop retrieval** — at hop $t$:
 
 $$q_t = \text{LLM}(\text{generate\_next\_query}(q, d_1, \ldots, d_{t-1}))$$
+
+
+
+
 $$d_t = \text{Retrieve}(q_t, \mathcal{D})$$
 
 **Graph RAG relevance** — entity relevance score:

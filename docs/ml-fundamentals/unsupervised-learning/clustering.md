@@ -59,7 +59,7 @@ The linkage criterion determines how inter-cluster distance is measured:
 |---------|-----------|-----------|
 | Single | $\min_{a \in A, b \in B} d(a,b)$ | Can chain; handles elongated clusters |
 | Complete | $\max_{a \in A, b \in B} d(a,b)$ | Compact clusters, sensitive to outliers |
-| Average | $\frac{1}{|A||B|} \sum_{a \in A} \sum_{b \in B} d(a,b)$ | Compromise |
+| Average | $\frac{1}{\vert A \vert \vert B \vert} \sum_{a \in A} \sum_{b \in B} d(a,b)$ | Compromise |
 | Ward | Increase in total within-cluster variance | Tends toward spherical clusters |
 
 The result is a **dendrogram** — a tree you can cut at any height to obtain a desired number of clusters.

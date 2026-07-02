@@ -94,7 +94,15 @@ In practice, the choice is often empirical. LSTM is the safer default for long-r
 For tasks where the entire sequence is available (e.g., named entity recognition), bidirectional RNNs process the sequence in both directions:
 
 $$\overrightarrow{h_t} = \text{RNN}_{\text{forward}}(x_t, \overrightarrow{h_{t-1}})$$
+
+
+
+
 $$\overleftarrow{h_t} = \text{RNN}_{\text{backward}}(x_t, \overleftarrow{h_{t+1}})$$
+
+
+
+
 $$h_t = [\overrightarrow{h_t} ; \overleftarrow{h_t}]$$
 
 The final hidden state is the concatenation of both directions, giving the network access to both past and future context at every position.
