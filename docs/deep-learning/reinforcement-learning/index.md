@@ -40,16 +40,16 @@ graph TD
     A --> C[Policy Gradient Methods]
     A --> D[Multi-Armed Bandits]
 
-    B --> B1[MDPs & Bellman Equations]
-    B --> B2[Q-Learning & SARSA]
-    B --> B3[DQN & Function Approximation]
+    B --> B1["MDPs & Bellman Equations"]
+    B --> B2["Q-Learning & SARSA"]
+    B --> B3["DQN & Function Approximation"]
 
-    C --> C1[REINFORCE & Baselines]
-    C --> C2[Actor-Critic & GAE]
-    C --> C3[PPO & RLHF Bridge]
+    C --> C1["REINFORCE & Baselines"]
+    C --> C2["Actor-Critic & GAE"]
+    C --> C3["PPO & RLHF Bridge"]
 
     D --> D1[Explore/Exploit Tradeoff]
-    D --> D2[UCB & Thompson Sampling]
+    D --> D2["UCB & Thompson Sampling"]
     D --> D3[Contextual Bandits]
 
     B --> E[Where It Connects]

@@ -22,7 +22,7 @@ Memorizing 150 solutions is futile. Recognizing the **underlying pattern** behin
 ```mermaid
 graph TD
     subgraph Fundamentals
-        AH[Arrays & Hashing]
+        AH["Arrays & Hashing"]
         TP[Two Pointers]
         SW[Sliding Window]
         ST[Stack]
@@ -50,7 +50,7 @@ graph TD
     subgraph Specialized
         GR2[Greedy]
         INT[Intervals]
-        MG[Math & Geometry]
+        MG["Math & Geometry"]
         BIT[Bit Manipulation]
     end
 

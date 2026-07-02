@@ -38,7 +38,7 @@ flowchart TB
 
     subgraph Preprocessing
         B --> D[Image Validation<br/>format, size, corruption]
-        D --> E[Resize & Normalize<br/>to model input size]
+        D --> E["Resize & Normalize<br/>to model input size"]
         E --> F[Augmentation Pipeline<br/>inference-time augmentation]
     end
 

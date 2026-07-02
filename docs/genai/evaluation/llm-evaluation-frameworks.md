@@ -28,7 +28,7 @@ The right evaluation framework depends on what you're optimizing for. A medical 
 ```mermaid
 graph TD
     A[LLM Evaluation] --> B[Task Performance]
-    A --> C[Safety & Alignment]
+    A --> C["Safety & Alignment"]
     A --> D[Robustness]
     A --> E[Efficiency]
 

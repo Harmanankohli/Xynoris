@@ -44,14 +44,14 @@ flowchart TB
     A1 & A2 & A3 & A4 --> B
 
     subgraph Processing
-        B --> C[Language Detection<br/>& Routing]
+        B --> C["Language Detection<br/>& Routing"]
         C --> D[Sentiment Classifier<br/>fine-tuned model / LLM]
         C --> E[Aspect Extractor<br/>ABSA model]
         D --> F[Sentiment Aggregator]
         E --> F
     end
 
-    subgraph Storage & Serving
+    subgraph "Storage & Serving"
         F --> G[Time-Series DB<br/>InfluxDB / TimescaleDB]
         F --> H[Elasticsearch<br/>full-text search]
         G --> I[Dashboard<br/>Grafana / Looker]

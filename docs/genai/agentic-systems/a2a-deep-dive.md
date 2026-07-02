@@ -46,7 +46,7 @@ flowchart LR
 
     subgraph "Remote Agent"
         RA[A2A Server]
-        RS[Skills & Tools]
+        RS["Skills & Tools"]
         RT[Task Manager]
     end
 
@@ -162,7 +162,7 @@ flowchart TD
     C --> F[Parse Agent Card]
     D --> F
     E --> F
-    F --> G[Cache & Validate]
+    F --> G["Cache & Validate"]
     G --> H[Delegate Task]
 
     style A fill:#e8f5e9

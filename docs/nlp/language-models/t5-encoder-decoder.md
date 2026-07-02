@@ -43,19 +43,19 @@ graph TD
 
     subgraph "Encoder Block"
         J[Input] --> K[Relative Position Self-Attention]
-        K --> L[Add & LayerNorm]
+        K --> L["Add & LayerNorm"]
         L --> M[Feed-Forward Network]
-        M --> N[Add & LayerNorm]
+        M --> N["Add & LayerNorm"]
         N --> O[Output]
     end
 
     subgraph "Decoder Block"
         P[Input] --> Q[Causal Relative Position Self-Attention]
-        Q --> R[Add & LayerNorm]
+        Q --> R["Add & LayerNorm"]
         R --> S[Cross-Attention to Encoder]
-        S --> T[Add & LayerNorm]
+        S --> T["Add & LayerNorm"]
         T --> U[Feed-Forward Network]
-        U --> V[Add & LayerNorm]
+        U --> V["Add & LayerNorm"]
         V --> W[Output]
     end
 ```

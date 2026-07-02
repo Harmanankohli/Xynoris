@@ -49,7 +49,7 @@ graph LR
     O --> G
     
     P[Conversation Logs] --> Q[Analytics Pipeline]
-    Q --> R[Feedback &<br/>Retraining]
+    Q --> R["Feedback &<br/>Retraining"]
     R --> D
     R --> O
     

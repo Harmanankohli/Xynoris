@@ -23,7 +23,7 @@ graph TB
 
     subgraph "Generation"
         D[Diffusion Models] --> E[Text-to-Image]
-        F[Speech & Audio] --> G[Voice AI]
+        F["Speech & Audio"] --> G[Voice AI]
     end
 
     A -->|CLIP embeddings| C

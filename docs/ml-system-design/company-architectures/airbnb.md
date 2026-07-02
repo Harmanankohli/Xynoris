@@ -25,7 +25,7 @@ Airbnb's ML challenges are unique because:
 graph LR
     A[Guest Search] --> B[ML Pipeline]
     C[Listing Data] --> B
-    D[Reviews & Signals] --> B
+    D["Reviews & Signals"] --> B
     E[Market Data] --> B
     B --> F[Search Ranking]
     B --> G[Pricing]

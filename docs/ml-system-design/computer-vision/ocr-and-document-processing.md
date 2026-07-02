@@ -37,7 +37,7 @@ flowchart TB
     end
 
     subgraph Preprocessing
-        B --> C[Deskew & Denoise<br/>image cleanup]
+        B --> C["Deskew & Denoise<br/>image cleanup"]
         C --> D[Document Classifier<br/>receipt, invoice, form, ID]
         D --> E[Layout Analysis<br/>region detection]
     end

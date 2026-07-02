@@ -38,7 +38,7 @@ graph LR
     A[User Query] --> B[Query Understanding]
     B --> C[Query Rewriting]
     B --> D[Intent Classification]
-    B --> E[NER & Tagging]
+    B --> E["NER & Tagging"]
 
     C --> F[Retrieval]
     D --> F

@@ -369,7 +369,7 @@ graph TB
     COMPARE --> PROMOTE[Promote if Better]
     PROMOTE --> CANARY[Canary Rollout]
     CANARY --> FULL[Full Deployment]
-    COMPARE -->|Worse| ROLLBACK[Rollback & Investigate]
+    COMPARE -->|Worse| ROLLBACK["Rollback & Investigate"]
 ```
 
 ---

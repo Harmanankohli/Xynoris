@@ -53,7 +53,7 @@ flowchart TD
     subgraph Monitoring
         L[Lead Time Prediction] --> E
         M[Supplier Risk Scoring] --> F
-        N[Service Level Tracking] --> O[Alerts & Overrides]
+        N[Service Level Tracking] --> O["Alerts & Overrides"]
     end
 
     style E fill:#f9f,stroke:#333

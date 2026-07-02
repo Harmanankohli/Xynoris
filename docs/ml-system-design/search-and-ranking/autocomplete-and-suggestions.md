@@ -163,7 +163,7 @@ suggestion_score = α × log(frequency)
 graph TD
     A[User types "n-i"] --> B[Global Suggestions<br/>nike, nintendo, nike shoes...]
     A --> C[Personalized Suggestions<br/>from user history]
-    B --> D[Merge & Re-rank]
+    B --> D["Merge & Re-rank"]
     C --> D
     D --> E[Top 5-10 Suggestions]
 ```

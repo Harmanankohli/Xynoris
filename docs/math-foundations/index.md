@@ -58,7 +58,7 @@ Try these quick checks. If you can answer 6+ confidently, you may only need targ
 ```mermaid
 graph TD
     LA[Linear Algebra] --> C[Calculus]
-    LA --> PS[Probability & Statistics]
+    LA --> PS["Probability & Statistics"]
     C --> PS
     PS --> IT[Information Theory]
     LA -->|PCA, SVD| ML[ML Fundamentals]

@@ -50,7 +50,7 @@ graph TB
     end
 
     subgraph "Common Challenges"
-        FAIRNESS[Fairness & Bias]
+        FAIRNESS["Fairness & Bias"]
         EXPLAIN[Explainability]
         GOVERNANCE[Model Governance]
         DATA[Data Quality]
@@ -263,7 +263,7 @@ graph TB
 graph TB
     subgraph "Input Signals"
         HISTORY[Transaction History]
-        REVIEWS[Reviews & Ratings]
+        REVIEWS["Reviews & Ratings"]
         VERIFICATION[Identity Verification]
         ACTIVITY[Activity Patterns]
         DISPUTES[Dispute History]

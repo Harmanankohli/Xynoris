@@ -47,7 +47,7 @@ graph LR
     L --> M[Exploration<br/>Module]
     M --> N[Personalized<br/>Response]
     
-    O[Analytics<br/>Pipeline] --> P[User Segments<br/>& Cohorts]
+    O[Analytics<br/>Pipeline] --> P["User Segments<br/>& Cohorts"]
     P --> Q[Offline Training<br/>Pipeline]
     Q --> R[Model Registry]
     R --> I

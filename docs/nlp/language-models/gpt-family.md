@@ -38,9 +38,9 @@ graph TD
 
     subgraph "Decoder Block"
         G[Input] --> H[Masked Multi-Head Self-Attention]
-        H --> I[Add & Norm]
+        H --> I["Add & Norm"]
         I --> J[Feed-Forward Network]
-        J --> K[Add & Norm]
+        J --> K["Add & Norm"]
         K --> L[Output]
     end
 

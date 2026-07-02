@@ -38,7 +38,7 @@ graph TB
     H --> D
     H --> E
 
-    I[Diversity & Freshness<br/>Category caps, Recency boost] --> E
+    I["Diversity & Freshness<br/>Category caps, Recency boost"] --> E
     I --> F
 ```
 

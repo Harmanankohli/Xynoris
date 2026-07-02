@@ -43,9 +43,9 @@ graph TD
 
     subgraph "Encoder Block"
         J[Input] --> K[Bidirectional Multi-Head Self-Attention]
-        K --> L[Add & Norm]
+        K --> L["Add & Norm"]
         L --> M[Feed-Forward Network]
-        M --> N[Add & Norm]
+        M --> N["Add & Norm"]
         N --> O[Output]
     end
 ```

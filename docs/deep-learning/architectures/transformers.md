@@ -30,33 +30,33 @@ graph TD
     subgraph Input
         A[Input Tokens] --> B[Token Embedding]
         A --> C[Positional Encoding]
-        B --> D[Add & Norm]
+        B --> D["Add & Norm"]
         C --> D
     end
 
-    subgraph Encoder Block ×N
+    subgraph "Encoder Block ×N"
         D --> E[Multi-Head Self-Attention]
-        E --> F[Add & Norm]
+        E --> F["Add & Norm"]
         F --> G[Feed-Forward Network]
-        G --> H[Add & Norm]
+        G --> H["Add & Norm"]
     end
 
     subgraph Output
         H --> I[Encoder Output]
     end
 
-    subgraph Decoder Block ×N
-        J[Masked Multi-Head Self-Attention] --> K[Add & Norm]
+    subgraph "Decoder Block ×N"
+        J[Masked Multi-Head Self-Attention] --> K["Add & Norm"]
         K --> L[Multi-Head Cross-Attention]
-        L --> M[Add & Norm]
+        L --> M["Add & Norm"]
         M --> N[Feed-Forward Network]
-        N --> O[Add & Norm]
+        N --> O["Add & Norm"]
     end
 
     I --> L
     P[Output Tokens] --> Q[Token Embedding]
     P --> R[Positional Encoding]
-    Q --> S[Add & Norm]
+    Q --> S["Add & Norm"]
     R --> S
     S --> J
     O --> T[Linear + Softmax]

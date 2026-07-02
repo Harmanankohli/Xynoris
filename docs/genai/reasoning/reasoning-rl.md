@@ -50,7 +50,7 @@ graph TD
     F --> G[Long chain-of-thought]
     F --> H[Self-verification]
     F --> I[Backtracking on errors]
-    F --> J["Reflection (\"wait, let me recheck\")"]
+    F --> J["Reflection (#quot;wait, let me recheck#quot;)"]
     D --> K["Stage 3: Rejection Sampling SFT"]
     K --> L[Filter high-quality RL traces]
     L --> M["Stage 4: RLVR Round 2"]

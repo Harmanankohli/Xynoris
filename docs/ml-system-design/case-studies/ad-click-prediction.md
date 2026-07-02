@@ -33,7 +33,7 @@ graph LR
     D --> F
     E --> F
     F --> G[Auction Engine]
-    G --> H[Ad Selection<br/>& Pricing]
+    G --> H["Ad Selection<br/>& Pricing"]
     H --> I[Serve Ad to User]
     
     J[Click/Impression<br/>Events] --> K[Kafka Stream]

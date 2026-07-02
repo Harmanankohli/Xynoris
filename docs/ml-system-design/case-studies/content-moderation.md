@@ -53,7 +53,7 @@ graph LR
     
     R[User Reports] --> M
     
-    S[Content DB] --> T[Analytics &<br/>Policy Dashboard]
+    S[Content DB] --> T["Analytics &<br/>Policy Dashboard"]
 ```
 
 ## Step 1: Problem Formulation

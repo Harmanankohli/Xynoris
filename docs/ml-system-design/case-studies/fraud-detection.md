@@ -34,7 +34,7 @@ graph LR
     F --> G
     G --> H{Decision}
     H -->|Allow| I[Approve Transaction]
-    H -->|Block| J[Decline & Alert]
+    H -->|Block| J["Decline & Alert"]
     H -->|Review| K[Queue for Manual Review]
     
     B --> L[Data Lake<br/>S3/HDFS]
@@ -43,7 +43,7 @@ graph LR
     N --> O[Model Registry]
     O --> F
     
-    L --> P[Analytics &<br/>Feedback Loop]
+    L --> P["Analytics &<br/>Feedback Loop"]
     P --> Q[Label Updates<br/>Chargebacks, Disputes]
     Q --> N
 ```

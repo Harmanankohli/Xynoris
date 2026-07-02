@@ -51,13 +51,13 @@ graph TB
     end
 
     subgraph "Operations Layer"
-        MON[Monitoring & Alerting]
+        MON["Monitoring & Alerting"]
         DRIFT[Drift Detection]
         INCIDENT[Incident Management]
     end
 
     subgraph "Cross-Cutting"
-        AUTH[Auth & Access Control]
+        AUTH["Auth & Access Control"]
         AUDIT[Audit Logging]
         COST[Cost Management]
     end

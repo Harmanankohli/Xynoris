@@ -59,7 +59,7 @@ flowchart TB
         Q --> R[Response to Client]
     end
 
-    subgraph Feedback & Adaptation
+    subgraph "Feedback & Adaptation"
         N --> S[Human Post-Editing]
         S --> T[Parallel Corpus Extension]
         T --> U[Fine-tuning Pipeline]

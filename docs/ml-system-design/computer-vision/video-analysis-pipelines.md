@@ -60,7 +60,7 @@ flowchart TB
         M -->|No| O[Analytics Store<br/>counts, trajectories, heatmaps]
     end
 
-    subgraph Storage & Analytics
+    subgraph "Storage & Analytics"
         N --> P[Incident Review UI<br/>human verification]
         O --> Q[Analytics Dashboard<br/>retail metrics]
         O --> R[Data Lake<br/>for model retraining]

@@ -30,7 +30,7 @@ graph TD
     A[LLM Benchmarks] --> B[Knowledge]
     A --> C[Reasoning]
     A --> D[Code]
-    A --> E[Safety & Truthfulness]
+    A --> E["Safety & Truthfulness"]
     A --> F[Specialized]
 
     B --> B1["MMLU (57 subjects)"]

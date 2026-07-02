@@ -147,7 +147,7 @@ graph TD
         LP["log p(x) — Log-Likelihood"]
         ELBO["ELBO(θ, φ)"]
         KL_VAE["D_KL(q_φ(z|x) ‖ p(z))<br/>Regularization"]
-        REC["E["log p_θ(x|z)"]<br/>Reconstruction"]
+        REC["E[log p_θ(x|z)]<br/>Reconstruction"]
         GAP["D_KL(q_φ(z|x) ‖ p(z|x))<br/>Gap ≥ 0"]
     end
 

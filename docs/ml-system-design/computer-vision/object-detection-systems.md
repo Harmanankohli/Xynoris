@@ -46,7 +46,7 @@ flowchart TB
         J --> K[3D Detection Head]
     end
 
-    subgraph Fusion & Post-Processing
+    subgraph "Fusion & Post-Processing"
         I --> L[2D Detections<br/>boxes, classes, scores]
         K --> M[3D Detections<br/>cuboids, classes, scores]
         L --> N[Multi-Modal Fusion<br/>camera + LiDAR]

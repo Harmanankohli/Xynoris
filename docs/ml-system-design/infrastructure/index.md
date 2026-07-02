@@ -40,7 +40,7 @@ graph TB
 
     subgraph "Governance Infrastructure"
         EP[Experiment Platforms]
-        PC[Privacy & Compliance]
+        PC["Privacy & Compliance"]
         MLP[ML Platform Design]
     end
 

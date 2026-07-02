@@ -45,7 +45,7 @@ flowchart TB
         I --> J[Multi-Label Aggregator]
     end
 
-    subgraph Confidence & Routing
+    subgraph "Confidence & Routing"
         J --> K{Confidence<br/>≥ threshold?}
         K -->|Yes| L[Auto-Route<br/>to team/queue]
         K -->|No| M[Human Review Queue]

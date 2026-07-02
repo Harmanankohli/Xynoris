@@ -203,7 +203,7 @@ The production manifestation of self-improvement: user interactions generate dat
 graph LR
     A[Deploy Model] --> B[User Interactions]
     B --> C[Collect Feedback]
-    C --> D[Filter & Label]
+    C --> D["Filter & Label"]
     D --> E[Retrain]
     E --> A
 

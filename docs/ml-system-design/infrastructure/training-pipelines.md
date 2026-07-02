@@ -113,7 +113,7 @@ graph LR
     D --> E[Evaluation]
     E --> F{Passes<br/>Gates?}
     F -->|Yes| G[Register Model]
-    F -->|No| H[Alert & Stop]
+    F -->|No| H["Alert & Stop"]
     G --> I[Deploy]
 ```
 
