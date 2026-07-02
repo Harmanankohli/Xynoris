@@ -316,6 +316,8 @@ outputs = llm.generate(
 - **[GPU Memory Management](gpu-memory-management.md)**: Batch size is limited by KV cache memory. Understanding memory anatomy determines the maximum batch size and thus throughput.
 - **[Quantization](quantization.md)**: Quantization reduces per-request memory, allowing larger batch sizes and higher throughput.
 - **[Model Parallelism](model-parallelism.md)**: TP degree affects the effective batch size per GPU. PP constrains how micro-batches flow through pipeline stages.
+- **[Speculative Decoding](speculative-decoding.md)** — Uses a small draft model to propose tokens that the target model verifies in a single batched forward pass, reducing decode iterations.
+- **[Disaggregated Serving](disaggregated-serving.md)** — Splits prefill and decode onto separate GPU clusters; pairs with continuous batching for optimal resource utilization.
 
 ## Knowledge Check
 

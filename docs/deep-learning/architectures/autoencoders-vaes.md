@@ -321,6 +321,7 @@ class VAECell:
 - **[Regularization](../../ml-fundamentals/regularization.md)**: The KL term in VAEs acts as a regularizer on the latent space, analogous to weight decay in supervised learning.
 - **[Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)**: Autoencoders are a nonlinear generalization of PCA. With a linear encoder and decoder and MSE loss, a vanilla autoencoder learns the same subspace as PCA.
 - **[Information-Theoretic ML](../../math-foundations/information-theory/information-theoretic-ml.md)**: Full ELBO derivation, variational inference theory, and the information-theoretic interpretation of the VAE objective.
+- **[GANs](gans.md)** — The other major generative architecture; GANs produce sharper images via adversarial training while VAEs offer stable training and a structured latent space.
 
 ## Knowledge Check
 

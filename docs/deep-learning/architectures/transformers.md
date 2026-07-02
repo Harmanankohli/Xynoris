@@ -368,6 +368,7 @@ def positional_encoding(seq_len, d_model):
 - **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: The predecessor architectures that Transformers replaced, with explanation of why the sequential bottleneck motivated the Transformer design.
 - **[CNNs](cnns.md)**: Vision Transformers (ViT) apply Transformer architecture to images by splitting into patches, challenging CNN dominance.
 - **[Distributed Training](../training-practices/distributed-training.md)**: Training large Transformers requires model parallelism and techniques like tensor/pipeline parallelism.
+- **[State Space Models](state-space-models.md)** — An alternative to Transformers for sequence modeling that replaces attention with linear state-space layers, offering $O(n)$ scaling.
 
 ## Knowledge Check
 

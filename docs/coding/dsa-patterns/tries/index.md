@@ -1,0 +1,199 @@
+---
+title: "Tries"
+tags:
+  - coding
+  - dsa
+  - trie
+  - prefix-tree
+  - "difficulty: intermediate"
+---
+
+# Tries
+
+## TL;DR
+
+A trie (prefix tree) is a tree-like data structure for efficient string operations. Each node represents a character, and paths from root to node represent prefixes. Tries enable O(m) lookup, insertion, and prefix search where m is the string length — independent of the number of stored strings.
+
+## When to Use This Pattern
+
+| Signal in Problem | Pattern |
+|---|---|
+| Autocomplete / prefix matching | Trie |
+| "StartsWith" queries | Trie |
+| Word search / dictionary lookup | Trie |
+| Longest common prefix | Trie |
+| IP routing (CIDR matching) | Trie (binary trie) |
+| Spell checker / edit distance | Trie with DFS |
+
+## Templates
+
+### Basic Trie
+
+```python
+class TrieNode:
+    __slots__ = ('children', 'is_end')
+
+    def __init__(self):
+        self.children = {}  # char -> TrieNode
+        self.is_end = False
+
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def search(self, word: str) -> bool:
+        node = self._find_node(word)
+        return node is not None and node.is_end
+
+    def starts_with(self, prefix: str) -> bool:
+        return self._find_node(prefix) is not None
+
+    def _find_node(self, s: str):
+        node = self.root
+        for ch in s:
+            if ch not in node.children:
+                return None
+            node = node.children[ch]
+        return node
+```
+
+### Compressed Trie (Radix Tree)
+
+```python
+class RadixNode:
+    __slots__ = ('children', 'is_end', 'prefix')
+
+    def __init__(self, prefix: str = ''):
+        self.children = {}  # first_char -> RadixNode
+        self.is_end = False
+        self.prefix = prefix
+
+
+class RadixTree:
+    """Compressed trie — merges single-child chains."""
+
+    def __init__(self):
+        self.root = RadixNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        i = 0
+        while i < len(word):
+            ch = word[i]
+            if ch not in node.children:
+                # No matching edge — create new leaf
+                child = RadixNode(word[i:])
+                child.is_end = True
+                node.children[ch] = child
+                return
+
+            child = node.children[ch]
+            # Find common prefix length
+            common = 0
+            while (common < len(child.prefix) and
+                   i + common < len(word) and
+                   child.prefix[common] == word[i + common]):
+                common += 1
+
+            if common == len(child.prefix):
+                # Full match — continue down
+                node = child
+                i += common
+            else:
+                # Partial match — split the edge
+                # Create intermediate node
+                mid = RadixNode(child.prefix[:common])
+                node.children[ch] = mid
+
+                # Adjust existing child
+                child.prefix = child.prefix[common:]
+                mid.children[child.prefix[0]] = child
+
+                # Insert remaining part of word
+                remaining = word[i + common:]
+                if remaining:
+                    new_child = RadixNode(remaining)
+                    new_child.is_end = True
+                    mid.children[remaining[0]] = new_child
+                else:
+                    mid.is_end = True
+                return
+
+        node.is_end = True
+```
+
+### Autocomplete with DFS
+
+```python
+def autocomplete(trie: Trie, prefix: str, limit: int = 5) -> list[str]:
+    """Return up to `limit` words starting with `prefix`."""
+    node = trie._find_node(prefix)
+    if node is None:
+        return []
+
+    results = []
+
+    def dfs(node: TrieNode, path: str):
+        if len(results) >= limit:
+            return
+        if node.is_end:
+            results.append(path)
+        for ch in sorted(node.children):
+            dfs(node.children[ch], path + ch)
+
+    dfs(node, prefix)
+    return results
+```
+
+## Decision Guide
+
+| Scenario | Best Choice |
+|---|---|
+| Exact word lookup | Hash set (O(1) avg) or Trie (O(m)) |
+| Prefix queries ("starts with") | Trie |
+| Autocomplete with ranking | Trie + DFS with priority |
+| IP address routing | Binary trie |
+| Spell checker | Trie + edit-distance DFS |
+| Very long strings, few entries | Hash map (trie overhead not worth it) |
+
+## Complexity
+
+| Operation | Time | Space |
+|-----------|------|-------|
+| Insert | O(m) | O(m) new nodes |
+| Search | O(m) | O(1) |
+| Prefix search | O(m + k) | k = number of matches |
+| Delete | O(m) | O(1) |
+
+Where m = string length. Space: O(N * m * alphabet) worst case, but shared prefixes reduce this significantly.
+
+## Common Mistakes
+
+- **Forgetting `is_end` flag**: Without it, "app" would match a search for "apple" if "apple" was inserted first. The `is_end` flag distinguishes prefixes from complete words.
+- **Not handling empty strings**: Decide upfront whether the trie supports empty string insertion.
+- **Assuming O(1) lookup**: Trie lookup is O(m), not O(1). For exact-match-only use cases, a hash set is faster.
+- **Memory overhead**: Each node has a hash map of children. For small alphabets (lowercase English), an array of 26 is more memory-efficient.
+- **Not cleaning up on delete**: Deleting a word may require pruning empty nodes to avoid memory leaks. Simple approach: mark `is_end = False` without pruning.
+
+## Typical Companies
+
+- **Google**: Autocomplete in Search, Android keyboard
+- **Amazon**: Product search prefix matching
+- **Netflix**: Title search with typo tolerance
+- **Cloudflare**: IP routing (binary trie)
+- **Microsoft**: Spell checker in Office
+
+## Connections
+
+- **Related:** [Stack](../stack/index.md) — DFS with explicit stack on a trie
+- **Related:** String hashing — alternative for exact match
+- **Next:** [Trie Patterns](trie-patterns.md) — advanced trie techniques

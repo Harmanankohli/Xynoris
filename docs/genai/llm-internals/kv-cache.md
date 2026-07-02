@@ -331,6 +331,8 @@ print(f"Total KV-cache: {result['total_gb']:.1f} GB")
 - **→ [Decoding Strategies](decoding-strategies.md)**: Beam search multiplies KV-cache by beam width. Speculative decoding shares KV-cache between draft and target models.
 - **→ [Context Windows](context-windows.md)**: Longer context = larger KV-cache. KV-cache compression techniques enable practical long-context serving.
 - **→ [Tokenization Deep Dive](tokenization-deep-dive.md)**: More tokens per sequence = more KV-cache. Efficient tokenization (larger vocab) reduces cache pressure.
+- **[Speculative Decoding](../inference-optimization/speculative-decoding.md)** — Uses a draft model to generate candidate tokens, sharing KV-cache management techniques.
+- **[Disaggregated Serving](../inference-optimization/disaggregated-serving.md)** — Separates prefill and decode onto different hardware, directly impacting KV-cache placement.
 
 ## Knowledge Check
 

@@ -55,7 +55,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | **Day 8** | Naive Bayes | [Naive Bayes](../ml-fundamentals/supervised-learning/naive-bayes.md), [Probabilistic Foundations](../ml-fundamentals/probabilistic-foundations.md) |
 | **Day 9** | Feature Engineering I | [Feature Selection](../ml-fundamentals/feature-engineering/feature-selection.md), [Feature Transformation](../ml-fundamentals/feature-engineering/feature-transformation.md) |
 | **Day 10** | Feature Engineering II | [Handling Missing Data](../ml-fundamentals/feature-engineering/handling-missing-data.md), [Encoding Categorical](../ml-fundamentals/feature-engineering/encoding-categorical.md) |
-| **Day 11** | Model Selection | [Bias-Variance Tradeoff](../ml-fundamentals/bias-variance-tradeoff.md), [Regularization](../ml-fundamentals/regularization.md) |
+| **Day 11** | Model Selection | [Bias-Variance Tradeoff](../ml-fundamentals/bias-variance-tradeoff.md), [Regularization](../ml-fundamentals/regularization.md), [Causal Inference](../ml-fundamentals/causal-inference/causal-inference-fundamentals.md) |
 | **Day 12** | Cross-Validation | [Cross-Validation](../ml-fundamentals/cross-validation.md), [Hyperparameter Tuning](../ml-fundamentals/hyperparameter-tuning.md) |
 
 **Practice this week:** 2 LeetCode easy problems per day, focus on arrays and strings.
@@ -102,7 +102,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | **Day 26** | CNNs | [CNNs](../deep-learning/architectures/cnns.md), sketch a CNN architecture for image classification |
 | **Day 27** | RNNs | [RNNs, LSTMs, GRUs](../deep-learning/architectures/rnns-lstms-grus.md), practice explaining vanishing gradients |
 | **Day 28** | Attention & Transformers | [Attention Mechanisms](../deep-learning/architectures/attention-mechanisms.md), [Transformers](../deep-learning/architectures/transformers.md) |
-| **Day 29** | Advanced Architectures | [Graph Neural Networks](../deep-learning/architectures/graph-neural-networks.md), [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md) |
+| **Day 29** | Advanced Architectures | [Graph Neural Networks](../deep-learning/architectures/graph-neural-networks.md), [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md), [GANs](../deep-learning/architectures/gans.md), [State Space Models](../deep-learning/architectures/state-space-models.md) |
 | **Day 30** | Transfer Learning & Debugging | [Transfer Learning](../deep-learning/training-practices/transfer-learning.md), [Debugging DL Models](../deep-learning/debugging-dl-models.md), implement attention from scratch ([guide](../coding/implement-from-scratch/attention-mechanism.md)) |
 
 **Week 5 Checkpoint:** Can you draw the transformer architecture from memory? Can you explain when to use CNNs vs RNNs vs transformers? Can you list 3 ways to debug a failing neural network?
@@ -131,7 +131,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | Day | Focus | Activities |
 |---|---|---|
 | **Day 37** | Fine-Tuning Methods | [Full Fine-Tuning](../nlp/fine-tuning/full-fine-tuning.md), [LoRA & PEFT](../nlp/fine-tuning/lora-peft.md) |
-| **Day 38** | Instruction Tuning & RLHF | [Instruction Tuning](../nlp/fine-tuning/instruction-tuning.md), [RLHF & DPO](../nlp/fine-tuning/rlhf-dpo.md) |
+| **Day 38** | Instruction Tuning & RLHF | [Instruction Tuning](../nlp/fine-tuning/instruction-tuning.md), [RLHF & DPO](../nlp/fine-tuning/rlhf-dpo.md), [Advanced Preference Optimization](../genai/post-training/preference-optimization-advanced.md) |
 | **Day 39** | NLP Evaluation | [Perplexity](../nlp/evaluation/perplexity.md), [BLEU & ROUGE](../nlp/evaluation/bleu-rouge.md), [LLM as Judge](../nlp/evaluation/llm-as-judge.md) |
 | **Day 40** | RAG Fundamentals | [RAG Fundamentals](../genai/rag/rag-fundamentals.md), [Chunking Strategies](../genai/rag/chunking-strategies.md), [Embedding Models](../genai/rag/embedding-models.md) |
 | **Day 41** | RAG Advanced | [Vector Databases](../genai/rag/vector-databases.md), [Retrieval Strategies](../genai/rag/retrieval-strategies.md), [Reranking](../genai/rag/reranking.md), [Advanced RAG](../genai/rag/advanced-rag.md) |
@@ -144,9 +144,9 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | Day | Focus | Activities |
 |---|---|---|
 | **Day 43** | Agentic Systems | [Agent Architectures](../genai/agentic-systems/agent-architectures.md), [Tool Use](../genai/agentic-systems/tool-use.md), [MCP & A2A Protocols](../genai/agentic-systems/mcp-a2a-protocols.md) |
-| **Day 44** | Multi-Agent & Memory | [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md), [Memory & State](../genai/agentic-systems/memory-and-state.md) |
-| **Day 45** | Safety & Guardrails | [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [Alignment Techniques](../genai/guardrails-safety/alignment-techniques.md) |
-| **Day 46** | GenAI Evaluation | [LLM Evaluation Frameworks](../genai/evaluation/llm-evaluation-frameworks.md), [Human Evaluation](../genai/evaluation/human-evaluation.md), [Benchmarks](../genai/evaluation/benchmarks.md) |
+| **Day 44** | Multi-Agent & Memory | [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md), [Memory & State](../genai/agentic-systems/memory-and-state.md), [Reasoning & RL](../genai/reasoning/index.md), [Multi-Armed Bandits](../deep-learning/reinforcement-learning/multi-armed-bandits.md) |
+| **Day 45** | Safety & Guardrails | [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [Alignment Techniques](../genai/guardrails-safety/alignment-techniques.md), [Knowledge Distillation](../deep-learning/training-practices/knowledge-distillation.md), [Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md) |
+| **Day 46** | GenAI Evaluation | [LLM Evaluation Frameworks](../genai/evaluation/llm-evaluation-frameworks.md), [Human Evaluation](../genai/evaluation/human-evaluation.md), [Benchmarks](../genai/evaluation/benchmarks.md), [Video Generation & World Models](../genai/multimodal/video-generation-world-models.md) |
 | **Day 47** | DSA Trees & Graphs | [Trees](../coding/dsa-patterns/trees/index.md), [Graphs](../coding/dsa-patterns/graphs/index.md), 2 LeetCode medium problems |
 | **Day 48** | DSA DP & Patterns | [1-D DP](../coding/dsa-patterns/dynamic-programming-1d/index.md), [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md), 2 LeetCode medium problems |
 
@@ -179,7 +179,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | **Day 56** | Case Study: Ad Click | [Ad Click Prediction](../ml-system-design/case-studies/ad-click-prediction.md), practice aloud |
 | **Day 57** | Case Study: Document Intelligence | [Document Intelligence](../ml-system-design/case-studies/document-intelligence.md), practice aloud |
 | **Day 58** | Case Study: Chatbot | [Chatbot System](../ml-system-design/case-studies/chatbot-system.md), practice aloud |
-| **Day 59** | Model Serving | [Serving Architectures](../ml-system-design/model-serving/serving-architectures.md), [Latency Optimization](../ml-system-design/model-serving/latency-optimization.md), [A/B Testing](../ml-system-design/model-serving/ab-testing.md), [Model Monitoring](../ml-system-design/model-serving/model-monitoring.md) |
+| **Day 59** | Model Serving | [Serving Architectures](../ml-system-design/model-serving/serving-architectures.md), [Latency Optimization](../ml-system-design/model-serving/latency-optimization.md), [A/B Testing](../ml-system-design/model-serving/ab-testing.md), [Advanced Experimentation](../ml-system-design/framework/advanced-experimentation.md), [Model Monitoring](../ml-system-design/model-serving/model-monitoring.md) |
 | **Day 60** | MLOps | [Experiment Tracking](../ml-system-design/mlops/experiment-tracking.md), [CI/CD for ML](../ml-system-design/mlops/ci-cd-for-ml.md), [Model Registry](../ml-system-design/mlops/model-registry.md), [Observability](../ml-system-design/mlops/observability.md) |
 
 **Week 10 Checkpoint:** Can you design any of the 7 case studies in under 40 minutes? Can you explain the difference between online and offline evaluation, and when to use each?
@@ -196,7 +196,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | **Day 62** | Coding â€” Mixed | [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md), 3 LeetCode medium problems (timed, 25 min each) |
 | **Day 63** | Coding â€” Hard | 2 LeetCode medium-hard problems (timed), focus on weakest topic |
 | **Day 64** | Behavioral â€” STAR | [STAR Method](../behavioral/star-method.md), [Common Behavioral Questions](../behavioral/common-questions.md), write out 6 STAR stories |
-| **Day 65** | Behavioral â€” ML & Company | [ML-Specific Behavioral](../behavioral/ml-specific-behavioral.md), [Leadership Principles](../behavioral/leadership-principles.md), read your target [Company Guide](../company-guides/index.md) |
+| **Day 65** | Behavioral â€” ML & Company | [ML-Specific Behavioral](../behavioral/ml-specific-behavioral.md), [Leadership Principles](../behavioral/leadership-principles.md), read your target [Company Guide](../company-guides/index.md), [AI Startups Guide](../company-guides/ai-startups.md) |
 | **Day 66** | Behavioral â€” Company Specific | Read [company-specific behavioral page](../behavioral/company-specific/google.md) (replace with your target), adapt your STAR stories to the company's values |
 
 **Week 11 Checkpoint:** Can you solve a medium LeetCode problem in under 25 minutes? Do you have 6 polished STAR stories that cover different competencies?

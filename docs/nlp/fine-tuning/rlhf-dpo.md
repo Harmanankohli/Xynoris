@@ -286,6 +286,8 @@ def reward_model_loss(reward_chosen, reward_rejected):
 - **[Loss Functions](../../deep-learning/neural-network-basics/loss-functions.md)** -- The Bradley-Terry model and DPO loss are specialized pairwise ranking losses.
 - **[Alignment Techniques](../../genai/guardrails-safety/alignment-techniques.md)** -- RLHF and DPO are the primary technical alignment methods; the broader alignment landscape includes constitutional AI, RLAIF, and red teaming.
 - **[Entropy & KL Divergence](../../math-foundations/information-theory/entropy-kl-divergence.md)** — The KL penalty in RLHF is a direct application of KL divergence; understanding forward vs. reverse KL explains mode-seeking vs. mode-covering behavior.
+- **[Reasoning & RL](../../genai/reasoning/reasoning-rl.md)** — How reinforcement learning extends beyond alignment into training reasoning capabilities in LLMs.
+- **[Advanced Preference Optimization](../../genai/post-training/preference-optimization-advanced.md)** — Beyond DPO: KTO, IPO, ORPO, and other preference optimization variants.
 
 ## References
 

@@ -1,0 +1,315 @@
+---
+title: "State Space Models"
+tags:
+  - deep-learning
+  - architectures
+  - state-space-models
+  - mamba
+  - ssm
+  - "difficulty: advanced"
+---
+
+# State Space Models
+
+State Space Models (SSMs) offer a path beyond the $O(n^2)$ cost of transformers by processing sequences with linear-time recurrence or convolution. The selective state space mechanism in Mamba brought SSMs from niche to competitive, challenging the transformer's dominance on long-sequence tasks.
+
+## TL;DR
+
+Transformers achieve quality through attention, but attention is $O(n^2)$ in sequence length. SSMs parameterize sequence modeling as a continuous-time linear system discretized for token sequences, enabling $O(n)$ or $O(n \log n)$ processing. The S4 model (Structured State Spaces for Sequences) introduced a diagonal-plus-low-rank parameterization with an efficient FFT-based convolution. Mamba added input-dependent (selective) gating, making the state transitions depend on the current token — a key departure from linear time-invariant (LTI) systems. Hybrid architectures (e.g., Jamba) interleave Mamba layers with sparse attention layers, attempting to capture the best of both worlds. As of 2025–2026, attention still dominates frontier LLMs, but SSMs are competitive on tasks requiring long-range context and are actively researched.
+
+## Intuition
+
+Think of how you read a book. A transformer looks at every pair of words simultaneously — powerful but expensive. An SSM is more like reading left to right while maintaining a running mental summary (the state). The state compresses all past context into a fixed-size vector that gets updated at each token.
+
+The catch: if the update rule is the same for every token (linear time-invariant), the model can't selectively attend to specific past tokens. Mamba solves this by making the update rule depend on the current input — "selective" state spaces — so the model can choose to remember or forget information dynamically.
+
+## How It Works
+
+### Why Attention Is $O(n^2)$
+
+Standard self-attention computes:
+
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+
+The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ memory. For a 100K-token context, this means $10^{10}$ attention scores per layer — prohibitive without specialized hardware.
+
+### The SSM Formulation
+
+A continuous-time state space model:
+
+$$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
+$$y(t) = \boldsymbol{C} h(t)$$
+
+Discretized with step size $\Delta$:
+
+$$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
+$$y_t = \boldsymbol{C} h_t$$
+
+where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$.
+
+This is a linear recurrence — equivalent to a global convolution with kernel:
+
+$$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots)$$
+
+### S4: Structured State Spaces
+
+S4 (Gu et al., 2022) made SSMs practical by solving two problems:
+
+1. **Initialization**: The HiPPO matrix $\boldsymbol{A}$ initializes the state to optimally compress polynomial features of the input history
+2. **Efficient computation**: The diagonal-plus-low-rank (DPLR) structure allows computing the convolution kernel in $O(n \log n)$ via FFT
+
+```mermaid
+graph LR
+    A[Input x_t] --> B[Discretize: ΔA, ΔB]
+    B --> C[Recurrent State Update]
+    C --> D[Output y_t]
+    B --> E[FFT Convolution]
+    E --> D
+    style C fill:#e1f5fe
+    style E fill:#e8f5e8
+```
+
+The key insight: the recurrence and convolution are dual views of the same operation. Use the convolution view for efficient parallel training; use the recurrence view for autoregressive generation.
+
+### Mamba: Selective State Spaces
+
+Mamba (Gu & Dao, 2023) breaks the LTI constraint by making $\boldsymbol{B}$, $\boldsymbol{C}$, and $\Delta$ input-dependent:
+
+$$\boldsymbol{B}_t = \text{Linear}_B(x_t), \quad \boldsymbol{C}_t = \text{Linear}_C(x_t), \quad \Delta_t = \text{softplus}(\text{Linear}_\Delta(x_t))$$
+
+This means:
+- **No global convolution**: The kernel changes at every step, so FFT-based convolution doesn't apply
+- **Hardware-aware parallel scan**: Mamba implements the selective scan using a parallel prefix scan (associative scan) on GPU, achieving $O(n)$ work with $O(\log n)$ span
+- **Selective gating**: $\Delta$ controls how much of the old state to retain. Large $\Delta$ = forget old state, absorb new input. Small $\Delta$ = keep old state, ignore input.
+
+This selectivity lets Mamba perform in-context learning tasks that LTI SSMs struggle with, such as copying, selective recall, and induction.
+
+### S6 Block Architecture
+
+```text
+Input → Linear → Conv1d → SiLU → Selective SSM ─┐
+                                                  ├→ Multiply → Linear → Output
+Input → Linear → SiLU ───────────────────────────┘
+```
+
+This is analogous to the gated structure in LSTMs and GLU variants, with the SSM replacing the attention mechanism.
+
+### Hybrid Architectures
+
+```mermaid
+graph TD
+    subgraph "Jamba-style Hybrid"
+        A[Input Tokens] --> B[Mamba Layer x3]
+        B --> C[Attention Layer]
+        C --> D[Mamba Layer x3]
+        D --> E[Attention Layer]
+        E --> F[Output]
+    end
+    subgraph "Ratio"
+        G["~7:1 Mamba:Attention layers"]
+    end
+```
+
+**Jamba** (AI21, 2024) interleaves Mamba and attention layers at a roughly 7:1 ratio, with MoE on the attention layers. This captures:
+- Long-range dependencies efficiently via Mamba
+- Precise in-context retrieval via sparse attention
+- Parameter efficiency via MoE
+
+**Zamba** and **Falcon-Mamba** follow similar hybrid patterns.
+
+### Comparison: Transformers vs SSMs
+
+| Aspect | Transformers | SSMs (Mamba) |
+|--------|-------------|--------------|
+| **Sequence complexity** | $O(n^2)$ | $O(n)$ |
+| **Memory (inference)** | $O(n)$ KV cache | $O(1)$ fixed state |
+| **In-context learning** | Excellent (direct attention) | Improving, but still behind |
+| **Long-range dependencies** | Limited by context window | Naturally handled |
+| **Parallel training** | Fully parallel | Parallel scan |
+| **Retrieval tasks** | Strong | Weaker (compressed state) |
+| **Hardware utilization** | Mature (FlashAttention) | Active development |
+| **Scaling laws** | Well-established | Promising, less data |
+
+### Honest Status (2025–2026)
+
+Attention still dominates frontier models (GPT-4, Claude, Gemini). SSMs are competitive in specific niches:
+
+- **Long-context tasks** (>100K tokens): SSMs have an efficiency advantage
+- **Streaming/real-time**: Constant-memory inference is a practical win
+- **Specialized domains**: Genomics, audio, time series where long-range patterns matter
+
+The most promising direction may be hybrids that use SSMs for most layers and attention where it matters most.
+
+## Key Equations
+
+### Continuous SSM
+
+$$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t), \quad y(t) = \boldsymbol{C} h(t)$$
+
+### Discretized Recurrence
+
+$$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t, \quad y_t = \boldsymbol{C} h_t$$
+
+### Discretization (ZOH)
+
+$$\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A}), \quad \bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$$
+
+### Global Convolution Kernel
+
+$$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots, \boldsymbol{C}\bar{\boldsymbol{A}}^{n-1}\bar{\boldsymbol{B}})$$
+
+### Selective Scan (Mamba)
+
+$$h_t = \text{diag}(\bar{\boldsymbol{A}}_t) h_{t-1} + \bar{\boldsymbol{B}}_t x_t, \quad y_t = \boldsymbol{C}_t \cdot h_t$$
+
+where $\bar{\boldsymbol{A}}_t$, $\bar{\boldsymbol{B}}_t$, $\boldsymbol{C}_t$ depend on $x_t$.
+
+## Code Implementation
+
+### Minimal SSM Layer
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import math
+
+class SSMLayer(nn.Module):
+    """Minimal selective state space model layer (Mamba-style)."""
+
+    def __init__(self, d_model, d_state=16, d_conv=4, expand=2):
+        super().__init__()
+        self.d_model = d_model
+        self.d_state = d_state
+        self.d_inner = d_model * expand
+
+        # Input projection
+        self.in_proj = nn.Linear(d_model, self.d_inner * 2, bias=False)
+
+        # Conv1d for local context
+        self.conv1d = nn.Conv1d(
+            self.d_inner, self.d_inner, d_conv,
+            padding=d_conv - 1, groups=self.d_inner
+        )
+
+        # SSM parameters (input-dependent via projection)
+        self.x_proj = nn.Linear(self.d_inner, d_state * 2 + 1, bias=False)
+
+        # A parameter (log space for stability)
+        A = torch.arange(1, d_state + 1, dtype=torch.float32)
+        self.A_log = nn.Parameter(torch.log(A))
+
+        # D parameter (skip connection)
+        self.D = nn.Parameter(torch.ones(self.d_inner))
+
+        # Output projection
+        self.out_proj = nn.Linear(self.d_inner, d_model, bias=False)
+
+    def selective_scan(self, x, delta, B, C):
+        """Parallel selective scan."""
+        batch, d_inner, seq_len = x.shape
+        d_state = B.shape[-1]
+
+        # Discretize A
+        A = -torch.exp(self.A_log)  # (d_inner, d_state)
+        deltaA = torch.exp(delta.unsqueeze(-1) * A)  # (B, L, D, N)
+
+        # Discretize B
+        deltaB = delta.unsqueeze(-1) * B.unsqueeze(2)  # (B, L, D, N)
+        BX = deltaB * x.transpose(1, 2).unsqueeze(-1)  # (B, L, D, N)
+
+        # Sequential scan (simplified; real Mamba uses parallel scan)
+        h = torch.zeros(batch, d_inner, d_state, device=x.device)
+        ys = []
+        for t in range(seq_len):
+            h = deltaA[:, t] * h + BX[:, t]
+            y = (h * C[:, t].unsqueeze(1)).sum(-1)
+            ys.append(y)
+        y = torch.stack(ys, dim=1)  # (B, L, D)
+
+        return y
+
+    def forward(self, x):
+        """x: (batch, seq_len, d_model)"""
+        batch, seq_len, _ = x.shape
+
+        # Project and split
+        xz = self.in_proj(x)  # (B, L, 2*d_inner)
+        x_proj, z = xz.chunk(2, dim=-1)
+
+        # Conv1d + SiLU
+        x_conv = self.conv1d(x_proj.transpose(1, 2))[:, :, :seq_len].transpose(1, 2)
+        x_conv = F.silu(x_conv)
+
+        # Input-dependent SSM parameters
+        x_db = self.x_proj(x_conv)  # (B, L, 2*N + 1)
+        delta, B, C = x_db.split([1, self.d_state, self.d_state], dim=-1)
+        delta = F.softplus(delta)  # ensure positive
+
+        # Selective scan
+        y = self.selective_scan(x_conv.transpose(1, 2), delta, B, C)
+
+        # Skip connection + gating
+        y = y + self.D * x_conv
+        y = y * F.silu(z)
+
+        return self.out_proj(y)
+
+
+# Usage
+layer = SSMLayer(d_model=64, d_state=16)
+x = torch.randn(2, 100, 64)
+out = layer(x)  # (2, 100, 64)
+print(f"Input: {x.shape}, Output: {out.shape}")
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+
+- "What comes after transformers?" — State space models (Mamba) and hybrids are the leading alternative. They offer linear-time sequence processing and constant-memory inference. The tradeoff is weaker in-context retrieval. Hybrid architectures that combine SSMs with sparse attention layers are the most promising near-term direction.
+- "When would you choose an SSM over a transformer?" — When sequence length is very long (>100K tokens), when constant-memory streaming inference is required, or when the task involves long-range pattern matching rather than precise retrieval. For tasks requiring exact in-context lookup (e.g., few-shot with many examples), transformers with attention are still superior.
+- "What is the difference between S4 and Mamba?" — S4 uses linear time-invariant (LTI) dynamics — the same $\boldsymbol{A}$, $\boldsymbol{B}$, $\boldsymbol{C}$ for every token. Mamba makes $\boldsymbol{B}$, $\boldsymbol{C}$, and $\Delta$ input-dependent (selective), allowing the model to choose what to remember and forget. This breaks the FFT-based convolution but enables better in-context learning.
+- "Why can't you use the convolution view for Mamba?" — Because the convolution kernel changes at every time step when the SSM parameters are input-dependent. The FFT trick requires a fixed kernel (LTI property). Mamba instead uses a parallel prefix scan for efficient GPU computation.
+- "What is the HiPPO matrix?" — It's an initialization for $\boldsymbol{A}$ that makes the state optimally compress polynomial features of the input history. Without it, random initialization of $\boldsymbol{A}$ leads to poor long-range memory.
+- "Explain the state size vs attention tradeoff." — SSMs compress all past context into a fixed-size state vector ($d_{\text{model}} \times d_{\text{state}}$). This is efficient but lossy — information can be forgotten. Attention has access to the full context via the KV cache but at $O(n)$ memory cost. The hybrid approach tries to get the best of both.
+
+**What they look for:**
+
+- Understanding of why $O(n^2)$ attention is a bottleneck for long sequences
+- Knowledge of the LTI vs selective distinction (S4 vs Mamba)
+- Ability to articulate the state compression tradeoff
+- Honest assessment of where SSMs stand vs transformers
+
+## Common Mistakes & Misconceptions
+
+- **"SSMs replace transformers"**: Not yet. Attention still dominates frontier models. SSMs are competitive in specific niches, particularly long-context tasks. The most practical architectures are hybrids.
+- **Confusing S4 and Mamba**: S4 is LTI (fixed parameters), enabling FFT-based convolution. Mamba is selective (input-dependent parameters), requiring a parallel scan. They share the SSM foundation but differ fundamentally in computation.
+- **Thinking $O(n)$ means faster in practice**: For short sequences, transformers with FlashAttention can be faster than SSMs due to better hardware utilization. The asymptotic advantage only matters at long sequence lengths.
+- **Ignoring the state compression bottleneck**: A fixed-size state cannot perfectly remember all past tokens. For tasks requiring exact retrieval of specific past information, attention is inherently superior.
+- **Assuming SSMs don't need KV cache**: Mamba-style models maintain a fixed-size recurrent state, which is much smaller than a KV cache. But for hybrid architectures with attention layers, those layers still need KV caches.
+
+## Connections
+
+- **[Transformers](transformers.md)**: SSMs are positioned as an alternative to the transformer architecture. Hybrids combine both. The $O(n^2)$ attention cost is the primary motivation for SSM research.
+- **[Attention Mechanisms](attention-mechanisms.md)**: Linear attention variants (Performer, RWKV) share the goal of reducing attention cost but approach it differently. SSMs provide a more principled framework.
+- **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: SSMs are a modern take on recurrence. The selective scan is structurally similar to LSTM gates, but parameterized via continuous-time dynamics rather than ad-hoc gating.
+- **[Context Windows](../../genai/llm-internals/context-windows.md)**: SSMs offer constant-memory inference, making them attractive for very long contexts where KV cache size becomes prohibitive.
+- **[KV Cache](../../genai/llm-internals/kv-cache.md)**: The fixed state in SSMs replaces the growing KV cache in transformers, which is a key practical advantage for deployment.
+
+## Knowledge Check
+
+??? question "Why is standard self-attention O(n²) and how do SSMs reduce this?"
+    Self-attention computes the dot product of every query with every key, producing an $n \times n$ attention matrix. SSMs model sequences as a recurrence over a fixed-size state, giving $O(n)$ per-token computation. The recurrence is equivalent to a convolution (for LTI systems), which can be computed in $O(n \log n)$ via FFT.
+
+??? question "What makes Mamba 'selective' and why does it matter?"
+    Mamba makes the SSM parameters $\boldsymbol{B}$, $\boldsymbol{C}$, and $\Delta$ input-dependent, so the model can dynamically choose what to remember and forget at each token. This breaks the LTI property (no more FFT convolution) but enables in-context learning tasks like selective recall and induction that LTI SSMs struggle with.
+
+??? question "What is the HiPPO matrix and why is it important for SSMs?"
+    The HiPPO (High-order Polynomial Projection Operator) matrix initializes $\boldsymbol{A}$ so that the state optimally compresses polynomial features of the input history. Without it, random initialization leads to poor long-range memory and the SSM cannot retain information over long sequences.
+
+??? question "What are the tradeoffs of hybrid SSM-attention architectures?"
+    Hybrids use SSM layers for efficient long-range processing and sparse attention layers for precise retrieval. The tradeoff: added architectural complexity, the attention layers still require KV cache, and finding the right ratio of SSM-to-attention layers is empirical. Jamba uses ~7:1 Mamba:attention ratio.
+
+??? question "When would you pick an SSM over a transformer for production?"
+    When sequence lengths exceed ~100K tokens (attention cost becomes prohibitive), when constant-memory streaming inference is required (real-time transcription, continuous monitoring), or when the task involves long-range pattern matching rather than exact retrieval of specific past tokens.

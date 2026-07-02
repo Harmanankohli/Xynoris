@@ -1,0 +1,310 @@
+---
+title: "Privacy-Preserving ML"
+tags:
+  - ml-fundamentals
+  - privacy
+  - differential-privacy
+  - federated-learning
+  - "difficulty: advanced"
+---
+
+# Privacy-Preserving ML
+
+Machine learning models can memorize and leak training data. Privacy-preserving ML provides formal guarantees against this, through differential privacy (DP), federated learning (FL), and defenses against inference attacks. These techniques power the privacy features in products from Apple, Google, and Meta.
+
+## TL;DR
+
+Differential privacy provides a mathematical guarantee that no single training example significantly affects the model's output, bounded by parameters $\varepsilon$ (privacy budget) and $\delta$ (failure probability). DP-SGD adds calibrated noise to per-sample gradients during training. Federated learning trains models across decentralized devices without centralizing data — each device trains locally and shares only model updates. Secure aggregation ensures the server never sees individual updates. Membership inference and model inversion attacks demonstrate that standard models leak private data. LLMs memorize training data verbatim, enabling training-data extraction attacks. The privacy-utility tradeoff is real: more privacy (smaller $\varepsilon$) means less model accuracy.
+
+## Intuition
+
+Imagine you're surveying people about a sensitive topic. If you publish exact results, someone might figure out individual answers. Differential privacy is like adding random noise to each person's answer before aggregating — the aggregate result is still approximately correct, but no individual's answer can be determined with confidence.
+
+Federated learning is like asking 1000 people to each compute a summary of their own data and send you only the summaries — you never see anyone's raw data, but you can combine the summaries to build a useful model.
+
+## How It Works
+
+### Differential Privacy: $\varepsilon$-$\delta$ Definition
+
+A mechanism $\mathcal{M}$ satisfies $(\varepsilon, \delta)$-differential privacy if for all neighboring datasets $D, D'$ (differing in one record) and all subsets $S$:
+
+$$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
+
+**Interpretation**:
+- $\varepsilon$ (epsilon): Privacy budget. Smaller = more private. $\varepsilon = 1$ is considered strong privacy; $\varepsilon = 10$ is weak.
+- $\delta$ (delta): Failure probability. The guarantee holds with probability $1 - \delta$. Typically set to $< 1/n$ where $n$ is dataset size.
+- Adding/removing one person's data changes any output's probability by at most a factor of $e^\varepsilon$.
+
+```mermaid
+graph LR
+    A["Dataset D"] --> B["Mechanism M"]
+    B --> C["Output with noise"]
+    D["Dataset D' (one record different)"] --> B
+    E["Outputs are nearly indistinguishable"] --> F["Privacy guaranteed"]
+```
+
+### The Privacy-Utility Tradeoff
+
+```mermaid
+graph TD
+    A["Smaller ε → More Privacy"] --> B["More noise added"]
+    B --> C["Lower model accuracy"]
+    D["Larger ε → Less Privacy"] --> E["Less noise added"]
+    E --> F["Higher model accuracy"]
+    G["Choice depends on sensitivity of data and task requirements"]
+```
+
+There is no free lunch: stronger privacy guarantees require more noise, which degrades model utility. The art is finding the smallest $\varepsilon$ that provides meaningful privacy without destroying utility.
+
+### DP-SGD (Differentially Private Stochastic Gradient Descent)
+
+DP-SGD (Abadi et al., 2016) is the standard method for training neural networks with differential privacy:
+
+1. **Per-sample gradient clipping**: Clip each sample's gradient to have norm at most $C$:
+$$\tilde{g}_i = g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right)$$
+
+2. **Gaussian noise addition**: Add noise to the average gradient:
+$$\tilde{g} = \frac{1}{B}\left(\sum_i \tilde{g}_i + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
+
+3. **Privacy accounting**: Track cumulative privacy loss using Rényi DP or the moments accountant. Each training step consumes some privacy budget.
+
+The clipping bounds each sample's influence (enabling DP), and the noise ensures the aggregate gradient doesn't reveal individual contributions.
+
+### Federated Learning
+
+Federated learning (McMahan et al., 2017) trains a shared model across decentralized data:
+
+```mermaid
+graph TD
+    A[Server: Global Model] --> B["Send model to devices"]
+    B --> C[Device 1: Local training]
+    B --> D[Device 2: Local training]
+    B --> E[Device N: Local training]
+    C --> F["Send model updates"]
+    D --> F
+    E --> F
+    F --> G[Server: Aggregate updates]
+    G --> A
+```
+
+**FedAvg** (Federated Averaging):
+1. Server sends global model to a subset of devices
+2. Each device trains on its local data for $E$ epochs
+3. Devices send model updates (not data) back to server
+4. Server aggregates: $w_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} w_t^k$
+
+**Systems challenges**:
+- **Communication**: Model updates can be large. Compression, quantization, and sparse updates reduce bandwidth.
+- **Heterogeneity**: Devices have different data distributions (non-IID), compute capabilities, and availability.
+- **Stragglers**: Some devices are slow or drop out. Asynchronous updates and partial aggregation help.
+
+**Secure aggregation**: Cryptographic protocols ensure the server can only see the aggregate of device updates, not individual updates. This prevents the server from inspecting any single device's model update.
+
+### Membership Inference Attacks
+
+An attacker tries to determine whether a specific record was in the training data.
+
+**Attack model**: Train a binary classifier that takes a (model, record) pair and predicts "member" or "non-member." The classifier uses the model's confidence on the record — models tend to be more confident on training data.
+
+**Defense**: Differential privacy. If the model satisfies $(\varepsilon, \delta)$-DP, the advantage of a membership inference attacker is bounded by $e^\varepsilon - 1$.
+
+### Model Inversion Attacks
+
+An attacker reconstructs training data from model outputs.
+
+**Example**: Given a face recognition model, the attacker can reconstruct approximate face images of individuals in the training set by optimizing an input that maximizes the model's confidence for a specific identity.
+
+**Defense**: DP training limits the model's memorization of individual records, making reconstruction harder.
+
+### LLM Memorization and Extraction
+
+Large language models memorize training data verbatim. Carlini et al. (2021) showed:
+
+- GPT-2 can regenerate hundreds of complete training examples when prompted with specific prefixes
+- Memorization increases with model size, data duplication, and training duration
+- Sensitive data (PII, keys, passwords) can be extracted
+
+**Training-data extraction attack**: Given an LLM, generate many completions and check them against training data. With enough queries, verbatim memorized passages can be recovered.
+
+**Defenses**: DP training, data deduplication, canary insertion (to detect memorization), and output filtering.
+
+### When Each Technique Is Actually Used
+
+| Technique | Who Uses It | Application |
+|-----------|-------------|-------------|
+| **DP-SGD** | Google, Apple | Training models on sensitive data with formal guarantees |
+| **Local DP** | Apple (iOS), Google (Chrome) | Collecting usage statistics with per-device noise |
+| **Federated Learning** | Google (Gboard), Apple (Siri) | Training on-device models without centralizing data |
+| **Secure Aggregation** | Meta, Google | Ensuring server sees only aggregated updates |
+| **Data deduplication** | OpenAI, Anthropic | Reducing memorization in LLM pretraining |
+
+**Apple**: Uses local differential privacy for emoji usage, Safari statistics, and health data. Each device adds noise before sending data to Apple.
+
+**Google**: Federated learning for Gboard (next-word prediction), Chrome (URL suggestions). DP-SGD for training models on sensitive search data.
+
+## Key Equations
+
+### $(\varepsilon, \delta)$-Differential Privacy
+
+$$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
+
+### Gaussian Mechanism
+
+$$\mathcal{M}(D) = f(D) + \mathcal{N}\left(0, \sigma^2 I\right), \quad \sigma = \frac{\Delta f \sqrt{2\ln(1.25/\delta)}}{\varepsilon}$$
+
+where $\Delta f = \max_{D, D'} \|f(D) - f(D')\|_2$ is the L2 sensitivity.
+
+### DP-SGD Gradient
+
+$$\tilde{g} = \frac{1}{B}\left(\sum_i g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right) + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
+
+### FedAvg Update
+
+$$w_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} w_t^k$$
+
+where $w_t^k$ is device $k$'s model after local training and $n_k/n$ is its data fraction.
+
+### Composition Theorem (Basic)
+
+If mechanisms $\mathcal{M}_1, \ldots, \mathcal{M}_T$ each satisfy $(\varepsilon_i, \delta_i)$-DP, their composition satisfies $(\sum \varepsilon_i, \sum \delta_i)$-DP.
+
+## Code Implementation
+
+### DP-SGD in PyTorch (Simplified)
+
+```python
+import torch
+import torch.nn as nn
+import torch.optim as optim
+
+class DPSGDTrainer:
+    """Simplified DP-SGD training loop."""
+
+    def __init__(self, model, lr=0.01, max_grad_norm=1.0, noise_multiplier=1.1,
+                 batch_size=64):
+        self.model = model
+        self.lr = lr
+        self.max_grad_norm = max_grad_norm
+        self.noise_multiplier = noise_multiplier
+        self.batch_size = batch_size
+
+    def clip_gradients(self, per_sample_grads):
+        """Clip each sample's gradient to max_grad_norm."""
+        clipped = []
+        for grad in per_sample_grads:
+            grad_norm = torch.norm(grad)
+            clip_factor = min(1.0, self.max_grad_norm / (grad_norm + 1e-8))
+            clipped.append(grad * clip_factor)
+        return clipped
+
+    def add_noise(self, avg_grad):
+        """Add calibrated Gaussian noise to the averaged gradient."""
+        noise = torch.normal(
+            mean=0,
+            std=self.noise_multiplier * self.max_grad_norm / self.batch_size,
+            size=avg_grad.shape
+        )
+        return avg_grad + noise
+
+    def train_step(self, data, targets, loss_fn):
+        """One DP-SGD training step."""
+        self.model.train()
+
+        # Compute per-sample gradients
+        per_sample_grads = []
+        for i in range(len(data)):
+            self.model.zero_grad()
+            output = self.model(data[i:i+1])
+            loss = loss_fn(output, targets[i:i+1])
+            loss.backward()
+
+            # Collect flattened gradient
+            grad = torch.cat([p.grad.flatten() for p in self.model.parameters()])
+            per_sample_grads.append(grad)
+
+        # Clip gradients
+        clipped_grads = self.clip_gradients(per_sample_grads)
+
+        # Average and add noise
+        avg_grad = torch.stack(clipped_grads).mean(dim=0)
+        noisy_grad = self.add_noise(avg_grad)
+
+        # Apply noisy gradient
+        idx = 0
+        for param in self.model.parameters():
+            param_size = param.numel()
+            param.grad = noisy_grad[idx:idx+param_size].reshape(param.shape)
+            idx += param_size
+
+        # Update
+        with torch.no_grad():
+            for param in self.model.parameters():
+                param -= self.lr * param.grad
+
+        return loss.item()
+
+
+# Example
+model = nn.Sequential(nn.Linear(10, 32), nn.ReLU(), nn.Linear(32, 1))
+trainer = DPSGDTrainer(model, max_grad_norm=1.0, noise_multiplier=1.1)
+loss_fn = nn.MSELoss()
+
+# Simulated training
+for step in range(10):
+    data = torch.randn(64, 10)
+    targets = torch.randn(64, 1)
+    loss = trainer.train_step(data, targets, loss_fn)
+    if step % 3 == 0:
+        print(f"Step {step}: loss={loss:.4f}")
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+
+- "What is differential privacy?" — A mathematical guarantee that no single training example significantly affects the model's outputs. Formally, for neighboring datasets differing in one record, the probability of any output changes by at most a factor of $e^\varepsilon$. This is achieved by adding calibrated noise during training (DP-SGD) or to the data itself (local DP). The privacy-utility tradeoff is fundamental: more privacy means more noise and less accuracy.
+- "How does federated learning work?" — The server sends a global model to participating devices. Each device trains on its local data and sends only model updates (not data) back to the server. The server aggregates updates (typically by averaging) to produce a new global model. This repeats for multiple rounds. Secure aggregation can ensure the server never sees individual device updates.
+- "What is the privacy-utility tradeoff?" — Stronger privacy (smaller $\varepsilon$) requires more noise, which degrades model accuracy. There's no way to get both perfect privacy and perfect utility — the question is finding the smallest $\varepsilon$ that provides meaningful privacy for the application. In practice, $\varepsilon \leq 1$ is considered strong, $\varepsilon \leq 10$ is acceptable, and $\varepsilon > 10$ provides little meaningful privacy.
+- "What is DP-SGD and why do we clip gradients?" — DP-SGD clips each sample's gradient to a maximum norm $C$, then adds Gaussian noise proportional to $C$ to the averaged gradient. Clipping bounds each sample's influence on the update — without it, a single outlier could dominate the gradient, and adding noise proportional to the unclipped gradient would destroy utility. The clipped gradient has bounded sensitivity, enabling meaningful noise calibration.
+- "How do LLMs leak training data?" — LLMs memorize training data verbatim, especially duplicated or unique sequences. Attackers can extract memorized data by prompting the model with specific prefixes or by generating many completions and checking against known training data. Defenses include data deduplication, DP training, and output filtering.
+- "What is a membership inference attack and how do you defend against it?" — An attacker determines whether a specific record was in the training data by exploiting the model's tendency to be more confident on training examples. Defense: differential privacy bounds the attacker's advantage by $e^\varepsilon - 1$. If $\varepsilon$ is small, the attacker can barely do better than random guessing.
+
+**What they look for:**
+
+- Clear understanding of $(\varepsilon, \delta)$-DP and its implications
+- Knowledge of DP-SGD mechanics (clipping + noise)
+- Understanding of federated learning's architecture and challenges
+- Awareness of real-world deployments (Apple, Google)
+
+## Common Mistakes & Misconceptions
+
+- **Confusing local and global DP**: In global DP, the trusted server adds noise to the aggregated result. In local DP, each user adds noise to their own data before sending it. Local DP requires much more noise (per-user vs per-aggregate), giving worse utility for the same $\varepsilon$.
+- **Thinking $\varepsilon = 1$ is always necessary**: The right $\varepsilon$ depends on the sensitivity of the data and the threat model. For some applications, $\varepsilon = 10$ with meaningful auditing is more practical than $\varepsilon = 0.1$ with unusable models.
+- **Ignoring composition**: Each DP mechanism consumes some privacy budget. Running many mechanisms on the same data accumulates privacy loss. The moments accountant (Rényi DP) provides tighter composition bounds than basic composition.
+- **Assuming federated learning is automatically private**: Federated learning without DP can still leak information through model updates. The updates can reveal properties of the local data. Secure aggregation + DP is needed for meaningful privacy.
+- **Confusing DP with anonymization**: Removing names from data is not DP. DP provides a formal, quantifiable guarantee. Anonymization can be reversed through linkage attacks.
+
+## Connections
+
+- **[Regularization](regularization.md)**: DP noise acts as a form of regularization, sometimes improving generalization on small datasets. The gradient clipping in DP-SGD is analogous to gradient clipping in standard training.
+- **[Distributed Training](../deep-learning/training-practices/distributed-training.md)**: Federated learning extends distributed training to settings where data cannot be centralized. The aggregation step is similar to all-reduce in distributed training.
+- **[Model Explainability](model-explainability.md)**: Explainability can inadvertently reveal private information about training data. SHAP values on individual training examples could leak sensitive features.
+- **[Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md)**: Mech interp can detect memorized private data in models, connecting to training-data extraction attacks.
+- **[Evaluation Metrics](evaluation-metrics/classification-metrics.md)**: Privacy-utility tradeoffs require evaluating model performance at different privacy levels. Metrics must account for the noise-induced accuracy degradation.
+
+## Knowledge Check
+
+??? question "What does $(\varepsilon, \delta)$-differential privacy guarantee?"
+    For any neighboring datasets $D$ and $D'$ differing in one record, and for any set of outputs $S$, the probability of the mechanism producing an output in $S$ differs by at most a factor of $e^\varepsilon$ plus $\delta$. This means no single record can significantly change the output distribution, providing a formal guarantee against membership inference and other privacy attacks. Smaller $\varepsilon$ means stronger privacy.
+
+??? question "Why does DP-SGD clip gradients before adding noise?"
+    Clipping bounds each sample's contribution to the gradient update, ensuring that no single sample can have outsized influence. Without clipping, the noise needed to hide a single sample's contribution would need to be proportional to the largest possible gradient, destroying utility. Clipping the per-sample gradients to norm $C$ makes the sensitivity bounded, enabling calibrated noise that preserves utility.
+
+??? question "How does federated learning differ from standard distributed training?"
+    In standard distributed training, data is centralized or accessible to all workers. In federated learning, data stays on each device and never leaves it. Only model updates are communicated. This adds challenges: non-IID data distributions across devices, communication constraints, heterogeneous compute, and the need for privacy-preserving aggregation. Secure aggregation ensures the server sees only the aggregate, not individual updates.
+
+??? question "What is a membership inference attack and how does DP defend against it?"
+    A membership inference attack determines whether a specific record was in the training data, typically by exploiting the model's higher confidence on training examples. DP defends by bounding the mechanism's sensitivity to any single record — if the model satisfies $(\varepsilon, \delta)$-DP, the attacker's advantage is bounded by $e^\varepsilon - 1$. With small $\varepsilon$, the attacker can barely do better than random guessing.
+
+??? question "How do LLMs memorize and leak training data, and what are the defenses?"
+    LLMs can memorize and regenerate verbatim training passages, especially duplicated or unique sequences. Attackers can extract this data through targeted prompting or by generating many completions and checking against known sources. Defenses include: data deduplication (removing repeated passages), DP training (limiting per-example influence), canary insertion (detecting memorization), and output filtering (blocking sensitive content in completions).

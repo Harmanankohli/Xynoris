@@ -1,0 +1,178 @@
+---
+title: "Role-Based Study Tracks"
+tags:
+  - study-plans
+  - career-tracks
+  - "difficulty: intermediate"
+---
+
+# Role-Based Study Tracks
+
+Different ML roles have fundamentally different interview loops. A Research Engineer at a frontier lab faces a completely different bar than an AI Engineer at a startup. This page defines four common ML career tracks, maps each to its interview shape, and gives you a section-by-section priority guide over the entire EpochZero curriculum.
+
+Use this to focus your preparation — do not try to study everything equally. The goal is to be excellent at what your target role tests, and competent at the rest.
+
+---
+
+## Track Overview
+
+| Track | Typical Title | Primary Employers | Interview Weight |
+|-------|---------------|-------------------|-----------------|
+| ML Engineer (Product ML) | ML Engineer, Software Engineer (ML) | FAANG, large tech | System design, coding, ML fundamentals |
+| Applied Scientist / DS-ML | Applied Scientist, Data Scientist (ML) | Amazon, Microsoft, research orgs | Math, experimentation, product sense, causal inference |
+| Research Engineer | Research Engineer, Scientist | Frontier labs (OpenAI, Anthropic, DeepMind, xAI) | ML research depth, from-scratch coding, reasoning/RL |
+| AI Engineer | AI Engineer, Full-Stack AI | Startups, GenAI companies | Agents, RAG, evals, production patterns, practical coding |
+
+---
+
+## Track 1: ML Engineer (Product ML)
+
+### Role Definition
+
+ML Engineers build and deploy ML systems that serve real users. You own the full lifecycle: data pipelines, feature engineering, model training, serving infrastructure, monitoring, and iteration. The role is engineering-first with ML depth — you need to understand algorithms well enough to make the right tradeoffs, but the job is building systems, not publishing papers.
+
+**Typical interview loop**: Coding (2 rounds) + ML system design (1–2 rounds) + ML fundamentals (1 round) + behavioral.
+
+### Section-by-Section Priority Map
+
+| Section | Priority | Focus Areas |
+|---------|----------|-------------|
+| **Coding / DSA** | **Must-do** | Arrays, trees, graphs, DP, binary search — complete 150+ problems |
+| **ML Fundamentals** | **Must-do** | Bias-variance, regularization, cross-validation, evaluation metrics, feature engineering |
+| **Deep Learning** | **Should-do** | Transformers, training practices, optimization — focus on practical knowledge |
+| **ML System Design** | **Must-do** | Recommendation systems, search ranking, fraud detection, ads — practice 10+ case studies |
+| **GenAI / LLM** | **Should-do** | RAG, prompt engineering, LLM serving, production patterns — growing importance |
+| **Math Foundations** | **Should-do** | Probability, linear algebra basics, gradient computation — focus on what comes up in interviews |
+| **Behavioral** | **Must-do** | 5+ STAR stories covering ownership, impact, collaboration |
+| **NLP** | **Skip** (unless NLP role) | Focus on fundamentals only if the role is NLP-specific |
+| **Coding from Scratch** | **Should-do** | Implement linear regression, logistic regression, neural net, k-means |
+| **Career** | **Must-do** | Resume, portfolio, offer negotiation |
+
+### Study Plan Pointers
+
+- **4-week plan**: Follow weeks 1–3 (ML fundamentals + coding), skip deep NLP/GenAI unless your role requires it. Spend week 4 on system design case studies.
+- **8-week plan**: Follow fully, but compress the GenAI section and expand system design practice.
+- **12-week plan**: Ideal timeline — follow fully with extra system design practice in weeks 8–10.
+
+---
+
+## Track 2: Applied Scientist / DS-ML
+
+### Role Definition
+
+Applied Scientists sit at the intersection of research and engineering. The role emphasizes rigorous experimentation, statistical methodology, and causal reasoning over pure software engineering. Amazon's Applied Scientist role is the archetype — you design experiments, run A/B tests, build models, and communicate results to stakeholders. The coding bar is lower than ML Engineer, but the math and experimentation bar is higher.
+
+**Typical interview loop**: Coding (1–2 rounds) + ML fundamentals + statistics/experimentation (1–2 rounds) + system design (1 round) + behavioral (often leadership principles at Amazon).
+
+### Section-by-Section Priority Map
+
+| Section | Priority | Focus Areas |
+|---------|----------|-------------|
+| **Math Foundations** | **Must-do** | Probability, hypothesis testing, estimation theory, Bayesian inference, linear algebra |
+| **ML Fundamentals** | **Must-do** | All supervised/unsupervised methods, evaluation metrics, causal inference, feature engineering |
+| **Coding / DSA** | **Should-do** | Medium LeetCode — focus on arrays, strings, hash maps, basic DP. 100+ problems sufficient |
+| **ML System Design** | **Should-do** | Recommendation systems, A/B testing infrastructure, experimentation platforms |
+| **Deep Learning** | **Should-do** | Transformers, transfer learning — practical knowledge, not research depth |
+| **GenAI / LLM** | **Should-do** | RAG basics, LLM evaluation, prompt engineering — growing in importance |
+| **Behavioral** | **Must-do** | STAR stories emphasizing data-driven decisions, experimentation, stakeholder communication |
+| **Causal Inference** | **Must-do** | Causal inference fundamentals, uplift modeling — this is a differentiator for this track |
+| **Career** | **Must-do** | Resume, portfolio, offer negotiation |
+
+### Study Plan Pointers
+
+- **4-week plan**: Week 1 (ML fundamentals), Week 2 (math deep dive — probability, hypothesis testing, estimation), Week 3 (coding + system design), Week 4 (behavioral + review).
+- **8-week plan**: Follow fully, but spend extra time on math foundations and causal inference. Compress GenAI/LLM.
+- **12-week plan**: Ideal — follow fully with dedicated time for causal inference and experimentation design.
+
+---
+
+## Track 3: Research Engineer (Frontier Lab)
+
+### Role Definition
+
+Research Engineers at frontier labs (OpenAI, Anthropic, DeepMind, xAI, Google DeepMind) build the systems that train and serve frontier models. The role requires deep understanding of ML research — you should be able to read papers, implement novel architectures, debug training runs, and reason about scaling laws. The coding bar is high (hard LeetCode + from-scratch ML implementation), and the ML depth bar is the highest of any track.
+
+**Typical interview loop**: Coding (2 rounds) + ML research depth (1–2 rounds) + system design (1 round) + alignment/safety (1 round, at safety-focused labs) + behavioral.
+
+### Section-by-Section Priority Map
+
+| Section | Priority | Focus Areas |
+|---------|----------|-------------|
+| **Coding / DSA** | **Must-do** | Hard LeetCode — 200+ problems. Graphs, DP, advanced data structures |
+| **Coding from Scratch** | **Must-do** | Implement attention, transformer block, training loop, LoRA, BPE tokenizer, DPO loss |
+| **Deep Learning** | **Must-do** | All architectures, training practices, optimization — deep understanding required |
+| **GenAI / LLM** | **Must-do** | LLM internals (KV cache, MoE, positional encodings), reasoning, post-training, pre-training |
+| **ML Fundamentals** | **Should-do** | Core concepts, evaluation metrics, probabilistic foundations |
+| **Math Foundations** | **Must-do** | Linear algebra, calculus, probability — derivations and proofs expected |
+| **ML System Design** | **Should-do** | Distributed training systems, inference serving at scale, RLHF infrastructure |
+| **Behavioral** | **Should-do** | Research narrative, why you want to push the frontier, safety orientation |
+| **Career** | **Must-do** | Resume emphasizing research contributions, paper reading, offer negotiation |
+
+### Study Plan Pointers
+
+- **4-week plan**: This track is hard to prepare for in 4 weeks unless you already have strong foundations. Focus on coding (hard problems), LLM internals, and from-scratch implementations.
+- **8-week plan**: Weeks 1–2 (ML fundamentals + math), Weeks 3–4 (deep learning + GenAI deep dive), Weeks 5–6 (coding + from-scratch), Weeks 7–8 (system design + behavioral).
+- **12-week plan**: Ideal — follow fully, spending extra time on GenAI internals, reasoning/RL, and from-scratch coding.
+
+---
+
+## Track 4: AI Engineer (GenAI Product)
+
+### Role Definition
+
+AI Engineers build products powered by LLMs and GenAI. The role is full-stack: you design RAG pipelines, build agent systems, implement evaluation frameworks, integrate with LLM APIs, and ship user-facing features. The coding bar is practical (not algorithm-heavy), and the ML depth bar is moderate — you need to understand LLMs well enough to use them effectively, but you do not need to train them from scratch.
+
+**Typical interview loop**: Coding (1 round) + practical project/take-home + system design (1 round) + product sense (1 round) + behavioral.
+
+### Section-by-Section Priority Map
+
+| Section | Priority | Focus Areas |
+|---------|----------|-------------|
+| **GenAI / LLM** | **Must-do** | RAG, agents, prompt engineering, production patterns, evals, LLM serving |
+| **Coding / DSA** | **Should-do** | Medium LeetCode — focus on practical patterns. 80+ problems sufficient |
+| **ML System Design** | **Must-do** | GenAI case studies: RAG search, code generation, AI agent, LLM gateway |
+| **ML Fundamentals** | **Should-do** | Core concepts, evaluation metrics — practical understanding |
+| **Deep Learning** | **Should-do** | Transformer basics, fine-tuning concepts — no need for research depth |
+| **Math Foundations** | **Skip** (refresh basics) | Probability and linear algebra basics sufficient |
+| **Behavioral** | **Must-do** | Stories about shipping products, working with ambiguity, full-stack ownership |
+| **Career** | **Must-do** | Resume, portfolio (deployed projects matter most), take-home skills, offer negotiation |
+
+### Study Plan Pointers
+
+- **4-week plan**: Week 1 (RAG, agents, prompt engineering), Week 2 (LLM serving, production patterns, evals), Week 3 (coding + system design), Week 4 (behavioral + portfolio review).
+- **8-week plan**: Follow fully, but compress math and expand GenAI/production patterns.
+- **12-week plan**: Follow fully — the extra time lets you build portfolio projects that demonstrate end-to-end AI engineering.
+
+---
+
+## Choosing Your Track
+
+Ask yourself these questions:
+
+1. **Do you want to train models or build products with models?** Training → Research Engineer or ML Engineer. Products → AI Engineer or ML Engineer.
+2. **How much do you enjoy coding interviews?** If you love algorithmic problem-solving, any track works. If you prefer practical coding, lean toward AI Engineer.
+3. **Do you want to publish papers?** If yes, Research Engineer or Applied Scientist. If no, ML Engineer or AI Engineer.
+4. **What is your risk tolerance?** FAANG → ML Engineer or Applied Scientist. Frontier lab → Research Engineer. Startup → AI Engineer.
+5. **What is your math comfort level?** High → Applied Scientist or Research Engineer. Moderate → ML Engineer or AI Engineer.
+
+---
+
+## Cross-Track Skills
+
+Regardless of track, every ML candidate should be competent in:
+
+- **Basic coding**: Medium LeetCode problems, clean code, common patterns
+- **ML fundamentals**: Bias-variance, regularization, evaluation metrics, cross-validation
+- **Behavioral interviewing**: 5+ STAR stories, company-specific preparation
+- **Resume and portfolio**: Impact bullets, honest representation of your work
+- **System design basics**: Understanding the 9-step framework, can sketch a recommendation system
+
+These cross-track skills form the foundation. Your track-specific preparation builds on top of them.
+
+## Connections
+
+- **[4-Week Plan](4-week-plan.md)**: Use the pointers above to customize the plan for your track.
+- **[8-Week Plan](8-week-plan.md)**: The most balanced plan — adjust emphasis per track.
+- **[12-Week Plan](12-week-plan.md)**: Ideal for all tracks — gives enough time for deep preparation.
+- **[ML System Design Framework](../ml-system-design/design-framework.md)**: Essential for ML Engineer and AI Engineer tracks.
+- **[Resume & Portfolio](../career/resume-and-portfolio.md)**: Critical for all tracks.

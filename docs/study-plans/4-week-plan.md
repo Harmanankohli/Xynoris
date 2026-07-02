@@ -245,6 +245,7 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [LLM as Judge](../nlp/evaluation/llm-as-judge.md)
 - [ ] Theory: [Instruction Tuning](../nlp/fine-tuning/instruction-tuning.md)
 - [ ] Theory: [RLHF & DPO](../nlp/fine-tuning/rlhf-dpo.md)
+- [ ] Theory: [Reasoning & RL](../genai/reasoning/index.md) — overview of reasoning capabilities in LLMs
 
 ### Day 25 — Remaining System Design Cases
 
@@ -275,6 +276,7 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Afternoon: Full coding mock (45 min) — 2 medium/hard problems, no hints
 - [ ] Evening: Behavioral polish — practice your 2 weakest STAR stories aloud
 - [ ] Review: [Cheat Sheets](../resources/cheat-sheets.md) for last-minute refresh
+- [ ] Review: [Rapid-Fire Questions](../resources/rapid-fire-questions.md) for quick concept recall
 
 ---
 

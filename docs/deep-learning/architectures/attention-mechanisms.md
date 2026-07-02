@@ -377,6 +377,7 @@ def cross_attention(decoder_out, encoder_out, W_q, W_k, W_v, W_o, num_heads):
 - **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: Attention was originally developed to help RNNs handle long sequences. Understanding the seq2seq bottleneck motivates why attention was invented.
 - **[CNNs](cnns.md)**: Convolution is a restricted form of attention with a fixed local window. Deformable attention bridges the gap.
 - **[Graph Neural Networks](graph-neural-networks.md)**: Graph attention networks (GAT) use attention to weight messages from neighboring nodes.
+- **[State Space Models](state-space-models.md)** — Replaces the quadratic attention mechanism with linear-time state-space layers, trading global context for efficiency.
 
 ## Knowledge Check
 

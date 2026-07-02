@@ -1,0 +1,300 @@
+---
+title: "Generative Adversarial Networks"
+tags:
+  - deep-learning
+  - architectures
+  - gans
+  - generative-models
+  - "difficulty: intermediate"
+---
+
+# Generative Adversarial Networks
+
+Generative Adversarial Networks (GANs) pit two neural networks against each other — a generator that creates fake data and a discriminator that tries to distinguish fakes from real data. This adversarial game, when it converges, produces some of the sharpest generative outputs in deep learning.
+
+## TL;DR
+
+A GAN consists of a generator $G$ and a discriminator $D$ trained simultaneously via a minimax game. The generator maps noise $z \sim p(z)$ to fake samples; the discriminator classifies inputs as real or fake. The canonical objective $\min_G \max_D V(D, G)$ is theoretically elegant but practically unstable — mode collapse, vanishing gradients, and training divergence are common. Fixes include architectural guidelines (DCGAN), alternative losses (WGAN-GP), and progressive growing (StyleGAN). GANs still excel at super-resolution, style transfer, and as a fast sampler distilled from diffusion models, but diffusion models have overtaken them for high-fidelity image generation.
+
+## Intuition
+
+Imagine a counterfeiter (generator) trying to produce fake currency and a detective (discriminator) trying to detect counterfeits. At first, the counterfeiter produces obvious fakes, and the detective easily catches them. As training progresses, the counterfeiter improves, forcing the detective to become more discerning. In the ideal equilibrium, the counterfeiter produces perfect fakes and the detective can only guess randomly (50% accuracy). The generator has then learned the true data distribution.
+
+The challenge: this game rarely converges cleanly. The counterfeiter might find one type of bill that fools the detective and produce only that (mode collapse), or the detective becomes so good that the counterfeiter gets no useful feedback (vanishing gradients).
+
+## How It Works
+
+### The Minimax Objective
+
+The original GAN formulation from Goodfellow et al. (2014):
+
+$$\min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
+
+**Discriminator** maximizes: assigns high probability to real data, low to fake.
+**Generator** minimizes: makes $D(G(z))$ close to 1 (fools the discriminator).
+
+At the Nash equilibrium, $D^*(x) = \frac{1}{2}$ for all $x$ and $p_g = p_{\text{data}}$.
+
+### Training Instabilities
+
+```mermaid
+graph TD
+    A[GAN Training] --> B{Mode Collapse}
+    A --> C{Vanishing Gradients}
+    A --> D{Training Divergence}
+    B --> B1[Generator produces few modes]
+    B --> B2[Missing diversity in outputs]
+    C --> C1[D becomes too strong early]
+    C --> C2[G receives near-zero gradient]
+    D --> D1[Loss oscillates wildly]
+    D --> D2[No convergence to equilibrium]
+```
+
+**Mode collapse**: The generator finds a small set of outputs that fool the discriminator and maps most $z$ to those outputs. The full data distribution is not captured.
+
+**Vanishing gradients**: If $D$ is much stronger than $G$, $D(G(z)) \approx 0$ everywhere, and $\log(1 - D(G(z)))$ saturates. The generator gets no learning signal.
+
+**Non-convergence**: Unlike supervised learning, the minimax objective has no single loss to minimize. Both networks are simultaneously changing the loss landscape for each other.
+
+### DCGAN: Architectural Stabilization
+
+Radford et al. (2015) established architectural guidelines that made GAN training significantly more stable:
+
+- Replace pooling with strided convolutions (discriminator) and transposed convolutions (generator)
+- Use batch normalization in both networks (except discriminator input and generator output)
+- Remove fully connected hidden layers
+- ReLU in generator (except output: Tanh), LeakyReLU in discriminator
+
+```python
+import torch.nn as nn
+
+class DCGANGenerator(nn.Module):
+    def __init__(self, z_dim=100, channels=1):
+        super().__init__()
+        self.net = nn.Sequential(
+            # z -> 256 x 4 x 4
+            nn.ConvTranspose2d(z_dim, 256, 4, 1, 0, bias=False),
+            nn.BatchNorm2d(256),
+            nn.ReLU(True),
+            # 256 x 4 x 4 -> 128 x 8 x 8
+            nn.ConvTranspose2d(256, 128, 4, 2, 1, bias=False),
+            nn.BatchNorm2d(128),
+            nn.ReLU(True),
+            # 128 x 8 x 8 -> 64 x 16 x 16
+            nn.ConvTranspose2d(128, 64, 4, 2, 1, bias=False),
+            nn.BatchNorm2d(64),
+            nn.ReLU(True),
+            # 64 x 16 x 16 -> channels x 32 x 32
+            nn.ConvTranspose2d(64, channels, 4, 2, 1, bias=False),
+            nn.Tanh(),
+        )
+
+    def forward(self, z):
+        return self.net(z.view(z.size(0), -1, 1, 1))
+```
+
+### WGAN-GP: Loss Redesign
+
+The Wasserstein GAN (WGAN) replaces the JS-divergence implicit in the original loss with the Earth Mover's (Wasserstein) distance, providing smoother gradients even when distributions don't overlap:
+
+$$\min_G \max_{D \in \mathcal{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}[D(x)] - \mathbb{E}_{z \sim p(z)}[D(G(z))]$$
+
+where $\mathcal{D}$ is the set of 1-Lipschitz functions. The gradient penalty (WGAN-GP) enforces this constraint:
+
+$$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
+
+where $\hat{x}$ is sampled uniformly along straight lines between real and fake data points.
+
+### StyleGAN Lineage
+
+| Model | Key Innovation |
+|-------|---------------|
+| **StyleGAN** (2019) | Mapping network + AdaIN for style control at each resolution |
+| **StyleGAN2** (2020) | Weight demodulation replaces AdaIN, path length regularization |
+| **StyleGAN3** (2021) | Alias-free generation, better translational/rotational equivariance |
+
+StyleGAN introduced a mapping network $f: z \to w$ that transforms the input latent into an intermediate space, then injects $w$ into the generator via adaptive instance normalization (AdaIN) at each resolution. This disentangles the latent space, allowing fine-grained control over style attributes.
+
+### GAN vs VAE vs Diffusion
+
+| Aspect | GAN | VAE | Diffusion |
+|--------|-----|-----|-----------|
+| **Training** | Adversarial (minimax) | Maximum likelihood (ELBO) | Denoising score matching |
+| **Output quality** | Sharp, high-frequency detail | Blurry (pixel-wise loss) | Sharp, high-fidelity |
+| **Mode coverage** | Prone to mode collapse | Good coverage | Excellent coverage |
+| **Training stability** | Unstable, needs tricks | Stable | Stable |
+| **Sampling speed** | Single forward pass | Single forward pass | Many steps (slow) |
+| **Latent space** | Unstructured | Structured (interpretable) | No explicit latent |
+| **Density estimation** | No | Yes (ELBO bound) | Yes (variational bound) |
+
+### Where GANs Survive Today
+
+GANs remain relevant in specific niches even as diffusion models dominate high-fidelity generation:
+
+- **Super-resolution**: Real-ESRGAN and similar models use GAN-based architectures for fast, high-quality upscaling
+- **Distillation of diffusion models**: GAN-based distillation (e.g., SDXL Turbo, SD Turbo) converts multi-step diffusion into one-step generation by training a generator to match diffusion outputs
+- **Real-time applications**: When latency matters and a single forward pass is required, GANs still win
+- **Image-to-image translation**: Pix2Pix, CycleGAN, and their descendants remain widely used
+- **Data augmentation**: Generating synthetic training data for downstream tasks
+
+## Key Equations
+
+### Original GAN Loss
+
+$$V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
+
+### Non-Saturating Generator Loss (practical replacement)
+
+$$\mathcal{L}_G = -\mathbb{E}_{z \sim p(z)}[\log D(G(z))]$$
+
+The original $\log(1 - D(G(z)))$ saturates when $D$ is strong. Replacing it with $-\log D(G(z))$ provides stronger gradients early in training.
+
+### Wasserstein Distance (WGAN)
+
+$$W(p_{\text{data}}, p_g) = \sup_{\|f\|_L \leq 1} \left\{ \mathbb{E}_{x \sim p_{\text{data}}}[f(x)] - \mathbb{E}_{x \sim p_g}[f(x)] \right\}$$
+
+### Gradient Penalty (WGAN-GP)
+
+$$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
+
+### Fréchet Inception Distance (FID)
+
+$$\text{FID} = \|\mu_r - \mu_g\|^2 + \text{Tr}\left(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2}\right)$$
+
+Lower FID = closer to real distribution. Computed on Inception-v3 features.
+
+## Code Implementation
+
+### Minimal GAN on 2-D Toy Data
+
+```python
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import numpy as np
+
+class Generator(nn.Module):
+    def __init__(self, z_dim=2, hidden=128):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(z_dim, hidden), nn.ReLU(),
+            nn.Linear(hidden, hidden), nn.ReLU(),
+            nn.Linear(hidden, 2),
+        )
+
+    def forward(self, z):
+        return self.net(z)
+
+class Discriminator(nn.Module):
+    def __init__(self, hidden=128):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(2, hidden), nn.LeakyReLU(0.2),
+            nn.Linear(hidden, hidden), nn.LeakyReLU(0.2),
+            nn.Linear(hidden, 1), nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        return self.net(x)
+
+# Toy data: mixture of 8 Gaussians arranged in a circle
+def sample_real(batch_size):
+    angles = np.random.randint(0, 8, batch_size) * (2 * np.pi / 8)
+    x = np.stack([np.cos(angles), np.sin(angles)], axis=1)
+    return torch.tensor(x + 0.1 * np.random.randn(batch_size, 2), dtype=torch.float32)
+
+# Training loop
+G = Generator()
+D = Discriminator()
+opt_G = optim.Adam(G.parameters(), lr=2e-4, betas=(0.5, 0.999))
+opt_D = optim.Adam(D.parameters(), lr=2e-4, betas=(0.5, 0.999))
+criterion = nn.BCELoss()
+
+for step in range(10000):
+    # Train discriminator
+    real = sample_real(256)
+    z = torch.randn(256, 2)
+    fake = G(z).detach()
+
+    loss_D = criterion(D(real), torch.ones(256, 1)) + \
+             criterion(D(fake), torch.zeros(256, 1))
+    opt_D.zero_grad()
+    loss_D.backward()
+    opt_D.step()
+
+    # Train generator (non-saturating loss)
+    z = torch.randn(256, 2)
+    fake = G(z)
+    loss_G = criterion(D(fake), torch.ones(256, 1))
+    opt_G.zero_grad()
+    loss_G.backward()
+    opt_G.step()
+
+    if step % 2000 == 0:
+        print(f"Step {step}: D_loss={loss_D.item():.3f}, G_loss={loss_G.item():.3f}")
+```
+
+## Interview Angle
+
+**What interviewers ask:**
+
+- "GAN vs VAE — when would you use each?" — GANs when you need sharp outputs and can tolerate training instability (image generation, super-resolution). VAEs when you need a structured latent space, stable training, or density estimation. VAEs are better for representation learning; GANs for pure generation quality.
+- "How do you stabilize GAN training?" — Non-saturating loss, spectral normalization or gradient penalty (WGAN-GP), progressive growing, two time-scale update rule (TTUR), minibatch discrimination, label smoothing. Architectural: batch norm, careful initialization.
+- "What is mode collapse and how do you detect it?" — Generator produces limited diversity. Detect by checking output diversity across different $z$ samples, monitoring FID/IS trends, or using birthday paradox tests. Mitigate with unrolled GANs, minibatch discrimination, or WGAN loss.
+- "Explain the Wasserstein distance and why it helps." — It measures the minimum "work" to transform one distribution into another. Unlike JS-divergence, it provides meaningful gradients even when distributions have disjoint support. This solves the vanishing gradient problem.
+- "What is FID and why is it preferred over IS?" — FID measures the distance between real and generated distributions in feature space (mean and covariance of Inception features). IS only measures quality and diversity of generated samples without reference to real data. FID correlates better with human judgment.
+- "How would you use a GAN for data augmentation?" — Train a GAN on the minority class, generate synthetic samples to balance the dataset. Critical: validate that generated samples don't introduce artifacts that hurt downstream classifier performance.
+- "What happened to GANs? Why did diffusion models take over?" — Diffusion models offer better mode coverage, more stable training, and scale more predictably. GANs still win on single-step inference latency, which is why GAN-based distillation of diffusion models is an active area.
+
+**What they look for:**
+
+- Understanding of the minimax game and why equilibrium is hard to reach
+- Knowledge of at least 2-3 stabilization techniques with reasoning
+- Ability to compare GANs with VAEs and diffusion models on concrete axes
+- Practical awareness: when to actually use a GAN vs alternatives
+
+## Common Mistakes & Misconceptions
+
+- **Using the original minimax loss in practice**: The non-saturating loss $-\log D(G(z))$ is strictly preferred. The original $\log(1 - D(G(z)))$ provides near-zero gradients when $D$ is strong.
+- **Evaluating GANs by loss curves**: GAN loss is not a meaningful metric. Use FID, KID, or visual inspection. A decreasing discriminator loss may mean $D$ is memorizing, not that $G$ is improving.
+- **Assuming GANs learn the full distribution**: Mode collapse is the default failure mode, not an edge case. Always check output diversity.
+- **Overlooking the discriminator's role**: The discriminator is not just an obstacle — it defines the loss landscape for $G$. A too-weak $D$ gives poor gradients; a too-strong $D$ starves $G$ of signal.
+- **Confusing FID with quality**: FID measures distributional distance, not per-sample quality. A model can have good FID but produce occasional terrible samples.
+
+## Connections
+
+- **[Autoencoders & VAEs](autoencoders-vaes.md)**: VAE-GAN hybrids combine the structured latent space of VAEs with the sharp outputs of GANs. The comparison table above contrasts the two approaches.
+- **[CNNs](cnns.md)**: DCGAN and its successors are built on convolutional architectures. Transposed convolutions in the generator, strided convolutions in the discriminator.
+- **[Transformers](transformers.md)**: TransGAN and ViT-based GANs replace convolutions with attention. StyleGAN-T adapts the style-based architecture for transformer generators.
+- **[Regularization](../../ml-fundamentals/regularization.md)**: Spectral normalization, gradient penalty, and dropout in GAN discriminators are all regularization techniques that stabilize adversarial training.
+- **[Evaluation Metrics](../../ml-fundamentals/evaluation-metrics/classification-metrics.md)**: FID, IS, and KID are standard GAN evaluation metrics covered in depth in the metrics section.
+
+### GAN Training Stabilization Checklist
+
+| Technique | Problem Solved | When to Use |
+|-----------|---------------|-------------|
+| **Non-saturating loss** | Vanishing gradients early in training | Always |
+| **Spectral normalization** | Discriminator too powerful | Default in modern GANs |
+| **Gradient penalty (WGAN-GP)** | Lipschitz constraint enforcement | When spectral norm isn't enough |
+| **Two time-scale update (TTUR)** | Training imbalance | Standard practice |
+| **Progressive growing** | High-resolution generation | Large image generation |
+| **Minibatch discrimination** | Mode collapse | When diversity drops |
+| **Label smoothing** | Discriminator overconfidence | Always (0.9 instead of 1.0) |
+| **R1 regularization** | Discriminator gradient explosion | StyleGAN and variants |
+
+## Knowledge Check
+
+??? question "What is the Nash equilibrium of the GAN minimax game?"
+    At equilibrium, the generator perfectly matches the data distribution ($p_g = p_{\text{data}}$) and the discriminator outputs $\frac{1}{2}$ everywhere — it can no longer distinguish real from fake. The optimal discriminator for a fixed generator is $D^*(x) = \frac{p_{\text{data}}(x)}{p_{\text{data}}(x) + p_g(x)}$.
+
+??? question "Why does the Wasserstein distance help with training stability?"
+    The JS-divergence used implicitly in the original GAN loss provides no useful gradient when the real and generated distributions have disjoint support (which is common in high dimensions). The Wasserstein distance measures the "cost" of transporting mass between distributions and provides smooth, meaningful gradients even when distributions don't overlap.
+
+??? question "What is the non-saturating loss and why is it preferred?"
+    The original generator loss $\log(1 - D(G(z)))$ saturates when the discriminator is strong (gradient $\approx 0$). The non-saturating variant $-\log D(G(z))$ provides the same fixed point but with stronger gradients when $D$ is winning, making early training much more effective.
+
+??? question "How does StyleGAN's mapping network improve generation?"
+    The mapping network $f: z \to w$ transforms the input latent from the simple prior distribution into an intermediate space $W$ that better captures the factors of variation in the data. This disentangles the latent space so that individual directions in $W$ correspond to interpretable attributes (pose, lighting, style).
+
+??? question "Why have diffusion models largely replaced GANs for image generation?"
+    Diffusion models provide better mode coverage (no mode collapse), more stable training (single denoising objective), and scale more predictably with compute. They also support classifier-free guidance for controllable generation. The main tradeoff is slower sampling, which is being addressed by distillation (often using GANs as the distillation target).

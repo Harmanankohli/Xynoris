@@ -162,6 +162,8 @@ Embedding model choice is a foundational system design decision:
 - **→ [Vector Databases](vector-databases.md)**: The embedding dimension determines vector DB storage and index configuration.
 - **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense retrieval uses embeddings; sparse retrieval uses token overlap. Hybrid combines both.
 - **→ [Reranking](reranking.md)**: Rerankers use cross-encoders (not bi-encoders like embeddings) for higher accuracy at higher cost.
+- **[Contrastive Embeddings from Scratch](../../coding/genai-from-scratch/contrastive-embeddings.md)** — Implement the InfoNCE loss and contrastive training loop that powers modern embedding models.
+- **[Self-Supervised Learning](../../deep-learning/training-practices/self-supervised-learning.md)** — The training paradigm behind embedding models; contrastive pre-training and masked autoencoding.
 
 ## Knowledge Check
 

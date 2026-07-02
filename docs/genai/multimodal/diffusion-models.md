@@ -208,6 +208,8 @@ def ddim_sample(model, shape, steps=50, eta=0.0, cfg_scale=7.5, cond=None):
 - **→ [Text-to-Image](text-to-image.md)**: Stable Diffusion is a latent diffusion model; ControlNet and other conditioning mechanisms build on this.
 - **→ [Vision-Language Models](vision-language-models.md)**: CLIP provides the text conditioning signal for diffusion models.
 - **→ [Video Understanding](video-understanding.md)**: Video diffusion models (Sora, Runway) extend image diffusion to temporal dimension.
+- **[Video Generation & World Models](video-generation-world-models.md)** — Extends diffusion to temporal generation, covering Sora, Runway, and world model approaches.
+- **[Diffusion Sampler from Scratch](../../coding/genai-from-scratch/diffusion-sampler.md)** — Implement DDPM and DDIM sampling loops from scratch to build intuition.
 
 ## Knowledge Check
 

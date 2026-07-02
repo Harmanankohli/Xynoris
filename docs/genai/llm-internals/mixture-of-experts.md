@@ -341,6 +341,7 @@ class TransformerBlock(nn.Module):
 - **→ [KV-Cache](kv-cache.md)**: MoE doesn't reduce KV-cache (that's GQA's job). But MoE models tend to have more layers/parameters, so KV-cache management is still critical.
 - **→ [Context Windows](context-windows.md)**: MoE and long context are complementary — MoE increases knowledge capacity while long context increases information access per query.
 - **→ [Tokenization Deep Dive](tokenization-deep-dive.md)**: MoE routing operates on token representations. Tokenization quality affects router decisions indirectly.
+- **[MoE Router from Scratch](../../coding/genai-from-scratch/moe-router.md)** — Implement the top-k routing mechanism and load-balancing loss from scratch.
 
 ## Knowledge Check
 

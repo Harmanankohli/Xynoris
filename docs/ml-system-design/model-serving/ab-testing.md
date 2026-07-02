@@ -219,6 +219,8 @@ Interviewers ask: **"How do you know if the new model is better?"** They want to
 - **Model Monitoring**: During A/B tests, monitoring must be per-group. Alert on guardrail metrics for the treatment group independently.
 - **Latency Optimization**: A/B test optimized models to quantify accuracy trade-offs. Measure p50/p99 latency per group alongside accuracy metrics.
 - **[Hypothesis Testing](../../math-foundations/probability-statistics/hypothesis-testing.md)**: p-values, confidence intervals, sample size calculation, and power analysis — the statistical foundations behind A/B test design.
+- **[Advanced Experimentation](../framework/advanced-experimentation.md)** — Beyond simple A/B tests: sequential testing, CUPED variance reduction, and multi-armed experimentation platforms.
+- **[Multi-Armed Bandits](../../deep-learning/reinforcement-learning/multi-armed-bandits.md)** — Alternative to A/B testing that dynamically shifts traffic toward the better variant, minimizing regret.
 
 ---
 

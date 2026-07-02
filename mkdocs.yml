@@ -130,6 +130,7 @@ nav:
       - 4-Week Plan: study-plans/4-week-plan.md
       - 8-Week Plan: study-plans/8-week-plan.md
       - 12-Week Plan: study-plans/12-week-plan.md
+      - Role-Based Tracks: study-plans/role-based-tracks.md
   - Foundations:
     - Math Foundations:
       - math-foundations/index.md
@@ -148,6 +149,7 @@ nav:
         - math-foundations/probability-statistics/estimation-theory.md
         - math-foundations/probability-statistics/hypothesis-testing.md
         - math-foundations/probability-statistics/bayesian-inference.md
+        - math-foundations/probability-statistics/probability-puzzles.md
       - Information Theory:
         - math-foundations/information-theory/entropy-kl-divergence.md
         - math-foundations/information-theory/information-theoretic-ml.md
@@ -179,6 +181,13 @@ nav:
       - ml-fundamentals/cross-validation.md
       - ml-fundamentals/hyperparameter-tuning.md
       - ml-fundamentals/probabilistic-foundations.md
+      - Causal Inference:
+        - ml-fundamentals/causal-inference/causal-inference-fundamentals.md
+        - ml-fundamentals/causal-inference/uplift-modeling.md
+      - ml-fundamentals/time-series-forecasting.md
+      - ml-fundamentals/model-explainability.md
+      - ml-fundamentals/privacy-preserving-ml.md
+      - ml-fundamentals/active-learning-weak-supervision.md
   - Deep Learning:
     - deep-learning/index.md
     - Neural Network Basics:
@@ -199,12 +208,21 @@ nav:
       - deep-learning/architectures/attention-mechanisms.md
       - deep-learning/architectures/graph-neural-networks.md
       - deep-learning/architectures/autoencoders-vaes.md
+      - deep-learning/architectures/gans.md
+      - deep-learning/architectures/state-space-models.md
     - Training Practices:
       - deep-learning/training-practices/data-augmentation.md
       - deep-learning/training-practices/dropout-regularization.md
       - deep-learning/training-practices/transfer-learning.md
       - deep-learning/training-practices/mixed-precision.md
       - deep-learning/training-practices/distributed-training.md
+      - deep-learning/training-practices/knowledge-distillation.md
+      - deep-learning/training-practices/self-supervised-learning.md
+    - Reinforcement Learning:
+      - deep-learning/reinforcement-learning/index.md
+      - deep-learning/reinforcement-learning/rl-fundamentals.md
+      - deep-learning/reinforcement-learning/policy-gradient-methods.md
+      - deep-learning/reinforcement-learning/multi-armed-bandits.md
     - deep-learning/debugging-dl-models.md
     - NLP:
       - nlp/index.md
@@ -241,11 +259,14 @@ nav:
       - genai/llm-internals/decoding-strategies.md
       - genai/llm-internals/context-windows.md
       - genai/llm-internals/mixture-of-experts.md
+      - genai/llm-internals/mechanistic-interpretability.md
     - Inference Optimization:
       - genai/inference-optimization/index.md
       - genai/inference-optimization/quantization.md
       - genai/inference-optimization/model-parallelism.md
       - genai/inference-optimization/continuous-batching.md
+      - genai/inference-optimization/speculative-decoding.md
+      - genai/inference-optimization/disaggregated-serving.md
       - genai/inference-optimization/serving-frameworks.md
       - genai/inference-optimization/gpu-memory-management.md
       - genai/inference-optimization/cost-optimization.md
@@ -255,6 +276,16 @@ nav:
       - genai/pretraining/data-curation.md
       - genai/pretraining/training-infrastructure.md
       - genai/pretraining/training-dynamics.md
+    - Reasoning & Test-Time Compute:
+      - genai/reasoning/index.md
+      - genai/reasoning/test-time-compute.md
+      - genai/reasoning/reasoning-rl.md
+      - genai/reasoning/reasoning-distillation.md
+    - Post-Training:
+      - genai/post-training/index.md
+      - genai/post-training/post-training-pipeline.md
+      - genai/post-training/preference-optimization-advanced.md
+      - genai/post-training/model-merging.md
     - Multimodal AI:
       - genai/multimodal/index.md
       - genai/multimodal/vision-language-models.md
@@ -262,6 +293,8 @@ nav:
       - genai/multimodal/text-to-image.md
       - genai/multimodal/speech-audio.md
       - genai/multimodal/video-understanding.md
+      - genai/multimodal/video-generation-world-models.md
+      - genai/multimodal/vla-robotics-foundation-models.md
       - genai/multimodal/multimodal-rag.md
     - RAG:
       - genai/rag/rag-fundamentals.md
@@ -285,6 +318,8 @@ nav:
       - genai/agentic-systems/a2a-deep-dive.md
       - genai/agentic-systems/mcp-a2a-integration.md
       - genai/agentic-systems/memory-and-state.md
+      - genai/agentic-systems/computer-use-agents.md
+      - genai/agentic-systems/coding-agents.md
     - Production Patterns:
       - genai/production-patterns/index.md
       - genai/production-patterns/structured-output.md
@@ -309,9 +344,11 @@ nav:
       - genai/evaluation/llm-evaluation-frameworks.md
       - genai/evaluation/human-evaluation.md
       - genai/evaluation/benchmarks.md
+      - genai/evaluation/agent-evaluation.md
   - ML System Design:
     - ml-system-design/index.md
     - ml-system-design/design-framework.md
+    - ml-system-design/ml-product-sense.md
     - Framework:
       - ml-system-design/framework/index.md
       - ml-system-design/framework/requirements-and-scope.md
@@ -322,6 +359,7 @@ nav:
       - ml-system-design/framework/serving-and-inference.md
       - ml-system-design/framework/evaluation-and-experimentation.md
       - ml-system-design/framework/monitoring-and-iteration.md
+      - ml-system-design/framework/advanced-experimentation.md
     - Case Studies:
       - ml-system-design/case-studies/recommendation-system.md
       - ml-system-design/case-studies/search-ranking.md
@@ -340,6 +378,7 @@ nav:
       - ml-system-design/recommendation-systems/sequential-recommendations.md
       - ml-system-design/recommendation-systems/cold-start-strategies.md
       - ml-system-design/recommendation-systems/feed-ranking.md
+      - ml-system-design/recommendation-systems/bandits-and-exploration.md
     - Search & Ranking:
       - ml-system-design/search-and-ranking/index.md
       - ml-system-design/search-and-ranking/semantic-search.md
@@ -476,6 +515,8 @@ nav:
       - coding/implement-from-scratch/attention-mechanism.md
       - coding/implement-from-scratch/transformer-block.md
       - coding/implement-from-scratch/training-loop.md
+      - coding/implement-from-scratch/pca.md
+      - coding/implement-from-scratch/knn.md
     - GenAI from Scratch:
       - coding/genai-from-scratch/index.md
       - coding/genai-from-scratch/bpe-tokenizer.md
@@ -487,6 +528,11 @@ nav:
       - coding/genai-from-scratch/vector-search.md
       - coding/genai-from-scratch/mcp-server.md
       - coding/genai-from-scratch/a2a-server.md
+      - coding/genai-from-scratch/dpo-grpo-loss.md
+      - coding/genai-from-scratch/contrastive-embeddings.md
+      - coding/genai-from-scratch/speculative-decoding.md
+      - coding/genai-from-scratch/diffusion-sampler.md
+      - coding/genai-from-scratch/moe-router.md
     - DSA Patterns:
       - coding/dsa-patterns/index.md
       - Arrays & Hashing:
@@ -530,6 +576,7 @@ nav:
         - coding/dsa-patterns/backtracking/subsets-and-combinations.md
         - coding/dsa-patterns/backtracking/permutations-and-search.md
       - Tries:
+        - coding/dsa-patterns/tries/index.md
         - coding/dsa-patterns/tries/trie-patterns.md
       - Graphs:
         - coding/dsa-patterns/graphs/index.md
@@ -595,6 +642,16 @@ nav:
       - company-guides/openai.md
       - company-guides/anthropic.md
       - company-guides/deepmind.md
+      - company-guides/nvidia.md
+      - company-guides/tiktok-bytedance.md
+      - company-guides/xai.md
+      - company-guides/databricks.md
+      - company-guides/ai-startups.md
+    - Career:
+      - career/index.md
+      - career/resume-and-portfolio.md
+      - career/take-home-assignments.md
+      - career/offer-negotiation.md
     - Resources:
       - resources/index.md
       - resources/cheat-sheets.md
@@ -602,6 +659,7 @@ nav:
       - resources/recommended-books.md
       - resources/youtube-channels.md
       - resources/practice-platforms.md
+      - resources/rapid-fire-questions.md
     - Progress: progress.md
     - Tags: tags.md
     - Contributing: contributing.md
