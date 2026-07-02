@@ -20,7 +20,7 @@ A comprehensive, open-source study platform for engineers preparing for AI/ML/Ge
 
 ```bash
 # Clone the repo
-git clone https://github.com/example/epochzero.git
+git clone https://github.com/HarmananKohli/epochzero.git
 cd epochzero
 
 # Install dependencies (requires uv: https://docs.astral.sh/uv/)

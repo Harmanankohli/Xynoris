@@ -130,6 +130,6 @@ See the full [How to Use](how-to-use.md) guide for more details.
 
 ## Stay Updated
 
-:material-github: [Star the repo](https://github.com/example/epochzero) to get notified of new content.
+:material-github: [Star the repo](https://github.com/HarmananKohli/epochzero) to get notified of new content.
 
 :material-hand-heart: [Contributing](contributing.md) — Help us build the best ML interview prep resource.

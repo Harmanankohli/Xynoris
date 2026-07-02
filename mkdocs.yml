@@ -1,7 +1,7 @@
 site_name: EpochZero
-site_url: https://example.github.io/epochzero/
+site_url: https://HarmananKohli.github.io/epochzero/
 site_description: Your structured path to AI/ML/GenAI roles at top tech companies
-repo_url: https://github.com/example/epochzero
+repo_url: https://github.com/HarmananKohli/epochzero
 repo_name: epochzero
 
 theme:
@@ -82,7 +82,7 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/example/epochzero
+      link: https://github.com/HarmananKohli/epochzero
       name: GitHub
     - icon: fontawesome/brands/twitter
       link: https://twitter.com/example
@@ -106,7 +106,7 @@ extra:
           name: This page could be improved
           data: 0
           note: Thanks for your feedback! Help us improve by
-            <a href="https://github.com/example/epochzero/issues" target="_blank" rel="noopener">opening an issue</a>.
+            <a href="https://github.com/HarmananKohli/epochzero/issues" target="_blank" rel="noopener">opening an issue</a>.
 
 extra_css:
   - assets/stylesheets/extra.css
