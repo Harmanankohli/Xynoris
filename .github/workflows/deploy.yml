@@ -30,8 +30,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # deploy-pages hard-caps its timeout at 10 min (MAX_TIMEOUT=600000),
+      # so a larger `timeout:` input is ignored. The Pages queue has been
+      # taking ~10 min, so retry up to 3 attempts (~30 min total) instead.
       - id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          # Pages queue has been slow (~10 min); default timeout is 10 min
-          timeout: 1800000
+        continue-on-error: true
+      - id: retry1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - id: retry2
+        if: steps.deployment.outcome == 'failure' && steps.retry1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
