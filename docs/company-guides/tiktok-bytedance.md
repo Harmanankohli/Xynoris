@@ -63,6 +63,18 @@ You should be comfortable discussing: multi-stage ranking architectures, real-ti
 
 A conversation about your experience, projects, and fit. ByteDance values speed, pragmatism, and impact. Expect questions about shipping ML systems under time pressure, handling ambiguous requirements, and working in a fast-moving environment.
 
+### GenAI / LLM-Specific Roles
+
+ByteDance Research and Doubao (ByteDance's ChatGPT competitor in China) teams have dedicated LLM-focused interview rounds. TikTok product roles increasingly blend recommendation systems with LLM features — for example, LLM-augmented recommendations where language model embeddings and reasoning enhance the traditional recsys pipeline.
+
+LLM-focused questions are now regularly reported in interviews:
+
+- **Architecture**: FlashAttention, KV cache mechanics, encoder-only vs decoder-only vs encoder-decoder (and why decoder-only dominates at scale)
+- **Tokenization**: BPE vs WordPiece vs character-level tradeoffs
+- **Coding**: Implementing attention mechanisms from scratch, building a simplified tokenizer, writing KV cache update logic
+
+If you are targeting a GenAI-adjacent role, prepare for these topics at the same depth you would prepare recommendation system fundamentals.
+
 ## Key Technical Topics
 
 ### Monolith and Online Learning
@@ -107,6 +119,18 @@ Given the high coding bar, your preparation should include:
 - Binary search: standard and on answer space
 - Hash map patterns: two-sum variants, grouping, counting
 
+### LLM Architecture & Inference
+
+Transformer internals (self-attention, positional encoding, layer normalization), FlashAttention, KV cache mechanics, tokenization methods (BPE vs WordPiece), and why decoder-only architectures dominate modern LLMs. See [KV Cache](../genai/llm-internals/kv-cache.md) and [Continuous Batching](../genai/inference-optimization/continuous-batching.md).
+
+### LLM-Augmented Recommendations
+
+Using LLM embeddings as features in the recommendation pipeline, content understanding with LLMs (video summarization, tagging), and hybrid architectures that combine traditional recsys with LLM reasoning. See [Embedding Models](../genai/rag/embedding-models.md).
+
+### GenAI System Design
+
+Handling traffic spikes for LLM serving, quantization for inference cost reduction, model routing and distillation, and cost vs quality tradeoffs. See [Quantization](../genai/inference-optimization/quantization.md) and [Model Routing](../genai/production-patterns/model-routing.md).
+
 ## What They Value
 
 - **Coding speed and quality**: ByteDance puts more weight on coding than most companies. You need to solve problems quickly and correctly.
@@ -142,6 +166,10 @@ ByteDance is known for a fast-paced, results-oriented culture. The pace is faste
 - [ ] Practice ML system design focused on recommendation systems at scale
 - [ ] Review A/B testing methodology and metric design
 - [ ] Prepare to discuss large-scale data processing and model serving
+- [ ] Study LLM architecture: FlashAttention, KV cache, tokenization methods, decoder-only dominance
+- [ ] Understand how LLM embeddings can augment recommendation systems
+- [ ] Review GenAI system design: traffic spike handling, quantization, model routing
+- [ ] Practice implementing attention mechanisms and tokenizer logic from scratch
 
 ## Resources
 
@@ -150,7 +178,8 @@ ByteDance is known for a fast-paced, results-oriented culture. The pace is faste
 - [Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations (Yi et al.)](https://research.google/pubs/pub48840/)
 - [TikTok Engineering Blog](https://engineering.tiktok.com/)
 - [ByteDance Research](https://research.bytedance.com/)
+- [FlashAttention: Fast and Memory-Efficient Exact Attention (Dao et al.)](https://arxiv.org/abs/2205.14135)
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "What is the key innovation of ByteDance’s Monolith recommendation system?", "options": ["Using only collaborative filtering without neural networks", "Collisionless embedding tables with real-time online learning, allowing the model to adapt to new content within minutes", "Offline batch retraining on a daily schedule", "Using a single-stage ranking model instead of multi-stage"], "correct": 1, "explanation": "Monolith introduced collisionless embedding tables (using hash-based lookup that avoids collisions for high-cardinality features) combined with real-time online learning. This allows the system to continuously update model parameters as new interactions arrive, adapting to trending content within minutes rather than waiting for a daily retrain cycle."}, {"question": "Why does ByteDance use a multi-stage ranking architecture (retrieval → pre-ranking → ranking → re-ranking)?", "options": ["It is simpler to implement than a single-stage model", "It allows progressively more expensive models to score a progressively smaller set of candidates, balancing quality with latency", "It was copied from Google and has no specific advantage", "A single model could not handle the data volume"], "correct": 1, "explanation": "With millions of items in the corpus, scoring every item with a heavy model is computationally infeasible within latency constraints. The multi-stage architecture uses cheap models to filter millions to thousands (retrieval), then to hundreds (pre-ranking), then applies expensive models to the remaining candidates (ranking). Each stage is a trade-off between model complexity and candidate volume."}, {"question": "What makes ByteDance’s coding bar different from other FAANG companies?", "options": ["They only ask easy problems", "They expect higher speed — solving 2 medium problems in 30 minutes with clean code, plus occasional ML-flavored coding problems", "They do not ask coding questions", "They focus exclusively on system design"], "correct": 1, "explanation": "ByteDance is known for having one of the highest coding bars in the industry. Each coding round typically has 2 problems (sometimes 3), and you are expected to solve both efficiently. The emphasis is on speed, correctness, and code quality. Some rounds include ML-flavored problems like implementing gradient descent or a simplified attention mechanism."}]'></div>
+<div class="quiz" data-questions='[{"question": "What is the key innovation of ByteDance’s Monolith recommendation system?", "options": ["Using only collaborative filtering without neural networks", "Collisionless embedding tables with real-time online learning, allowing the model to adapt to new content within minutes", "Offline batch retraining on a daily schedule", "Using a single-stage ranking model instead of multi-stage"], "correct": 1, "explanation": "Monolith introduced collisionless embedding tables (using hash-based lookup that avoids collisions for high-cardinality features) combined with real-time online learning. This allows the system to continuously update model parameters as new interactions arrive, adapting to trending content within minutes rather than waiting for a daily retrain cycle."}, {"question": "Why does ByteDance use a multi-stage ranking architecture (retrieval → pre-ranking → ranking → re-ranking)?", "options": ["It is simpler to implement than a single-stage model", "It allows progressively more expensive models to score a progressively smaller set of candidates, balancing quality with latency", "It was copied from Google and has no specific advantage", "A single model could not handle the data volume"], "correct": 1, "explanation": "With millions of items in the corpus, scoring every item with a heavy model is computationally infeasible within latency constraints. The multi-stage architecture uses cheap models to filter millions to thousands (retrieval), then to hundreds (pre-ranking), then applies expensive models to the remaining candidates (ranking). Each stage is a trade-off between model complexity and candidate volume."}, {"question": "What makes ByteDance’s coding bar different from other FAANG companies?", "options": ["They only ask easy problems", "They expect higher speed — solving 2 medium problems in 30 minutes with clean code, plus occasional ML-flavored coding problems", "They do not ask coding questions", "They focus exclusively on system design"], "correct": 1, "explanation": "ByteDance is known for having one of the highest coding bars in the industry. Each coding round typically has 2 problems (sometimes 3), and you are expected to solve both efficiently. The emphasis is on speed, correctness, and code quality. Some rounds include ML-flavored problems like implementing gradient descent or a simplified attention mechanism."},{"question": "What problem does FlashAttention solve in transformer inference?", "options": ["It reduces the number of attention heads in the model", "It computes exact attention without materializing the full N-by-N attention matrix in GPU memory, reducing memory usage from O(N^2) to O(N)", "It replaces attention with a simpler linear operation", "It only works for encoder-only models"], "correct": 1, "explanation": "FlashAttention computes exact attention by tiling the computation and avoiding materialization of the full attention matrix in HBM. This reduces memory usage from O(N^2) to O(N) and improves throughput by leveraging GPU memory hierarchy (SRAM vs HBM) more efficiently."},{"question": "Why does the decoder-only architecture dominate modern LLM design even for tasks that are not pure generation?", "options": ["Decoder-only models are smaller and cheaper to train", "The causal attention mask enables efficient autoregressive generation, and with enough scale, decoder-only models match or exceed encoder-only models on understanding tasks while supporting both input processing and generation", "Encoder-decoder models cannot handle long contexts", "Decoder-only is the only architecture that supports multi-modal inputs"], "correct": 1, "explanation": "Decoder-only models have become dominant because the causal attention mask enables efficient autoregressive generation while scaling laws show that with sufficient model size, they match encoder-only models on understanding tasks. This dual capability (understanding + generation) with a single architecture simplifies deployment and training."}]'></div>

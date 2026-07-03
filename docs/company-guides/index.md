@@ -27,9 +27,13 @@ Each guide follows the same structure:
 | **Interview Process** | Number of rounds, types, timeline |
 | **Round-by-Round Breakdown** | What to expect in each round with specific tips |
 | **Key Technical Topics** | Company-specific deep dives that differentiate good prep from generic prep |
+| **Key GenAI Technical Topics** | GenAI/LLM-specific topics for candidates targeting GenAI teams at this company |
 | **What They Value** | Company-specific values and how they map to your answers |
 | **Frequently Asked Questions** | Real questions reported by candidates |
 | **Preparation Checklist** | Actionable checklist specific to this company |
+
+!!! tip "GenAI-Specific Preparation"
+    Each big tech guide now includes a **Key GenAI Technical Topics** section covering company-specific GenAI interview content — transformer internals, RAG, agentic workflows, alignment, and inference optimization tailored to each company's products and infrastructure. If you are interviewing for a GenAI-specific team, focus your preparation on both the traditional ML content and the GenAI sections.
 
 !!! note "AI-Native Interviews"
     Some companies (Cursor, Sierra) now allow or encourage AI tooling during interviews. These guides cover how to prepare for that format — practicing with coding agents is a different skill from LeetCode.
@@ -40,7 +44,7 @@ Each guide follows the same structure:
 
 #### [:material-search-web: Google](google.md)
 
-The gold standard for ML interviews. Rigorous technical bar, emphasis on algorithmic thinking and system design depth. Expect multiple coding rounds plus a dedicated ML system design round. Research-heavy culture — they value principled reasoning over quick answers.
+The gold standard for ML interviews. Rigorous technical bar, emphasis on algorithmic thinking and system design depth. Expect multiple coding rounds plus a dedicated ML system design round. Research-heavy culture — they value principled reasoning over quick answers. **GenAI focus:** Gemini, Cloud AI, Agentspace — RAG, agentic workflows, and billion-query-scale LLM serving are now standard interview topics for GenAI teams.
 
 **Interview style:** Deep dives, follow-up questions, "what if we scale this 100x?"
 
@@ -48,7 +52,7 @@ The gold standard for ML interviews. Rigorous technical bar, emphasis on algorit
 
 #### [:material-facebook: Meta](meta.md)
 
-Speed and impact-oriented. Meta interviews are fast-paced — they want to see you move quickly through problems while maintaining quality. Strong emphasis on product sense and how ML drives business metrics. Llama/open-source ecosystem knowledge is a plus.
+Speed and impact-oriented. Meta interviews are fast-paced — they want to see you move quickly through problems while maintaining quality. Strong emphasis on product sense and how ML drives business metrics. Llama/open-source ecosystem knowledge is a plus. **GenAI focus:** LLaMA/Meta AI — open-weight model tradeoffs, QLoRA fine-tuning, FSDP distributed training, and RAG/agentic system design.
 
 **Interview style:** Fast-paced, product-oriented, "how does this drive engagement?"
 
@@ -56,7 +60,7 @@ Speed and impact-oriented. Meta interviews are fast-paced — they want to see y
 
 #### [:material-cart: Amazon](amazon.md)
 
-Every answer maps to Leadership Principles. The bar raiser round is unique — a trained interviewer who evaluates whether you raise the bar for the team. ML interviews include system design with strong emphasis on operational excellence and customer obsession.
+Every answer maps to Leadership Principles. The bar raiser round is unique — a trained interviewer who evaluates whether you raise the bar for the team. ML interviews include system design with strong emphasis on operational excellence and customer obsession. **GenAI focus:** Bedrock, AgentCore, SageMaker — RAG on AWS, agentic workflows with compliance, and LLM evaluation (hallucination detection, Bedrock Guardrails).
 
 **Interview style:** LP-driven, STAR format, "tell me about a time when..."
 
@@ -64,7 +68,7 @@ Every answer maps to Leadership Principles. The bar raiser round is unique — a
 
 #### [:material-apple: Apple](apple.md)
 
-Privacy-first ML culture. Emphasis on on-device inference, model efficiency, and working within hardware constraints. Less open-source, more proprietary — they value craftsmanship and attention to detail. Expect questions about model compression and edge deployment.
+Privacy-first ML culture. Emphasis on on-device inference, model efficiency, and working within hardware constraints. Less open-source, more proprietary — they value craftsmanship and attention to detail. Expect questions about model compression and edge deployment. **GenAI focus:** Apple Intelligence — on-device LLMs (quantization, Neural Engine), Private Cloud Compute, privacy-preserving GenAI.
 
 **Interview style:** Detail-oriented, hardware-aware, "how would this work on an iPhone?"
 
@@ -72,7 +76,7 @@ Privacy-first ML culture. Emphasis on on-device inference, model efficiency, and
 
 #### [:material-microsoft: Microsoft](microsoft.md)
 
-Enterprise AI focus — Azure, Copilot, enterprise deployment. Broad ML knowledge valued over deep specialization. Strong emphasis on responsible AI and accessibility. Expect questions about deploying ML at enterprise scale.
+Enterprise AI focus — Azure, Copilot, enterprise deployment. Broad ML knowledge valued over deep specialization. Strong emphasis on responsible AI and accessibility. Expect questions about deploying ML at enterprise scale. **GenAI focus:** Copilot, Azure OpenAI Service, AI Foundry — enterprise RAG, Copilot architecture, responsible GenAI (content filtering, jailbreak mitigation).
 
 **Interview style:** Collaborative, enterprise-focused, responsible AI emphasis
 
@@ -80,7 +84,7 @@ Enterprise AI focus — Azure, Copilot, enterprise deployment. Broad ML knowledg
 
 #### [:material-television: Netflix](netflix.md)
 
-Recommendation systems and personalization at scale. A/B testing culture — everything is an experiment. Strong emphasis on data-driven decision making and understanding business impact. Less structured interview process than FAANG.
+Recommendation systems and personalization at scale. A/B testing culture — everything is an experiment. Strong emphasis on data-driven decision making and understanding business impact. Less structured interview process than FAANG. **GenAI focus:** Emerging — LLM-powered content understanding, knowledge graph + LLM integration, and personalized discovery interfaces.
 
 **Interview style:** Conversational, data-driven, "how would you measure success?"
 
@@ -88,7 +92,7 @@ Recommendation systems and personalization at scale. A/B testing culture — eve
 
 #### [:material-video: TikTok / ByteDance](tiktok-bytedance.md)
 
-Short-video recommendation at extreme scale. Strong emphasis on recommendation systems, ranking models, and content understanding. ByteDance's infrastructure is among the largest in the world. Interviews test ML depth alongside systems thinking.
+Short-video recommendation at extreme scale. Strong emphasis on recommendation systems, ranking models, and content understanding. ByteDance's infrastructure is among the largest in the world. Interviews test ML depth alongside systems thinking. **GenAI focus:** LLM-augmented recommendations, FlashAttention/KV cache internals, Doubao chatbot teams, and GenAI system design for traffic spikes.
 
 **Interview style:** Systems-oriented, recommendation-focused, "how would you rank billions of videos?"
 
@@ -96,7 +100,7 @@ Short-video recommendation at extreme scale. Strong emphasis on recommendation s
 
 #### [:material-chip: NVIDIA](nvidia.md)
 
-The GPU company — deep hardware-software co-design culture. ML interviews cover CUDA programming, GPU architecture, and accelerated computing. Strong emphasis on performance optimization and understanding the full stack from silicon to frameworks.
+The GPU company — deep hardware-software co-design culture. ML interviews cover CUDA programming, GPU architecture, and accelerated computing. Strong emphasis on performance optimization and understanding the full stack from silicon to frameworks. **GenAI focus:** TensorRT-LLM, NIM inference microservices, LLM serving at scale — KV cache, continuous batching, speculative decoding, FP8 quantization.
 
 **Interview style:** Performance-oriented, hardware-aware, "how would you optimize this kernel?"
 
@@ -275,6 +279,7 @@ Generic archetype guide for interviewing at AI startups. Covers the founder scre
 | System Design practice | [ML System Design: Mock Interviews](../ml-system-design/mock-interviews/index.md) |
 | Behavioral prep | [Behavioral Interview Prep](../behavioral/index.md) |
 | GenAI-specific topics | [GenAI Deep Dive](../genai/index.md) |
+| GenAI fundamentals for big tech interviews | [GenAI Deep Dive](../genai/index.md) — each big tech guide now includes GenAI-specific technical topics and preparation checklists |
 | Company ML architectures | [Company Architectures](../ml-system-design/company-architectures/index.md) |
 | Coding practice | [Coding for ML Interviews](../coding/index.md) |
 | Take-home assignments | [Take-Home Assignments](../career/take-home-assignments.md) |

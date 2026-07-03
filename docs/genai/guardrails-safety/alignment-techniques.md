@@ -341,6 +341,7 @@ class ConstitutionalAligner:
 - **[Content Filtering](content-filtering.md)**: Content filtering is a post-hoc safety layer; alignment is a training-time safety layer. Both are needed for production systems.
 - **[LLM Evaluation Frameworks](../evaluation/llm-evaluation-frameworks.md)**: Alignment quality is measured through evaluation frameworks that assess helpfulness, harmlessness, and honesty (HHH).
 - **[Transformers](../../deep-learning/architectures/transformers.md)**: Understanding the base architecture is essential to understanding what alignment modifies during training.
+- **Company interview relevance**: Alignment techniques (RLHF, DPO, ORPO) are tested at [Google](../../company-guides/google.md) (Gemini safety), [Meta](../../company-guides/meta.md) (open-weight model alignment), and [Microsoft](../../company-guides/microsoft.md) (responsible GenAI). See each guide for company-specific alignment interview depth.
 
 ## Knowledge Check
 

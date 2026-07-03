@@ -9,6 +9,9 @@ tags:
 
 The definitive GenAI interview prep section — from LLM internals to production systems.
 
+!!! tip "Preparing for a GenAI Interview at a Big Tech Company?"
+    See [Company Interview Guides](../company-guides/index.md) — each big tech guide (Google, Meta, Microsoft, Amazon, Apple, Netflix, TikTok/ByteDance, NVIDIA) now includes GenAI-specific technical topics, preparation checklists, and quiz questions tailored to each company's GenAI products and infrastructure.
+
 ## Sections
 
 | Section | What It Covers | Pages |

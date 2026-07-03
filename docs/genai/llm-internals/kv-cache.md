@@ -333,6 +333,7 @@ print(f"Total KV-cache: {result['total_gb']:.1f} GB")
 - **→ [Tokenization Deep Dive](tokenization-deep-dive.md)**: More tokens per sequence = more KV-cache. Efficient tokenization (larger vocab) reduces cache pressure.
 - **[Speculative Decoding](../inference-optimization/speculative-decoding.md)** — Uses a draft model to generate candidate tokens, sharing KV-cache management techniques.
 - **[Disaggregated Serving](../inference-optimization/disaggregated-serving.md)** — Separates prefill and decode onto different hardware, directly impacting KV-cache placement.
+- **Company interview relevance**: KV-cache mechanics are a core topic at [NVIDIA](../../company-guides/nvidia.md) (inference optimization) and [TikTok/ByteDance](../../company-guides/tiktok-bytedance.md) (LLM architecture interviews). See each guide for company-specific KV-cache interview questions.
 
 ## Knowledge Check
 

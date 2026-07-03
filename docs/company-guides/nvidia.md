@@ -94,6 +94,8 @@ This is a major focus area for NVIDIA interviews, given the company's business:
 - **Continuous batching**: How it differs from static batching and why it improves GPU utilization for LLM serving
 - **Speculative decoding**: Using a small model to draft tokens and a large model to verify, reducing latency without sacrificing quality
 - **Tensor parallelism**: Splitting model layers across GPUs for inference, communication overhead, and when it is preferable to pipeline parallelism
+- **TensorRT-LLM**: The canonical library for LLM inference on NVIDIA GPUs. Interview-relevant topics include FP8 execution on H100 tensor cores, the Build Engine workflow (model → optimized TRT-LLM engine with fused kernels, paged KV cache, and in-flight batching), and plugin development for custom operators. Know how TensorRT-LLM differs from vanilla TensorRT — it adds LLM-specific optimizations like continuous batching and multi-GPU orchestration on top of the core engine builder.
+- **NVIDIA NIM**: Managed inference microservices that package a TensorRT-LLM engine with an OpenAI-compatible API endpoint. NIM comes up in system design questions about deploying LLMs at scale — it handles model optimization, batching, and scaling so you can focus on the serving architecture above it.
 
 ### Physical AI and Autonomous Driving
 
@@ -137,6 +139,7 @@ For research-oriented roles (e.g., NeMo, training infrastructure), publications 
 - [ ] Study quantization techniques: INT8, FP8, GPTQ, AWQ — trade-offs and hardware support
 - [ ] Review inference serving: continuous batching, paged attention, speculative decoding
 - [ ] Complete 100+ LeetCode problems (medium focus, some hard)
+- [ ] Review TensorRT-LLM APIs and the Build Engine workflow
 - [ ] Read NVIDIA's technical blog posts on TensorRT, Megatron-LM, and NeMo
 - [ ] For autonomous driving teams: study end-to-end driving architectures and sensor fusion
 

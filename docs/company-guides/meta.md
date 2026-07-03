@@ -35,6 +35,8 @@ Meta's coding rounds are similar to other FAANG companies but often lean toward 
 
 This is the most important round for ML roles at Meta. You will design end-to-end ML systems such as "Design the News Feed ranking system" or "Build a content recommendation engine for Instagram Explore." The interviewer expects you to cover problem framing, feature engineering, model selection, training data, offline/online evaluation metrics, A/B testing, and iteration strategy. Meta cares deeply about how you connect ML models to business impact.
 
+With the rise of GenAI, candidates now also face prompts like "Design a conversational AI agent for Meta's enterprise knowledge base" and "Design a content moderation pipeline using LLMs for Instagram." The round still tests end-to-end thinking, but you must now discuss RAG pipelines, LLM orchestration, token cost management, and agentic tool use alongside traditional ML system design.
+
 ### ML Theory / Applied ML Round
 
 This round goes deeper into ML fundamentals than Meta's coding rounds. Expect questions on deep learning architectures (CNNs, RNNs, Transformers), loss functions, optimization, handling class imbalance, feature selection, and practical trade-offs. You may be asked to implement a loss function, explain attention mechanisms, or debug a failing model.
@@ -43,12 +45,42 @@ This round goes deeper into ML fundamentals than Meta's coding rounds. Expect qu
 
 Meta's behavioral round is internally called the "Jedi" interview. It assesses your ability to work in a fast-paced environment, handle disagreements, drive impact, and demonstrate ownership. Meta values "Move Fast" culture — prepare stories that show you shipping quickly, learning from failures, and iterating based on data.
 
+### GenAI / LLM-Specific Roles
+
+The same fast loop applies, but Meta AI and LLaMA teams ask different question topics. ML System Design now includes prompts like "Design a conversational AI agent for Meta's enterprise knowledge base" and "Design a content moderation pipeline using LLMs for Instagram." ML Theory adds LLM depth: transformer internals, fine-tuning (LoRA/QLoRA), RLHF vs DPO, and open-source vs closed-source tradeoffs — a distinctly Meta angle, since they champion open-weight models. Candidates report being asked about open-source vs closed-source tradeoffs across three dimensions: data privacy, cost at scale, and customization.
+
 ## What They Value
 
 - **Speed of execution**: Meta prioritizes candidates who can ship ML solutions quickly and iterate based on empirical results.
 - **Impact orientation**: Every ML project should tie back to a measurable product metric. Candidates who think in terms of business impact do well.
 - **Practical ML depth**: Understanding when to use a simple logistic regression vs. a deep neural network is valued over theoretical elegance.
 - **End-to-end ownership**: Meta prefers ML engineers who can handle the full pipeline — data collection, feature engineering, model training, deployment, and monitoring.
+
+## Key GenAI Technical Topics
+
+### Open-Weight LLMs & LLaMA Ecosystem
+
+Open vs closed-source tradeoffs are Meta's distinctive angle. Expect questions on LLaMA architecture, fine-tuning with QLoRA and LoRA, and deployment of self-hosted models. Self-hosted inference can be 5–8x cheaper than API pricing at high volumes — a key cost argument for open-weight models.
+
+See also: [Post-Training](../genai/post-training/index.md), [Inference Cost Optimization](../genai/inference-optimization/cost-optimization.md)
+
+### RAG & Agentic Workflows
+
+RAG pipeline design, tool use and function calling, multi-agent orchestration, and Meta's PyTorch-native agent frameworks are all fair game. System design questions increasingly require candidates to reason about retrieval quality, chunk sizing, and agent coordination patterns.
+
+See also: [RAG Fundamentals](../genai/rag/rag-fundamentals.md), [Agent Architectures](../genai/agentic-systems/agent-architectures.md)
+
+### Alignment & Post-Training
+
+RLHF, DPO, and ORPO (a 2026 trend that eliminates the separate reference model) are core topics. Instruction tuning and safety for consumer-facing AI matter at Meta's scale. Be ready to compare these methods and discuss when each is appropriate.
+
+See also: [Preference Optimization Advanced](../genai/post-training/preference-optimization-advanced.md)
+
+### Distributed Training & Serving
+
+FSDP (Fully Sharded Data Parallelism), PyTorch 2.0 compile mode, serving LLaMA at Meta AI scale, and cost-per-token optimization. PyTorch is Meta's framework — deep familiarity here signals strong cultural fit.
+
+See also: [Model Parallelism](../genai/inference-optimization/model-parallelism.md)
 
 ## Frequently Asked Questions
 
@@ -77,6 +109,11 @@ ML Engineers focus on production ML systems and infrastructure. Research Scienti
 - [ ] Understand A/B testing methodology and online evaluation metrics
 - [ ] Practice implementing common loss functions and training loops from scratch
 - [ ] Do 3+ mock system design interviews with ML focus
+- [ ] Study transformer architecture and attention mechanisms in depth
+- [ ] Review fine-tuning methods: LoRA, QLoRA, RLHF vs DPO vs ORPO
+- [ ] Understand open-weight vs closed-source model tradeoffs (data privacy, cost, customization)
+- [ ] Practice RAG and agentic system design problems
+- [ ] Study FSDP and distributed training with PyTorch 2.0
 
 ## Resources
 
@@ -85,7 +122,10 @@ ML Engineers focus on production ML systems and infrastructure. Research Scienti
 - [LeetCode Meta-tagged problems](https://leetcode.com/company/facebook/)
 - [Recommendation Systems Course (Google)](https://developers.google.com/machine-learning/recommendation)
 - [System Design for ML by Chip Huyen](https://huyenchip.com/machine-learning-systems-design/toc.html)
+- [LLaMA Technical Reports (Meta AI)](https://ai.meta.com/research/)
+- [Meta AI Blog](https://ai.meta.com/blog/)
+- [PyTorch FSDP Documentation](https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html)
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "What is Meta&#39;s behavioral interview round internally called?", "options": ["The Leadership Round", "The Jedi Interview", "The Culture Fit Assessment", "The Ownership Round"], "correct": 1, "explanation": "Meta&#39;s behavioral round is internally called the \"Jedi\" interview. It assesses your ability to work in a fast-paced environment, handle disagreements, drive impact, and demonstrate ownership."}, {"question": "Why is Meta&#39;s hiring process faster than Google&#39;s?", "options": ["Meta has fewer interview stages", "There is no separate hiring committee — the interviewing team makes the hiring decision", "Meta uses AI to make hiring decisions", "Candidates skip the phone screen"], "correct": 1, "explanation": "Meta&#39;s process is faster because there is no separate hiring committee. The interviewing team makes the hiring decision directly, which speeds up turnaround to 1–2 weeks after onsite, compared to Google&#39;s committee review."}, {"question": "Which round is considered the single most important round for ML candidates at Meta?", "options": ["The coding round", "The ML system design round", "The behavioral Jedi round", "The recruiter screen"], "correct": 1, "explanation": "The ML system design round is the single most important round for ML candidates at Meta. A strong performance here can compensate for a weaker coding round, but not the reverse."}, {"question": "What ML framework does Meta develop internally?", "options": ["TensorFlow", "PyTorch", "JAX", "Caffe"], "correct": 1, "explanation": "Meta develops PyTorch internally, so familiarity with PyTorch is a plus. However, the coding interviews themselves are language and framework agnostic."}, {"question": "What cultural value does Meta prioritize most in candidates?", "options": ["Careful deliberation before any action", "Speed of execution — shipping ML solutions quickly and iterating based on empirical results", "Extensive documentation before coding", "Working in isolation to maximize individual output"], "correct": 1, "explanation": "Meta prioritizes speed of execution — candidates who can ship ML solutions quickly and iterate based on empirical results. This aligns with Meta&#39;s \"Move Fast\" culture and emphasis on learning from failures."}]'></div>
+<div class="quiz" data-questions='[{"question": "What is Meta&#39;s behavioral interview round internally called?", "options": ["The Leadership Round", "The Jedi Interview", "The Culture Fit Assessment", "The Ownership Round"], "correct": 1, "explanation": "Meta&#39;s behavioral round is internally called the \"Jedi\" interview. It assesses your ability to work in a fast-paced environment, handle disagreements, drive impact, and demonstrate ownership."}, {"question": "Why is Meta&#39;s hiring process faster than Google&#39;s?", "options": ["Meta has fewer interview stages", "There is no separate hiring committee — the interviewing team makes the hiring decision", "Meta uses AI to make hiring decisions", "Candidates skip the phone screen"], "correct": 1, "explanation": "Meta&#39;s process is faster because there is no separate hiring committee. The interviewing team makes the hiring decision directly, which speeds up turnaround to 1–2 weeks after onsite, compared to Google&#39;s committee review."}, {"question": "Which round is considered the single most important round for ML candidates at Meta?", "options": ["The coding round", "The ML system design round", "The behavioral Jedi round", "The recruiter screen"], "correct": 1, "explanation": "The ML system design round is the single most important round for ML candidates at Meta. A strong performance here can compensate for a weaker coding round, but not the reverse."}, {"question": "What ML framework does Meta develop internally?", "options": ["TensorFlow", "PyTorch", "JAX", "Caffe"], "correct": 1, "explanation": "Meta develops PyTorch internally, so familiarity with PyTorch is a plus. However, the coding interviews themselves are language and framework agnostic."}, {"question": "What cultural value does Meta prioritize most in candidates?", "options": ["Careful deliberation before any action", "Speed of execution — shipping ML solutions quickly and iterating based on empirical results", "Extensive documentation before coding", "Working in isolation to maximize individual output"], "correct": 1, "explanation": "Meta prioritizes speed of execution — candidates who can ship ML solutions quickly and iterate based on empirical results. This aligns with Meta&#39;s \"Move Fast\" culture and emphasis on learning from failures."}, {"question": "What are the three dimensions on which open-source and closed-source LLMs are typically compared?", "options": ["Speed, accuracy, and cost", "Data privacy, cost at scale, and customization flexibility", "Model size, training data, and inference latency", "Licensing, documentation, and community size"], "correct": 1, "explanation": "In Meta and similar interviews, candidates report being asked about open-source vs closed-source tradeoffs across three key dimensions: data privacy (self-hosted models keep data in-house), cost at scale (self-hosted can be 5-8x cheaper than API pricing at high volumes), and customization (open weights allow full fine-tuning and modification)."}, {"question": "What is the key innovation of ORPO compared to RLHF and DPO for preference optimization?", "options": ["ORPO uses a larger reward model than RLHF", "ORPO eliminates the need for a separate reference model by integrating preference optimization directly into the supervised fine-tuning step", "ORPO only works for code generation tasks", "ORPO requires more computational resources than RLHF"], "correct": 1, "explanation": "ORPO (Odds Ratio Preference Optimization) is a 2026 trend that eliminates the separate reference model required by both RLHF and DPO. It integrates preference optimization directly into the supervised fine-tuning loss, simplifying the training pipeline while maintaining alignment quality."}]'></div>
