@@ -8,7 +8,7 @@ tags:
 
 # AI Startups Interview Guide
 
-The AI startup ecosystem — companies like Perplexity, Cursor, Scale AI, Mistral, Cohere, Harvey, Sierra, and dozens of others — represents a distinct interview archetype. Unlike FAANG or frontier labs, these companies optimize for speed, full-stack ability, and product intuition. The interview process varies widely, but common patterns emerge across the category. This guide covers the archetype, not a single company.
+The AI startup ecosystem — companies like [Perplexity](perplexity.md), [Cursor](cursor.md), [Scale AI](scale-ai.md), [Mistral](mistral.md), [Cohere](cohere.md), [Sierra](sierra.md), [ElevenLabs](elevenlabs.md), [Character.AI](character-ai.md), and dozens of others — represents a distinct interview archetype. Unlike FAANG or frontier labs, these companies optimize for speed, full-stack ability, and product intuition. The interview process varies widely, but common patterns emerge across the category. This guide covers the archetype; for company-specific deep dives, follow the links above or browse the [full index](index.md).
 
 ## Interview Process (Common Pattern)
 
@@ -38,19 +38,21 @@ Founders are evaluating: Can this person operate independently? Do they understa
 
 The technical screen varies significantly by company:
 
-- **Coding-focused** (Cursor, Scale): Standard LeetCode-style problems, medium to medium-hard. Emphasis on clean code and problem-solving speed.
-- **ML-focused** (Perplexity, Mistral): Questions about retrieval systems, LLM internals, or training pipelines. May include implementing a simplified version of a core algorithm.
-- **Take-home** (many early-stage startups): A small project (4–8 hours) that tests your ability to build something end-to-end. See the [Take-Home Assignments](../career/take-home-assignments.md) page for detailed guidance.
+- **Coding-focused** ([Cursor](cursor.md), [Scale AI](scale-ai.md)): Standard LeetCode-style problems, medium to medium-hard. Emphasis on clean code and problem-solving speed.
+- **ML-focused** ([Perplexity](perplexity.md), [Mistral](mistral.md), [Cohere](cohere.md)): Questions about retrieval systems, LLM internals, or training pipelines. May include implementing a simplified version of a core algorithm.
+- **AI-native** ([Cursor](cursor.md), [Sierra](sierra.md)): Some startups now allow or encourage AI tools during interviews. See the [Sierra guide](sierra.md) for tactics on working with coding agents in an interview setting.
+- **Take-home** (many early-stage startups, [ElevenLabs](elevenlabs.md), [Hugging Face](hugging-face.md)): A small project (4–8 hours) that tests your ability to build something end-to-end. See the [Take-Home Assignments](../career/take-home-assignments.md) page for detailed guidance.
 
 ### ML System Design
 
 Startups design rounds are more practical and less theoretical than FAANG:
 
-- Design a retrieval system for an AI-powered search engine (Perplexity-style)
-- Design a code suggestion system that works in real-time in an IDE (Cursor-style)
-- Design a data labeling pipeline with quality guarantees (Scale-style)
+- Design a retrieval system for an AI-powered search engine ([Perplexity](perplexity.md)-style)
+- Design a code suggestion system that works in real-time in an IDE ([Cursor](cursor.md)-style)
+- Design a data labeling pipeline with quality guarantees ([Scale AI](scale-ai.md)-style)
 - Design an evaluation framework for an LLM product
-- Design a multi-agent system for customer support automation
+- Design a multi-agent system for customer support automation ([Sierra](sierra.md)-style)
+- Design a voice synthesis pipeline ([ElevenLabs](elevenlabs.md)-style)
 
 The key difference from FAANG: startups care more about the **product decision** than the architecture diagram. How do you choose between a simple heuristic and a complex model? How do you evaluate success? What do you build first?
 

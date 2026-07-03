@@ -633,19 +633,37 @@ nav:
         - behavioral/company-specific/startups.md
     - Company Guides:
       - company-guides/index.md
+      # Big Tech ML
       - company-guides/google.md
       - company-guides/meta.md
       - company-guides/amazon.md
       - company-guides/apple.md
       - company-guides/microsoft.md
       - company-guides/netflix.md
+      - company-guides/tiktok-bytedance.md
+      - company-guides/nvidia.md
+      # Frontier Labs
       - company-guides/openai.md
       - company-guides/anthropic.md
       - company-guides/deepmind.md
-      - company-guides/nvidia.md
-      - company-guides/tiktok-bytedance.md
       - company-guides/xai.md
+      - company-guides/mistral.md
+      - company-guides/frontier-stealth-labs.md
+      # GenAI Product Companies
+      - company-guides/perplexity.md
+      - company-guides/cursor.md
+      - company-guides/character-ai.md
+      - company-guides/elevenlabs.md
+      - company-guides/sierra.md
+      # AI Infrastructure & Platforms
       - company-guides/databricks.md
+      - company-guides/scale-ai.md
+      - company-guides/hugging-face.md
+      - company-guides/cohere.md
+      - company-guides/inference-providers.md
+      # Media GenAI
+      - company-guides/media-genai.md
+      # Archetype
       - company-guides/ai-startups.md
     - Career:
       - career/index.md
