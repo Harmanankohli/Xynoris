@@ -5,9 +5,16 @@ tags:
   - genai
   - search
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # AI-Powered Search Enhancement
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [RAG Fundamentals](../../genai/rag/rag-fundamentals.md)
 
 ## Problem Statement
 

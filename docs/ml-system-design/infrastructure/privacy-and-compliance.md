@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - privacy
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Privacy and Compliance
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [ML Platform Design](ml-platform-design.md)
 
 ## GDPR for ML
 

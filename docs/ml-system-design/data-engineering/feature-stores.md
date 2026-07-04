@@ -5,6 +5,7 @@ tags:
   - data-engineering
   - feature-stores
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Feature Stores

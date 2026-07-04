@@ -3,6 +3,7 @@ title: "Matrix Calculus"
 tags:
   - linear-algebra
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Matrix Calculus
@@ -294,6 +295,12 @@ A: For softmax $p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$, the Jacobian is $\frac{\p
 - Petersen, K. B., & Pedersen, M. S. (2012). *The Matrix Cookbook.* Technical University of Denmark.
 - Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*, Chapters 4 and 6. MIT Press.
 - Baydin, A. G., et al. (2018). *Automatic Differentiation in Machine Learning: A Survey.* JMLR.
+
+## Where to go next
+
+- Continue your journey with [Derivatives & Gradients](../calculus/derivatives-gradients.md)
+- Explore [Eigendecomposition](./eigendecomposition.md)
+- See [Backpropagation](../../deep-learning/neural-network-basics/backpropagation.md)
 
 ## Knowledge Check
 

@@ -5,6 +5,7 @@ tags:
   - company-architectures
   - stripe
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # How Stripe Does ML

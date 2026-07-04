@@ -5,9 +5,17 @@ tags:
   - genai
   - conversational-ai
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Conversational AI Platform
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [KV-Cache](../../genai/llm-internals/kv-cache.md)
+    - [Serving Frameworks](../../genai/inference-optimization/serving-frameworks.md)
 
 ## Problem Statement
 
@@ -199,6 +207,9 @@ Sentiment: {current_sentiment}
 
 ## Knowledge Grounding (RAG)
 
+!!! info "Content organization"
+    Core RAG concepts — including the full pipeline, retrieval strategies, chunking, and embedding models — are covered in [RAG Fundamentals](../../genai/rag/rag-fundamentals.md). This section focuses on RAG as it applies to conversational AI systems.
+
 ```mermaid
 graph LR
     A[User Query] --> B[Query Rewriter]
@@ -225,6 +236,8 @@ graph LR
 ### Grounding Guardrails
 
 Verify that response claims are supported by retrieved sources. Extract claims from the response, check each against source documents, and flag unsupported claims. Target: < 5% unsupported claims in production.
+
+**→ See [RAG Fundamentals](../../genai/rag/rag-fundamentals.md)** for the complete pipeline, retrieval strategies, chunking techniques, embedding models, and advanced RAG patterns.
 
 ---
 

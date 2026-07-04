@@ -5,6 +5,7 @@ tags:
   - company-specific
   - amazon
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Amazon Behavioral Interview

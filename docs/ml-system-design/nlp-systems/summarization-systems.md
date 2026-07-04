@@ -5,6 +5,7 @@ tags:
   - nlp-systems
   - summarization
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Summarization Systems
 

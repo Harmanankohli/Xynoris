@@ -5,6 +5,7 @@ tags:
   - marketplace
   - two-sided-marketplace
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Two-Sided Marketplace Matching

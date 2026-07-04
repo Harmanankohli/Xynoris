@@ -6,6 +6,7 @@ tags:
   - binary-search
   - "difficulty: easy"
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Classic Binary Search

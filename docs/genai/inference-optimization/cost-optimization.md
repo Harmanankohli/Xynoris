@@ -1,6 +1,7 @@
 ---
 title: Cost Optimization
 tags: [cost, token-economics, prompt-caching, distillation, model-routing, break-even]
+last_reviewed: 2026-07
 ---
 
 # Cost Optimization

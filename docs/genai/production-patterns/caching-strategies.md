@@ -1,6 +1,7 @@
 ---
 title: "Caching Strategies for LLMs"
 tags: ["genai", "production", "caching", "semantic-cache", "prefix-caching", "cost-optimization"]
+last_reviewed: 2026-07
 ---
 
 # Caching Strategies for LLMs

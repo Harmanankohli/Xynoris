@@ -1,6 +1,7 @@
 ---
 title: Model Parallelism
 tags: [parallelism, distributed, FSDP, ZeRO, tensor-parallel, pipeline-parallel, Megatron]
+last_reviewed: 2026-07
 ---
 
 # Model Parallelism

@@ -5,6 +5,7 @@ tags:
   - optimization
   - adam
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Adam & Beyond
@@ -224,6 +225,12 @@ class AdamW(Adam):
 - **[Batch Normalization](./batch-normalization.md)**: BatchNorm and Adam both adapt to gradient statistics — using both together can sometimes cause issues (redundant adaptation).
 - **[Mixed Precision Training](../training-practices/mixed-precision.md)**: Adam's state requires careful handling in FP16 (loss scaling, master weights in FP32).
 - **[Distributed Training](../training-practices/distributed-training.md)**: LAMB was designed specifically for large-batch distributed training of transformers.
+
+## Where to go next
+
+- Continue your journey with [SGD Variants](sgd-variants.md)
+- Explore [Learning Rate Schedules](learning-rate-schedules.md)
+- See [Training at Scale](../training-practices/distributed-training.md)
 
 ## Knowledge Check
 

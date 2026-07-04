@@ -5,6 +5,7 @@ tags:
   - python
   - numpy
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # NumPy Essentials

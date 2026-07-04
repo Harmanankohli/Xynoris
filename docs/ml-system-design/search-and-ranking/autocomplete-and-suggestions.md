@@ -5,8 +5,15 @@ tags:
   - search-ranking
   - autocomplete
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Design Autocomplete and Search Suggestions
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Query Understanding](query-understanding.md)
 
 ## Problem Statement
 

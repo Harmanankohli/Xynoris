@@ -5,6 +5,7 @@ tags:
   - time-series
   - forecasting
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Time Series Forecasting
@@ -321,3 +322,10 @@ print(f"\nAverage: MAE={np.mean([r['MAE'] for r in results]):.2f}")
 
 ??? question "What are foundation models for time series and when would you use them?"
     Foundation models (TimesFM, Chronos) are pretrained on large time series corpora and can forecast unseen series without fine-tuning (zero-shot). Use them when you have many short series where individual model training is impractical, or as a strong baseline before investing in custom models. They're not yet dominant — tuned gradient boosting often wins on well-structured problems with sufficient data.
+
+## Where to go next
+
+- Continue your journey with [Sequence Models (RNNs, LSTMs)](../deep-learning/architectures/rnns-lstms-grus.md)
+- Explore [Feature Engineering for Time Series](feature-engineering/feature-transformation.md)
+- See [Demand Forecasting at Scale](../ml-system-design/forecasting-and-planning/demand-forecasting.md)
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)

@@ -1,6 +1,7 @@
 ---
 title: Video Understanding
 tags: [multimodal, video, sora, video-llm, temporal, action-recognition, video-generation]
+last_reviewed: 2026-07
 ---
 
 # Video Understanding

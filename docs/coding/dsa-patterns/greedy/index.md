@@ -5,6 +5,7 @@ tags:
   - dsa
   - greedy
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Greedy

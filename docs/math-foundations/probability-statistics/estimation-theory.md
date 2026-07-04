@@ -3,6 +3,7 @@ title: Estimation Theory
 tags:
   - math-foundations
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Estimation Theory
@@ -430,6 +431,12 @@ if __name__ == "__main__":
 2. Bishop, C.M. (2006). *Pattern Recognition and Machine Learning*, Chapter 3.2–3.3. Springer.
 3. Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The Elements of Statistical Learning*, Chapter 3.4. Springer.
 4. Lehmann, E.L. & Casella, G. (1998). *Theory of Point Estimation*. Springer.
+
+## Where to go next
+
+- Continue your journey with [Hypothesis Testing](./hypothesis-testing.md)
+- Explore [Bayesian Inference](./bayesian-inference.md)
+- See [Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)
 
 ## Knowledge Check
 

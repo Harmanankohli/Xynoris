@@ -54,6 +54,8 @@
     // --- Build DOM ---
     container.innerHTML = "";
     container.classList.add("flashcard-deck");
+    container.setAttribute("role", "region");
+    container.setAttribute("aria-label", "Flashcard");
 
     // Controls row
     var controls = document.createElement("div");
@@ -79,12 +81,14 @@
     // Card scene
     var scene = document.createElement("div");
     scene.className = "flashcard-scene";
+    scene.setAttribute("aria-live", "polite");
 
     var card = document.createElement("div");
     card.className = "flashcard-card";
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
-    card.setAttribute("aria-label", "Flashcard. Click to flip.");
+    card.setAttribute("aria-label", "Show Answer");
+    card.setAttribute("aria-pressed", "false");
 
     var front = document.createElement("div");
     front.className = "flashcard-face flashcard-face--front";
@@ -188,6 +192,10 @@
       card.classList.remove("is-flipped");
       btnKnow.disabled = true;
       btnReview.disabled = true;
+      card.setAttribute("aria-pressed", "false");
+      card.setAttribute("aria-label", "Show Answer");
+      front.setAttribute("aria-hidden", "false");
+      back.setAttribute("aria-hidden", "true");
 
       progBar.style.width = (knownCount() / cards.length * 100) + "%";
     }
@@ -200,6 +208,10 @@
         btnKnow.disabled = false;
         btnReview.disabled = false;
       }
+      card.setAttribute("aria-pressed", flipped ? "true" : "false");
+      card.setAttribute("aria-label", flipped ? "Hide Answer" : "Show Answer");
+      front.setAttribute("aria-hidden", flipped ? "true" : "false");
+      back.setAttribute("aria-hidden", flipped ? "false" : "true");
     }
 
     function advance(status) {

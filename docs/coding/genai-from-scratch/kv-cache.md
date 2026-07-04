@@ -4,9 +4,15 @@ tags:
   - genai
   - inference
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # KV Cache for Transformer Inference
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [KV-Cache Concept](../../genai/llm-internals/kv-cache.md)
 
 ## TL;DR
 

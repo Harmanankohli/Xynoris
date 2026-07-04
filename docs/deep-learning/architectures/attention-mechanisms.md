@@ -5,6 +5,7 @@ tags:
   - architectures
   - attention
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Attention Mechanisms
@@ -378,6 +379,12 @@ def cross_attention(decoder_out, encoder_out, W_q, W_k, W_v, W_o, num_heads):
 - **[CNNs](cnns.md)**: Convolution is a restricted form of attention with a fixed local window. Deformable attention bridges the gap.
 - **[Graph Neural Networks](graph-neural-networks.md)**: Graph attention networks (GAT) use attention to weight messages from neighboring nodes.
 - **[State Space Models](state-space-models.md)** — Replaces the quadratic attention mechanism with linear-time state-space layers, trading global context for efficiency.
+
+## Where to go next
+
+- Continue your journey with [Transformers](transformers.md)
+- Explore [RNNs, LSTMs & GRUs](rnns-lstms-grus.md)
+- See [Attention Variants](../../genai/llm-internals/attention-variants.md)
 
 ## Knowledge Check
 

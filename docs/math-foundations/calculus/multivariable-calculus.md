@@ -4,6 +4,7 @@ tags:
   - math-foundations
   - calculus
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Multivariable Calculus
@@ -348,6 +349,12 @@ A: In high dimensions, critical points where the Hessian has both positive and n
 - Boyd & Vandenberghe. *Convex Optimization*, Chapters 4-5 (Convexity and Duality).
 - Goodfellow, Bengio, Courville. *Deep Learning*, Chapter 4 (Numerical Computation) and Chapter 8 (Optimization).
 - Nocedal & Wright. *Numerical Optimization*, Chapter 2 (Fundamentals of Unconstrained Optimization) and Chapter 12 (Constrained Optimization).
+
+## Where to go next
+
+- Continue your journey with [Computational Graphs](./computational-graphs.md)
+- Explore [Derivatives & Gradients](./derivatives-gradients.md)
+- See [Constrained Optimization & Regularization](../../ml-fundamentals/regularization.md)
 
 ## Knowledge Check
 

@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - evaluation-metrics
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Calibration
@@ -256,6 +257,12 @@ Calibration questions test whether you understand that probabilities are not jus
 - [Classification Metrics](classification-metrics.md) — calibration is a property of probabilistic classifiers; classification metrics (precision, recall) depend on the threshold, not the probability magnitudes
 - [Regression Metrics](regression-metrics.md) — the Brier score is essentially MSE applied to probabilistic predictions
 - [Ranking Metrics](ranking-metrics.md) — a well-calibrated model generally produces better ranking scores, but ranking metrics don't directly measure calibration
+
+## Where to go next
+
+- Continue your journey with [Classification Metrics](classification-metrics.md)
+- Explore [Regression Metrics](regression-metrics.md)
+- See [Model Explainability & Debugging](../model-explainability.md)
 
 ## Knowledge Check
 

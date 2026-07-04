@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - decision-tree
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Implement a Decision Tree from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Bias-Variance Tradeoff](../../ml-fundamentals/bias-variance-tradeoff.md)
 
 Decision trees recursively split data into purer subsets. They are the building block of random forests and gradient-boosted trees, which dominate tabular ML. Implementing one from scratch tests your ability to write recursive algorithms and think about information theory.
 

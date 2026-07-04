@@ -5,9 +5,15 @@ tags:
   - genai
   - a2a
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # A2A Server from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [A2A Deep Dive](../../genai/agentic-systems/a2a-deep-dive.md)
 
 ## TL;DR
 

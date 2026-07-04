@@ -6,6 +6,7 @@ tags:
   - "company: openai"
   - "company: google"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Full Fine-Tuning

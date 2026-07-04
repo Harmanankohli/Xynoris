@@ -5,6 +5,7 @@ tags:
   - model-serving
   - latency
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Latency Optimization
 

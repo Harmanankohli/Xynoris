@@ -3,6 +3,7 @@ title: ML & LLM System Design
 tags:
   - ml-system-design
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # ML & LLM System Design
@@ -67,6 +68,17 @@ Each domain section follows the same structure:
 | **Domain Index** | Overview, common architecture patterns, and which case study to start with |
 | **Case Studies** | End-to-end system designs modeled after real production systems |
 | **Interview Angle** | Every case study includes sample interview questions and scored responses |
+
+### Going Deeper into GenAI Systems
+
+GenAI is the fastest-growing system design domain. Two dedicated sub-sections cover this area:
+
+| Section | Pages | What You'll Learn |
+|---------|-------|-------------------|
+| [GenAI Case Studies](genai-case-studies/index.md) | 8 | RAG search, code generation, AI agent platforms, LLM gateways, voice AI assistants |
+| [GenAI Production Systems](genai-production-systems/index.md) | 9 | Conversational AI, guardrails, agent interoperability, fine-tuning platforms, evaluation pipelines |
+
+Both sections follow the same structure as the traditional domains — domain overview, case studies, and interview angles with sample questions.
 
 ### Prepping for Interviews?
 

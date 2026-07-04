@@ -6,6 +6,7 @@ tags:
   - arrays
   - hash-set
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Set & Counting Patterns

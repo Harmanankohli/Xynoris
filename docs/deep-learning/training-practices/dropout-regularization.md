@@ -5,6 +5,7 @@ tags:
   - "difficulty: intermediate"
   - "company: google"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Dropout & Regularization
@@ -246,6 +247,12 @@ def early_stop(train_losses, val_losses, patience=5):
 - [Dropout: A Simple Way to Prevent Neural Networks from Overfitting](https://jmlr.org/papers/v15/srivastava14a.html) — Srivastava et al., 2014
 - [Regularization and Variable Selection via the Elastic Net](https://doi.org/10.1111/j.1467-9868.2005.00503.x) — Zou & Hastie, 2005
 - [Dropout as a Bayesian Approximation](https://arxiv.org/abs/1506.02142) — Gal & Ghahramani, 2016
+
+## Where to go next
+
+- Continue your journey with [Weight Initialization](../neural-network-basics/weight-initialization.md)
+- Explore [Batch Normalization](../optimization/batch-normalization.md)
+- See [Regularization in ML](../../ml-fundamentals/regularization.md)
 
 ## Knowledge Check
 

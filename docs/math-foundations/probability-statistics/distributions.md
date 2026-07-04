@@ -3,6 +3,7 @@ title: Distributions
 tags:
   - math-foundations
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Distributions
@@ -434,6 +435,12 @@ if __name__ == "__main__":
 2. Murphy, K.P. (2012). *Machine Learning: A Probabilistic Perspective*, Chapter 2–3. MIT Press.
 3. Casella, G. & Berger, R.L. (2002). *Statistical Inference*, Chapter 3. Cengage.
 4. Kotz, S. & Nadarajah, S. (2004). *Multivariate t Distributions and Their Applications*. Cambridge University Press.
+
+## Where to go next
+
+- Continue your journey with [Probability Fundamentals](./probability-fundamentals.md)
+- Explore [Bayesian Inference](./bayesian-inference.md)
+- See [Estimation Theory](./estimation-theory.md)
 
 ## Knowledge Check
 

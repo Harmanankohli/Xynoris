@@ -5,6 +5,7 @@ tags:
   - company-specific
   - meta
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Meta Behavioral Interview

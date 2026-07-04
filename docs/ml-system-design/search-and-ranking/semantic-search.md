@@ -5,8 +5,15 @@ tags:
   - search-ranking
   - semantic-search
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Design Semantic Search for E-Commerce
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Hybrid Search](hybrid-search.md)
 
 ## Problem Statement
 
@@ -258,6 +265,8 @@ Total: ~40ms p50, ~80ms p99
 - Practical knowledge of ANN algorithm tradeoffs
 - Ability to reason about query-document asymmetry
 - Scalability thinking (sharding, caching, fallback strategies)
+
+See also: [RAG Systems](../../genai/rag/rag-fundamentals.md), [Serving Frameworks](../../genai/inference-optimization/serving-frameworks.md)
 
 ## Knowledge Check
 

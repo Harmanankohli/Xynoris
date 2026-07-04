@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - attention
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Implement the Attention Mechanism from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Attention Mechanisms](../../deep-learning/architectures/attention-mechanisms.md)
 
 The attention mechanism is the core building block of the Transformer architecture. It computes a weighted sum of values, where the weights are determined by the compatibility between queries and keys. Understanding it is essential for modern NLP, vision, and multimodal models.
 

@@ -7,6 +7,7 @@ tags:
   - mamba
   - ssm
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # State Space Models
@@ -304,6 +305,12 @@ print(f"Input: {x.shape}, Output: {out.shape}")
 - **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: SSMs are a modern take on recurrence. The selective scan is structurally similar to LSTM gates, but parameterized via continuous-time dynamics rather than ad-hoc gating.
 - **[Context Windows](../../genai/llm-internals/context-windows.md)**: SSMs offer constant-memory inference, making them attractive for very long contexts where KV cache size becomes prohibitive.
 - **[KV Cache](../../genai/llm-internals/kv-cache.md)**: The fixed state in SSMs replaces the growing KV cache in transformers, which is a key practical advantage for deployment.
+
+## Where to go next
+
+- Continue your journey with [Transformers](transformers.md)
+- Explore [Attention Mechanisms](attention-mechanisms.md)
+- See [Context Windows & Long Sequences](../../genai/llm-internals/context-windows.md)
 
 ## Knowledge Check
 

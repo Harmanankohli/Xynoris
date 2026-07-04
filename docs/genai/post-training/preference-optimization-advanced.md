@@ -5,6 +5,7 @@ tags:
   - post-training
   - rlhf
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Advanced Preference Optimization

@@ -5,6 +5,7 @@ tags:
   - pretraining
   - scaling-laws
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Training Dynamics

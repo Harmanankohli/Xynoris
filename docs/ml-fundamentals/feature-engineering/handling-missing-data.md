@@ -5,6 +5,7 @@ tags:
   - "difficulty: intermediate"
   - "company: amazon"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Handling Missing Data
@@ -282,6 +283,12 @@ Missing data questions probe your understanding of real-world data pipelines and
 - **Related:** [Feature Selection](feature-selection.md) — features with excessive missingness may be dropped
 - **Related:** [Encoding Categorical](encoding-categorical.md) — categorical missing values may be treated as a separate category
 - **Next:** [Data Quality](../../ml-system-design/data-engineering/data-quality.md) — broader context on data quality in production ML
+
+## Where to go next
+
+- Continue your journey with [Feature Transformation](feature-transformation.md)
+- Explore [Feature Selection](feature-selection.md)
+- See [Data Quality Systems](../../ml-system-design/data-engineering/data-quality.md)
 
 ## Knowledge Check
 

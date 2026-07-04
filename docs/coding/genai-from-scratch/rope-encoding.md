@@ -4,9 +4,15 @@ tags:
   - genai
   - positional-encoding
   - "difficulty: hard"
+last_reviewed: 2026-07
 ---
 
 # Rotary Position Encoding (RoPE) from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Positional Encodings](../../genai/llm-internals/positional-encodings.md)
 
 ## TL;DR
 

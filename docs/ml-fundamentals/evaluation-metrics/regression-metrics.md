@@ -5,6 +5,7 @@ tags:
   - evaluation-metrics
   - regression
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Regression Metrics
@@ -177,6 +178,11 @@ Interviewers focus on:
 - [Classification Metrics](classification-metrics.md) — when your target is discrete rather than continuous
 - [Calibration](calibration.md) — assessing whether predicted probabilities are well-calibrated, a different kind of evaluation
 - [Ranking Metrics](ranking-metrics.md) — when the task is ordering, not regressing to a value
+
+## Where to go next
+
+- Continue your journey with [Classification Metrics](classification-metrics.md)
+- Explore [Calibration & Probability](calibration.md)
 
 ## Knowledge Check
 

@@ -3,6 +3,7 @@ title: Natural Language Processing
 tags:
   - nlp
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Natural Language Processing

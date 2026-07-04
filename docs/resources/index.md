@@ -3,6 +3,7 @@ title: "Resources"
 tags:
   - resources
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Resources
 
@@ -12,6 +13,8 @@ A curated collection of reference material, reading lists, and tools to accelera
 
 | Page | What It Covers |
 |------|---------------|
+| [What's New](whats-new.md) | Reverse-chronological changelog of all content additions and updates |
+| [Glossary](glossary.md) | 100+ key terms across ML, deep learning, GenAI, and system design |
 | [Cheat Sheets](cheat-sheets.md) | One-page summaries for ML algorithms, evaluation metrics, system design, and Python/NumPy/Pandas patterns |
 | [Papers to Read](papers-to-read.md) | 30+ annotated must-read papers organized by topic, with notes on what to extract from each |
 | [Recommended Books](recommended-books.md) | 15+ books across ML fundamentals, deep learning, system design, and career prep |

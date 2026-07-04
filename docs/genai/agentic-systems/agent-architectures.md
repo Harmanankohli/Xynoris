@@ -5,6 +5,7 @@ tags:
   - agentic-systems
   - agent-architectures
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Agent Architectures

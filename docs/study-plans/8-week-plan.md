@@ -4,6 +4,7 @@ tags:
   - study-plans
   - standard-plan
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # 8-Week Standard Study Plan
 
@@ -140,39 +141,39 @@ Rate yourself (1-5) on each area before you begin. This helps you allocate extra
 
 ---
 
-## Week 7: ML System Design
+## Week 7: ML System Design + GenAI Production Systems
 
-**Goal:** Learn to design ML systems end-to-end under interview conditions.
+**Goal:** Learn to design ML systems end-to-end under interview conditions, with a focus on GenAI production architectures.
 
 | Day | Focus | Activities |
 |---|---|---|
 | **Mon** | Framework | [Design Framework](../ml-system-design/design-framework.md), [Data Pipelines](../ml-system-design/data-engineering/data-pipelines.md), [Feature Stores](../ml-system-design/data-engineering/feature-stores.md) |
 | **Tue** | Case Study 1 | [Recommendation System](../ml-system-design/case-studies/recommendation-system.md) — study the full design, then practice explaining it aloud (35 min timer) |
 | **Wed** | Case Study 2 | [Search Ranking](../ml-system-design/case-studies/search-ranking.md), [Fraud Detection](../ml-system-design/case-studies/fraud-detection.md) — practice one aloud |
-| **Thu** | Case Study 3 | [Content Moderation](../ml-system-design/case-studies/content-moderation.md), [Ad Click Prediction](../ml-system-design/case-studies/ad-click-prediction.md) — practice one aloud |
-| **Fri** | Serving & Monitoring | [Serving Architectures](../ml-system-design/model-serving/serving-architectures.md), [Latency Optimization](../ml-system-design/model-serving/latency-optimization.md), [Model Monitoring](../ml-system-design/model-serving/model-monitoring.md), [A/B Testing](../ml-system-design/model-serving/ab-testing.md) |
-| **Sat** | MLOps & Case Studies | [Experiment Tracking](../ml-system-design/mlops/experiment-tracking.md), [CI/CD for ML](../ml-system-design/mlops/ci-cd-for-ml.md), [Model Registry](../ml-system-design/mlops/model-registry.md), [Observability](../ml-system-design/mlops/observability.md) |
+| **Thu** | GenAI Case Studies | [RAG Enterprise Search](../ml-system-design/genai-case-studies/rag-enterprise-search.md), [Code Generation System](../ml-system-design/genai-case-studies/code-generation-system.md), [AI Agent Platform](../ml-system-design/genai-case-studies/ai-agent-platform.md) — practice one aloud |
+| **Fri** | GenAI Production Systems | [Conversational AI Platform](../ml-system-design/genai-production-systems/conversational-ai-platform.md), [Personalized AI Assistant](../ml-system-design/genai-production-systems/personalized-ai-assistant.md), [Guardrail System](../ml-system-design/genai-production-systems/guardrail-system.md) |
+| **Sat** | Serving & MLOps | [Serving Architectures](../ml-system-design/model-serving/serving-architectures.md), [Experiment Tracking](../ml-system-design/mlops/experiment-tracking.md), [CI/CD for ML](../ml-system-design/mlops/ci-cd-for-ml.md), [Model Registry](../ml-system-design/mlops/model-registry.md) |
 
 **Daily coding practice:** 1-2 LeetCode medium problems per day to stay sharp.
 
-**Week 7 Checkpoint:** Can you walk through the design framework from memory (problem → metrics → data → model → serving → monitoring)? Can you design a recommendation system in 35 minutes without notes?
+**Week 7 Checkpoint:** Can you walk through the design framework from memory (problem → metrics → data → model → serving → monitoring)? Can you design a recommendation system and a GenAI production system in 35 minutes without notes?
 
 ---
 
-## Week 8: Behavioral + Company Prep + Mock Interviews
+## Week 8: Behavioral + Company Prep + Mock Interviews + GenAI Production Deep Dive
 
-**Goal:** Prepare behavioral stories, study target company, and simulate interviews.
+**Goal:** Prepare behavioral stories, study target company, simulate interviews, and complete GenAI production system coverage.
 
 | Day | Focus | Activities |
 |---|---|---|
 | **Mon** | Behavioral — STAR | [STAR Method](../behavioral/star-method.md), [Common Behavioral Questions](../behavioral/common-questions.md), write out 6 STAR stories covering: technical challenge, conflict, leadership, failure, ambiguity, cross-team collaboration |
 | **Tue** | Behavioral — ML Specific | [ML-Specific Behavioral](../behavioral/ml-specific-behavioral.md), [Leadership Principles](../behavioral/leadership-principles.md), adapt stories to your target company's values |
 | **Wed** | Company Prep | Read your target [Company Guide](../company-guides/index.md), read [company-specific behavioral page](../behavioral/company-specific/google.md) (replace with your target), review [Practice Platforms](../resources/practice-platforms.md) |
-| **Thu** | Mock Interview — System Design | Pick 2 case studies at random ([Case Studies](../ml-system-design/case-studies/recommendation-system.md)), set a 35-min timer for each, design on paper/whiteboard. Review [Cheat Sheets](../resources/cheat-sheets.md) after |
+| **Thu** | GenAI Production & Mock — System Design | Study [Multi-Agent Orchestration System](../ml-system-design/genai-production-systems/multi-agent-orchestration-system.md), [Fine-Tuning Platform](../ml-system-design/genai-production-systems/fine-tuning-platform.md), [LLM Evaluation Pipeline](../ml-system-design/genai-production-systems/llm-evaluation-pipeline.md). Then pick 1 case study at random, set a 35-min timer, design on paper |
 | **Fri** | Mock Interview — Coding & Behavioral | 2 medium LeetCode problems (45 min total, no hints). Then practice 3 behavioral questions aloud with a friend or on camera |
-| **Sat** | Final Review | Review all self-assessment areas. Revisit weak spots. Skim [Papers to Read](../resources/papers-to-read.md) for 2-3 key papers. Rest well |
+| **Sat** | Final Review | Review all self-assessment areas. Revisit weak spots. Skim [Papers to Read](../resources/papers-to-read.md) for 2-3 key papers. Review [Cheat Sheets](../resources/cheat-sheets.md) for last-minute refresh. Rest well |
 
-**Week 8 Checkpoint:** Can you deliver 6 STAR stories fluently without notes? Can you design any system design case study in 35 minutes? Can you solve medium LeetCode problems in under 20 minutes each?
+**Week 8 Checkpoint:** Can you deliver 6 STAR stories fluently without notes? Can you design any traditional or GenAI system design case study in 35 minutes? Can you solve medium LeetCode problems in under 20 minutes each?
 
 ---
 

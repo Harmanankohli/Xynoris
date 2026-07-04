@@ -95,8 +95,8 @@
     // ── DOM scaffold ──
 
     container.innerHTML = "";
-    container.setAttribute("role", "group");
-    container.setAttribute("aria-label", "Quiz: " + questions.length + " questions");
+    container.setAttribute("role", "form");
+    container.setAttribute("aria-label", "Knowledge Check Quiz");
 
     // Progress bar
     var progressWrap = document.createElement("div");
@@ -128,6 +128,7 @@
     var feedbackArea = document.createElement("div");
     feedbackArea.className = "quiz-feedback";
     feedbackArea.setAttribute("aria-live", "assertive");
+    feedbackArea.setAttribute("tabindex", "-1");
     container.appendChild(feedbackArea);
 
     // Navigation
@@ -155,6 +156,7 @@
     var resultsArea = document.createElement("div");
     resultsArea.className = "quiz-results";
     resultsArea.hidden = true;
+    resultsArea.setAttribute("aria-live", "polite");
     container.appendChild(resultsArea);
 
     // ── Render logic ──
@@ -185,6 +187,7 @@
       var fieldset = document.createElement("fieldset");
       fieldset.className = "quiz-options";
       fieldset.setAttribute("aria-labelledby", heading.id);
+      fieldset.setAttribute("aria-required", "true");
 
       var legend = document.createElement("legend");
       legend.className = "sr-only";
@@ -239,7 +242,9 @@
       // Feedback
       feedbackArea.innerHTML = "";
       if (selected !== null) {
-        showFeedback(selected === q.correct, q.explanation);
+        var feedbackId = "quiz-fb-" + quizId + "-" + state.currentIndex;
+        showFeedback(selected === q.correct, q.explanation, feedbackId);
+        fieldset.setAttribute("aria-describedby", feedbackId);
       }
 
       // Navigation state
@@ -251,12 +256,13 @@
       }
     }
 
-    function showFeedback(isCorrect, explanation) {
+    function showFeedback(isCorrect, explanation, feedbackId) {
       feedbackArea.innerHTML = "";
 
       var wrapper = document.createElement("div");
       wrapper.className = "quiz-feedback-inner " +
         (isCorrect ? "quiz-feedback-correct" : "quiz-feedback-incorrect");
+      wrapper.id = feedbackId;
 
       var icon = document.createElement("span");
       icon.className = "quiz-feedback-icon";
@@ -295,6 +301,7 @@
 
       renderQuestion();
       updateProgress();
+      feedbackArea.focus();
     }
 
     function showResults() {
@@ -411,7 +418,11 @@
     containers.forEach(function (container) {
       var raw = container.getAttribute("data-questions");
       if (!raw) {
-        container.textContent = "Quiz error: missing data-questions attribute.";
+        container.innerHTML = "";
+        var err = document.createElement("div");
+        err.setAttribute("role", "alert");
+        err.textContent = "Quiz error: missing data-questions attribute.";
+        container.appendChild(err);
         return;
       }
 
@@ -419,12 +430,20 @@
       try {
         questions = JSON.parse(raw);
       } catch (e) {
-        container.textContent = "Quiz error: invalid JSON in data-questions.";
+        container.innerHTML = "";
+        var err = document.createElement("div");
+        err.setAttribute("role", "alert");
+        err.textContent = "Quiz error: invalid JSON in data-questions.";
+        container.appendChild(err);
         return;
       }
 
       if (!Array.isArray(questions) || questions.length === 0) {
-        container.textContent = "Quiz error: data-questions must be a non-empty array.";
+        container.innerHTML = "";
+        var err = document.createElement("div");
+        err.setAttribute("role", "alert");
+        err.textContent = "Quiz error: data-questions must be a non-empty array.";
+        container.appendChild(err);
         return;
       }
 
@@ -433,7 +452,11 @@
         var q = questions[i];
         if (!q.question || !Array.isArray(q.options) || q.options.length < 2 ||
             typeof q.correct !== "number" || q.correct < 0 || q.correct >= q.options.length) {
-          container.textContent = "Quiz error: question " + (i + 1) + " has invalid structure.";
+          container.innerHTML = "";
+          var err = document.createElement("div");
+          err.setAttribute("role", "alert");
+          err.textContent = "Quiz error: question " + (i + 1) + " has invalid structure.";
+          container.appendChild(err);
           return;
         }
       }

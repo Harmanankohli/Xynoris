@@ -6,9 +6,15 @@ tags:
   - speculative-decoding
   - inference
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Speculative Decoding from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Speculative Decoding Concept](../../genai/inference-optimization/speculative-decoding.md)
 
 ## TL;DR
 

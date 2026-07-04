@@ -6,6 +6,7 @@ tags:
   - graphs
   - topological-sort
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Topological Sort

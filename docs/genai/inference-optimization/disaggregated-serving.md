@@ -8,6 +8,7 @@ tags:
   - kv-cache-transfer
   - prefix-caching
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Disaggregated Serving

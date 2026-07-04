@@ -5,6 +5,7 @@ tags:
   - health-science
   - drug-discovery
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Drug Discovery with ML

@@ -5,6 +5,7 @@ tags:
   - company-architectures
   - uber
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # How Uber Does ML

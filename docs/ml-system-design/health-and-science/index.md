@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - health-science
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Health and Science — ML System Design

@@ -131,6 +131,16 @@ nav:
       - 8-Week Plan: study-plans/8-week-plan.md
       - 12-Week Plan: study-plans/12-week-plan.md
       - Role-Based Tracks: study-plans/role-based-tracks.md
+      - Company-Specific:
+        - study-plans/company-specific/index.md
+        - Meta MLE: study-plans/company-specific/meta-mle.md
+        - Google MLE: study-plans/company-specific/google-mle.md
+        - Amazon MLE: study-plans/company-specific/amazon-mle.md
+        - Apple MLE: study-plans/company-specific/apple-mle.md
+        - Microsoft MLE: study-plans/company-specific/microsoft-mle.md
+        - Anthropic: study-plans/company-specific/anthropic.md
+        - OpenAI: study-plans/company-specific/openai.md
+        - Startup Generalist: study-plans/company-specific/startup-generalist.md
   - Foundations:
     - Math Foundations:
       - math-foundations/index.md
@@ -161,6 +171,7 @@ nav:
         - ml-fundamentals/supervised-learning/decision-trees-random-forests.md
         - ml-fundamentals/supervised-learning/svms.md
         - ml-fundamentals/supervised-learning/gradient-boosting.md
+        - ml-fundamentals/supervised-learning/gradient-boosting-internals.md
         - ml-fundamentals/supervised-learning/naive-bayes.md
       - Unsupervised Learning:
         - ml-fundamentals/unsupervised-learning/clustering.md
@@ -188,6 +199,13 @@ nav:
       - ml-fundamentals/model-explainability.md
       - ml-fundamentals/privacy-preserving-ml.md
       - ml-fundamentals/active-learning-weak-supervision.md
+      - Fairness and Bias:
+        - ml-fundamentals/fairness-and-bias.md
+      - Comparisons:
+        - ml-fundamentals/comparisons/index.md
+        - Boosting vs. Deep Learning: ml-fundamentals/comparisons/boosting-vs-deep-learning.md
+        - SQL vs. NoSQL for ML: ml-fundamentals/comparisons/sql-vs-nosql-for-ml.md
+        - Batch vs. Online Learning: ml-fundamentals/comparisons/batch-vs-online-learning.md
   - Deep Learning:
     - deep-learning/index.md
     - Neural Network Basics:
@@ -304,6 +322,11 @@ nav:
       - genai/rag/retrieval-strategies.md
       - genai/rag/reranking.md
       - genai/rag/advanced-rag.md
+    - Comparisons:
+      - genai/comparisons/index.md
+      - RAG vs. Fine-Tuning: genai/comparisons/rag-vs-fine-tuning.md
+      - Open vs. Closed Models: genai/comparisons/open-vs-closed-models.md
+      - Agents vs. Pipelines: genai/comparisons/agents-vs-pipelines.md
     - Prompt Engineering:
       - genai/prompt-engineering/prompting-techniques.md
       - genai/prompt-engineering/chain-of-thought.md
@@ -360,6 +383,7 @@ nav:
       - ml-system-design/framework/evaluation-and-experimentation.md
       - ml-system-design/framework/monitoring-and-iteration.md
       - ml-system-design/framework/advanced-experimentation.md
+      - ml-system-design/framework/ml-experimentation-deep-dive.md
     - Case Studies:
       - ml-system-design/case-studies/recommendation-system.md
       - ml-system-design/case-studies/search-ranking.md
@@ -467,6 +491,7 @@ nav:
       - ml-system-design/infrastructure/gpu-infrastructure.md
       - ml-system-design/infrastructure/privacy-and-compliance.md
       - ml-system-design/infrastructure/edge-and-on-device-ml.md
+      - ml-system-design/infrastructure/data-engineering-for-ml.md
     - Company Architectures:
       - ml-system-design/company-architectures/index.md
       - ml-system-design/company-architectures/netflix.md
@@ -477,6 +502,11 @@ nav:
       - ml-system-design/company-architectures/linkedin.md
       - ml-system-design/company-architectures/pinterest.md
       - ml-system-design/company-architectures/stripe.md
+    - Comparisons:
+      - ml-system-design/comparisons/index.md
+      - Feature Store: ml-system-design/comparisons/feature-store-comparison.md
+      - Serving Frameworks: ml-system-design/comparisons/serving-frameworks-comparison.md
+      - Vector DB: ml-system-design/comparisons/vector-db-comparison.md
     - Mock Interviews:
       - ml-system-design/mock-interviews/index.md
       - ml-system-design/mock-interviews/30-min-recommendation.md
@@ -678,6 +708,8 @@ nav:
       - resources/youtube-channels.md
       - resources/practice-platforms.md
       - resources/rapid-fire-questions.md
+      - Glossary: resources/glossary.md
+      - What's New: resources/whats-new.md
     - Progress: progress.md
     - Tags: tags.md
     - Contributing: contributing.md

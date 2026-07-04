@@ -3,6 +3,7 @@ title: "Eigendecomposition"
 tags:
   - linear-algebra
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Eigendecomposition
@@ -250,6 +251,12 @@ A: Starting with $\mathbf{r}^{(0)} = \sum c_i \mathbf{v}_i$, after $k$ iteration
 - Page, L., Brin, S., Motwani, R., & Winograd, T. (1999). *The PageRank Citation Ranking: Bringing Order to the Web.*
 - Shewchuk, J. R. (1994). *An Introduction to the Conjugate Gradient Method Without the Agonizing Pain.* (Excellent intuition on eigenvalues and conditioning.)
 - Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*, Chapter 4: Numerical Computation.
+
+## Where to go next
+
+- Continue your journey with [Singular Value Decomposition](./svd.md)
+- Explore [Vectors & Matrices](./vectors-matrices.md)
+- See [PCA & Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)
 
 ## Knowledge Check
 

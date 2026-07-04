@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - computer-vision
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Computer Vision Systems

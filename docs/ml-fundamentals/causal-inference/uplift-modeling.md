@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - causal-inference
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Uplift Modeling
@@ -295,6 +296,12 @@ print(f"  True mean uplift in top 20%: {te_test[top_indices].mean():.3f}")
 - **[Gradient Boosting](../supervised-learning/gradient-boosting.md)** — The most common base model for T-learners and S-learners. XGBoost and LightGBM are the standard choices.
 - **[Bandits & Exploration](../../ml-system-design/recommendation-systems/bandits-and-exploration.md)** — Bandits can be used to gather the randomized data needed to train uplift models. Contextual bandits are essentially online uplift models.
 - **[Feed Ranking](../../ml-system-design/recommendation-systems/feed-ranking.md)** — Uplift thinking applies to ranking: what content *causes* engagement, not just what content correlates with engagement?
+
+## Where to go next
+
+- Continue your journey with [Model Explainability](../model-explainability.md)
+- Explore [Multi-Armed Bandits](../../ml-system-design/recommendation-systems/bandits-and-exploration.md)
+- See [Personalization Systems](../../ml-system-design/recommendation-systems/index.md)
 
 ## Knowledge Check
 

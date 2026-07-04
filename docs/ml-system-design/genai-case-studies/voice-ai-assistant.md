@@ -8,9 +8,16 @@ tags:
   - real-time
   - telephony
   - customer-service
+last_reviewed: 2026-07
 ---
 
 # Design a Voice AI Assistant
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Speech & Audio](../../genai/multimodal/speech-audio.md)
 
 ## Problem Statement
 

@@ -5,6 +5,7 @@ tags:
   - company-specific
   - microsoft
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Microsoft Behavioral Interview

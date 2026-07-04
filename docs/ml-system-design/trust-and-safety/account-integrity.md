@@ -5,8 +5,15 @@ tags:
   - trust-safety
   - account-integrity
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Account Integrity: Fake Accounts, Bots, and Coordinated Behavior
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Fraud Detection](fraud-detection-deep-dive.md)
 
 ## Problem Statement
 

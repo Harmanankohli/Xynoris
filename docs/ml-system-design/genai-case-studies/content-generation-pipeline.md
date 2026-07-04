@@ -7,9 +7,16 @@ tags:
   - marketing
   - llm
   - quality-assurance
+last_reviewed: 2026-07
 ---
 
 # Design a Content Generation Pipeline
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Decoding Strategies](../../genai/llm-internals/decoding-strategies.md)
 
 ## Problem Statement
 

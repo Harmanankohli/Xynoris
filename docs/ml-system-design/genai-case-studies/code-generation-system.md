@@ -7,9 +7,17 @@ tags:
   - lsp
   - completion
   - developer-tools
+last_reviewed: 2026-07
 ---
 
 # Design a Code Generation System
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Decoding Strategies](../../genai/llm-internals/decoding-strategies.md)
+    - [Speculative Decoding](../../genai/inference-optimization/speculative-decoding.md)
 
 ## Problem Statement
 

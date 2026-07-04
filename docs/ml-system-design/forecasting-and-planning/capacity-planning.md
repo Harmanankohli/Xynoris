@@ -5,6 +5,7 @@ tags:
   - forecasting
   - capacity-planning
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Capacity Planning with ML

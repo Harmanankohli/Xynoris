@@ -4,6 +4,7 @@ tags:
   - behavioral
   - star-method
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # The STAR Method

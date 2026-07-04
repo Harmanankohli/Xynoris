@@ -5,9 +5,16 @@ tags:
   - genai
   - llm-evaluation
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # LLM Evaluation Pipeline
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [LLM Evaluation Frameworks](../../genai/evaluation/llm-evaluation-frameworks.md)
 
 ## Problem Statement
 

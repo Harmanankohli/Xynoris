@@ -5,9 +5,16 @@ tags:
   - recommendation-systems
   - bandits-and-exploration
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Bandits & Exploration in Production
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Cold-Start Strategies](cold-start-strategies.md)
 
 ## TL;DR
 

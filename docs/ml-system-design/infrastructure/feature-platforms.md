@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - feature-platforms
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Feature Platforms
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Online-Offline Consistency](online-offline-consistency.md)
 
 ## Why Feature Platforms Exist
 

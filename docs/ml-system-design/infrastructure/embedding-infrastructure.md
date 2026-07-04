@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - embeddings
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Embedding Infrastructure
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Feature Platforms](feature-platforms.md)
 
 ## Why Embedding Infrastructure
 
@@ -294,6 +301,8 @@ Embedding infrastructure comes up when discussing **search systems**, **recommen
 2. **HNSW vs. IVF-PQ — when to use which?** — HNSW for < 100M vectors where memory is available. IVF-PQ for > 100M vectors or memory-constrained environments.
 3. **How do you handle embedding drift?** — Monitor retrieval quality metrics over time. If recall drops, re-embed with the current model.
 4. **Can you mix embedding models in one index?** — No — vectors from different models are not comparable. Use separate indexes or re-embed everything with one model.
+
+See also: [Context Windows & Embedding Comparisons](../../genai/llm-internals/context-windows.md)
 
 ## Knowledge Check
 

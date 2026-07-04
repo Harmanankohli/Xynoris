@@ -1,6 +1,7 @@
 ---
 title: "Streaming Architecture"
 tags: ["genai", "production", "streaming", "sse", "websockets", "async", "react"]
+last_reviewed: 2026-07
 ---
 
 # Streaming Architecture

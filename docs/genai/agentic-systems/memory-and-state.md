@@ -5,6 +5,7 @@ tags:
   - agentic-systems
   - memory
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Memory & State Management

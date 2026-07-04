@@ -5,6 +5,7 @@ tags:
   - framework
   - feature-engineering
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Feature Engineering at Scale

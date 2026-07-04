@@ -6,6 +6,7 @@ tags:
   - sliding-window
   - "difficulty: easy"
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Fixed & Variable Window Problems

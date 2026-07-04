@@ -4,9 +4,16 @@ tags:
   - genai
   - llm-internals
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Mixture of Experts (MoE)
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Transformers](../../deep-learning/architectures/transformers.md)
+    - [Attention Variants](attention-variants.md)
 
 ## TL;DR
 

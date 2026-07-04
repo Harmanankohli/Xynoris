@@ -5,6 +5,7 @@ tags:
   - "difficulty: beginner"
   - "company: google"
   - "company: openai"
+last_reviewed: 2026-07
 ---
 
 # Activation Functions
@@ -224,6 +225,12 @@ print("Softmax (per sample):", Activations.softmax(z))
 - **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md)
 - **Related:** [Backpropagation](./backpropagation.md) (activation derivatives drive gradient flow), [Weight Initialization](./weight-initialization.md) (initialization must match activation)
 - **Next:** [Batch Normalization](../optimization/batch-normalization.md), [Transformers](../architectures/transformers.md)
+
+## Where to go next
+
+- Continue your journey with [Batch Normalization](../optimization/batch-normalization.md)
+- Explore [Weight Initialization](weight-initialization.md)
+- See [Loss Functions](loss-functions.md)
 
 ## Knowledge Check
 

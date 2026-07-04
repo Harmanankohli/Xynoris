@@ -1,0 +1,257 @@
+---
+title: "RAG vs. Fine-Tuning"
+tags:
+  - genai
+  - comparisons
+  - rag
+  - fine-tuning
+  - "difficulty: intermediate"
+  - "company: meta"
+  - "company: google"
+  - "company: microsoft"
+last_reviewed: 2026-07
+---
+
+# RAG vs. Fine-Tuning
+
+## TL;DR
+
+**RAG for knowledge, fine-tuning for behavior.** RAG retrieves external information at inference time — best when knowledge changes frequently, you need source citations, or you want to avoid hallucination. Fine-tuning modifies the model's weights — best when you need a specific output style, domain-specific reasoning, or reduced latency. Many production systems combine both: a fine-tuned model with RAG for knowledge retrieval.
+
+## Intuition
+
+Imagine training a doctor:
+
+- **Fine-tuning** is like going to medical school — the doctor internalizes knowledge and reasoning patterns. They're fast but their knowledge has a cutoff date.
+- **RAG** is like giving the doctor a medical reference library — they look up information as needed. They're always current but slower, and they need to cite their sources.
+- **Both** is like a doctor who went to medical school AND has a reference library — they have strong baseline reasoning plus access to the latest research.
+
+## Decision Flowchart
+
+```mermaid
+graph TD
+    A[Need to customize LLM?] --> B{Does the knowledge change frequently?}
+    B -->|Yes| C[RAG]
+    B -->|No| D{Do you need a specific output style/format?}
+    D -->|Yes| E{Do you also need up-to-date knowledge?}
+    D -->|No| F{Do you need source citations?}
+    E -->|Yes| G[Both: Fine-tune + RAG]
+    E -->|No| H[Fine-tuning]
+    F -->|Yes| C
+    F -->|No| I{Is latency critical?}
+    I -->|Yes| H
+    I -->|No| C
+```
+
+## Comparison Table
+
+| Dimension | RAG | Fine-Tuning | Both |
+|-----------|-----|-------------|------|
+| **Cost setup** | Low (index documents) | High (GPU training) | Highest |
+| **Cost per query** | Higher (retrieval + generation) | Lower (generation only) | Medium |
+| **Latency** | Higher (retrieval step) | Lower (no retrieval) | Medium |
+| **Knowledge freshness** | Real-time (update index) | Static (retrain needed) | Real-time |
+| **Hallucination risk** | Lower (grounded in sources) | Higher (model may confabulate) | Lowest |
+| **Customization depth** | Shallow (context only) | Deep (behavior change) | Deepest |
+| **Data requirements** | Documents to index | Training examples (Q&A pairs) | Both |
+| **Time to deploy** | Hours | Days–weeks | Weeks |
+| **Maintenance** | Update index | Retrain periodically | Both |
+| **Source citations** | Native (retrieved docs) | Not possible | Native |
+
+## When to Use RAG
+
+- **Knowledge changes frequently:** Product docs, company policies, news
+- **Source citations required:** Legal, medical, compliance
+- **Large knowledge base:** Millions of documents, too large to fine-tune on
+- **Low setup cost:** You have documents but few training examples
+- **Reducing hallucination:** Grounding responses in retrieved evidence
+
+## When to Use Fine-Tuning
+
+- **Specific output style:** JSON format, specific tone, structured responses
+- **Domain-specific reasoning:** Medical diagnosis, legal analysis, code generation
+- **Latency critical:** No time for retrieval step
+- **Behavior change:** The model needs to "think" differently, not just "know" more
+- **Consistent formatting:** Every response must follow a specific schema
+
+## When to Combine Both
+
+- **Customer support:** Fine-tune for tone and response format + RAG for product knowledge
+- **Legal analysis:** Fine-tune for legal reasoning patterns + RAG for case law
+- **Medical Q&A:** Fine-tune for clinical reasoning + RAG for latest research
+- **Code generation:** Fine-tune for coding style + RAG for internal API documentation
+
+## Cost Analysis
+
+For a realistic enterprise scenario (10,000 queries/day):
+
+| Approach | Setup Cost | Monthly Cost | Latency |
+|----------|-----------|-------------|---------|
+| RAG (OpenAI embeddings + GPT-4) | $500 (indexing) | $3,000 (API) | 2–5s |
+| Fine-tuned GPT-3.5 | $2,000 (training) | $1,500 (API) | 0.5–1s |
+| Fine-tuned Llama 3 8B (self-hosted) | $500 (training) | $800 (GPU) | 0.3–0.8s |
+| RAG + fine-tuned model | $2,500 | $2,000 | 1–3s |
+
+## Emerging Alternatives
+
+- **Long-context models:** Gemini's 1M context window can fit entire knowledge bases, reducing RAG need
+- **Graph RAG:** Knowledge graph-enhanced retrieval for complex multi-hop questions
+- **Cached fine-tuning:** Fine-tune on common queries, use RAG for rare ones
+- **Retrieval-augmented fine-tuning:** Train the model to use retrieved context effectively
+
+## Code Implementation
+
+### Simple RAG Pipeline
+
+```python
+from openai import OpenAI
+import numpy as np
+
+class SimpleRAG:
+    def __init__(self, documents: list[str]):
+        self.client = OpenAI()
+        self.documents = documents
+        self.embeddings = self._embed(documents)
+
+    def _embed(self, texts: list[str]) -> np.ndarray:
+        response = self.client.embeddings.create(
+            input=texts, model="text-embedding-3-small"
+        )
+        return np.array([e.embedding for e in response.data])
+
+    def retrieve(self, query: str, k: int = 3) -> list[str]:
+        query_emb = self._embed([query])[0]
+        similarities = np.dot(self.embeddings, query_emb)
+        top_k = np.argsort(similarities)[-k:][::-1]
+        return [self.documents[i] for i in top_k]
+
+    def answer(self, query: str) -> str:
+        context = "\n".join(self.retrieve(query))
+        response = self.client.chat.completions.create(
+            model="gpt-4",
+            messages=[
+                {"role": "system", "content": f"Answer using this context:\n{context}"},
+                {"role": "user", "content": query}
+            ]
+        )
+        return response.choices[0].message.content
+```
+
+### Fine-Tuning Preparation
+
+```python
+import json
+
+def prepare_fine_tuning_data(qa_pairs: list[dict]) -> str:
+    """Convert Q&A pairs to OpenAI fine-tuning format."""
+    examples = []
+    for pair in qa_pairs:
+        examples.append(json.dumps({
+            "messages": [
+                {"role": "system", "content": "You are a helpful assistant."},
+                {"role": "user", "content": pair["question"]},
+                {"role": "assistant", "content": pair["answer"]}
+            ]
+        }))
+    return "\n".join(examples)
+
+# Example
+data = [
+    {"question": "What is RAG?", "answer": "RAG retrieves external documents..."},
+    {"question": "When to fine-tune?", "answer": "Fine-tune when you need..."},
+]
+print(prepare_fine_tuning_data(data))
+```
+
+## Common Mistakes
+
+!!! warning "Watch Out"
+    - **Mistake:** Using RAG when you need behavior change. RAG adds knowledge but doesn't change how the model reasons or formats output.
+    - **Mistake:** Fine-tuning when knowledge changes daily. Fine-tuned models have static knowledge — retraining is expensive.
+    - **Mistake:** Ignoring retrieval quality. A RAG system is only as good as its retrieval — bad retrieval means bad answers.
+    - **Mistake:** Not evaluating both approaches. Always benchmark RAG vs. fine-tuning on your specific task before deciding.
+    - **Mistake:** Combining both without clear rationale. Adding RAG to a fine-tuned model adds latency and cost — only do it when you need both behavior AND knowledge.
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - Clear mental model: RAG for knowledge, fine-tuning for behavior
+    - Decision framework: what questions to ask to choose between them
+    - Cost awareness: setup cost, per-query cost, maintenance burden
+    - Real-world experience: you've built one or both
+    - Nuance: when to combine both, emerging alternatives
+
+**Common question phrasings:**
+
+- "Your company wants to build a customer support chatbot that answers questions about your product docs. Would you use RAG or fine-tuning?"
+- "When would you fine-tune a model instead of using RAG?"
+- "How would you reduce hallucination in a RAG system?"
+- "What are the trade-offs between RAG and long-context models?"
+
+## Connections
+
+- **Related:** [RAG Fundamentals](../rag/rag-fundamentals.md) — how RAG works
+- **Related:** [Fine-Tuning Overview](../../nlp/fine-tuning/full-fine-tuning.md) — how fine-tuning works
+- **Related:** [LoRA/PEFT](../../nlp/fine-tuning/lora-peft.md) — parameter-efficient fine-tuning
+- **Related:** [Production Patterns](../production-patterns/index.md) — production considerations
+- **Next:** [Open vs. Closed Models](open-vs-closed-models.md) — another key decision
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[
+  {
+    "question": "When should you choose RAG over fine-tuning?",
+    "options": [
+      "When you need a specific output format",
+      "When knowledge changes frequently and you need source citations",
+      "When latency is the top priority",
+      "When you have millions of training examples"
+    ],
+    "correct": 1,
+    "explanation": "RAG is best when knowledge is dynamic (update the index), you need citations (retrieved docs are the source), and you want to reduce hallucination (grounded in evidence)."
+  },
+  {
+    "question": "What is the main advantage of fine-tuning over RAG?",
+    "options": [
+      "Lower setup cost",
+      "Deeper customization of model behavior and output style",
+      "Better source citations",
+      "Real-time knowledge updates"
+    ],
+    "correct": 1,
+    "explanation": "Fine-tuning changes the model'\''s weights, enabling deep changes in behavior, reasoning patterns, and output format — not just adding context."
+  },
+  {
+    "question": "When would you combine RAG and fine-tuning?",
+    "options": [
+      "Never — they are mutually exclusive",
+      "When you need specific output style AND up-to-date knowledge",
+      "Only when you have unlimited budget",
+      "Only for research purposes"
+    ],
+    "correct": 1,
+    "explanation": "Combining both is common in production: fine-tune for tone/format/reasoning, use RAG for dynamic knowledge retrieval."
+  },
+  {
+    "question": "What is the main risk of fine-tuning without RAG?",
+    "options": [
+      "Higher latency",
+      "Knowledge becomes stale and model may hallucinate without grounding",
+      "Lower accuracy on training data",
+      "Increased cost"
+    ],
+    "correct": 1,
+    "explanation": "Fine-tuned models have static knowledge (cutoff date) and may confabulate answers without retrieved evidence to ground them."
+  },
+  {
+    "question": "Which emerging alternative reduces the need for RAG?",
+    "options": [
+      "Smaller models",
+      "Long-context models (e.g., Gemini 1M context) that can fit entire knowledge bases",
+      "Faster GPUs",
+      "Simpler prompts"
+    ],
+    "correct": 1,
+    "explanation": "Long-context models can process entire document collections in a single prompt, reducing the need for separate retrieval — though cost and latency trade-offs remain."
+  }
+]'></div>

@@ -7,6 +7,7 @@ tags:
   - monotonic-stack
   - "difficulty: medium"
   - "difficulty: hard"
+last_reviewed: 2026-07
 ---
 
 # Monotonic Stack

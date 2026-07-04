@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - forecasting
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Forecasting and Planning Systems

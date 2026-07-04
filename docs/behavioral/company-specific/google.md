@@ -5,6 +5,7 @@ tags:
   - company-specific
   - google
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Google Behavioral Interview

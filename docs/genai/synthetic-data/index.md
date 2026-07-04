@@ -4,6 +4,7 @@ tags:
   - genai
   - synthetic-data
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Synthetic Data & Data Flywheels

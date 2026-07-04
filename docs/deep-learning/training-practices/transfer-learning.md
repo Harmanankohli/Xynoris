@@ -6,6 +6,7 @@ tags:
   - "company: google"
   - "company: openai"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Transfer Learning
@@ -243,6 +244,12 @@ def select_finetuning_strategy(target_size, source_size):
 - [Universal Language Model Fine-tuning for Text Classification](https://arxiv.org/abs/1801.06146) — Howard & Ruder, 2018
 - [BERT: Pre-training of Deep Bidirectional Transformers](https://arxiv.org/abs/1810.04805) — Devlin et al., 2019
 - [An Image is Worth 16x16 Words: Transformers for Image Recognition](https://arxiv.org/abs/2010.11929) — Dosovitskiy et al., 2020
+
+## Where to go next
+
+- Continue your journey with [Self-Supervised Learning](self-supervised-learning.md)
+- Explore [Knowledge Distillation](knowledge-distillation.md)
+- See [Fine-Tuning Strategies](../../genai/post-training/post-training-pipeline.md)
 
 ## Knowledge Check
 

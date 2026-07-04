@@ -3,6 +3,7 @@ title: Bayesian Inference
 tags:
   - math-foundations
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Bayesian Inference
@@ -544,6 +545,12 @@ if __name__ == "__main__":
 4. Kingma, D.P. & Welling, M. (2014). "Auto-Encoding Variational Bayes." *ICLR*.
 5. Robert, C.P. (2007). *The Bayesian Choice*. Springer.
 6. Neal, R.M. (2003). "Slice Sampling." *Annals of Statistics*, 31(3), 705–767.
+
+## Where to go next
+
+- Continue your journey with [Estimation Theory](./estimation-theory.md)
+- Explore [Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)
+- See [Bayesian Methods in ML](../../ml-fundamentals/supervised-learning/naive-bayes.md)
 
 ## Knowledge Check
 

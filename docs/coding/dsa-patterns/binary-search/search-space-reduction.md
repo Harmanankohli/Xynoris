@@ -6,6 +6,7 @@ tags:
   - binary-search
   - "difficulty: medium"
   - "difficulty: hard"
+last_reviewed: 2026-07
 ---
 
 # Search Space Reduction

@@ -4,6 +4,7 @@ tags:
   - company-guides
   - elevenlabs
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # ElevenLabs Interview Guide

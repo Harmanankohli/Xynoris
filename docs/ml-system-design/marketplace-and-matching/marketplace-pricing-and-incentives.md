@@ -5,6 +5,7 @@ tags:
   - marketplace
   - pricing
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Marketplace Pricing and Incentives

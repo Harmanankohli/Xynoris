@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - search-ranking
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Search & Ranking Systems
 

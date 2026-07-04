@@ -7,9 +7,15 @@ tags:
   - moe
   - routing
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # MoE Router from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Mixture of Experts](../../genai/llm-internals/mixture-of-experts.md)
 
 ## TL;DR
 

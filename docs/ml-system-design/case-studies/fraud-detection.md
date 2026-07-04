@@ -5,6 +5,7 @@ tags:
   - case-studies
   - fraud-detection
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Design a Fraud Detection System

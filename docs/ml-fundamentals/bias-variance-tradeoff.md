@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - bias-variance
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Bias-Variance Tradeoff
@@ -199,6 +200,13 @@ for degree in [1, 3, 5, 15]:
 - **[Regularization](regularization.md)**: Explicitly controls the bias-variance tradeoff by penalizing model complexity.
 - **[Cross-Validation](cross-validation.md)**: The practical tool for detecting bias (high error everywhere) vs. variance (train-val gap).
 - **[Hyperparameter Tuning](hyperparameter-tuning.md)**: Finding the optimal complexity that balances bias and variance.
+
+## Where to go next
+
+- Continue your journey with [Regularization Techniques](regularization.md)
+- Explore [Cross-Validation Strategies](cross-validation.md)
+- Dive into [Model Complexity & Overfitting](../deep-learning/training-practices/dropout-regularization.md)
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 ## Knowledge Check
 

@@ -5,6 +5,7 @@ tags:
   - supervised-learning
   - decision-trees
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Decision Trees & Random Forests
@@ -276,6 +277,11 @@ class RandomForestScratch:
 - **[Linear Regression](./linear-regression.md)** — Decision trees partition the feature space non-linearly, unlike linear models.
 - **[Logistic Regression](./logistic-regression.md)** — Both are classifiers; trees handle non-linear boundaries naturally, logistic regression requires feature engineering.
 - **[Support Vector Machines](./svms.md)** — SVMs with RBF kernel also handle non-linear boundaries but in a continuous way vs. the axis-aligned splits of trees.
+
+## Where to go next
+
+- Continue your journey with [Gradient Boosting](./gradient-boosting.md)
+- Explore [Ensemble Methods & Random Forests](../comparisons/boosting-vs-deep-learning.md)
 
 ## Knowledge Check
 

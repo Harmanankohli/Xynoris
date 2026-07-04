@@ -7,6 +7,7 @@ tags:
   - binary-tree
   - bst
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Trees

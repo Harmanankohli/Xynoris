@@ -4,6 +4,7 @@ tags:
   - company-guides
   - mistral
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Mistral AI Interview Guide

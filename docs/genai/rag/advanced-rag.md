@@ -5,6 +5,7 @@ tags:
   - rag
   - advanced-rag
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Advanced RAG

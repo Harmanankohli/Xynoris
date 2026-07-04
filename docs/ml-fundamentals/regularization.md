@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - regularization
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Regularization
@@ -241,6 +242,12 @@ print(f"Lasso non-zero weights: {np.sum(np.abs(lasso.weights) > 1e-6)}")
 - **[Probabilistic Foundations](probabilistic-foundations.md)**: Regularization corresponds to MAP estimation with specific priors (Gaussian for L2, Laplace for L1).
 - **[Multivariable Calculus](../math-foundations/calculus/multivariable-calculus.md)**: Lagrange multipliers and constrained optimization — regularization is equivalent to constrained optimization with a norm ball.
 - **[Estimation Theory](../math-foundations/probability-statistics/estimation-theory.md)**: Formal proof that MLE + L2 = MAP with Gaussian prior.
+
+## Where to go next
+
+- Continue your journey with [Dropout & Regularization in Deep Learning](../deep-learning/training-practices/dropout-regularization.md)
+- Explore [Optimization & Regularization](../ml-system-design/framework/model-selection-and-training.md)
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 ## Knowledge Check
 

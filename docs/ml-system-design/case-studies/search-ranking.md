@@ -5,6 +5,7 @@ tags:
   - case-studies
   - search-ranking
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Design a Search Ranking System

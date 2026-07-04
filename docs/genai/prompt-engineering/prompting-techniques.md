@@ -4,6 +4,7 @@ tags:
   - genai
   - prompt-engineering
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Prompting Techniques

@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - knn
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # KNN from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Bias-Variance Tradeoff](../../ml-fundamentals/bias-variance-tradeoff.md)
 
 ## TL;DR
 

@@ -7,6 +7,7 @@ tags:
   - "company: microsoft"
   - "company: meta"
   - "company: google"
+last_reviewed: 2026-07
 ---
 
 # LoRA & PEFT Methods

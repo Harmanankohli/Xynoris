@@ -6,6 +6,7 @@ tags:
   - arrays
   - prefix-sum
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Array Manipulation

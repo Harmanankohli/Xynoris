@@ -5,6 +5,7 @@ tags:
   - mock-interviews
   - fraud-detection
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # 30-Min Walkthrough: Real-Time Fraud Detection
 

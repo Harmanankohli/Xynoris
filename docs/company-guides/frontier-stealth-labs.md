@@ -4,6 +4,7 @@ tags:
   - company-guides
   - frontier-stealth-labs
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Frontier Stealth Labs Interview Guide

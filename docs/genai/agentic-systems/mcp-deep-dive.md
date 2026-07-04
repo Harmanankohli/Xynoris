@@ -5,6 +5,7 @@ tags:
   - agentic-systems
   - mcp
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # MCP Protocol Deep Dive

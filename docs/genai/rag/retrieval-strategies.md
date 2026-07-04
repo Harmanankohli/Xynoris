@@ -5,6 +5,7 @@ tags:
   - rag
   - retrieval
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Retrieval Strategies

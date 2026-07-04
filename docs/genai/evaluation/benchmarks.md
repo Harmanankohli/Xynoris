@@ -5,6 +5,7 @@ tags:
   - evaluation
   - benchmarks
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Benchmarks (MMLU, HumanEval, GPQA, and More)

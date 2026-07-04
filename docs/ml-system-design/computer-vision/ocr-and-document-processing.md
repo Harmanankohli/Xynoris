@@ -5,6 +5,7 @@ tags:
   - computer-vision
   - ocr
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # OCR and Document Processing

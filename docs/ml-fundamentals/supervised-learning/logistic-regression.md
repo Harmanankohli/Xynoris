@@ -5,6 +5,7 @@ tags:
   - supervised-learning
   - logistic-regression
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Logistic Regression
@@ -209,6 +210,12 @@ print(f"Accuracy: {model.score(X_test, y_test):.4f}")
 - **[Naive Bayes](./naive-bayes.md)** — Both are linear classifiers. Naive Bayes makes stronger assumptions (feature independence) but can be better with small data.
 - **[Support Vector Machines](./svms.md)** — SVMs find a decision boundary with maximum margin; logistic regression finds one that maximizes likelihood.
 - **[Decision Trees](./decision-trees-random-forests.md)** — Trees capture non-linear boundaries that logistic regression cannot without feature engineering.
+
+## Where to go next
+
+- Continue your journey with [Support Vector Machines](./svms.md)
+- Explore [Naive Bayes Classifier](./naive-bayes.md)
+- See [Evaluation Metrics](../evaluation-metrics/classification-metrics.md)
 
 ## Knowledge Check
 

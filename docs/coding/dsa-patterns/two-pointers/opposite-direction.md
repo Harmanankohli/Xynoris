@@ -6,6 +6,7 @@ tags:
   - two-pointers
   - "difficulty: easy"
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Opposite Direction Two Pointers

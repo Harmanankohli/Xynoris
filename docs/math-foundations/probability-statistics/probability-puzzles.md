@@ -5,6 +5,7 @@ tags:
   - probability
   - interview-puzzles
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Probability Puzzles
@@ -585,3 +586,9 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 - **[Distributions](distributions.md)**: Many puzzles involve specific distributions (geometric, hypergeometric, uniform).
 - **[Bayesian Inference](bayesian-inference.md)**: Bayes' theorem puzzles are foundational to Bayesian thinking.
 - **[Estimation Theory](estimation-theory.md)**: The German tank problem connects to MLE and unbiased estimation.
+
+## Where to go next
+
+- Continue your journey with [Probability Fundamentals](probability-fundamentals.md)
+- Explore [Distributions](distributions.md)
+- See [Hypothesis Testing](hypothesis-testing.md)

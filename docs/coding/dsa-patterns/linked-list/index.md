@@ -5,6 +5,7 @@ tags:
   - dsa
   - linked-list
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Linked List

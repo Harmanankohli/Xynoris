@@ -4,6 +4,7 @@ tags:
   - company-guides
   - amazon
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Amazon ML Interview Guide

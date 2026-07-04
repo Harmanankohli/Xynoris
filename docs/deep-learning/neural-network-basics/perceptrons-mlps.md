@@ -5,6 +5,7 @@ tags:
   - "difficulty: beginner"
   - "company: google"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Perceptrons & MLPs
@@ -219,6 +220,12 @@ output = mlp.forward(X)       # shape: (1, 32)
 - **Prerequisite:** [Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md), [Logistic Regression](../../ml-fundamentals/supervised-learning/logistic-regression.md)
 - **Related:** [Activation Functions](./activation-functions.md), [Backpropagation](./backpropagation.md), [Weight Initialization](./weight-initialization.md)
 - **Next:** [CNNs](../architectures/cnns.md), [Transformers](../architectures/transformers.md)
+
+## Where to go next
+
+- Continue your journey with [Activation Functions](activation-functions.md)
+- Explore [Backpropagation](backpropagation.md)
+- See [Weight Initialization](weight-initialization.md)
 
 ## Knowledge Check
 

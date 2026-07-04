@@ -5,6 +5,7 @@ tags:
   - nlp-systems
   - machine-translation
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Machine Translation System
 

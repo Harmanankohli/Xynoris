@@ -5,6 +5,7 @@ tags:
   - dsa
   - two-pointers
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Two Pointers

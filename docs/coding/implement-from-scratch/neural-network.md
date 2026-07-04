@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - neural-network
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Implement a Neural Network from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Perceptrons & MLPs](../../deep-learning/neural-network-basics/perceptrons-mlps.md)
 
 A feedforward neural network with one hidden layer is the minimum viable deep learning model. Implementing it from scratch tests your understanding of forward propagation, backpropagation, and the chain rule -- the core mechanics behind all deep learning.
 

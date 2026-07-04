@@ -4,6 +4,7 @@ tags:
   - study-plans
   - career-tracks
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Role-Based Study Tracks
@@ -41,7 +42,7 @@ ML Engineers build and deploy ML systems that serve real users. You own the full
 | **ML Fundamentals** | **Must-do** | Bias-variance, regularization, cross-validation, evaluation metrics, feature engineering |
 | **Deep Learning** | **Should-do** | Transformers, training practices, optimization — focus on practical knowledge |
 | **ML System Design** | **Must-do** | Recommendation systems, search ranking, fraud detection, ads — practice 10+ case studies |
-| **GenAI / LLM** | **Should-do** | RAG, prompt engineering, LLM serving, production patterns — growing importance |
+| **GenAI / LLM** | **Should-do** | RAG, prompt engineering, LLM serving, production patterns, MCP/A2A agent protocols, agentic systems — growing importance |
 | **Math Foundations** | **Should-do** | Probability, linear algebra basics, gradient computation — focus on what comes up in interviews |
 | **Behavioral** | **Must-do** | 5+ STAR stories covering ownership, impact, collaboration |
 | **NLP** | **Skip** (unless NLP role) | Focus on fundamentals only if the role is NLP-specific |
@@ -51,7 +52,7 @@ ML Engineers build and deploy ML systems that serve real users. You own the full
 ### Study Plan Pointers
 
 - **4-week plan**: Follow weeks 1–3 (ML fundamentals + coding), skip deep NLP/GenAI unless your role requires it. Spend week 4 on system design case studies.
-- **8-week plan**: Follow fully, but compress the GenAI section and expand system design practice.
+- **8-week plan**: Follow fully, but compress the GenAI section and expand system design practice. Add [MCP/A2A Protocols](../genai/agentic-systems/mcp-a2a-protocols.md) and [Coding Agents](../genai/agentic-systems/coding-agents.md) to your agentic systems study.
 - **12-week plan**: Ideal timeline — follow fully with extra system design practice in weeks 8–10.
 
 ---

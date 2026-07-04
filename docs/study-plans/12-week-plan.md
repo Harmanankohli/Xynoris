@@ -4,6 +4,7 @@ tags:
   - study-plans
   - relaxed-plan
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # 12-Week Relaxed Study Plan
 
@@ -186,6 +187,18 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity �
 
 ---
 
+### Week 10 (Extended) — Content Gaps: Advanced Topics
+
+In addition to the core case studies above, spend extra time this week on content-gaps advanced topics that differentiate strong candidates:
+
+- [Research Papers](../resources/papers-to-read.md) — read 2-3 papers deeply and write a summary for each
+- [Causal Inference](../ml-fundamentals/causal-inference/causal-inference-fundamentals.md) — DAGs, confounders, do-calculus, uplift modeling
+- [Active Learning & Weak Supervision](../ml-fundamentals/active-learning-weak-supervision.md) — Label efficiency when data is scarce
+- [Privacy-Preserving ML](../ml-fundamentals/privacy-preserving-ml.md) — Differential privacy, federated learning
+- [Model Explainability](../ml-fundamentals/model-explainability.md) — SHAP, LIME, feature attribution methods
+
+---
+
 ## Weeks 11-12: Coding, Behavioral & Mock Interviews
 
 ### Week 11 — Coding Polish & Behavioral Prep
@@ -200,6 +213,16 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity �
 | **Day 66** | Behavioral — Company Specific | Read [company-specific behavioral page](../behavioral/company-specific/google.md) (replace with your target), adapt your STAR stories to the company's values |
 
 **Week 11 Checkpoint:** Can you solve a medium LeetCode problem in under 25 minutes? Do you have 6 polished STAR stories that cover different competencies?
+
+### Week 12 (Extended) — Content Gaps: Agentic Systems & Advanced GenAI
+
+In addition to the mock schedule below, weave in these advanced GenAI topics during the rest of your study time this week:
+
+- [MCP & A2A Protocols](../genai/agentic-systems/mcp-a2a-protocols.md) — Model Context Protocol and Agent-to-Agent protocol deep dives
+- [Computer Use Agents](../genai/agentic-systems/computer-use-agents.md) — Agents that interact with GUI environments
+- [Coding Agents](../genai/agentic-systems/coding-agents.md) — AI-assisted software development patterns
+- [Reasoning & RL](../genai/reasoning/index.md) — Chain-of-thought, test-time compute, RL for reasoning
+- [Post-Training Pipeline](../genai/post-training/post-training-pipeline.md) — Full alignment pipeline from SFT to preference optimization
 
 ### Week 12 — Mock Interviews & Final Review
 

@@ -5,6 +5,7 @@ tags:
   - prompt-engineering
   - few-shot
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Few-Shot Prompting

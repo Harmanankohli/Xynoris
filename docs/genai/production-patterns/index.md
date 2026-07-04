@@ -4,6 +4,7 @@ tags:
   - genai
   - production
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Production LLM Patterns

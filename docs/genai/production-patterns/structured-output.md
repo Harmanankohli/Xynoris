@@ -1,6 +1,7 @@
 ---
 title: "Structured Output & Constrained Decoding"
 tags: ["genai", "production", "structured-output", "json-mode", "constrained-decoding", "function-calling"]
+last_reviewed: 2026-07
 ---
 
 # Structured Output & Constrained Decoding

@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - linear-regression
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Implement Linear Regression from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Perceptrons & MLPs](../../deep-learning/neural-network-basics/perceptrons-mlps.md)
 
 Linear regression predicts a continuous output by learning a linear relationship between input features and a target variable. It is the "hello world" of ML implementations and the foundation for understanding gradient-based optimization.
 

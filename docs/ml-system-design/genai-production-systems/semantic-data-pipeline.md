@@ -5,9 +5,16 @@ tags:
   - genai
   - data-pipeline
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Semantic Data Pipeline (LLM-Powered)
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Synthetic Data Generation](../../genai/synthetic-data/synthetic-data-generation.md)
 
 ## Problem Statement
 

@@ -1,9 +1,15 @@
 ---
 title: Diffusion Models
 tags: [multimodal, diffusion, ddpm, stable-diffusion, unet, dit, classifier-free-guidance, ddim]
+last_reviewed: 2026-07
 ---
 
 # Diffusion Models
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Autoencoders & VAEs](../../deep-learning/architectures/autoencoders-vaes.md)
 
 ## TL;DR
 

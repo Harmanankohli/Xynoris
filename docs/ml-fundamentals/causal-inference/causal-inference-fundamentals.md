@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - causal-inference
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Causal Inference Fundamentals
@@ -305,6 +306,12 @@ No observational method is guaranteed to be unbiased. **Sensitivity analysis** a
 - **[A/B Testing](../../ml-system-design/model-serving/ab-testing.md)** — Randomized experiments are the gold standard for causal inference. Observational methods are what you use when experiments aren't possible.
 - **[Advanced Experimentation](../../ml-system-design/framework/advanced-experimentation.md)** — Variance reduction (CUPED), sequential testing, and interference are extensions of the experimental framework.
 - **[Bias and Fairness](../../genai/guardrails-safety/bias-fairness.md)** — Causal reasoning is central to fairness: is a protected attribute causing different outcomes, or is it mediated through legitimate factors?
+
+## Where to go next
+
+- Continue your journey with [Uplift Modeling](uplift-modeling.md)
+- Explore [A/B Testing at Scale](../../ml-system-design/model-serving/ab-testing.md)
+- See [Causal Reasoning in ML](../../ml-system-design/framework/evaluation-and-experimentation.md)
 
 ## Knowledge Check
 

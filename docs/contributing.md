@@ -3,6 +3,7 @@ title: Contributing
 tags:
   - contributing
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Contributing to EpochZero
@@ -155,6 +156,39 @@ Every concept page must meet these standards:
 - [ ] Links to related pages on the site
 - [ ] All math renders correctly
 - [ ] All code blocks are syntactically valid
+
+## Cross-References
+
+### Prerequisites
+
+Every advanced page should include a prerequisite admonition after the frontmatter and H1, before the TL;DR:
+
+```markdown
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Attention Mechanisms](../deep-learning/architectures/attention.md)
+    - [Transformer Architecture](../deep-learning/architectures/transformers.md)
+```
+
+Use the `prerequisite` admonition type (styled with a blue info theme). Only add prerequisites where the page genuinely requires prior reading — do not add prerequisites to introductory/index pages.
+
+### "Where to Go Next"
+
+Foundational pages should include a "Where to go next" footer at the bottom:
+
+```markdown
+!!! tip "Where to go next"
+    Now that you understand [topic], explore:
+
+    - [Advanced topic A](link) — builds directly on this
+    - [System Design: X](link) — see this concept applied at scale
+    - [Implement from Scratch: X](link) — code it yourself
+```
+
+### Connections Section
+
+Every page must include a "Connections" section linking to 3–5 related pages. Prefer deep links (to specific sections) over top-level index links.
 
 ## Submitting Content
 

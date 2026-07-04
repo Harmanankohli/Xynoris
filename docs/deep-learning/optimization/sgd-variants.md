@@ -5,6 +5,7 @@ tags:
   - optimization
   - sgd
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # SGD Variants
@@ -190,6 +191,12 @@ class SGDMomentum:
 - **[Batch Normalization](./batch-normalization.md)**: BatchNorm smooths the loss landscape, which reduces the benefit of momentum but makes SGD more stable.
 - **[Weight Initialization](../neural-network-basics/weight-initialization.md)**: Poor initialization creates exploding/vanishing gradients that momentum alone cannot fix.
 - **[Derivatives & Gradients](../../math-foundations/calculus/derivatives-gradients.md)**: Gradient computation, chain rule, and directional derivatives — the mathematical foundation that SGD builds on.
+
+## Where to go next
+
+- Continue your journey with [Adam & Adaptive Optimizers](adam-and-beyond.md)
+- Explore [Learning Rate Schedules](learning-rate-schedules.md)
+- See [Backpropagation](../neural-network-basics/backpropagation.md)
 
 ## Knowledge Check
 

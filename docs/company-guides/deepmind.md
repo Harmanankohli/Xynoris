@@ -4,6 +4,7 @@ tags:
   - company-guides
   - deepmind
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # DeepMind Interview Guide

@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - edge-ml
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Edge and On-Device ML
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Data Quality Systems](data-quality-systems.md)
 
 ## Why Edge ML
 

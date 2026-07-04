@@ -5,6 +5,7 @@ tags:
   - mock-interviews
   - ai-agents
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # 45-Min Walkthrough: AI Agent Platform for Customer Service
 

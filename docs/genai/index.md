@@ -3,6 +3,7 @@ title: Generative AI
 tags:
   - genai
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Generative AI
@@ -11,6 +12,13 @@ The definitive GenAI interview prep section — from LLM internals to production
 
 !!! tip "Preparing for a GenAI Interview at a Big Tech Company?"
     See [Company Interview Guides](../company-guides/index.md) — each big tech guide (Google, Meta, Microsoft, Amazon, Apple, Netflix, TikTok/ByteDance, NVIDIA) now includes GenAI-specific technical topics, preparation checklists, and quiz questions tailored to each company's GenAI products and infrastructure.
+
+## Recently Added
+
+- [Continuous Batching](inference-optimization/continuous-batching.md) — Iteration-level scheduling to maximize GPU utilization during LLM serving
+- [Mixture of Experts](llm-internals/mixture-of-experts.md) — Sparse MoE architecture, routing mechanisms, and load balancing
+- [GenAI Production Systems](../ml-system-design/genai-production-systems/index.md) — Full system designs for conversational AI, guardrails, multi-agent orchestration, fine-tuning platforms, and more
+- [GenAI Case Studies](../ml-system-design/genai-case-studies/index.md) — End-to-end designs for RAG enterprise search, code generation, AI agent platforms, and LLM gateways
 
 ## Sections
 

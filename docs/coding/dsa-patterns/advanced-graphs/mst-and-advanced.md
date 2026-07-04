@@ -8,6 +8,7 @@ tags:
   - topological-sort
   - "difficulty: medium"
   - "difficulty: hard"
+last_reviewed: 2026-07
 ---
 
 # MST & Advanced Graph Problems

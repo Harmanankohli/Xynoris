@@ -5,9 +5,15 @@ tags:
   - genai
   - mcp
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # MCP Server from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [MCP Deep Dive](../../genai/agentic-systems/mcp-deep-dive.md)
 
 ## TL;DR
 

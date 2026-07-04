@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - ads
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Ads & Monetization

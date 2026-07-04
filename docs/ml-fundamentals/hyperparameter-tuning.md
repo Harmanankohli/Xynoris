@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - hyperparameter-tuning
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Hyperparameter Tuning
@@ -299,6 +300,13 @@ def bayesian_search(X, y, model_class, param_distributions, n_iter=30, k_folds=5
 - **[Bias-Variance Tradeoff](bias-variance-tradeoff.md)**: Hyperparameters like model complexity and regularization control the bias-variance tradeoff.
 - **[Cross-Validation](cross-validation.md)**: Every hyperparameter evaluation uses CV to get a reliable score estimate.
 - **[Regularization](regularization.md)**: $\lambda$ and $\alpha$ are hyperparameters that need tuning via the methods described here.
+
+## Where to go next
+
+- Continue your journey with [Cross-Validation Techniques](cross-validation.md)
+- Explore [Optimization Algorithms](../deep-learning/optimization/sgd-variants.md)
+- Learn about [Automated Machine Learning](../ml-system-design/mlops/experiment-tracking.md)
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 ## Knowledge Check
 

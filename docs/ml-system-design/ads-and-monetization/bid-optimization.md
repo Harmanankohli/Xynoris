@@ -5,9 +5,16 @@ tags:
   - ads
   - bid-optimization
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Bid Optimization
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Ad Auction Design](ad-auction-design.md)
 
 ## Problem Statement
 

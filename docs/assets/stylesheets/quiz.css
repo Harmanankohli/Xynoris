@@ -335,3 +335,10 @@
 [data-md-color-scheme="slate"] .quiz-breakdown-item {
   border-bottom-color: #333;
 }
+
+/* ── Focus visible for all quiz elements ──────────────────────────────── */
+
+.quiz *:focus-visible {
+  outline: 2px solid #1565c0;
+  outline-offset: 2px;
+}

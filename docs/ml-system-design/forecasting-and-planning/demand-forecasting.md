@@ -5,6 +5,7 @@ tags:
   - forecasting
   - demand-forecasting
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Demand Forecasting System

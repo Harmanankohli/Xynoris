@@ -5,6 +5,7 @@ tags:
   - rag
   - vector-databases
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Vector Databases

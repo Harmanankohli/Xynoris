@@ -4,6 +4,7 @@ tags:
   - company-guides
   - databricks
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Databricks ML Interview Guide

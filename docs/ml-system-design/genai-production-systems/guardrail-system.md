@@ -5,9 +5,17 @@ tags:
   - genai
   - guardrails
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # LLM Guardrail System
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Content Filtering](../../genai/guardrails-safety/content-filtering.md)
+    - [Hallucination Detection](../../genai/guardrails-safety/hallucination-detection.md)
 
 ## Problem Statement
 

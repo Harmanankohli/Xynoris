@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - cross-validation
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Cross-Validation
@@ -257,6 +258,13 @@ def nested_cv(X, y, model_class, param_grid, outer_k=5, inner_k=5, scoring='accu
 - **[Bias-Variance Tradeoff](bias-variance-tradeoff.md)**: CV detects whether you have high bias (high error everywhere) or high variance (large train-val gap).
 - **[Regularization](regularization.md)**: CV is the standard method for selecting the regularization hyperparameter $\lambda$.
 - **[Hyperparameter Tuning](hyperparameter-tuning.md)**: Every hyperparameter search uses CV internally to evaluate candidate configurations.
+
+## Where to go next
+
+- Continue your journey with [Hyperparameter Tuning](hyperparameter-tuning.md)
+- Explore [Evaluation Metrics Deep Dive](evaluation-metrics/classification-metrics.md)
+- Learn about [A/B Testing at Scale](../ml-system-design/model-serving/ab-testing.md)
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 ## Knowledge Check
 

@@ -5,6 +5,7 @@ tags:
   - company-architectures
   - airbnb
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # How Airbnb Does ML

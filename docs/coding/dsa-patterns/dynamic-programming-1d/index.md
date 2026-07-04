@@ -5,6 +5,7 @@ tags:
   - dsa
   - dynamic-programming
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # 1-D Dynamic Programming

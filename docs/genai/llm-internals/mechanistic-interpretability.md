@@ -7,6 +7,7 @@ tags:
   - interpretability
   - safety
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Mechanistic Interpretability

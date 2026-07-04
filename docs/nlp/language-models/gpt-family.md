@@ -5,6 +5,7 @@ tags:
   - language-models
   - gpt
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # GPT Family
 

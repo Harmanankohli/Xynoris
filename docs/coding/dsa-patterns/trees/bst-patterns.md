@@ -6,6 +6,7 @@ tags:
   - trees
   - bst
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # BST Patterns

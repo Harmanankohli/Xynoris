@@ -7,9 +7,15 @@ tags:
   - infonce
   - embeddings
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Contrastive Embeddings from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Embedding Models](../../genai/rag/embedding-models.md)
 
 ## TL;DR
 

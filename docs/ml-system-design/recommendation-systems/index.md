@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - recommendation-systems
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Recommendation Systems
 

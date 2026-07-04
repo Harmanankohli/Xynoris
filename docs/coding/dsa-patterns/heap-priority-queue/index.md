@@ -6,6 +6,7 @@ tags:
   - heap
   - priority-queue
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Heap / Priority Queue

@@ -5,6 +5,7 @@ tags:
   - python
   - pytorch
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # PyTorch Essentials

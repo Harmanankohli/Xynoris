@@ -4,9 +4,16 @@ tags:
   - genai
   - llm-internals
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Context Windows
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Positional Encodings](positional-encodings.md)
+    - [KV-Cache](kv-cache.md)
 
 ## TL;DR
 

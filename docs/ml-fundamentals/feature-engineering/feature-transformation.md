@@ -5,6 +5,7 @@ tags:
   - "difficulty: intermediate"
   - "company: google"
   - "company: amazon"
+last_reviewed: 2026-07
 ---
 
 # Feature Transformation
@@ -287,6 +288,12 @@ Feature transformation questions test your understanding of how preprocessing ch
 - **Related:** [Handling Missing Data](handling-missing-data.md) — imputation should happen before transformation
 - **Related:** [Encoding Categorical](encoding-categorical.md) — categorical features need encoding before transformation
 - **Next:** [Clustering](../unsupervised-learning/clustering.md) — distance-based clustering is sensitive to feature scale
+
+## Where to go next
+
+- Continue your journey with [Feature Selection](feature-selection.md)
+- Explore [Encoding Categorical Variables](encoding-categorical.md)
+- See [Data Pipelines & Processing](../../ml-system-design/data-engineering/data-pipelines.md)
 
 ## Knowledge Check
 

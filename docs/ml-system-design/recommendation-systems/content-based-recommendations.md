@@ -5,8 +5,15 @@ tags:
   - recommendation-systems
   - content-based
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Content-Based Recommendations
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Embedding Infrastructure](../infrastructure/embedding-infrastructure.md)
 
 ## Problem Statement
 

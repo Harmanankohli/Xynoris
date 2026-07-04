@@ -5,6 +5,7 @@ tags:
   - mock-interviews
   - feed-ranking
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # 30-Min Walkthrough: Social Media Feed Ranking

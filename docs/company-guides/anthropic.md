@@ -4,6 +4,7 @@ tags:
   - company-guides
   - anthropic
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Anthropic Interview Guide

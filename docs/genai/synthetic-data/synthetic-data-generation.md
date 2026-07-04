@@ -5,6 +5,7 @@ tags:
   - synthetic-data
   - data-generation
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Synthetic Data Generation

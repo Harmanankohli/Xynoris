@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - marketplace
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Marketplace and Matching Systems

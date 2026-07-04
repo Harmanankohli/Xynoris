@@ -7,6 +7,7 @@ tags:
   - hashing
   - "difficulty: easy"
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Hash Map Patterns

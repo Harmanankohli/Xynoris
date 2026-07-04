@@ -5,6 +5,7 @@ tags:
   - synthetic-data
   - self-improvement
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Self-Improvement and Iterative Refinement

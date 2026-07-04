@@ -1,0 +1,178 @@
+---
+title: "Open-Source vs. Closed-Source Models"
+tags:
+  - genai
+  - comparisons
+  - model-selection
+  - "difficulty: intermediate"
+  - "company: meta"
+  - "company: google"
+last_reviewed: 2026-07
+---
+
+# Open-Source vs. Closed-Source Models
+
+## TL;DR
+
+The model spectrum ranges from fully closed (GPT-4, Claude) to weights-available (Llama, Mistral) to fully open (training data + code + weights). **Closed APIs** offer best-in-class performance with zero ops. **Open-weights self-hosted** offers data privacy, customization, and cost control at scale. The crossover point where self-hosting becomes cheaper than API calls depends on query volume, model size, and infrastructure efficiency.
+
+## Decision Flowchart
+
+```mermaid
+graph TD
+    A[Need an LLM?] --> B{Does data leave your network?}
+    B -->|No, data must stay private| C[Self-hosted open-weights]
+    B -->|Yes, API is fine| D{Do you need to fine-tune?}
+    D -->|Yes, deep customization| C
+    D -->|No| E{Query volume?}
+    E -->|Low <100K/month| F[Closed API]
+    E -->|High >1M/month| G{Have GPU infrastructure?}
+    G -->|Yes| C
+    G -->|No| H[Cost analysis needed]
+```
+
+## Comparison Table
+
+| Dimension | Closed API | Open-Weights Self-Hosted |
+|-----------|-----------|------------------------|
+| **Performance** | Best (GPT-4, Claude) | Good (Llama 3 70B) but gap closing |
+| **Cost model** | Per-token pricing | Fixed GPU cost + ops |
+| **Cost at scale** | Expensive at high volume | Cheaper at high volume |
+| **Latency control** | Limited (provider SLAs) | Full control |
+| **Data privacy** | Data leaves your network | Data stays on your infra |
+| **Customization** | Prompt engineering, fine-tuning (limited) | Full fine-tuning, architecture changes |
+| **Reliability** | Provider uptime (99.9%+) | Your ops team's reliability |
+| **Compliance** | Depends on provider | Full control |
+| **Vendor lock-in** | High | Low (switch providers easily) |
+| **Time to deploy** | Minutes | Days–weeks |
+
+## The Cost Crossover
+
+At what query volume does self-hosting become cheaper?
+
+**Example: Llama 3 70B vs. GPT-4 API**
+
+- GPT-4 API: ~$0.03/1K input tokens, ~$0.06/1K output tokens
+- Self-hosted Llama 3 70B: ~$2/hour for an A100 GPU, ~100 tokens/sec
+
+For 1M queries/day (avg 500 tokens each):
+
+- **API cost:** $30,000/month (GPT-4)
+- **Self-hosted cost:** $1,500/month (1 A100) + $500 ops = $2,000/month
+
+**Crossover: ~100K queries/month.** Below that, APIs are cheaper. Above that, self-hosting wins.
+
+## Hybrid Architectures
+
+Route between open and closed models based on query complexity:
+
+```python
+def route_query(query: str) -> str:
+    complexity = estimate_complexity(query)
+    if complexity == "high":
+        return call_gpt4(query)  # Best quality for hard questions
+    elif complexity == "medium":
+        return call_llama70b(query)  # Good quality, lower cost
+    else:
+        return call_llama8b(query)  # Fast, cheap for simple queries
+```
+
+## Licensing
+
+| Model | License | Commercial Use | Fine-Tuning | Redistribution |
+|-------|---------|---------------|-------------|----------------|
+| GPT-4 | API terms | Yes (via API) | Limited | No |
+| Claude | API terms | Yes (via API) | Limited | No |
+| Llama 3 | Meta license | Yes (with restrictions) | Yes | Yes (with conditions) |
+| Mistral | Apache 2.0 | Yes | Yes | Yes |
+| Qwen | Apache 2.0 | Yes | Yes | Yes |
+
+## Common Mistakes
+
+!!! warning "Watch Out"
+    - **Mistake:** Assuming open-source is always cheaper. At low volume, APIs are cheaper — you only pay per token, not for idle GPUs.
+    - **Mistake:** Ignoring operational burden. Self-hosting requires GPU management, scaling, monitoring, and reliability engineering.
+    - **Mistake:** Not considering hybrid approaches. Route simple queries to cheap models, complex queries to expensive ones.
+    - **Mistake:** Choosing based on benchmarks alone. Production factors (latency, cost, privacy) matter more than benchmark scores.
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - Clear decision framework, not dogma
+    - Cost awareness: know the crossover point
+    - Privacy/compliance considerations
+    - Hybrid routing as a practical solution
+    - Trade-offs, not "open is always better"
+
+**Common question phrasings:**
+
+- "Your startup needs to build an AI feature. You have limited GPU budget. How do you choose between calling Claude/GPT vs. hosting Llama?"
+- "When would you choose a closed-source model over an open-source one?"
+- "How would you design a system that routes between multiple models?"
+
+## Connections
+
+- **Related:** [Serving Frameworks](../inference-optimization/serving-frameworks.md) — how to serve open models
+- **Related:** [Model Routing](../production-patterns/model-routing.md) — routing between models
+- **Related:** [Cost Optimization](../inference-optimization/cost-optimization.md) — reducing serving costs
+- **Next:** [Agents vs. Pipelines](agents-vs-pipelines.md) — another key decision
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[
+  {
+    "question": "At approximately what query volume does self-hosting become cheaper than API calls?",
+    "options": [
+      "1K queries/month",
+      "100K queries/month",
+      "10M queries/month",
+      "Always cheaper to use APIs"
+    ],
+    "correct": 1,
+    "explanation": "The crossover point is typically around100K queries/month for a70B model vs. GPT-4 API, though this depends on token volume and GPU pricing."
+  },
+  {
+    "question": "What is the main advantage of closed-source APIs over self-hosted models?",
+    "options": [
+      "Better data privacy",
+      "Zero ops burden, best-in-class performance, instant deployment",
+      "Lower cost at scale",
+      "More customization options"
+    ],
+    "correct": 1,
+    "explanation": "Closed APIs require zero infrastructure management, offer the best model performance, and can be deployed in minutes — ideal for getting started quickly."
+  },
+  {
+    "question": "When is a hybrid architecture (routing between models) useful?",
+    "options": [
+      "Never — pick one model",
+      "When query complexity varies and you want to optimize cost/quality trade-off",
+      "Only for research",
+      "Only when you have unlimited budget"
+    ],
+    "correct": 1,
+    "explanation": "Hybrid routing sends complex queries to expensive models (GPT-4) and simple queries to cheaper models (Llama8B), optimizing cost without sacrificing quality."
+  },
+  {
+    "question": "What is the main risk of self-hosting open-source models?",
+    "options": [
+      "Lower model quality",
+      "Operational burden: GPU management, scaling, monitoring, reliability",
+      "Licensing issues",
+      "No fine-tuning support"
+    ],
+    "correct": 1,
+    "explanation": "Self-hosting requires managing GPU infrastructure, handling scaling, monitoring model performance, and ensuring reliability — significant operational overhead."
+  },
+  {
+    "question": "Which license allows the most freedom for commercial use and redistribution?",
+    "options": [
+      "Meta Llama license",
+      "Apache 2.0 (Mistral, Qwen)",
+      "OpenAI API terms",
+      "All are equivalent"
+    ],
+    "correct": 1,
+    "explanation": "Apache 2.0 is the most permissive license — it allows commercial use, fine-tuning, and redistribution with minimal restrictions."
+  }
+]'></div>

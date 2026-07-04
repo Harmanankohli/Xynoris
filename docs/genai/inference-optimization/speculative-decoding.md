@@ -7,9 +7,17 @@ tags:
   - draft-then-verify
   - acceptance-rejection
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Speculative Decoding
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Decoding Strategies](../llm-internals/decoding-strategies.md)
+    - [KV-Cache](../llm-internals/kv-cache.md)
+
 
 ## TL;DR
 

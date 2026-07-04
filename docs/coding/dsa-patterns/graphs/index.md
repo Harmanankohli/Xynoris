@@ -7,6 +7,7 @@ tags:
   - bfs
   - dfs
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Graphs

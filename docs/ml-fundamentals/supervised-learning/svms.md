@@ -5,6 +5,7 @@ tags:
   - supervised-learning
   - svms
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Support Vector Machines
@@ -287,6 +288,11 @@ class SVMScratch:
 - **[Linear Regression](./linear-regression.md)** — SVM regression (SVR) uses epsilon-insensitive loss instead of squared error.
 - **[Naive Bayes](./naive-bayes.md)** — Naive Bayes is faster and handles high dimensions differently (probabilistic vs. geometric approach).
 - **[Decision Trees](./decision-trees-random-forests.md)** — Trees produce axis-aligned boundaries; SVMs produce smooth boundaries. Trees don't need feature scaling.
+
+## Where to go next
+
+- Continue your journey with [Decision Trees & Random Forests](./decision-trees-random-forests.md)
+- Explore [Kernel Methods & Feature Transformation](../feature-engineering/feature-transformation.md)
 
 ## Knowledge Check
 

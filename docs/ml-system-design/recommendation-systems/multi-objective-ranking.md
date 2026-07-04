@@ -5,8 +5,15 @@ tags:
   - recommendation-systems
   - multi-objective-ranking
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Multi-Objective Ranking
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Feed Ranking](feed-ranking.md)
 
 ## Problem Statement
 

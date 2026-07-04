@@ -4,9 +4,15 @@ tags:
   - genai
   - decoding
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Beam Search from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Decoding Strategies](../../genai/llm-internals/decoding-strategies.md)
 
 ## TL;DR
 

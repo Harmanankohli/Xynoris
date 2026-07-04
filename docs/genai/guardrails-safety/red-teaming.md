@@ -5,6 +5,7 @@ tags:
   - guardrails-safety
   - red-teaming
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Red Teaming for LLMs

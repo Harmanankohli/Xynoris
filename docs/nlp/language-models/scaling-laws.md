@@ -5,6 +5,7 @@ tags:
   - language-models
   - scaling-laws
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Scaling Laws
 

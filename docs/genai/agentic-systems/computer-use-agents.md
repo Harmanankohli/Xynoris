@@ -8,6 +8,7 @@ tags:
   - gui-agents
   - grounding
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Computer-Use Agents

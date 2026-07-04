@@ -4,6 +4,7 @@ tags:
   - company-guides
   - openai
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # OpenAI Interview Guide

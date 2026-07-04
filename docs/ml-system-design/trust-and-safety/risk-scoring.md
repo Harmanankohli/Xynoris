@@ -5,8 +5,15 @@ tags:
   - trust-safety
   - risk-scoring
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Risk Scoring Systems
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Fraud Detection](fraud-detection-deep-dive.md)
 
 ## Problem Statement
 

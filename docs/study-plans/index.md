@@ -3,6 +3,7 @@ title: "Study Plans"
 tags:
   - study-plans
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Study Plans
 

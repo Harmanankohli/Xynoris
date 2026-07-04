@@ -5,6 +5,7 @@ tags:
   - dsa
   - backtracking
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Backtracking

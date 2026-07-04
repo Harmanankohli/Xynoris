@@ -5,8 +5,15 @@ tags:
   - recommendation-systems
   - two-tower-models
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Two-Tower Models
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Embedding Infrastructure](../infrastructure/embedding-infrastructure.md)
 
 ## Problem Statement
 
@@ -291,6 +298,8 @@ Meta's two-tower approach for Instagram and Facebook feed:
 | 18–23 min | Real Systems | Google TDM, Meta retrieval, two-tower vs cross-network |
 | 23–27 min | Extensions | Multi-task two-tower, multi-index serving, cold-start bootstrap |
 | 27–30 min | Trade-offs | Expressiveness vs speed, when dot product is insufficient |
+
+See also: [Vision-Language Models](../../genai/multimodal/vision-language-models.md) for multimodal embedding approaches
 
 ## Knowledge Check
 

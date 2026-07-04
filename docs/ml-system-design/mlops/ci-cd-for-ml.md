@@ -5,6 +5,7 @@ tags:
   - mlops
   - ci-cd
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # CI/CD for ML

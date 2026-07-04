@@ -5,6 +5,7 @@ tags:
   - optimization
   - learning-rate
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Learning Rate Schedules
@@ -239,6 +240,12 @@ class StepDecay:
 - **[Batch Normalization](./batch-normalization.md)**: BatchNorm's running statistics interact with learning rate changes — large LR changes can destabilize the running mean/variance.
 - **[Distributed Training](../training-practices/distributed-training.md)**: Large-batch training requires linear scaling of the learning rate and longer warmup.
 - **[Mixed Precision Training](../training-practices/mixed-precision.md)**: Loss scaling interacts with the learning rate — the effective step size is $\eta \cdot \text{scale\_factor}$ for gradients.
+
+## Where to go next
+
+- Continue your journey with [SGD Variants](sgd-variants.md)
+- Explore [Adam & Beyond](adam-and-beyond.md)
+- See [Hyperparameter Tuning](../../ml-fundamentals/hyperparameter-tuning.md)
 
 ## Knowledge Check
 

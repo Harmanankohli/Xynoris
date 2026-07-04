@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - kmeans
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Implement K-Means Clustering from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)
 
 K-Means is the foundational unsupervised clustering algorithm. It partitions data into K clusters by iteratively assigning points to the nearest centroid and recomputing centroids. It is simple, fast, and a frequent interview implementation task.
 

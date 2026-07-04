@@ -4,6 +4,7 @@ tags:
   - genai
   - pretraining
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Pre-training & Large-Scale Training
@@ -41,3 +42,5 @@ graph LR
 | 2 | [Data Curation](data-curation.md) | Data quality determines model quality |
 | 3 | [Training Infrastructure](training-infrastructure.md) | How to actually run training at scale |
 | 4 | [Training Dynamics](training-dynamics.md) | What happens during training, scaling laws |
+
+

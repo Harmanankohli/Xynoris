@@ -4,6 +4,7 @@ tags:
   - deep-learning
   - reinforcement-learning
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Policy Gradient Methods
@@ -341,6 +342,12 @@ print(f"PPO loss: {loss.item():.4f}")
 - **[Multi-Armed Bandits](multi-armed-bandits.md)** — Contextual bandits are one-step MDPs; policy gradient methods apply to them directly.
 - **[Preference Optimization](../../genai/post-training/preference-optimization-advanced.md)** — DPO (Direct Preference Optimization) reformulates RLHF without PPO, avoiding the reward model entirely. Understanding PPO helps you understand what DPO is replacing.
 - **[RLHF Pipeline](../../genai/post-training/post-training-pipeline.md)** — The full post-training pipeline that uses PPO as one of its stages.
+
+## Where to go next
+
+- Continue your journey with [RL Fundamentals](rl-fundamentals.md)
+- Explore [Multi-Armed Bandits](multi-armed-bandits.md)
+- See [Preference Optimization](../../genai/post-training/preference-optimization-advanced.md)
 
 ## Knowledge Check
 

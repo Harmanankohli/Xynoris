@@ -4,6 +4,7 @@ tags:
   - genai
   - pretraining
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Pre-training Objectives

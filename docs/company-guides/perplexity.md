@@ -4,6 +4,7 @@ tags:
   - company-guides
   - perplexity
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Perplexity Interview Guide

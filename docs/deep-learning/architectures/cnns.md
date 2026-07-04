@@ -5,6 +5,7 @@ tags:
   - architectures
   - cnns
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Convolutional Neural Networks
@@ -246,6 +247,12 @@ def max_pool2d(X, pool_size=2, stride=2):
 - **[Attention Mechanisms](attention-mechanisms.md)**: Convolution can be viewed as a restricted form of attention with a fixed local window.
 - **[Regularization](../../ml-fundamentals/regularization.md)**: Dropout, weight decay, and data augmentation are critical for training deep CNNs.
 - **[Data Augmentation](../training-practices/data-augmentation.md)**: CNNs benefit enormously from augmentation strategies like random crops, flips, and color jitter.
+
+## Where to go next
+
+- Continue your journey with [Transformers for Vision](transformers.md)
+- Explore [Attention Mechanisms](attention-mechanisms.md)
+- See [Data Augmentation Techniques](../training-practices/data-augmentation.md)
 
 ## Knowledge Check
 

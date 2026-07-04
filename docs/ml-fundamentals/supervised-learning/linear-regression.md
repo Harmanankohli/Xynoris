@@ -5,6 +5,7 @@ tags:
   - supervised-learning
   - linear-regression
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Linear Regression
@@ -210,6 +211,12 @@ print(f"Bias: {bias:.3f}, Weights: {weights}")
 - **[Logistic Regression](./logistic-regression.md)** — Extends linear regression to classification via the sigmoid function.
 - **[Gradient Boosting](./gradient-boosting.md)** — Decision trees can capture non-linearities that linear regression misses.
 - **[Support Vector Machines](./svms.md)** — SVR uses a similar linear model for regression with a different loss function (epsilon-insensitive).
+
+## Where to go next
+
+- Continue your journey with [Logistic Regression](./logistic-regression.md)
+- Explore [Regularization Techniques](../regularization.md)
+- For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
 
 ## Knowledge Check
 

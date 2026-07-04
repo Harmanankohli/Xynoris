@@ -5,8 +5,15 @@ tags:
   - trust-safety
   - content-moderation
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Content Moderation at Scale
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Spam and Abuse Detection](spam-and-abuse-detection.md)
 
 ## Problem Statement
 

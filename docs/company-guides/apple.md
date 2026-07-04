@@ -4,6 +4,7 @@ tags:
   - company-guides
   - apple
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Apple ML Interview Guide

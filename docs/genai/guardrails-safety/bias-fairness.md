@@ -5,6 +5,7 @@ tags:
   - guardrails-safety
   - bias-fairness
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Bias and Fairness in LLMs

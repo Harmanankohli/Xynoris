@@ -5,6 +5,7 @@ tags:
   - computer-vision
   - object-detection
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Object Detection Systems

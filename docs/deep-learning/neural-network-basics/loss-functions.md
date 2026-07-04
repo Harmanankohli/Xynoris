@@ -6,6 +6,7 @@ tags:
   - "company: google"
   - "company: meta"
   - "company: amazon"
+last_reviewed: 2026-07
 ---
 
 # Loss Functions
@@ -216,6 +217,12 @@ print("CE Loss:", LossFunctions.cross_entropy(y_true, y_pred))
 - **Related:** [Backpropagation](./backpropagation.md) (loss gradient is where backprop starts), [Classification Metrics](../../ml-fundamentals/evaluation-metrics/classification-metrics.md)
 - **Next:** [SGD Variants](../optimization/sgd-variants.md), [Adam & Beyond](../optimization/adam-and-beyond.md)
 - **Math Foundations:** [Entropy & KL Divergence](../../math-foundations/information-theory/entropy-kl-divergence.md) (why cross-entropy is a loss function, KL divergence)
+
+## Where to go next
+
+- Continue your journey with [Activation Functions](activation-functions.md)
+- Explore [Backpropagation](backpropagation.md)
+- See [Evaluation Metrics](../../ml-fundamentals/evaluation-metrics/classification-metrics.md)
 
 ## Knowledge Check
 

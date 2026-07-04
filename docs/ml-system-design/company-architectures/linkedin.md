@@ -5,6 +5,7 @@ tags:
   - company-architectures
   - linkedin
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # How LinkedIn Does ML

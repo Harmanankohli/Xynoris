@@ -5,8 +5,15 @@ tags:
   - search-ranking
   - query-understanding
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Query Understanding
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Autocomplete and Suggestions](autocomplete-and-suggestions.md)
 
 ## Problem Statement
 

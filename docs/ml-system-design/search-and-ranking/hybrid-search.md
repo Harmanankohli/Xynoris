@@ -5,8 +5,15 @@ tags:
   - search-ranking
   - hybrid-search
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Hybrid Search
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Semantic Search](semantic-search.md)
 
 ## Problem Statement
 

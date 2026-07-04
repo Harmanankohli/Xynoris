@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - nlp-systems
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # NLP Systems
 

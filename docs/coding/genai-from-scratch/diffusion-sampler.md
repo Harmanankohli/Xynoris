@@ -7,9 +7,15 @@ tags:
   - ddpm
   - ddim
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Diffusion Sampler from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Diffusion Models](../../genai/multimodal/diffusion-models.md)
 
 ## TL;DR
 

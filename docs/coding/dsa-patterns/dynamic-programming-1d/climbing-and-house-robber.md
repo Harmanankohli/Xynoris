@@ -6,6 +6,7 @@ tags:
   - dynamic-programming
   - "difficulty: easy"
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Climbing & House Robber

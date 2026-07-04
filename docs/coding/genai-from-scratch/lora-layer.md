@@ -4,9 +4,15 @@ tags:
   - genai
   - fine-tuning
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # LoRA Layer from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Post-Training Pipeline](../../genai/post-training/post-training-pipeline.md)
 
 ## TL;DR
 

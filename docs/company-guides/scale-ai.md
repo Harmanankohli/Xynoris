@@ -4,6 +4,7 @@ tags:
   - company-guides
   - scale-ai
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Scale AI Interview Guide

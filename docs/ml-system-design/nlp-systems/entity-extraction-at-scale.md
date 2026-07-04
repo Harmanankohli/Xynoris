@@ -5,6 +5,7 @@ tags:
   - nlp-systems
   - entity-extraction
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Entity Extraction at Scale
 

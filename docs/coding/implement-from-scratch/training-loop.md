@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - training-loop
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Implement a Training Loop from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Backpropagation](../../deep-learning/neural-network-basics/backpropagation.md)
 
 The training loop is the connective tissue of every ML system. It handles batching, forward pass, loss computation, backward pass, parameter updates, and evaluation. A well-written training loop is clean, correct, and debuggable. Interviewers use it to assess your overall ML engineering fluency.
 

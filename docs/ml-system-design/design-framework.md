@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - framework
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # ML System Design Framework

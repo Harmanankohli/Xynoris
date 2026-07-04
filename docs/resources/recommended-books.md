@@ -4,6 +4,7 @@ tags:
   - resources
   - books
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Recommended Books
 

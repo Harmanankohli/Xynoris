@@ -5,6 +5,7 @@ tags:
   - classical-nlp
   - text-classification
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Text Classification
 

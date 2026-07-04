@@ -5,6 +5,7 @@ tags:
   - unsupervised-learning
   - clustering
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Clustering
@@ -266,6 +267,11 @@ labels_db = dbscan(X, eps=0.5, min_pts=5)
 - **[Feature Scaling](../feature-engineering/feature-transformation.md)** — Critical preprocessing for distance-based clustering algorithms.
 - **[Anomaly Detection](./anomaly-detection.md)** — DBSCAN's noise points are a form of anomaly detection; Isolation Forest and LOF blur the line between clustering and outlier detection.
 - **K-Nearest Neighbors** — DBSCAN's neighborhood concept directly uses distance metrics similar to KNN.
+
+## Where to go next
+
+- Continue your journey with [Dimensionality Reduction](./dimensionality-reduction.md)
+- Explore [Anomaly Detection](./anomaly-detection.md)
 
 ## Knowledge Check
 

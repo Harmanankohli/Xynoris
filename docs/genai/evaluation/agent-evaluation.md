@@ -9,6 +9,7 @@ tags:
   - swe-bench
   - tau-bench
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Agent Evaluation

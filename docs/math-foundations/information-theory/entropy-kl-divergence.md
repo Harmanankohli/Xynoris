@@ -3,6 +3,7 @@ title: "Entropy & KL Divergence"
 tags:
   - math-foundations
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Entropy & KL Divergence
@@ -373,6 +374,12 @@ if __name__ == "__main__":
 3. Murphy, K. P. (2023). *Probabilistic Machine Learning: Advanced Topics*. MIT Press. Chapter 10.
 4. Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. Chapter 1.6.
 5. Hershey, J. R., & Olsen, P. A. (2007). Approximating the Kullback Leibler divergence between Gaussian mixture models. *ICASSP*.
+
+## Where to go next
+
+- Continue your journey with [Information-Theoretic ML](./information-theoretic-ml.md)
+- Explore [Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)
+- See [Cross-Entropy & Loss Functions](../../deep-learning/neural-network-basics/loss-functions.md)
 
 ## Knowledge Check
 

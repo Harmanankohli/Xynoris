@@ -5,6 +5,7 @@ tags:
   - unsupervised-learning
   - dimensionality-reduction
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Dimensionality Reduction
@@ -253,6 +254,11 @@ def pca_svd(X, n_components):
 - **[Linear Regression](../supervised-learning/linear-regression.md)** — PCA regression (PCR) uses PCA components as regressors to handle multicollinearity.
 - **[Eigendecomposition](../../math-foundations/linear-algebra/eigendecomposition.md)** — PCA is eigendecomposition of the covariance matrix; eigenvalues = variance explained.
 - **[Singular Value Decomposition](../../math-foundations/linear-algebra/svd.md)** — PCA can be computed via SVD of the centered data matrix.
+
+## Where to go next
+
+- Continue your journey with [Feature Selection](../feature-engineering/feature-selection.md)
+- Explore [Clustering with Reduced Dimensions](./clustering.md)
 
 ## Knowledge Check
 

@@ -4,9 +4,16 @@ tags:
   - genai
   - llm-internals
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # KV-Cache
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Attention Variants](attention-variants.md)
+    - [Transformers](../../deep-learning/architectures/transformers.md)
 
 ## TL;DR
 

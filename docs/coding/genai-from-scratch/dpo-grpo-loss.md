@@ -8,9 +8,15 @@ tags:
   - rlhf
   - alignment
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # DPO & GRPO Loss from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Preference Optimization](../../genai/post-training/preference-optimization-advanced.md)
 
 ## TL;DR
 

@@ -4,6 +4,7 @@ tags:
   - study-plans
   - intensive-plan
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # 4-Week Intensive Study Plan
 
@@ -246,6 +247,8 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [Instruction Tuning](../nlp/fine-tuning/instruction-tuning.md)
 - [ ] Theory: [RLHF & DPO](../nlp/fine-tuning/rlhf-dpo.md)
 - [ ] Theory: [Reasoning & RL](../genai/reasoning/index.md) — overview of reasoning capabilities in LLMs
+- [ ] Coding: Implement [DPO/GRPO loss](../coding/genai-from-scratch/dpo-grpo-loss.md) from scratch
+- [ ] Coding: Implement [speculative decoding](../coding/genai-from-scratch/speculative-decoding.md)
 
 ### Day 25 — Remaining System Design Cases
 
@@ -255,11 +258,14 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [Experiment Tracking](../ml-system-design/mlops/experiment-tracking.md)
 - [ ] Theory: [CI/CD for ML](../ml-system-design/mlops/ci-cd-for-ml.md)
 
-### Day 26 — Coding Deep Dive & SQL
+### Day 26 — Coding Deep Dive, SQL & GenAI from Scratch
 
 - [ ] Review: [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md)
 - [ ] Review: [Window Functions](../coding/sql-for-ml/window-functions.md)
 - [ ] Review: [Aggregation Patterns](../coding/sql-for-ml/aggregation-patterns.md)
+- [ ] Coding: Implement [MCP server](../coding/genai-from-scratch/mcp-server.md) and [A2A server](../coding/genai-from-scratch/a2a-server.md)
+- [ ] Coding: Implement [MoE router](../coding/genai-from-scratch/moe-router.md) from scratch
+- [ ] Coding: Implement [contrastive embeddings](../coding/genai-from-scratch/contrastive-embeddings.md)
 - [ ] Practice: 4 LeetCode medium/hard problems (mixed topics, timed)
 
 ### Day 27 — Mock Interview Day 1

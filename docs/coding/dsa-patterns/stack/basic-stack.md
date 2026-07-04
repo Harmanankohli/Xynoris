@@ -6,6 +6,7 @@ tags:
   - stack
   - "difficulty: easy"
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Basic Stack Problems

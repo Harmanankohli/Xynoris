@@ -3,6 +3,7 @@ title: Behavioral Interview Prep
 tags:
   - behavioral
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Behavioral Interview Prep

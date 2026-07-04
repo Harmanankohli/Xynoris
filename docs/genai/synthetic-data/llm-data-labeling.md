@@ -5,6 +5,7 @@ tags:
   - synthetic-data
   - data-labeling
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # LLM Data Labeling

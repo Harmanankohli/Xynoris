@@ -7,9 +7,17 @@ tags:
   - routing
   - observability
   - governance
+last_reviewed: 2026-07
 ---
 
 # Design an LLM Gateway
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Serving Frameworks](../../genai/inference-optimization/serving-frameworks.md)
+    - [Continuous Batching](../../genai/inference-optimization/continuous-batching.md)
 
 ## Problem Statement
 

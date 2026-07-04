@@ -3,6 +3,7 @@ title: Coding for ML Interviews
 tags:
   - coding
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Coding for ML Interviews
@@ -64,6 +65,8 @@ Classic ML algorithms implemented from scratch using only NumPy. Each page inclu
 - [Logistic Regression](implement-from-scratch/logistic-regression.md) — Sigmoid, cross-entropy, binary classification
 - [Decision Tree](implement-from-scratch/decision-tree.md) — Information gain, Gini impurity, pruning
 - [K-Means](implement-from-scratch/kmeans.md) — Centroid initialization, convergence, K-Means++
+- [KNN](implement-from-scratch/knn.md) — Distance metrics, weighted voting, dimensionality effects
+- [PCA](implement-from-scratch/pca.md) — Eigenvalue decomposition, explained variance, dimensionality reduction
 - [Neural Network](implement-from-scratch/neural-network.md) — Forward pass, backpropagation, training loop
 - [Attention Mechanism](implement-from-scratch/attention-mechanism.md) — Scaled dot-product attention, multi-head
 - [Transformer Block](implement-from-scratch/transformer-block.md) — Self-attention + FFN + residual + LayerNorm

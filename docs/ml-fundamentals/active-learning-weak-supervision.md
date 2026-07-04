@@ -6,6 +6,7 @@ tags:
   - weak-supervision
   - data-centric-ai
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Active Learning & Weak Supervision
@@ -323,6 +324,13 @@ scores = learner.train_loop(X_labeled, y_labeled, X_pool, y_pool, X_test, y_test
 - **[Regularization](regularization.md)**: Probabilistic labels from weak supervision act as a form of soft regularization, preventing the model from being overconfident on noisy labels.
 - **[Evaluation Metrics](evaluation-metrics/classification-metrics.md)**: Measuring the quality of weak labels requires agreement metrics (Cohen's kappa, Krippendorff's alpha) and comparison against human labels.
 - **[Causal Inference](causal-inference/causal-inference-fundamentals.md)**: When labeling functions use heuristics that may encode biases, causal reasoning can help identify and correct for spurious correlations in the labels.
+
+## Where to go next
+
+- Continue your journey with [Self-Supervised Learning](../deep-learning/training-practices/self-supervised-learning.md)
+- Explore [Privacy-Preserving ML](privacy-preserving-ml.md) for data protection
+- See [Synthetic Data Generation](../genai/synthetic-data/index.md) for another labeling approach
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 ## Knowledge Check
 

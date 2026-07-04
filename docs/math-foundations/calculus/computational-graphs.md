@@ -4,6 +4,7 @@ tags:
   - math-foundations
   - calculus
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Computational Graphs
@@ -408,6 +409,12 @@ A: Standard autodiff requires a DAG (no cycles). Recurrent networks unroll the g
 - PyTorch Documentation: [Autograd Mechanics](https://pytorch.org/docs/stable/notes/autograd.html).
 - Goodfellow, Bengio, Courville. *Deep Learning*, Chapter 6.5 (Gradient-Based Learning) and Chapter 8 (Optimization).
 - Griewank & Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. The definitive reference on AD theory.
+
+## Where to go next
+
+- Continue your journey with [Derivatives & Gradients](./derivatives-gradients.md)
+- Explore [Multivariable Calculus](./multivariable-calculus.md)
+- See [Backpropagation in Deep Learning](../../deep-learning/neural-network-basics/backpropagation.md)
 
 ## Knowledge Check
 

@@ -5,6 +5,7 @@ tags:
   - dsa
   - patterns
   - neetcode
+last_reviewed: 2026-07
 ---
 
 # DSA Patterns — Master 150 Problems Through 18 Patterns

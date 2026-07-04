@@ -4,6 +4,7 @@ tags:
   - behavioral
   - ml-specific
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # ML-Specific Behavioral Questions

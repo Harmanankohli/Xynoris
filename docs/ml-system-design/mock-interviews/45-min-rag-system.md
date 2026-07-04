@@ -5,6 +5,7 @@ tags:
   - mock-interviews
   - rag
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # 45-Min Walkthrough: RAG Knowledge Assistant
 

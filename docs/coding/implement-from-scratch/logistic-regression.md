@@ -5,9 +5,15 @@ tags:
   - implement-from-scratch
   - logistic-regression
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Implement Logistic Regression from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Perceptrons & MLPs](../../deep-learning/neural-network-basics/perceptrons-mlps.md)
 
 Logistic regression is the standard binary classifier. Despite the name, it is a classification algorithm that uses the sigmoid function to map a linear combination of features to a probability. Understanding it deeply is prerequisite to understanding neural networks.
 

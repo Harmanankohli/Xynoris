@@ -9,6 +9,7 @@ tags:
   - verification-loops
   - sandboxing
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Coding Agents

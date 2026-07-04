@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - company-architectures
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Company ML Architectures

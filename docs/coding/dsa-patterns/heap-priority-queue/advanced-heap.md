@@ -6,6 +6,7 @@ tags:
   - heap
   - "difficulty: medium"
   - "difficulty: hard"
+last_reviewed: 2026-07
 ---
 
 # Advanced Heap Problems

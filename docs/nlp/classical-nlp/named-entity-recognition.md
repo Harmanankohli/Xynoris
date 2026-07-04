@@ -5,6 +5,7 @@ tags:
   - classical-nlp
   - named-entity-recognition
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Named Entity Recognition
 

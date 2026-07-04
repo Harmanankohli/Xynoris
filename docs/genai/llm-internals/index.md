@@ -4,6 +4,7 @@ tags:
   - genai
   - llm
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # LLM Internals

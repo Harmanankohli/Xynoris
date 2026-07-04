@@ -5,6 +5,7 @@ tags:
   - agentic-systems
   - multi-agent
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Multi-Agent Orchestration

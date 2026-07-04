@@ -6,6 +6,7 @@ tags:
   - two-pointers
   - monotonic-stack
   - "difficulty: hard"
+last_reviewed: 2026-07
 ---
 
 # Trapping Rain Water

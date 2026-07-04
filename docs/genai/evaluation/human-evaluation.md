@@ -4,6 +4,7 @@ tags:
   - genai
   - evaluation
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Human Evaluation

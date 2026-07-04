@@ -5,6 +5,7 @@ tags:
   - case-studies
   - content-moderation
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Design a Content Moderation System

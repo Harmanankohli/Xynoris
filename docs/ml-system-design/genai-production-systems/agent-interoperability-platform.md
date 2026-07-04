@@ -8,9 +8,17 @@ tags:
   - a2a
   - "difficulty: hard"
   - "companies: google, anthropic, amazon"
+last_reviewed: 2026-07
 ---
 
 # Design an Agent Interoperability Platform
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [MCP & A2A Protocols](../../genai/agentic-systems/mcp-a2a-protocols.md)
+    - [Agent Architectures](../../genai/agentic-systems/agent-architectures.md)
 
 ## Problem Statement
 

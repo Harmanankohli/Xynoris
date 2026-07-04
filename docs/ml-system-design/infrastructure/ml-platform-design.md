@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - ml-platform
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # ML Platform Design
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Feature Platforms](feature-platforms.md)
 
 ## Why Build Internal ML Platforms
 

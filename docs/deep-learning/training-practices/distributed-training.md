@@ -6,9 +6,13 @@ tags:
   - "company: google"
   - "company: meta"
   - "company: nvidia"
+last_reviewed: 2026-07
 ---
 
 # Distributed Training
+
+!!! info "Content organization"
+    Advanced training infrastructure concepts — including 3D parallelism (data, tensor, pipeline), cluster topology, activation checkpointing, mixed precision training, and production failure recovery — are covered in [Training Infrastructure](../../genai/pretraining/training-infrastructure.md). This page focuses on the fundamentals of distributed training strategies.
 
 ## TL;DR
 
@@ -294,6 +298,10 @@ def compute_communication_volume(num_params, world_size, dtype_bytes=2):
 - [GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism](https://arxiv.org/abs/1811.06965) — Huang et al., 2019
 - [Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism](https://arxiv.org/abs/1909.08053) — Shoeybi et al., 2020
 - [Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour](https://arxiv.org/abs/1706.02677) — Goyal et al., 2017
+
+## Where to Go Next
+
+- **→ [Training Infrastructure](../../genai/pretraining/training-infrastructure.md)**: Advanced distributed training concepts — 3D parallelism (data, tensor, pipeline), FSDP/DeepSpeed ZeRO internals, cluster topology, activation checkpointing, mixed precision training, and failure recovery at scale.
 
 ## Knowledge Check
 

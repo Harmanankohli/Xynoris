@@ -4,6 +4,7 @@ tags:
   - deep-learning
   - reinforcement-learning
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Multi-Armed Bandits
@@ -308,6 +309,12 @@ print(f"UCB1              — Final regret: {ucb_regrets[-1]:.1f}, Pulls: {ucb_p
 - **[Bandits & Exploration in Production](../../ml-system-design/recommendation-systems/bandits-and-exploration.md)** — System design treatment of how exploration works in real ranking systems, including off-policy evaluation and position bias.
 - **[A/B Testing](../../ml-system-design/model-serving/ab-testing.md)** — The alternative to bandits for experimentation. Know when to use each.
 - **[Feed Ranking](../../ml-system-design/recommendation-systems/feed-ranking.md)** — Production recommendation systems that use bandit-style exploration for content discovery.
+
+## Where to go next
+
+- Continue your journey with [RL Fundamentals](rl-fundamentals.md)
+- Explore [Policy Gradient Methods](policy-gradient-methods.md)
+- See [Contextual Bandits in Production](../../ml-system-design/recommendation-systems/bandits-and-exploration.md)
 
 ## Knowledge Check
 

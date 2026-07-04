@@ -5,8 +5,15 @@ tags:
   - recommendation-systems
   - collaborative-filtering
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Collaborative Filtering at Scale
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Embedding Infrastructure](../infrastructure/embedding-infrastructure.md)
 
 ## Problem Statement
 

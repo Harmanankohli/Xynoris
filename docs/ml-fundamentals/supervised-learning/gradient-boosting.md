@@ -5,6 +5,7 @@ tags:
   - supervised-learning
   - gradient-boosting
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Gradient Boosting (XGBoost/LightGBM)
@@ -251,6 +252,13 @@ class GradientBoostingScratch:
 - **[Linear Regression](./linear-regression.md)** — Gradient boosting with MSE loss reduces to fitting residuals, analogous to residual regression.
 - **[Logistic Regression](./logistic-regression.md)** — For binary classification, gradient boosting with log-loss effectively performs logistic regression in function space.
 - **[Support Vector Machines](./svms.md)** — Both can handle non-linear boundaries. SVMs use kernel trick; gradient boosting uses additive tree expansion.
+
+!!! tip "Where to go next"
+    Now that you understand gradient boosting, explore:
+
+    - [Gradient Boosting Internals](gradient-boosting-internals.md) — XGBoost, LightGBM, CatBoost deep dive
+    - [Boosting vs. Deep Learning](../comparisons/boosting-vs-deep-learning.md) — when to choose which
+    - [Hyperparameter Tuning](../hyperparameter-tuning.md) — tuning boosting models
 
 ## Knowledge Check
 

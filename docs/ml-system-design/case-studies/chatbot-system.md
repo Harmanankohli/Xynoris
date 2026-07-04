@@ -5,6 +5,7 @@ tags:
   - case-studies
   - chatbot
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Design a Chatbot System

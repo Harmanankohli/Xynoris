@@ -4,6 +4,7 @@ tags:
   - company-guides
   - google
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Google ML Interview Guide

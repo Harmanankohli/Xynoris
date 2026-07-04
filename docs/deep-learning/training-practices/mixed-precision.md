@@ -6,6 +6,7 @@ tags:
   - "company: nvidia"
   - "company: google"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Mixed Precision Training
@@ -258,6 +259,12 @@ def precision_loss_demo():
 - [BFloat16: The secret to high performance on Cloud TPUs](https://cloud.google.com/blog/products/ai-machine-learning/bfloat16-the-secret-to-high-performance-on-cloud-tpus) — Google Cloud, 2019
 - [FP8 Formats for Deep Learning](https://arxiv.org/abs/2209.05433) — Micikevicius et al., 2022
 - [PyTorch AMP Documentation](https://pytorch.org/docs/stable/amp.html)
+
+## Where to go next
+
+- Continue your journey with [Distributed Training](distributed-training.md)
+- Explore [Knowledge Distillation](knowledge-distillation.md)
+- See [GPU Infrastructure](../../ml-system-design/infrastructure/gpu-infrastructure.md)
 
 ## Knowledge Check
 

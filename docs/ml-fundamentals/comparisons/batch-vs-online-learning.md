@@ -1,0 +1,142 @@
+---
+title: "Batch vs. Online Learning"
+tags:
+  - ml-fundamentals
+  - comparisons
+  - "difficulty: intermediate"
+last_reviewed: 2026-07
+---
+
+# Batch vs. Online Learning
+
+## TL;DR
+
+**Batch learning** retrains on the full dataset periodically — simple, well-understood, but stale. **Online learning** updates the model incrementally with each new data point — fresh, but complex and prone to drift. Most production ML uses **mini-batch** approaches: retrain daily/weekly on recent data, with online updates for urgent signals.
+
+## Comparison Table
+
+| Dimension | Batch Learning | Online Learning |
+|-----------|---------------|-----------------|
+| **Data usage** | Full dataset each time | Incremental updates |
+| **Freshness** | Hours–days stale | Real-time |
+| **Complexity** | Simple | Complex (drift, catastrophic forgetting) |
+| **Infrastructure** | Scheduled pipelines | Streaming pipelines |
+| **Cost** | Predictable | Variable (depends on data rate) |
+| **Best for** | Stable distributions, periodic retraining | Rapidly changing signals, real-time adaptation |
+
+## When to Use Batch
+
+- **Stable data distributions:** User demographics, product catalogs
+- **Periodic retraining is sufficient:** Daily/weekly model updates
+- **Complex models:** Deep learning, large ensembles — too expensive for online updates
+- **Audit requirements:** Need to reproduce exact training data
+
+## When to Use Online
+
+- **Rapidly changing signals:** Fraud patterns, trending content, market prices
+- **Real-time personalization:** User behavior changes within a session
+- **High data velocity:** Millions of events per second
+- **Cold start:** New users/items need immediate model adaptation
+
+## The Mini-Batch Compromise
+
+Most production systems use mini-batch: retrain on recent data (last N days) on a schedule, with online updates for urgent signals.
+
+```python
+# Mini-batch approach
+def retrain_model():
+    # Load last 30 days of data
+    recent_data = load_data(days=30)
+    # Retrain from scratch (or fine-tune)
+    model = train(recent_data)
+    # Evaluate against current model
+    if evaluate(model) > evaluate(current_model):
+        deploy(model)
+```
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - Most production ML is mini-batch, not pure online
+    - Online learning adds significant complexity (drift detection, catastrophic forgetting)
+    - Start with batch, move to online only when you have a clear need
+    - Infrastructure requirements differ dramatically
+
+**Common question phrasings:**
+
+- "When would you use online learning instead of batch retraining?"
+- "How would you handle concept drift in a production model?"
+- "Design a system that adapts to changing user behavior in real-time."
+
+## Connections
+
+- **Prerequisite:** [Cross-Validation](../cross-validation.md) — batch evaluation techniques
+- **Related:** [Data Engineering for ML](../../ml-system-design/infrastructure/data-engineering-for-ml.md) — pipeline design
+- **Related:** [Model Monitoring](../../ml-system-design/model-serving/model-monitoring.md) — detecting drift
+- **Next:** [Feature Store Comparison](../../ml-system-design/comparisons/feature-store-comparison.md) — serving features
+
+## Where to go next
+
+- Continue your journey with [Real-Time ML Systems](../../ml-system-design/infrastructure/real-time-ml-systems.md)
+- Explore [Data Pipelines & Streaming](../../ml-system-design/data-engineering/data-pipelines.md)
+- See [Model Monitoring & Observability](../../ml-system-design/model-serving/model-monitoring.md)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[
+  {
+    "question": "When is batch learning preferred over online learning?",
+    "options": [
+      "Always",
+      "When data distributions are stable and periodic retraining is sufficient",
+      "Never — online is always better",
+      "Only when you have unlimited compute"
+    ],
+    "correct": 1,
+    "explanation": "Batch learning is simpler, more predictable, and sufficient when data distributions are stable and daily/weekly retraining meets freshness requirements."
+  },
+  {
+    "question": "What is the main risk of online learning?",
+    "options": [
+      "Higher cost",
+      "Concept drift and catastrophic forgetting — the model may overfit to recent data",
+      "Slower inference",
+      "Larger model size"
+    ],
+    "correct": 1,
+    "explanation": "Online models can overfit to recent data (drift) and forget older patterns (catastrophic forgetting), requiring careful monitoring and regularization."
+  },
+  {
+    "question": "What do most production ML systems actually use?",
+    "options": [
+      "Pure batch learning",
+      "Pure online learning",
+      "Mini-batch: periodic retraining on recent data with online updates for urgent signals",
+      "No retraining — deploy once"
+    ],
+    "correct": 2,
+    "explanation": "Most production systems use mini-batch: retrain on recent data (last N days) on a schedule, with optional online updates for rapidly changing signals."
+  },
+  {
+    "question": "Which scenario requires online learning?",
+    "options": [
+      "Monthly churn prediction",
+      "Real-time fraud detection where fraud patterns change daily",
+      "Annual employee attrition model",
+      "Static image classification"
+    ],
+    "correct": 1,
+    "explanation": "Fraud detection requires online learning because fraud patterns evolve rapidly — a model trained on last month's data may miss this week's new fraud patterns."
+  },
+  {
+    "question": "What infrastructure is required for online learning?",
+    "options": [
+      "Just a cron job",
+      "Streaming pipeline (Kafka), real-time feature store, and model update mechanism",
+      "A larger GPU",
+      "More training data"
+    ],
+    "correct": 1,
+    "explanation": "Online learning requires streaming data ingestion (Kafka), real-time feature computation, and a mechanism to update model weights without downtime."
+  }
+]'></div>

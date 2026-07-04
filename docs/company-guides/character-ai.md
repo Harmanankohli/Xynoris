@@ -4,6 +4,7 @@ tags:
   - company-guides
   - character-ai
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Character.AI Interview Guide

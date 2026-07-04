@@ -6,6 +6,7 @@ tags:
   - bit-manipulation
   - "difficulty: easy"
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Bit Manipulation Problems

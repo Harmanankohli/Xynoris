@@ -4,6 +4,7 @@ tags:
   - ml-system-design
   - product-sense
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # ML Product Sense

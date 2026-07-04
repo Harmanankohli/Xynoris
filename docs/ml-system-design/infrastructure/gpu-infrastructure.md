@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - gpu
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # GPU Infrastructure
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Training Pipelines](training-pipelines.md)
 
 ## GPU Cluster Management
 
@@ -305,6 +312,8 @@ GPU infrastructure comes up when discussing **training at scale**, **cost optimi
 2. **How do you debug slow GPU training?** — Check GPU utilization (should be > 80%), profile with PyTorch Profiler or Nsight, identify data loading bottlenecks.
 3. **How do you share GPUs across teams?** — Time-sharing with fair-share scheduling, GPU partitioning (MIG on A100/H100), or fractional GPU with NVIDIA MPS.
 4. **When should you use TPUs vs. GPUs?** — TPUs for TensorFlow/JAX workloads on GCP, especially large-scale training. GPUs for PyTorch, broader ecosystem, multi-cloud.
+
+See also: [Training Infrastructure](../../genai/pretraining/training-infrastructure.md)
 
 ## Knowledge Check
 

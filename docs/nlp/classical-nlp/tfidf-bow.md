@@ -5,6 +5,7 @@ tags:
   - classical-nlp
   - feature-extraction
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # TF-IDF & Bag of Words
 

@@ -156,3 +156,29 @@
 [data-md-color-scheme="slate"] .MathJax {
   color: #e0e0e0;
 }
+
+/* Prerequisite admonition — blue info style */
+.admonition.prerequisite {
+  border-color: #2196F3;
+}
+.admonition.prerequisite > .admonition-title {
+  background-color: #2196f31a;
+  border-color: #2196F3;
+}
+.admonition.prerequisite > .admonition-title::before {
+  content: "\F02DC";
+  /* book-open-variant icon */
+}
+
+/* Accessibility: visible focus indicators */
+:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}

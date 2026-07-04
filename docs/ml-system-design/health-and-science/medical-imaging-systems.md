@@ -5,6 +5,7 @@ tags:
   - health-science
   - medical-imaging
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Medical Imaging Systems

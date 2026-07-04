@@ -5,9 +5,16 @@ tags:
   - ads
   - ad-quality
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Ad Relevance and Quality
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Click-Through Rate Prediction](click-through-rate-prediction.md)
 
 ## Problem Statement
 

@@ -6,6 +6,7 @@ tags:
   - "company: google"
   - "company: meta"
   - "company: openai"
+last_reviewed: 2026-07
 ---
 
 # Backpropagation
@@ -344,6 +345,13 @@ print(f"Loss: {loss:.4f}")
 - **Related:** [Loss Functions](./loss-functions.md) (determines $\nabla_{a^{(L)}} \mathcal{L}$), [SGD Variants](../optimization/sgd-variants.md) (how gradients are used)
 - **Next:** [Vanishing Gradients](../optimization/batch-normalization.md), [Distributed Training](../training-practices/distributed-training.md)
 - **Math Foundations:** [Computational Graphs](../../math-foundations/calculus/computational-graphs.md) (autodiff theory), [Derivatives & Gradients](../../math-foundations/calculus/derivatives-gradients.md) (chain rule foundations)
+
+## Where to go next
+
+- Continue your journey with [SGD & Optimization](../optimization/sgd-variants.md)
+- Explore [Activation Functions](activation-functions.md)
+- See [Computational Graphs](../../math-foundations/calculus/computational-graphs.md)
+- For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
 
 ## Knowledge Check
 

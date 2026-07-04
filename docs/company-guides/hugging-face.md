@@ -4,6 +4,7 @@ tags:
   - company-guides
   - hugging-face
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Hugging Face Interview Guide

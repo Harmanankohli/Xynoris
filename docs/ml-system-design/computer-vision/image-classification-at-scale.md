@@ -5,6 +5,7 @@ tags:
   - computer-vision
   - image-classification
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Image Classification at Scale

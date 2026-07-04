@@ -4,6 +4,7 @@ tags:
   - coding
   - genai
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # GenAI from Scratch: Implement from Scratch

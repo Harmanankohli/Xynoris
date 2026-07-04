@@ -6,6 +6,7 @@ tags:
   - stack
   - monotonic-stack
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Stack

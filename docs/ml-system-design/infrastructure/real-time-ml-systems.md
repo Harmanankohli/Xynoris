@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - real-time
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Real-Time ML Systems
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Feature Platforms](feature-platforms.md)
 
 ## Why Real-Time ML
 

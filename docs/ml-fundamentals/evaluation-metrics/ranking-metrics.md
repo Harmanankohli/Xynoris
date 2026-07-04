@@ -5,6 +5,7 @@ tags:
   - evaluation-metrics
   - ranking
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Ranking Metrics
@@ -221,6 +222,11 @@ Interviewers probe ranking metrics in these contexts:
 - [Classification Metrics](classification-metrics.md) — ranking metrics reduce to classification metrics (precision, recall) when k=1 and relevance is binary
 - [Calibration](calibration.md) — a well-calibrated model produces better ranking scores, even if ranking metrics don't directly measure calibration
 - [Regression Metrics](regression-metrics.md) — when the goal is predicting a relevance score rather than ordering items
+
+## Where to go next
+
+- Continue your journey with [Learning to Rank](../../ml-system-design/search-and-ranking/learning-to-rank.md)
+- Explore [Search Relevance Evaluation](../../ml-system-design/search-and-ranking/search-relevance-evaluation.md)
 
 ## Knowledge Check
 

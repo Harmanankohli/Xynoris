@@ -6,6 +6,7 @@ tags:
   - patterns
   - cheat-sheet
   - neetcode
+last_reviewed: 2026-07
 ---
 
 # Pattern Cheat Sheet

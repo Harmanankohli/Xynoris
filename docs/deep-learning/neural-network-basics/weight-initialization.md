@@ -5,6 +5,7 @@ tags:
   - "difficulty: beginner"
   - "company: google"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Weight Initialization
@@ -240,6 +241,12 @@ print(f"Layer 2 variance: {np.var(h2):.4f}")
 - **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md), [Activation Functions](./activation-functions.md)
 - **Related:** [Backpropagation](./backpropagation.md) (initialization affects gradient flow), [Batch Normalization](../optimization/batch-normalization.md) (reduces sensitivity to initialization)
 - **Next:** [Dropout Regularization](../training-practices/dropout-regularization.md), [Learning Rate Schedules](../optimization/learning-rate-schedules.md)
+
+## Where to go next
+
+- Continue your journey with [Dropout Regularization](../training-practices/dropout-regularization.md)
+- Explore [Learning Rate Schedules](../optimization/learning-rate-schedules.md)
+- See [Batch Normalization](../optimization/batch-normalization.md)
 
 ## Knowledge Check
 

@@ -5,6 +5,7 @@ tags:
   - evaluation
   - llm-evaluation
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # LLM-as-Judge
 

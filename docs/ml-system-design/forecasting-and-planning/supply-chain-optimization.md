@@ -5,6 +5,7 @@ tags:
   - forecasting
   - supply-chain
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Supply Chain Optimization with ML

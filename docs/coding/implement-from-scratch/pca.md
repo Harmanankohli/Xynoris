@@ -6,9 +6,15 @@ tags:
   - pca
   - dimensionality-reduction
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # PCA from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)
 
 ## TL;DR
 

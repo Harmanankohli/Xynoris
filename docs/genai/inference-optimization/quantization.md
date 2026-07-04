@@ -1,9 +1,16 @@
 ---
 title: Quantization
 tags: [quantization, inference, optimization, INT8, INT4, GPTQ, AWQ, SmoothQuant]
+last_reviewed: 2026-07
 ---
 
 # Quantization
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [KV-Cache](../llm-internals/kv-cache.md)
+    - [Batch Normalization](../../deep-learning/optimization/batch-normalization.md)
 
 Reducing the numerical precision of model weights and activations to shrink memory footprint and accelerate inference — the single highest-impact optimization for deploying LLMs on consumer and enterprise hardware.
 

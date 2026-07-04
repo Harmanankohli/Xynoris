@@ -5,6 +5,7 @@ tags:
   - case-studies
   - ad-prediction
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Design an Ad Click Prediction System

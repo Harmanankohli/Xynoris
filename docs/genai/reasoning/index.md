@@ -4,6 +4,7 @@ tags:
   - genai
   - reasoning
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Reasoning & Test-Time Compute

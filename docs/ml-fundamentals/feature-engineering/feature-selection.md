@@ -5,6 +5,7 @@ tags:
   - "difficulty: intermediate"
   - "company: meta"
   - "company: google"
+last_reviewed: 2026-07
 ---
 
 # Feature Selection
@@ -233,6 +234,12 @@ Feature selection questions test whether you can build practical, production-rea
 - **Related:** [Handling Missing Data](handling-missing-data.md) — missing data patterns can inform feature selection
 - **Related:** [Encoding Categorical](encoding-categorical.md) — categorical encoding must happen before most selection methods
 - **Next:** [Dimensionality Reduction](../unsupervised-learning/dimensionality-reduction.md) — the alternative approach to high-dimensional data
+
+## Where to go next
+
+- Continue your journey with [Feature Transformation](feature-transformation.md)
+- Explore [Dimensionality Reduction](../unsupervised-learning/dimensionality-reduction.md)
+- See [Regularization & Feature Selection](../regularization.md)
 
 ## Knowledge Check
 

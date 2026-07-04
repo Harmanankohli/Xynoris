@@ -5,6 +5,7 @@ tags:
   - architectures
   - autoencoders
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Autoencoders & VAEs
@@ -322,6 +323,12 @@ class VAECell:
 - **[Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)**: Autoencoders are a nonlinear generalization of PCA. With a linear encoder and decoder and MSE loss, a vanilla autoencoder learns the same subspace as PCA.
 - **[Information-Theoretic ML](../../math-foundations/information-theory/information-theoretic-ml.md)**: Full ELBO derivation, variational inference theory, and the information-theoretic interpretation of the VAE objective.
 - **[GANs](gans.md)** — The other major generative architecture; GANs produce sharper images via adversarial training while VAEs offer stable training and a structured latent space.
+
+## Where to go next
+
+- Continue your journey with [GANs](gans.md)
+- Explore [Diffusion Models](../../genai/multimodal/diffusion-models.md)
+- See [Generative AI Overview](../../genai/index.md)
 
 ## Knowledge Check
 

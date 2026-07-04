@@ -5,6 +5,7 @@ tags:
   - unsupervised-learning
   - anomaly-detection
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Anomaly Detection
@@ -312,6 +313,12 @@ scores = lof(X, k=20)
 - **[Dimensionality Reduction](./dimensionality-reduction.md)** — Reducing dimensions before anomaly detection can help combat the curse of dimensionality, but may also remove subtle anomalous signals.
 - **[Classification Metrics](../evaluation-metrics/classification-metrics.md)** — When you do have labels, evaluate anomaly detection using precision, recall, F1, and AUPRC (not accuracy).
 - **[Feature Engineering](../feature-engineering/feature-transformation.md)** — Good features are often more important than the algorithm. Domain-specific ratios, rolling statistics, and interaction features can make anomalies more separable.
+
+## Where to go next
+
+- Continue your journey with [Clustering Techniques](./clustering.md)
+- Explore [Dimensionality Reduction](./dimensionality-reduction.md)
+- See [Fraud Detection & Risk Scoring](../../ml-system-design/trust-and-safety/fraud-detection-deep-dive.md)
 
 ## Knowledge Check
 

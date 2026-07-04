@@ -3,6 +3,7 @@ title: "Vectors & Matrices"
 tags:
   - linear-algebra
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Vectors & Matrices
@@ -286,6 +287,12 @@ A: No, but it can have a **pseudoinverse** (Moore-Penrose inverse) $\mathbf{A}^+
 - Strang, G. (2016). *Introduction to Linear Algebra*, 5th ed. Wellesley-Cambridge Press.
 - Boyd, S., & Vandenberghe, L. (2018). *Introduction to Applied Linear Algebra*. Cambridge University Press.
 - Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*, Chapter 2: Linear Algebra. MIT Press.
+
+## Where to go next
+
+- Continue your journey with [Eigendecomposition](./eigendecomposition.md)
+- Explore [Singular Value Decomposition](./svd.md)
+- See [Matrix Calculus](./matrix-calculus.md)
 
 ## Knowledge Check
 

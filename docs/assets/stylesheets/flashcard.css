@@ -170,6 +170,18 @@
   opacity: 0.7;
 }
 
+/* Focus visible for all flashcard elements */
+.flashcard-deck *:focus-visible {
+  outline: 2px solid #1565c0;
+  outline-offset: 2px;
+}
+
+.flashcard-card:focus-visible {
+  outline: 2px solid #1565c0;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
 /* Mobile */
 @media (max-width: 600px) {
   .flashcard-deck {

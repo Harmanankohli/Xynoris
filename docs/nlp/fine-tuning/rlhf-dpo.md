@@ -7,6 +7,7 @@ tags:
   - "company: openai"
   - "company: anthropic"
   - "company: google"
+last_reviewed: 2026-07
 ---
 
 # RLHF & DPO

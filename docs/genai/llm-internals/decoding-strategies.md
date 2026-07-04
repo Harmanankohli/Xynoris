@@ -4,9 +4,16 @@ tags:
   - genai
   - llm-internals
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Decoding Strategies
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Tokenization Deep Dive](tokenization-deep-dive.md)
+    - [Language Models](../../nlp/language-models/gpt-family.md)
 
 ## TL;DR
 

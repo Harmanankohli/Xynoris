@@ -3,6 +3,7 @@ title: "Information-Theoretic ML"
 tags:
   - math-foundations
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Information-Theoretic ML
@@ -485,6 +486,12 @@ if __name__ == "__main__":
 5. Saxe, A. M., et al. (2018). On the information bottleneck theory of deep learning. *ICLR*. — Challenges to the IB phase transition claim.
 6. Rissanen, J. (1978). Modeling by shortest data description. *Automatica*, 14(5), 465–471. — MDL principle.
 7. Burgess, C. P., et al. (2018). Understanding disentangling in $\beta$-VAE. *arXiv:1804.03599*. — Beta-VAE analysis.
+
+## Where to go next
+
+- Continue your journey with [Entropy & KL Divergence](./entropy-kl-divergence.md)
+- Explore [Probabilistic Generative Models](../../genai/llm-internals/index.md)
+- See [Self-Supervised Learning](../../deep-learning/training-practices/self-supervised-learning.md)
 
 ## Knowledge Check
 

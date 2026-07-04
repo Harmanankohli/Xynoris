@@ -3,6 +3,7 @@ title: "Offer Negotiation"
 tags:
   - career
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Offer Negotiation

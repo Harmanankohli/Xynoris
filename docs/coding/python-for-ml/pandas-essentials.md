@@ -5,6 +5,7 @@ tags:
   - python
   - pandas
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Pandas Essentials

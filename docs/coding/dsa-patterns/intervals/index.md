@@ -5,6 +5,7 @@ tags:
   - dsa
   - intervals
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Intervals

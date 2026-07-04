@@ -6,6 +6,7 @@ tags:
   - knowledge-distillation
   - model-compression
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Knowledge Distillation
@@ -285,6 +286,12 @@ for epoch in range(5):
 - **[Transformers](../architectures/transformers.md)**: DistilBERT and TinyBERT apply knowledge distillation to compress transformer models, reducing the number of layers and parameters while retaining most of the performance.
 - **[Model Explainability](../../ml-fundamentals/model-explainability.md)**: Understanding what the teacher has learned (via explanations) can inform better distillation strategies — which layers to match, which features matter most.
 - **[Mixed Precision](mixed-precision.md)**: Both distillation and mixed precision reduce inference cost. They're complementary — you can distill a model and then run it in FP16 for further savings.
+
+## Where to go next
+
+- Continue your journey with [Model Compression & Quantization](../../genai/inference-optimization/quantization.md)
+- Explore [Transfer Learning](transfer-learning.md)
+- See [Serving Frameworks](../../genai/inference-optimization/serving-frameworks.md)
 
 ## Knowledge Check
 

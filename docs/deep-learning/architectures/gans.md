@@ -6,6 +6,7 @@ tags:
   - gans
   - generative-models
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Generative Adversarial Networks
@@ -281,6 +282,12 @@ for step in range(10000):
 | **Minibatch discrimination** | Mode collapse | When diversity drops |
 | **Label smoothing** | Discriminator overconfidence | Always (0.9 instead of 1.0) |
 | **R1 regularization** | Discriminator gradient explosion | StyleGAN and variants |
+
+## Where to go next
+
+- Continue your journey with [Autoencoders & VAEs](autoencoders-vaes.md)
+- Explore [Diffusion Models](../../genai/multimodal/diffusion-models.md)
+- See [Generative AI Overview](../../genai/index.md)
 
 ## Knowledge Check
 

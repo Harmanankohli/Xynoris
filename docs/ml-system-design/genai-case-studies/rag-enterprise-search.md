@@ -7,9 +7,17 @@ tags:
   - enterprise-search
   - embeddings
   - llm
+last_reviewed: 2026-07
 ---
 
 # Design an Enterprise RAG Search System
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [RAG Fundamentals](../../genai/rag/rag-fundamentals.md)
+    - [Embedding Models](../../genai/rag/embedding-models.md)
 
 ## Problem Statement
 

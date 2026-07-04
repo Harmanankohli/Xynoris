@@ -5,6 +5,7 @@ tags:
   - guardrails-safety
   - hallucination-detection
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Hallucination Detection

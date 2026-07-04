@@ -5,6 +5,7 @@ tags:
   - agentic-systems
   - tool-use
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Tool Use & Function Calling

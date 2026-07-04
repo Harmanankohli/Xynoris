@@ -5,6 +5,7 @@ tags:
   - company-architectures
   - doordash
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # How DoorDash Does ML

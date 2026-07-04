@@ -5,6 +5,7 @@ tags:
   - python
   - scikit-learn
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Scikit-Learn Patterns

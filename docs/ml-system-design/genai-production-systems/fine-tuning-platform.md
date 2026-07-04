@@ -5,9 +5,16 @@ tags:
   - genai
   - fine-tuning
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Self-Serve Fine-Tuning Platform
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Training Infrastructure](../../genai/pretraining/training-infrastructure.md)
 
 ## Problem Statement
 

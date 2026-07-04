@@ -4,6 +4,7 @@ tags:
   - genai
   - rag
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # RAG Fundamentals

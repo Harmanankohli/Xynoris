@@ -7,6 +7,7 @@ tags:
   - shap
   - lime
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Model Explainability
@@ -303,3 +304,9 @@ This captures synergistic features (e.g., "latitude" and "longitude" together pr
 
 ??? question "Why is 'explaining the model ≠ explaining reality' an important caveat?"
     The model may use spurious correlations rather than causal mechanisms. SHAP faithfully reports what the model uses, but if the model learned that zip code predicts loan default (because zip code correlates with race), SHAP's explanation ("zip code contributed +0.2 to default risk") is technically correct about the model but misleading about reality. Always combine model explanations with domain knowledge and causal reasoning.
+
+## Where to go next
+
+- Continue your journey with [Fairness & Bias in ML](fairness-and-bias.md)
+- Explore [Causal Inference](causal-inference/causal-inference-fundamentals.md)
+- Dive into [Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md)

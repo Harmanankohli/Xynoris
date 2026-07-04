@@ -5,6 +5,7 @@ tags:
   - case-studies
   - recommendations
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Design a Recommendation System

@@ -9,6 +9,7 @@ tags:
   - latent-video-diffusion
   - dit
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Video Generation & World Models

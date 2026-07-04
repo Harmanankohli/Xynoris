@@ -5,8 +5,15 @@ tags:
   - trust-safety
   - fraud-detection
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Real-Time Fraud Detection for Payments Platforms
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Risk Scoring](risk-scoring.md)
 
 ## Problem Statement
 

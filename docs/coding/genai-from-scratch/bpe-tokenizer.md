@@ -4,9 +4,15 @@ tags:
   - genai
   - tokenization
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # BPE Tokenizer from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Tokenization Deep Dive](../../genai/llm-internals/tokenization-deep-dive.md)
 
 ## TL;DR
 

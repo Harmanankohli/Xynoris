@@ -3,6 +3,7 @@ title: How to Use This Site
 tags:
   - guide
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # How to Use This Site

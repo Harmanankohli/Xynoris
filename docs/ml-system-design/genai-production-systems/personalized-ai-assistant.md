@@ -5,9 +5,16 @@ tags:
   - genai
   - personalization
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Personalized AI Assistant
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [KV-Cache](../../genai/llm-internals/kv-cache.md)
 
 ## Problem Statement
 

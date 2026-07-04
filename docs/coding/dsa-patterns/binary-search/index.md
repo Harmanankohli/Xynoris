@@ -5,6 +5,7 @@ tags:
   - dsa
   - binary-search
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Binary Search

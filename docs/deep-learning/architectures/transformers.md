@@ -5,6 +5,7 @@ tags:
   - architectures
   - transformers
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Transformers
@@ -369,6 +370,13 @@ def positional_encoding(seq_len, d_model):
 - **[CNNs](cnns.md)**: Vision Transformers (ViT) apply Transformer architecture to images by splitting into patches, challenging CNN dominance.
 - **[Distributed Training](../training-practices/distributed-training.md)**: Training large Transformers requires model parallelism and techniques like tensor/pipeline parallelism.
 - **[State Space Models](state-space-models.md)** — An alternative to Transformers for sequence modeling that replaces attention with linear state-space layers, offering $O(n)$ scaling.
+
+## Where to go next
+
+- Continue your journey with [Attention Mechanisms](attention-mechanisms.md)
+- Explore [KV Cache Optimization](../../genai/llm-internals/kv-cache.md)
+- See also: [Attention Variants](../../genai/llm-internals/attention-variants.md)
+- For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
 
 ## Knowledge Check
 

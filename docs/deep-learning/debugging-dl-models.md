@@ -6,6 +6,7 @@ tags:
   - "company: google"
   - "company: meta"
   - "company: openai"
+last_reviewed: 2026-07
 ---
 
 # Debugging Deep Learning Models
@@ -309,6 +310,12 @@ def check_data_leakage(train_dataset, val_dataset):
 - [Practical Recommendations for Gradient-Based Training of Deep Architectures](https://arxiv.org/abs/1206.5533) — Bengio, 2012
 - [Efficient BackProp](https://link.springer.com/chapter/10.1007/978-3-642-35289-8_3) — LeCun et al., 2012
 - [Debugging Machine Learning Models](https://openreview.net/forum?id=SkMoQERKQr) — Chen et al., 2019
+
+## Where to go next
+
+- Continue your journey with [Backpropagation & Training](neural-network-basics/backpropagation.md)
+- Explore [Weight Initialization](neural-network-basics/weight-initialization.md)
+- See [Training at Scale](training-practices/distributed-training.md)
 
 ## Knowledge Check
 

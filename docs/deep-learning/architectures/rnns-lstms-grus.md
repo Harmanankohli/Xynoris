@@ -5,6 +5,7 @@ tags:
   - architectures
   - rnns
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # RNNs, LSTMs & GRUs
@@ -283,6 +284,12 @@ class SimpleLSTM:
 - **[Attention Mechanisms](attention-mechanisms.md)**: Attention was originally developed to help RNNs handle long sequences by allowing direct access to any encoder hidden state.
 - **[Regularization](../../ml-fundamentals/regularization.md)**: Recurrent dropout (applying dropout to the same positions across time steps) is essential for RNN generalization.
 - **[Autoencoders & VAEs](autoencoders-vaes.md)**: Sequence-to-sequence autoencoders use RNN encoder-decoder pairs for text generation and compression.
+
+## Where to go next
+
+- Continue your journey with [Transformers](transformers.md)
+- Explore [State Space Models](state-space-models.md)
+- See also: [Context Windows & Long Sequences](../../genai/llm-internals/context-windows.md)
 
 ## Knowledge Check
 

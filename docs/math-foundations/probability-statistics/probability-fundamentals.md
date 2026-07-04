@@ -3,6 +3,7 @@ title: Probability Fundamentals
 tags:
   - math-foundations
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Probability Fundamentals
@@ -326,6 +327,12 @@ if __name__ == "__main__":
 2. Jaynes, E.T. (2003). *Probability Theory: The Logic of Science*. Cambridge University Press.
 3. Bishop, C.M. (2006). *Pattern Recognition and Machine Learning*, Chapter 1–2. Springer.
 4. Blitzstein, J.K. & Hwang, J. (2014). *Introduction to Probability*. CRC Press.
+
+## Where to go next
+
+- Continue your journey with [Distributions](./distributions.md)
+- Explore [Bayesian Inference](./bayesian-inference.md)
+- See [Probability Puzzles](./probability-puzzles.md)
 
 ## Knowledge Check
 

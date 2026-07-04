@@ -3,6 +3,7 @@ title: Hypothesis Testing
 tags:
   - math-foundations
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Hypothesis Testing
@@ -479,6 +480,12 @@ if __name__ == "__main__":
 3. Casella, G. & Berger, R.L. (2002). *Statistical Inference*, Chapter 8–9. Cengage.
 4. Kohavi, R., Tang, D., & Xu, Y. (2020). *Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing*. Cambridge University Press.
 5. Efron, B. & Tibshirani, R.J. (1993). *An Introduction to the Bootstrap*. Chapman & Hall.
+
+## Where to go next
+
+- Continue your journey with [Estimation Theory](./estimation-theory.md)
+- Explore [A/B Testing at Scale](../../ml-system-design/model-serving/ab-testing.md)
+- See [Experimental Design](../../ml-system-design/framework/evaluation-and-experimentation.md)
 
 ## Knowledge Check
 

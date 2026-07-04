@@ -4,6 +4,7 @@ tags:
   - math-foundations
   - calculus
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Derivatives & Gradients
@@ -302,6 +303,12 @@ A: Scaling the loss by a constant scales the gradient by the same constant. Usin
 - Goodfellow, Bengio, Courville. *Deep Learning*, Chapter 6.5 (Derivatives) and Chapter 6.5.1 (Chain Rule).
 - Boyd & Vandenberghe. *Convex Optimization*, Chapter 2.1 (Derivatives and Gradients).
 - CS231n Notes: [Backpropagation, Intuitions](https://cs231n.github.io/optimization-2/).
+
+## Where to go next
+
+- Continue your journey with [Computational Graphs](./computational-graphs.md)
+- Explore [Matrix Calculus](../linear-algebra/matrix-calculus.md)
+- See [Gradient-Based Optimization](../../deep-learning/optimization/sgd-variants.md)
 
 ## Knowledge Check
 

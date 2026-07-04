@@ -4,6 +4,7 @@ tags:
   - deep-learning
   - reinforcement-learning
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # RL Fundamentals
@@ -427,6 +428,12 @@ def sarsa(env, episodes=1000, alpha=0.1, gamma=0.99, epsilon=0.1):
 - **[Multi-Armed Bandits](multi-armed-bandits.md)** — Bandits are MDPs with a single state. If you understand Q-learning, bandits are the degenerate case where $Q(s,a) = Q(a)$.
 - **[RLHF / Preference Optimization](../../genai/post-training/preference-optimization-advanced.md)** — RLHF uses PPO (a policy gradient method) to fine-tune LLMs. The reward model is trained on human preference data. DPO avoids RL entirely by framing preference optimization as supervised learning.
 - **[Transformers](../architectures/transformers.md)** — The architecture used in both the LLM being fine-tuned and the reward model in RLHF.
+
+## Where to go next
+
+- Continue your journey with [Multi-Armed Bandits](multi-armed-bandits.md)
+- Explore [Policy Gradient Methods](policy-gradient-methods.md)
+- See [RLHF & Post-Training](../../genai/post-training/post-training-pipeline.md)
 
 ## Knowledge Check
 

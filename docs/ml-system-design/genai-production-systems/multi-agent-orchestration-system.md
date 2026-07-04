@@ -5,9 +5,17 @@ tags:
   - genai
   - multi-agent
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Multi-Agent Orchestration System
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Multi-Agent Orchestration](../../genai/agentic-systems/multi-agent-orchestration.md)
+    - [Agent Architectures](../../genai/agentic-systems/agent-architectures.md)
 
 ## Problem Statement
 

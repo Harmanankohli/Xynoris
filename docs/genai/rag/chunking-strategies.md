@@ -5,6 +5,7 @@ tags:
   - rag
   - chunking
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Chunking Strategies

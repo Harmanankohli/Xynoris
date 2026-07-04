@@ -1,0 +1,147 @@
+---
+title: "Feature Store Comparison"
+tags:
+  - ml-system-design
+  - comparisons
+  - feature-store
+  - "difficulty: intermediate"
+  - "company: meta"
+  - "company: google"
+last_reviewed: 2026-07
+---
+
+# Feature Store Comparison
+
+## TL;DR
+
+A feature store solves **training-serving skew** by providing consistent feature computation for both training and serving. **Feast** is the most popular open-source option. **Tecton** is the leading managed platform. **Cloud-native options** (Vertex AI, SageMaker) integrate tightly with their ecosystems. For simple use cases, a **Redis + SQL** setup is often enough.
+
+## What a Feature Store Solves
+
+1. **Training-serving skew:** Features computed differently in batch training vs. real-time serving
+2. **Feature reuse:** Same features shared across multiple models
+3. **Point-in-time correctness:** Preventing label leakage when computing historical features
+4. **Feature discovery:** Finding and trusting features across teams
+
+## Comparison Table
+
+| Dimension | Feast | Tecton | Vertex AI FS | SageMaker FS | Hopsworks |
+|-----------|-------|--------|-------------|-------------|-----------|
+| **Architecture** | Open-source, self-hosted | Managed platform | GCP managed | AWS managed | Open-source + managed |
+| **Online store** | Redis, DynamoDB | Managed | Managed | Managed | RonDB |
+| **Offline store** | BigQuery, Snowflake, file | Managed | BigQuery | S3, Athena | Hive, S3 |
+| **Real-time features** | Via streaming connector | Native | Limited | Limited | Native |
+| **Cost model** | Self-hosted (infra cost) | Usage-based | GCP pricing | AWS pricing | Open-source or managed |
+| **Community** | Large (LF AI) | Smaller (proprietary) | GCP only | AWS only | Growing |
+| **Best for** | Vendor-neutral, custom | Production-grade, managed | GCP shops | AWS shops | Full-featured open-source |
+
+## Decision Flowchart
+
+```mermaid
+graph TD
+    A[Need a feature store?] --> B{Cloud locked?}
+    B -->|GCP| C[Vertex AI Feature Store]
+    B -->|AWS| D[SageMaker Feature Store]
+    B -->|No| E{Budget for managed?}
+    E -->|Yes| F[Tecton]
+    E -->|No, self-host| G{Need real-time features?}
+    G -->|Yes| H[Feast + Redis]
+    G -->|No| I[Feast + file/BigQuery]
+```
+
+## Build vs. Buy
+
+**Simple Redis + SQL setup is enough when:**
+
+- < 50 features
+- Single model or team
+- Batch features only (no real-time)
+- You have infrastructure expertise
+
+**You need a dedicated feature store when:**
+
+- 50+ features shared across models
+- Multiple teams creating features
+- Real-time features required
+- Point-in-time correctness is critical
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - You understand what a feature store solves (training-serving skew, reuse, point-in-time correctness)
+    - You can explain build vs. buy trade-offs
+    - You know the key players and their trade-offs
+    - You've thought about when a simple setup is enough
+
+**Common question phrasings:**
+
+- "How would you serve features with consistent logic between training and inference?"
+- "When would you build a feature store vs. use an existing one?"
+- "How do you prevent training-serving skew?"
+
+## Connections
+
+- **Prerequisite:** [Feature Platforms](../infrastructure/feature-platforms.md) — feature store architecture
+- **Related:** [Data Engineering for ML](../infrastructure/data-engineering-for-ml.md) — data pipeline design
+- **Related:** [Online-Offline Consistency](../infrastructure/online-offline-consistency.md) — preventing skew
+- **Next:** [Serving Frameworks Comparison](serving-frameworks-comparison.md) — model serving
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[
+  {
+    "question": "What is the primary problem a feature store solves?",
+    "options": [
+      "Faster model training",
+      "Training-serving skew by providing consistent feature computation for both training and serving",
+      "Data storage",
+      "Model deployment"
+    ],
+    "correct": 1,
+    "explanation": "A feature store ensures features are computed identically in batch training and real-time serving, preventing the silent model degradation caused by training-serving skew."
+  },
+  {
+    "question": "When is a simple Redis + SQL setup sufficient instead of a dedicated feature store?",
+    "options": [
+      "Always",
+      "When you have fewer than50 features, a single team, and no real-time requirements",
+      "Never",
+      "Only for research"
+    ],
+    "correct": 1,
+    "explanation": "A simple setup works for small teams with limited features. You need a dedicated feature store when features are shared across teams, you need real-time features, or point-in-time correctness is critical."
+  },
+  {
+    "question": "Which feature store is best for a GCP-native company?",
+    "options": [
+      "Feast",
+      "Vertex AI Feature Store",
+      "SageMaker Feature Store",
+      "Tecton"
+    ],
+    "correct": 1,
+    "explanation": "Vertex AI Feature Store integrates tightly with GCP services (BigQuery, Vertex AI), making it the natural choice for GCP-native companies."
+  },
+  {
+    "question": "What is point-in-time correctness?",
+    "options": [
+      "Features computed at the exact time of deployment",
+      "Ensuring features only use data available before the prediction timestamp",
+      "Computing features in real-time",
+      "Storing features with timestamps"
+    ],
+    "correct": 1,
+    "explanation": "Point-in-time correctness prevents label leakage by ensuring that for each training example, features are computed using only data available at the prediction time."
+  },
+  {
+    "question": "What is the main advantage of Feast over managed solutions?",
+    "options": [
+      "Better performance",
+      "Vendor neutrality — works with any cloud, online store, and offline store",
+      "Lower latency",
+      "More features"
+    ],
+    "correct": 1,
+    "explanation": "Feast is cloud-agnostic and integrates with multiple backends (Redis, DynamoDB, BigQuery, Snowflake), giving you flexibility to switch infrastructure without changing feature definitions."
+  }
+]'></div>

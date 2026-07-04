@@ -7,9 +7,16 @@ tags:
   - information-extraction
   - vision-language-model
   - structured-output
+last_reviewed: 2026-07
 ---
 
 # Design a Document Understanding System
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Vision-Language Models](../../genai/multimodal/vision-language-models.md)
 
 ## Problem Statement
 

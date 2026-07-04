@@ -5,6 +5,7 @@ tags:
   - "difficulty: intermediate"
   - "company: meta"
   - "company: google"
+last_reviewed: 2026-07
 ---
 
 # Encoding Categorical Variables
@@ -308,6 +309,12 @@ Encoding questions test whether you understand the tradeoffs of representing cat
 - **Related:** [Feature Transformation](feature-transformation.md) — numerical encodings may need scaling after encoding
 - **Related:** [Feature Selection](feature-selection.md) — encoded features affect feature importance rankings
 - **Next:** [Embedding Models](../../genai/rag/embedding-models.md) — embeddings generalize beyond tabular data to text and images
+
+## Where to go next
+
+- Continue your journey with [Feature Transformation](feature-transformation.md)
+- Explore [Handling Missing Data](handling-missing-data.md)
+- See [Feature Selection](feature-selection.md)
 
 ## Knowledge Check
 

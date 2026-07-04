@@ -4,6 +4,7 @@ tags:
   - resources
   - papers
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Papers to Read
 

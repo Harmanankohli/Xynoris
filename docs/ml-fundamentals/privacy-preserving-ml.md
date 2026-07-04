@@ -6,6 +6,7 @@ tags:
   - differential-privacy
   - federated-learning
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Privacy-Preserving ML
@@ -291,6 +292,13 @@ for step in range(10):
 - **[Model Explainability](model-explainability.md)**: Explainability can inadvertently reveal private information about training data. SHAP values on individual training examples could leak sensitive features.
 - **[Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md)**: Mech interp can detect memorized private data in models, connecting to training-data extraction attacks.
 - **[Evaluation Metrics](evaluation-metrics/classification-metrics.md)**: Privacy-utility tradeoffs require evaluating model performance at different privacy levels. Metrics must account for the noise-induced accuracy degradation.
+
+## Where to go next
+
+- Continue your journey with [Data Privacy & Compliance](../ml-system-design/infrastructure/privacy-and-compliance.md)
+- Explore [Federated Learning & Distributed Training](../deep-learning/training-practices/distributed-training.md)
+- See [AI Safety & Alignment](../genai/guardrails-safety/alignment-techniques.md)
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 ## Knowledge Check
 

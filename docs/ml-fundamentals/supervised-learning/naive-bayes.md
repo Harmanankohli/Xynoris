@@ -5,6 +5,7 @@ tags:
   - supervised-learning
   - naive-bayes
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Naive Bayes
@@ -272,6 +273,11 @@ print(f"Gaussian NB (scratch) Accuracy: {np.mean(gnb_scratch.predict(X_test) == 
 - **[Support Vector Machines](./svms.md)** — SVMs find a geometric decision boundary; Naive Bayes computes posterior probabilities. SVMs need support vectors; NB uses all training data's statistics.
 - **[Decision Trees](./decision-trees-random-forests.md)** — Trees handle feature interactions naturally; Naive Bayes ignores them by design. Trees are non-parametric; NB is parametric.
 - **[Linear Regression](./linear-regression.md)** — Gaussian NB with shared variance across classes is equivalent to linear discriminant analysis, which is related to linear regression.
+
+## Where to go next
+
+- Continue your journey with [Logistic Regression](./logistic-regression.md)
+- Explore [Probabilistic Foundations](../probabilistic-foundations.md)
 
 ## Knowledge Check
 

@@ -5,9 +5,15 @@ tags:
   - pretraining
   - infrastructure
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Training Infrastructure
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Model Parallelism](../inference-optimization/model-parallelism.md)
 
 ## TL;DR
 
@@ -360,6 +366,10 @@ def load_checkpoint(model, optimizer, path):
     - **Mistake:** Saving checkpoints synchronously. Writing a 70B checkpoint (~140GB) blocks training for minutes. Use async checkpointing: copy to CPU memory in background, write to storage while training continues.
     - **Mistake:** Setting gradient accumulation steps too low. Each step has a fixed communication cost (all-reduce). Accumulating more micro-batches before syncing amortizes this cost. 8-16 accumulation steps is typical.
     - **Mistake:** Ignoring pipeline bubble ratio. With 4 pipeline stages and only 4 micro-batches, the bubble is 43%. Use $m \geq 4p$ micro-batches to keep bubble under 20%.
+
+## Where to Go Next
+
+- **→ [Distributed Training](../../deep-learning/training-practices/distributed-training.md)**: Fundamentals of distributed training — DDP, model parallelism, pipeline parallelism, and ZeRO basics with code examples. Start here if you need an introduction to the core concepts before diving into production infrastructure.
 
 ## Connections
 

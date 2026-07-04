@@ -5,6 +5,7 @@ tags:
   - architectures
   - graph-neural-networks
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Graph Neural Networks
@@ -333,6 +334,12 @@ def gat_layer(H, A, W, a, num_heads=4):
 - **[Transformers](transformers.md)**: Graph Transformers replace message passing with full self-attention over all nodes, removing the locality constraint.
 - **[CNNs](cnns.md)**: GCN is the graph analog of convolution — instead of a fixed grid neighborhood, it uses the graph's adjacency structure.
 - **[Autoencoders & VAEs](autoencoders-vaes.md)**: Graph autoencoders and graph VAEs learn graph embeddings for link prediction and generation.
+
+## Where to go next
+
+- Continue your journey with [Attention Mechanisms](attention-mechanisms.md)
+- Explore [Transformers for Graphs](transformers.md)
+- See [Graph Neural Network Applications](../../ml-system-design/recommendation-systems/collaborative-filtering-at-scale.md)
 
 ## Knowledge Check
 

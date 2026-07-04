@@ -5,6 +5,7 @@ tags:
   - text-preprocessing
   - embeddings
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Embeddings
 

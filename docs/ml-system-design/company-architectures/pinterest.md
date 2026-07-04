@@ -5,6 +5,7 @@ tags:
   - company-architectures
   - pinterest
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # How Pinterest Does ML

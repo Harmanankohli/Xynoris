@@ -5,6 +5,7 @@ tags:
   - company-specific
   - startups
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Startup Behavioral Interview

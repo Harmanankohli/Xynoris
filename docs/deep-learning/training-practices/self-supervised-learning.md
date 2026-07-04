@@ -7,6 +7,7 @@ tags:
   - contrastive-learning
   - representation-learning
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Self-Supervised Learning
@@ -281,6 +282,12 @@ The augmentation policy defines what invariances the model learns. Too weak and 
 - **Solarization**: Prevents trivial solutions based on pixel intensity ordering
 
 SimCLR's augmentation policy (random crop + color jitter + blur + grayscale) was carefully tuned. Weaker augmentation (crop only) leads to shortcuts; stronger augmentation (heavy distortion) destroys semantic content.
+
+## Where to go next
+
+- Continue your journey with [Transfer Learning](transfer-learning.md)
+- Explore [Data Augmentation](data-augmentation.md)
+- See [Pretraining Objectives](../../genai/pretraining/pretraining-objectives.md)
 
 ## Knowledge Check
 

@@ -5,6 +5,7 @@ tags:
   - forecasting
   - dynamic-pricing
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Dynamic Pricing System

@@ -5,8 +5,15 @@ tags:
   - recommendation-systems
   - cold-start
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Cold-Start Strategies
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Bandits & Exploration](bandits-and-exploration.md)
 
 ## Problem Statement
 

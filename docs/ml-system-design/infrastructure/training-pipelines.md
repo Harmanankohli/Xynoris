@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - training
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Training Pipelines
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Feature Platforms](feature-platforms.md)
 
 ## Orchestration Frameworks
 

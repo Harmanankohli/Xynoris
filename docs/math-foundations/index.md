@@ -3,6 +3,7 @@ title: Math Foundations
 tags:
   - math-foundations
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Math Foundations

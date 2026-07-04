@@ -3,6 +3,7 @@ title: Deep Learning
 tags:
   - deep-learning
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Deep Learning
@@ -99,6 +100,7 @@ The practical skills that separate research prototypes from production models. D
 - [Mixed Precision](training-practices/mixed-precision.md) — FP16, BF16, loss scaling, AMP
 - [Distributed Training](training-practices/distributed-training.md) — Data parallelism, model parallelism, FSDP, DeepSpeed
 
+
 ---
 
 ### [:material-bug: Debugging DL Models](debugging-dl-models.md)
@@ -126,3 +128,5 @@ When things go wrong — and they will — you need a systematic approach to dia
 | Autoencoders & VAEs | [Information-Theoretic ML](../math-foundations/information-theory/information-theoretic-ml.md) |
 | Batch Normalization | [Implement: Neural Network](../coding/implement-from-scratch/neural-network.md) |
 | Distributed Training | [Model Parallelism](../genai/inference-optimization/model-parallelism.md) |
+| Large-Scale Training | [GenAI Production Systems](../ml-system-design/genai-production-systems/index.md), [Pre-training Infrastructure](../genai/pretraining/training-infrastructure.md) |
+| GenAI from Scratch | [GenAI Coding Exercises](../coding/genai-from-scratch/bpe-tokenizer.md) |

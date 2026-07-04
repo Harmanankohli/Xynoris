@@ -6,6 +6,7 @@ tags:
   - trie
   - prefix-tree
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Tries

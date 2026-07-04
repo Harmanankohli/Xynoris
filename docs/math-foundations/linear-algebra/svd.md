@@ -3,6 +3,7 @@ title: "Singular Value Decomposition"
 tags:
   - linear-algebra
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Singular Value Decomposition
@@ -256,6 +257,12 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 - Eckart, C., & Young, G. (1936). *The Approximation of One Matrix by Another of Lower Rank.* Psychometrika.
 - Koren, Y., Bell, R., & Volinsky, C. (2009). *Matrix Factorization Techniques for Recommender Systems.* IEEE Computer.
 - Halko, N., Martinsson, P. G., & Tropp, J. A. (2011). *Finding Structure with Randomness.* SIAM Review.
+
+## Where to go next
+
+- Continue your journey with [Eigendecomposition](./eigendecomposition.md)
+- Explore [PCA & Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)
+- See [Matrix Factorization for Recommendations](../../ml-system-design/recommendation-systems/collaborative-filtering-at-scale.md)
 
 ## Knowledge Check
 

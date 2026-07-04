@@ -4,6 +4,7 @@ tags:
   - ml-fundamentals
   - probability
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Probabilistic Foundations
@@ -280,6 +281,13 @@ print(f"MAP ≈ Ridge: {np.allclose(w_map, ridge.coef_)}")
 - **[Bias-Variance Tradeoff](bias-variance-tradeoff.md)**: MLE has low bias but high variance. MAP adds bias (from the prior) to reduce variance.
 - **[Cross-Validation](cross-validation.md)**: Used to select the prior strength (regularization hyperparameter) when you don't have strong prior beliefs.
 - **[Probability Fundamentals](../math-foundations/probability-statistics/probability-fundamentals.md)**: Deeper mathematical treatment of axioms, Bayes' theorem, and conditional probability.
+
+## Where to go next
+
+- Continue your journey with [Bayesian Inference](../math-foundations/probability-statistics/bayesian-inference.md)
+- Explore [Estimation Theory](../math-foundations/probability-statistics/estimation-theory.md)
+- Dive into [Probabilistic Generative Models](../genai/llm-internals/index.md)
+- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 ## Knowledge Check
 

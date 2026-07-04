@@ -4,6 +4,7 @@ tags:
   - company-guides
   - media-genai
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Media GenAI Interview Guide

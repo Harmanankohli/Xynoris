@@ -5,6 +5,7 @@ tags:
   - case-studies
   - personalization
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Design a Real-Time Personalization System

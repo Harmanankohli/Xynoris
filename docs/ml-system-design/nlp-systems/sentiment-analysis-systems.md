@@ -5,6 +5,7 @@ tags:
   - nlp-systems
   - sentiment-analysis
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Sentiment Analysis Systems
 

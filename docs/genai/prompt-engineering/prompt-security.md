@@ -5,6 +5,7 @@ tags:
   - prompt-engineering
   - prompt-security
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Prompt Security

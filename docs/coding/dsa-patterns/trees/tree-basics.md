@@ -6,6 +6,7 @@ tags:
   - trees
   - binary-tree
   - "difficulty: easy"
+last_reviewed: 2026-07
 ---
 
 # Tree Basics

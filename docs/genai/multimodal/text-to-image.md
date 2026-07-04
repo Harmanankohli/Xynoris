@@ -1,6 +1,7 @@
 ---
 title: Text-to-Image Generation
 tags: [multimodal, stable-diffusion, controlnet, ip-adapter, dreambooth, lora, dall-e, flux]
+last_reviewed: 2026-07
 ---
 
 # Text-to-Image Generation

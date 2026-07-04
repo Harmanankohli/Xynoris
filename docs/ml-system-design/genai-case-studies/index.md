@@ -5,6 +5,7 @@ tags:
   - system-design
   - overview
   - index
+last_reviewed: 2026-07
 ---
 
 # GenAI System Design — Case Studies Index

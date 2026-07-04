@@ -5,6 +5,7 @@ tags:
   - agentic-systems
   - a2a
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # A2A Protocol Deep Dive

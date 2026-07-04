@@ -1,9 +1,16 @@
 ---
 title: Continuous Batching
 tags: [batching, scheduling, inference, Orca, vLLM, prefill, decode, throughput]
+last_reviewed: 2026-07
 ---
 
 # Continuous Batching
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [KV-Cache](../llm-internals/kv-cache.md)
+    - [Serving Frameworks](serving-frameworks.md)
 
 Dynamically scheduling requests at the iteration level rather than the request level — the key innovation that made LLM serving 10-23x more efficient.
 

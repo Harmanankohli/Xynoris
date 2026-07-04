@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - model-management
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Model Management
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Training Pipelines](training-pipelines.md)
 
 ## Model Registry
 

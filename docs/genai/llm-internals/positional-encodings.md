@@ -4,6 +4,7 @@ tags:
   - genai
   - llm-internals
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Positional Encodings

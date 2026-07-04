@@ -4,6 +4,7 @@ tags:
   - resources
   - cheat-sheets
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 # Cheat Sheets
 

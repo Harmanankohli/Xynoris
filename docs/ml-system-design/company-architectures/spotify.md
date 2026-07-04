@@ -5,6 +5,7 @@ tags:
   - company-architectures
   - spotify
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # How Spotify Does ML

@@ -5,6 +5,7 @@ tags:
   - case-studies
   - document-intelligence
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Design a Document Intelligence System

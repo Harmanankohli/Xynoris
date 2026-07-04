@@ -6,6 +6,7 @@ tags:
   - mcp
   - a2a
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # MCP + A2A Integration Patterns

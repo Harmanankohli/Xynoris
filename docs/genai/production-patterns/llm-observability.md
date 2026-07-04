@@ -1,6 +1,7 @@
 ---
 title: "LLM Observability"
 tags: ["genai", "production", "observability", "monitoring", "tracing", "langsmith", "langfuse", "opentelemetry"]
+last_reviewed: 2026-07
 ---
 
 # LLM Observability

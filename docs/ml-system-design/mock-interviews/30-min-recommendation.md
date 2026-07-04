@@ -5,6 +5,7 @@ tags:
   - mock-interviews
   - recommendation-systems
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # 30-Min Walkthrough: Movie Recommendation System
 

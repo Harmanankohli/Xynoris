@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - experimentation
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Experiment Platforms
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [ML Platform Design](ml-platform-design.md)
 
 ## Why Build an Experiment Platform
 

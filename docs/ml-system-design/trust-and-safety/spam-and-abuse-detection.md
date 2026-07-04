@@ -5,8 +5,15 @@ tags:
   - trust-safety
   - spam-detection
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Spam and Abuse Detection
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Content Moderation](content-moderation-at-scale.md)
 
 ## Problem Statement
 

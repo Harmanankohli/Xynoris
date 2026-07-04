@@ -7,9 +7,17 @@ tags:
   - orchestration
   - memory
   - mcp
+last_reviewed: 2026-07
 ---
 
 # Design an AI Agent Platform
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Agent Architectures](../../genai/agentic-systems/agent-architectures.md)
+    - [Tool Use](../../genai/agentic-systems/tool-use.md)
 
 ## Problem Statement
 

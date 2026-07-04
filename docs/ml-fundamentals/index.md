@@ -3,6 +3,7 @@ title: ML Fundamentals
 tags:
   - ml-fundamentals
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # ML Fundamentals
@@ -17,6 +18,14 @@ Every ML interview — whether at a startup or FAANG — starts here. System des
 
 !!! tip "Interview Reality"
     At top companies, ML fundamentals questions aren't warm-ups — they're filters. A weak answer on "explain bias-variance tradeoff" or "when would you use precision vs. recall" can end a loop early.
+
+## Recently Added
+
+- [Causal Inference Fundamentals](causal-inference/causal-inference-fundamentals.md) — DAGs, confounders, do-calculus, and uplift modeling
+- [ML Comparisons](comparisons/index.md) — Boosting vs. deep learning, batch vs. online learning, SQL vs. NoSQL
+- [ML Fairness & Bias](fairness-and-bias.md) — Fairness definitions, bias sources, mitigation strategies
+- [Active Learning & Weak Supervision](active-learning-weak-supervision.md) — Label efficiency strategies
+- [Privacy-Preserving ML](privacy-preserving-ml.md) — Differential privacy, federated learning, secure computation
 
 ## Self-Assessment
 

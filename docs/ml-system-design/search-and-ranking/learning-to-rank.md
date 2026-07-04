@@ -5,8 +5,15 @@ tags:
   - search-ranking
   - learning-to-rank
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 # Learning to Rank (LTR)
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Search Relevance Evaluation](search-relevance-evaluation.md)
 
 ## Problem Statement
 

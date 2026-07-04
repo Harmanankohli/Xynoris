@@ -1,0 +1,146 @@
+---
+title: "Vector Database Comparison"
+tags:
+  - ml-system-design
+  - comparisons
+  - vector-database
+  - "difficulty: intermediate"
+  - "company: meta"
+  - "company: google"
+last_reviewed: 2026-07
+---
+
+# Vector Database Comparison
+
+## TL;DR
+
+Vector databases enable **approximate nearest neighbor (ANN) search** on high-dimensional embeddings at scale. **Pinecone** is the easiest managed option. **Qdrant** is the best self-hosted choice. **Milvus** handles the largest scale. **pgvector** is best when you already use PostgreSQL. **FAISS** is a library, not a database — fastest for pure ANN but no persistence or filtering.
+
+## What Vector Databases Solve
+
+When you have millions of embeddings (document chunks, product images, user profiles), brute-force search is too slow. Vector databases use ANN algorithms (HNSW, IVF-PQ) to find similar vectors in milliseconds, even at billion-scale.
+
+## Comparison Table
+
+| Dimension | Pinecone | Qdrant | Weaviate | Milvus | pgvector | FAISS |
+|-----------|----------|--------|----------|--------|----------|-------|
+| **Managed** | Yes | No (self-host) | Both | Both | PostgreSQL ext. | Library |
+| **Filtering** | Metadata filters | Advanced | Hybrid (vector + keyword) | Advanced | SQL WHERE | None |
+| **Hybrid search** | Yes | Yes | Native (BM25 + vector) | Yes | Yes (with FTS) | No |
+| **Scale** | Billions | Millions | Millions | Billions | Millions | Billions |
+| **Multi-tenancy** | Yes | Yes | Yes | Yes | Schema-based | No |
+| **Cost** | Usage-based | Free (self-host) | Both | Free (self-host) | Free | Free |
+| **Best for** | Quick start, managed | Self-hosted, advanced | Hybrid search | Largest scale | Already using PG | Research, pure ANN |
+
+## ANN Algorithm Comparison
+
+| Algorithm | Recall | Latency | Memory | Build Time | Best For |
+|-----------|--------|---------|--------|------------|----------|
+| HNSW | 95–99% | Low | High | Fast | General use, high recall |
+| IVF-PQ | 85–95% | Low | Low | Medium | Large datasets, memory-constrained |
+| ScaNN | 95–99% | Lowest | Medium | Slow | Latency-critical applications |
+
+## Decision Flowchart
+
+```mermaid
+graph TD
+    A[Need vector search?] --> B{How many vectors?}
+    B -->|<100K| C[Brute force is fine — no DB needed]
+    B -->|100K–10M| D{Need filtering?}
+    B -->|>10M| E{Budget for managed?}
+    D -->|Yes| F{Already using PostgreSQL?}
+    D -->|No| G[FAISS]
+    F -->|Yes| H[pgvector]
+    F -->|No| I[Qdrant]
+    E -->|Yes| J[Pinecone]
+    E -->|No| K[Milvus]
+```
+
+## When NOT to Use a Vector DB
+
+- **Small datasets (<100K vectors):** Brute-force NumPy is faster and simpler
+- **Keyword search only:** Elasticsearch/OpenSearch with BM25 is better
+- **Exact search required:** ANN is approximate — use brute-force for exact results
+- **Simple similarity:** Cosine similarity on a single machine is often enough
+
+## Interview Angle
+
+!!! info "What Interviewers Want to Hear"
+    - You understand ANN algorithms (HNSW vs. IVF-PQ trade-offs)
+    - You can choose based on scale, filtering needs, and infrastructure
+    - You know when NOT to use a vector DB (small datasets, keyword search)
+    - You've thought about hybrid search (vector + keyword)
+
+**Common question phrasings:**
+
+- "You're building a RAG system with 10M documents. How do you choose your vector store?"
+- "What's the difference between HNSW and IVF-PQ?"
+- "When would you use pgvector instead of a dedicated vector database?"
+
+## Connections
+
+- **Prerequisite:** [Vector Databases](../../genai/rag/vector-databases.md) — how vector DBs work
+- **Related:** [Embedding Infrastructure](../infrastructure/embedding-infrastructure.md) — embedding pipeline design
+- **Related:** [RAG Fundamentals](../../genai/rag/rag-fundamentals.md) — RAG architecture
+- **Related:** [ANN Search (from scratch)](../../coding/genai-from-scratch/vector-search.md) — implementing ANN
+- **Next:** [Feature Store Comparison](feature-store-comparison.md) — feature serving
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[
+  {
+    "question": "When should you NOT use a vector database?",
+    "options": [
+      "Always — vector DBs are always useful",
+      "When you have fewer than100K vectors — brute-force is simpler and faster",
+      "When you need similarity search",
+      "When you have embeddings"
+    ],
+    "correct": 1,
+    "explanation": "For small datasets (<100K vectors), brute-force NumPy cosine similarity is faster and simpler than deploying a vector database."
+  },
+  {
+    "question": "What is the main advantage of HNSW over IVF-PQ?",
+    "options": [
+      "Lower memory usage",
+      "Higher recall (95-99%) with low latency",
+      "Faster build time",
+      "Exact search"
+    ],
+    "correct": 1,
+    "explanation": "HNSW achieves95-99% recall with low query latency by building a hierarchical graph. IVF-PQ uses less memory but sacrifices recall (85-95%)."
+  },
+  {
+    "question": "Which vector database is best when you already use PostgreSQL?",
+    "options": [
+      "Pinecone",
+      "pgvector — it'\''s a PostgreSQL extension, no additional infrastructure needed",
+      "Milvus",
+      "FAISS"
+    ],
+    "correct": 1,
+    "explanation": "pgvector adds vector search to PostgreSQL as an extension — no additional infrastructure, no data movement, and SQL-compatible filtering."
+  },
+  {
+    "question": "What is hybrid search in vector databases?",
+    "options": [
+      "Searching both vectors and metadata",
+      "Combining vector similarity search with keyword (BM25) search",
+      "Searching multiple vector databases",
+      "Using both CPU and GPU"
+    ],
+    "correct": 1,
+    "explanation": "Hybrid search combines semantic (vector) search with lexical (keyword/BM25) search, often using reciprocal rank fusion to merge results."
+  },
+  {
+    "question": "Which vector database handles the largest scale?",
+    "options": [
+      "pgvector",
+      "Qdrant",
+      "Milvus — designed for billion-scale vector search",
+      "FAISS"
+    ],
+    "correct": 2,
+    "explanation": "Milvus is designed for billion-scale vector search with distributed architecture, making it the best choice for the largest datasets."
+  }
+]'></div>

@@ -5,6 +5,7 @@ tags:
   - nlp-systems
   - text-classification
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # Text Classification Pipelines
 

@@ -4,9 +4,15 @@ tags:
   - genai
   - retrieval
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Vector Search from Scratch
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Vector Databases](../../genai/rag/vector-databases.md)
 
 ## TL;DR
 

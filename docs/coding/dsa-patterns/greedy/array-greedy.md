@@ -5,6 +5,7 @@ tags:
   - dsa
   - greedy
   - "difficulty: medium"
+last_reviewed: 2026-07
 ---
 
 # Array Greedy

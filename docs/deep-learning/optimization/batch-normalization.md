@@ -5,6 +5,7 @@ tags:
   - optimization
   - batch-normalization
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Batch Normalization
@@ -263,6 +264,12 @@ class RMSNorm:
 - **[Weight Initialization](../neural-network-basics/weight-initialization.md)**: BatchNorm is less sensitive to initialization (one of its original selling points), but initialization still matters for the first layer and layers after normalization is removed.
 - **[Activation Functions](../neural-network-basics/activation-functions.md)**: The interaction between normalization and activation is important. BatchNorm before ReLU can cause dead neurons; the ordering matters.
 - **[Transformers](../architectures/transformers.md)**: LayerNorm is integral to the transformer architecture, with pre-norm vs post-norm being a key architectural choice.
+
+## Where to go next
+
+- Continue your journey with [Learning Rate Schedules](learning-rate-schedules.md)
+- Explore [Adam & Adaptive Optimizers](adam-and-beyond.md)
+- See [Weight Initialization](../neural-network-basics/weight-initialization.md)
 
 ## Knowledge Check
 

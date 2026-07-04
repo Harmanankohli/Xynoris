@@ -1,9 +1,16 @@
 ---
 title: Vision-Language Models
 tags: [multimodal, clip, siglip, llava, gpt-4v, gemini, contrastive-learning, vit]
+last_reviewed: 2026-07
 ---
 
 # Vision-Language Models
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [Transformers](../../deep-learning/architectures/transformers.md)
+    - [CNNs](../../deep-learning/architectures/cnns.md)
 
 ## TL;DR
 

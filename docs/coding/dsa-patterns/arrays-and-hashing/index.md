@@ -6,6 +6,7 @@ tags:
   - arrays
   - hashing
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Arrays & Hashing

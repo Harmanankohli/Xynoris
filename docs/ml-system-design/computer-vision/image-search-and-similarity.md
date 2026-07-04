@@ -5,6 +5,7 @@ tags:
   - computer-vision
   - visual-search
   - "difficulty: advanced"
+last_reviewed: 2026-07
 ---
 
 # Image Search and Similarity

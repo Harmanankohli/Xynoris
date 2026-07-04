@@ -1,6 +1,7 @@
 ---
 title: "Model Routing"
 tags: ["genai", "production", "routing", "model-selection", "fallback", "gateway", "litellm"]
+last_reviewed: 2026-07
 ---
 
 # Model Routing

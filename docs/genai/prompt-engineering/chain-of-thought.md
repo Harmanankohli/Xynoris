@@ -5,6 +5,7 @@ tags:
   - prompt-engineering
   - chain-of-thought
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Chain of Thought

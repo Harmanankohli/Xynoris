@@ -3,6 +3,7 @@ title: "Take-Home Assignments"
 tags:
   - career
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Take-Home Assignments

@@ -5,6 +5,7 @@ tags:
   - evaluation-metrics
   - classification
   - "difficulty: beginner"
+last_reviewed: 2026-07
 ---
 
 # Classification Metrics
@@ -209,6 +210,12 @@ Interviewers typically probe three areas:
 - [Regression Metrics](regression-metrics.md) — for continuous-valued prediction tasks
 - [Calibration](calibration.md) — a model can rank well (high AUC) but produce poorly calibrated probabilities
 - [Ranking Metrics](ranking-metrics.md) — when the task is ordering items rather than binary classification
+
+## Where to go next
+
+- Continue your journey with [Regression Metrics](regression-metrics.md)
+- Explore [Ranking Metrics](ranking-metrics.md)
+- For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
 
 ## Knowledge Check
 

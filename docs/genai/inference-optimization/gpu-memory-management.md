@@ -1,6 +1,7 @@
 ---
 title: GPU Memory Management
 tags: [GPU, memory, A100, H100, H200, B200, MFU, compute-bound, memory-bound]
+last_reviewed: 2026-07
 ---
 
 # GPU Memory Management

@@ -5,6 +5,7 @@ tags:
   - language-models
   - encoder-decoder
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # T5 & Encoder-Decoder Models
 

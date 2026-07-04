@@ -1,6 +1,7 @@
 ---
 title: Multimodal RAG
 tags: [multimodal, rag, colpali, clip, blip-2, document-intelligence, ocr, embeddings]
+last_reviewed: 2026-07
 ---
 
 # Multimodal RAG

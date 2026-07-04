@@ -4,6 +4,7 @@ tags:
   - company-guides
   - ai-startups
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # AI Startups Interview Guide

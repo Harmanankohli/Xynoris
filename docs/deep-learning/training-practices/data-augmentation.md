@@ -5,6 +5,7 @@ tags:
   - "difficulty: intermediate"
   - "company: google"
   - "company: meta"
+last_reviewed: 2026-07
 ---
 
 # Data Augmentation
@@ -250,6 +251,12 @@ def mixup_numpy(x, y, alpha=0.2):
 - [CutMix: Regularization Strategy to Train Strong Classifiers](https://arxiv.org/abs/1905.04899) — Yun et al., 2019
 - [AutoAugment: Learning Augmentation Policies from Data](https://arxiv.org/abs/1805.09501) — Cubuk et al., 2019
 - [RandAugment: Practical Automated Data Augmentation](https://arxiv.org/abs/1909.13719) — Cubuk et al., 2020
+
+## Where to go next
+
+- Continue your journey with [Transfer Learning](transfer-learning.md)
+- Explore [Self-Supervised Learning](self-supervised-learning.md)
+- See [Data Pipelines](../../ml-system-design/data-engineering/data-pipelines.md)
 
 ## Knowledge Check
 

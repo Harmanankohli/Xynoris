@@ -5,9 +5,16 @@ tags:
   - infrastructure
   - data-quality
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 
 # Data Quality Systems
+
+!!! prerequisite "Before you read this"
+    This page assumes familiarity with:
+
+    - [System Design Framework](../framework/index.md)
+    - [Feature Platforms](feature-platforms.md)
 
 ## Why Data Quality for ML
 

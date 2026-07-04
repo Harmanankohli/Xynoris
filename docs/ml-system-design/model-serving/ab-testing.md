@@ -5,6 +5,7 @@ tags:
   - model-serving
   - ab-testing
   - "difficulty: intermediate"
+last_reviewed: 2026-07
 ---
 # A/B Testing
 
