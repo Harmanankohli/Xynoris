@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Microsoft ML Interview Guide
 
-Microsoft has made massive investments in ML through Azure AI, GitHub Copilot, Bing/Cortana, and its partnership with OpenAI. The interview process is structured and candidate-friendly, with clear communication at every stage.
+Microsoft has made massive investments in ML through Azure AI, GitHub Copilot, Bing/Cortana, and its partnership with OpenAI. The interview process is structured and candidate-friendly — expect clear communication at every stage.
 
 ## Interview Process
 
