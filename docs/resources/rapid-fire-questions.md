@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Rapid-Fire Questions
 
-Night-before review: ~100 one-liner Q&A pairs grouped by section. Each answer is 3 sentences or fewer. Use this page for quick recall testing — if any answer feels shaky, follow the "Go deeper" link to study the full page.
+Night-before review: ~150 one-liner Q&A pairs grouped by section. Each answer is 3 sentences or fewer. Use this page for quick recall testing — if any answer feels shaky, follow the "Go deeper" link to study the full page.
 
 ---
 
@@ -389,47 +389,243 @@ Logging parameters, metrics, artifacts, and code versions for each training run.
 
 ---
 
+## NLP (10 questions)
+
+**Q91: What is tokenization?**
+Converting raw text into tokens (words, subwords, or characters) for model input. Subword tokenization (BPE, WordPiece) balances vocabulary size and the ability to handle rare words.
+[Go deeper](../nlp/text-preprocessing/tokenization.md)
+
+**Q92: What is the difference between Word2Vec and contextual embeddings?**
+Word2Vec produces a fixed vector per word regardless of context. Contextual embeddings (BERT, GPT) produce different vectors for the same word depending on surrounding context.
+[Go deeper](../nlp/text-preprocessing/embeddings.md)
+
+**Q103: What is BERT?**
+A bidirectional transformer encoder pre-trained with masked language modeling and next sentence prediction. It excels at understanding tasks: classification, NER, question answering.
+[Go deeper](../nlp/language-models/bert-family.md)
+
+**Q104: What is the difference between BERT and GPT?**
+BERT is bidirectional (sees both left and right context) — good for understanding. GPT is autoregressive (sees only left context) — good for generation. BERT uses an encoder; GPT uses a decoder.
+[Go deeper](../nlp/language-models/gpt-family.md)
+
+**Q105: What is named entity recognition (NER)?**
+Identifying and classifying named entities (people, organizations, locations, dates) in text. Typically framed as a sequence labeling task using BIO tags.
+[Go deeper](../nlp/classical-nlp/named-entity-recognition.md)
+
+**Q106: What is TF-IDF?**
+Term Frequency-Inverse Document Frequency — a numerical statistic that reflects how important a word is to a document in a corpus. High TF-IDF = frequent in the document but rare across the corpus.
+[Go deeper](../nlp/classical-nlp/tfidf-bow.md)
+
+**Q107: What is the difference between full fine-tuning and PEFT?**
+Full fine-tuning updates all model parameters. PEFT (Parameter-Efficient Fine-Tuning) methods like LoRA update only a small subset — faster, cheaper, and often comparable in quality.
+[Go deeper](../nlp/fine-tuning/lora-peft.md)
+
+**Q108: What is instruction tuning?**
+Training an LLM on (instruction, response) pairs to follow user instructions. It transforms a base model that predicts next tokens into an assistant that follows commands.
+[Go deeper](../nlp/fine-tuning/instruction-tuning.md)
+
+**Q109: What is ROUGE score?**
+A metric for evaluating text summarization by measuring n-gram overlap between generated and reference summaries. ROUGE-1 (unigrams), ROUGE-2 (bigrams), ROUGE-L (longest common subsequence).
+[Go deeper](../nlp/evaluation/bleu-rouge.md)
+
+**Q110: What is the difference between word-level, subword-level, and character-level tokenization?**
+Word-level: simple but creates large vocabularies and can't handle OOV words. Subword-level (BPE): balances vocabulary size and coverage. Character-level: smallest vocabulary but produces long sequences.
+[Go deeper](../nlp/text-preprocessing/tokenization.md)
+
+---
+
 ## Statistics (10 questions)
 
-**Q91: What is a p-value?**
+**Q101: What is a p-value?**
 The probability of observing a test statistic at least as extreme as the one observed, assuming the null hypothesis is true. It is NOT the probability that the null hypothesis is true.
 [Go deeper](../math-foundations/probability-statistics/hypothesis-testing.md)
 
-**Q92: What is the central limit theorem?**
+**Q102: What is the central limit theorem?**
 The mean of a large number of independent random variables (with finite variance) is approximately normally distributed, regardless of the original distribution. This enables confidence intervals and hypothesis tests.
 [Go deeper](../math-foundations/probability-statistics/distributions.md)
 
-**Q93: What is the difference between Type I and Type II errors?**
+**Q103: What is the difference between Type I and Type II errors?**
 Type I: rejecting a true null hypothesis (false positive). Type II: failing to reject a false null hypothesis (false negative). There is a tradeoff — reducing one increases the other.
 [Go deeper](../math-foundations/probability-statistics/hypothesis-testing.md)
 
-**Q94: What is a confidence interval?**
+**Q104: What is a confidence interval?**
 A range that, if the experiment were repeated many times, would contain the true parameter a specified percentage of the time (e.g., 95%). It is NOT the probability that the parameter lies in the interval.
 [Go deeper](../math-foundations/probability-statistics/estimation-theory.md)
 
-**Q95: What is Bayes' theorem?**
+**Q105: What is Bayes' theorem?**
 $P(A|B) = P(B|A) \cdot P(A) / P(B)$. It relates the posterior probability to the prior and likelihood. The foundation of Bayesian inference.
 [Go deeper](../math-foundations/probability-statistics/bayesian-inference.md)
 
-**Q96: What is MLE (maximum likelihood estimation)?**
+**Q106: What is MLE (maximum likelihood estimation)?**
 Finding the parameter value that maximizes the probability of the observed data. $\hat{\theta}_{MLE} = \arg\max_\theta P(\text{data} | \theta)$. It is the workhorse of frequentist statistics.
 [Go deeper](../math-foundations/probability-statistics/estimation-theory.md)
 
-**Q97: What is the difference between frequentist and Bayesian statistics?**
+**Q107: What is the difference between frequentist and Bayesian statistics?**
 Frequentist: parameters are fixed, data is random (confidence intervals, p-values). Bayesian: parameters have probability distributions (posterior distributions, credible intervals).
 [Go deeper](../math-foundations/probability-statistics/bayesian-inference.md)
 
-**Q98: What is Simpson's paradox?**
+**Q108: What is Simpson's paradox?**
 A trend that appears in subgroups reverses when the groups are combined. It occurs when a confounding variable is unevenly distributed across groups. Classic example: a treatment appears harmful overall but beneficial within each age group.
 [Go deeper](../math-foundations/probability-statistics/probability-fundamentals.md)
 
-**Q99: What is the law of large numbers?**
+**Q109: What is the law of large numbers?**
 As sample size increases, the sample mean converges to the expected value. The strong law states convergence is almost sure; the weak law states convergence in probability.
 [Go deeper](../math-foundations/probability-statistics/distributions.md)
 
-**Q100: What is entropy?**
+**Q110: What is entropy?**
 A measure of uncertainty in a distribution: $H(X) = -\sum p(x) \log p(x)$. Maximum entropy = uniform distribution. Used in decision trees (information gain), cross-entropy loss, and information theory.
 [Go deeper](../math-foundations/information-theory/entropy-kl-divergence.md)
+
+---
+
+## Math Foundations (10 questions)
+
+**Q111: What is a vector space?**
+A set of vectors closed under addition and scalar multiplication. Key properties: associativity, commutativity, existence of zero vector and additive inverses. $\mathbb{R}^n$ is the most common vector space in ML.
+[Go deeper](../math-foundations/linear-algebra/vectors-matrices.md)
+
+**Q112: What is an eigenvalue and eigenvector?**
+For matrix $A$, if $Av = \lambda v$, then $\lambda$ is an eigenvalue and $v$ is the corresponding eigenvector. Eigenvectors are directions that don't change under the transformation — fundamental to PCA, spectral methods, and stability analysis.
+[Go deeper](../math-foundations/linear-algebra/eigendecomposition.md)
+
+**Q113: What is SVD (Singular Value Decomposition)?**
+Any matrix $A$ can be factored as $A = U\Sigma V^T$ where $U$ and $V$ are orthogonal and $\Sigma$ is diagonal. Used in dimensionality reduction, recommendation systems, and pseudoinverse computation.
+[Go deeper](../math-foundations/linear-algebra/svd.md)
+
+**Q114: What is the gradient?**
+The vector of partial derivatives of a function with respect to each variable. It points in the direction of steepest ascent. Gradient descent moves in the opposite direction to minimize the function.
+[Go deeper](../math-foundations/calculus/derivatives-gradients.md)
+
+**Q115: What is the chain rule?**
+The derivative of a composite function: $\frac{d}{dx}f(g(x)) = f'(g(x)) \cdot g'(x)$. It's the mathematical foundation of backpropagation — gradients flow backward through the chain of operations.
+[Go deeper](../math-foundations/calculus/computational-graphs.md)
+
+**Q116: What is the difference between probability and likelihood?**
+Probability: given parameters, what's the chance of observing this data? Likelihood: given observed data, how plausible are these parameters? MLE finds parameters that maximize the likelihood.
+[Go deeper](../math-foundations/probability-statistics/estimation-theory.md)
+
+**Q117: What is KL divergence?**
+A measure of how one probability distribution differs from another: $D_{KL}(P||Q) = \sum P(x) \log \frac{P(x)}{Q(x)}$. Always non-negative, zero iff P=Q. Used in VAEs, RLHF, and knowledge distillation.
+[Go deeper](../math-foundations/information-theory/entropy-kl-divergence.md)
+
+**Q118: What is a matrix inverse?**
+For square matrix $A$, the inverse $A^{-1}$ satisfies $AA^{-1} = I$. Not all matrices are invertible (singular matrices have determinant 0). In ML, we often use pseudoinverse or solve linear systems directly.
+[Go deeper](../math-foundations/linear-algebra/vectors-matrices.md)
+
+**Q119: What is the dot product?**
+The sum of element-wise products of two vectors: $a \cdot b = \sum a_i b_i$. It measures similarity — positive for vectors pointing in similar directions, zero for orthogonal vectors. Used in attention, embeddings, and classification.
+[Go deeper](../math-foundations/linear-algebra/vectors-matrices.md)
+
+**Q120: What is Jensen's inequality?**
+For a convex function $f$: $f(\mathbb{E}[X]) \leq \mathbb{E}[f(X)]$. The function of the average is less than or equal to the average of the function. Foundation for variational inference and EM algorithm.
+[Go deeper](../math-foundations/probability-statistics/bayesian-inference.md)
+
+---
+
+## Coding (15 questions)
+
+**Q121: What is NumPy broadcasting?**
+A mechanism that allows operations on arrays of different shapes without explicit loops. Smaller arrays are "broadcast" across larger ones — e.g., adding a scalar to a matrix or a vector to each row.
+[Go deeper](../coding/python-for-ml/numpy-essentials.md)
+
+**Q122: What is the difference between Pandas loc and iloc?**
+`loc` is label-based (uses row/column names), `iloc` is integer-based (uses row/column positions). `df.loc[0:5]` includes row 5; `df.iloc[0:5]` excludes index 5.
+[Go deeper](../coding/python-for-ml/pandas-essentials.md)
+
+**Q123: What is autograd in PyTorch?**
+PyTorch's automatic differentiation engine that records operations on tensors and computes gradients via backpropagation. Use `requires_grad=True` to track operations and `.backward()` to compute gradients.
+[Go deeper](../coding/python-for-ml/pytorch-essentials.md)
+
+**Q124: What is the difference between a dict and a defaultdict?**
+A regular dict raises KeyError on missing keys. A defaultdict takes a factory function and returns a default value for missing keys — e.g., `defaultdict(list)` returns an empty list for new keys.
+[Go deeper](../coding/python-for-ml/numpy-essentials.md)
+
+**Q125: How do you implement gradient descent from scratch?**
+Initialize weights, loop: compute predictions, calculate loss, compute gradients (partial derivatives of loss w.r.t. weights), update weights: $w = w - \alpha \cdot \nabla L$. Repeat until convergence.
+[Go deeper](../coding/implement-from-scratch/linear-regression.md)
+
+**Q126: How do you implement a decision tree from scratch?**
+At each node, find the feature and threshold that maximizes information gain (or minimizes Gini impurity). Recursively split until stopping criteria (max depth, min samples, pure node).
+[Go deeper](../coding/implement-from-scratch/decision-tree.md)
+
+**Q127: How do you implement attention from scratch?**
+Compute Q, K, V matrices via linear projections. Attention = softmax(QK^T / sqrt(d_k)) * V. Multi-head attention runs this in parallel with different projections and concatenates outputs.
+[Go deeper](../coding/implement-from-scratch/attention-mechanism.md)
+
+**Q128: What is a sliding window pattern in DSA?**
+Maintain a window over an array/string that expands or contracts based on conditions. Used for substring problems, maximum/minimum in subarrays, and problems involving contiguous elements.
+[Go deeper](../coding/dsa-patterns/sliding-window/index.md)
+
+**Q129: What is dynamic programming?**
+Solving complex problems by breaking them into overlapping subproblems and storing results. Two approaches: top-down (memoization) and bottom-up (tabulation). Key: identify the state and transition.
+[Go deeper](../coding/dsa-patterns/dynamic-programming-1d/index.md)
+
+**Q130: What is the two-pointer technique?**
+Using two pointers that move toward each other (or in the same direction) to solve array/string problems in O(n) time instead of O(n²). Common in sorted array problems and palindrome checks.
+[Go deeper](../coding/dsa-patterns/two-pointers/index.md)
+
+**Q131: What is BFS vs DFS?**
+BFS explores level by level using a queue — finds shortest path in unweighted graphs. DFS explores as deep as possible using a stack/recursion — useful for topological sort, cycle detection, and path finding.
+[Go deeper](../coding/dsa-patterns/graphs/graph-bfs-dfs.md)
+
+**Q132: What is a hash map and when do you use it?**
+A data structure that maps keys to values with O(1) average lookup. Use it for counting, deduplication, two-sum type problems, and caching. Trade-off: uses more memory than arrays.
+[Go deeper](../coding/dsa-patterns/arrays-and-hashing/hash-map-patterns.md)
+
+**Q133: What is binary search?**
+A search algorithm that repeatedly halves the search space by comparing the target to the middle element. O(log n) time. Works on sorted arrays and can be adapted to find boundaries or optimal values.
+[Go deeper](../coding/dsa-patterns/binary-search/classic-binary-search.md)
+
+**Q134: What is a window function in SQL?**
+A function that performs calculations across a set of rows related to the current row without collapsing them. Examples: ROW_NUMBER, RANK, LAG, LEAD, running totals. Syntax: `OVER (PARTITION BY ... ORDER BY ...)`.
+[Go deeper](../coding/sql-for-ml/window-functions.md)
+
+**Q135: How do you implement a BPE tokenizer from scratch?**
+Start with character-level tokens. Repeatedly: count all adjacent pairs, merge the most frequent pair into a new token, update the vocabulary. Stop when vocabulary reaches the target size.
+[Go deeper](../coding/genai-from-scratch/bpe-tokenizer.md)
+
+---
+
+## Behavioral (10 questions)
+
+**Q136: What is the STAR method?**
+A structured approach for answering behavioral questions: Situation (set the context), Task (describe your responsibility), Action (explain what you did), Result (share the outcome with metrics).
+[Go deeper](../behavioral/star-method.md)
+
+**Q137: How do you answer "Tell me about a time you failed"?**
+Use STAR: pick a real failure, own it without blaming others, explain what you learned, and describe how you applied that learning to succeed later. Show growth mindset and self-awareness.
+[Go deeper](../behavioral/common-questions.md)
+
+**Q138: How should ML engineers answer behavioral questions differently?**
+Emphasize data-driven decisions, trade-offs between model complexity and business impact, cross-functional collaboration (with product, data eng, infra), and how you measured success beyond accuracy.
+[Go deeper](../behavioral/ml-specific-behavioral.md)
+
+**Q139: What are Amazon's Leadership Principles?**
+16 principles including Customer Obsession, Ownership, Invent and Simplify, Learn and Be Curious, Hire and Develop the Best. Amazon interviews map each question to one or more principles.
+[Go deeper](../behavioral/leadership-principles.md)
+
+**Q140: How do you answer "Why this company?"**
+Connect your skills to their mission/products, reference specific technical work they've done (papers, blog posts, products), and explain how your background makes you a strong fit for their challenges.
+[Go deeper](../behavioral/common-questions.md)
+
+**Q141: What is the difference between a behavioral and a technical question?**
+Behavioral questions assess soft skills, leadership, and cultural fit through past experiences. Technical questions test domain knowledge and problem-solving. ML interviews often blend both — e.g., "Tell me about a time you debugged a model."
+[Go deeper](../behavioral/index.md)
+
+**Q142: How do you discuss a project you worked on?**
+Structure: problem statement (why it mattered), your role and scope, technical approach and trade-offs, challenges faced, measurable impact (metrics, revenue, user impact), and what you'd do differently.
+[Go deeper](../behavioral/common-questions.md)
+
+**Q143: How do you handle disagreements with a teammate?**
+Listen to understand their perspective, present data supporting your view, propose a way to test both approaches (A/B test, prototype), and commit fully to the decision once made regardless of outcome.
+[Go deeper](../behavioral/common-questions.md)
+
+**Q144: What questions should you ask the interviewer?**
+Ask about team structure, current technical challenges, how ML models are deployed and monitored, what success looks like in 6 months, and the team's research-to-production ratio. Shows genuine interest.
+[Go deeper](../behavioral/common-questions.md)
+
+**Q145: How do you prepare for company-specific behavioral interviews?**
+Research the company's values and recent work, prepare 5-8 stories that map to their core values, practice with the STAR method, and tailor your examples to their domain (e.g., search stories for Google, scale stories for Meta).
+[Go deeper](../behavioral/company-specific/google.md)
 
 ---
 
