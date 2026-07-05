@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Tool use lets LLMs invoke external functions instead of generating answers purely from parametric knowledge. The model outputs structured function calls (name + arguments), the runtime executes them, and results feed back into the context. This bridges the gap between language understanding and real-world action — databases, APIs, calculators, code interpreters.
+Tool use is the primitive every agentic system builds on — the bridge between language understanding and real-world action. Instead of generating answers from parametric knowledge alone, the model outputs structured function calls (name + arguments), the runtime executes them, and results feed back into the context. ReAct, multi-agent orchestration, and MCP are all built on this foundation.
 
 **Interview key**: Tool use is the foundation of every agentic system. If you understand function calling deeply, you understand the primitive that ReAct, multi-agent, and MCP all build on.
 

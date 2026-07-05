@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-LLMs are stateless — each API call is independent. Memory and state management gives agents persistence across turns, sessions, and tasks. Three layers: **short-term** (conversation context / working memory), **long-term** (vector stores / episodic memory), and **structured state** (task progress, scratchpads, knowledge graphs). The design choices here determine whether your agent can handle multi-step tasks, learn from experience, or maintain coherent conversations.
+Without memory, every agent interaction starts from zero. Memory and state management is what separates a chatbot from an agent that learns. Three layers matter: **short-term** (conversation context / working memory), **long-term** (vector stores / episodic memory), and **structured state** (task progress, scratchpads, knowledge graphs). The design choices here determine whether your agent can handle multi-step tasks, learn from experience, or maintain coherent conversations. The hard trade-off is between context window limits, retrieval accuracy, and cost.
 
 **Interview key**: Every agent system must solve the memory problem. The hard tradeoff is between context window limits, retrieval accuracy, and cost.
 

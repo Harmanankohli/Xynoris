@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-An agent architecture defines *how* an LLM decides what to do next and *how* it executes actions over time. The four canonical patterns are **ReAct** (interleaved reasoning and action), **Plan-and-Execute** (upfront plan then execute steps), **Supervisor** (delegation to sub-agents), and **Deep Agent** (autonomous long-running loops with self-reflection). Each trades off latency, cost, reliability, and task complexity.
+Pick the wrong agent architecture and your system will be too slow, too expensive, or too unreliable for the task. The four canonical patterns — **ReAct** (interleaved reasoning and action), **Plan-and-Execute** (upfront plan then execute steps), **Supervisor** (delegation to sub-agents), and **Deep Agent** (autonomous long-running loops with self-reflection) — each trade off latency, cost, reliability, and task complexity differently. No single pattern dominates; the art is matching the architecture to the problem.
 
 **Interview key**: You should be able to explain when to use each pattern, draw their architectures, and discuss failure modes.
 

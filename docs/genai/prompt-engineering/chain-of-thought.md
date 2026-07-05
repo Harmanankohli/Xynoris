@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Chain of Thought (CoT) prompting elicits intermediate reasoning steps from LLMs before producing a final answer. Instead of jumping from question to answer, the model writes out its logic. This dramatically improves performance on multi-step reasoning tasks — math, logic, code — at the cost of more tokens and latency. Tree of Thought (ToT) and self-consistency extend CoT by exploring multiple reasoning paths.
+Chain of Thought is the single highest-leverage prompting technique for reasoning tasks — it forces the model to show its work instead of jumping to an answer. By eliciting intermediate reasoning steps, CoT dramatically improves performance on math, logic, and code tasks at the cost of more tokens and latency. Tree of Thought (ToT) and self-consistency extend CoT by exploring and voting across multiple reasoning paths.
 
 ## Intuition
 

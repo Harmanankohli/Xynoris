@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-**MCP (Model Context Protocol)** is Anthropic's open standard for connecting LLMs to external tools and data sources — a universal plugin interface. **A2A (Agent-to-Agent Protocol)** is Google's open standard for agent-to-agent communication across process and organizational boundaries. MCP solves "how does an agent access tools?" while A2A solves "how do agents talk to each other?"
+MCP is USB-C for AI tools. A2A is HTTP for agents. They're complementary, not competing. **MCP (Model Context Protocol)** is Anthropic's open standard for connecting LLMs to external tools and data sources. **A2A (Agent-to-Agent Protocol)** is Google's open standard for agent-to-agent communication across organizational boundaries. MCP solves "how does an agent access tools?" while A2A solves "how do agents talk to each other?"
 
 **Interview key**: MCP is USB-C for AI tools. A2A is HTTP for agents. They're complementary, not competing.
 

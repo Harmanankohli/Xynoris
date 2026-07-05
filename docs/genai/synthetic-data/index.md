@@ -9,9 +9,9 @@ last_reviewed: 2026-07
 
 # Synthetic Data & Data Flywheels
 
-## Why Synthetic Data Matters
+## TL;DR
 
-Using LLMs to generate training data, label data, and create self-improvement loops is a core competency asked about at Anthropic (Constitutional AI), OpenAI, and applied AI teams. Synthetic data bridges ML engineering and GenAI — it's how you bootstrap models in low-resource domains, scale annotation beyond human capacity, and build the data flywheels that power continuous improvement.
+Synthetic data is how you bootstrap models in low-resource domains, scale annotation 100-1000x cheaper than humans, and build the data flywheels that power continuous improvement. This section covers data labeling with LLMs, synthetic data generation (Self-Instruct, Evol-Instruct), and self-improvement loops (Constitutional AI, RLAIF, self-play, STaR) — a core competency at Anthropic, OpenAI, and frontier labs.
 
 ## The Synthetic Data Pipeline
 

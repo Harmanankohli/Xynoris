@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Multi-agent orchestration coordinates multiple specialized LLM agents to solve complex tasks that no single agent handles well. Patterns include **sequential pipelines**, **parallel fan-out/fan-in**, **hierarchical delegation**, and **dynamic routing**. Frameworks like LangGraph provide the graph-based execution model, while patterns like Crew AI and AutoGen offer higher-level abstractions.
+Multi-agent systems trade simplicity for capability — they coordinate multiple specialized LLM agents to solve tasks that no single agent handles well, at the cost of state sharing complexity, error propagation, and orchestration overhead. Patterns include **sequential pipelines**, **parallel fan-out/fan-in**, **hierarchical delegation**, and **dynamic routing**. Use multi-agent only when the task complexity justifies the coordination cost.
 
 **Interview key**: Multi-agent systems trade simplicity for capability. The hard problems are state sharing, error propagation, and knowing when to use them vs. a single agent.
 

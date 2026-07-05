@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-MCP (Model Context Protocol) is Anthropic's open standard that gives LLMs a universal interface to connect with external tools, data sources, and prompt templates — replacing bespoke integrations with a single, capability-negotiated protocol. Think of it as the USB-C of AI tooling: one plug, any device.
+MCP is the USB-C of AI tooling: one plug, any device. It's Anthropic's open standard that gives LLMs a universal interface to connect with external tools, data sources, and prompt templates — replacing bespoke integrations with a single, capability-negotiated protocol. If you understand MCP's three primitives (tools, resources, prompts), its transport layer, and its security model, you can architect any integration story convincingly.
 
 **Interview key**: MCP standardizes how LLM applications discover and invoke external capabilities. If you understand MCP's three primitives (tools, resources, prompts), its transport layer, and its security model, you can architect any integration story convincingly.
 

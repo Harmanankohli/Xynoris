@@ -9,7 +9,9 @@ last_reviewed: 2026-07
 
 # GenAI Comparisons
 
-Decision-oriented pages comparing key GenAI trade-offs. Unlike concept pages that explain how things work, comparison pages help you **decide** which approach to use. Each page includes a decision flowchart, comparison table, cost analysis, and interview-ready answers.
+## TL;DR
+
+GenAI is full of false dichotomies. These comparison pages don't explain concepts — they help you **decide**: RAG vs. fine-tuning, open vs. closed models, agents vs. pipelines. Each includes a decision flowchart, cost crossover analysis, and interview-ready answers.
 
 ## Available Comparisons
 

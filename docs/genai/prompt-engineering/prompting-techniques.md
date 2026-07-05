@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Prompting is how you communicate intent to an LLM without updating weights. The three foundational strategies — zero-shot, few-shot, and role prompting — form a spectrum from minimal to maximal context. Choosing the right one depends on task complexity, available examples, and the model's reasoning ability.
+Every LLM interaction is a prompting problem — and choosing the right strategy is how you get useful output without fine-tuning. The three foundational strategies — zero-shot, few-shot, and role prompting — form a spectrum from minimal to maximal context. The choice depends on task complexity, available examples, and the model's reasoning ability.
 
 ## Intuition
 

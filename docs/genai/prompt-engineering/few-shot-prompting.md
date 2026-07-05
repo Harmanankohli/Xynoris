@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Few-shot prompting provides $k$ input-output examples in the prompt to teach the model a task at inference time — no gradient updates, no training data pipeline. It works via in-context learning: the model infers the task pattern from demonstrations. Success depends heavily on example selection, ordering, and formatting. Few-shot is the bridge between zero-shot simplicity and fine-tuning permanence.
+Few-shot prompting is the bridge between zero-shot simplicity and fine-tuning permanence — it teaches the model a task with just $k$ examples, no gradient updates needed. The model infers the pattern via in-context learning, but success depends heavily on example selection, ordering, and formatting. The right $k$ balances task performance against context window limits and cost.
 
 ## Intuition
 

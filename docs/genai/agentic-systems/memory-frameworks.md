@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Four framework families dominate the 2025–2026 memory landscape: **managed semantic** (Mem0 — automatic entity/relationship extraction with minimal agent involvement), **OS-style explicit** (Letta — agent-controlled read/write/evict with hierarchical tiers), **temporal knowledge graph** (Graphiti — bitemporal edges supporting "what did the agent know and when" queries), and **framework-integrated** (LangMem + LangGraph — memory as a node in the agent graph). Choosing between them depends on conversation length, personalization depth, privacy requirements, and latency budget. Implementation requires solving scoping (per-user vs. per-org), cross-session persistence, memory-aware prompting, and evaluation.
+The right memory framework depends on your conversation length, personalization depth, privacy requirements, and latency budget — and the wrong choice is expensive to undo. Four families dominate the 2025–2026 landscape: **managed semantic** (Mem0 — automatic extraction, minimal agent involvement), **OS-style explicit** (Letta — agent-controlled read/write/evict with hierarchical tiers), **temporal knowledge graph** (Graphiti — bitemporal edges supporting "what did the agent know and when" queries), and **framework-integrated** (LangMem + LangGraph — memory as a node in the agent graph). Each trades automation for control differently.
 
 **Interview key**: Know the tradeoffs between automatic extraction (Mem0) vs. agent-controlled management (Letta) vs. temporal KG (Graphiti), and when to pick each.
 

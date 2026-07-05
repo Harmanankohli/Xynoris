@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-MCP and A2A operate at different layers of the agent stack — MCP connects agents to tools, A2A connects agents to agents. Together they form the interoperability foundation for enterprise agent platforms. This page covers how to compose them.
+MCP and A2A aren't competing standards — they solve different problems at different layers. MCP connects agents to tools (internal wiring); A2A connects agents to agents (inter-city highways). Together they form the interoperability foundation for enterprise agent platforms. This page covers how to compose them.
 
 **Interview key:** Think of MCP as the internal road system (each building connects to power, water, internet) and A2A as the highway system connecting cities. You need both for a functioning region.
 

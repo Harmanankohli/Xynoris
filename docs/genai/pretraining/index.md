@@ -9,9 +9,9 @@ last_reviewed: 2026-07
 
 # Pre-training & Large-Scale Training
 
-## Why Pre-training Knowledge Matters
+## TL;DR
 
-Research-heavy roles at DeepMind, Meta FAIR, Google Research, Anthropic, and OpenAI expect understanding of how LLMs are trained from scratch. Even applied roles now ask "How would you pre-train a domain-specific LLM?" as a system design question. Understanding pre-training helps you reason about model capabilities, failure modes, and the trade-offs that shaped the models you use daily.
+Pre-training is where LLMs learn language from scratch — and understanding how it works is expected even for applied roles, where "design a domain-specific pre-training pipeline" is a common system design question. This section covers data curation, pre-training objectives (CLM, MLM, FIM), training dynamics (scaling laws, loss curves, stability), and large-scale infrastructure (3D parallelism, FSDP, mixed precision).
 
 ## The Pre-training Pipeline
 

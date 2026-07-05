@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-LLM monitoring requires different approaches than traditional software: non-deterministic outputs, no single "correct" answer, slow degradation vs sudden failures, and cost explosion risks. Three observability layers: trace-level (full request path), eval-level (continuous quality evaluation), aggregate-level (dashboards and alerting). Drift detection covers semantic drift, retrieval drift, and user behavior drift. Incident response: debug quality regressions by isolating the cause (prompt change? model update? data issue? traffic shift?).
+Traditional monitoring breaks on LLM apps — non-deterministic outputs mean no single "correct" answer, degradation is slow instead of sudden, and costs can explode without warning. Three observability layers catch the failures traditional tools miss: trace-level (full request path), eval-level (continuous quality evaluation), and aggregate-level (dashboards and alerting). Drift detection must cover semantic drift, retrieval drift, and user behavior drift — not just input stats.
 
 ---
 

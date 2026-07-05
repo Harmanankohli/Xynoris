@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A2A (Agent-to-Agent Protocol) is Google's open standard for agent-to-agent communication. It lets independently deployed agents discover each other, negotiate capabilities, delegate tasks, and exchange results — the HTTP of the agent world. Built on JSON-RPC 2.0 over HTTP, A2A defines a task lifecycle, Agent Cards for capability discovery, streaming via SSE, and push notifications. Where MCP connects LLMs to tools, A2A connects agents to agents.
+A2A is the HTTP of the agent world — an open standard that lets independently deployed agents discover each other, negotiate capabilities, delegate tasks, and exchange results across frameworks and organizations. Built on JSON-RPC 2.0 over HTTP, it defines a task lifecycle, Agent Cards for capability discovery, streaming via SSE, and push notifications. Where MCP connects LLMs to tools, A2A connects agents to agents.
 
 **Interview key**: A2A solves interoperability between autonomous agents built on different frameworks. If you understand the Agent Card, the task state machine, and the streaming model, you understand the protocol's core.
 

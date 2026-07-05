@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Retrieval-Augmented Generation (RAG) grounds an LLM in external knowledge by first **retrieving** relevant documents from a corpus, then **generating** an answer conditioned on those documents. This reduces hallucination, keeps answers current without retraining, and lets you cite sources. The canonical pipeline is: **Index → Retrieve → Augment → Generate**.
+RAG is the open-book exam for LLMs — instead of relying only on what the model memorized, it retrieves relevant documents and generates answers grounded in them. This reduces hallucination, keeps answers current without retraining, and lets you cite sources. The canonical pipeline: **Index → Retrieve → Augment → Generate**.
 
 ## Intuition
 
