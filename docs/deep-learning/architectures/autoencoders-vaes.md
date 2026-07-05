@@ -14,7 +14,7 @@ Autoencoders learn compressed representations by training a network to reconstru
 
 ## TL;DR
 
-An autoencoder compresses input into a lower-dimensional latent code and reconstructs it, learning efficient representations without labels. A Variational Autoencoder (VAE) regularizes the latent space to follow a known distribution (typically Gaussian), enabling generation of new data by sampling from the latent space. The VAE's key innovation is the reparameterization trick, which allows backpropagation through stochastic sampling.
+Autoencoders learn efficient representations without labels by compressing input into a lower-dimensional code and reconstructing it. VAEs go one step further: they regularize the latent space to follow a known distribution, enabling generation of new data by sampling. The reparameterization trick makes this trainable — it's the key innovation that lets gradients flow through stochastic sampling.
 
 ## Intuition
 

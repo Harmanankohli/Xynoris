@@ -14,7 +14,7 @@ Attention allows models to dynamically focus on relevant parts of the input when
 
 ## TL;DR
 
-Attention computes a weighted sum of values, where the weights are determined by the compatibility between queries and keys. Dot-product attention is the dominant variant in modern architectures. Self-attention lets a sequence attend to itself; cross-attention lets one sequence attend to another. Multi-head attention runs multiple attention operations in parallel to capture different types of relationships.
+Attention is the matching mechanism that lets every token look at every other token and decide what matters. It computes a weighted sum of values, where the weights come from compatibility between queries and keys. Self-attention lets a sequence attend to itself; cross-attention bridges between sequences. Multi-head attention runs multiple independent attention operations in parallel, letting the model capture different relationship types simultaneously.
 
 ## Intuition
 

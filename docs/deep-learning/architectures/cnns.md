@@ -14,7 +14,7 @@ CNNs exploit spatial structure in data by sliding learnable filters across the i
 
 ## TL;DR
 
-Convolutional Neural Networks apply shared filters (kernels) across spatial dimensions to detect local patterns, use pooling to build spatial invariance, and stack layers hierarchically to learn from edges to object parts to whole objects. They are the backbone of computer vision and remain critical even after the rise of Vision Transformers.
+CNNs are the backbone of computer vision — and despite Vision Transformers' rise, they remain critical for production systems where efficiency matters. They apply shared filters across spatial dimensions to detect local patterns, use pooling for spatial invariance, and stack layers to learn hierarchical features from edges to objects.
 
 ## Intuition
 

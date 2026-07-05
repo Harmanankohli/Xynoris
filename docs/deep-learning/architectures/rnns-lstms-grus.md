@@ -14,7 +14,7 @@ Recurrent architectures process sequential data by maintaining a hidden state th
 
 ## TL;DR
 
-Recurrent Neural Networks (RNNs) process sequences one element at a time while maintaining a hidden state. Vanilla RNNs suffer from vanishing gradients over long sequences; LSTMs and GRUs solve this with gating mechanisms that control information flow, allowing the network to selectively remember or forget information across hundreds of time steps.
+RNNs were the default architecture for sequences before Transformers — they process tokens one at a time while maintaining a hidden state. The fundamental limitation: vanilla RNNs forget anything beyond about 20 steps. LSTMs and GRUs solve this with gating mechanisms that control information flow, selectively remembering or forgetting across hundreds of steps. They're still relevant for audio, streaming, and any setting where you can't attend to the full sequence.
 
 ## Intuition
 

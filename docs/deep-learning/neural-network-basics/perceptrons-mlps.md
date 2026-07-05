@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The perceptron is the simplest neural network — a single neuron that makes linear decisions by weighting its inputs and thresholding the sum. A Multi-Layer Perceptron (MLP) stacks these neurons into layers with nonlinear activations between them, giving the network the ability to learn arbitrarily complex decision boundaries. MLPs are the foundation every other architecture is built on.
+The perceptron is the atomic unit of deep learning — a single neuron that weights inputs, sums them, and thresholds the result. An MLP stacks these into layers with nonlinear activations between them, turning a linear classifier into a universal function approximator. Every architecture — CNNs, RNNs, Transformers — is an MLP with structural priors added.
 
 ## Intuition
 

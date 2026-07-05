@@ -14,7 +14,7 @@ The attention-based architecture that replaced recurrent networks for sequence p
 
 ## TL;DR
 
-Transformers process sequences by computing attention weights between every pair of positions, allowing direct information flow regardless of distance. The architecture stacks self-attention and feed-forward layers with residual connections, using positional encoding to inject sequence order information. This design enables massive parallelism during training and has become the foundation for GPT, BERT, and virtually all modern large language models.
+Transformers replaced recurrence with attention — every token directly connects to every other token, regardless of distance. The architecture stacks self-attention and feed-forward layers with residual connections, with positional encodings to inject sequence order. This design is massively parallelizable during training, which is why it dominates: GPT, BERT, Claude, Gemini, Llama — all transformers.
 
 ## Intuition
 

@@ -14,7 +14,7 @@ GNNs generalize neural networks to graph-structured data by iteratively aggregat
 
 ## TL;DR
 
-Graph Neural Networks operate on graphs — collections of nodes connected by edges. They learn node, edge, and graph-level representations through message passing: each node aggregates features from its neighbors, combines them with its own features, and updates its representation. This process repeats for multiple layers, allowing information to propagate across the graph. GNNs are the standard architecture for tasks where data has irregular, non-Euclidean structure.
+Graph Neural Networks are what you use when your data isn't a grid or sequence — molecules, social networks, knowledge graphs, code ASTs. They learn representations through message passing: each node aggregates features from its neighbors, combines them with its own, and updates. Multiple layers let information propagate across the graph, making GNNs the standard for irregular, non-Euclidean data.
 
 ## Intuition
 

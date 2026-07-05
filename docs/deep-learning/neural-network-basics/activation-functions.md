@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Activation functions introduce nonlinearity into neural networks, enabling them to learn complex patterns beyond linear transformations. Without them, any multi-layer network collapses into a single linear layer regardless of depth. The choice of activation function affects gradient flow, training speed, and final performance.
+Without activation functions, a 100-layer network is mathematically identical to a single layer — just repeated matrix multiplications. Activations introduce the nonlinearity that makes deep learning deep. The choice — ReLU, sigmoid, tanh, GELU, SwiGLU — directly controls gradient flow and whether gradients vanish or explode.
 
 ## Intuition
 
