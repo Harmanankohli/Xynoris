@@ -39,20 +39,19 @@ For each new token, compute only the new token's query, key, and value. Append t
 
 $$q_t = x_t W_Q, \quad k_t = x_t W_K, \quad v_t = x_t W_V$$
 
-
-
+Append the new key to the cache:
 
 $$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
 
-
-
+Append the new value in the same way:
 
 $$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
 
-
-
+Then compute the attention output using the full cached context:
 
 $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}}\right) V_{\text{cache}}$$
+
+The new query attends to all cached keys, producing a context-aware output vector.
 
 ## Key Equations
 
