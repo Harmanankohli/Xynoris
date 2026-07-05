@@ -203,7 +203,7 @@
       for (var i = 0; i < mutations.length; i++) {
         for (var j = 0; j < mutations[i].addedNodes.length; j++) {
           var node = mutations[i].addedNodes[j];
-          if (node.nodeType === 1 && (node.tagName === "svg" || node.querySelector && node.querySelector("svg"))) {
+          if (node.nodeType === 1 && (node.tagName.toUpperCase() === "SVG" || (node.querySelector && node.querySelector("svg")))) {
             dominated = true;
             break;
           }
@@ -228,6 +228,8 @@
       currentObserver.disconnect();
     }
     currentObserver = observeMermaid();
+    setTimeout(scanAndAttach, 500);
+    setTimeout(scanAndAttach, 2000);
   }
 
   if (document.readyState === "loading") {
