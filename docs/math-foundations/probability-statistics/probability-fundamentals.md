@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Probability theory provides the mathematical language for reasoning about uncertainty. This page builds from Kolmogorov's axioms through conditional probability, Bayes' theorem, and joint/marginal/conditional distributions — the foundational toolkit every ML practitioner must internalize before tackling estimation, inference, or learning.
+Probability theory is the mathematical language for reasoning about uncertainty — and it's the only consistent one (de Finetti's coherence theorem proves that any other system is exploitable). Three Kolmogorov axioms — non-negativity, normalization, countable additivity — generate everything else: conditional probability, Bayes' theorem, and the chain rule. Bayes' theorem itself is just a rearrangement of the definition of conditional probability, but it's the engine behind Bayesian inference, $p$-values, and most of ML.
 
 ## Intuition
 
@@ -29,6 +29,8 @@ A **sample space** $\Omega$ is the set of all possible outcomes of a random expe
 
 $$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
 
+Axiom 3 is the workhorse: the probability of a union of non-overlapping events is just the sum of their individual probabilities. Suppose events $A_1$, $A_2$, $A_3$ are disjoint with $P(A_1) = 0.2$, $P(A_2) = 0.3$, $P(A_3) = 0.1$. Then $P(A_1 \cup A_2 \cup A_3) = 0.2 + 0.3 + 0.1 = 0.6$.
+
 From these axioms, key properties follow immediately:
 
 - $P(\emptyset) = 0$
@@ -38,15 +40,15 @@ From these axioms, key properties follow immediately:
 
 ### Conditional Probability and Independence
 
-The **conditional probability** of $A$ given $B$ is defined as:
+The **conditional probability** of $A$ given $B$ quantifies how observing $B$ changes your belief about $A$:
 
 $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0$$
 
-This quantifies how observing $B$ changes our belief about $A$. Two events are **independent** iff:
+Read this as: the probability of $A$ given known $B$ is the overlap between $A$ and $B$, renormalized by the probability of $B$. Two events are **independent** iff knowing one doesn't affect the probability of the other:
 
 $$P(A \cap B) = P(A) \cdot P(B)$$
 
-Equivalently, $A$ and $B$ are independent iff $P(A \mid B) = P(A)$. **Conditional independence** extends this: $A$ and $B$ are conditionally independent given $C$ iff $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$, written $A \perp\!\!\!\perp B \mid C$.
+If $P(A) = 0.3$ and $P(B) = 0.4$, independence implies $P(A \cap B) = 0.12$. Equivalently, $A$ and $B$ are independent iff $P(A \mid B) = P(A)$. **Conditional independence** extends this: $A$ and $B$ are conditionally independent given $C$ iff $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$, written $A \perp\!\!\!\perp B \mid C$.
 
 !!! warning "Independence Does Not Imply Conditional Independence (and Vice Versa)"
     Marginal independence can be destroyed by conditioning, and conditional independence does not imply marginal independence. For example, if $X, Y$ are independent fair coin flips and $Z = X \oplus Y$ (XOR), then $X \perp\!\!\!\perp Y$ but $X \not\!\!{\perp\!\!\!\perp} Y \mid Z$.
@@ -61,7 +63,7 @@ Equating the two expressions for $P(A \cap B)$:
 
 $$P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A)$$
 
-Solving for $P(A \mid B)$:
+Solving for $P(A \mid B)$ gives Bayes' theorem — the formula that lets you reverse conditional probabilities:
 
 $$\boxed{P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}}$$
 
@@ -73,11 +75,15 @@ In the Bayesian context, we relabel:
 
 $$P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$$
 
+The posterior is proportional to likelihood times prior. The denominator normalizes — it's the probability of the data averaged over all possible parameter values.
+
 ### Law of Total Probability and Marginalization
 
-If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive):
+If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive), the total probability of $A$ is a weighted average over all possible scenarios:
 
 $$P(A) = \sum_{i=1}^{n} P(A \mid B_i) \, P(B_i)$$
+
+For a concrete example: 60% of users are on mobile ($B_1$) with click rate 5%, 40% on desktop ($B_2$) with click rate 10%. The overall click rate is $0.6 \times 0.05 + 0.4 \times 0.10 = 0.07$.
 
 For continuous variables, marginalization integrates out nuisance variables:
 
@@ -89,19 +95,19 @@ This is the denominator in Bayes' theorem and is often the hardest quantity to c
 
 The **joint distribution** $P(X, Y)$ fully describes the relationship between two random variables. From it, everything else derives:
 
-**Marginal** (recover single-variable behavior):
+**Marginal** (recover single-variable behavior by summing out the other variable):
 
 $$P(X = x) = \sum_{y} P(X = x, Y = y)$$
 
-**Conditional** (how one variable constrains the other):
+**Conditional** (how one variable constrains the other — renormalize the joint):
 
 $$P(X = x \mid Y = y) = \frac{P(X = x, Y = y)}{P(Y = y)}$$
 
-**Chain rule** (decompose joints recursively):
+**Chain rule** (decompose joints recursively — no independence assumptions needed):
 
 $$P(X_1, X_2, \ldots, X_n) = P(X_1) \prod_{i=2}^{n} P(X_i \mid X_1, \ldots, X_{i-1})$$
 
-This factorization is the foundation of probabilistic graphical models.
+This factorization is the foundation of probabilistic graphical models. For three variables, $P(X, Y, Z) = P(X) P(Y|X) P(Z|X,Y)$. You always factor in a causal or information-theoretically meaningful order.
 
 ## Visual Explanation
 
@@ -336,4 +342,4 @@ if __name__ == "__main__":
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "Derive Bayes&#39; theorem from the definition of conditional probability. Which equation is correct?", "options": ["P(A|B) = P(A) × P(B)", "P(A|B) = P(A∩B) / P(B) = P(B|A)P(A) / P(B)", "P(A|B) = P(B|A) × P(B) / P(A)", "P(A|B) = P(A) + P(B) - P(A∩B)"], "correct": 1, "explanation": "Starting from P(A|B) = P(A∩B)/P(B) and P(B|A) = P(A∩B)/P(A), equating the two expressions for P(A∩B) gives P(A|B) = P(B|A)P(A)/P(B). In Bayesian terms: posterior = likelihood × prior / evidence. This is a gate interview question you should derive in 30 seconds."}, {"question": "If X and Y are independent random variables, and Z = X AND Y, are X and Y conditionally independent given Z?", "options": ["Yes, independence always implies conditional independence", "No — conditioning on Z can destroy marginal independence", "It depends on the distribution of X and Y", "Only if X and Y are Gaussian"], "correct": 1, "explanation": "Marginal independence does not imply conditional independence (and vice versa). If X, Y are independent coin flips and Z = X AND Y, then conditioning on Z=1 forces both X=1 and Y=1, making them perfectly dependent. This is why independence ≠ conditional independence in graphical models."}, {"question": "What is the law of total probability used for in Bayes&#39; theorem?", "options": ["It computes the prior distribution", "It computes the evidence (marginal likelihood) P(D) by averaging over all parameter values", "It normalizes the posterior to sum to 1", "It determines the likelihood function"], "correct": 1, "explanation": "The evidence P(D) = ∫ P(D|θ)P(θ)dθ is computed via the law of total probability, marginalizing over all possible parameter values. This integral is the denominator in Bayes&#39; theorem and is typically the hardest quantity to compute, motivating MCMC and variational inference."}, {"question": "What is the chain rule for joint probabilities, and why is it foundational for probabilistic graphical models?", "options": ["P(X₁,...,Xₙ) = Π P(Xᵢ); it assumes all variables are independent", "P(X₁,...,Xₙ) = P(X₁)Π P(Xᵢ|X₁,...,Xᵢ₋₁); it decomposes joints recursively using conditional probabilities", "P(X₁,...,Xₙ) = Σ P(Xᵢ); it sums over all variables", "P(X₁,...,Xₙ) = P(X₁) × P(X₂); it only works for two variables"], "correct": 1, "explanation": "The chain rule P(X₁,...,Xₙ) = P(X₁)Π P(Xᵢ|X₁,...,Xᵢ₋₁) decomposes any joint distribution into a product of conditionals. In graphical models, conditional independence assumptions (encoded in the graph structure) determine which terms simplify, enabling tractable inference."}, {"question": "In the medical diagnosis example, a test with 95% sensitivity and 95% specificity for a disease with 1% prevalence gives a positive result. What is P(Disease | Positive)?", "options": ["95%", "50%", "Approximately 16%", "1%"], "correct": 2, "explanation": "Using Bayes: P(D|+) = P(+|D)P(D)/P(+) = 0.95×0.01/(0.95×0.01 + 0.05×0.99) ≈ 0.161. Despite 95% test accuracy, the low base rate (1%) means most positives are false positives. This demonstrates why ignoring base rates is a critical error in probabilistic reasoning."}]'></div>
+<div class="quiz" data-questions='[{"question": "Derive Bayes&#39; theorem from the definition of conditional probability. Which equation is correct?", "options": ["P(A|B) = P(A) × P(B)", "P(A|B) = P(A∩B) / P(B) = P(B|A)P(A) / P(B)", "P(A|B) = P(B|A) × P(B) / P(A)", "P(A|B) = P(A) + P(B) - P(A∩B)"], "correct": 1, "explanation": "Starting from P(A|B) = P(A∩B)/P(B) and P(B|A) = P(A∩B)/P(A), equating the two expressions for P(A∩B) gives P(A|B) = P(B|A)P(A)/P(B). In Bayesian terms: posterior = likelihood × prior / evidence. This is a gate interview question you should derive in 30 seconds."}, {"question": "If X and Y are independent random variables, and Z = X AND Y, are X and Y conditionally independent given Z?", "options": ["Yes, independence always implies conditional independence", "No — conditioning on Z can destroy marginal independence", "It depends on the distribution of X and Y", "Only if X and Y are Gaussian"], "correct": 1, "explanation": "Marginal independence does not imply conditional independence (and vice versa). If X, Y are independent coin flips and Z = X AND Y, then conditioning on Z=1 forces both X=1 and Y=1, making them perfectly dependent. This is why independence ≠ conditional independence in graphical models."}, {"question": "What is the law of total probability used for in Bayes&#39; theorem?", "options": ["It computes the prior distribution", "It computes the evidence (marginal likelihood) P(D) by averaging over all parameter values", "It normalizes the posterior to sum to 1", "It determines the likelihood function"], "correct": 1, "explanation": "The evidence P(D) = ∫ P(D|θ)P(θ)dθ is computed via the law of total probability, marginalizing over all possible parameter values. This integral is the denominator in Bayes&#39; theorem and is typically the hardest quantity to compute, motivating MCMC and variational inference."}, {"question": "What is the chain rule for joint probabilities, and why is it foundational for probabilistic graphical models?", "options": ["P(X,Y) = P(X) + P(Y)", "P(X₁,...,Xₙ) = P(X₁) ∏ᵢ₌₂ⁿ P(Xᵢ | X₁,...,Xᵢ₋₁)", "P(X₁,...,Xₙ) = ∏ᵢ P(Xᵢ)", "P(X,Y) = P(X|Y)P(Y|X)"], "correct": 1, "explanation": "The chain rule decomposes any high-dimensional joint distribution into a product of conditional probabilities. No independence assumptions are needed — it&#39;s always valid. In probabilistic graphical models, conditional independence assumptions (encoded in graph structure) determine which conditioning sets can be simplified."}]'></div>

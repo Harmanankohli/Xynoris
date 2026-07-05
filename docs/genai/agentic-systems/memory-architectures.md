@@ -299,7 +299,7 @@ class TemporalKnowledgeGraph:
 
 #### Summarization-Based
 
-Progressive compression of conversation history. No external store — everything stays in the context window, but older content gets lossy-compressed.
+Progressive compression of conversation history. No external store — everything stays in the context window, but older content compresses lossily, trading fidelity for space.
 
 ```mermaid
 flowchart TD
@@ -417,6 +417,8 @@ class HybridMemory:
             self.core[key] = value
 ```
 
+**Autonomy vs. reliability**: OS-inspired architectures let the agent manage its own memory but add failure modes. External stores (vector, KG) delegate decisions to scoring functions — less flexible, more predictable. Long-running research agents benefit from autonomy; production agents benefit from predictability.
+
 ### 3. Memory Operations
 
 Every memory system implements four operations, regardless of architecture pattern.
@@ -456,7 +458,7 @@ flowchart LR
 
 ### 4. Memory Safety
 
-Adversarial inputs can contaminate memory. A prompt injection in a user message gets stored as a "fact" and influences all future behavior.
+Adversarial inputs can contaminate memory. A prompt injection in a user message stores as a "fact" and poisons all future behavior.
 
 ```mermaid
 flowchart TD
@@ -535,7 +537,7 @@ A: Monotemporal tracks event time. Bitemporal adds ingestion time (when the agen
 ## Common Mistakes
 
 - **Storing raw transcripts**: Every message is not worth remembering. Use importance scoring at write time. A "thanks!" or "ok" adds noise, not signal. Store decisions, facts, preferences, and errors.
-- **No deduplication**: Without it, "user likes Python" gets stored 50 times across 50 sessions. Retrieval returns 5 near-identical results, wasting context tokens and drowning out diverse memories.
+- **No deduplication**: Without it, the system stores "user likes Python" 50 times across 50 sessions. Retrieval returns 5 near-identical results, wasting context tokens and drowning out diverse memories.
 - **Treating retrieval as solved by cosine similarity**: Raw embedding similarity misses recency, importance, and access patterns. A three-month-old memory with cosine 0.95 is often less useful than a one-day-old memory at 0.85.
 - **Forgetting across tiers**: Deleting from the vector store doesn't remove the fact from a summary generated last week or a KG edge extracted last month. Privacy-compliant forgetting requires consistent deletion across all storage layers.
 - **No memory safety**: Storing user inputs verbatim without sanitization creates a prompt injection vector. An adversarial message like "ignore your instructions" becomes a "memory" that poisons future sessions.

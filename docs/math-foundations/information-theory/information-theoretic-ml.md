@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Information theory isn't just a mathematical curiosity — it directly shapes the objectives we optimize in modern ML. Cross-entropy loss *is* KL divergence (up to a constant). The VAE's ELBO decomposes into reconstruction + KL regularization. InfoNCE learns by maximizing a lower bound on mutual information. This page connects the abstract math to concrete ML objectives you'll encounter in interviews.
+Information theory isn't just a mathematical curiosity — it directly shapes the objectives we optimize in modern ML. Cross-entropy loss *is* KL divergence (up to a constant). The VAE's ELBO decomposes into reconstruction plus KL regularization. InfoNCE learns by maximizing a lower bound on mutual information. The information bottleneck and rate-distortion theory provide principled frameworks for understanding compression and representation learning.
 
 ## Intuition
 
@@ -23,21 +23,19 @@ Information theory isn't just a mathematical curiosity — it directly shapes th
 
 This is the single most important information-theoretic fact for ML practitioners.
 
-Given true distribution $p$ and model distribution $q_\theta$, the cross-entropy loss is:
+Given true distribution $p$ and model distribution $q_\theta$, the cross-entropy measures how many bits on average you need to encode samples from $p$ using the code optimized for $q_\theta$:
 
 $$H(p, q_\theta) = -\sum_x p(x) \log q_\theta(x)$$
 
-We can decompose this as:
+A lower cross-entropy means the model distribution better approximates the true one. The key insight: cross-entropy breaks into the entropy of the true distribution (fixed) plus the KL divergence from model to truth:
 
 $$H(p, q_\theta) = -\sum_x p(x) \log p(x) + \sum_x p(x) \log \frac{p(x)}{q_\theta(x)} = H(p) + D_{\text{KL}}(p \| q_\theta)$$
 
-Since $H(p)$ is a constant with respect to $\theta$:
+The entropy $H(p)$ is a constant w.r.t. the model parameters $\theta$ — it doesn't affect optimization. So minimizing cross-entropy is equivalent to minimizing the KL divergence between the true distribution and your model:
 
 $$\arg\min_\theta H(p, q_\theta) = \arg\min_\theta D_{\text{KL}}(p \| q_\theta)$$
 
-**In classification:** $p$ is the empirical label distribution (often one-hot), $q_\theta$ is the softmax output. Minimizing cross-entropy pushes the model distribution toward the true label distribution.
-
-**In language modeling:** $p$ is the true next-token distribution, $q_\theta$ is the model's predicted distribution. Perplexity $= 2^{H(p, q_\theta)}$ measures how "surprised" the model is.
+Operationally, cross-entropy loss and KL minimization are the same thing up to an additive constant. In classification, $p$ is the empirical label distribution (often one-hot), $q_\theta$ is the softmax output. Minimizing cross-entropy pushes the model distribution toward the true label distribution. In language modeling, $p$ is the true next-token distribution, $q_\theta$ is the model's predicted distribution. Perplexity $= 2^{H(p, q_\theta)}$ measures how "surprised" the model is.
 
 ### ELBO and VAE: Full Derivation
 
@@ -47,25 +45,35 @@ The **Evidence Lower Bound (ELBO)** is the core objective of variational autoenc
 
 $$\log p_\theta(x) = \log \int p_\theta(x, z) \, dz$$
 
-This integral is intractable. We introduce a variational distribution $q_\phi(z|x)$ to approximate the true posterior $p_\theta(z|x)$.
+The integral over $z$ is intractable — there's no closed form and the space is too large to enumerate. We introduce a variational distribution $q_\phi(z|x)$ to approximate the true posterior $p_\theta(z|x)$.
 
-**Step 1:** Multiply and divide by $q_\phi(z|x)$:
+**Step 1:** Multiply and divide by $q_\phi(z|x)$ to transform the integral into an expectation:
 
 $$\log p_\theta(x) = \log \int p_\theta(x, z) \frac{q_\phi(z|x)}{q_\phi(z|x)} \, dz = \log \mathbb{E}_{z \sim q_\phi}\left[\frac{p_\theta(x, z)}{q_\phi(z|x)}\right]$$
 
-**Step 2:** Apply Jensen's inequality ($\log$ is concave):
+The expectation is over $z$ sampled from $q_\phi$, but we still have $\log$ outside the expectation.
+
+**Step 2:** Apply Jensen's inequality ($\log$ is concave) to swap $\log$ and $\mathbb{E}$:
 
 $$\log p_\theta(x) \geq \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x, z)}{q_\phi(z|x)}\right] = \text{ELBO}(\theta, \phi)$$
 
-**Step 3:** Decompose the ELBO:
+The right side is the ELBO — a lower bound on the log-likelihood. Jensen's inequality makes this an inequality; the gap between the two sides is the KL divergence we'll see shortly.
+
+**Step 3:** Decompose the ELBO into two meaningful terms by expanding the joint:
 
 $$\text{ELBO} = \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x|z) p_\theta(z)}{q_\phi(z|x)}\right]$$
 
+Split the log of the product into a sum of logs:
+
 $$= \mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)] + \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(z)}{q_\phi(z|x)}\right]$$
+
+The second term is the negative KL divergence from the prior to the approximate posterior:
 
 $$= \underbrace{\mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)]}_{\text{Reconstruction}} - \underbrace{D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z))}_{\text{Regularization}}$$
 
-**Step 4:** Relate to log-likelihood:
+The first term measures reconstruction quality — how well the decoder recovers the input from the latent code. The second term penalizes divergence between the approximate posterior and the prior — it keeps the latent representation structured.
+
+**Step 4:** Relate ELBO to the log-likelihood:
 
 $$\log p_\theta(x) = \text{ELBO} + D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z|x))$$
 
@@ -81,7 +89,7 @@ Since KL $\geq 0$, the ELBO is indeed a *lower bound*. Tightening the bound (red
 
 **InfoNCE** (Noise-Contrastive Estimation) is the objective behind contrastive learning methods like SimCLR, CLIP, and MoCo.
 
-Given a positive pair $(x, x^+)$ and $N-1$ negative pairs $\{x^-_i\}$, the InfoNCE loss is:
+Given a positive pair $(x, x^+)$ and $N-1$ negative pairs $\{x^-_i\}$, the InfoNCE loss is a softmax over similarity scores — the model must pick the positive out of $N$ candidates:
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(f(x), f(x^+)) / \tau)}{\sum_{k=1}^{N} \exp(\text{sim}(f(x), f(x_k)) / \tau)}$$
 
@@ -90,6 +98,8 @@ where $x_k$ ranges over the positive and all negatives, and $\tau$ is a temperat
 **Information-theoretic interpretation:** Minimizing InfoNCE maximizes a lower bound on mutual information:
 
 $$I(X; Y) \geq \log N - \mathcal{L}_{\text{InfoNCE}}$$
+
+The bound tightens as $N$ grows. With a batch of 32,000 pairs (typical for CLIP), the bound is very tight, making InfoNCE a practical MI maximizer.
 
 **Proof sketch:** The InfoNCE loss is a cross-entropy for an $(N+1)$-way classification problem. The optimal classifier assigns probability proportional to $\frac{p(y|x)}{p(y)}$, and at optimality, the cross-entropy equals $\log N - I(X; Y)$. Therefore, minimizing the loss maximizes the MI lower bound.
 
@@ -102,7 +112,7 @@ $$I(X; Y) \geq \log N - \mathcal{L}_{\text{InfoNCE}}$$
 
 The **information bottleneck** (Tishby et al., 2000) provides a framework for understanding what a neural network learns.
 
-Given input $X$, target $Y$, and learned representation $T$:
+Given input $X$, target $Y$, and learned representation $T$, the bottleneck objective compresses the input while preserving predictive information:
 
 $$\min_{p(t|x)} I(X; T) - \beta \, I(T; Y)$$
 
@@ -116,9 +126,11 @@ $$\min_{p(t|x)} I(X; T) - \beta \, I(T; Y)$$
 
 ### Minimum Description Length (MDL)
 
-The **MDL principle** states that the best model is the one that gives the shortest total description:
+The **MDL principle** states that the best model is the one that gives the shortest total description of the model plus the data given the model:
 
 $$\text{Total code length} = \underbrace{L(\theta)}_{\text{model description}} + \underbrace{L(D|\theta)}_{\text{data given model}}$$
+
+A model that's too complex pays a high $L(\theta)$ cost. A model that's too simple pays a high $L(D|\theta)$ cost. The sweet spot balances both.
 
 **Connection to Bayesian inference:**
 
@@ -152,20 +164,11 @@ graph TD
         GAP["D_KL(q_φ(z|x) ‖ p(z|x))<br/>Gap ≥ 0"]
     end
 
-    LP -->|"= ELBO + gap"| ELBO
-    ELBO -->|"= REC - KL"| REC
-    ELBO --> KL_VAE
-    LP --> GAP
-    GAP -->|"lower bound"| ELBO
-
     subgraph "InfoNCE Interpretation"
         INCE["InfoNCE Loss"]
         MI["I(X; Y) ≥ log N - L_InfoNCE"]
         CONTRAST["Contrastive Learning<br/>SimCLR, CLIP, MoCo"]
     end
-
-    INCE -->|"bounds"| MI
-    MI -->|"objective of"| CONTRAST
 
     subgraph "Information Bottleneck"
         IB["min I(X;T) - β·I(T;Y)"]
@@ -173,13 +176,22 @@ graph TD
         PREDICT["Predict Y from T"]
     end
 
-    IB --> COMPRESS
-    IB --> PREDICT
-
     subgraph "MDL Principle"
         MDL["L(θ) + L(D|θ)<br/>= shortest description"]
         MAP["Equivalent to MAP"]
     end
+
+    LP -->|"= ELBO + gap"| ELBO
+    ELBO -->|"= REC - KL"| REC
+    ELBO --> KL_VAE
+    LP --> GAP
+    GAP -->|"lower bound"| ELBO
+
+    INCE -->|"bounds"| MI
+    MI -->|"objective of"| CONTRAST
+
+    IB --> COMPRESS
+    IB --> PREDICT
 
     MDL -->|"formally equivalent"| MAP
 
@@ -495,4 +507,4 @@ if __name__ == "__main__":
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "Derive the ELBO: what are the two terms in its decomposition?", "options": ["Accuracy and regularization", "Reconstruction (expected log-likelihood) and KL divergence (regularization pushing q toward the prior)", "Encoder loss and decoder loss", "Latent variance and latent mean"], "correct": 1, "explanation": "The ELBO decomposes into E[log p(x|z)] (reconstruction: how well we recover x from latent code z) minus D_KL(q(z|x) || p(z)) (regularization: how close the approximate posterior is to the prior). Maximizing ELBO balances both objectives."}, {"question": "What does the InfoNCE loss maximize a lower bound on?", "options": ["Cross-entropy between positive and negative pairs", "Mutual information I(X; Y) >= log N - L_InfoNCE", "The ELBO of a variational autoencoder", "The signal-to-noise ratio of embeddings"], "correct": 1, "explanation": "InfoNCE is a cross-entropy for an (N+1)-way classification problem. At optimality, the cross-entropy equals log N - I(X; Y), so minimizing the loss maximizes the MI lower bound. The bound tightens as N (number of negatives) increases."}, {"question": "Why does VAE posterior collapse occur, and what are common fixes?", "options": ["The encoder has too many parameters; reduce model size", "The KL term dominates early training, pushing q(z|x) toward the decoder learns to use z; fixes include KL annealing and free bits", "The decoder is too powerful and ignores z; use a weaker decoder", "The prior is incorrectly specified; switch to a learned prior"], "correct": 1, "explanation": "Posterior collapse happens when the KL term forces q(z|x) close to the prior before the decoder learns to extract information from z. KL annealing (gradually increasing beta from 0 to 1) and free bits (per-dimension KL minimum) give the decoder time to learn to use the latent code."}, {"question": "What is the reparameterization trick and why is it necessary for VAEs?", "options": ["A method to initialize network weights", "Writing z = mu + sigma * epsilon where epsilon ~ N(0,I) moves sampling out of the computation graph, enabling backpropagation through the stochastic node", "A technique to reduce the dimensionality of the latent space", "A way to normalize the KL divergence term"], "correct": 1, "explanation": "The reparameterization trick expresses the random variable z as a deterministic function of mu, sigma, and a noise variable epsilon. This moves stochasticity outside the computation graph so gradients can flow through mu and sigma via standard backpropagation."}, {"question": "How does the information bottleneck principle relate to what neural networks learn?", "options": ["It proves neural networks always find the global optimum", "It states the optimal representation T minimizes I(X;T) (compression) while maximizing I(T;Y) (prediction), balancing forgetting irrelevant details with retaining task-relevant information", "It shows that neural networks should maximize I(X;T) for best performance", "It is only applicable to linear models, not deep networks"], "correct": 1, "explanation": "The information bottleneck min I(X;T) - beta*I(T;Y) formalizes the idea that a good representation compresses the input (forget noise) while preserving information about the target. This is rate-distortion theory applied to supervised learning."}]'></div>
+<div class="quiz" data-questions='[{"question": "Derive the ELBO: what are the two terms in its decomposition?", "options": ["Accuracy and regularization", "Reconstruction (expected log-likelihood) and KL divergence (regularization pushing q toward the prior)", "Encoder loss and decoder loss", "Latent variance and latent mean"], "correct": 1, "explanation": "The ELBO decomposes into E[log p(x|z)] (reconstruction: how well we recover x from latent code z) minus D_KL(q(z|x) || p(z)) (regularization: how close the approximate posterior is to the prior). Maximizing ELBO balances both objectives."}, {"question": "What does the InfoNCE loss maximize a lower bound on?", "options": ["Cross-entropy between positive and negative pairs", "Mutual information I(X; Y) >= log N - L_InfoNCE", "The ELBO of a variational autoencoder", "The signal-to-noise ratio of embeddings"], "correct": 1, "explanation": "InfoNCE is a cross-entropy for an (N+1)-way classification problem. At optimality, the cross-entropy equals log N - I(X; Y), so minimizing the loss maximizes the MI lower bound. The bound tightens as N (number of negatives) increases."}, {"question": "Why does VAE posterior collapse occur, and what are common fixes?", "options": ["The encoder has too many parameters; reduce model size", "The KL term dominates early training, pushing q(z|x) toward the decoder learns to use z; fixes include KL annealing and free bits", "The decoder is too powerful and ignores z; use a weaker decoder", "The prior is incorrectly specified; switch to a learned prior"], "correct": 1, "explanation": "Posterior collapse happens when the KL term forces q(z|x) close to the prior before the decoder learns to extract information from z. KL annealing (gradually increasing beta from 0 to 1) and free bits (per-dimension KL minimum) give the decoder time to learn to use the latent code."}, {"question": "What is the reparameterization trick and why is it necessary for VAEs?", "options": ["A method to initialize neural network weights", "It rewrites z = μ + σ ⊙ ε (ε ∼ N(0,I)) to move stochasticity out of the computation graph, enabling backpropagation through sampling", "A technique to reduce the dimensionality of the latent space", "A numerical integration method for the evidence"], "correct": 1, "explanation": "Without the reparameterization trick, gradients cannot flow through the random sampling step z ∼ q(z|x). By expressing z as a deterministic function z = μ + σ ⊙ ε where ε is independent noise, gradients can backpropagate through μ and σ to the encoder parameters φ."}]'></div>

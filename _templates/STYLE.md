@@ -1,8 +1,14 @@
 # Style Guide: EpochZero Writing Voice
 
 This guide codifies the writing style for all content under `docs/`. It targets the voice of
-[Chip Huyen's "Building A Generative AI Platform"](https://huyenchip.com/2024/07/25/genai-platform.html) —
-conversationally authoritative, concrete before abstract, and deliberate about trade-offs.
+Chip Huyen's blog, defined by two source articles:
+
+- ["Building A Generative AI Platform"](https://huyenchip.com/2024/07/25/genai-platform.html) —
+  canonical for **systems and architecture prose**: conversationally authoritative, concrete before
+  abstract, deliberate about trade-offs.
+- ["Generation Configurations: Temperature, Top-K, and Top-P"](https://huyenchip.com/2024/01/16/sampling.html) —
+  canonical for **mathematical writing**: the Mathematics rules below (10–15) are derived from
+  observed practice in this article.
 
 **How to read the examples.** Excerpts marked with a file path are real, current repo text.
 Excerpts marked *(synthetic contrast)* are invented illustrations — the corpus contains no real
@@ -159,13 +165,24 @@ these — the list mainly guards newly written text.)
 
 ## Mathematics
 
+The [sampling article](https://huyenchip.com/2024/01/16/sampling.html) repeats one pedagogical
+scaffold for temperature, top-k, and top-p alike:
+
+> **intuitive motivation → conceptual explanation in prose → the formalism → a numeric example →
+> (existing) visualization → practical implications**
+
+Math-heavy sections should read the same way. Reorder surrounding prose to achieve this if needed;
+never reorder or alter the equations themselves.
+
 All equation examples below use **byte-identical LaTeX from
 `docs/math-foundations/probability-statistics/bayesian-inference.md`** — the equations themselves
 are never altered (Rule 13); only the prose around them changes.
 
 ### 10. Plain-English intuition immediately before every display equation
 
-The reader should be able to predict roughly what the equation will say before seeing it.
+A purpose sentence precedes the formalism. Huyen's pattern: "To convert logits to probabilities, a
+softmax layer is often used" — then the equation. The reader should be able to predict roughly what
+the equation will say before seeing it.
 
 ❌ Before (current text — the lead-in labels the equation but gives no intuition):
 
@@ -201,9 +218,13 @@ Alternatives that carry the same job:
 - `"What this means in practice: …"`
 - A bare declarative sentence with no connective at all (as in the intractability example above — often the best choice).
 
-### 12. Every symbol defined at first use
+### 12. Every symbol defined at first use — preferably in prose *before* the equation
 
-In prose or a compact list under the equation.
+Huyen sets up notation narratively, so the reader meets every symbol with an antecedent before it
+appears in a formula: "Let's say the model has a vocabulary of N and the logit vector is
+[x₁, x₂, …, xₙ]. The probability for the iᵗʰ token, pᵢ, is computed as follows." Use that
+prose-first pattern where it reads naturally; a compact symbol list directly under the equation is
+the fallback when the equation has too many symbols for one sentence.
 
 ❌ Before (current text at `bayesian-inference.md:72` — symbols defined earlier but scattered):
 
@@ -229,9 +250,18 @@ This is enforced by `scripts/check_frozen_content.py`. If you suspect an equatio
 error, file a bug. Do not fix it as part of a style rewrite. When quoting an equation in
 surrounding prose or in this guide, quote it byte-for-byte — never a simplified paraphrase.
 
-### 14. Tiny numeric example after load-bearing equations
+The freeze also means **no new LaTeX**: numeric examples added under Rule 14 use plain text or code
+spans for numbers, exactly as the sampling article does (`[0.12, 0.88]`), never new `$…$` spans.
 
-2–3 lines, real numbers.
+### 14. Worked numeric example after load-bearing equations
+
+2–5 lines, real numbers. Show what the formula *does* — across parameter values where relevant, so
+the reader sees the knob turning, not just one output. The model example, from the sampling article:
+
+> Imagine that we have a model that has only two possible outputs: A and B. The logits computed
+> from the last layer are `[1, 3]`. The logit for A is 1 and B is 3. Without using temperature,
+> equivalent to temperature = 1, the softmax probabilities are `[0.12, 0.88]`. The model picks B
+> 88% of the time. With temperature = 0.5, the probabilities are `[0.02, 0.98]`.
 
 ❌ Before (current text at `bayesian-inference.md:56` — result stated, never instantiated):
 
@@ -242,6 +272,20 @@ surrounding prose or in this guide, quote it byte-for-byte — never a simplifie
 > $$\boxed{p \mid \mathcal{D} \sim \text{Beta}(\alpha + k, \, \beta + n - k)}$$
 >
 > Suppose your prior is Beta(2, 2) (weakly believing the coin is fair). After 3 heads in 5 flips, the posterior is Beta(5, 4). The posterior mean is 5/9 ≈ 0.56, between the prior mean of 0.5 and the MLE of 0.6.
+
+Note the numbers are plain text — no new LaTeX (Rule 13).
+
+### 15. Parenthetical asides; keep prose-to-math around 70/30
+
+Resolve small confusions inline without breaking flow, the way the sampling article does:
+
+> (log(1) = 0, and log of all positive values less than 1 is negative)
+
+Prefer these over footnotes or extra subsections. And keep the overall balance: the sampling
+article is roughly 70% prose, 30% math — equations are supporting evidence, not primary content. A
+wall of consecutive display equations with no connective prose fails rubric items 2–3 by
+construction; if a derivation genuinely needs several chained equations, thread one connecting
+sentence between each step ("Substituting the prior:", "Collecting the exponents:").
 
 ---
 
@@ -264,18 +308,35 @@ These content classes are **frozen**. Do not modify them during a style rewrite.
 
 ---
 
+## Worked Exemplars
+
+These articles have been rewritten to fully demonstrate the target style. Use them as reference:
+
+| Content Type | Exemplar | Key Rules Demonstrated |
+|---|---|---|
+| Concept page | [Memory Architectures](../docs/genai/agentic-systems/memory-architectures.md) | Library analogy (Rule 6), trade-off framing (Rule 9), voice/tone |
+| Math page | [Bayesian Inference](../docs/math-foundations/probability-statistics/bayesian-inference.md) | Rules 10–15 on 17 display equations, TL;DR lead with claim |
+| System-design page | [Model Selection & Training](../docs/ml-system-design/framework/model-selection-and-training.md) | Lead with constraint, trade-off framing (Rule 9) on every alternative |
+| Coding / from-scratch | [Vector Search from Scratch](../docs/coding/genai-from-scratch/vector-search.md) | Prose around frozen code blocks, display equation prose |
+| Company guide | [OpenAI Interview Guide](../docs/company-guides/openai.md) | Light-touch voice/tone (Rules 1–4) |
+| Mock interview | [45-Min RAG System](../docs/ml-system-design/mock-interviews/45-min-rag-system.md) | Lightest-touch style, trade-off language in comparison contexts |
+
+---
+
 ## Per-Page-Type Notes
 
 ### Concept pages (`docs/genai/`, `docs/deep-learning/`, `docs/nlp/`, `docs/ml-fundamentals/`)
 
 - Lead the TL;DR with the key claim, not a definition (see **The TL;DR** above).
 - Use the Intuition section for analogy-first explanations (Rule 6).
-- Every equation gets rules 10–14.
+- Every equation gets rules 10–15.
 - Interview Angle: frame answers as trade-off decisions (Rule 9).
 
 ### Math pages (`docs/math-foundations/`)
 
-- Rules 10–14 are mandatory for every display equation.
+- Rules 10–15 are mandatory for every display equation.
+- Structure each concept on the sampling article's scaffold: motivation → prose explanation →
+  formalism → numeric example → visualization → practical implications.
 - The Intuition section should use a concrete running example (e.g., coin flips for Beta-Binomial).
 - Key Equations section: group related equations; add plain-terms sentences — with varied framing (Rule 11).
 - Never skip the "in plain terms" sentence (Rule 11) — math pages have the most to gain.

@@ -30,7 +30,7 @@ We use **numerator layout** throughout this page.
 
 ### Gradient of a Scalar with Respect to a Vector
 
-For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient is a column vector:
+For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient collects each partial derivative into a column vector:
 
 $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \in \mathbb{R}^n$$
 
@@ -38,7 +38,7 @@ The gradient points in the direction of steepest ascent. For ML, we move in the 
 
 ### Jacobian Matrix
 
-For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian is:
+For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian stacks the gradients of each output component into a matrix — one row per output dimension:
 
 $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix} \in \mathbb{R}^{m \times n}$$
 
@@ -46,7 +46,7 @@ In neural networks, each layer's Jacobian captures how its output changes with r
 
 ### Hessian Matrix
 
-For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives:
+For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives — it captures curvature in every pair of directions:
 
 $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix} \in \mathbb{R}^{n \times n}$$
 
@@ -59,7 +59,7 @@ The Hessian is symmetric (by Clairaut's theorem, assuming continuous second deri
 
 These identities appear constantly in ML derivations:
 
-**Linear**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{a}^\top \mathbf{x}) = \mathbf{a}$
+**Linear**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{a}^\top \mathbf{x}) = \mathbf{a}$. The meaning: the gradient of a linear function $\mathbf{a}^\top \mathbf{x}$ is just the coefficient vector $\mathbf{a}$.
 
 **Quadratic form**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top) \mathbf{x}$
 
@@ -73,7 +73,7 @@ If $\mathbf{A}$ is symmetric: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{x}^
 
 ### Deriving the Closed-Form Linear Regression Solution
 
-The ordinary least squares objective is:
+The ordinary least squares objective measures the squared distance between predictions $\mathbf{X}\boldsymbol{\beta}$ and targets $\mathbf{y}$:
 
 $$L(\boldsymbol{\beta}) = \|\mathbf{X}\boldsymbol{\beta} - \mathbf{y}\|^2 = (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})^\top (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})$$
 
@@ -89,7 +89,7 @@ Solving:
 
 $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$$
 
-This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank).
+This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank). For a concrete example: with 50 samples of 3 features, solving the normal equation gives the same $\hat{\boldsymbol{\beta}}$ as gradient descent after 500 iterations in the code below.
 
 ### Connection to Backpropagation
 
@@ -101,7 +101,7 @@ Each factor is a Jacobian matrix. Automatic differentiation computes these produ
 
 ### The Multivariate Chain Rule
 
-If $\mathbf{z} = f(\mathbf{y})$ and $\mathbf{y} = g(\mathbf{x})$:
+If $\mathbf{z} = f(\mathbf{y})$ and $\mathbf{y} = g(\mathbf{x})$ — the overall derivative is the product of the individual Jacobians:
 
 $$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$$
 
@@ -128,9 +128,9 @@ graph TD
 
 ## Key Equations
 
-1. **Gradient**: $\nabla_\mathbf{x} f = \left[\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right]^\top$
-2. **Jacobian**: $\mathbf{J}_{ij} = \frac{\partial f_i}{\partial x_j}$
-3. **Hessian**: $\mathbf{H}_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}$
+1. **Gradient**: $\nabla_\mathbf{x} f = \left[\frac{\partial f}{\partial x_1}, \dots, \frac{\partial f}{\partial x_n}\right]^\top$ — steepest ascent direction.
+2. **Jacobian**: $\mathbf{J}_{ij} = \frac{\partial f_i}{\partial x_j}$ — all first-order partials of a vector function.
+3. **Hessian**: $\mathbf{H}_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}$ — curvature in every direction pair.
 4. **Quadratic form gradient**: $\nabla_\mathbf{x} (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$
 5. **Least squares gradient**: $\nabla_\mathbf{x} \|\mathbf{A}\mathbf{x} - \mathbf{b}\|^2 = 2\mathbf{A}^\top(\mathbf{A}\mathbf{x} - \mathbf{b})$
 6. **Normal equation**: $\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$
@@ -304,4 +304,5 @@ A: For softmax $p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}$, the Jacobian is $\frac{\p
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "Derive the closed-form solution for linear regression using matrix calculus. What is the normal equation?", "options": ["beta = X^T y", "beta = (X^T X)^{-1} X^T y", "beta = X^{-1} y", "beta = (X X^T)^{-1} y"], "correct": 1, "explanation": "Setting the gradient of ||X beta - y||^2 to zero gives 2 X^T X beta - 2 X^T y = 0. Solving yields beta = (X^T X)^{-1} X^T y, the normal equation. It requires X^T X to be invertible (full column rank)."}, {"question": "What is the gradient of the quadratic form f(x) = x^T A x when A is NOT symmetric?", "options": ["2Ax", "(A + A^T)x", "A^T x", "(A - A^T)x"], "correct": 1, "explanation": "The general gradient of x^T A x is (A + A^T)x. When A is symmetric (A = A^T), this simplifies to 2Ax. Forgetting the (A + A^T) form when A is asymmetric is a common mistake in matrix calculus derivations."}, {"question": "How does automatic differentiation differ from symbolic and numerical differentiation?", "options": ["Autodiff is the same as symbolic differentiation", "Autodiff decomposes functions into elementary operations and applies the chain rule, giving exact gradients at machine precision — unlike symbolic (expression trees) or numerical (finite differences) approaches", "Autodiff only works for polynomial functions", "Autodiff is less accurate than numerical differentiation"], "correct": 1, "explanation": "Autodiff computes exact derivatives by breaking functions into elementary ops and chaining their derivatives. Symbolic differentiation builds expression trees (can be exponentially large). Numerical differentiation uses finite differences (approximate, suffers from truncation/roundoff). Autodiff gives machine-precision gradients efficiently."}, {"question": "When should you prefer gradient descent over the normal equation for linear regression?", "options": ["Always, because gradient descent is more accurate", "When the number of features d is large (>10,000), because the normal equation requires O(d^3) for matrix inversion while gradient descent is O(nd) per iteration", "When the dataset is very small", "When the features are highly correlated"], "correct": 1, "explanation": "The normal equation requires forming X^T X (O(nd^2)) and inverting it (O(d^3)). For large d, this is prohibitive. Gradient descent is O(nd) per iteration and scales better. For small d, the normal equation gives an exact solution in one step."}, {"question": "What is the Jacobian of the softmax function p_i = exp(z_i) / sum(exp(z_j))?", "options": ["J = diag(p)", "J = p * p^T", "J = diag(p) - p * p^T", "J = I - p * p^T"], "correct": 2, "explanation": "The softmax Jacobian is partial p_i / partial z_j = p_i(delta_ij - p_j), which in matrix form is diag(p) - p*p^T. This shows that softmax outputs are coupled: increasing one logit decreases others. This result is essential for deriving cross-entropy loss gradients."}]'></div>
+<div class="quiz" data-questions='[{"question": "Derive the closed-form solution for linear regression using matrix calculus. What is the normal equation?", "options": ["beta = X^T y", "beta = (X^T X)^{-1} X^T y", "beta = X^{-1} y", "beta = (X X^T)^{-1} y"], "correct": 1, "explanation": "Setting the gradient of ||X beta - y||^2 to zero gives 2 X^T X beta - 2 X^T y = 0. Solving yields beta = (X^T X)^{-1} X^T y, the normal equation. It requires X^T X to be invertible (full column rank)."}, {"question": "What is the gradient of the quadratic form f(x) = x^T A x when A is NOT symmetric?", "options": ["2Ax", "(A + A^T)x", "A^T x", "(A - A^T)x"], "correct": 1, "explanation": "The general gradient of x^T A x is (A + A^T)x. When A is symmetric (A = A^T), this simplifies to 2Ax. Forgetting the (A + A^T) form when A is asymmetric is a common mistake in matrix calculus derivations."}, {"question": "How does automatic differentiation differ from symbolic and numerical differentiation?", "options": ["Autodiff is the same as symbolic differentiation", "Autodiff decomposes functions into elementary operations and applies the chain rule, giving exact gradients at machine precision — unlike symbolic (expression trees) or numerical (finite differences) approaches", "Autodiff only works for polynomial functions", "Autodiff is less accurate than numerical differentiation"], "correct": 1, "explanation": "Autodiff computes exact derivatives by breaking functions into elementary ops and chaining their derivatives. Symbolic differentiation builds expression trees (can be exponentially large). Numerical differentiation uses finite differences (approximate, suffers from truncation/roundoff). Autodiff gives machine-precision gradients efficiently."}, {"question": "When should you prefer gradient descent over the normal equation for linear regression?", "options": ["Always, because gradient descent is more accurate", "When the number of features d is large (>10,000), because the normal equation costs O(d^3) for matrix inversion while gradient descent is O(nd) per iteration", "When the dataset is very small", "When you don&#39;t have enough memory for the data matrix"], "correct": 1, "explanation": "The normal equation requires computing (X^T X)^{-1}, an O(d^3) operation. Gradient descent is O(nd) per iteration. For large d (>10,000), gradient descent is cheaper. The normal equation is preferred for small-to-moderate d where the closed-form solution is exact and requires no hyperparameter tuning."}]'>
+</div>

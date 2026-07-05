@@ -10,17 +10,24 @@ Checks:
   4. Content length: pages must contain >100 words of body content
      (excluding frontmatter).
 
+With --style:
+  5. Banned boilerplate phrases: no occurrences in body prose.
+  6. TL;DR length: must not exceed 6 sentences.
+  7. Display equation prose: every `$$` block must be preceded and followed
+     by a prose line (not a heading or another `$$` block).
+
 Exit code 0 = all checks pass, 1 = at least one failure.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import sys
 import yaml
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 MIN_WORDS = 100
@@ -197,6 +204,132 @@ def check_content_length(filepath: Path, text: str) -> list[Issue]:
     return issues
 
 
+# ══════════════════════════════════════════════
+# Style checks (opt-in via --style)
+# ══════════════════════════════════════════════
+
+_BANNED_PHRASES: list[tuple[str, str]] = [
+    (r"\bIn this article we will\b", "Banned phrase: 'In this article we will'"),
+    (r"\bIt is important to note that\b", "Banned phrase: 'It is important to note that'"),
+    (r"\bIt should be noted\b", "Banned phrase: 'It should be noted'"),
+    (r"\bIt is worth mentioning\b", "Banned phrase: 'It is worth mentioning'"),
+    (r"\bNote that\b", "Banned phrase: 'Note that' (sentence opener)"),
+    (r"\bdelve\b", "Banned phrase: 'delve'"),
+    (r"\bin order to\b", "Banned phrase: 'in order to' (use 'to')"),
+    (r"\bnot only\s+.+\bbut also\b", "Banned phrase: 'not only … but also'"),
+]
+
+
+def check_banned_phrases(filepath: Path, text: str) -> list[Issue]:
+    """Check body prose for banned boilerplate phrases."""
+    issues: list[Issue] = []
+    rel = filepath.relative_to(DOCS_DIR)
+
+    _, body = parse_frontmatter(text)
+    # Strip code blocks and mermaid blocks
+    cleaned = re.sub(r"```[\s\S]*?```", "", body)
+    cleaned = re.sub(r"```mermaid[\s\S]*?```", "", cleaned)
+
+    for pattern, message in _BANNED_PHRASES:
+        for match in re.finditer(pattern, cleaned, re.IGNORECASE):
+            line_num = cleaned[: match.start()].count("\n") + 1
+            issues.append(Issue(str(rel), "style-banned-phrase",
+                                f"Line {line_num}: {message}"))
+    return issues
+
+
+def check_tldr_length(filepath: Path, text: str) -> list[Issue]:
+    """Check that TL;DR section has at most 6 sentences."""
+    issues: list[Issue] = []
+    rel = filepath.relative_to(DOCS_DIR)
+
+    _, body = parse_frontmatter(text)
+    # Strip code blocks
+    cleaned = re.sub(r"```[\s\S]*?```", "", body)
+
+    # Find TL;DR section — typically after a ## TL;DR or ### TL;DR heading
+    tldr_match = re.search(r"#{2,3}\s+TL;DR\s*\n(.*?)(?=\n#{2,3}\s|\Z)", cleaned, re.DOTALL | re.IGNORECASE)
+    if not tldr_match:
+        return issues  # No TL;DR section found — skip
+
+    tldr_text = tldr_match.group(1).strip()
+    if not tldr_text:
+        return issues
+
+    # Count sentences by splitting on sentence-ending punctuation
+    sentences = re.split(r"(?<=[.!?])\s+", tldr_text)
+    # Filter out empty/whitespace-only entries
+    sentences = [s.strip() for s in sentences if s.strip()]
+
+    if len(sentences) > 6:
+        issues.append(Issue(str(rel), "style-tldr-length",
+                            f"TL;DR has {len(sentences)} sentences (max 6)"))
+
+    return issues
+
+
+_DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$", re.DOTALL)
+
+
+def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
+    """Check that every display equation has prose before and after it."""
+    issues: list[Issue] = []
+    rel = filepath.relative_to(DOCS_DIR)
+
+    _, body = parse_frontmatter(text)
+
+    lines = body.split("\n")
+    for i, line in enumerate(lines):
+        # Look for display math opening
+        if "$$" in line and not line.strip().startswith("```"):
+            eq_start = i
+            # Find the closing $$
+            for j in range(i + 1, min(i + 50, len(lines))):
+                if "$$" in lines[j]:
+                    eq_end = j
+                    break
+            else:
+                continue  # Malformed equation
+
+            # Check preceding line (non-empty, non-heading, non-math)
+            prev_line = ""
+            for k in range(eq_start - 1, -1, -1):
+                candidate = lines[k].strip()
+                if candidate and not candidate.startswith("```"):
+                    prev_line = candidate
+                    break
+
+            if not prev_line:
+                issues.append(Issue(str(rel), "style-equation-prose",
+                                    f"Line {eq_start + 1}: display equation has no preceding prose"))
+            elif prev_line.startswith("#"):
+                issues.append(Issue(str(rel), "style-equation-prose",
+                                    f"Line {eq_start + 1}: display equation immediately follows heading (need prose in between)"))
+
+            # Check following line (non-empty, non-heading, non-math)
+            next_line = ""
+            for k in range(eq_end + 1, len(lines)):
+                candidate = lines[k].strip()
+                if candidate and not candidate.startswith("```"):
+                    next_line = candidate
+                    break
+
+            if not next_line:
+                issues.append(Issue(str(rel), "style-equation-prose",
+                                    f"Line {eq_start + 1}: display equation has no following prose"))
+            elif next_line.startswith("#"):
+                issues.append(Issue(str(rel), "style-equation-prose",
+                                    f"Line {eq_start + 1}: display equation immediately followed by heading (need prose in between)"))
+            elif next_line.startswith("$$"):
+                issues.append(Issue(str(rel), "style-equation-prose",
+                                    f"Line {eq_start + 1}: consecutive display equations without intervening prose"))
+
+            # Skip to after this equation
+            i = eq_end
+
+    return issues
+
+
 # ──────────────────────────────────────────────
 # Main
 # ──────────────────────────────────────────────
@@ -206,19 +339,31 @@ def main() -> int:
         print(f"ERROR: docs directory not found at {DOCS_DIR}", file=sys.stderr)
         return 1
 
+    parser = argparse.ArgumentParser(description="EpochZero content linter.")
+    parser.add_argument("--style", action="store_true",
+                        help="Run style checks (banned phrases, TL;DR length, equation prose)")
+    args, _ = parser.parse_known_args()
+
     files = collect_markdown_files(DOCS_DIR)
     all_issues: list[Issue] = []
 
-    checks = [
+    active_checks: list[tuple[str, Any]] = [
         ("frontmatter", check_frontmatter),
         ("link", check_internal_links),
         ("code-block", check_code_blocks),
         ("content-length", check_content_length),
     ]
 
+    if args.style:
+        active_checks += [
+            ("style-banned-phrase", check_banned_phrases),
+            ("style-tldr-length", check_tldr_length),
+            ("style-equation-prose", check_equation_prose),
+        ]
+
     for filepath in files:
         text = filepath.read_text(encoding="utf-8")
-        for _check_name, check_fn in checks:
+        for _check_name, check_fn in active_checks:
             all_issues.extend(check_fn(filepath, text))
 
     # ── Report ──────────────────────────────────
@@ -226,7 +371,7 @@ def main() -> int:
     for issue in all_issues:
         by_check.setdefault(issue.check, []).append(issue)
 
-    for check_name in ("frontmatter", "link", "code-block", "content-length"):
+    for check_name, _ in active_checks:
         issues = by_check.get(check_name, [])
         if not issues:
             print(f"  ✓ {check_name}: all clear ({len(files)} files checked)")

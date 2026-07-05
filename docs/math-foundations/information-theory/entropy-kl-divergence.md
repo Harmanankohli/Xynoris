@@ -23,7 +23,7 @@ Shannon entropy measures the average surprise (or information content) of a rand
 
 ### Shannon Entropy
 
-For a discrete random variable $X$ with probability mass function $p(x)$, the **Shannon entropy** is:
+For a discrete random variable $X$ with probability mass function $p(x)$, the **Shannon entropy** is the expected surprise across all outcomes:
 
 $$H(X) = -\sum_{x \in \mathcal{X}} p(x) \log p(x)$$
 
@@ -51,7 +51,7 @@ For joint distribution $p(x, y)$:
 
 $$H(X, Y) = -\sum_{x,y} p(x,y) \log p(x,y)$$
 
-Conditional entropy:
+Conditional entropy — the remaining uncertainty about $Y$ after observing $X$:
 
 $$H(Y|X) = \sum_x p(x) H(Y|X=x) = -\sum_{x,y} p(x,y) \log p(y|x)$$
 
@@ -75,7 +75,7 @@ $$H(p, q) = H(p) + D_{\text{KL}}(p \| q)$$
 
 ### KL Divergence
 
-The **Kullback-Leibler divergence** (relative entropy) from $Q$ to $P$ is:
+The **Kullback-Leibler divergence** (relative entropy) from $Q$ to $P$ measures the extra information needed when using $Q$ instead of $P$:
 
 $$D_{\text{KL}}(P \| Q) = \sum_x P(x) \log \frac{P(x)}{Q(x)} = \mathbb{E}_{X \sim P}\left[\log \frac{P(X)}{Q(X)}\right]$$
 
@@ -94,6 +94,8 @@ Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$
 *Proof sketch:* Apply Jensen's inequality to the concave function $\log$:
 
 $$-D_{\text{KL}}(P \| Q) = \mathbb{E}_{P}\left[\log \frac{Q(X)}{P(X)}\right] \leq \log \mathbb{E}_{P}\left[\frac{Q(X)}{P(X)}\right] = \log \sum_x Q(x) = \log 1 = 0$$
+
+The distinction between forward and reverse KL determines whether an approximation spreads out to cover all modes or collapses onto one — a key design choice in variational methods.
 
 ### Forward vs Reverse KL
 
@@ -383,4 +385,5 @@ if __name__ == "__main__":
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "Why do we use cross-entropy instead of MSE for classification loss?", "options": ["Cross-entropy is faster to compute", "Cross-entropy corresponds to maximum likelihood under a categorical model and its gradients do not vanish when predictions are confident-but-wrong", "MSE cannot handle multi-class problems", "Cross-entropy produces smoother loss surfaces"], "correct": 1, "explanation": "Cross-entropy is the negative log-likelihood for categorical distributions, making it the principled choice for classification. MSE assumes Gaussian noise on outputs, which is inappropriate for probabilities, and its gradients vanish near saturated softmax outputs."}, {"question": "What is the key difference between forward KL and reverse KL divergence?", "options": ["Forward KL is mode-seeking while reverse KL is mode-covering", "Forward KL (D_KL(P||Q)) is mode-covering, penalizing Q for missing mass where P has it; reverse KL (D_KL(Q||P)) is mode-seeking, penalizing Q for placing mass where P has none", "They are identical but computed differently", "Forward KL is used in testing while reverse KL is used in training"], "correct": 1, "explanation": "Forward KL penalizes Q for not covering all regions where P has probability mass (mode-covering), causing Q to spread out. Reverse KL penalizes Q for placing mass where P has none (mode-seeking), causing Q to collapse to a single mode of P."}, {"question": "Why does variational inference use reverse KL instead of forward KL?", "options": ["Reverse KL is computationally cheaper", "Forward KL requires evaluating the intractable posterior P(x) everywhere, while reverse KL only requires sampling from Q and evaluating unnormalized densities", "Reverse KL always gives tighter bounds", "Forward KL does not converge in practice"], "correct": 1, "explanation": "In Bayesian inference, the posterior P(x) = P(D|x)P(x)/P(D) has an intractable normalizing constant. Forward KL needs P(x) everywhere, but reverse KL only needs Q samples and the unnormalized density (likelihood x prior), which is tractable."}, {"question": "What is the relationship between mutual information and Pearson correlation?", "options": ["They are equivalent measures", "Mutual information captures all dependencies (linear and nonlinear), while Pearson correlation only captures linear relationships", "Pearson correlation is always larger than mutual information", "Mutual information is only defined for discrete variables"], "correct": 1, "explanation": "Two variables can be uncorrelated (rho = 0) but have positive mutual information if they have a nonlinear dependency. I(X;Y) = 0 implies independence, but rho = 0 does not. MI generalizes correlation to arbitrary statistical dependencies."}, {"question": "What is the maximum entropy of a discrete distribution over n outcomes, and when is it achieved?", "options": ["n bits, achieved when all outcomes are equally likely", "log2(n) bits, achieved by the uniform distribution", "1 bit, achieved by a fair coin", "log2(n) bits, achieved by any deterministic distribution"], "correct": 1, "explanation": "The uniform distribution over n outcomes maximizes Shannon entropy at log2(n) bits (or log(n) nats). This is the maximum entropy principle: when you have no reason to favor any outcome, the uniform distribution carries the most uncertainty."}]'></div>
+<div class="quiz" data-questions='[{"question": "Why do we use cross-entropy instead of MSE for classification loss?", "options": ["Cross-entropy is faster to compute", "Cross-entropy corresponds to maximum likelihood under a categorical model and its gradients do not vanish when predictions are confident-but-wrong", "MSE cannot handle multi-class problems", "Cross-entropy produces smoother loss surfaces"], "correct": 1, "explanation": "Cross-entropy is the negative log-likelihood for categorical distributions, making it the principled choice for classification. MSE assumes Gaussian noise on outputs, which is inappropriate for probabilities, and its gradients vanish near saturated softmax outputs."}, {"question": "What is the key difference between forward KL and reverse KL divergence?", "options": ["Forward KL is mode-seeking while reverse KL is mode-covering", "Forward KL (D_KL(P||Q)) is mode-covering, penalizing Q for missing mass where P has it; reverse KL (D_KL(Q||P)) is mode-seeking, penalizing Q for placing mass where P has none", "They are identical but computed differently", "Forward KL is used in testing while reverse KL is used in training"], "correct": 1, "explanation": "Forward KL penalizes Q for not covering all regions where P has probability mass (mode-covering), causing Q to spread out. Reverse KL penalizes Q for placing mass where P has none (mode-seeking), causing Q to collapse to a single mode of P."}, {"question": "Why does variational inference use reverse KL instead of forward KL?", "options": ["Reverse KL is computationally cheaper", "Forward KL requires evaluating the intractable posterior P(x) everywhere, while reverse KL only requires sampling from Q and evaluating unnormalized densities", "Reverse KL always gives tighter bounds", "Forward KL does not converge in practice"], "correct": 1, "explanation": "In Bayesian inference, the posterior P(x) = P(D|x)P(x)/P(D) has an intractable normalizing constant. Forward KL needs P(x) everywhere, but reverse KL only needs unnormalized P (likelihood × prior), which we can evaluate. This tractability makes reverse KL the standard choice for variational inference."}, {"question": "Can KL divergence be negative?", "options": ["Yes, it is always negative for non-identical distributions", "No, KL divergence is always >= 0 by Gibbs' inequality (Jensen's inequality on log)", "Only for continuous distributions", "Yes, when using natural log"], "correct": 1, "explanation": "Gibbs' inequality states D_KL(P || Q) >= 0 with equality iff P = Q almost everywhere. This follows from Jensen's inequality applied to the concave log function. KL is never negative, and it is unbounded above (can be arbitrarily large)."}]'>
+</div>

@@ -19,6 +19,7 @@ Check every item against the **rewritten** article. All items must be ✅ for th
 | 13 | **Frontmatter `last_reviewed` updated to current month** | `last_reviewed: YYYY-MM` matches the current calendar month. |
 | 14 | **No passive voice chains** | A sentence with `is/are/was/were` + past participle is allowed (rarely), but two consecutive such sentences are not. |
 | 15 | **Equation-framing phrasing varies** | Count display equations and occurrences of the literal string `In plain terms:`. The literal must appear on at most 50% of the article's `$$` blocks (STYLE.md Rule 11 lists alternatives). Trivially ✅ for articles with fewer than 2 display equations. |
+| 16 | **Worked numeric example present, no new LaTeX** | For articles with 3+ display equations: at least one worked numeric example (real numbers, in plain text or code spans — never new `$…$` spans) follows a load-bearing equation (STYLE.md Rules 13–14). Trivially ✅ for articles with fewer than 3 display equations. |
 
 ---
 
@@ -29,10 +30,10 @@ Add a table to the PR description:
 ```
 ## Style Rubric — batch-01
 
-| File | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| memory-architectures.md | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| bayesian-inference.md | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| File | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| memory-architectures.md | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| bayesian-inference.md | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 ```
 
 All cells must be ✅ for the batch to be reviewable.

@@ -27,9 +27,11 @@ then $\mathbf{v}$ is an **eigenvector** and $\lambda$ is the corresponding **eig
 
 ### The Eigenvalue Equation
 
-For a square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$, we seek scalars $\lambda$ and nonzero vectors $\mathbf{v}$ satisfying:
+For a square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$, we seek scalars $\lambda$ and nonzero vectors $\mathbf{v}$ that satisfy the fundamental relationship — the matrix times the vector equals a scaled version of the same vector:
 
 $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
+
+Read this as: when $\mathbf{A}$ acts on $\mathbf{v}$, the direction stays the same; only the length changes by factor $\lambda$.
 
 Rearranging: $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}$. For a nontrivial solution, we need:
 
@@ -39,7 +41,7 @@ This is the **characteristic polynomial**, an $n$-th degree polynomial in $\lamb
 
 ### Eigendecomposition
 
-If $\mathbf{A}$ has $n$ linearly independent eigenvectors, we can write:
+If $\mathbf{A}$ has $n$ linearly independent eigenvectors, we can pack them into a matrix and express $\mathbf{A}$ as a product of three factors:
 
 $$\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^{-1}$$
 
@@ -111,11 +113,11 @@ graph TD
 
 ## Key Equations
 
-1. **Eigenvalue equation**: $\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$, where $\mathbf{v} \neq \mathbf{0}$
-2. **Characteristic polynomial**: $\det(\mathbf{A} - \lambda \mathbf{I}) = 0$
-3. **Eigendecomposition**: $\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^{-1}$
-4. **Spectral decomposition (symmetric)**: $\mathbf{A} = \sum_{i=1}^n \lambda_i \mathbf{v}_i \mathbf{v}_i^\top$
-5. **Matrix power**: $\mathbf{A}^k = \mathbf{Q} \boldsymbol{\Lambda}^k \mathbf{Q}^{-1}$
+1. **Eigenvalue equation**: $\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$, where $\mathbf{v} \neq \mathbf{0}$ — the matrix scales the eigenvector.
+2. **Characteristic polynomial**: $\det(\mathbf{A} - \lambda \mathbf{I}) = 0$ — eigenvalues are the roots.
+3. **Eigendecomposition**: $\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^{-1}$ — factor into eigenvectors and eigenvalues.
+4. **Spectral decomposition (symmetric)**: $\mathbf{A} = \sum_{i=1}^n \lambda_i \mathbf{v}_i \mathbf{v}_i^\top$ — sum of rank-1 outer products.
+5. **Matrix power**: $\mathbf{A}^k = \mathbf{Q} \boldsymbol{\Lambda}^k \mathbf{Q}^{-1}$ — powers via scalar exponentiation.
 6. **Trace equals sum of eigenvalues**: $\text{tr}(\mathbf{A}) = \sum_{i=1}^n \lambda_i$
 7. **Determinant equals product of eigenvalues**: $\det(\mathbf{A}) = \prod_{i=1}^n \lambda_i$
 
@@ -260,4 +262,5 @@ A: Starting with $\mathbf{r}^{(0)} = \sum c_i \mathbf{v}_i$, after $k$ iteration
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "How does PCA use eigendecomposition to find principal components?", "options": ["PCA computes the SVD of the raw data matrix", "PCA computes eigenvectors of the covariance matrix; these are orthogonal directions of maximum variance, and eigenvalues equal the variance along each direction", "PCA finds the eigenvectors of the inverse covariance matrix", "PCA uses power iteration on the data matrix directly"], "correct": 1, "explanation": "The sample covariance matrix C = X^T X / (n-1) is symmetric PSD. Its eigenvectors form an orthogonal basis of directions of maximum variance, and each eigenvalue equals the variance explained along that direction. Projecting onto the top-k eigenvectors reduces dimensionality."}, {"question": "What does the spectral theorem guarantee for symmetric matrices?", "options": ["All eigenvalues are complex numbers", "Eigenvectors may not exist for repeated eigenvalues", "All eigenvalues are real, eigenvectors for distinct eigenvalues are orthogonal, and A = Q Lambda Q^T with Q orthogonal", "The matrix is always invertible"], "correct": 2, "explanation": "The spectral theorem guarantees that symmetric matrices have real eigenvalues, orthogonal eigenvectors, and can be decomposed as A = Q Lambda Q^T where Q is orthogonal. This is why PCA always yields orthogonal principal components."}, {"question": "How does PageRank use eigendecomposition?", "options": ["PageRank computes all eigenvectors of the web graph adjacency matrix", "PageRank finds the dominant eigenvector (eigenvalue 1) of the stochastic transition matrix, which represents the stationary distribution of a random walk", "PageRank uses the smallest eigenvalue to rank pages", "PageRank decomposes the Laplacian matrix of the web graph"], "correct": 1, "explanation": "The web graph transition matrix P is stochastic with dominant eigenvalue lambda_1 = 1. The corresponding eigenvector r is the PageRank vector — the stationary distribution of a random walk. Power iteration (r = P*r) converges to this dominant eigenvector."}, {"question": "What do the eigenvalues of the Hessian at a saddle point look like?", "options": ["All eigenvalues are zero", "All eigenvalues are positive", "Mixed signs: some positive (curving up) and some negative (curving down)", "All eigenvalues are negative"], "correct": 2, "explanation": "At a saddle point, the Hessian has eigenvalues of mixed signs. Positive eigenvalues correspond to directions curving upward, negative to directions curving downward. The negative-curvature eigenvectors provide descent directions, making saddle points escapeable."}, {"question": "Why must you center data before performing PCA?", "options": ["Centering reduces the number of features", "Uncentered data computes a covariance matrix that includes the mean, leading to incorrect principal components that reflect data offset rather than variance structure", "Centering is required for numerical stability of the eigendecomposition", "Centering ensures all eigenvalues are positive"], "correct": 1, "explanation": "PCA finds directions of maximum variance through the origin. If data is not centered, the covariance matrix captures variance around a non-zero mean, and the first principal component may align with the data offset rather than the true direction of maximum spread."}]'></div>
+<div class="quiz" data-questions='[{"question": "How does PCA use eigendecomposition to find principal components?", "options": ["PCA computes the SVD of the raw data matrix", "PCA computes eigenvectors of the covariance matrix; these are orthogonal directions of maximum variance, and eigenvalues equal the variance along each direction", "PCA finds the eigenvectors of the inverse covariance matrix", "PCA uses power iteration on the data matrix directly"], "correct": 1, "explanation": "The sample covariance matrix C = X^T X / (n-1) is symmetric PSD. Its eigenvectors form an orthogonal basis of directions of maximum variance, and each eigenvalue equals the variance explained along that direction. Projecting onto the top-k eigenvectors reduces dimensionality."}, {"question": "What does the spectral theorem guarantee for symmetric matrices?", "options": ["All eigenvalues are complex numbers", "Eigenvectors may not exist for repeated eigenvalues", "All eigenvalues are real, eigenvectors for distinct eigenvalues are orthogonal, and A = Q Lambda Q^T with Q orthogonal", "The matrix is always invertible"], "correct": 2, "explanation": "The spectral theorem guarantees that symmetric matrices have real eigenvalues, orthogonal eigenvectors, and can be decomposed as A = Q Lambda Q^T where Q is orthogonal. This is why PCA always yields orthogonal principal components."}, {"question": "How does PageRank use eigendecomposition?", "options": ["PageRank computes all eigenvectors of the web graph adjacency matrix", "PageRank finds the dominant eigenvector (eigenvalue 1) of the stochastic transition matrix, which represents the stationary distribution of a random walk", "PageRank uses the smallest eigenvalue to rank pages", "PageRank decomposes the Laplacian matrix of the web graph"], "correct": 1, "explanation": "The web graph transition matrix P is stochastic with dominant eigenvalue lambda_1 = 1. The corresponding eigenvector r is the PageRank vector — the stationary distribution of a random walk on the web. Power iteration r^{(t+1)} = P r^{(t)} converges to this eigenvector."}, {"question": "What's the connection between eigenvalues and matrix conditioning?", "options": ["The condition number kappa(A) = |lambda_max| / |lambda_min|, measuring sensitivity to perturbation", "Eigenvalues are unrelated to conditioning", "Condition number is always 1 for all matrices", "A large condition number means the matrix is well-conditioned"], "correct": 0, "explanation": "The condition number kappa(A) = |lambda_max| / |lambda_min| is the ratio of largest to smallest eigenvalue magnitude. A large condition number means the matrix is ill-conditioned — small perturbations in the input cause large changes in the output. This is why collinear features (causing near-zero eigenvalues) make normal equations numerically unstable."}]'>
+</div>

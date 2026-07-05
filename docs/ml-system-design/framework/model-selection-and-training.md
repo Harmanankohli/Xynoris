@@ -50,7 +50,7 @@ Most production systems evolve through these tiers over time:
 4. **Graduate to deep learning.** When you have large-scale data and unstructured inputs (text, images, embeddings), neural models unlock new performance.
 5. **Consider LLMs.** When the task requires reasoning, generation, or few-shot generalization, and you can tolerate the cost/latency.
 
-**Key insight:** Always have a baseline. A tree ensemble that's 90% of the performance of a deep learning model at 10% of the cost might be the right engineering decision.
+**Key insight — Performance vs. Cost:** Always have a baseline. A tree ensemble that's 90% of the performance of a deep learning model at 10% of the cost might be the right engineering decision.
 
 ---
 
@@ -124,13 +124,13 @@ flowchart LR
 
 - User and item are encoded independently into embeddings.
 - Dot product enables fast approximate nearest neighbor (ANN) retrieval.
-- Used at the **retrieval** stage because it scales to millions of items.
+- This approach fits the **retrieval** stage — it scales to millions of items.
 
 **Cross-Network / Deep & Wide (Ranking)**
 
 - Deep side: neural network for high-dimensional sparse features.
 - Wide side: cross features for memorization of co-occurrences.
-- Used at the **ranking** stage where you score hundreds of candidates with full feature interaction.
+- This architecture powers the **ranking** stage, where you score hundreds of candidates with full feature interaction.
 
 ### NLP
 
@@ -155,7 +155,7 @@ flowchart LR
 
 ## Multi-Stage Systems
 
-Most production ML systems are not a single model — they're a **pipeline of stages**, each optimized for a different trade-off.
+Most production ML systems are not a single model — they're a **pipeline of stages**, each optimized for a different trade-off. Think of it like a hiring funnel: retrieval is the résumé screen (fast and broad), pre-ranking is the phone screen (light check), ranking is the on-site interview (thorough and expensive).
 
 ```mermaid
 flowchart LR
@@ -220,7 +220,7 @@ flowchart LR
 | Fine-tuned BERT / ResNet | High | Strong for NLP / CV respectively |
 | Large foundation model | Very high | Best zero/few-shot, but expensive |
 
-The baseline tells you how much room there is to improve. If XGBoost is at 0.85 AUC and your deep model is at 0.86, the 0.01 gain may not justify 10x the infrastructure cost.
+The baseline tells you how much room there is to improve. **Trade-off — Accuracy vs. Infrastructure Cost:** If XGBoost is at 0.85 AUC (Area Under the Curve) and your deep model is at 0.86, the 0.01 gain may not justify 10x the infrastructure cost.
 
 ---
 
