@@ -117,7 +117,7 @@ Additionally, it's a **cascaded system** — lightweight models filter obvious c
 ### Image Moderation
 
 - **Model**: EfficientNet-V2-L backbone with multi-label classification heads for: NSFW, violence/gore, hate symbols, drugs, weapons.
-- **Why EfficientNet-V2**: Strong accuracy/latency tradeoff. 120M params, ~15ms inference per image on GPU.
+- **Why EfficientNet-V2**: It hits the sweet spot on the accuracy/latency curve. 120M params, ~15ms inference per image on GPU. Smaller models miss violations, larger models can't keep up with 500K items per minute.
 - **Additional pipeline**: OCR (Tesseract or PaddleOCR) to extract text from images/memes, then feed extracted text into the text moderation model.
 - **Video handling**: Sample 1 frame per second. Run image classifier on each frame. Aggregate frame-level scores (max score across frames). For long videos, sample sparsely (1 frame/5s) first, then densely sample flagged segments.
 

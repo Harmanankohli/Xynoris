@@ -18,7 +18,7 @@ last_reviewed: 2026-07
 
 ## Problem Statement
 
-Design the auction mechanism that determines which ads are shown, in what order, and at what price. The auction mechanism is the economic engine of digital advertising — it must balance publisher revenue, advertiser value, user experience, and platform long-term health. A poorly designed auction leads to revenue loss, advertiser churn, or degraded user experience.
+Design the auction mechanism that determines which ads are shown, in what order, and at what price. The auction is the economic engine of digital advertising. It balances four competing forces: publisher revenue, advertiser value, user experience, and platform health. Get it wrong, and you lose revenue, advertisers, or users — sometimes all three.
 
 **Key Design Goals:**
 - Maximize long-term revenue (not just short-term)
@@ -223,7 +223,7 @@ graph LR
     I --> F
 ```
 
-Quality Score creates a **virtuous cycle**: relevant ads get better positions, more clicks, and cost less per click. This aligns advertiser, publisher, and user incentives.
+Quality Score creates a virtuous cycle. Relevant ads win better positions, get more clicks, and cost less per click. That's how you align advertiser, publisher, and user incentives.
 
 ### Impact on Auction Dynamics
 
@@ -233,7 +233,7 @@ Quality Score creates a **virtuous cycle**: relevant ads get better positions, m
 | Medium (5-7) | Needs competitive bids |
 | Low (1-4) | Needs very high bids or won't win at all |
 
-**Key insight:** Quality Score effectively multiplies the bid. A $1 bid with quality score 2.0 beats a $1.50 bid with quality score 1.0 (Ad Rank 2.0 vs 1.5).
+Here's the key insight: Quality Score multiplies the bid. A $1 bid with quality score 2.0 beats a $1.50 bid with quality score 1.0 (Ad Rank 2.0 vs 1.5). That's why quality is a competitive advantage, not just a compliance check.
 
 ---
 

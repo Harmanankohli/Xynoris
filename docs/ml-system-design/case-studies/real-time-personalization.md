@@ -135,7 +135,7 @@ Real-time personalization is a **contextual multi-armed bandit** / **learning-to
   - Shared bottom: Cross network (4 layers) + Deep network (5-layer MLP: 1024→512→256→128→64).
   - Task heads: Click prediction, engagement prediction, conversion prediction.
   - ~80M parameters (mostly embeddings).
-- **Why DCN-V2**: Handles 300+ sparse and dense features. Cross network captures explicit feature interactions. Multi-task learning shares signal across correlated objectives.
+- **Why DCN-V2**: 300+ sparse and dense features demand a model that can handle them without manual engineering. The cross network captures explicit feature interactions, and multi-task learning shares signal across correlated objectives. It's the workhorse of production personalization for a reason.
 - **Training**: 50B+ labeled examples (last 30 days). Distributed training on 16x A100 GPUs. Adam optimizer with cosine LR schedule. Retrain daily.
 - **Inference**: ONNX Runtime on CPU. ~3ms per sample for 200 candidates.
 

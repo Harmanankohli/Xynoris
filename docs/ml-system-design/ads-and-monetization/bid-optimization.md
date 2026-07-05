@@ -108,7 +108,7 @@ Total auction cycle: ~100ms
 └── Ad serving: ~50ms
 ```
 
-Every millisecond in bid computation directly reduces the number of bid opportunities the DSP can participate in.
+Every millisecond of bid computation directly reduces the number of bid opportunities the DSP can participate in. At 100ms total cycles, latency isn't just a technical constraint — it's a revenue constraint.
 
 ### Bid Request Information
 
@@ -314,7 +314,7 @@ multiplier = Kp * error + Ki * integral(error) + Kd * d(error)/dt
 | Integral (Ki) | Corrects accumulated drift |
 | Derivative (Kd) | Dampens oscillations |
 
-**Industry standard:** PID controllers or variants are widely used for budget pacing.
+PID controllers are the industry standard for budget pacing. Here's why: they react to current error, correct accumulated drift, and dampen oscillations — giving you smooth spend curves without overshooting.
 
 #### 4. Constrained Optimization
 
@@ -358,10 +358,7 @@ graph LR
 
 ### Why RL?
 
-Traditional bid optimization treats each auction independently. RL considers sequential effects:
-- Winning an impression now affects budget for future impressions
-- Competition patterns change throughout the day
-- Conversion values vary by time and context
+Traditional bid optimization treats each auction independently. That's a problem. Winning an impression now affects the budget available for future impressions. Competition patterns shift throughout the day. Conversion values vary by time and context. RL handles these sequential effects naturally.
 
 ### MDP Formulation
 

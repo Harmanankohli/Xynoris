@@ -118,7 +118,7 @@ This is a **binary classification** problem: given (user, ad, context), predict 
 ### Model Architecture
 
 **Primary model: Deep & Cross Network v2 (DCN-V2)**
-- **Why DCN-V2**: Explicitly models feature interactions via cross layers while maintaining a deep network for higher-order interactions. Handles 400+ sparse and dense features efficiently. Industry standard for CTR prediction (used at Google, Microsoft, Meta).
+- **Why DCN-V2**: Cross layers model feature interactions explicitly — the deep network handles higher-order patterns. Together, they handle 400+ sparse and dense features efficiently. Google, Microsoft, and Meta all use it. That's the industry standard for a reason.
 - **Architecture**:
   - **Embedding layer**: Each sparse feature mapped to a 16-64 dimensional embedding. ~10M embedding parameters.
   - **Cross network**: 4 cross layers that learn explicit polynomial feature interactions up to order 4+.

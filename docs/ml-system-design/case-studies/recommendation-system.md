@@ -108,7 +108,7 @@ Run three recall strategies in parallel, each returning ~500 candidates:
   - Shared bottom: 5-layer MLP (1024 → 512 → 256 → 128 → 64) with batch normalization and ReLU.
   - Task heads: Purchase prediction (sigmoid), click prediction (sigmoid), expected revenue (regression).
   - Cross features computed via a Cross Network (DCN-V2 style) in parallel with the DNN, then concatenated.
-- **Why this model**: Multi-task learning shares signal across correlated objectives. DCN-V2 captures explicit feature interactions without manual engineering. The architecture handles 500+ sparse and dense features efficiently.
+- **Why this model**: Multi-task learning shares signal across correlated objectives — a click tells you something about purchase intent, and a purchase tells you something about future engagement. DCN-V2 captures explicit feature interactions without manual engineering. The architecture handles 500+ sparse and dense features efficiently.
 - **Training**: Distributed training on a GPU cluster (e.g., 8x A100), Adam optimizer, learning rate warmup + cosine decay. Batch size 4096. Retrain daily on the last 30 days of data with 7-day validation window.
 
 ### Model Size & Latency

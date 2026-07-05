@@ -91,7 +91,7 @@ When a user clicks an ad, we don't immediately know if they'll convert. Conversi
 | Subscription | Days–weeks | 30–90 days |
 | Offline purchase | Days–weeks | 30–90 days |
 
-**The naive approach** (label as negative if no conversion within T days) introduces massive label noise — many "negatives" are actually future positives.
+The naive approach labels any click without a conversion within T days as negative. That introduces massive label noise. Many "negatives" are actually future positives whose conversions haven't arrived yet.
 
 ### Approaches to Delayed Feedback
 
@@ -187,7 +187,7 @@ Multi-touch attribution affects the labels used to train conversion prediction m
 - Awareness channels (display, video) get too little credit
 - Conversion model for display ads learns pessimistic rates
 
-**Best practice:** Use data-driven attribution for labeling when possible. At minimum, be aware of attribution bias when interpreting model outputs.
+Use data-driven attribution for labeling when you can. At minimum, know your attribution bias — every attribution model encodes an assumption about user behavior, and that assumption flows directly into your training labels.
 
 ---
 
