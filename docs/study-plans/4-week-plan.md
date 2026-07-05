@@ -82,6 +82,7 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [Regression Metrics](../ml-fundamentals/evaluation-metrics/regression-metrics.md)
 - [ ] Theory: [Ranking Metrics](../ml-fundamentals/evaluation-metrics/ranking-metrics.md)
 - [ ] Theory: [Calibration](../ml-fundamentals/evaluation-metrics/calibration.md)
+- [ ] Theory: [Data-Centric AI Overview](../ml-fundamentals/data-centric-ai/index.md) — paradigm shift and methodology
 - [ ] Practice: 3 LeetCode medium problems (graphs)
 
 ### Day 7 — Python for ML & Week 1 Self-Assessment
@@ -193,6 +194,8 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md)
 - [ ] Theory: [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md)
 - [ ] Theory: [Content Filtering](../genai/guardrails-safety/content-filtering.md)
+- [ ] Theory: [LLM Security Overview](../genai/security/index.md) — OWASP LLM Top 10 and attack surface
+- [ ] Theory: [Prompt Injection](../genai/security/prompt-injection-deep-dive.md) — direct, indirect, and defenses
 
 ### Day 19 — System Design Framework + Case Study 1
 

@@ -199,6 +199,12 @@ nav:
       - ml-fundamentals/model-explainability.md
       - ml-fundamentals/privacy-preserving-ml.md
       - ml-fundamentals/active-learning-weak-supervision.md
+      - Data-Centric AI:
+        - ml-fundamentals/data-centric-ai/index.md
+        - ml-fundamentals/data-centric-ai/data-quality-methodology.md
+        - ml-fundamentals/data-centric-ai/data-flywheel-design.md
+        - ml-fundamentals/data-centric-ai/error-taxonomy-debugging.md
+        - ml-fundamentals/data-centric-ai/data-valuation-selection.md
       - Fairness and Bias:
         - ml-fundamentals/fairness-and-bias.md
       - Comparisons:
@@ -236,6 +242,12 @@ nav:
       - deep-learning/training-practices/distributed-training.md
       - deep-learning/training-practices/knowledge-distillation.md
       - deep-learning/training-practices/self-supervised-learning.md
+    - Model Compression:
+      - deep-learning/model-compression/index.md
+      - deep-learning/model-compression/pruning.md
+      - deep-learning/model-compression/quantization-pipeline.md
+      - deep-learning/model-compression/compression-aware-training.md
+      - deep-learning/model-compression/edge-deployment.md
     - Reinforcement Learning:
       - deep-learning/reinforcement-learning/index.md
       - deep-learning/reinforcement-learning/rl-fundamentals.md
@@ -322,6 +334,12 @@ nav:
       - genai/rag/retrieval-strategies.md
       - genai/rag/reranking.md
       - genai/rag/advanced-rag.md
+    - Structured Grounding:
+      - genai/structured-grounding/index.md
+      - genai/structured-grounding/text-to-sql.md
+      - genai/structured-grounding/knowledge-graph-grounding.md
+      - genai/structured-grounding/api-as-retrieval.md
+      - genai/structured-grounding/hybrid-retrieval-architectures.md
     - Comparisons:
       - genai/comparisons/index.md
       - RAG vs. Fine-Tuning: genai/comparisons/rag-vs-fine-tuning.md
@@ -341,6 +359,8 @@ nav:
       - genai/agentic-systems/a2a-deep-dive.md
       - genai/agentic-systems/mcp-a2a-integration.md
       - genai/agentic-systems/memory-and-state.md
+      - genai/agentic-systems/memory-architectures.md
+      - genai/agentic-systems/memory-frameworks.md
       - genai/agentic-systems/computer-use-agents.md
       - genai/agentic-systems/coding-agents.md
     - Production Patterns:
@@ -350,6 +370,13 @@ nav:
       - genai/production-patterns/llm-observability.md
       - genai/production-patterns/model-routing.md
       - genai/production-patterns/caching-strategies.md
+    - AI Engineering:
+      - genai/ai-engineering/index.md
+      - genai/ai-engineering/llm-app-lifecycle.md
+      - genai/ai-engineering/evaluation-driven-development.md
+      - genai/ai-engineering/llmops-platforms.md
+      - genai/ai-engineering/prompt-management.md
+      - genai/ai-engineering/production-monitoring-observability.md
     - Synthetic Data:
       - genai/synthetic-data/index.md
       - genai/synthetic-data/synthetic-data-generation.md
@@ -363,6 +390,20 @@ nav:
       - genai/guardrails-safety/bias-fairness.md
       - genai/guardrails-safety/copyright-data-governance.md
       - genai/guardrails-safety/regulation-compliance.md
+    - LLM Security:
+      - genai/security/index.md
+      - genai/security/prompt-injection-deep-dive.md
+      - genai/security/data-model-poisoning.md
+      - genai/security/supply-chain-security.md
+      - genai/security/output-handling-excessive-agency.md
+      - genai/security/rag-vector-attacks.md
+      - genai/security/llm-red-teaming.md
+      - genai/security/security-architecture.md
+    - Alignment:
+      - genai/alignment/index.md
+      - genai/alignment/rlhf-failure-modes.md
+      - genai/alignment/scalable-oversight.md
+      - genai/alignment/alignment-open-problems.md
     - Evaluation:
       - genai/evaluation/llm-evaluation-frameworks.md
       - genai/evaluation/human-evaluation.md
@@ -700,6 +741,12 @@ nav:
       - career/resume-and-portfolio.md
       - career/take-home-assignments.md
       - career/offer-negotiation.md
+      - career/ai-native-interviews.md
+      - career/ai-tools-interview-strategy.md
+    - Mock Interviews:
+      - interview-prep/mock-interviews/ml-theory-rapid-fire.md
+      - interview-prep/mock-interviews/genai-deep-dive-mock.md
+      - interview-prep/mock-interviews/ml-fundamentals-walkthrough.md
     - Resources:
       - resources/index.md
       - resources/cheat-sheets.md

@@ -42,7 +42,9 @@ ML Engineers build and deploy ML systems that serve real users. You own the full
 | **ML Fundamentals** | **Must-do** | Bias-variance, regularization, cross-validation, evaluation metrics, feature engineering |
 | **Deep Learning** | **Should-do** | Transformers, training practices, optimization — focus on practical knowledge |
 | **ML System Design** | **Must-do** | Recommendation systems, search ranking, fraud detection, ads — practice 10+ case studies |
-| **GenAI / LLM** | **Should-do** | RAG, prompt engineering, LLM serving, production patterns, MCP/A2A agent protocols, agentic systems — growing importance |
+| **GenAI / LLM** | **Should-do** | RAG, prompt engineering, LLM serving, production patterns, MCP/A2A agent protocols, agentic systems, [LLM Security](../genai/security/index.md), [AI Engineering](../genai/ai-engineering/index.md) — growing importance |
+| **Data-Centric AI** | **Should-do** | [Data Quality](../ml-fundamentals/data-centric-ai/data-quality-methodology.md), [Error Taxonomy](../ml-fundamentals/data-centric-ai/error-taxonomy-debugging.md) — practical data improvement |
+| **Model Compression** | **Nice-to-have** | [Quantization Pipeline](../deep-learning/model-compression/quantization-pipeline.md), [Edge Deployment](../deep-learning/model-compression/edge-deployment.md) — for edge/mobile roles |
 | **Math Foundations** | **Should-do** | Probability, linear algebra basics, gradient computation — focus on what comes up in interviews |
 | **Behavioral** | **Must-do** | 5+ STAR stories covering ownership, impact, collaboration |
 | **NLP** | **Skip** (unless NLP role) | Focus on fundamentals only if the role is NLP-specific |
@@ -70,7 +72,7 @@ Applied Scientists sit at the intersection of research and engineering. The role
 | Section | Priority | Focus Areas |
 |---------|----------|-------------|
 | **Math Foundations** | **Must-do** | Probability, hypothesis testing, estimation theory, Bayesian inference, linear algebra |
-| **ML Fundamentals** | **Must-do** | All supervised/unsupervised methods, evaluation metrics, causal inference, feature engineering |
+| **ML Fundamentals** | **Must-do** | All supervised/unsupervised methods, evaluation metrics, causal inference, feature engineering, [Data-Centric AI](../ml-fundamentals/data-centric-ai/index.md) |
 | **Coding / DSA** | **Should-do** | Medium LeetCode — focus on arrays, strings, hash maps, basic DP. 100+ problems sufficient |
 | **ML System Design** | **Should-do** | Recommendation systems, A/B testing infrastructure, experimentation platforms |
 | **Deep Learning** | **Should-do** | Transformers, transfer learning — practical knowledge, not research depth |
@@ -102,7 +104,7 @@ Research Engineers at frontier labs (OpenAI, Anthropic, DeepMind, xAI, Google De
 | **Coding / DSA** | **Must-do** | Hard LeetCode — 200+ problems. Graphs, DP, advanced data structures |
 | **Coding from Scratch** | **Must-do** | Implement attention, transformer block, training loop, LoRA, BPE tokenizer, DPO loss |
 | **Deep Learning** | **Must-do** | All architectures, training practices, optimization — deep understanding required |
-| **GenAI / LLM** | **Must-do** | LLM internals (KV cache, MoE, positional encodings), reasoning, post-training, pre-training |
+| **GenAI / LLM** | **Must-do** | LLM internals (KV cache, MoE, positional encodings), reasoning, post-training, pre-training, [Alignment](../genai/alignment/index.md), [Model Compression](../deep-learning/model-compression/index.md) |
 | **ML Fundamentals** | **Should-do** | Core concepts, evaluation metrics, probabilistic foundations |
 | **Math Foundations** | **Must-do** | Linear algebra, calculus, probability — derivations and proofs expected |
 | **ML System Design** | **Should-do** | Distributed training systems, inference serving at scale, RLHF infrastructure |
@@ -129,7 +131,8 @@ AI Engineers build products powered by LLMs and GenAI. The role is full-stack: y
 
 | Section | Priority | Focus Areas |
 |---------|----------|-------------|
-| **GenAI / LLM** | **Must-do** | RAG, agents, prompt engineering, production patterns, evals, LLM serving |
+| **GenAI / LLM** | **Must-do** | RAG, agents, prompt engineering, production patterns, evals, LLM serving, [AI Engineering](../genai/ai-engineering/index.md), [LLM Security](../genai/security/index.md), [Structured Grounding](../genai/structured-grounding/index.md) |
+| **Data-Centric AI** | **Must-do** | [Data Quality](../ml-fundamentals/data-centric-ai/data-quality-methodology.md), [Data Flywheel](../ml-fundamentals/data-centric-ai/data-flywheel-design.md), [Error Taxonomy](../ml-fundamentals/data-centric-ai/error-taxonomy-debugging.md) |
 | **Coding / DSA** | **Should-do** | Medium LeetCode — focus on practical patterns. 80+ problems sufficient |
 | **ML System Design** | **Must-do** | GenAI case studies: RAG search, code generation, AI agent, LLM gateway |
 | **ML Fundamentals** | **Should-do** | Core concepts, evaluation metrics — practical understanding |

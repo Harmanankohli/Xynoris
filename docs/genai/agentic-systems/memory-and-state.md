@@ -16,6 +16,11 @@ LLMs are stateless — each API call is independent. Memory and state management
 
 **Interview key**: Every agent system must solve the memory problem. The hard tradeoff is between context window limits, retrieval accuracy, and cost.
 
+!!! info "See Also"
+    For deeper coverage of memory architectures and frameworks, see the companion pages:
+    - [Memory Architectures](memory-architectures.md) — Memory taxonomy (working/episodic/semantic/procedural) and architecture patterns
+    - [Memory Frameworks](memory-frameworks.md) — The 2025–2026 framework landscape and implementation patterns
+
 ---
 
 ## Intuition — The Whiteboard Analogy
