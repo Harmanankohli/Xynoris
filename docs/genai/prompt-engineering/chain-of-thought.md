@@ -58,7 +58,7 @@ The process:
 
 Formally, for a problem with solution depth $d$ and branching factor $b$, standard CoT explores $O(1)$ paths while ToT explores $O(b^d)$ paths — exponentially more reasoning space.
 
-This excels for tasks requiring planning or exploration (puzzles, creative writing, game strategy) where the first reasoning attempt may lead to a dead end.
+ToT excels for tasks requiring planning or exploration — puzzles, creative writing, game strategy — where the first reasoning attempt may lead to a dead end.
 
 ### Self-Consistency
 
@@ -164,7 +164,7 @@ CoT is one of the highest-impact concepts in applied LLM engineering. Interviewe
 ## Common Follow-Up Questions
 
 **Q: Is CoT actually "reasoning" or pattern matching?**
-Debated. CoT chains are not guaranteed to reflect the model's internal computation — the model may arrive at the answer through internal activation patterns and then post-hoc rationalize. But empirically, CoT improves accuracy on reasoning benchmarks, so it's practically useful regardless of the philosophical question.
+It's debated. CoT chains don't necessarily reflect the model's internal computation — the model may arrive at the answer through internal activation patterns and then post-hoc rationalize. But empirically, CoT improves accuracy on reasoning benchmarks, so it's practically useful regardless of the philosophical question.
 
 **Q: How does self-consistency compare to ToT?**
 Self-consistency is cheaper — it samples independent chains without tree search. ToT is more powerful for tasks requiring backtracking or exploration, but costs $O(b^d)$ model calls vs. $O(n)$ for self-consistency. Use self-consistency first; escalate to ToT only for hard planning tasks.

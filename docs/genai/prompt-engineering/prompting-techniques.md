@@ -28,7 +28,7 @@ Classify the sentiment of this review as positive or negative:
 "The food was amazing but the service was terrible."
 ```
 
-This works when the task aligns with patterns the model saw during pre-training. Modern instruction-tuned models (GPT-4, Claude, Gemini) are specifically trained to follow zero-shot instructions, making this the default starting point.
+This works when the task aligns with patterns the model saw during pre-training. Modern instruction-tuned models (GPT-4, Claude, Gemini) learn to follow zero-shot instructions during training, making this the default starting point.
 
 **When to use**: Simple classification, summarization, translation, or any task with a clear, well-known format.
 
@@ -59,7 +59,7 @@ This works because LLMs have seen millions of role-specific texts during pre-tra
 
 ## Key Equations
 
-Few-shot prompting is formally related to **in-context learning** (ICL). Given a prompt with examples $\{(x_1, y_1), \ldots, (x_k, y_k)\}$ and a query $x_{k+1}$, the model computes:
+Few-shot prompting implements **in-context learning** (ICL): given a prompt with examples $\{(x_1, y_1), \ldots, (x_k, y_k)\}$ and a query $x_{k+1}$, the model computes:
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1})$$
 
@@ -131,7 +131,7 @@ Prompting techniques test whether you understand the LLM interface layer — the
 ## Common Follow-Up Questions
 
 **Q: How is few-shot different from fine-tuning?**
-Few-shot changes the *prompt* (input); fine-tuning changes the *weights*. Few-shot is cheaper, faster, and doesn't require training infrastructure, but is limited by context length and doesn't truly teach the model new capabilities.
+Few-shot changes the *prompt* (input); fine-tuning changes the *weights*. Few-shot is cheaper, faster, and doesn't require training infrastructure, but has a limited context window and doesn't truly teach the model new capabilities.
 
 **Q: When does zero-shot fail?**
 When the task format is unusual, the output schema is non-standard, or the task requires domain-specific reasoning the model wasn't explicitly trained on. Also fails for tasks with ambiguous instructions where examples would disambiguate.
