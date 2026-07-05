@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## Problem Statement
 
-Design an ML-driven capacity planning system for workforce scheduling, infrastructure provisioning, or fleet management that optimizes resource allocation under demand uncertainty.
+Capacity planning is the art of deciding how much to provision when you cannot predict demand exactly. Too much and you waste money; too little and you lose customers. ML helps you find the right balance — predicting demand distributions, simulating scenarios, and optimizing resource allocation under uncertainty.
 
 ---
 

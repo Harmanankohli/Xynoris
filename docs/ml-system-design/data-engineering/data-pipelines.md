@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Data pipelines are the circulatory system of every ML platform — without reliable ingestion and transformation, models starve or train on stale data. They automate the flow from source systems to downstream consumers (training jobs, feature stores, serving systems). The hard problems are not ETL logic but failure handling, backfill, and consistency guarantees.
+Data pipelines are the circulatory system of every ML platform. Without reliable ingestion and transformation, models starve or train on stale data. The hard problems are not ETL logic — they're failure handling, backfill, and consistency guarantees. Most teams under-invest here and pay for it in debugging time.
 
 ---
 

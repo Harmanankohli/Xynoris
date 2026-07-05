@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## Problem Statement
 
-Design a demand forecasting system that predicts future product demand across granularities — from national aggregates down to individual SKUs at specific stores — for domains like grocery, ride-sharing, or e-commerce.
+Demand forecasting is the foundation every operations team relies on — inventory planning, staffing, pricing, and supply chain all depend on a good forecast. The challenge is predicting demand across granularities (national to SKU-store level) where patterns differ, data sparsity varies, and errors cascade downstream.
 
 ---
 
@@ -182,7 +182,7 @@ Forecast = q_new / p_new
 
 Updates the probability of demand occurrence separately from demand size, handling non-stationary intermittency better.
 
-**Interview angle**: Mention Croston for sparse series, note that ML models with careful feature engineering can also handle this by learning the zero-inflation pattern.
+**Interview angle**: Mention Croston for sparse series — ML models with careful feature engineering can also handle this by learning the zero-inflation pattern.
 
 ---
 
