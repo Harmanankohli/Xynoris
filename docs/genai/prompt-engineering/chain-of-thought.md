@@ -22,7 +22,7 @@ Imagine asking someone a complex math problem. If you say "just give me the answ
 
 ### Standard Chain of Thought (CoT)
 
-CoT was introduced by Wei et al. (2022). The key insight: adding "Let's think step by step" or providing reasoning examples causes the model to decompose problems into sub-steps.
+Wei et al. (2022) introduced CoT. The key insight: adding "Let's think step by step" or providing reasoning examples causes the model to decompose problems into sub-steps.
 
 **Zero-shot CoT** — append a reasoning trigger:
 

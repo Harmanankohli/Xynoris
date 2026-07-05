@@ -121,7 +121,7 @@ def role_prompt(
 
 ## Interview Angle
 
-Interviewers ask about prompting techniques to test whether you understand the LLM interface layer — the practical layer most engineers actually work with. Key points to hit:
+Prompting techniques test whether you understand the LLM interface layer — the practical layer most engineers actually work with. Key points to hit:
 
 - **Zero-shot is the baseline.** Always try it first. If it works, don't add complexity.
 - **Few-shot trades context window for accuracy.** Each example costs tokens. Diminishing returns kick in fast — 3-5 examples usually capture the pattern.

@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Chunking is the process of splitting documents into smaller, semantically meaningful pieces before embedding and indexing. The strategy you choose directly controls retrieval quality: too large and you introduce noise; too small and you lose context. The main approaches are fixed-size, recursive character, semantic, and document-structure-based chunking. Overlap between chunks is critical to avoid losing information at boundaries.
+Chunking directly controls retrieval quality. Split too large and you introduce noise; split too small and you lose context. The main approaches — fixed-size, recursive character, semantic, and document-structure-based — each make different trade-offs. Overlap between chunks is critical — without it, answers that span boundaries get lost.
 
 ## Intuition
 

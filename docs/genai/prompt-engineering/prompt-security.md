@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Prompt security addresses adversarial manipulation of LLM inputs to bypass safety guardrails, extract system prompts, or cause unintended behavior. The three main threat classes are prompt injection (direct and indirect), jailbreaking, and system prompt extraction. Defensive techniques include input/output filtering, prompt isolation, canary tokens, and layered defense. This is the OWASP Top 10 of LLM applications.
+Prompt injection, jailbreaking, and system prompt extraction are the OWASP Top 10 of LLM applications. The root cause: LLMs process instructions and data in the same channel, with no way to distinguish trusted system prompts from untrusted user input. Defense requires layered techniques — input/output filtering, prompt isolation, canary tokens — because no single approach is sufficient.
 
 ## Intuition
 
@@ -185,7 +185,7 @@ def safe_completion(
 
 ## Interview Angle
 
-Prompt security is increasingly asked in interviews for roles involving LLM deployment. Interviewers want to see that you think about LLMs as *systems* with attack surfaces, not just as models:
+Prompt security comes up in interviews for roles involving LLM deployment. Think about LLMs as *systems* with attack surfaces, not just as models:
 
 - **The fundamental problem**: LLMs process instructions and data in the same channel. There's no hardware-level separation between code and data, unlike traditional computing.
 - **Defense in depth**: No single technique is sufficient. Layer input filtering, prompt isolation, output filtering, and rate limiting.

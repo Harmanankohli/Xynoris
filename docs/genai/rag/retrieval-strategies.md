@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Retrieval strategies determine *how* you find relevant documents for a given query. **Dense retrieval** uses embedding similarity (semantic), **sparse retrieval** uses term-frequency matching like BM25 (lexical), and **hybrid retrieval** combines both. Dense excels at semantic understanding but misses exact keyword matches; sparse is the opposite. Hybrid retrieval (RRF or learned fusion) is the production default for most RAG systems because it covers both failure modes.
+Dense retrieval excels at semantic understanding but misses exact keyword matches. Sparse retrieval (BM25) catches those exact matches but lacks semantic understanding. Hybrid retrieval combines both, and RRF or learned fusion merges the results. Hybrid is the production default for most RAG systems because it covers both failure modes.
 
 ## Intuition
 

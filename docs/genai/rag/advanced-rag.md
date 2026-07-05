@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Advanced RAG techniques address the failure modes of naive RAG: queries that are too vague, too complex, or require information spread across multiple documents. Key techniques: **query decomposition** (break complex questions into sub-questions), **HyDE** (generate a hypothetical answer first, then embed it for retrieval), **RAPTOR** (hierarchical document summarization for multi-level retrieval), **multi-hop RAG** (iterative retrieval where each hop informs the next), and **Graph RAG** (build a knowledge graph and retrieve entities + relationships). These techniques trade latency and cost for significantly better retrieval quality on hard queries.
+Naive RAG fails when queries are vague, complex, or span multiple documents. Advanced techniques — query decomposition, HyDE, RAPTOR, multi-hop RAG, and Graph RAG — each address a specific failure mode. They trade latency and cost for significantly better retrieval quality on hard queries.
 
 ## Intuition
 

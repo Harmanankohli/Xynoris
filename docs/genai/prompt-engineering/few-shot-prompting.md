@@ -86,7 +86,7 @@ Few-shot prompting performs **in-context learning** (ICL). The model computes th
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1}) = \prod_{t=1}^{|y_{k+1}|} P(y_{k+1,t} \mid \text{context}, y_{k+1,<t})$$
 
-where the context includes all demonstration pairs. Each output token is generated autoregressively.
+where the context includes all demonstration pairs. The model generates each output token autoregressively.
 
 The effective "learning" happens through attention. The query tokens attend to demonstration tokens, and the attention pattern implicitly performs a form of gradient-free adaptation. Min et al. (2022) showed that the *format* of demonstrations matters more than the *correctness* — even with random labels, ICL performs reasonably if the input distribution matches.
 
@@ -177,7 +177,7 @@ class FewShotPrompter:
 
 ## Interview Angle
 
-Few-shot prompting is the most frequently tested prompting topic in ML interviews because it connects theory (in-context learning) with engineering (example selection, formatting, cost optimization):
+Few-shot connects theory with engineering — that's why interviewers ask about it more than any other prompting topic:
 
 - **Why does ICL work without gradient updates?** The transformer's attention mechanism effectively performs a lookup over demonstrations. Min et al. (2022) showed the model uses demonstrations to identify the label space and input distribution, not to "learn" the input-output mapping.
 - **How do you select examples in production?** Embedding-based similarity search with a vector index. Pre-compute embeddings for your example pool, retrieve top-$k$ at query time.
