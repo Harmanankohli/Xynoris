@@ -4,7 +4,7 @@ tags:
   - reference
   - glossary
   - "difficulty: beginner"
-last_reviewed: 2026-07
+last_reviewed: 2026-07-05
 ---
 
 # Glossary
@@ -23,6 +23,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **ANN (Approximate Nearest Neighbor)** — Algorithms that find similar vectors in sub-linear time by trading exactness for speed. See [Vector Database Comparison](../ml-system-design/comparisons/vector-db-comparison.md).
 
+**Anomaly Detection** — Identifying data points that deviate significantly from normal patterns. See [Anomaly Detection](../ml-fundamentals/unsupervised-learning/anomaly-detection.md).
+
 **Attention Mechanism** — A mechanism that computes weighted sums of values based on query-key similarity, enabling models to focus on relevant parts of the input. See [Attention Mechanisms](../deep-learning/architectures/attention-mechanisms.md).
 
 **Autoencoder** — A neural network trained to reconstruct its input through a bottleneck, learning compressed representations. See [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md).
@@ -37,6 +39,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Bayesian Inference** — Updating beliefs about parameters using Bayes' theorem: posterior ∝ likelihood × prior. See [Bayesian Inference](../math-foundations/probability-statistics/bayesian-inference.md).
 
+**Beam Search** — A decoding strategy that keeps the top-k most probable sequences at each step. See [Beam Search](../coding/genai-from-scratch/beam-search.md).
+
 **Bias-Variance Tradeoff** — The fundamental tension between model complexity (variance) and simplicity (bias). See [Bias-Variance Tradeoff](../ml-fundamentals/bias-variance-tradeoff.md).
 
 **BLEU Score** — A metric for evaluating machine translation quality by comparing n-gram overlap with reference translations. See [BLEU & ROUGE](../nlp/evaluation/bleu-rouge.md).
@@ -45,13 +49,21 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 ## C
 
-**Calibration** — When a model's predicted probabilities match actual outcomes. A well-calibrated model that predicts 70% confidence is correct70% of the time. See [Calibration](../ml-fundamentals/evaluation-metrics/calibration.md).
+**Calibration** — When a model's predicted probabilities match actual outcomes. A well-calibrated model that predicts 70% confidence is correct 70% of the time. See [Calibration](../ml-fundamentals/evaluation-metrics/calibration.md).
 
 **Categorical Cross-Entropy** — The loss function for multi-class classification: $L = -\sum y_i \log(\hat{y}_i)$. See [Loss Functions](../deep-learning/neural-network-basics/loss-functions.md).
+
+**Causal Inference** — Determining cause-and-effect relationships from data, beyond mere correlation. See [Causal Inference Fundamentals](../ml-fundamentals/causal-inference/causal-inference-fundamentals.md).
+
+**Chunking** — Splitting documents into smaller segments for retrieval in RAG systems. See [Chunking Strategies](../genai/rag/chunking-strategies.md).
 
 **CNN (Convolutional Neural Network)** — A neural network using convolutional layers to detect spatial patterns in images and sequences. See [CNNs](../deep-learning/architectures/cnns.md).
 
 **Confusion Matrix** — A table showing true/false positives/negatives, the basis for classification metrics. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
+
+**Content Moderation** — Systems that detect and filter harmful, spam, or policy-violating content at scale. See [Content Moderation at Scale](../ml-system-design/trust-and-safety/content-moderation-at-scale.md).
+
+**Continuous Batching** — An inference optimization that dynamically groups requests to maximize GPU utilization. See [Continuous Batching](../genai/inference-optimization/continuous-batching.md).
 
 **Contrastive Learning** — A self-supervised approach that learns representations by pulling similar pairs together and pushing dissimilar pairs apart. See [Self-Supervised Learning](../deep-learning/training-practices/self-supervised-learning.md).
 
@@ -62,6 +74,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 ## D
 
 **Data Augmentation** — Artificially increasing training data by applying transformations (rotation, cropping, synonym replacement). See [Data Augmentation](../deep-learning/training-practices/data-augmentation.md).
+
+**Data Flywheel** — A self-reinforcing cycle where more users generate more data, which improves the model, which attracts more users. See [Data Flywheel Design](../ml-fundamentals/data-centric-ai/data-flywheel-design.md).
 
 **Decision Tree** — A model that makes predictions by recursively splitting data on feature thresholds. See [Decision Trees & Random Forests](../ml-fundamentals/supervised-learning/decision-trees-random-forests.md).
 
@@ -77,11 +91,15 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Embedding** — A dense vector representation of discrete data (words, users, items) in continuous space. See [Embeddings](../nlp/text-preprocessing/embeddings.md).
 
+**Embedding Model** — A model that maps text or images to dense vector representations for similarity search. See [Embedding Models](../genai/rag/embedding-models.md).
+
 **Epoch** — One complete pass through the entire training dataset.
 
 **Equalized Odds** — A fairness metric requiring equal TPR and FPR across groups. See [ML Fairness and Bias](../ml-fundamentals/fairness-and-bias.md).
 
 **Evaluation Metrics** — Measures of model performance (accuracy, precision, recall, F1, AUC). See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
+
+**Experiment Platform** — Infrastructure for running A/B tests and tracking ML experiments at scale. See [Experiment Platforms](../ml-system-design/infrastructure/experiment-platforms.md).
 
 ## F
 
@@ -89,11 +107,17 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Feature Engineering** — The process of creating informative features from raw data. See [Feature Selection](../ml-fundamentals/feature-engineering/feature-selection.md).
 
+**Feature Platform** — End-to-end infrastructure for computing, storing, and serving features consistently. See [Feature Platforms](../ml-system-design/infrastructure/feature-platforms.md).
+
 **Feature Store** — A system for storing, serving, and managing features consistently across training and serving. See [Feature Store Comparison](../ml-system-design/comparisons/feature-store-comparison.md).
 
 **Fine-Tuning** — Adapting a pre-trained model to a specific task by continuing training on domain-specific data. See [Full Fine-Tuning](../nlp/fine-tuning/full-fine-tuning.md).
 
+**Flash Attention** — An IO-aware attention algorithm that reduces memory from $O(N^2)$ to $O(N)$ by tiling. See [Attention Variants](../genai/llm-internals/attention-variants.md).
+
 **FPR (False Positive Rate)** — The fraction of negative examples incorrectly classified as positive. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
+
+**Fraud Detection** — ML systems that identify fraudulent transactions, accounts, or activities in real time. See [Fraud Detection](../ml-system-design/case-studies/fraud-detection.md).
 
 ## G
 
@@ -113,11 +137,19 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **GPT (Generative Pre-trained Transformer)** — An autoregressive language model architecture. See [GPT Family](../nlp/language-models/gpt-family.md).
 
+**GRPO (Group Relative Policy Optimization)** — A reinforcement learning method that optimizes policies using group-relative advantage estimates. See [DPO/GRPO Loss](../coding/genai-from-scratch/dpo-grpo-loss.md).
+
 **Guardrail Metric** — A metric that must not degrade during experiments. See [ML Experimentation Deep Dive](../ml-system-design/framework/ml-experimentation-deep-dive.md).
+
+**Guardrails** — Safety mechanisms that constrain LLM outputs to prevent harmful, incorrect, or policy-violating responses. See [Content Filtering](../genai/guardrails-safety/content-filtering.md).
 
 ## H
 
+**Hallucination** — When an LLM generates plausible-sounding but factually incorrect or fabricated information. See [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md).
+
 **HNSW (Hierarchical Navigable Small World)** — An ANN algorithm using a hierarchical graph for fast similarity search. See [Vector Database Comparison](../ml-system-design/comparisons/vector-db-comparison.md).
+
+**Hybrid Search** — Combining keyword (BM25) and semantic (vector) search for better retrieval. See [Hybrid Search](../ml-system-design/search-and-ranking/hybrid-search.md).
 
 **Hypothesis Testing** — A statistical framework for deciding whether observed data supports or contradicts a hypothesis. See [Hypothesis Testing](../math-foundations/probability-statistics/hypothesis-testing.md).
 
@@ -126,6 +158,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Impossibility Theorem** — The proof that calibration, equal FPR, and equal FNR cannot be satisfied simultaneously when base rates differ. See [ML Fairness and Bias](../ml-fundamentals/fairness-and-bias.md).
 
 **Inference** — Using a trained model to make predictions on new data.
+
+**Inference Optimization** — Techniques to make LLM serving faster and cheaper (quantization, batching, parallelism). See [Inference Optimization](../genai/inference-optimization/index.md).
 
 **Information Gain** — The reduction in entropy achieved by splitting on a feature. Used in decision tree construction. See [Decision Trees & Random Forests](../ml-fundamentals/supervised-learning/decision-trees-random-forests.md).
 
@@ -136,6 +170,10 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **KV-Cache** — Stored key and value tensors from previous tokens in autoregressive generation, avoiding recomputation. See [KV-Cache](../genai/llm-internals/kv-cache.md).
 
 **KL Divergence** — A measure of how one probability distribution differs from another: $D_{KL}(P||Q) = \sum P(x) \log \frac{P(x)}{Q(x)}$. See [Entropy & KL Divergence](../math-foundations/information-theory/entropy-kl-divergence.md).
+
+**Knowledge Distillation** — Training a smaller student model to mimic a larger teacher model's behavior. See [Knowledge Distillation](../deep-learning/training-practices/knowledge-distillation.md).
+
+**Knowledge Graph** — A structured representation of entities and their relationships, used for grounding LLM outputs. See [Knowledge Graph Grounding](../genai/structured-grounding/knowledge-graph-grounding.md).
 
 ## L
 
@@ -148,6 +186,10 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Learning Rate** — The step size in gradient descent. Too high: overshooting. Too low: slow convergence. See [Learning Rate Schedules](../deep-learning/optimization/learning-rate-schedules.md).
 
 **Linear Regression** — A model predicting continuous values as a linear combination of features. See [Linear Regression](../ml-fundamentals/supervised-learning/linear-regression.md).
+
+**LLM (Large Language Model)** — A language model with billions of parameters trained on massive text corpora. See [GPT Family](../nlp/language-models/gpt-family.md).
+
+**LLM Gateway** — A proxy layer that routes, manages, and monitors requests to multiple LLM providers. See [LLM Gateway](../ml-system-design/genai-case-studies/llm-gateway.md).
 
 **LoRA (Low-Rank Adaptation)** — A parameter-efficient fine-tuning method that adds low-rank matrices to frozen weights. See [LoRA/PEFT](../nlp/fine-tuning/lora-peft.md).
 
@@ -163,15 +205,25 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **MCP (Model Context Protocol)** — A protocol for standardizing how LLMs interact with external tools and data sources. See [MCP Deep Dive](../genai/agentic-systems/mcp-deep-dive.md).
 
+**Mechanistic Interpretability** — Techniques for understanding the internal computations of neural networks. See [Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md).
+
 **Mixture of Experts (MoE)** — An architecture where only a subset of parameters (experts) is activated for each input, enabling larger models with constant compute. See [Mixture of Experts](../genai/llm-internals/mixture-of-experts.md).
 
 **MLE (Maximum Likelihood Estimation)** — Estimating parameters by maximizing the likelihood of observed data. See [Estimation Theory](../math-foundations/probability-statistics/estimation-theory.md).
 
 **MLP (Multi-Layer Perceptron)** — A feedforward neural network with one or more hidden layers. See [Perceptrons & MLPs](../deep-learning/neural-network-basics/perceptrons-mlps.md).
 
+**Model Merging** — Combining multiple fine-tuned model weights into a single model without additional training. See [Model Merging](../genai/post-training/model-merging.md).
+
+**Model Monitoring** — Tracking model performance, data drift, and system health in production. See [Model Monitoring](../ml-system-design/model-serving/model-monitoring.md).
+
+**Model Registry** — A centralized store for versioning, metadata, and lineage of trained models. See [Model Registry](../ml-system-design/mlops/model-registry.md).
+
 **MSE (Mean Squared Error)** — The average squared difference between predictions and targets: $MSE = \frac{1}{n}\sum(y_i - \hat{y}_i)^2$. See [Regression Metrics](../ml-fundamentals/evaluation-metrics/regression-metrics.md).
 
 **Multi-Armed Bandit** — An exploration-exploitation problem where you must choose between options with unknown rewards. See [ML Experimentation Deep Dive](../ml-system-design/framework/ml-experimentation-deep-dive.md).
+
+**Multimodal Model** — A model that processes multiple input types (text, images, audio, video). See [Vision-Language Models](../genai/multimodal/vision-language-models.md).
 
 ## N
 
@@ -180,6 +232,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **NLP (Natural Language Processing)** — The field of making computers understand and generate human language.
 
 **Normal Distribution** — A continuous probability distribution defined by mean $\mu$ and variance $\sigma^2$: $f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}$. See [Distributions](../math-foundations/probability-statistics/distributions.md).
+
+**Nucleus Sampling (Top-p)** — A decoding strategy that samples from the smallest set of tokens whose cumulative probability exceeds p. See [Sampling Strategies](../coding/genai-from-scratch/sampling-strategies.md).
 
 ## O
 
@@ -193,6 +247,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **PCA (Principal Component Analysis)** — A dimensionality reduction technique that finds directions of maximum variance. See [Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md).
 
+**PEFT (Parameter-Efficient Fine-Tuning)** — Methods that fine-tune only a small subset of model parameters. See [LoRA/PEFT](../nlp/fine-tuning/lora-peft.md).
+
 **Positional Encoding** — A method for injecting sequence position information into transformer models. See [Positional Encodings](../genai/llm-internals/positional-encodings.md).
 
 **Precision** — The fraction of positive predictions that are correct: $Precision = \frac{TP}{TP + FP}$. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
@@ -201,9 +257,15 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Prompt Engineering** — The practice of designing inputs to LLMs to elicit desired outputs. See [Prompting Techniques](../genai/prompt-engineering/prompting-techniques.md).
 
+**Prompt Injection** — An attack where malicious instructions are embedded in user input to override system prompts. See [Prompt Injection Deep Dive](../genai/security/prompt-injection-deep-dive.md).
+
+**Pruning** — Removing unnecessary weights or neurons from a model to reduce size and latency. See [Pruning](../deep-learning/model-compression/pruning.md).
+
 ## Q
 
 **Quantization** — Reducing model precision (FP32 → INT8/INT4) to decrease memory and increase speed. See [Quantization](../genai/inference-optimization/quantization.md).
+
+**Query Understanding** — NLP systems that parse and interpret user search queries for better retrieval. See [Query Understanding](../ml-system-design/search-and-ranking/query-understanding.md).
 
 ## R
 
@@ -213,11 +275,17 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Recall** — The fraction of actual positives correctly identified: $Recall = \frac{TP}{TP + FN}$. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
 
+**Recommendation System** — ML systems that suggest relevant items to users based on behavior and preferences. See [Recommendation System](../ml-system-design/case-studies/recommendation-system.md).
+
+**Red Teaming** — Adversarial testing of LLMs to discover vulnerabilities, jailbreaks, and unsafe behaviors. See [Red Teaming](../genai/guardrails-safety/red-teaming.md).
+
 **Regularization** — Techniques to prevent overfitting by constraining model complexity. See [Regularization](../ml-fundamentals/regularization.md).
 
 **Reinforcement Learning** — Training agents to maximize cumulative reward through environment interaction. See [RL Fundamentals](../deep-learning/reinforcement-learning/rl-fundamentals.md).
 
 **ReLU (Rectified Linear Unit)** — An activation function: $f(x) = \max(0, x)$. See [Activation Functions](../deep-learning/neural-network-basics/activation-functions.md).
+
+**Reranking** — Reordering retrieved documents using a more expensive model to improve relevance. See [Reranking](../genai/rag/reranking.md).
 
 **RLHF (Reinforcement Learning from Human Feedback)** — Training LLMs using human preferences to align outputs with human values. See [RLHF/DPO](../nlp/fine-tuning/rlhf-dpo.md).
 
@@ -225,9 +293,13 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **ROC-AUC** — The area under the ROC curve, measuring a model's ability to distinguish classes. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
 
+**RoPE (Rotary Position Embedding)** — A positional encoding that encodes position through rotation in the complex plane. See [RoPE Encoding](../coding/genai-from-scratch/rope-encoding.md).
+
 ## S
 
 **Scaling Laws** — Empirical relationships between model size, data, compute, and performance. See [Scaling Laws](../nlp/language-models/scaling-laws.md).
+
+**Semantic Search** — Search based on meaning rather than keyword matching, using dense vector representations. See [Semantic Search](../ml-system-design/search-and-ranking/semantic-search.md).
 
 **SGD (Stochastic Gradient Descent)** — Gradient descent using random mini-batches for noisy but efficient updates. See [SGD Variants](../deep-learning/optimization/sgd-variants.md).
 
@@ -237,17 +309,27 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Softmax** — A function converting logits to probabilities: $\text{softmax}(x_i) = \frac{e^{x_i}}{\sum e^{x_j}}$. See [Loss Functions](../deep-learning/neural-network-basics/loss-functions.md).
 
+**Speculative Decoding** — An inference technique where a small draft model proposes tokens that a large model verifies in parallel. See [Speculative Decoding](../coding/genai-from-scratch/speculative-decoding.md).
+
 **SVD (Singular Value Decomposition)** — A matrix factorization: $A = U\Sigma V^T$. Used in dimensionality reduction and recommendations. See [SVD](../math-foundations/linear-algebra/svd.md).
 
 **SVM (Support Vector Machine)** — A model that finds the maximum-margin hyperplane separating classes. See [SVMs](../ml-fundamentals/supervised-learning/svms.md).
 
 **STAR Method** — A structured approach for behavioral interviews: Situation, Task, Action, Result. See [STAR Method](../behavioral/star-method.md).
 
+**Structured Output** — Constraining LLM outputs to follow a specific schema (JSON, SQL, etc.). See [Structured Output](../genai/production-patterns/structured-output.md).
+
 ## T
 
-**Tensor** — A multi-dimensional array. Scalars are0D, vectors are1D, matrices are2D, and tensors are nD.
+**Temperature** — A parameter controlling randomness in LLM sampling. Higher = more creative, lower = more deterministic. See [Sampling Strategies](../coding/genai-from-scratch/sampling-strategies.md).
+
+**Tensor** — A multi-dimensional array. Scalars are 0D, vectors are 1D, matrices are 2D, and tensors are nD.
+
+**Text-to-SQL** — Converting natural language queries into SQL statements using LLMs. See [Text-to-SQL](../genai/structured-grounding/text-to-sql.md).
 
 **Tokenization** — Converting text into tokens (words, subwords, or characters) for model input. See [Tokenization](../nlp/text-preprocessing/tokenization.md).
+
+**Top-k Sampling** — A decoding strategy that restricts sampling to the k most probable next tokens. See [Sampling Strategies](../coding/genai-from-scratch/sampling-strategies.md).
 
 **TPR (True Positive Rate)** — Same as recall: $\frac{TP}{TP + FN}$. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
 
@@ -256,6 +338,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Transfer Learning** — Using a model pre-trained on one task as a starting point for another task. See [Transfer Learning](../deep-learning/training-practices/transfer-learning.md).
 
 **Transformer** — An architecture using self-attention to process sequences in parallel. See [Transformers](../deep-learning/architectures/transformers.md).
+
+**Two-Tower Model** — An architecture with separate user and item encoders whose dot product predicts relevance. See [Two-Tower Models](../ml-system-design/recommendation-systems/two-tower-models.md).
 
 ## U
 
@@ -268,6 +352,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Vanishing Gradient** — When gradients become very small in deep networks, preventing learning in early layers. See [Backpropagation](../deep-learning/neural-network-basics/backpropagation.md).
 
 **Vector Database** — A database optimized for storing and searching high-dimensional embeddings. See [Vector Database Comparison](../ml-system-design/comparisons/vector-db-comparison.md).
+
+**Vision-Language Model (VLM)** — A model that understands both images and text jointly. See [Vision-Language Models](../genai/multimodal/vision-language-models.md).
 
 ## W
 
