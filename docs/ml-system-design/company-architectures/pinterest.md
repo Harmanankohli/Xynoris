@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How Pinterest Does ML
 
-Pinterest is a visual discovery engine with 450M+ monthly active users. ML powers visual search, homefeed ranking, pin recommendations, and advertising. Pinterest's distinctive contribution is **visual understanding at scale** — turning images into searchable, recommendable content.
+Pinterest is a visual discovery engine with 450M+ monthly active users. ML powers visual search, homefeed ranking, pin recommendations, and advertising. Their distinctive contribution: **visual understanding at scale** — turning images into searchable, recommendable content. That's harder than it sounds, and they've been doing it longer than most.
 
 ---
 

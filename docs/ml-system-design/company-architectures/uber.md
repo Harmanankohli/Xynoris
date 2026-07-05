@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How Uber Does ML
 
-Uber operates one of the most complex ML ecosystems in the world — a real-time marketplace connecting millions of riders and drivers across 10,000+ cities. Every trip involves ML: pricing, matching, routing, ETA, and safety.
+Uber operates one of the most complex ML ecosystems in the world — a real-time marketplace connecting millions of riders and drivers across 10,000+ cities. Every trip touches ML: pricing, matching, routing, ETA, and safety. Few companies have to solve so many distinct ML problems at once, at this scale, with this much real-time pressure.
 
 ---
 

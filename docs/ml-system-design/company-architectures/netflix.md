@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How Netflix Does ML
 
-Netflix is the poster child for ML-driven personalization. Every touchpoint — from the rows you see, to the artwork on each title, to the order of search results — is powered by machine learning. With 250M+ members, Netflix runs one of the largest recommendation systems in the world.
+Netflix is the poster child for ML-driven personalization. Every touchpoint — the rows you see, the artwork on each title, the order of search results — runs through machine learning. With 250M+ members, they operate one of the largest recommendation systems in the world. And unlike most companies, they'll tell you exactly how it works.
 
 ---
 

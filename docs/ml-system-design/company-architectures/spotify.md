@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How Spotify Does ML
 
-Spotify serves 600M+ users with personalized music and podcast recommendations. Their ML systems power Discover Weekly, Daily Mix, Release Radar, and every playlist recommendation. Spotify's approach is distinctive for blending collaborative filtering with deep audio analysis.
+Spotify serves 600M+ users with personalized music and podcast recommendations. Their ML systems power Discover Weekly, Daily Mix, Release Radar, and every playlist you see. Their approach stands out because it blends collaborative filtering with deep audio analysis — most recommenders use one or the other, not both.
 
 ---
 

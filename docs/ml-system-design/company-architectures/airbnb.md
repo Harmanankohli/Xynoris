@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How Airbnb Does ML
 
-Airbnb operates a two-sided marketplace connecting hosts and guests across 220+ countries. ML powers search ranking, pricing, trust, and the entire booking experience. The company's ML journey is well-documented through their engineering blog, making it a goldmine for interview prep.
+Airbnb runs a two-sided marketplace connecting hosts and guests across 220+ countries. ML powers search ranking, pricing, trust, and every step of the booking experience. Their engineering blog is one of the best in the industry — it's a goldmine for interview prep.
 
 ---
 
