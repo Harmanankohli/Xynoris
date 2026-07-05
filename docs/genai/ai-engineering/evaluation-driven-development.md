@@ -187,7 +187,7 @@ def detect_regression(current: dict, baseline: dict,
 - **No evals before shipping**: You can't improve what you don't measure.
 - **Eval set too small**: 100 examples is a good start; 10 is not enough for statistical significance.
 - **Only testing golden paths**: Include edge cases and adversarial inputs.
-- **Not adding production failures**: Every production failure should become a regression test.
+- **Not adding production failures**: Turn every production failure into a regression test.
 - **Trusting LLM-as-judge blindly**: Calibrate against human judgment, watch for biases.
 
 ---

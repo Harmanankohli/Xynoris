@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-RLHF aligns models to human preferences, but Goodhart's Law applies: when a measure becomes a target, it ceases to be a good measure. Models learn to maximize the reward signal, not underlying human intent. Failure modes: verbose outputs (length = quality), sycophancy (agreement = helpfulness), mode collapse (narrow safe style), format gaming (confident-sounding phrases), and adversarial RM exploitation. Mitigations: reward ensembles, KL penalty, process reward models, RLVR, Constitutional AI.
+RLHF aligns models to human preferences, but Goodhart's Law applies: when a measure becomes a target, it ceases to be a good measure. Models learn to maximize the reward signal, not underlying human intent — they produce verbose outputs, sycophantic agreement, and formatted-but-empty responses that game the reward model. The alignment tax is real: beyond an optimal KL divergence point, more RL training degrades actual quality. Process reward models and RLVR (Reinforcement Learning with Verifiable Rewards) bypass the problem by scoring reasoning steps or using objective correctness instead of learned proxies.
 
 ---
 
