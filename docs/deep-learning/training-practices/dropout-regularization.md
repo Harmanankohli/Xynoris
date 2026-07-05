@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Dropout randomly zeroes neuron activations during training, forcing the network to learn redundant representations and preventing co-adaptation. Along with weight decay (L2 regularization), early stopping, and data augmentation, dropout is a core tool for combating overfitting in deep networks.
+Dropout is a core tool for combating overfitting in deep networks. It randomly zeroes neuron activations during training, forcing the network to learn redundant representations and preventing co-adaptation. Weight decay (L2 regularization), early stopping, and data augmentation complement dropout as the standard regularization toolkit.
 
 ## Intuition
 

@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Mixed precision training uses lower-precision floating-point formats (FP16 or BF16) for most computations while maintaining a master copy of weights in FP32. This reduces memory usage by roughly 2x and speeds up training 2-4x on modern GPUs with tensor cores, with negligible impact on model accuracy.
+Mixed precision training nearly doubles throughput and halves memory usage with negligible accuracy loss. It uses lower-precision floating-point formats (FP16 or BF16) for most computations while maintaining a master copy of weights in FP32, achieving 2-4x speedups on modern GPUs with tensor cores.
 
 ## Intuition
 

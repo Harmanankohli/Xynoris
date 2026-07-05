@@ -16,7 +16,7 @@ Self-supervised learning (SSL) trains models on data-derived supervisory signals
 
 ## TL;DR
 
-SSL creates supervisory signals from the data itself: predicting masked tokens (BERT/MAE), matching augmented views of the same image (SimCLR/MoCo), or aligning image-text pairs (CLIP). Contrastive methods learn by pulling positive pairs together and pushing negatives apart in embedding space. Non-contrastive methods (BYOL, DINO) avoid explicit negatives using momentum encoders and stop-gradient. The InfoNCE loss is the workhorse of contrastive learning, connecting to mutual information estimation. For embedding models used in retrieval, hard negative mining and in-batch negatives are critical for quality. SSL has become the default pretraining paradigm — nearly every large model today uses some form of self-supervised pretraining.
+Self-supervised learning (SSL) is the default pretraining paradigm — nearly every large model today uses some form of it. SSL creates supervisory signals from the data itself: predicting masked tokens (BERT/MAE), matching augmented views of the same image (SimCLR/MoCo), or aligning image-text pairs (CLIP). Contrastive methods learn by pulling positive pairs together and pushing negatives apart in embedding space. Non-contrastive methods (BYOL, DINO) avoid explicit negatives using momentum encoders and stop-gradient. The InfoNCE loss is the workhorse of contrastive learning, connecting to mutual information estimation. For embedding models used in retrieval, hard negative mining and in-batch negatives are critical for quality.
 
 ## Intuition
 

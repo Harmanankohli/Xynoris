@@ -15,7 +15,7 @@ Knowledge distillation transfers the "knowledge" of a large, accurate model (tea
 
 ## TL;DR
 
-Classic knowledge distillation (Hinton et al., 2015) trains a student model to match the soft outputs of a teacher, using a temperature-scaled softmax to reveal inter-class relationships ("dark knowledge"). The student loss combines a standard cross-entropy on hard labels with a KL divergence on the teacher's softened distribution. Beyond logit matching, feature distillation and attention distillation transfer intermediate representations. In the LLM era, distillation takes new forms: SFT on teacher-generated outputs, on-policy sequence-level distillation, and logit-level distillation for proprietary models. Distillation is a primary strategy for reducing serving costs — a 7B student that captures 80% of a 70B teacher's capability at 10× lower cost is often the right production choice.
+Distillation is a primary strategy for reducing serving costs — a 7B student that captures 80% of a 70B teacher's capability at 10× lower cost is often the right production choice. Classic knowledge distillation (Hinton et al., 2015) trains a student model to match the teacher's softened outputs, using a temperature-scaled softmax to reveal inter-class relationships ("dark knowledge"). The student loss combines cross-entropy on hard labels with KL divergence on the teacher's softened distribution. Beyond logit matching, feature and attention distillation transfer intermediate representations. In the LLM era, distillation takes new forms: SFT on teacher-generated outputs, on-policy sequence-level distillation, and logit-level distillation for proprietary models.
 
 ## Intuition
 

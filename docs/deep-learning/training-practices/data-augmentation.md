@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Data augmentation artificially expands a training dataset by applying label-preserving transformations to existing samples. It is one of the most effective and cheapest forms of regularization for deep learning, especially in computer vision, and directly combats overfitting when data is scarce.
+Data augmentation is one of the most effective and cheapest forms of regularization for deep learning. It artificially expands a training dataset by applying label-preserving transformations to existing samples, directly combating overfitting when data is scarce.
 
 ## Intuition
 
