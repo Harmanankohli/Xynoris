@@ -9,7 +9,7 @@ tags:
 
 ## Overview
 
-[Company]'s ML interviews are among the most [adjective] in the industry — here's why. Their ML organization is known for [distinguishing characteristic], and their culture reflects that.
+[Company]'s ML interviews test the trade-offs you'd actually face on the job — not textbook ML trivia. Their organization is known for [distinguishing characteristic], and you should tailor your preparation accordingly. A FAANG-style answer won't necessarily land here.
 
 !!! info "Company Snapshot"
     **ML Focus:** [Primary ML applications]
