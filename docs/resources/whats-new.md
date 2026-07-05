@@ -4,7 +4,7 @@ tags:
   - reference
   - changelog
   - "difficulty: beginner"
-last_reviewed: 2026-07
+last_reviewed: 2026-07-05
 ---
 
 # What's New
@@ -16,9 +16,23 @@ Reverse-chronological list of content additions and major updates to EpochZero.
 
 ## July 2026
 
-- **Expanded content gaps**: Added comprehensive guides on reasoning models, reinforcement learning, causal inference, and agentic systems
-- **New company guides**: Added guides for Mistral, Perplexity, Cursor, Scale AI, Cohere, Hugging Face, ElevenLabs, Character.AI, Inference Providers, Sierra, and Frontier Stealth Labs
+### New Content
+
+- **39 advanced topic pages**: Added pages across 10 phases covering reasoning models, reinforcement learning, causal inference, state-space models, model compression, data-centric AI, and more
+- **53 pillar-level content pages**: Filled all remaining content gaps (CG-0 through CG-8) across math, ML, deep learning, GenAI, system design, and coding sections
+- **GenAI company guides**: Added GenAI-specific interview sections to all 8 big tech company guides (Google, Meta, Amazon, Apple, Microsoft, Netflix, TikTok, NVIDIA)
+- **12 new GenAI company guides**: Added guides for Mistral, Perplexity, Cursor, Scale AI, Cohere, Hugging Face, ElevenLabs, Character.AI, Inference Providers, Sierra, Frontier Stealth Labs, and media GenAI companies
 - **MCP & A2A standards**: Added 6 new pages covering Model Context Protocol and Agent-to-Agent protocol with system design case studies and coding exercises
+- **DSA Patterns rewrite**: Replaced DSA for ML section with comprehensive DSA Patterns covering 150 problems across 18 patterns (arrays, two pointers, sliding window, trees, graphs, DP, greedy, etc.)
+
+### Site Improvements
+
+- **Tags page**: Added interactive tag cloud with 537 tags, clickable filtering, and page counts
+- **Progress tracker**: Expanded from 132 to 491 topics across 11 categories (added math foundations, company guides, career, mock interviews)
+- **Glossary**: Expanded from ~100 to 153 terms covering GenAI, ML system design, coding, and math
+- **Quiz fixes**: Fixed 15 broken quiz JSON widgets and resolved quiz showing answers immediately
+- **Math rendering**: Fixed broken math equation rendering across 21 files (\boldsymbol, MathJax extensions)
+- **Mermaid diagrams**: Fixed 265+ broken node labels across 73 files
 - **Cross-plan polish**: Added prerequisite admonitions across 80+ pages, last-reviewed metadata on all pages, improved accessibility for quiz/flashcard widgets, and completed cross-linking between all plan areas
 
 ## June 2026
