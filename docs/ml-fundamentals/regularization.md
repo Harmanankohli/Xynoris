@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Regularization is the technique of adding a penalty term to the loss function to discourage overly complex models. L1 (Lasso) encourages sparsity, L2 (Ridge) encourages small weights, and Elastic Net combines both. The core idea: trade a small increase in bias for a large decrease in variance to improve generalization.
+L1 regularization (Lasso) forces some weights to exactly zero, L2 (Ridge) shrinks all weights toward zero but never eliminates them. Both trade a controlled increase in bias for a larger reduction in variance — the core mechanism for improving generalization. Elastic Net combines both strategies, handling cases L1 alone struggles with.
 
 ## Intuition
 

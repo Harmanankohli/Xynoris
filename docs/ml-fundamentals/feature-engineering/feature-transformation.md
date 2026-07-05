@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Feature transformation converts raw features into a form that models can learn from more effectively — scaling numerical values, reducing skewness, or creating new features from existing ones. The most common transformations are standardization (zero mean, unit variance) and min-max scaling. Use them when features have different scales, skewed distributions, or when the model assumes a particular input distribution (e.g., linear models, k-NN, neural networks).
+Standardization (zero mean, unit variance) and min-max scaling are the most common transformations, but neither is universally right — the best choice depends on your model and data. Feature transformation converts raw values into a form models can learn from: scaling features, reducing skew, or creating new combinations. Use them when features have different scales, skewed distributions, or when the model expects a specific input distribution (linear models, k-NN, neural networks).
 
 ## Intuition
 
