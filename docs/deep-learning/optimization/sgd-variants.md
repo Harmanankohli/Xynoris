@@ -34,8 +34,7 @@ Momentum addresses oscillation by maintaining an exponentially decaying moving a
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
 
-
-
+The velocity then updates the parameters by moving in the accumulated direction:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 
@@ -49,8 +48,7 @@ Standard momentum computes the gradient at the current position, then applies th
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
 
-
-
+The lookahead gradient then updates the parameters, providing a corrective term when the velocity overshoots:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 
@@ -75,8 +73,7 @@ $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 **Momentum update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
 
-
-
+The velocity then drives the parameter update:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 - $v_t$: velocity (momentum buffer)
@@ -85,8 +82,7 @@ $$\theta_{t+1} = \theta_t - \eta v_t$$
 **Nesterov update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
 
-
-
+The lookahead gradient then updates the parameters:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 

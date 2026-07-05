@@ -94,6 +94,8 @@ $$Y[i, j] = b + \sum_{c=0}^{C_{in}-1} \sum_{m=0}^{k_h-1} \sum_{n=0}^{k_w-1} W[c,
 
 ### Output Size
 
+The output spatial dimensions shrink predictably based on the input size, kernel size, padding, and stride:
+
 $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
 
 **Variables:**
@@ -104,7 +106,11 @@ $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
 
 ### Parameters per Conv Layer
 
+Each convolutional layer adds a specific number of trainable parameters based on its filter dimensions:
+
 $$\text{Params} = C_{out} \times (C_{in} \times k_h \times k_w + 1)$$
+
+The receptive field then grows with each additional layer:
 
 ### Receptive Field Growth
 

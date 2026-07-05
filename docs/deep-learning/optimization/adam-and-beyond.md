@@ -29,10 +29,11 @@ Adam maintains two exponential moving averages per parameter:
 
 **Update rules:**
 
+The first moment tracks the running average of gradients, acting like momentum:
+
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
 
-
-
+The second moment tracks the squared gradient magnitude, telling Adam how large each parameter’s past gradients have been:
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 
@@ -72,8 +73,7 @@ LAMB adds a layer-wise trust ratio:
 
 $$r_t = \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t$$
 
-
-
+The trust ratio normalizes the update magnitude per layer, preventing any single layer from dominating:
 
 $$\theta_{t+1} = \theta_t - \eta \cdot \phi\left(\frac{\|\theta_t\|}{\|r_t\|}\right) \cdot r_t$$
 
@@ -84,8 +84,7 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
 **Adam first and second moments:**
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
 
-
-
+The second moment estimates the uncentered variance of gradients:
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 - $g_t$: gradient at step $t$
