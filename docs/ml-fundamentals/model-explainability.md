@@ -161,23 +161,43 @@ The model's explanation tells you what the model uses, not what's actually causa
 
 ### Shapley Value
 
+The Shapley value fairly distributes the prediction among all features:
+
 $$\phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!(|F|-|S|-1)!}{|F|!} \left[v(S \cup \{j\}) - v(S)\right]$$
+
+This sums over all feature subsets $S$, weighting each by its marginal contribution.
 
 ### SHAP Additivity
 
+SHAP values sum to the prediction minus the expected value:
+
 $$f(x) = \mathbb{E}[f(X)] + \sum_{j=1}^{d} \phi_j(x)$$
+
+The prediction decomposes into a baseline plus per-feature attributions.
 
 ### Permutation Importance
 
+Shuffling a feature's values reveals its importance:
+
 $$\text{PI}(j) = \mathbb{E}\left[\text{Score}(X) - \text{Score}(X_{\pi_j})\right]$$
+
+Permuting feature $j$ breaks its relationship with the target; the score drop measures importance.
 
 ### Partial Dependence
 
+The partial dependence function marginalizes over all other features:
+
 $$\hat{f}_S(x_S) = \frac{1}{n}\sum_{i=1}^{n} f(x_S, x_C^{(i)})$$
+
+Averaging over all other features $x_C$ isolates the marginal effect of feature set $S$.
 
 ### LIME Objective
 
+LIME finds the simplest model that approximates $f$ near the prediction point:
+
 $$\xi(x) = \argmin_{g \in G} \sum_{z \in Z} \pi_x(z)(f(z) - g(z'))^2 + \Omega(g)$$
+
+The explanation $g$ is the simplest interpretable model that approximates $f$ locally around $x$.
 
 ## Code Implementation
 

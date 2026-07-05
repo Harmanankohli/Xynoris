@@ -109,6 +109,8 @@ $$\text{MRR} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$
 
 $$P@k = \frac{\text{number of relevant docs in top } k}{k}$$
 
+These metrics form the standard toolkit for evaluating ranked results.
+
 ## Code Implementation
 
 ### Scikit-Learn

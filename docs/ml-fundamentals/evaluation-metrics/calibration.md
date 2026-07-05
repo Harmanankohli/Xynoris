@@ -53,6 +53,8 @@ ECE has weaknesses: it depends on the binning strategy (number of bins, equal-wi
 
 $$\text{MCE} = \max_{m} |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
+Calibration metrics reveal how well predicted probabilities match reality.
+
 ### Brier Score
 
 The Brier score is the mean squared error between predicted probabilities and actual outcomes:
@@ -101,13 +103,19 @@ where $\bar{y}$ is the overall base rate of positive outcomes.
 
 **Expected Calibration Error (ECE)**
 
+ECE measures the average gap between confidence and accuracy across bins:
+
 $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
 **Maximum Calibration Error (MCE)**
 
+MCE captures the worst-case calibration error across bins:
+
 $$\text{MCE} = \max_{m \in \{1, \ldots, M\}} |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
 **Temperature Scaling**
+
+Temperature scaling divides logits by a learned parameter before softmax:
 
 $$\hat{p}_i = \sigma\left(\frac{z_i}{T}\right)$$
 

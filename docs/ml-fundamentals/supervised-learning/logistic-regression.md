@@ -46,7 +46,11 @@ Unlike MSE (which is non-convex for logistic regression), the log-loss is convex
 
 $$J(\mathbf{w}) = -\frac{1}{m} \sum_{i=1}^{m} \left[ y^{(i)} \log(\hat{p}^{(i)}) + (1 - y^{(i)}) \log(1 - \hat{p}^{(i)}) \right]$$
 
+Minimizing this convex loss ensures convergence to the optimal weights.
+
 ### Gradient Descent Update
+
+The update rule adjusts each weight by the gradient of the loss:
 
 $$w_j := w_j - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( \hat{p}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
 

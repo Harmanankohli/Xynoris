@@ -83,6 +83,8 @@ graph TD
 
 ### K-Means Objective (Inertia)
 
+K-Means minimizes the sum of squared distances from each point to its assigned centroid:
+
 $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
 
 - $k$: number of clusters
@@ -91,6 +93,8 @@ $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
 - $\| \cdot \|$: Euclidean distance
 
 ### Silhouette Score (per point)
+
+The silhouette score measures how similar a point is to its own cluster versus the nearest other cluster:
 
 $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
 

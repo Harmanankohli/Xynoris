@@ -193,15 +193,27 @@ Active learning and weak supervision are tools in the data-centric toolkit — t
 
 ### Uncertainty Sampling (Entropy)
 
+Select samples where the model's predicted class distribution has the highest entropy:
+
 $$x^* = \argmax_{x \in U} -\sum_c p(y=c|x) \log p(y=c|x)$$
+
+High entropy means the model is unsure — labeling these samples is most informative.
 
 ### Margin Sampling
 
+Margin sampling looks at the gap between the top-two class probabilities:
+
 $$x^* = \argmin_{x \in U} (p(y_1|x) - p(y_2|x))$$
+
+A small margin means the model can't distinguish between the top choices.
 
 ### Label Model (Naive Bayes assumption)
 
+The label model combines sparse, noisy LF outputs into a single probabilistic label for each example. Under a Naive Bayes assumption, the LFs are treated as conditionally independent given the true label:
+
 $$P(y | \Lambda) \propto P(y) \prod_{i: \lambda_i \neq -1} P(\lambda_i | y)$$
+
+Aggregating multiple noisy LFs yields a training label that's more reliable than any single one.
 
 ### Expected Model Change
 

@@ -40,7 +40,7 @@ where:
 
 ### The Naive Independence Assumption
 
-Computing $P(\mathbf{x} \mid C_k)$ exactly requires estimating the joint distribution over all features — exponentially expensive. The naive assumption says:
+Computing $P(\mathbf{x} \mid C_k)$ exactly requires estimating the joint distribution over all features — exponentially expensive. The naive assumption factorizes this into a product of per-feature probabilities:
 
 $$P(\mathbf{x} \mid C_k) = \prod_{j=1}^{n} P(x_j \mid C_k)$$
 
@@ -55,6 +55,8 @@ $$\hat{y} = \arg\max_{C_k} P(C_k) \prod_{j=1}^{n} P(x_j \mid C_k)$$
 In practice, we work in log-space to avoid numerical underflow:
 
 $$\hat{y} = \arg\max_{C_k} \left[\log P(C_k) + \sum_{j=1}^{n} \log P(x_j \mid C_k)\right]$$
+
+The log transform avoids underflow without changing the decision boundary.
 
 ### Variants
 
