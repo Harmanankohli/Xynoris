@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Despite its name, Logistic Regression is a classification algorithm that models the probability of a binary outcome using the sigmoid function applied to a linear combination of features. It outputs calibrated probabilities between 0 and 1, trained by maximizing the log-likelihood (equivalently minimizing binary cross-entropy). It is the go-to baseline for binary classification and extends naturally to multi-class settings.
+Logistic Regression is the go-to baseline for binary classification — and despite the name, it's a classification algorithm, not regression. It models class probabilities via the sigmoid function applied to a linear combination of features, trained by maximizing log-likelihood (equivalently minimizing cross-entropy). Its outputs are naturally calibrated, and it extends to multi-class via softmax.
 
 ## Intuition
 

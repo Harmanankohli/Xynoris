@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Linear Regression models the relationship between a continuous target variable and one or more features by fitting a straight line (or hyperplane) that minimizes the sum of squared prediction errors. It is the simplest parametric regression model and the starting point for understanding more complex algorithms. Despite its simplicity, it remains widely used due to interpretability, speed, and strong theoretical foundations.
+Linear Regression is the simplest algorithm that actually works — fit a line (or hyperplane) that minimizes squared prediction errors. Despite being the starting point for ML education, it remains widely used in production for its interpretability, speed, and well-understood statistical properties. The key insight: the same least-squares solution powers everything from simple trend lines to the final layer of neural networks.
 
 ## Intuition
 

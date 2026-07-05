@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Ranking metrics evaluate how well a model orders items by relevance — critical for search engines, recommendation systems, and ad placement. NDCG normalizes the gain from relevant items by their position, rewarding models that place the most relevant items first. MAP averages precision across all relevant documents, and MRR measures how quickly the first relevant result appears.
+Ranking metrics answer a different question than classification metrics: not "was this prediction right?" but "did we put the best stuff first?" NDCG normalizes gains by position, rewarding models that surface relevant items early. MAP averages precision across all relevant documents. MRR measures how quickly the first relevant result appears. These metrics matter most for search, recommendation, and ad placement systems.
 
 ## Intuition
 

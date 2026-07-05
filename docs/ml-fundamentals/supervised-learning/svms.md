@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Support Vector Machines (SVMs) find the optimal hyperplane that separates classes with the maximum margin — the widest possible gap between the closest data points of each class (support vectors). For non-linearly separable data, SVMs use the kernel trick to implicitly map features into higher-dimensional spaces where a linear separator exists. SVMs are powerful for small-to-medium datasets with clear margin structure.
+SVMs are built on a deceptively simple idea: find the widest possible street separating two classes. The data points that define this street — the support vectors — are the only ones that matter for the decision boundary. For non-linearly separable data, the kernel trick maps features into higher dimensions where a linear separator exists, without ever computing the coordinates in that space. SVMs excel on small-to-medium datasets with clear margin structure.
 
 ## Intuition
 

@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Probability theory is the mathematical language of uncertainty in ML. Bayes' theorem lets us update beliefs with evidence. Maximum Likelihood Estimation (MLE) finds parameters that best explain observed data. Maximum A Posteriori (MAP) estimation incorporates prior beliefs. Together, these concepts underpin classification, generative models, and Bayesian inference.
+Every ML algorithm is a probabilistic statement — whether it's explicit (Bayesian inference) or implicit (MLE loss functions). Bayes' theorem shows how to update beliefs with evidence. MLE finds parameters that best explain observed data; MAP adds prior knowledge as a regularizer. These three concepts underpin classification, generative modeling, and Bayesian inference across all of ML.
 
 ## Intuition
 

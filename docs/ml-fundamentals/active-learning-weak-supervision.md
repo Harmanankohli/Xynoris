@@ -15,7 +15,7 @@ Labeling data is expensive. Active learning selects the most informative samples
 
 ## TL;DR
 
-Active learning iteratively selects the most informative unlabeled samples for human annotation. Common strategies: uncertainty sampling (label what the model is least sure about), margin sampling (label where the top-two predictions are closest), and query-by-committee (label where multiple models disagree). In practice, active learning works well for moderate-sized pools with clear uncertainty signals but fails when the pool is too large, the model is poorly calibrated, or annotation cost varies across samples. Weak supervision (Snorkel-style) uses labeling functions — heuristic rules, pattern matches, and external resources — to generate noisy labels programmatically. A label model learns the accuracies and correlations of labeling functions, then produces probabilistic labels. LLMs have changed the economics: GPT-4/Claude can label data at near-human quality for a fraction of the cost, making weak supervision via LLMs the dominant approach for many tasks.
+Labeling is the bottleneck in supervised ML, and two strategies break it open: active learning (label the most informative samples) and weak supervision (programmatic labeling via heuristics and LLMs). Active learning strategies — uncertainty sampling, margin sampling, query-by-committee — work well for moderate-sized pools but fail when the model is poorly calibrated. Weak supervision uses labeling functions (heuristic rules, pattern matches) to generate noisy labels programmatically, with a label model that learns their accuracies and correlations. LLMs have changed the economics: GPT-4/Claude label at near-human quality for a fraction of human cost.
 
 ## Intuition
 

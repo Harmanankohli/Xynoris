@@ -21,7 +21,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-XGBoost, LightGBM, and CatBoost are the three dominant gradient boosting implementations. They share the same high-level idea — sequentially add weak learners to correct residual errors — but differ in how they find splits, handle categorical features, and scale. **XGBoost** uses regularized objectives and approximate split finding. **LightGBM** uses histogram-based splitting with GOSS and EFB for speed. **CatBoost** uses ordered boosting to prevent target leakage and handles categoricals natively. In interviews, expect questions on *why* one is faster, *how* categorical features are handled, and *when* to pick one over another.
+XGBoost, LightGBM, and CatBoost all do gradient boosting — but the differences matter for production. **XGBoost** uses regularized objectives and approximate split finding (accurate, slower). **LightGBM** uses histogram-based splitting with GOSS and EFB for speed (fast, handles large data). **CatBoost** uses ordered boosting to prevent target leakage and handles categoricals natively (best for mixed data). The right choice depends on dataset size, categorical feature count, and training speed requirements.
 
 ## Intuition
 
