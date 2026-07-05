@@ -30,7 +30,7 @@ y_proba = model.predict_proba(X_test)   # class probabilities
 # Every estimator follows this: __init__ → fit → predict
 ```
 
-**Interview gotcha:** Hyperparameters are set in `__init__`, not passed to `fit`. After fitting, they become attributes (e.g., `model.coef_`, `model.classes_`). Learned attributes end with `_`.
+**Interview gotcha:** Set hyperparameters in `__init__`, not in `fit`. After fitting, they become attributes (e.g., `model.coef_`, `model.classes_`). Learned attributes end with `_`.
 
 ## Train/Test Split
 
@@ -111,7 +111,7 @@ full_pipe = Pipeline([
 ])
 ```
 
-**Interview pattern:** Always use pipelines for production models. They ensure the same preprocessing is applied during training and inference. A pipeline is itself an estimator — it has `fit`, `predict`, `transform`.
+**Interview pattern:** Always use pipelines for production models. They apply the same preprocessing during training and inference. A pipeline is itself an estimator — it has `fit`, `predict`, `transform`.
 
 ## Model Selection and Evaluation
 
