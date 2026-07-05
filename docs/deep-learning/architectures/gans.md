@@ -15,7 +15,7 @@ Generative Adversarial Networks (GANs) pit two neural networks against each othe
 
 ## TL;DR
 
-A GAN consists of a generator $G$ and a discriminator $D$ trained simultaneously via a minimax game. The generator maps noise $z \sim p(z)$ to fake samples; the discriminator classifies inputs as real or fake. The canonical objective $\min_G \max_D V(D, G)$ is theoretically elegant but practically unstable — mode collapse, vanishing gradients, and training divergence are common. Fixes include architectural guidelines (DCGAN), alternative losses (WGAN-GP), and progressive growing (StyleGAN). GANs still excel at super-resolution, style transfer, and as a fast sampler distilled from diffusion models, but diffusion models have overtaken them for high-fidelity image generation.
+GANs pit two networks against each other in a minimax game — and that adversarial dynamic is both their genius and their flaw. The generator $G$ maps noise $z \sim p(z)$ to fake samples while the discriminator $D$ tries to catch them. The objective $\min_G \max_D V(D, G)$ is theoretically elegant but practically unstable: mode collapse, vanishing gradients, and training divergence are the norm. Fixes include architectural guidelines (DCGAN), alternative losses (WGAN-GP), and progressive growing (StyleGAN). GANs still excel at super-resolution, style transfer, and fast sampling distilled from diffusion models, but diffusion models have overtaken them for high-fidelity generation.
 
 ## Intuition
 
@@ -27,12 +27,11 @@ The challenge: this game rarely converges cleanly. The counterfeiter might find 
 
 ### The Minimax Objective
 
-The original GAN formulation from Goodfellow et al. (2014):
+The GAN objective is a minimax game: the discriminator wants to maximize classification accuracy, the generator wants to minimize it. The original formulation from Goodfellow et al. (2014):
 
 $$\min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
 
-**Discriminator** maximizes: assigns high probability to real data, low to fake.
-**Generator** minimizes: makes $D(G(z))$ close to 1 (fools the discriminator).
+Read this as: the discriminator maximizes its ability to tell real from fake; the generator minimizes the discriminator's accuracy (by making $D(G(z))$ close to 1). At the Nash equilibrium, the generator has matched the data distribution perfectly, and the discriminator can only guess at 50% accuracy.
 
 At the Nash equilibrium, $D^*(x) = \frac{1}{2}$ for all $x$ and $p_g = p_{\text{data}}$.
 

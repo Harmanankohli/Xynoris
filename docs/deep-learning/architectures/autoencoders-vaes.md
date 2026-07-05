@@ -14,7 +14,7 @@ Autoencoders learn compressed representations by training a network to reconstru
 
 ## TL;DR
 
-Autoencoders learn efficient representations without labels by compressing input into a lower-dimensional code and reconstructing it. VAEs go one step further: they regularize the latent space to follow a known distribution, enabling generation of new data by sampling. The reparameterization trick makes this trainable — it's the key innovation that lets gradients flow through stochastic sampling.
+You don't need labels to learn useful representations — autoencoders prove it. They compress input into a lower-dimensional code and reconstruct it, forcing the network to extract the most salient features. VAEs go further: they regularize the latent space to follow a known distribution, enabling generation of new data by sampling. The reparameterization trick makes this trainable — it's the key innovation that lets gradients flow through stochastic sampling.
 
 ## Intuition
 

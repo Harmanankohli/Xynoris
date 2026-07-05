@@ -36,7 +36,7 @@ The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ mem
 
 ### The SSM Formulation
 
-A continuous-time state space model:
+An SSM models the sequence as a continuous-time system: a hidden state $h(t)$ evolves over time, driven by the input $x(t)$, and the output $y(t)$ reads from the state. The evolution and output are both linear:
 
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
 
@@ -45,7 +45,9 @@ $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
 
 $$y(t) = \boldsymbol{C} h(t)$$
 
-Discretized with step size $\Delta$:
+The state $h$ compresses the past, $\boldsymbol{A}$ controls how the state evolves on its own, $\boldsymbol{B}$ maps the input into the state, and $\boldsymbol{C}$ extracts the output.
+
+For discrete tokens, discretize with step size $\Delta$. The continuous update becomes a recurrence: the new state depends on the previous state and the current input:
 
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
 
@@ -54,7 +56,7 @@ $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
 
 $$y_t = \boldsymbol{C} h_t$$
 
-where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$.
+where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$. This turns the continuous differential equation into a discrete-step update you can run on a sequence of tokens.
 
 This is a linear recurrence — equivalent to a global convolution with kernel:
 

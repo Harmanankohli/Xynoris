@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A loss function quantifies how far a model's predictions are from the ground truth. It's the objective the optimizer tries to minimize. The choice of loss function encodes what "being wrong" means for your task — squared errors for regression, cross-entropy for classification, ranking losses for recommendation. Choosing the wrong loss function is one of the most common silent failures in ML.
+Choosing the wrong loss function is one of the most common silent failures in ML. The loss function tells the optimizer what "being wrong" means: squared errors for regression, cross-entropy for classification, ranking losses for recommendation. It quantifies how far predictions are from ground truth — and that choice determines whether your model converges to something useful.
 
 ## Intuition
 

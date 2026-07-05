@@ -30,7 +30,7 @@ At each time step $t$, the RNN takes the current input $x_t$ and the previous hi
 
 $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
 
-The hidden state $h_t$ serves as the network's memory. The output at each step can be computed as:
+The hidden state $h_t$ serves as the network's memory. To produce the output at each step, apply a linear transform to the hidden state:
 
 $$y_t = W_{hy} h_t + b_y$$
 

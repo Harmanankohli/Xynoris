@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The perceptron is the atomic unit of deep learning — a single neuron that weights inputs, sums them, and thresholds the result. An MLP stacks these into layers with nonlinear activations between them, turning a linear classifier into a universal function approximator. Every architecture — CNNs, RNNs, Transformers — is an MLP with structural priors added.
+The perceptron is the atomic unit of deep learning — and the gap between one neuron and a universal function approximator is simply: stack them. An MLP layers perceptrons with nonlinear activations between them, turning a linear classifier into something that can approximate any continuous function. Every architecture — CNNs, RNNs, Transformers — is an MLP with structural priors added.
 
 ## Intuition
 

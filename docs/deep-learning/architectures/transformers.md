@@ -358,7 +358,7 @@ def positional_encoding(seq_len, d_model):
 ## Common Mistakes & Misconceptions
 
 - **Forgetting that self-attention is permutation-equivariant**: Without positional encoding, the model treats the input as a bag of tokens. The positional encoding is not optional — it's what gives the model sequence awareness.
-- **Confusing the mask in the encoder vs decoder**: The encoder typically has no causal mask (bidirectional). The decoder uses a causal mask to prevent attending to future tokens. Padding masks are used in both.
+- **Confusing the mask in the encoder vs decoder**: The encoder typically has no causal mask (bidirectional). The decoder uses a causal mask to prevent attending to future tokens. Both use padding masks.
 - **Thinking attention weights are probabilities**: They are softmax-normalized weights, but they don't have the semantic meaning of probabilities. They're better understood as "how much does position $i$ care about position $j$."
 - **Not understanding why $QK^T$ and not $QKV$**: Attention is a soft lookup mechanism. $QK^T$ computes relevance scores; these scores then weight the values $V$. The query asks "what do I need?", keys answer "what do I have?", values are "here's the actual content."
 - **Assuming more heads is always better**: There are diminishing returns. Beyond a point, individual heads become redundant. The total dimension $d_{\text{model}}$ matters more than the number of heads.

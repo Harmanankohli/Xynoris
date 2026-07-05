@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Backpropagation is the algorithm that computes gradients of the loss function with respect to every weight in a neural network by applying the chain rule layer-by-layer from output to input. It turns "how wrong was my prediction?" into "how should each weight change to reduce the error?" Without it, training deep networks would be computationally infeasible.
+Backpropagation makes training deep networks computationally feasible — without it, you'd need infinite compute. It computes gradients of the loss with respect to every weight by applying the chain rule layer-by-layer from output to input. It turns "how wrong was my prediction?" into "how should each weight change to reduce the error?"
 
 ## Intuition
 
@@ -109,7 +109,7 @@ $$\mathcal{L} = \frac{1}{2}(0.5278 - 1)^2 = 0.1115$$
 
 **Backward pass:**
 
-First, note that $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
+The sigmoid derivative is $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
 
 $$\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.5278 - 1 = -0.4722$$
 
@@ -342,7 +342,7 @@ print(f"Loss: {loss:.4f}")
 ## Connections
 
 - **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md), [Activation Functions](./activation-functions.md)
-- **Related:** [Loss Functions](./loss-functions.md) (determines $\nabla_{a^{(L)}} \mathcal{L}$), [SGD Variants](../optimization/sgd-variants.md) (how gradients are used)
+- **Related:** [Loss Functions](./loss-functions.md) (determines $\nabla_{a^{(L)}} \mathcal{L}$), [SGD Variants](../optimization/sgd-variants.md) (how to use gradients)
 - **Next:** [Vanishing Gradients](../optimization/batch-normalization.md), [Distributed Training](../training-practices/distributed-training.md)
 - **Math Foundations:** [Computational Graphs](../../math-foundations/calculus/computational-graphs.md) (autodiff theory), [Derivatives & Gradients](../../math-foundations/calculus/derivatives-gradients.md) (chain rule foundations)
 

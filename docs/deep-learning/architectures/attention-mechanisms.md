@@ -14,7 +14,7 @@ Attention allows models to dynamically focus on relevant parts of the input when
 
 ## TL;DR
 
-Attention is the matching mechanism that lets every token look at every other token and decide what matters. It computes a weighted sum of values, where the weights come from compatibility between queries and keys. Self-attention lets a sequence attend to itself; cross-attention bridges between sequences. Multi-head attention runs multiple independent attention operations in parallel, letting the model capture different relationship types simultaneously.
+Attention replaces the fixed-size bottleneck — instead of compressing everything into one vector, it lets every token dynamically retrieve from every other token. It computes a weighted sum of values, where the weights come from compatibility between queries and keys. Self-attention lets a sequence attend to itself; cross-attention bridges between sequences. Multi-head attention runs multiple independent operations in parallel, capturing different relationship types simultaneously.
 
 ## Intuition
 
@@ -31,11 +31,11 @@ All attention mechanisms share a common structure. Given:
 - **Keys** $K$: what we're matching against
 - **Values** $V$: what we want to retrieve
 
-The attention output is:
+Attention computes a weighted sum over all positions — the weight each position gets depends on how relevant it is to the current query. The output is:
 
 $$\text{Attention}(Q, K, V) = \sum_i \alpha_i v_i$$
 
-where $\alpha_i$ are attention weights computed from the query-key compatibility. The different attention variants differ in how they compute this compatibility.
+The weights $\alpha_i$ come from comparing each query against each key, and the sum blends the values accordingly. Different attention variants compute this compatibility differently.
 
 ### Dot-Product Attention
 
