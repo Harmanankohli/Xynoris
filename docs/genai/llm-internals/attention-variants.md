@@ -256,7 +256,7 @@ def kv_cache_memory(n_layers, n_kv_heads, head_dim, seq_len, dtype_bytes=2):
 
 # LLaMA 2 70B: 80 layers, 8 KV heads, 128 head_dim, 4096 seq_len
 mem = kv_cache_memory(80, 8, 128, 4096)
-print(f"KV-cache memory: {mem / 1e9:.2f} GB")  # ~0.84 GB per sequence
+print(f"KV-cache memory: {mem / 1e9:.2f} GB")  # ~1.34 GB per sequence
 ```
 
 ## Interview Angle

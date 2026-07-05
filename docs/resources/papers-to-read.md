@@ -26,10 +26,10 @@ Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus 
 **Focus on:** Chapters 2 (overview), 7 (model assessment), 9 (tree-based methods), 15 (random forests).
 **Interview relevance:** Medium — theory-heavy companies (Google Brain, DeepMind) expect this level of understanding.
 
-### 3. Bias and the Blind Men (Ethem Alpaydin)
-**Why read:** Short, accessible explanation of bias-variance tradeoff with clear visual examples.
-**Focus on:** How model complexity interacts with training data size.
-**Interview relevance:** High — "explain bias-variance tradeoff" is a classic question.
+### 3. Reconciling modern machine-learning practice and the classical bias–variance trade-off (Belkin et al., 2019)
+**Why read:** Shows that modern neural networks violate the classical bias-variance tradeoff through "double descent" — overparameterized models can generalize well even after perfect training-set fit.
+**Focus on:** The double descent phenomenon, why classical U-shaped test error curves break down, what interpolation means for generalization.
+**Interview relevance:** High — connects classical ML theory to modern deep learning, and explains why "more capacity always overfits" is wrong.
 
 ---
 
@@ -40,7 +40,7 @@ Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus 
 **Focus on:** ReLU activation, dropout, data augmentation, GPU training.
 **Interview relevance:** Medium — historical context, demonstrates why deep learning took off.
 
-### 5. Deep Residual Learning for Residual Recognition (ResNet, He et al., 2015)
+### 5. Deep Residual Learning for Image Recognition (ResNet, He et al., 2015)
 **Why read:** Solved the vanishing gradient problem for very deep networks with skip connections.
 **Focus on:** Skip connections concept, why deeper isn't always worse with residual learning.
 **Interview relevance:** High — skip connections are used everywhere (Transformers, U-Net, etc.).

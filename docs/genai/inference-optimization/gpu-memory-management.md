@@ -38,8 +38,8 @@ graph TD
 | Component | Formula | Size (FP16) | Size (INT8) | Size (INT4) |
 |-----------|---------|-------------|-------------|-------------|
 | Model weights | $2B$ bytes | 140 GB | 70 GB | 35 GB |
-| KV cache (per token, all layers) | $2 \times L \times d \times 2 \times \text{bytes}$ | 3.5 MB | 3.5 MB | 3.5 MB |
-| KV cache (batch=64, seq=4096) | $\text{per token} \times 64 \times 4096$ | ~900 GB | ~900 GB | ~900 GB |
+| KV cache (per token, all layers) | $2 \times L \times h_{kv} \times d_{head} \times \text{bytes}$ | 0.32 MB | 0.32 MB | 0.32 MB |
+| KV cache (batch=64, seq=4096) | $\text{per token} \times 64 \times 4096$ | ~84 GB | ~84 GB | ~84 GB |
 | Activations (prefill) | $O(B \times S \times d)$ | ~2-4 GB | ~2-4 GB | ~2-4 GB |
 | Framework overhead | Fixed | ~2-4 GB | ~2-4 GB | ~2-4 GB |
 
@@ -47,16 +47,16 @@ graph TD
 
 ### KV Cache Size Calculation
 
-For a transformer with $L$ layers, hidden dimension $d$, $h$ attention heads:
+For a transformer with $L$ layers, $h_{kv}$ KV heads, and head dimension $d_{head}$:
 
-$$\text{KV cache per token} = 2 \times L \times \frac{d}{h} \times h \times 2 \times \text{bytes} = 4 \times L \times d \times \text{bytes}$$
+$$\text{KV cache per token} = 2 \times L \times h_{kv} \times d_{head} \times \text{bytes per element}$$
 
-The factor of 2 is for K and V; the other 2 is for bytes per FP16 element.
+The factor of 2 is for K and V. For MHA ($h_{kv} = h_q$), this equals $4 \times L \times d \times \text{bytes}$. For GQA models, $h_{kv} \ll h_q$ and the KV cache is much smaller.
 
-**Concrete example — Llama-3-70B:**
-- $L = 80$ layers, $d = 8192$, FP16
-- Per token: $4 \times 80 \times 8192 \times 2 = 5.24$ MB
-- Batch=32, seq=2048: $5.24 \times 32 \times 2048 = 344$ GB
+**Concrete example — Llama-3-70B (GQA: $h_q=64$, $h_{kv}=8$, $d_{head}=128$):**
+- $L = 80$ layers, $h_{kv} = 8$, $d_{head} = 128$, FP16
+- Per token: $2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$ bytes $\approx 0.32$ MB
+- Batch=32, seq=2048: $0.32 \times 32 \times 2048 \approx 21$ GB
 
 This is why KV cache quantization (FP8 or INT8 KV cache) and PagedAttention matter so much.
 

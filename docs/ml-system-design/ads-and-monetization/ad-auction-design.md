@@ -85,9 +85,9 @@ price_i = (ad_rank_{i+1} / quality_score_i) + $0.01
 
 | Position | Advertiser | Bid | Quality Score | Ad Rank | Price Paid |
 |----------|-----------|-----|---------------|---------|------------|
-| 1 | A | $3.00 | 1.5 | 4.50 | $2.01 |
-| 2 | B | $4.00 | 1.0 | 4.00 | $2.51 |
-| 3 | C | $2.50 | 1.2 | 3.00 | $0.01 (below reserve) |
+| 1 | A | $3.00 | 1.5 | 4.50 | $2.68 |
+| 2 | B | $4.00 | 1.0 | 4.00 | $3.01 |
+| 3 | C | $2.50 | 1.2 | 3.00 | $0.01 (no advertiser below) |
 
 Advertiser A pays: `(B's Ad Rank / A's Quality Score) + $0.01 = (4.00 / 1.5) + 0.01 = $2.68`
 

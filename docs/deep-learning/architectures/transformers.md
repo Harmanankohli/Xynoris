@@ -123,7 +123,7 @@ Typically $W_1 \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ where $d_
 
 Modern variants use **SwiGLU** (LLaMA, PaLM) instead of ReLU:
 
-$$\text{SwiGLU}(x) = (\text{Swish}(xW_1)) \odot (xW_3)) W_2$$
+$$\text{SwiGLU}(x) = (\text{Swish}(xW_1) \odot xW_3)\, W_2$$
 
 ### Layer Normalization & Residual Connections
 

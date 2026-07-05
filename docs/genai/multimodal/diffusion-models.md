@@ -120,8 +120,8 @@ $$\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}
 **DDPM loss**:
 $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t \sim \mathcal{U}[1,T],\, \boldsymbol{\epsilon} \sim \mathcal{N}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
 
-**Classifier-free guidance**:
-$$\hat{\boldsymbol{\epsilon}} = (1 + w)\,\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - w\,\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset)$$
+**Classifier-free guidance** ($w = 1$ is standard conditional; $w > 1$ amplifies conditioning):
+$$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset) + w\,(\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset))$$
 
 **Fréchet Inception Distance (FID)** — generation quality metric:
 $$\text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$

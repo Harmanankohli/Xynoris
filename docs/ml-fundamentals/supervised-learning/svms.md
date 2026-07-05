@@ -82,7 +82,7 @@ graph TD
 |----------|------|-----------|
 | $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$ | Margin Constraint | $y$: label ($\pm 1$) |
 | $\text{margin} = \frac{2}{\|\mathbf{w}\|}$ | Geometric Margin | $\|\mathbf{w}\|$: weight norm |
-| $f(\mathbf{x}) = \text{sign}\left(\sum \alpha_i y_i K(\mathbf{x}_i, \mathbf{x}) + b\)$ | Dual Prediction | $\alpha_i$: Lagrange multipliers |
+| $f(\mathbf{x}) = \text{sign}\left(\sum \alpha_i y_i K(\mathbf{x}_i, \mathbf{x}) + b\right)$ | Dual Prediction | $\alpha_i$: Lagrange multipliers |
 | $K_{\text{RBF}}(\mathbf{x}_i, \mathbf{x}_j) = e^{-\gamma\|\mathbf{x}_i - \mathbf{x}_j\|^2}$ | RBF Kernel | $\gamma$: kernel width |
 | $H = \frac{2}{\|\mathbf{w}\|}$ | Margin Width | Maximized by SVM |
 

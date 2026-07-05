@@ -30,7 +30,7 @@ Think of tokenization as building a compression dictionary for text. A character
 2. Count every adjacent pair of symbols in the training corpus.
 3. Merge the most frequent pair into a new symbol (e.g., `('t', 'h')` → `'th'`).
 4. Update the corpus with the merged symbol.
-5. Repeat steps 2-4 until the vocabulary reaches the target size (e.g., 50,257 for GPT-2, 128,256 for GPT-4).
+5. Repeat steps 2-4 until the vocabulary reaches the target size (e.g., 50,257 for GPT-2, 100,256 for GPT-4, 128,256 for LLaMA 3).
 
 **Inference (encoding a new string):**
 

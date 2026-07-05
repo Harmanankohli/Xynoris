@@ -76,13 +76,13 @@ $$\text{KV}_{\text{total}} = 2 \times L \times n_{\text{kv\_heads}} \times N \ti
 
 | Sequence Length | Batch=1 | Batch=32 | Batch=128 |
 |----------------|---------|----------|-----------|
-| 2048 | 0.42 GB | 13.4 GB | 53.7 GB |
-| 4096 | 0.84 GB | 26.8 GB | 107.4 GB |
-| 8192 | 1.68 GB | 53.7 GB | 214.7 GB |
-| 32768 | 6.7 GB | 214.7 GB | — |
+| 2048 | 0.67 GB | 21.5 GB | 85.9 GB |
+| 4096 | 1.34 GB | 42.9 GB | 171.8 GB |
+| 8192 | 2.68 GB | 85.9 GB | 343.6 GB |
+| 32768 | 10.7 GB | 343.4 GB | — |
 
 !!! warning "The Bottleneck"
-    Model weights for LLaMA 2 70B in FP16 are ~140 GB. At batch=32 and seq_len=4096, the KV-cache is 26.8 GB — already 19% of model weight memory. At batch=128, it's 107 GB — nearly matching the model itself. This is why KV-cache management is critical for serving.
+    Model weights for LLaMA 2 70B in FP16 are ~140 GB. At batch=32 and seq_len=4096, the KV-cache is 42.9 GB — already 31% of model weight memory. At batch=128, it's 171.8 GB — exceeding the model itself. This is why KV-cache management is critical for serving.
 
 ### Why It's the Bottleneck
 
