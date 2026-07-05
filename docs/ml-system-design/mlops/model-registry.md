@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A model registry is a centralized catalog for managing ML model versions throughout their lifecycle — from experiment to staging to production to retirement. It stores model artifacts, metadata, lineage, and approval status. Think of it as a combination of a package manager (versioned artifacts), a deployment board (which version is live?), and an audit log (who approved what, when?).
+A model registry is a package manager + deployment board + audit log for ML models. It manages versions from experiment through staging to production to retirement, storing artifacts, metadata, lineage, and approval status. Without it, teams lose track of which model is live, what data it was trained on, and who approved it.
 
 ---
 

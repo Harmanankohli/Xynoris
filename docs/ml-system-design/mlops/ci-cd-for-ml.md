@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-CI/CD for ML extends traditional software CI/CD to include data validation, model training, model evaluation, and deployment. The key difference from software CI/CD: ML pipelines must test not just code, but also data and models. A code change, a data change, or both can trigger a new model version — and any of these can degrade model quality.
+ML CI/CD is harder than software CI/CD because you're testing three things that can all break — code, data, and models. Traditional CI/CD tests only code; ML pipelines must also validate data quality and model performance before deploying. A code change, data shift, or both can trigger a new version, and any of them can silently degrade quality.
 
 ---
 
