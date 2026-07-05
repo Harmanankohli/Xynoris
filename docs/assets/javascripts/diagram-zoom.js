@@ -1,6 +1,37 @@
 (function () {
   "use strict";
 
+  // Material for MkDocs renders mermaid diagrams into a CLOSED shadow root
+  // on a div.mermaid host, so the SVG is unreachable via querySelector or
+  // el.shadowRoot. Wrap attachShadow before Material's async render runs to
+  // keep a reference to each mermaid host's shadow root.
+  var mermaidShadowRoots = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+
+  if (mermaidShadowRoots && Element.prototype.attachShadow) {
+    var nativeAttachShadow = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function (init) {
+      var shadow = nativeAttachShadow.call(this, init);
+      if (this.classList && this.classList.contains("mermaid")) {
+        mermaidShadowRoots.set(this, shadow);
+      }
+      return shadow;
+    };
+  }
+
+  function getDiagramSvg(el) {
+    var svg = el.querySelector("svg");
+    if (svg) return svg;
+    if (el.shadowRoot) {
+      svg = el.shadowRoot.querySelector("svg");
+      if (svg) return svg;
+    }
+    if (mermaidShadowRoots) {
+      var shadow = mermaidShadowRoots.get(el);
+      if (shadow) return shadow.querySelector("svg");
+    }
+    return null;
+  }
+
   var overlay = null;
   var currentScale = 1;
   var minScale = 0.5;
@@ -172,13 +203,13 @@
 
   function attachZoom(el) {
     if (el.getAttribute("data-zoom-ready")) return;
-    var svg = el.querySelector("svg");
+    var svg = getDiagramSvg(el);
     if (!svg) return;
     el.setAttribute("data-zoom-ready", "true");
     el.style.cursor = "zoom-in";
     el.setAttribute("title", "Click to zoom diagram");
     el.addEventListener("click", function (e) {
-      var s = el.querySelector("svg");
+      var s = getDiagramSvg(el);
       if (!s) return;
       e.preventDefault();
       e.stopPropagation();
@@ -189,7 +220,7 @@
   function scanAndAttach() {
     var diagrams = document.querySelectorAll("pre.mermaid, .mermaid");
     diagrams.forEach(function (el) {
-      if (el.querySelector("svg")) {
+      if (getDiagramSvg(el)) {
         attachZoom(el);
       }
     });
@@ -203,7 +234,11 @@
       for (var i = 0; i < mutations.length; i++) {
         for (var j = 0; j < mutations[i].addedNodes.length; j++) {
           var node = mutations[i].addedNodes[j];
-          if (node.nodeType === 1 && (node.tagName.toUpperCase() === "SVG" || (node.querySelector && node.querySelector("svg")))) {
+          if (node.nodeType === 1 && (
+            node.tagName.toUpperCase() === "SVG" ||
+            (node.classList && node.classList.contains("mermaid")) ||
+            (node.querySelector && node.querySelector("svg, .mermaid"))
+          )) {
             dominated = true;
             break;
           }
