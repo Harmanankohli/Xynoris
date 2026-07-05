@@ -55,7 +55,7 @@ L2 distance measures the straight-line distance between two points in vector spa
 
 $$\text{L2}(a, b) = \sqrt{\sum_i (a_i - b_i)^2}$$
 
-This is the Euclidean distance from geometry, generalized to $d$ dimensions.
+This is the Euclidean distance from geometry, generalized to d dimensions.
 
 **LSH hash function:**
 
@@ -569,7 +569,7 @@ HNSW builds a multi-layer graph. Upper layers have long-range connections (like 
 
 ### 4. Product Quantization (PQ)
 
-PQ compresses vectors by splitting each $d$-dimensional vector into $m$ sub-vectors, running k-means on each sub-space, and storing just the cluster assignment (1 byte each). A 128-dimensional float32 vector (512 bytes) becomes 128 bytes with $m = 128$. Precomputed lookup tables approximate distances.
+PQ compresses vectors by splitting each $d$-dimensional vector into $m$ sub-vectors, running k-means on each sub-space, and storing just the cluster assignment (1 byte each). A 128-dimensional float32 vector (512 bytes) becomes 128 bytes with $m = 128$. Distances are approximated via precomputed lookup tables.
 
 ## Comparison Table
 

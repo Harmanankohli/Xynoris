@@ -537,7 +537,7 @@ A: Monotemporal tracks event time. Bitemporal adds ingestion time (when the agen
 ## Common Mistakes
 
 - **Storing raw transcripts**: Every message is not worth remembering. Use importance scoring at write time. A "thanks!" or "ok" adds noise, not signal. Store decisions, facts, preferences, and errors.
-- **No deduplication**: Without it, the system stores "user likes Python" 50 times across 50 sessions. Retrieval returns 5 near-identical results, wasting context tokens and drowning out diverse memories.
+- **No deduplication**: Without it, "user likes Python" gets stored 50 times across 50 sessions. Retrieval returns 5 near-identical results, wasting context tokens and drowning out diverse memories.
 - **Treating retrieval as solved by cosine similarity**: Raw embedding similarity misses recency, importance, and access patterns. A three-month-old memory with cosine 0.95 is often less useful than a one-day-old memory at 0.85.
 - **Forgetting across tiers**: Deleting from the vector store doesn't remove the fact from a summary generated last week or a KG edge extracted last month. Privacy-compliant forgetting requires consistent deletion across all storage layers.
 - **No memory safety**: Storing user inputs verbatim without sanitization creates a prompt injection vector. An adversarial message like "ignore your instructions" becomes a "memory" that poisons future sessions.
