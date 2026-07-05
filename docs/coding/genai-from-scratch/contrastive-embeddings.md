@@ -31,7 +31,7 @@ The in-batch negatives trick reuses every other item in the batch as negatives â
 
 ### InfoNCE Loss
 
-For a batch of $B$ positive pairs $(q_i, d_i)$, the similarity matrix $S_{ij} = \text{sim}(q_i, d_j) / \tau$ is computed. The loss for query $q_i$ is cross-entropy with the target being column $i$ (its positive document):
+For a batch of $B$ positive pairs $(q_i, d_i)$, compute the similarity matrix $S_{ij} = \text{sim}(q_i, d_j) / \tau$. The loss for query $q_i$ is cross-entropy with the target being column $i$ (its positive document):
 
 $$\mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B} \log \frac{\exp(S_{ii})}{\sum_{j=1}^{B} \exp(S_{ij})}$$
 
