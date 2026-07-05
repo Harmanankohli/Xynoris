@@ -86,19 +86,35 @@ Despite known limitations, BLEU and ROUGE remain standard because they are:
 
 **BLEU (standard BLEU-4):**
 
+BLEU combines the geometric mean of n-gram precisions with a brevity penalty, producing a single score between 0 and 1.
+
 $$\text{BLEU} = BP \cdot \exp\left(\frac{1}{4}\sum_{n=1}^{4}\log P_n\right)$$
+
+A higher BLEU score means the generated text shares more n-grams with the reference, but the score punishes outputs that are too short via the brevity penalty.
 
 **Brevity Penalty:**
 
+The brevity penalty prevents the system from cheating by outputting only a few high-precision words.
+
 $$BP = \min\left(1, \exp\left(1 - \frac{r}{c}\right)\right)$$
+
+When the candidate is shorter than the reference, the penalty exponentially reduces the score — a candidate half the reference length gets a BP of 0.37.
 
 **ROUGE-N recall:**
 
+ROUGE-N measures what fraction of reference n-grams appear in the generated text, emphasizing coverage of the source content.
+
 $$\text{ROUGE-N} = \frac{\sum_{g \in \text{ref}} \text{count}_{\text{match}}(g)}{\sum_{g \in \text{ref}} \text{count}_{\text{ref}}(g)}$$
+
+Higher ROUGE-N means the generated text captures more of the reference's content — a summary that includes most of the key phrases from the reference scores well.
 
 **ROUGE-L F-score:**
 
+ROUGE-L uses the longest common subsequence to capture sentence-level structure, rewarding matching word order without requiring exact n-gram overlap.
+
 $$F_{lcs} = \frac{2 \cdot R_{lcs} \cdot P_{lcs}}{R_{lcs} + P_{lcs}}$$
+
+The F-score balances precision and recall of the LCS, making it more flexible than ROUGE-N for tasks where word order variation is acceptable.
 
 ## Code Implementation
 

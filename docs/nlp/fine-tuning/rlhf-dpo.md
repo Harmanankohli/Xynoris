@@ -130,23 +130,43 @@ where $\hat{r}_y = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$ is 
 
 ### RLHF Objective
 
+This objective maximizes the expected reward from the reward model while penalizing the policy for diverging too far from the supervised fine-tuned model.
+
 $$\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)} \left[r_\phi(x, y) - \beta \text{KL}(\pi_\theta(\cdot|x) \| \pi_{\text{SFT}}(\cdot|x))\right]$$
+
+The KL penalty is essential — without it the policy exploits the reward model by generating adversarial outputs that score high but are nonsensical, a phenomenon called reward hacking.
 
 ### Bradley-Terry Reward Model Loss
 
+This loss trains the reward model to assign higher scores to human-preferred responses and lower scores to dispreferred ones, using a pairwise ranking objective.
+
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[\log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))\right]$$
+
+The sigmoid of the score difference turns the comparison into a binary classification problem: the preferred response should get a higher reward than the dispreferred one.
 
 ### DPO Loss
 
+DPO replaces the explicit reward model by comparing the policy's and reference model's log-probabilities for preferred versus dispreferred responses.
+
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$
+
+The loss increases when the model assigns higher relative probability to the dispreferred response, pushing it to favor the preferred response without needing a separate reward model.
 
 ### Implicit Reward in DPO
 
+DPO reparameterizes the reward as the log-ratio of the policy's and reference model's probabilities, eliminating the need for a trained reward model.
+
 $$\hat{r}(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$$
+
+The reference model provides a stable baseline — without it, the policy could collapse by making dispreferred responses arbitrarily unlikely rather than making preferred responses more likely.
 
 ### KL Divergence (Token-Level)
 
+This measures the total divergence between the policy and reference model across all tokens in a generated response, summed per position.
+
 $$\text{KL}(\pi_\theta \| \pi_{\text{ref}}) = \mathbb{E}_{y \sim \pi_\theta}\left[\sum_{t=1}^{|y|} \log \frac{\pi_\theta(y_t | y_{<t}, x)}{\pi_{\text{ref}}(y_t | y_{<t}, x)}\right]$$
+
+The per-token formulation ensures the penalty applies at each generation step, preventing the policy from drifting too far on any individual token prediction.
 
 ## Code Implementation
 

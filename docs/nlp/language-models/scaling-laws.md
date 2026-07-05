@@ -108,22 +108,30 @@ where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The opt
 ## Key Equations
 
 1. **Kaplan Scaling Law (single variable):**
+   This power law predicts how test loss decreases as model size, data, or compute increases, following a smooth decay governed by the scaling exponent.
    $$L(X) = \left(\frac{X_c}{X}\right)^{\alpha_X}$$
+   The exponent $\alpha_X$ determines how quickly improvements diminish — a smaller exponent means faster diminishing returns as resources scale.
    - $X \in \{N, D, C\}$ — parameters, data, or compute
    - $X_c$: characteristic constant
    - $\alpha_X$: scaling exponent
 
 2. **Chinchilla Unified Scaling Law:**
+   This equation separates loss into three additive components: irreducible noise, capacity error from finite parameters, and estimation error from finite data.
    $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
+   The irreducible term $E$ sets a floor no model can beat, while the $N$ and $D$ terms tell you whether adding parameters or adding data would help more.
    - $E \approx 1.69$ nats (irreducible loss)
    - $\alpha \approx 0.34$, $\beta \approx 0.28$ (Chinchilla estimates)
 
 3. **Compute-Optimal Allocation:**
+   This relationship shows that for a fixed compute budget, the best strategy scales parameters and data at the same rate.
    $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
+   For every 10x increase in compute, both model size and training data should increase by roughly 3.16x, maintaining a 20:1 tokens-to-parameter ratio.
    - Optimal tokens-per-parameter: ~20
 
 4. **FLOPs Estimation:**
+   This formula computes the total compute required to train a Transformer, based on the product of model size and data.
    $$C \approx 6ND$$
+   The factor of 6 accounts for the three matrix multiplications in the forward pass and three in the backward pass per parameter per token.
    - $N$: non-embedding parameters
    - $D$: training tokens
    - Factor of 6: forward + backward pass (≈3 per token per parameter × 2)

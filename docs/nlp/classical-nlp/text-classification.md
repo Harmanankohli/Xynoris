@@ -104,14 +104,21 @@ where $p_t$ is the model's predicted probability for the true class, and $\gamma
 
 ### Softmax Cross-Entropy (Multi-Class)
 
+This loss measures how far the predicted probability distribution is from the true class label, penalizing low confidence on the correct answer.
+
 $$\mathcal{L} = -\log \frac{\exp(z_y)}{\sum_{c=1}^{C} \exp(z_c)}$$
 
+Minimizing this loss pushes the model to assign high probability to the correct class while suppressing the logits for all other classes.
 - $z_y$: logit for the true class
 - $C$: number of classes
 
 ### Binary Cross-Entropy (Multi-Label)
 
+This loss treats each class as an independent binary decision, penalizing the model separately for each incorrect prediction.
+
 $$\mathcal{L} = -\frac{1}{C} \sum_{c=1}^{C} \left[ y_c \log \sigma(z_c) + (1 - y_c) \log(1 - \sigma(z_c)) \right]$$
+
+Unlike softmax, this formulation allows multiple classes to be active simultaneously since each class probability is computed independently.
 
 ### Macro vs. Micro F1
 
@@ -125,11 +132,15 @@ $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} F_{1,c}$$
 
 ### Naive Bayes (Multinomial)
 
+This classifier selects the class with the highest combined log-probability from the class prior and the word-count-weighted likelihood of each word.
+
 $$\hat{c} = \arg\max_c \left[ \log P(c) + \sum_{i=1}^{V} x_i \log P(w_i | c) \right]$$
 
-where $x_i$ is the count of word $i$ in the document, and:
+where $x_i$ is the count of word $i$ in the document. The word probability given the class is estimated with Laplace smoothing:
 
 $$P(w_i | c) = \frac{\text{count}(w_i, c) + \alpha}{\sum_j \text{count}(w_j, c) + \alpha V}$$
+
+The additive smoothing parameter $\alpha$ prevents zero probabilities for unseen words, ensuring the classifier never assigns zero probability to a new word-class combination.
 
 with Laplace smoothing parameter $\alpha$ (typically $\alpha = 1$).
 

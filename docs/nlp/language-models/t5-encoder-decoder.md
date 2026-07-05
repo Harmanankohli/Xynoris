@@ -131,20 +131,28 @@ The text-to-text format means the same model, same loss function, and same decod
 ## Key Equations
 
 1. **Span Corruption Loss:**
+   This loss measures how well the decoder predicts each target token, conditioned on the encoder's representation of the corrupted input and all previously generated tokens.
    $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \text{Enc}(\tilde{x}); \theta)$$
+   Minimizing this objective teaches the model to reconstruct the missing spans in order, combining understanding and generation in a single training signal.
    - $\tilde{x}$: corrupted input with span replacements
    - $y$: target sequence containing the corrupted spans
 
 2. **Relative Position Bias:**
+   This attention variant adds a learned bias that depends on the distance between query and key positions, replacing absolute position encodings.
    $$\text{Attn}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B(i-j)}{\sqrt{d_k}}\right)V$$
+   The bias $B(i-j)$ lets the model reason about relative distances rather than absolute positions, which generalizes better to unseen sequence lengths.
    - $B(i-j)$: learned bias for relative distance $i-j$
 
 3. **Cross-Attention in Decoder:**
+   This attention mechanism lets each decoder position attend to the full encoder output, bridging the input understanding and output generation.
    $$\text{CrossAttn}(Q_d, K_e, V_e) = \text{softmax}\left(\frac{Q_d K_e^T}{\sqrt{d_k}}\right)V_e$$
+   The decoder queries attend to encoder keys and values, allowing the model to retrieve relevant input information at each generation step.
    - $Q_d$ from decoder, $K_e, V_e$ from encoder output
 
 4. **Text-to-Text Conditional Probability:**
+   This factorization expresses the probability of the entire output sequence as the product of per-token probabilities, each conditioned on the encoder output and previous tokens.
    $$P(\text{output} \mid \text{input}) = \prod_{t=1}^{T} P(y_t \mid y_{<t}, \text{Enc}(\text{input}))$$
+   The autoregressive decomposition enables the model to generate one token at a time, with each step building on the previous output and the fixed input encoding.
 
 ## Code Implementation
 
