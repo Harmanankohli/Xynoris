@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # AI Inference Providers Interview Guide
 
-The AI inference infrastructure layer — Together AI, Fireworks AI, Groq, and Baseten — represents a distinct archetype in the hiring landscape. These companies build the serving and optimization stack that sits between frontier model developers and application builders. Together AI operates an open-model platform with fine-tuning APIs and a broad model catalog. Fireworks AI focuses on production and agentic workloads with emphasis on function calling and structured output. Groq builds custom LPU hardware with deterministic dataflow execution, making it hardware-adjacent. Baseten provides a deployment platform for ML models with focus on developer experience. All four compete on latency, throughput, and cost-per-token, so interviews tilt heavily toward ML-systems engineering rather than research.
+The AI inference infrastructure layer — Together AI, Fireworks AI, Groq, and Baseten — is one of the most systems-intensive archetypes in the hiring landscape. These companies build the serving and optimization stack between frontier model developers and application builders. Together AI operates an open-model platform with fine-tuning APIs and a broad model catalog. Fireworks AI focuses on production and agentic workloads with emphasis on function calling and structured output. Groq builds custom LPU hardware with deterministic dataflow execution, making it hardware-adjacent. Baseten provides a deployment platform for ML models with focus on developer experience. All four compete on latency, throughput, and cost-per-token, so interviews tilt heavily toward ML-systems engineering rather than research.
 
 ## Interview Process
 
