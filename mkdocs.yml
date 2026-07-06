@@ -84,12 +84,6 @@ extra:
     - icon: fontawesome/brands/github
       link: https://github.com/HarmananKohli/epochzero
       name: GitHub
-    - icon: fontawesome/brands/twitter
-      link: https://twitter.com/example
-      name: Twitter
-    - icon: fontawesome/brands/linkedin
-      link: https://linkedin.com/in/example
-      name: LinkedIn
   generator: false
   tags_file: tags.md
   analytics:
