@@ -117,6 +117,8 @@ $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
 
 ### Z-Score
 
+The z-score measures how many standard deviations a point lies from the mean.
+
 $$z_i = \frac{x_i - \mu}{\sigma}$$
 
 - $x_i$: individual value

@@ -87,6 +87,8 @@ $$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
 
 $$\text{compressed size} = M \text{ bytes per vector (vs. } 4D \text{ bytes for float32)}$$
 
+Product quantization compresses vectors by encoding sub-vector residuals into compact codes.
+
 ## Code Implementation
 
 ```python

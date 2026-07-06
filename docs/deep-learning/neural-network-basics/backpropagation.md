@@ -27,19 +27,18 @@ The key insight: the chain rule lets us decompose a complex derivative into a pr
 ## How It Works
 
 ### Step 1: Forward Pass
-
-Compute the output of each layer sequentially and cache intermediate values:
+Compute the output of each layer sequentially and cache intermediate values.
 
 $$z^{(l)} = W^{(l)} a^{(l-1)} + b^{(l)}$$
 
-
-
+The activation applies a non-linear function to the pre-activation.
 
 $$a^{(l)} = \sigma(z^{(l)})$$
-
 where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because we'll need them for the backward pass.
 
 ### Step 2: Compute Loss
+
+The loss function measures the error between the network output and the target.
 
 $$\mathcal{L} = \text{loss}(a^{(L)}, y)$$
 
@@ -48,24 +47,23 @@ For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
 ### Step 3: Backward Pass (the core of backprop)
 
 Starting from the output layer, compute the gradient of $\mathcal{L}$ with respect to each parameter using the chain rule.
-
-**Output layer gradient:**
+**Output layer gradient.**
 $$\delta^{(L)} = \frac{\partial \mathcal{L}}{\partial z^{(L)}} = \frac{\partial \mathcal{L}}{\partial a^{(L)}} \odot \sigma'(z^{(L)})$$
 
-**Hidden layer gradients (propagating backwards):**
+**Hidden layer gradients (propagating backwards).**
 $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$$
 
-**Parameter gradients:**
+**Parameter gradients.**
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
 
-
-
+The bias gradient equals the error signal at each layer.
 
 $$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
-
 The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
 
 ### Step 4: Update Weights
+
+Each parameter is updated in the direction that reduces the loss.
 
 $$W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$$
 
@@ -84,96 +82,65 @@ Let's work through a tiny network: 1 input, 1 hidden neuron (sigmoid), 1 output 
 **Initialize:** $w_1 = 0.8$, $b_1 = 0.1$, $w_2 = 0.5$, $b_2 = -0.2$
 
 **Forward pass:**
-
 $$z_1 = 0.8 \times 0.5 + 0.1 = 0.5$$
 
-
-
-
+The hidden neuron's activation applies the sigmoid to this pre-activation.
 $$a_1 = \sigma(0.5) = \frac{1}{1 + e^{-0.5}} = 0.6225$$
 
-
-
-
+The output pre-activation combines the hidden activation with the output weights.
 $$z_2 = 0.5 \times 0.6225 + (-0.2) = 0.1112$$
 
-
-
+The output activation gives the network's prediction.
 
 $$\hat{y} = \sigma(0.1112) = 0.5278$$
 
-
-
+The MSE loss measures the squared difference from the target.
 
 $$\mathcal{L} = \frac{1}{2}(0.5278 - 1)^2 = 0.1115$$
 
 **Backward pass:**
 
 The sigmoid derivative is $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
-
 $$\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.5278 - 1 = -0.4722$$
 
-
-
-
-
+The sigmoid derivative at the output is needed to compute the error signal.
 $$\sigma'(z_2) = 0.5278 \times (1 - 0.5278) = 0.2493$$
 
-
-
-
-
+The output error signal combines the loss gradient and sigmoid derivative.
 $$\delta_2 = (-0.4722) \times 0.2493 = -0.1177$$
 
-
-
-
-
+The weight gradient is the error signal times the hidden activation.
 $$\frac{\partial \mathcal{L}}{\partial w_2} = \delta_2 \cdot a_1 = -0.1177 \times 0.6225 = -0.0733$$
 
-
-
-
+The bias gradient equals the error signal directly.
 
 $$\frac{\partial \mathcal{L}}{\partial b_2} = \delta_2 = -0.1177$$
-
-Now propagate to hidden layer:
+Now propagate to hidden layer.
 
 $$\delta_1 = w_2 \cdot \delta_2 \cdot \sigma'(z_1) = 0.5 \times (-0.1177) \times (0.6225 \times 0.3775)$$
 
-
-
-
+Simplifying the computation gives the hidden error signal.
 $$= 0.5 \times (-0.1177) \times 0.2350 = -0.01384$$
 
-
-
-
-
+The hidden weight gradient uses this error signal and the original input.
 $$\frac{\partial \mathcal{L}}{\partial w_1} = \delta_1 \cdot x = -0.01384 \times 0.5 = -0.00692$$
 
-
-
-
+The hidden bias gradient equals the hidden error signal.
 
 $$\frac{\partial \mathcal{L}}{\partial b_1} = \delta_1 = -0.01384$$
-
 **Update with $\alpha = 0.5$:**
 
 $$w_1 \leftarrow 0.8 - 0.5 \times (-0.00692) = 0.8035$$
 
-
-
+The hidden bias is updated with the same learning rate.
 
 $$b_1 \leftarrow 0.1 - 0.5 \times (-0.01384) = 0.1069$$
 
-
-
+The output weight is adjusted based on its gradient.
 
 $$w_2 \leftarrow 0.5 - 0.5 \times (-0.0733) = 0.5367$$
 
-
-
+The output bias follows the same update rule.
 
 $$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
 

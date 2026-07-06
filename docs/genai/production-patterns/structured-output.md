@@ -8,9 +8,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Structured output forces LLMs to return machine-parseable responses — JSON, function calls, typed objects — instead of free-form text. Two families of approaches exist: **prompt-level** (ask nicely, retry on failure) and **decoding-level** (mask token logits so only valid completions are possible). In production, always prefer decoding-level guarantees. Libraries like Instructor, Outlines, and LMQL bridge the gap between Pydantic schemas and LLM token generation.
-
-**Interview key**: The distinction between "JSON mode" and "constrained decoding" is the most common point of confusion. JSON mode guarantees valid JSON; constrained decoding guarantees valid JSON *matching a specific schema*.
+Structured output forces LLMs to return machine-parseable responses instead of free-form text. Two approaches exist: **prompt-level** (ask nicely, retry) and **decoding-level** (mask invalid tokens). In production, always prefer decoding-level guarantees. JSON mode guarantees valid JSON; constrained decoding guarantees valid JSON matching a specific schema.
 
 ---
 

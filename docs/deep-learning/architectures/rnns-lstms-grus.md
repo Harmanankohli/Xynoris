@@ -67,8 +67,12 @@ The GRU simplifies the LSTM by merging the cell state and hidden state, and usin
 **Reset gate** — how much past state to use for the candidate:
 $$r_t = \sigma(W_r [h_{t-1}, x_t] + b_r)$$
 
+The reset gate produces a value between 0 and 1 for each hidden dimension.
+
 **Update gate** — how much to keep from the old state vs. accept the new:
 $$z_t = \sigma(W_z [h_{t-1}, x_t] + b_z)$$
+
+The update gate also produces a gating vector in [0, 1].
 
 **Candidate hidden state**:
 $$\tilde{h}_t = \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h)$$
@@ -96,13 +100,11 @@ For tasks where the entire sequence is available (e.g., named entity recognition
 
 $$\overrightarrow{h_t} = \text{RNN}_{\text{forward}}(x_t, \overrightarrow{h_{t-1}})$$
 
-
-
+The backward RNN processes the sequence in reverse, starting from the last token.
 
 $$\overleftarrow{h_t} = \text{RNN}_{\text{backward}}(x_t, \overleftarrow{h_{t+1}})$$
 
-
-
+The forward and backward hidden states are concatenated at each position.
 
 $$h_t = [\overrightarrow{h_t} ; \overleftarrow{h_t}]$$
 
@@ -111,6 +113,8 @@ The final hidden state is the concatenation of both directions, giving the netwo
 ## Key Equations
 
 ### Vanilla RNN Gradient Flow
+
+The gradient of the hidden state with respect to its predecessor depends on the squared hidden state and the recurrent weight matrix.
 
 $$\frac{\partial h_t}{\partial h_{t-1}} = \text{diag}(1 - h_t^2) \cdot W_{hh}$$
 

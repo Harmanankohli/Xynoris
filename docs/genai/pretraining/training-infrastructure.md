@@ -17,7 +17,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Training LLMs at scale requires orchestrating thousands of GPUs with high-bandwidth interconnects. **3D parallelism** — combining data, tensor, and pipeline parallelism — distributes computation across clusters. **FSDP** (Fully Sharded Data Parallelism) and **DeepSpeed ZeRO** reduce memory by sharding optimizer states, gradients, and parameters across devices. **Activation checkpointing** trades compute for memory by recomputing activations during the backward pass. **Mixed precision training** (BF16/FP16) halves memory and doubles throughput. Failure recovery depends on periodic checkpointing and elastic training. A single training run for a 70B model costs $2-10M on modern hardware.
+Training LLMs at scale requires orchestrating thousands of GPUs with high-bandwidth interconnects. **3D parallelism** distributes computation across clusters; **FSDP** and **DeepSpeed ZeRO** reduce memory by sharding optimizer states. **Activation checkpointing** trades compute for memory; **mixed precision training** halves memory and doubles throughput. Failure recovery depends on periodic checkpointing and elastic training. A single 70B model run costs $2-10M on modern hardware.
 
 ## Intuition
 

@@ -90,6 +90,8 @@ Split when $\text{boundary}(s_i) > \tau$ (threshold).
 
 $$\text{CP} = \frac{|\{\text{chunks where the answer is fully contained}\}|}{|\{\text{chunks containing part of the answer}\}|}$$
 
+The context preservation metric measures how well chunks capture complete answers.
+
 ## Code Implementation
 
 ```python

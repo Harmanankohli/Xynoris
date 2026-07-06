@@ -82,7 +82,7 @@ Best practices:
 
 ## Key Equations
 
-Few-shot prompting performs **in-context learning** (ICL). The model computes the conditional probability:
+Few-shot prompting performs **in-context learning** (ICL). The model computes the conditional probability.
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1}) = \prod_{t=1}^{|y_{k+1}|} P(y_{k+1,t} \mid \text{context}, y_{k+1,<t})$$
 
@@ -97,6 +97,8 @@ $$\mathbf{e}_x = f_{\text{enc}}(x) \in \mathbb{R}^d$$
 and example relevance is measured by cosine similarity:
 
 $$\text{sim}(x_i, x_j) = \frac{\mathbf{e}_{x_i} \cdot \mathbf{e}_{x_j}}{||\mathbf{e}_{x_i}|| \cdot ||\mathbf{e}_{x_j}||}$$
+
+Example relevance is determined by cosine similarity between embeddings.
 
 ## Code Implementation
 

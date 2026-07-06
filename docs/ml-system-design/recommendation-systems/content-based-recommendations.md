@@ -136,6 +136,8 @@ Use a 2-layer Transformer encoder with positional encoding. The attention mechan
 
 ### Combining Long-Term and Short-Term
 
+The final user representation blends both long-term preferences and short-term context.
+
 $$u_{final} = \alpha \cdot u_{long} + (1 - \alpha) \cdot u_{short}$$
 
 where $\alpha$ is learned per-user or set based on session depth. Early in a session ($\alpha$ high, lean on long-term); deep in a session ($\alpha$ low, lean on short-term).

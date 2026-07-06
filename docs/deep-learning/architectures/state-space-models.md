@@ -37,30 +37,26 @@ The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ mem
 ### The SSM Formulation
 
 An SSM models the sequence as a continuous-time system: a hidden state $h(t)$ evolves over time, driven by the input $x(t)$, and the output $y(t)$ reads from the state. The evolution and output are both linear:
-
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
 
-
-
+The state derivative depends linearly on the current state and input; the output then reads from the state.
 
 $$y(t) = \boldsymbol{C} h(t)$$
-
 The state $h$ compresses the past, $\boldsymbol{A}$ controls how the state evolves on its own, $\boldsymbol{B}$ maps the input into the state, and $\boldsymbol{C}$ extracts the output.
 
 For discrete tokens, discretize with step size $\Delta$. The continuous update becomes a recurrence: the new state depends on the previous state and the current input:
-
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
 
-
-
+The discretized output equation mirrors the continuous form.
 
 $$y_t = \boldsymbol{C} h_t$$
-
 where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$. This turns the continuous differential equation into a discrete-step update you can run on a sequence of tokens.
 
 This is a linear recurrence — equivalent to a global convolution with kernel:
 
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots)$$
+
+This convolution kernel enables parallel training across the entire sequence.
 
 ### S4: Structured State Spaces
 
@@ -155,21 +151,39 @@ The most promising direction may be hybrids that use SSMs for most layers and at
 
 ### Continuous SSM
 
+The continuous-time SSM defines how the hidden state evolves and produces output.
+
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t), \quad y(t) = \boldsymbol{C} h(t)$$
+
+In practice, we discretize this continuous system for processing token sequences.
 
 ### Discretized Recurrence
 
+After discretization, the SSM operates as a recurrent neural network.
+
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t, \quad y_t = \boldsymbol{C} h_t$$
+
+The discretization step size controls how much each token influences the state.
 
 ### Discretization (ZOH)
 
+Zero-order hold discretization converts the continuous parameters to discrete form.
+
 $$\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A}), \quad \bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$$
+
+These discrete parameters define the recurrence and convolution views.
 
 ### Global Convolution Kernel
 
+The recurrence can be unrolled into a convolution kernel for parallel training.
+
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots, \boldsymbol{C}\bar{\boldsymbol{A}}^{n-1}\bar{\boldsymbol{B}})$$
 
+Mamba's selective mechanism breaks this convolution view by making parameters input-dependent.
+
 ### Selective Scan (Mamba)
+
+With input-dependent parameters, the SSM becomes selective but loses the convolution view.
 
 $$h_t = \text{diag}(\bar{\boldsymbol{A}}_t) h_{t-1} + \bar{\boldsymbol{B}}_t x_t, \quad y_t = \boldsymbol{C}_t \cdot h_t$$
 

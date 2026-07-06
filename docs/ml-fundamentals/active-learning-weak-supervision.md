@@ -217,6 +217,8 @@ Aggregating multiple noisy LFs yields a training label that's more reliable than
 
 ### Expected Model Change
 
+Expected model change selects samples whose gradient magnitude is largest.
+
 $$x^* = \argmax_{x \in U} \left\|\nabla_\theta \mathcal{L}(\theta; x, \hat{y})\right\|$$
 
 Select the sample that would change the model parameters the most.

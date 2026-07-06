@@ -86,13 +86,11 @@ Build a knowledge graph from documents, then retrieve entities and relationships
 
 $$\hat{d} = g(q) \quad \text{(hypothetical document)}$$
 
-
-
+The hypothetical document is embedded using the same encoder as the corpus.
 
 $$\mathbf{e} = f(\hat{d}) \quad \text{(embed the hypothetical)}$$
 
-
-
+The embedded hypothetical is then matched against the corpus via similarity search.
 
 $$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
 
@@ -101,14 +99,11 @@ $$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
 $$S_j^{(\ell+1)} = \text{LLM}(\text{summarize}(C_j^{(\ell)}))$$
 
 **Multi-hop retrieval** — at hop $t$:
-
 $$q_t = \text{LLM}(\text{generate\_next\_query}(q, d_1, \ldots, d_{t-1}))$$
 
-
-
+The generated query is used to retrieve the next relevant document.
 
 $$d_t = \text{Retrieve}(q_t, \mathcal{D})$$
-
 **Graph RAG relevance** — entity relevance score:
 
 $$\text{rel}(e, q) = \text{sim}(\mathbf{e}_{\text{entity}}, \mathbf{e}_{\text{query}}) + \lambda \cdot \text{degree}(e)$$

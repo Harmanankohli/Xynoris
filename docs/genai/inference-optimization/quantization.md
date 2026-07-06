@@ -28,7 +28,7 @@ For LLMs, most weight values cluster in a narrow range around zero. A 70B-parame
 
 ### Quantization Fundamentals
 
-**Uniform quantization** maps a continuous range $[x_{\min}, x_{\max}]$ to discrete integers:
+**Uniform quantization** maps a continuous range $[x_{\min}, x_{\max}]$ to discrete integers.
 
 $$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
 
@@ -36,9 +36,11 @@ where $s$ is the **scale factor** and $z$ is the **zero-point**:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
 
-**Dequantization** reverses the process:
+**Dequantization** reverses the process.
 
 $$\hat{x} = s \cdot (x_q - z)$$
+
+The choice of precision level affects both memory usage and output quality.
 
 ### Precision Levels
 
@@ -154,6 +156,8 @@ Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB 
 **GPTQ objective (per layer):**
 
 $$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
+
+The GPTQ objective minimizes the layer-wise output error after quantization.
 
 ## Code Implementation
 

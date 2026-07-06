@@ -96,6 +96,8 @@ where $S(x_i)$ is the set of all possible segmentations of sentence $x_i$, and $
 
 $$\text{Cost} = \frac{n_{\text{prompt tokens}} \times p_{\text{prompt}} + n_{\text{completion tokens}} \times p_{\text{completion}}}{1000}$$
 
+Token counts directly determine API costs based on per-1000-token pricing.
+
 ## Code Implementation
 
 ### Using tiktoken (OpenAI)

@@ -17,7 +17,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-After the model produces logits over the vocabulary, decoding strategies determine how to select the next token. **Greedy** picks the highest-probability token (deterministic but boring). **Beam search** tracks multiple candidates (better but expensive). **Temperature scaling** adjusts the distribution's sharpness. **Top-k** and **top-p (nucleus)** sampling restrict the candidate pool for more coherent randomness. **Min-p** filters by a probability threshold relative to the top token. **Speculative decoding** uses a small draft model to propose tokens that the large model verifies in parallel, achieving 2-3x speedup without quality loss. **Constrained decoding** forces output to follow a grammar or schema.
+Decoding strategies determine how to select the next token from the model's logits. **Greedy** picks the highest-probability token; **beam search** tracks multiple candidates; **temperature scaling** and **top-k/top-p** sampling control randomness. **Speculative decoding** uses a draft model to achieve 2-3x speedup without quality loss. **Constrained decoding** forces output to follow a grammar or schema.
 
 ## Intuition
 

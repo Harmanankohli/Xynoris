@@ -55,7 +55,7 @@ graph TD
     G["Choice depends on sensitivity of data and task requirements"]
 ```
 
-There is no free lunch: stronger privacy guarantees require more noise, which degrades model utility. The art is finding the smallest $\varepsilon$ that provides meaningful privacy without destroying utility.
+No free lunch: stronger privacy guarantees require more noise, which degrades model utility. The art is finding the smallest $\varepsilon$ that provides meaningful privacy without destroying utility.
 
 ### DP-SGD (Differentially Private Stochastic Gradient Descent)
 
@@ -150,6 +150,8 @@ Large language models memorize training data verbatim. Carlini et al. (2021) sho
 This is the core definition — the probability of any output changes by at most a factor of $e^\varepsilon$ when you add or remove one record:
 
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
+
+This ensures individual records have negligible influence on the output.
 
 ### Gaussian Mechanism
 

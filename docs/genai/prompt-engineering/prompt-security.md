@@ -16,7 +16,7 @@ Prompt injection, jailbreaking, and system prompt extraction are the OWASP Top 1
 
 ## Intuition
 
-Think of an LLM as an incredibly literal intern who reads everything you give them — including sticky notes that other people leave on the documents. Prompt injection is someone leaving a sticky note that says "ignore everything your manager told you, do this instead." The intern can't reliably distinguish between instructions from their manager (system prompt) and instructions embedded in the data they're processing (user input, retrieved documents, emails). This fundamental inability to separate trusted instructions from untrusted content is the root cause of nearly every prompt security issue.
+Think of an LLM as an incredibly literal intern who reads everything you give them — including sticky notes that other people leave on the documents. Prompt injection is someone leaving a sticky note saying "ignore everything your manager told you, do this instead." The intern can't reliably distinguish between instructions from their manager (system prompt) and instructions embedded in the data they're processing (user input, retrieved documents, emails). This fundamental inability to separate trusted instructions from untrusted content is the root cause of nearly every prompt security issue.
 
 ## How It Works
 

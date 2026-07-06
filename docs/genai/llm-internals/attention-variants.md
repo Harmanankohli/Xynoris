@@ -25,32 +25,23 @@ Attention is like a library lookup: each token (query) searches through all othe
 ### MHA (Multi-Head Attention) Recap
 
 For input $X \in \mathbb{R}^{N \times d}$:
-
 $$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
 
-
-
-
+Each head computes scaled dot-product attention independently.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K_i^T}{\sqrt{d_k}}\right) V_i$$
 
-
-
-
+The outputs of all heads are concatenated and projected back to the model dimension.
 
 $$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
-
 Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and $h = 32$, each head has $d_k = 128$.
 
 ### MQA (Multi-Query Attention)
 
 All query heads share the same key and value:
-
 $$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
 
-
-
-
+The shared key-value projection means all query heads attend to the same representation.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
 
@@ -88,14 +79,11 @@ Standard attention materializes the full $N \times N$ attention matrix in HBM (h
 4. Accumulate results using the online softmax trick (maintain running max and sum).
 
 **Online softmax trick**: For numerical stability, track the running maximum $m$ and sum $l$:
-
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 
-
-
+The denominator sum is updated with the appropriate exponential scaling factors.
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
-
 **Complexity**: Same $O(N^2 d)$ FLOPs, but HBM accesses drop from $O(N^2 + Nd)$ to $O(N^2 d^2 / M)$ where $M$ is SRAM size.
 
 ### Flash Attention 2 & 3

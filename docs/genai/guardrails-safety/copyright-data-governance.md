@@ -14,7 +14,7 @@ The legal and ethical landscape of training data rights, model memorization, out
 
 ## TL;DR
 
-LLMs trained on copyrighted data face legal challenges (NYT v. OpenAI, Getty v. Stability AI) that could reshape the industry. Key issues: (1) training data — can you train on copyrighted text/images without permission? (2) memorization — models can reproduce training data verbatim, creating copyright risk; (3) output ownership — who owns AI-generated content? (4) opt-out — mechanisms like robots.txt, CDS.txt, and Spawning allow creators to exclude their data. Enterprise implications include data provenance requirements, model cards documenting training data, and indemnification clauses. The legal landscape is evolving fast — fair use doctrine is being tested in courts, and the EU AI Act mandates training data transparency.
+LLMs trained on copyrighted data face legal challenges (NYT v. OpenAI, Getty v. Stability AI) that could reshape the industry. Key issues include training data rights, memorization, output ownership, and opt-out mechanisms. Enterprise implications span data provenance, model cards, and indemnification clauses. The legal landscape is evolving fast — fair use doctrine is being tested in courts, and the EU AI Act mandates training data transparency.
 
 ## Intuition
 

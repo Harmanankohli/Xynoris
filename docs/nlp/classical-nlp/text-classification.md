@@ -60,11 +60,17 @@ $$P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} \
 
 $$c_i = \text{ReLU}(W \cdot x_{i:i+k-1} + b)$$
 
+Max-pooling over time selects the most salient feature from each filter.
+
 $$\hat{c} = \max(c_1, c_2, \dots, c_{n-k+1})$$
+
+Max-pooling captures the strongest signal from each convolutional filter.
 
 - **BiLSTM:** Process the sequence in both directions, use the final hidden state (or attention-weighted sum) as the document representation.
 
 $$h_t = [\overrightarrow{\text{LSTM}}(x_t); \overleftarrow{\text{LSTM}}(x_t)]$$
+
+The document representation can be obtained via attention or the final hidden state.
 
 $$\mathbf{d} = \text{Attention}(h_1, \dots, h_T) \quad \text{or} \quad \mathbf{d} = h_T$$
 
@@ -75,6 +81,8 @@ $$\mathbf{d} = h_{\text{[CLS]}}^{(L)}$$
 **Step 3 — Classification head:** Apply a linear layer + softmax to predict the class.
 
 $$P(y = c | \mathbf{x}) = \text{softmax}(W \cdot \mathbf{d} + b)_c$$
+
+The softmax ensures the output is a proper probability distribution over classes.
 
 ### Multi-Label vs. Multi-Class
 
@@ -124,11 +132,13 @@ Unlike softmax, this formulation allows multiple classes to be active simultaneo
 
 **Micro F1:** Compute TP, FP, FN globally across all classes, then calculate F1. Dominated by frequent classes.
 
-$$F_1^{\text{micro}} = \frac{2 \cdot \sum_c \text{TP}_c}{2 \cdot \sum_c \text{TP}_c + \sum_c \text{FP}_c + \sum_c \text{FN}_c}$$
+$$F_1^{\text{micro}} = \frac{2 \cdot \sum_c \text{TP}_c}{2 \cdot \sum_c \text{TP}_c + \sum_c \text{FP}_c + \sum_c \text{FN}_c$$
 
-**Macro F1:** Compute F1 per class, then average. Treats all classes equally, important for imbalanced datasets.
+Micro F1 is dominated by frequent classes. Macro F1 computes F1 per class and averages, treating all classes equally.
 
 $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} F_{1,c}$$
+
+Macro F1 treats each class equally regardless of its frequency.
 
 ### Naive Bayes (Multinomial)
 

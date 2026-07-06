@@ -59,6 +59,8 @@ $$\text{ROUGE-N} = \frac{\sum_{\text{n-gram} \in \text{ref}} \min(\text{count}_{
 
 $$R_{lcs} = \frac{LCS(X,Y)}{m}, \quad P_{lcs} = \frac{LCS(X,Y)}{n}$$
 
+The F-measure combines recall and precision with a weighting parameter.
+
 $$F_{lcs} = \frac{(1+\beta^2) R_{lcs} P_{lcs}}{R_{lcs} + \beta^2 P_{lcs}}$$
 
 With $\beta = 1$ (standard), this is harmonic mean of recall and precision.

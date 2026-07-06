@@ -279,17 +279,25 @@ def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
     _, body = parse_frontmatter(text)
 
     lines = body.split("\n")
-    for i, line in enumerate(lines):
+    i = 0
+    while i < len(lines):
+        line = lines[i]
         # Look for display math opening
         if "$$" in line and not line.strip().startswith("```"):
             eq_start = i
-            # Find the closing $$
-            for j in range(i + 1, min(i + 50, len(lines))):
-                if "$$" in lines[j]:
-                    eq_end = j
-                    break
+            # Check for single-line equation: $$...$$ on one line
+            stripped = line.strip()
+            if stripped.count("$$") == 2 and stripped.startswith("$$"):
+                eq_end = i  # Opening and closing on same line
             else:
-                continue  # Malformed equation
+                # Multi-line: find the closing $$
+                for j in range(i + 1, min(i + 50, len(lines))):
+                    if "$$" in lines[j]:
+                        eq_end = j
+                        break
+                else:
+                    i += 1
+                    continue  # Malformed equation
 
             # Check preceding line (non-empty, non-heading, non-math)
             prev_line = ""
@@ -326,6 +334,8 @@ def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
 
             # Skip to after this equation
             i = eq_end
+
+        i += 1
 
     return issues
 

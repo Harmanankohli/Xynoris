@@ -84,6 +84,8 @@ $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mat
 
 $$\text{score}(q, d) = \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{||\mathbf{e}_q|| \cdot ||\mathbf{e}_d||}$$
 
+Dense retrieval matches queries to documents via cosine similarity in embedding space.
+
 ## Code Implementation
 
 ```python

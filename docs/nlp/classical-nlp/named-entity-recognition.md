@@ -134,7 +134,11 @@ Precision measures what fraction of predicted entities are correct, while recall
 
 $$\text{Precision} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{predicted entities}|}$$
 
+Recall measures the fraction of gold entities that the model found.
+
 $$\text{Recall} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{gold entities}|}$$
+
+The F1 score is the harmonic mean of precision and recall.
 
 $$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
 

@@ -371,9 +371,11 @@ Classic probability puzzles show up in ML interviews because they test whether y
 
     $$P(\text{item } k \text{ selected}) = \frac{1}{k}$$
 
-    For item $i < k$, it remains selected only if the new item doesn't replace it:
+    For item $i < k$, it remains selected only if the new item doesn't replace it.
 
     $$P(\text{item } i \text{ selected after } k) = P(\text{not replaced by } k) \cdot P(\text{was selected before})$$
+
+    Simplifying the probability gives the inductive result.
 
     $$= \left(1 - \frac{1}{k}\right) \cdot \frac{1}{k-1} = \frac{k-1}{k} \cdot \frac{1}{k-1} = \frac{1}{k}$$
 

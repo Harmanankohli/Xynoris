@@ -127,6 +127,8 @@ This is asymmetric: it penalizes placing far-apart high-D points close in low-D 
 
 ### UMAP: Cross-Entropy Loss
 
+UMAP optimizes a cross-entropy loss between the high-dimensional graph weights and the low-dimensional similarities.
+
 $$\text{CE} = \sum_{(i,j)} \left[ w_{ij} \log \frac{w_{ij}}{q_{ij}} + (1 - w_{ij}) \log \frac{1 - w_{ij}}{1 - q_{ij}} \right]$$
 
 - $w_{ij}$: edge weight in the high-D graph

@@ -76,6 +76,8 @@ Used in the original seq2seq attention paper. Computes compatibility with a smal
 
 $$e_{ij} = v^T \tanh(W_a s_{i-1} + U_a h_j)$$
 
+We normalize these scores across all encoder positions with a softmax to get the attention weights:
+
 $$\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_k \exp(e_{ik})}$$
 
 **Variables:**
@@ -137,6 +139,8 @@ Instead of one attention operation with dimension $d_{\text{model}}$, run $h$ pa
 
 $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) W^O$$
 
+Each head computes its own attention using separate learned projections:
+
 $$\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
 
 **Multi-head dimensions:**
@@ -160,6 +164,8 @@ Output projection:
 
 $$\text{GQA: } h_q \text{ query heads, } h_{kv} \text{ key-value heads (} h_{kv} < h_q \text{)}$$
 
+This reduces memory and speeds inference while preserving most of the expressivity of full multi-head attention.
+
 ### Attention Patterns
 
 Different heads learn different attention patterns:
@@ -173,9 +179,15 @@ Different heads learn different attention patterns:
 
 ### Scaled Dot-Product Attention
 
+The core attention equation computes a weighted sum where the weights come from scaled dot-product similarity:
+
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
+In per-position form, this gives the attention weight from query position $i$ to key position $j$:
+
 ### Attention Score Computation
+
+This computes the normalized similarity between each query and every key:
 
 $$\alpha_{ij} = \frac{\exp(q_i^T k_j / \sqrt{d_k})}{\sum_{l=1}^{n} \exp(q_i^T k_l / \sqrt{d_k})}$$
 
@@ -188,11 +200,15 @@ $$\alpha_{ij} = \frac{\exp(q_i^T k_j / \sqrt{d_k})}{\sum_{l=1}^{n} \exp(q_i^T k_
 
 ### Cross-Attention Output
 
+Each output position is the weighted combination of all encoder values:
+
 $$o_i = \sum_{j=1}^{n} \alpha_{ij} v_j$$
 
 where $\alpha_{ij}$ depends on the query from the decoder position $i$ and all encoder keys.
 
 ### Number of Attention Parameters
+
+The total parameter count comes from all the projection matrices:
 
 $$\text{Params} = h \times (d_{\text{model}} \times d_k + d_{\text{model}} \times d_k + d_{\text{model}} \times d_v) + d_{\text{model}}^2$$
 

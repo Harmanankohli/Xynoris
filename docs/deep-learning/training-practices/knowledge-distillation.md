@@ -140,21 +140,39 @@ Distillation closes much of the quality gap between teacher and student while pr
 
 ### Standard KD Loss
 
+The standard KD loss combines the hard label cross-entropy with a soft target KL divergence.
+
 $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot D_{\text{KL}}\left(\sigma(z_t/T) \| \sigma(z_s/T)\right)$$
+
+The temperature parameter controls how much the student focuses on fine-grained differences between classes.
 
 ### Temperature-Scaled Softmax
 
+The temperature-scaled softmax flattens or sharpens the probability distribution.
+
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+
+Higher temperatures produce softer probability distributions that reveal inter-class similarities.
 
 ### KL Divergence Between Soft Distributions
 
+The KL divergence measures how much information is lost when using the student distribution to approximate the teacher.
+
 $$D_{\text{KL}}(p_t \| p_s) = \sum_i p_t^{(i)} \log \frac{p_t^{(i)}}{p_s^{(i)}}$$
+
+This divergence is the core of the distillation loss, penalizing mismatches between teacher and student probabilities.
 
 ### Feature Distillation Loss
 
+Feature distillation matches intermediate representations between student and teacher.
+
 $$\mathcal{L}_{\text{feat}} = \sum_l \|g_l(f_l^{\text{student}}(x)) - f_l^{\text{teacher}}(x)\|^2$$
 
+The loss encourages the student's hidden states to align with the teacher's.
+
 ### On-Policy Sequence-Level KD
+
+In on-policy sequence-level KD, the student learns from the teacher's sampled outputs.
 
 $$\mathcal{L}_{\text{seq}} = -\sum_{t=1}^{T} \log p_{\text{student}}(y_t^{\text{teacher}} | y_{<t}^{\text{teacher}}, x)$$
 

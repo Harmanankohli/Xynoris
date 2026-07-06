@@ -164,6 +164,8 @@ Each policy dimension is a separate binary classifier, and the filtering logic c
 
 $$\text{allow}(x) = \bigwedge_{i=1}^{K} P(\text{violation}_i | x) < \tau_i$$
 
+An output is allowed only when every policy classifier scores below its threshold. This gives you independent control over each content dimension.
+
 ### 6. Cascade Architecture
 
 Production systems chain filters in order of speed and cost:

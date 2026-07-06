@@ -14,7 +14,7 @@ last_reviewed: 2026-07
 
 Knowledge graphs (KGs) provide explicit entity-relationship structure that vector similarity cannot capture. When an LLM needs to answer multi-hop questions ("Who manages the team that built the feature that caused the outage?"), KG grounding traverses structured relationships instead of relying on semantic similarity. The pipeline is: **entity extraction from query → subgraph retrieval → context serialization → LLM generation**. Microsoft's GraphRAG extends this with community summaries for global queries.
 
-**Interview key**: KG grounding is the answer when vector RAG fails on relationship-heavy questions. Know when to reach for it and when it's overkill.
+**Interview key**: KG grounding is the answer when vector RAG fails on relationship-heavy questions — know when to reach for it and when it's overkill.
 
 ---
 

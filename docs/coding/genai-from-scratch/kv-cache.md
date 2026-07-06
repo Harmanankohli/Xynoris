@@ -33,6 +33,8 @@ Process the entire prompt in one forward pass. Store all key and value tensors:
 
 $$K_{\text{cache}} = K_{\text{prompt}}, \quad V_{\text{cache}} = V_{\text{prompt}}$$
 
+The cache starts with the full prompt's keys and values, so decoding can begin with context.
+
 ### Decode Phase
 
 For each new token, compute only the new token's query, key, and value. Append the new key and value to the cache, then attend against the full cached context:

@@ -8,7 +8,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Text-to-image systems turn natural language descriptions into images. **Stable Diffusion** popularized the pipeline: text encoder (CLIP) → U-Net denoiser in latent space → VAE decoder. **ControlNet** adds structural conditioning (edges, depth, pose) by attaching trainable copies of U-Net layers. **IP-Adapter** injects image features as visual prompts via decoupled cross-attention. Fine-tuning methods — **DreamBooth** (subject personalization), **Textual Inversion** (learn a new token embedding), **LoRA** (low-rank weight adaptation) — customize models for specific subjects or styles. **DALL-E** evolved from discrete VAE + Transformer (v1) to diffusion (v2/v3). **Flux** and **Midjourney** represent frontier proprietary systems. Evaluation uses **FID** (distributional quality) and **CLIP score** (text-image alignment).
+Text-to-image systems turn natural language descriptions into images. **Stable Diffusion** popularized the text-encoder → denoiser → VAE-decoder pipeline. **ControlNet** adds structural conditioning; **IP-Adapter** injects image features as visual prompts. Fine-tuning methods like **DreamBooth**, **Textual Inversion**, and **LoRA** customize models for specific subjects or styles. **DALL-E**, **Flux**, and **Midjourney** represent frontier proprietary systems. Evaluation uses **FID** and **CLIP score**.
 
 ## Intuition
 

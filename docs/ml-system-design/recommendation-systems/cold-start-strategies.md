@@ -151,6 +151,8 @@ New items have no engagement signals but may have rich metadata:
 
 $$\hat{r}_{new} = \frac{\sum_{j \in \text{KNN}} \text{sim}(new, j) \cdot r_j}{\sum_{j \in \text{KNN}} \text{sim}(new, j)}$$
 
+This weighted average borrows engagement signals from the most similar known items.
+
 ### Explore/Exploit for New Items
 
 New items need exposure to collect engagement signals, but too much exposure to poor items degrades user experience.

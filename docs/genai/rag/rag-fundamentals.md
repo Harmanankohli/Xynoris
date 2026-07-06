@@ -72,6 +72,8 @@ where $x$ is the query, $\mathcal{D}$ is the corpus, $d$ is a retrieved document
 
 $$\text{Precision@}k = \frac{|\{\text{relevant docs in top-}k\}|}{k}$$
 
+Precision at k measures the fraction of retrieved documents that are relevant.
+
 ## Code Implementation
 
 ```python

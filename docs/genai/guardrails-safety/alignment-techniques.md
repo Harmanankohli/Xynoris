@@ -60,11 +60,11 @@ Before RLHF, we need a reward model that scores how good a response is according
 - Response B (ranked 2): Accurate but overly technical
 - Response C (ranked 3): Contains an error
 
-**Bradley-Terry model:** The reward model is trained so that higher-ranked responses get higher scores:
+**Bradley-Terry model:** The reward model is trained so that higher-ranked responses get higher scores.
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l)) \right]$$
 
-where $y_w$ is the preferred (winning) response and $y_l$ is the dispreferred (losing) response. The reward model $r_\theta$ is typically initialized from the SFT model with the language modeling head replaced by a scalar output head.
+The variables $y_w$ and $y_l$ are the preferred (winning) and dispreferred (losing) responses. The reward model $r_\theta$ is typically initialized from the SFT model with the language modeling head replaced by a scalar output head. This loss pushes the reward model to assign higher scores to preferred responses and lower scores to dispreferred ones.
 
 ### 3. Reinforcement Learning from Human Feedback (RLHF)
 
@@ -73,6 +73,8 @@ Use the reward model as a reward signal to fine-tune the policy (the language mo
 **Objective (PPO):**
 
 $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{x \sim D, y \sim \pi_\theta(\cdot|x)} \left[ r_\phi(x, y) - \beta \cdot D_{\text{KL}}(\pi_\theta(\cdot|x) \| \pi_{\text{ref}}(\cdot|x)) \right]$$
+
+This objective rewards high-scoring responses while penalizing divergence from the original model.
 
 **Variables:**
 - $\pi_\theta$: The policy (language model being optimized)
@@ -85,6 +87,8 @@ $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{x \sim D, y \sim \pi_\theta(\cdot|x)} 
 **PPO (Proximal Policy Optimization):** The standard RL algorithm for RLHF. It clips the policy update to prevent large steps:
 
 $$\mathcal{L}^{\text{PPO}} = \mathbb{E} \left[ \min\left( \frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)} A, \; \text{clip}\left(\frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)}, 1-\epsilon, 1+\epsilon\right) A \right) \right]$$
+
+The clipping prevents the policy from making destructive large updates.
 
 ### 4. Direct Preference Optimization (DPO)
 

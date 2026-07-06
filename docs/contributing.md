@@ -87,6 +87,8 @@ $$
 \hat{\theta} = (X^TX)^{-1}X^Ty
 $$
 
+This is the ordinary least squares solution for linear regression.
+
 ### Mermaid Diagrams
 
 ````text

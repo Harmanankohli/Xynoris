@@ -28,6 +28,8 @@ For input $\mathbf{x}$, logistic regression computes:
 
 $$z = \mathbf{w}^T \mathbf{x} + b$$
 
+The sigmoid function squashes the linear score into the 0-to-1 probability range.
+
 $$\hat{p} = \sigma(z) = \frac{1}{1 + e^{-z}}$$
 
 The predicted class is $\hat{y} = 1$ if $\hat{p} \geq 0.5$, else $\hat{y} = 0$.
@@ -54,7 +56,7 @@ The update rule adjusts each weight by the gradient of the loss:
 
 $$w_j := w_j - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( \hat{p}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
 
-Note the gradient has the same form as linear regression — the difference is in how $\hat{p}$ is computed.
+The gradient has the same form as linear regression — the difference is in how $\hat{p}$ is computed.
 
 ### Decision Boundary
 
