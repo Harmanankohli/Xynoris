@@ -65,8 +65,12 @@
   background: #fafafa;
 }
 
+/* Dark mode: invert(1) flips light→dark; hue-rotate(180deg) cancels the hue
+   shift that inversion introduces, so diagram colours are preserved while the
+   white SVG background becomes dark. Applied to the host element so it works
+   through the closed shadow root that Material creates for mermaid diagrams. */
 [data-md-color-scheme="slate"] .mermaid {
-  background: #1e1e2e;
+  filter: invert(1) hue-rotate(180deg);
 }
 
 /* Diagram zoom overlay */
