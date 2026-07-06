@@ -1,6 +1,8 @@
 # Writing Style Rewrite — Progress
 
 > Lines track batches of ~8–12 articles. Update after each batch.
+> Format extends the §9 checkpoint line with a table for notes and status.
+> Batches without a PR number were committed directly to main.
 
 ---
 
@@ -8,6 +10,7 @@
 
 | Batch | Files | Status | Notes |
 |-------|-------|--------|-------|
+| 4.1 w1 | `docs/math-foundations/` (16 files) | ✅ done | Rewritten in commit d5360ee (predates batch protocol) |
 | 4.2 w1 | `docs/genai/` (25 files) | ✅ done | Committed to main |
 | 4.2 w2 | `docs/genai/` (25 files) | ✅ done | |
 | 4.2 w3 | `docs/genai/` (25 files) | ✅ done | |
