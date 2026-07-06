@@ -52,6 +52,8 @@
 /* Mermaid diagram improvements */
 .mermaid {
   cursor: zoom-in;
+  border-radius: 8px;
+  padding: 1rem;
 }
 
 .mermaid svg {
@@ -59,20 +61,12 @@
   height: auto;
 }
 
-[data-md-color-scheme="slate"] .mermaid {
-  background: #2d2d2d;
-  border-radius: 8px;
-  padding: 1rem;
-}
-
-[data-md-color-scheme="slate"] .mermaid svg {
-  filter: invert(93%) hue-rotate(180deg);
-}
-
 [data-md-color-scheme="default"] .mermaid {
   background: #fafafa;
-  border-radius: 8px;
-  padding: 1rem;
+}
+
+[data-md-color-scheme="slate"] .mermaid {
+  background: #1e1e2e;
 }
 
 /* Diagram zoom overlay */
