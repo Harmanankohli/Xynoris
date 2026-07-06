@@ -50,27 +50,14 @@
 }
 
 /* Mermaid diagram improvements */
+/* Background is set via CSS variable so it adapts to both color schemes.
+   The actual SVG background is fixed inside each shadow root by diagram-zoom.js,
+   which injects a <style> that sets .background and svg to var(--md-default-bg-color). */
 .mermaid {
   cursor: zoom-in;
   border-radius: 8px;
   padding: 1rem;
-}
-
-.mermaid svg {
-  max-width: 100%;
-  height: auto;
-}
-
-[data-md-color-scheme="default"] .mermaid {
-  background: #fafafa;
-}
-
-/* Dark mode: invert(1) flips light→dark; hue-rotate(180deg) cancels the hue
-   shift that inversion introduces, so diagram colours are preserved while the
-   white SVG background becomes dark. Applied to the host element so it works
-   through the closed shadow root that Material creates for mermaid diagrams. */
-[data-md-color-scheme="slate"] .mermaid {
-  filter: invert(1) hue-rotate(180deg);
+  background: var(--md-default-bg-color);
 }
 
 /* Diagram zoom overlay */
@@ -136,7 +123,7 @@
 }
 
 .diagram-zoom-container svg {
-  background: #fff;
+  background: var(--md-default-bg-color);
   border-radius: 8px;
   padding: 2rem;
   max-width: 90vw;

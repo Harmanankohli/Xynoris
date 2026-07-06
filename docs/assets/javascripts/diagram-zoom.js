@@ -7,12 +7,29 @@
   // keep a reference to each mermaid host's shadow root.
   var mermaidShadowRoots = typeof WeakMap !== "undefined" ? new WeakMap() : null;
 
+  // CSS injected into every mermaid shadow root so the SVG background tracks
+  // Material's --md-default-bg-color (white in light, dark in slate).  The
+  // variable cascades from the document into closed shadow roots automatically,
+  // so this single injection handles both light/dark and live theme toggles
+  // without any filter that would double-invert the CSS-variable-adapted text.
+  var SHADOW_THEME_CSS =
+    "svg{background:var(--md-default-bg-color)!important}" +
+    ".background{fill:var(--md-default-bg-color)!important}";
+
   if (mermaidShadowRoots && Element.prototype.attachShadow) {
     var nativeAttachShadow = Element.prototype.attachShadow;
     Element.prototype.attachShadow = function (init) {
       var shadow = nativeAttachShadow.call(this, init);
       if (this.classList && this.classList.contains("mermaid")) {
         mermaidShadowRoots.set(this, shadow);
+        // Inject after innerHTML is set (MutationObserver fires as a microtask)
+        var mo = new MutationObserver(function () {
+          mo.disconnect();
+          var style = document.createElement("style");
+          style.textContent = SHADOW_THEME_CSS;
+          shadow.appendChild(style);
+        });
+        mo.observe(shadow, { childList: true });
       }
       return shadow;
     };
@@ -178,6 +195,11 @@
     clone.style.height = "auto";
     clone.style.transformOrigin = "center center";
     clone.style.cursor = "grab";
+    // The cloned SVG has no shadow-root injection, so carry the background fix
+    // into it directly so the zoom view tracks the current color scheme too.
+    var overlayStyle = document.createElement("style");
+    overlayStyle.textContent = SHADOW_THEME_CSS;
+    clone.insertBefore(overlayStyle, clone.firstChild);
     container.appendChild(clone);
 
     currentScale = 1;
