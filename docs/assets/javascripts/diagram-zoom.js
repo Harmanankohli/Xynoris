@@ -210,14 +210,18 @@
     clone.style.transformOrigin = "center center";
     clone.style.cursor = "grab";
 
-    // Fix the cloned SVG's background WITHOUT inserting a <style> element.
-    // A <style> inside an inline SVG is not shadow-scoped and would leak
-    // rules like svg{background:...} to every SVG on the page, distorting
-    // icons and other graphics after the overlay is closed.
-    clone.style.background = "var(--md-default-bg-color)";
-    var bgRect = clone.querySelector(".background, svg > rect:first-child");
+    // Force a white background on the overlay SVG regardless of the current
+    // color scheme. The clone's internal <style> uses --md-mermaid-* CSS
+    // variables which in dark mode may resolve to light-colored text. Without
+    // a light background those light colours would be invisible against the
+    // dark page background. White ensures all diagram content is readable in
+    // both light and dark mode without requiring a <style> injection (which
+    // would leak to the whole document).
+    clone.style.background = "white";
+    clone.style.borderRadius = "8px";
+    var bgRect = clone.querySelector(".background");
     if (bgRect) {
-      bgRect.style.setProperty("fill", "var(--md-default-bg-color)", "important");
+      bgRect.style.setProperty("fill", "white", "important");
     }
 
     container.appendChild(clone);
