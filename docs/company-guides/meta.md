@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Meta ML Interview Guide
 
-Meta (formerly Facebook) is a leader in applied ML, powering the News Feed ranking, ads targeting, content moderation, Instagram recommendations, and Reality Labs' AR/VR systems. The company values rapid iteration, empirical rigor, and engineers who can move from research to production quickly.
+Meta (formerly Facebook) is a leader in applied ML, powering the News Feed ranking, ads targeting, content moderation, Instagram recommendations, and Reality Labs' AR/VR systems. The company values rapid iteration, empirical rigor, and engineers who can move from research to production quickly. Their coding bar is high, but the ML system design round is where candidates truly separate themselves.
 
 ## Interview Process
 

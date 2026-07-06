@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Bayesian inference treats model parameters as random variables with probability distributions, updated by data via Bayes' theorem. This page covers priors, likelihoods, and posteriors; conjugate prior families with closed-form solutions; MAP vs full Bayesian estimation; MCMC sampling (Metropolis-Hastings and Gibbs); variational inference as optimization; and the deep connection to VAEs through the ELBO. Bayesian methods provide principled uncertainty quantification that frequentist methods struggle to match.
+Bayesian methods give you principled uncertainty quantification that frequentist methods struggle to match. Rather than producing a single point estimate, they treat model parameters as random variables — data updates their distributions via Bayes' theorem. Conjugate priors yield closed-form updates. When closed forms aren't available, Markov chain Monte Carlo (MCMC) — Metropolis-Hastings, Gibbs — provides asymptotically exact samples, and variational inference offers a fast alternative by turning inference into optimization. The evidence lower bound (ELBO) connects it all the way to deep learning through the variational autoencoder (VAE).
 
 ## Intuition
 
@@ -21,15 +21,17 @@ Bayesian inference treats model parameters as random variables with probability 
 
 ### Prior, Likelihood, and Posterior
 
-Bayes' theorem for continuous parameters:
+Bayes' theorem tells you how to update a belief when new data arrives. The posterior (what you believe after seeing the data) equals the likelihood (how probable the data is under your hypothesis) times the prior (what you believed before), divided by the marginal likelihood:
 
 $$\underbrace{p(\theta \mid \mathcal{D})}_{\text{posterior}} = \frac{\overbrace{p(\mathcal{D} \mid \theta)}^{\text{likelihood}} \cdot \overbrace{p(\theta)}^{\text{prior}}}{\underbrace{p(\mathcal{D})}_{\text{marginal likelihood}}}$$
 
-The **marginal likelihood** (evidence) normalizes:
+The posterior is your updated belief — it captures everything you know about the parameters after seeing the data.
+
+The **marginal likelihood** (evidence) normalizes the posterior so it integrates to one. It averages the likelihood over all possible parameter values, weighted by the prior:
 
 $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta) \, p(\theta) \, d\theta$$
 
-This integral is typically intractable, which is the central computational challenge of Bayesian inference.
+This integral is typically intractable. It's the central computational challenge of Bayesian inference — each new parameter adds another dimension to the integration, which is why we need approximations like MCMC and variational inference.
 
 **Prior choices**:
 - **Uninformative / non-informative**: $p(\theta) \propto 1$ (flat prior), Jeffreys prior $p(\theta) \propto \sqrt{\mathcal{I}(\theta)}$
@@ -42,21 +44,29 @@ A prior $p(\theta)$ is **conjugate** to a likelihood $p(\mathcal{D} \mid \theta)
 
 #### Beta-Binomial
 
-Likelihood: $k$ successes in $n$ Bernoulli trials, parameter $p$.
+The likelihood describes how probable the data is for a given success probability $p$:
 
 $$p(\mathcal{D} \mid p) = \binom{n}{k} p^k (1-p)^{n-k}$$
 
+This gives the probability of seeing exactly $k$ heads in $n$ coin flips if the true probability of heads is $p$.
+
 Prior: $p \sim \text{Beta}(\alpha, \beta)$
 
-Posterior:
+Multiply the likelihood by the Beta prior, and the result stays a Beta — just with updated parameters:
 
 $$p(p \mid \mathcal{D}) \propto p^k(1-p)^{n-k} \cdot p^{\alpha-1}(1-p)^{\beta-1} = p^{\alpha+k-1}(1-p)^{\beta+n-k-1}$$
 
+This is the unnormalized posterior. The normalizing constant is the Beta function, and the normalized result is elegantly simple:
+
 $$\boxed{p \mid \mathcal{D} \sim \text{Beta}(\alpha + k, \, \beta + n - k)}$$
+
+Operationally, you just add successes to $\alpha$ and failures to $\beta$. Suppose your prior is Beta(2, 2) (weakly believing the coin is fair). After 3 heads in 5 flips, the posterior is Beta(5, 4). The posterior mean is 5/9 ≈ 0.56, between the prior mean of 0.5 and the MLE of 0.6.
 
 The posterior mean is a weighted average of prior mean and MLE:
 
 $$\mathbb{E}[p \mid \mathcal{D}] = \frac{\alpha + k}{\alpha + \beta + n} = \underbrace{\frac{\alpha + \beta}{\alpha + \beta + n}}_{\text{prior weight}} \cdot \underbrace{\frac{\alpha}{\alpha + \beta}}_{\text{prior mean}} + \underbrace{\frac{n}{\alpha + \beta + n}}_{\text{data weight}} \cdot \underbrace{\frac{k}{n}}_{\text{MLE}}$$
+
+The weight on the prior depends on $(\alpha + \beta)$ — your prior strength — relative to the sample size $n$. More data means less prior influence.
 
 #### Normal-Normal (Known Variance)
 
@@ -64,37 +74,56 @@ Likelihood: $x_i \sim \mathcal{N}(\mu, \sigma^2)$ with known $\sigma^2$.
 
 Prior: $\mu \sim \mathcal{N}(\mu_0, \tau_0^2)$
 
-Posterior:
+With a Normal prior and Normal likelihood (known variance), the posterior stays Normal — the variance shrinks and the mean shifts toward the data:
 
 $$\mu \mid \mathcal{D} \sim \mathcal{N}(\mu_n, \tau_n^2)$$
 
-where:
+The posterior mean $\mu_n$ and variance $\tau_n^2$ combine prior information with the observed data.
+
+These update formulas tell you exactly how:
 
 $$\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}, \qquad \mu_n = \tau_n^2 \left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$$
+
+| Symbol | Meaning |
+|---|---|
+| $\mu_n$, $\tau_n^2$ | posterior mean and variance |
+| $\mu_0$, $\tau_0^2$ | prior mean and variance |
+| $\bar{x}$ | sample mean of the $n$ observations |
+| $\sigma^2$ | known observation variance |
+
+Run the numbers: prior $\mu \sim \mathcal{N}(0, 4)$, 10 data points with mean 2, $\sigma^2 = 1$. Posterior precision is $1/4 + 10/1 = 10.25$, so $\tau_n^2 \approx 0.098$ and $\mu_n = 0.098 \cdot (0 + 20) \approx 1.95$ — pulled strongly toward the data.
 
 **Precision** (inverse variance) adds: posterior precision = prior precision + $n \times$ data precision. This is the "information accumulation" view — each observation contributes $1/\sigma^2$ of information.
 
 #### Dirichlet-Multinomial
 
+The Dirichlet is the generalization of the Beta from 2 categories to $K$ categories.
+
 For $K$-category data with counts $\mathbf{n} = (n_1, \ldots, n_K)$:
 
 Prior: $\boldsymbol{\pi} \sim \text{Dirichlet}(\boldsymbol{\alpha})$
 
-Posterior:
+Just like Beta-Binomial, but for $K$ categories — the posterior is still Dirichlet, with parameters updated by the observed counts:
 
 $$\boxed{\boldsymbol{\pi} \mid \mathcal{D} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \mathbf{n})}$$
 
-This is the foundation of Bayesian models for categorical data, topic models (LDA), and language model smoothing.
+Operationally, you just add each category's observed count to its corresponding prior parameter. This is the foundation of Bayesian models for categorical data, topic models (LDA), and language model smoothing.
 
 ### MAP vs Full Bayesian
 
-**MAP estimation** collapses the posterior to a point:
+**MAP vs. Full Bayesian**: Maximum a posteriori (MAP) estimation is fast but discards uncertainty; full Bayesian is expensive but gives you calibrated confidence.
+
+MAP finds the single parameter value that maximizes the posterior — the single most plausible guess given the data:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D})$$
 
-**Full Bayesian inference** retains the entire posterior $p(\theta \mid \mathcal{D})$ and integrates over uncertainty when making predictions:
+MAP gives you a point estimate. It discards the shape of the posterior — you lose all uncertainty information.
+
+Full Bayesian inference keeps the entire posterior and averages over it when making predictions:
 
 $$p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta) \, p(\theta \mid \mathcal{D}) \, d\theta$$
+
+Read this as: weigh each possible parameter value by its posterior probability, then average the predictions. Parameters with high posterior probability contribute more.
 
 **When to use each**:
 - **MAP**: High-dimensional parameters, computational constraints, need point estimates (e.g., neural network weights)
@@ -113,11 +142,12 @@ The foundational MCMC algorithm:
 1. Start at $\theta^{(0)}$
 2. For $t = 1, 2, \ldots$:
    - Propose $\theta^* \sim q(\theta^* \mid \theta^{(t)})$ (proposal distribution)
-   - Compute acceptance ratio:
+   - Compute how plausible the proposed $\theta^*$ is relative to the current $\theta^{(t)}$, adjusted by the proposal distribution:
 
    $$\alpha = \min\left(1, \frac{p(\mathcal{D} \mid \theta^*) p(\theta^*)}{p(\mathcal{D} \mid \theta^{(t)}) p(\theta^{(t)})} \cdot \frac{q(\theta^{(t)} \mid \theta^*)}{q(\theta^* \mid \theta^{(t)})}\right)$$
 
-   - Accept: $\theta^{(t+1)} = \theta^*$ with probability $\alpha$; otherwise $\theta^{(t+1)} = \theta^{(t)}$
+   The ratio compares posterior (likelihood × prior) of the proposal and current point. The $q$ term corrects for any asymmetry in the proposal distribution.
+   - Accept: $\theta^{(t+1)} = \theta^*$ with probability $\alpha$; otherwise $\theta^{(t+1)} = \theta^{(t)}$. If the proposed point is more plausible, the chain always moves there. If less plausible, it sometimes still moves — this random exploration is what gives the chain its ability to explore the full posterior.
 
 **Key property**: The chain's stationary distribution is exactly $p(\theta \mid \mathcal{D})$. After a **burn-in** period, samples approximate the posterior.
 
@@ -125,9 +155,11 @@ The foundational MCMC algorithm:
 
 Special case of MH where each variable is sampled conditioned on all others:
 
-For $\theta = (\theta_1, \ldots, \theta_d)$:
+Gibbs updates one coordinate at a time, sampling each from its conditional distribution given the current values of all other coordinates:
 
 $$\theta_j^{(t+1)} \sim p(\theta_j \mid \theta_1^{(t+1)}, \ldots, \theta_{j-1}^{(t+1)}, \theta_{j+1}^{(t)}, \ldots, \theta_d^{(t)}, \mathcal{D})$$
+
+This samples the $j$-th parameter from its distribution given the latest values of every other parameter and the data. You never need to tune a proposal — Gibbs uses the exact conditional distribution, so every sample is accepted.
 
 **Advantage**: No tuning of proposal distribution; acceptance rate is 100%.
 
@@ -139,11 +171,15 @@ Instead of sampling, **variational inference** (VI) turns inference into optimiz
 
 $$\phi^* = \arg\min_\phi \, \text{KL}(q(\theta; \phi) \| p(\theta \mid \mathcal{D}))$$
 
-Since KL involves the intractable posterior, we instead maximize the **Evidence Lower Bound** (ELBO):
+The KL divergence penalizes $q$ for putting probability where the true posterior has none — this drives $q$ to be a conservative approximation.
+
+Because you can't compute the KL directly (it requires the intractable posterior), you maximize a quantity that's equivalent to negative KL plus a constant — the **Evidence Lower Bound** (ELBO):
 
 $$\text{ELBO}(\phi) = \mathbb{E}_{q(\theta;\phi)}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$$
 
-**Derivation**: Start from the log marginal likelihood:
+The ELBO has two parts: the expected log-likelihood (how well the model fits the data, averaged over $q$) minus the KL from prior to variational posterior (a regularizer that keeps $q$ close to the prior).
+
+**Derivation**: Start from the log marginal likelihood, which decomposes into the ELBO plus the KL between $q$ and the true posterior:
 
 $$\log p(\mathcal{D}) = \text{ELBO}(\phi) + \text{KL}(q \| p(\theta \mid \mathcal{D}))$$
 
@@ -153,7 +189,7 @@ Since $\text{KL} \geq 0$, we have $\log p(\mathcal{D}) \geq \text{ELBO}(\phi)$. 
 
 ### Connection to VAEs (ELBO)
 
-The Variational Autoencoder (VAE) applies variational inference to latent variable models. With latent variables $\mathbf{z}$, data $\mathbf{x}$, and an encoder $q(\mathbf{z} \mid \mathbf{x}; \phi)$:
+The Variational Autoencoder (VAE) applies variational inference to latent variable models. The key twist: the variational distribution is conditioned on the input through an encoder network. With latent variables $\mathbf{z}$, data $\mathbf{x}$, and an encoder $q(\mathbf{z} \mid \mathbf{x}; \phi)$:
 
 $$\text{ELBO}(\phi, \theta) = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x};\phi)}[\log p(\mathbf{x} \mid \mathbf{z}; \theta)] - \text{KL}(q(\mathbf{z}\mid\mathbf{x};\phi) \| p(\mathbf{z}))$$
 
@@ -207,15 +243,15 @@ graph TD
 
 ## Key Equations
 
-1. **Bayes' theorem**: $p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta) \, p(\theta)}{p(\mathcal{D})}$
-2. **Beta-Binomial posterior**: $\text{Beta}(\alpha + k, \beta + n - k)$
-3. **Normal-Normal posterior**: $\mu_n = \tau_n^2\!\left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$, $\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}$
-4. **Dirichlet-Multinomial posterior**: $\text{Dir}(\boldsymbol{\alpha} + \mathbf{n})$
-5. **MH acceptance ratio**: $\alpha = \min\!\left(1, \frac{p(\theta^* \mid \mathcal{D}) \, q(\theta^{(t)} \mid \theta^*)}{p(\theta^{(t)} \mid \mathcal{D}) \, q(\theta^* \mid \theta^{(t)})}\right)$
-6. **ELBO**: $\mathcal{L}(\phi) = \mathbb{E}_{q}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$
-7. **ELBO decomposition**: $\log p(\mathcal{D}) = \text{ELBO} + \text{KL}(q \| p(\theta \mid \mathcal{D}))$
-8. **VAE ELBO**: $\mathcal{L} = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x})}[\log p(\mathbf{x}\mid\mathbf{z})] - \text{KL}(q(\mathbf{z}\mid\mathbf{x}) \| p(\mathbf{z}))$
-9. **Posterior predictive**: $p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta) \, p(\theta \mid \mathcal{D}) \, d\theta$
+1. **Bayes' theorem**: $p(\theta \mid \mathcal{D}) = \frac{p(\mathcal{D} \mid \theta) \, p(\theta)}{p(\mathcal{D})}$ — posterior ∝ likelihood × prior, normalized by evidence.
+2. **Beta-Binomial posterior**: $\text{Beta}(\alpha + k, \beta + n - k)$ — add successes to $\alpha$, failures to $\beta$.
+3. **Normal-Normal posterior**: $\mu_n = \tau_n^2\!\left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$, $\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}$ — precisions add; mean is precision-weighted average.
+4. **Dirichlet-Multinomial posterior**: $\text{Dir}(\boldsymbol{\alpha} + \mathbf{n})$ — add category counts to prior parameters.
+5. **MH acceptance ratio**: $\alpha = \min\!\left(1, \frac{p(\theta^* \mid \mathcal{D}) \, q(\theta^{(t)} \mid \theta^*)}{p(\theta^{(t)} \mid \mathcal{D}) \, q(\theta^* \mid \theta^{(t)})}\right)$ — compare relative plausibility, adjust for proposal asymmetry.
+6. **ELBO**: $\mathcal{L}(\phi) = \mathbb{E}_{q}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$ — fit minus regularization.
+7. **ELBO decomposition**: $\log p(\mathcal{D}) = \text{ELBO} + \text{KL}(q \| p(\theta \mid \mathcal{D}))$ — evidence = bound + gap.
+8. **VAE ELBO**: $\mathcal{L} = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x})}[\log p(\mathbf{x}\mid\mathbf{z})] - \text{KL}(q(\mathbf{z}\mid\mathbf{x}) \| p(\mathbf{z}))$ — reconstruction minus latent regularization.
+9. **Posterior predictive**: $p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta) \, p(\theta \mid \mathcal{D}) \, d\theta$ — average predictions over all plausible parameters.
 
 ## Code Implementation
 
@@ -500,10 +536,10 @@ if __name__ == "__main__":
 ## Interview Angle
 
 !!! info "What Interviewers Look For"
-    - **"When would you choose Bayesian over frequentist methods?"** When you have meaningful prior information, need calibrated uncertainty estimates, have small data, or work in safety-critical domains. Frequentist is better for large-scale automated decisions where priors are hard to justify.
+    - **Bayesian vs. frequentist**: Choose Bayesian when you have meaningful prior information, need calibrated uncertainty estimates, have small data, or work in safety-critical domains. Frequentist is better for large-scale automated decisions where priors are hard to justify.
     - **"Explain variational inference"**: Approximate intractable posterior with a tractable family by maximizing ELBO = E_q[log likelihood] - KL(q || prior). Trade exactness for speed — VI is much faster than MCMC.
     - **"What's the ELBO and why does it matter?"** It's a lower bound on the log evidence. Maximizing it simultaneously fits the data (first term) and keeps the approximation close to the prior (second term). It's the training objective for VAEs.
-    - **"Compare MCMC and variational inference"**: MCMC is asymptotically exact but slow; VI is fast but approximate. MCMC for small-scale, VI for large-scale.
+    - **MCMC vs. VI**: MCMC is asymptotically exact but slow; VI is fast but approximate. MCMC for small-scale inference, VI for large-scale problems.
     - **"What's a conjugate prior and why is it useful?"** A prior that yields a posterior in the same family, enabling closed-form updates without integration. Beta-Binomial, Normal-Normal, Dirichlet-Multinomial are the big three.
 
 ## Common Follow-Up Questions

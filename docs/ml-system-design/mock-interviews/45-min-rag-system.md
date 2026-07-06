@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 ---
 # 45-Min Walkthrough: RAG Knowledge Assistant
 
-A timed, minute-by-minute script simulating a real 45-minute ML system design interview for a Retrieval-Augmented Generation (RAG) knowledge assistant at an enterprise.
+This timed, minute-by-minute script simulates a real 45-minute ML system design interview for a Retrieval-Augmented Generation (RAG) knowledge assistant at an enterprise.
 
 ## Scenario
 
@@ -552,11 +552,11 @@ We'd track user ratings (thumbs up/down) and monitor response time. If ratings d
 
 ## Common Mistakes
 
-1. **Naive chunking**: Fixed-size token splitting without considering document structure breaks context mid-sentence. Use recursive or document-aware chunking.
+1. **Naive chunking**: Fixed-size token splitting without considering document structure breaks context mid-sentence. Use recursive or document-aware chunking — the setup cost pays off in retrieval quality.
 
 2. **No hybrid search**: Vector search alone misses exact keyword matches (important for names, acronyms, technical terms). Combine with BM25.
 
-3. **No re-ranking**: Top-K vector search returns relevant but not necessarily the best chunks. A cross-encoder re-ranker on the top 50 significantly improves quality.
+3. **No re-ranking**: Top-K vector search returns relevant but not necessarily the best chunks. A cross-encoder re-ranker on the top 50 adds latency but significantly improves quality — a worthwhile trade-off for enterprise accuracy needs.
 
 4. **Ignoring access control**: Leaking restricted documents in the LLM context is a security violation. Enforce ACL as a pre-filter in the vector DB query.
 
@@ -564,9 +564,9 @@ We'd track user ratings (thumbs up/down) and monitor response time. If ratings d
 
 6. **No query understanding**: Complex queries need decomposition. "Compare X and Y" requires different retrieval than "What is X?" Handle this before retrieval.
 
-7. **Using cloud APIs for internal data**: Sending internal documents to OpenAI's API may violate data policies. Use self-hosted models for sensitive data.
+7. **Using cloud APIs for internal data**: Sending internal documents to OpenAI's API may violate data policies. Use self-hosted models for sensitive data — the cost premium buys data residency.
 
-8. **No caching**: LLM calls are expensive. Caching common queries can reduce costs by 20-30% and improve latency.
+8. **No caching**: LLM calls are expensive. Caching common queries can reduce costs by 20-30% and improve latency — the trade-off is staleness risk, so expire aggressively for time-sensitive data.
 
 9. **No monitoring for faithfulness**: If you don't measure hallucination rate, you can't catch it. Automated faithfulness scoring should run weekly.
 
@@ -613,7 +613,7 @@ We'd track user ratings (thumbs up/down) and monitor response time. If ratings d
 
 1. **Chunking is the most important decision**: How you split documents determines retrieval quality. Recursive or document-aware chunking with proper metadata beats naive fixed-size splitting.
 
-2. **Hybrid search is essential**: Vector search for semantic understanding + BM25 for exact keyword matching. Neither alone is sufficient for enterprise search.
+2. **Hybrid search is essential**: Use vector search for semantic understanding and BM25 for exact keyword matching. Neither alone is sufficient for enterprise search.
 
 3. **Re-ranking is cheap and high-impact**: A cross-encoder re-ranker on the top 50 retrieved chunks significantly improves generation quality with minimal latency cost.
 

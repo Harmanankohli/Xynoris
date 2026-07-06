@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Probability distributions are the building blocks of statistical modeling and machine learning. This page surveys the essential discrete and continuous distributions, their moments, the exponential family unifying framework, the Central Limit Theorem, and conjugate prior relationships — giving you the vocabulary to model virtually any ML problem.
+Probability distributions are shape descriptions for uncertainty. Most ML models don't invent new distributions — they combine a small set of well-understood ones: Bernoulli for binary outcomes, Gaussian for continuous measurements, Poisson for counts. The exponential family unifies many of these under a single framework with nice properties (conjugate priors, sufficient statistics, convex MLE). The Central Limit Theorem makes the Gaussian the default approximation for averages and estimators.
 
 ## Intuition
 
@@ -23,69 +23,116 @@ Probability distributions are the building blocks of statistical modeling and ma
 
 #### Bernoulli
 
-Models a single binary trial with success probability $p$:
+Models a single binary trial with success probability $p$ — the simplest possible distribution:
 
 $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
+
+| Symbol | Meaning |
+|---|---|
+| $p$ | probability of success |
+| $x$ | outcome (1 = success, 0 = failure) |
 
 - **Mean**: $\mathbb{E}[X] = p$
 - **Variance**: $\text{Var}(X) = p(1-p)$
 - **Use case**: Single coin flip, logistic regression output
 
+If $p = 0.7$, then $P(X=1) = 0.7$ and $P(X=0) = 0.3$.
+
 #### Binomial
 
-Number of successes in $n$ independent Bernoulli trials:
+Number of successes in $n$ independent Bernoulli trials — the coin flip count distribution:
 
 $$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
+
+| Symbol | Meaning |
+|---|---|
+| $n$ | number of trials |
+| $k$ | number of successes |
+| $p$ | success probability per trial |
 
 - **Mean**: $\mathbb{E}[X] = np$
 - **Variance**: $\text{Var}(X) = np(1-p)$
 - **Use case**: A/B test click counts, quality control
 
+Flip a fair coin 10 times. The probability of exactly 7 heads is $\binom{10}{7}(0.5)^7(0.5)^3 \approx 0.117$.
+
 #### Categorical
 
-Generalization of Bernoulli to $K$ outcomes:
+Generalization of Bernoulli to $K$ outcomes — the multi-class one-hot distribution:
 
 $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
+
+| Symbol | Meaning |
+|---|---|
+| $k$ | outcome index |
+| $p_k$ | probability of outcome $k$ |
 
 - **Mean**: Not directly defined (label encoding needed)
 - **Use case**: Classification targets, softmax outputs
 
 #### Multinomial
 
-Generalization of Binomial to $K$ categories over $n$ trials:
+Generalization of Binomial to $K$ categories over $n$ trials — the count vector distribution:
 
 $$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
+
+| Symbol | Meaning |
+|---|---|
+| $x_k$ | count of outcome $k$ |
+| $p_k$ | probability of outcome $k$ |
+| $n$ | total trials |
 
 - **Mean**: $\mathbb{E}[X_k] = np_k$
 - **Use case**: Word counts in NLP, dice rolls
 
+Roll a fair 6-sided die 12 times. The probability of each face appearing exactly twice is $\frac{12!}{2!^6} (1/6)^{12} \approx 0.0035$.
+
 #### Poisson
 
-Models count data with rate parameter $\lambda$:
+Models count data with rate parameter $\lambda$ — the "events per interval" distribution:
 
 $$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
+
+| Symbol | Meaning |
+|---|---|
+| $\lambda$ | average event rate |
+| $k$ | number of events |
 
 - **Mean**: $\mathbb{E}[X] = \lambda$
 - **Variance**: $\text{Var}(X) = \lambda$ (mean = variance, equidispersion)
 - **Use case**: Event counts per time interval, website visits
 
+A website gets 5 visits per minute on average. The probability of exactly 8 visits in a minute is $\frac{5^8 e^{-5}}{8!} \approx 0.065$.
+
 #### Geometric
 
-Number of trials until first success:
+Number of trials until first success — the waiting time distribution:
 
 $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
+
+| Symbol | Meaning |
+|---|---|
+| $p$ | success probability per trial |
+| $k$ | trial number of first success |
 
 - **Mean**: $\mathbb{E}[X] = 1/p$
 - **Variance**: $\text{Var}(X) = (1-p)/p^2$
 - **Use case**: Waiting time modeling, memoryless processes
 
+For a fair coin ($p=0.5$), the expected number of flips to see the first heads is $1/0.5 = 2$. The variance is $(0.5)/(0.25) = 2$.
+
 ### Continuous Distributions
 
 #### Gaussian (Normal)
 
-The workhorse of statistics and ML:
+The workhorse of statistics and ML — maximum entropy among distributions with fixed mean and variance:
 
 $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
+
+| Symbol | Meaning |
+|---|---|
+| $\mu$ | mean (center) |
+| $\sigma^2$ | variance (spread) |
 
 - **Mean**: $\mu$
 - **Variance**: $\sigma^2$
@@ -97,24 +144,38 @@ $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{
 
 where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
 
+For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lies within $[-1, 1]$, 95% within $[-2, 2]$, and 99.7% within $[-3, 3]$.
+
 #### Uniform
 
-Equal probability over $[a, b]$:
+Equal probability over $[a, b]$ — the "completely uninformative" continuous distribution:
 
 $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
+
+| Symbol | Meaning |
+|---|---|
+| $a, b$ | interval bounds |
+| $\mathbf{1}$ | indicator function |
 
 - **Mean**: $(a+b)/2$
 - **Variance**: $(b-a)^2/12$
 
 #### Exponential
 
-Time between events in a Poisson process:
+Time between events in a Poisson process — the memoryless waiting distribution:
 
 $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
+
+| Symbol | Meaning |
+|---|---|
+| $\lambda$ | rate parameter |
+| $x$ | waiting time |
 
 - **Mean**: $1/\lambda$
 - **Variance**: $1/\lambda^2$
 - **Key property**: Memoryless: $P(X > s + t \mid X > s) = P(X > t)$
+
+If buses arrive at rate $\lambda = 0.1$ per minute (one every 10 min on average), the probability of waiting more than 15 minutes is $e^{-0.1 \cdot 15} \approx 0.223$.
 
 #### Beta
 
@@ -124,9 +185,16 @@ $$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alph
 
 where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
 
+| Symbol | Meaning |
+|---|---|
+| $\alpha, \beta$ | shape parameters |
+| $B(\alpha, \beta)$ | Beta function (normalizer) |
+
 - **Mean**: $\alpha / (\alpha + \beta)$
 - **Variance**: $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$
 - **Use case**: Prior for probabilities, Bayesian A/B testing
+
+Beta(2, 2) is centered at 0.5 and spread out (weak belief in a fair coin). Beta(50, 50) is also centered at 0.5 but much tighter (strong belief). Beta(1, 1) = Uniform(0, 1).
 
 #### Gamma
 
@@ -134,21 +202,30 @@ Distribution over positive reals, conjugate prior for Poisson rate:
 
 $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
 
+| Symbol | Meaning |
+|---|---|
+| $\alpha$ | shape parameter |
+| $\beta$ | rate parameter |
+| $\Gamma(\alpha)$ | Gamma function |
+
 - **Mean**: $\alpha / \beta$
 - **Variance**: $\alpha / \beta^2$
 - **Special cases**: $\text{Gamma}(1, \lambda) = \text{Exp}(\lambda)$; $\text{Gamma}(k/2, 1/2) = \chi^2_k$
 
+Gamma(2, 1) has mean 2. Gamma(10, 5) has mean 2 but is more concentrated (lower variance).
+
 ### The Exponential Family
 
-Many common distributions belong to the **exponential family**, which can be written in canonical form:
+Many common distributions belong to the **exponential family**, unified by a canonical form where the sufficient statistics and natural parameters factor cleanly:
 
 $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
 
-where:
-- $\boldsymbol{\eta}$: natural (canonical) parameters
-- $\mathbf{T}(x)$: sufficient statistics
-- $A(\boldsymbol{\eta})$: log-partition function (normalizer)
-- $h(x)$: base measure
+| Symbol | Meaning |
+|---|---|
+| $\boldsymbol{\eta}$ | natural (canonical) parameters |
+| $\mathbf{T}(x)$ | sufficient statistics |
+| $A(\boldsymbol{\eta})$ | log-partition function (normalizer) |
+| $h(x)$ | base measure |
 
 | Distribution | $\eta$ | $T(x)$ | $A(\eta)$ |
 |---|---|---|---|
@@ -172,11 +249,11 @@ The **moment generating function** (MGF) $M_X(t) = \mathbb{E}[e^{tX}]$ uniquely 
 
 ### Central Limit Theorem (CLT)
 
-Let $X_1, X_2, \ldots$ be i.i.d. with mean $\mu$ and variance $\sigma^2$. Then:
+The CLT says sample means converge to a Gaussian regardless of the underlying distribution — this is why the Gaussian is everywhere:
 
 $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
 
-where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$.
+where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
 
 **Implications for ML**:
 - Justifies Gaussian assumptions for averages and estimators
@@ -444,4 +521,4 @@ if __name__ == "__main__":
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "What is the relationship between the Poisson and Exponential distributions?", "options": ["They are the same distribution with different parameters", "Poisson counts events in a fixed interval; Exponential models time between events in a Poisson process", "Exponential is the continuous limit of Poisson", "They are conjugate priors for each other"], "correct": 1, "explanation": "If events follow a Poisson(λ) process (counting events per interval), the inter-event times follow an Exponential(λ) distribution. Poisson is discrete (counts); Exponential is continuous (waiting times). They model the same process from different perspectives."}, {"question": "Why is the Gaussian distribution considered the maximum entropy distribution among distributions with fixed mean and variance?", "options": ["It has the thinnest tails of any distribution", "It makes the fewest assumptions beyond the specified mean and variance, assigning the most spread-out probability mass possible", "It is the only distribution that can be parameterized by mean and variance", "It is the most computationally tractable distribution"], "correct": 1, "explanation": "Maximum entropy means the Gaussian is the \"least informative\" or most spread-out distribution consistent with fixed first and second moments. This is why it appears naturally as the default assumption when only mean and variance are known — it encodes minimal additional structure."}, {"question": "What condition must hold for the classical Central Limit Theorem to apply?", "options": ["The data must be normally distributed", "The data must be i.i.d. with finite variance", "The sample size must be at least 30", "The data must be symmetric"], "correct": 1, "explanation": "The CLT requires i.i.d. random variables with finite mean and variance. The sample mean converges to a Gaussian regardless of the underlying distribution. For heavy-tailed distributions with infinite variance (e.g., Cauchy), the classical CLT fails and the Generalized CLT applies instead."}, {"question": "What is the conjugate prior for a Multinomial likelihood?", "options": ["Beta distribution", "Gamma distribution", "Dirichlet distribution", "Normal distribution"], "correct": 2, "explanation": "The Dirichlet distribution is the conjugate prior for the Multinomial likelihood. With prior Dir(α) and observed counts n = (n_1, ..., n_K), the posterior is Dir(α + n). This is foundational for topic models like LDA and language model smoothing."}, {"question": "Which distribution is the special case of Gamma when the shape parameter α = 1?", "options": ["Beta distribution", "Chi-squared distribution", "Exponential distribution", "Normal distribution"], "correct": 2, "explanation": "Gamma(1, λ) = Exponential(λ). More generally, Gamma(k/2, 1/2) = Chi-squared with k degrees of freedom. Gamma models the sum of α independent Exponential random variables, making it a flexible distribution over positive reals."}]'></div>
+<div class="quiz" data-questions='[{"question": "What is the relationship between the Poisson and Exponential distributions?", "options": ["They are the same distribution with different parameters", "Poisson counts events in a fixed interval; Exponential models time between events in a Poisson process", "Exponential is the continuous limit of Poisson", "They are conjugate priors for each other"], "correct": 1, "explanation": "If events follow a Poisson(λ) process (counting events per interval), the inter-event times follow an Exponential(λ) distribution. Poisson is discrete (counts); Exponential is continuous (waiting times). They model the same process from different perspectives."}, {"question": "Why is the Gaussian distribution considered the maximum entropy distribution among distributions with fixed mean and variance?", "options": ["It has the thinnest tails of any distribution", "It makes the fewest assumptions beyond the specified mean and variance, assigning the most spread-out probability mass possible", "It is the only distribution that can be parameterized by mean and variance", "It is the most computationally tractable distribution"], "correct": 1, "explanation": "Maximum entropy means the Gaussian is the \"least informative\" or most spread-out distribution consistent with fixed first and second moments. This is why it appears naturally as the default assumption when only mean and variance are known — it encodes minimal additional structure."}, {"question": "What condition must hold for the classical Central Limit Theorem to apply?", "options": ["The data must be normally distributed", "The data must be i.i.d. with finite variance", "The sample size must be at least 30", "The data must be symmetric"], "correct": 1, "explanation": "The CLT requires i.i.d. random variables with finite mean and variance. The sample mean converges to a Gaussian regardless of the underlying distribution. For heavy-tailed distributions with infinite variance (e.g., Cauchy), the classical CLT does not apply — the Generalized CLT involving stable distributions is needed instead."}, {"question": "What is the exponential family and why does it matter for ML?", "options": ["It is a family of exponential distributions only", "It is a unified framework for distributions that admit conjugate priors, sufficient statistics, and convex MLE", "It describes only discrete distributions", "It is a method for computing expectations"], "correct": 1, "explanation": "The exponential family includes most common distributions (Bernoulli, Gaussian, Poisson, etc.) in a single canonical form p(x|η) = h(x)exp(ηᵀT(x) - A(η)). Membership in this family guarantees nice properties: conjugate priors exist, natural sufficient statistics simplify inference, and the log-likelihood is convex, making MLE tractable."}]'></div>

@@ -37,23 +37,33 @@ Project vectors onto random hyperplanes. Vectors on the same side of a hyperplan
 
 ### HNSW (Hierarchical Navigable Small World)
 
-Build a multi-layer graph where each node connects to nearby nodes. Search starts at the top layer (long-range links) and descends, refining the neighborhood at each level. Like a skip list for high-dimensional space.
+Build a multi-layer graph where each node connects to nearby nodes. Search starts at the top layer (long-range links) and descends, refining the neighborhood at each level. Upper layers provide long-range connections (like highways); lower layers provide short-range ones (like local streets).
 
 ## Key Equations
 
 **Cosine similarity:**
 
+Cosine similarity measures the angle between two vectors, ignoring their magnitude.
+
 $$\text{cosine}(a, b) = \frac{a \cdot b}{\|a\| \cdot \|b\|}$$
+
+A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
 
 **L2 distance:**
 
+L2 distance measures the straight-line distance between two points in vector space.
+
 $$\text{L2}(a, b) = \sqrt{\sum_i (a_i - b_i)^2}$$
+
+This is the Euclidean distance from geometry, generalized to d dimensions.
 
 **LSH hash function:**
 
+The hash function projects a vector onto a random hyperplane and records which side it lands on.
+
 $$h(v) = \text{sign}(r \cdot v)$$
 
-where $r$ is a random hyperplane normal.
+where $r$ is a random hyperplane normal. Positive means one side of the hyperplane; negative means the other.
 
 **HNSW search:** Greedy beam search through layers, expanding neighbors at each layer.
 
@@ -551,7 +561,7 @@ The simplest approach: compute the distance from the query to every vector, sort
 
 Random hyperplanes partition the space. Vectors on the same side of all hyperplanes get the same hash code and land in the same bucket. During search, we hash the query, look up the matching bucket, and only compare against those vectors. We also probe nearby buckets (flipping one bit at a time) to improve recall.
 
-The key parameter is the number of hyperplanes. More hyperplanes = smaller buckets = faster search but lower recall. Fewer hyperplanes = larger buckets = slower search but higher recall.
+**Accuracy vs. Speed**: More hyperplanes produce smaller buckets — faster search but lower recall. Fewer hyperplanes create larger buckets — slower search but higher recall. Tune this to your latency budget.
 
 ### 3. HNSW
 
@@ -593,7 +603,7 @@ where $N$ = dataset size, $d$ = dimension, $B$ = number of hash bits, $M$ = max 
 ## Common Follow-Up Questions
 
 - **Q: Why not just use brute force with numpy?**
-  A: For 1M vectors at 768 dimensions, brute force takes ~10ms per query. HNSW takes ~0.1ms. At 1000 QPS, that's the difference between 10 servers and 1 server.
+  A: For 1M vectors at 768 dimensions, brute force takes ~10ms per query. HNSW takes ~0.1ms. At 1000 queries per second (QPS), that's the difference between 10 servers and 1 server.
 
 - **Q: How does this relate to FAISS?**
   A: FAISS (Facebook AI Similarity Search) implements brute force, IVF (inverted file index), HNSW, and PQ in optimized C++/CUDA. It's the gold standard for vector search. Our numpy implementations capture the same ideas.
@@ -614,7 +624,7 @@ where $N$ = dataset size, $d$ = dimension, $B$ = number of hash bits, $M$ = max 
 ## Connections
 
 - **Prerequisite:** [LoRA Layer](lora-layer.md) — fine-tuned models produce the embeddings searched over
-- **Related:** [BPE Tokenizer](bpe-tokenizer.md) — text gets tokenized before embedding
+- **Related:** [BPE Tokenizer](bpe-tokenizer.md) — tokenization converts text to tokens before embedding
 - **Next:** [Attention Mechanism](../../coding/implement-from-scratch/attention-mechanism.md) — cross-attention in RAG uses retrieved vectors
 
 ## Knowledge Check

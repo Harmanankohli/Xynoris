@@ -14,7 +14,7 @@ GNNs generalize neural networks to graph-structured data by iteratively aggregat
 
 ## TL;DR
 
-Graph Neural Networks operate on graphs — collections of nodes connected by edges. They learn node, edge, and graph-level representations through message passing: each node aggregates features from its neighbors, combines them with its own features, and updates its representation. This process repeats for multiple layers, allowing information to propagate across the graph. GNNs are the standard architecture for tasks where data has irregular, non-Euclidean structure.
+Graph Neural Networks are what you use when your data isn't a grid or sequence — molecules, social networks, knowledge graphs, code ASTs. They learn representations through message passing: each node aggregates features from its neighbors, combines them with its own, and updates. Multiple layers let information propagate across the graph, making GNNs the standard for irregular, non-Euclidean data.
 
 ## Intuition
 
@@ -84,12 +84,9 @@ GAT extends multi-head attention to graphs — each attention head computes inde
 ### GraphSAGE
 
 GraphSAGE (Sample and Aggregate) uses neighborhood sampling and aggregation functions designed for inductive learning (generalizing to unseen nodes):
-
 $$h_{\mathcal{N}(i)}^{(l)} = \text{AGG}(\{h_j^{(l)} : j \in \mathcal{S}(i)\})$$
 
-
-
-
+Then it concatenates the aggregated neighbor representation with the node's own features and applies a linear transformation and nonlinearity:
 
 $$h_i^{(l+1)} = \sigma(W^{(l)} [h_i^{(l)} \| h_{\mathcal{N}(i)}^{(l)}])$$
 
@@ -135,6 +132,8 @@ A critical issue with deep GNNs: as the number of layers increases, all node rep
 
 ### GCN Layer
 
+The GCN layer applies a normalized adjacency to propagate and transform node features:
+
 $$H^{(l+1)} = \sigma(\hat{A} H^{(l)} W^{(l)})$$
 
 where $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$ is the normalized adjacency with self-loops.
@@ -147,7 +146,11 @@ where $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$ is the normalized 
 
 ### GAT Attention Coefficient
 
+GAT computes a normalized attention weight for each neighbor using a learned attention vector:
+
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_k]))}$$
+
+This self-attention over neighbors lets each node focus on the most relevant connections:
 
 ### Weisfeiler-Leman (WL) Test
 
@@ -155,17 +158,19 @@ The 1-WL test iteratively refines node labels by aggregating neighbor labels. A 
 
 ### Parameters per GNN Layer
 
+Each GNN variant has a distinct parameter count based on its architecture:
+
 $$\text{GCN: } d_l \times d_{l+1}$$
 
-
-
+GAT adds extra parameters for the learned attention mechanism:
 
 $$\text{GAT: } d_l \times d_{l+1} + 2d_{l+1} \text{ (per head)}$$
 
-
-
+MPNN parameter count depends on the chosen message and update functions:
 
 $$\text{MPNN: depends on } \phi \text{ and } \psi$$
+
+Now let us implement these architectures in code:
 
 ## Code Implementation
 

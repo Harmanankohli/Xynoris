@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A vector database stores high-dimensional vectors (embeddings) and supports fast approximate nearest neighbor (ANN) search. In RAG, it's the retrieval engine: you embed your documents, store them, and at query time find the most similar vectors. The main systems are **Pinecone** (managed SaaS), **Weaviate** (hybrid search built-in), **Qdrant** (open-source, high-performance), **pgvector** (Postgres extension), and **FAISS** (Meta's in-memory library, not a database). Key tradeoffs: latency, cost, filtering capability, and operational complexity.
+Vector databases make approximate nearest neighbor search fast enough for production RAG — you can search millions of vectors in milliseconds. The choice between Pinecone, Weaviate, Qdrant, pgvector, and FAISS depends on your latency, cost, filtering, and operational complexity constraints. There's no single best option; the right choice depends on your team's infrastructure and scaling needs.
 
 ## Intuition
 
@@ -86,6 +86,8 @@ $$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
 **PQ compression ratio**: If each sub-vector is quantized to 8 bits and there are $M$ sub-vectors:
 
 $$\text{compressed size} = M \text{ bytes per vector (vs. } 4D \text{ bytes for float32)}$$
+
+Product quantization compresses vectors by encoding sub-vector residuals into compact codes.
 
 ## Code Implementation
 

@@ -15,7 +15,7 @@ Labeling data is expensive. Active learning selects the most informative samples
 
 ## TL;DR
 
-Active learning iteratively selects the most informative unlabeled samples for human annotation. Common strategies: uncertainty sampling (label what the model is least sure about), margin sampling (label where the top-two predictions are closest), and query-by-committee (label where multiple models disagree). In practice, active learning works well for moderate-sized pools with clear uncertainty signals but fails when the pool is too large, the model is poorly calibrated, or annotation cost varies across samples. Weak supervision (Snorkel-style) uses labeling functions — heuristic rules, pattern matches, and external resources — to generate noisy labels programmatically. A label model learns the accuracies and correlations of labeling functions, then produces probabilistic labels. LLMs have changed the economics: GPT-4/Claude can label data at near-human quality for a fraction of the cost, making weak supervision via LLMs the dominant approach for many tasks.
+Labeling is the bottleneck in supervised ML, and two strategies break it open: active learning (label the most informative samples) and weak supervision (programmatic labeling via heuristics and LLMs). Active learning strategies — uncertainty sampling, margin sampling, query-by-committee — work well for moderate-sized pools but fail when the model is poorly calibrated. Weak supervision uses labeling functions (heuristic rules, pattern matches) to generate noisy labels programmatically, with a label model that learns their accuracies and correlations. LLMs have changed the economics: GPT-4/Claude label at near-human quality for a fraction of human cost.
 
 ## Intuition
 
@@ -193,17 +193,31 @@ Active learning and weak supervision are tools in the data-centric toolkit — t
 
 ### Uncertainty Sampling (Entropy)
 
+Select samples where the model's predicted class distribution has the highest entropy:
+
 $$x^* = \argmax_{x \in U} -\sum_c p(y=c|x) \log p(y=c|x)$$
+
+High entropy means the model is unsure — labeling these samples is most informative.
 
 ### Margin Sampling
 
+Margin sampling looks at the gap between the top-two class probabilities:
+
 $$x^* = \argmin_{x \in U} (p(y_1|x) - p(y_2|x))$$
+
+A small margin means the model can't distinguish between the top choices.
 
 ### Label Model (Naive Bayes assumption)
 
+The label model combines sparse, noisy LF outputs into a single probabilistic label for each example. Under a Naive Bayes assumption, the LFs are treated as conditionally independent given the true label:
+
 $$P(y | \Lambda) \propto P(y) \prod_{i: \lambda_i \neq -1} P(\lambda_i | y)$$
 
+Aggregating multiple noisy LFs yields a training label that's more reliable than any single one.
+
 ### Expected Model Change
+
+Expected model change selects samples whose gradient magnitude is largest.
 
 $$x^* = \argmax_{x \in U} \left\|\nabla_\theta \mathcal{L}(\theta; x, \hat{y})\right\|$$
 

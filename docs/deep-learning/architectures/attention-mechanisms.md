@@ -14,7 +14,7 @@ Attention allows models to dynamically focus on relevant parts of the input when
 
 ## TL;DR
 
-Attention computes a weighted sum of values, where the weights are determined by the compatibility between queries and keys. Dot-product attention is the dominant variant in modern architectures. Self-attention lets a sequence attend to itself; cross-attention lets one sequence attend to another. Multi-head attention runs multiple attention operations in parallel to capture different types of relationships.
+Attention replaces the fixed-size bottleneck — instead of compressing everything into one vector, it lets every token dynamically retrieve from every other token. It computes a weighted sum of values, where the weights come from compatibility between queries and keys. Self-attention lets a sequence attend to itself; cross-attention bridges between sequences. Multi-head attention runs multiple independent operations in parallel, capturing different relationship types simultaneously.
 
 ## Intuition
 
@@ -31,11 +31,11 @@ All attention mechanisms share a common structure. Given:
 - **Keys** $K$: what we're matching against
 - **Values** $V$: what we want to retrieve
 
-The attention output is:
+Attention computes a weighted sum over all positions — the weight each position gets depends on how relevant it is to the current query. The output is:
 
 $$\text{Attention}(Q, K, V) = \sum_i \alpha_i v_i$$
 
-where $\alpha_i$ are attention weights computed from the query-key compatibility. The different attention variants differ in how they compute this compatibility.
+The weights $\alpha_i$ come from comparing each query against each key, and the sum blends the values accordingly. Different attention variants compute this compatibility differently.
 
 ### Dot-Product Attention
 
@@ -75,6 +75,8 @@ Weighted sum:
 Used in the original seq2seq attention paper. Computes compatibility with a small feed-forward network:
 
 $$e_{ij} = v^T \tanh(W_a s_{i-1} + U_a h_j)$$
+
+We normalize these scores across all encoder positions with a softmax to get the attention weights:
 
 $$\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_k \exp(e_{ik})}$$
 
@@ -137,6 +139,8 @@ Instead of one attention operation with dimension $d_{\text{model}}$, run $h$ pa
 
 $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) W^O$$
 
+Each head computes its own attention using separate learned projections:
+
 $$\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
 
 **Multi-head dimensions:**
@@ -160,6 +164,8 @@ Output projection:
 
 $$\text{GQA: } h_q \text{ query heads, } h_{kv} \text{ key-value heads (} h_{kv} < h_q \text{)}$$
 
+This reduces memory and speeds inference while preserving most of the expressivity of full multi-head attention.
+
 ### Attention Patterns
 
 Different heads learn different attention patterns:
@@ -173,9 +179,15 @@ Different heads learn different attention patterns:
 
 ### Scaled Dot-Product Attention
 
+The core attention equation computes a weighted sum where the weights come from scaled dot-product similarity:
+
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
+In per-position form, this gives the attention weight from query position $i$ to key position $j$:
+
 ### Attention Score Computation
+
+This computes the normalized similarity between each query and every key:
 
 $$\alpha_{ij} = \frac{\exp(q_i^T k_j / \sqrt{d_k})}{\sum_{l=1}^{n} \exp(q_i^T k_l / \sqrt{d_k})}$$
 
@@ -188,11 +200,15 @@ $$\alpha_{ij} = \frac{\exp(q_i^T k_j / \sqrt{d_k})}{\sum_{l=1}^{n} \exp(q_i^T k_
 
 ### Cross-Attention Output
 
+Each output position is the weighted combination of all encoder values:
+
 $$o_i = \sum_{j=1}^{n} \alpha_{ij} v_j$$
 
 where $\alpha_{ij}$ depends on the query from the decoder position $i$ and all encoder keys.
 
 ### Number of Attention Parameters
+
+The total parameter count comes from all the projection matrices:
 
 $$\text{Params} = h \times (d_{\text{model}} \times d_k + d_{\text{model}} \times d_k + d_{\text{model}} \times d_v) + d_{\text{model}}^2$$
 

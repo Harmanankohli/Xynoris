@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Diffusion models generate data by learning to reverse a gradual noising process. The **forward process** adds Gaussian noise over $T$ steps until the data becomes pure noise. The **reverse process** learns to denoise step-by-step, recovering clean data from noise. **DDPM** (Denoising Diffusion Probabilistic Models) formalized this with a tractable training objective — predict the noise added at each step. **Latent diffusion** (Stable Diffusion) operates in a compressed latent space via a VAE, making high-resolution generation practical. **U-Net** was the original denoiser backbone; **DiT** (Diffusion Transformer) replaces it with a Transformer. **Classifier-free guidance** trades diversity for fidelity by interpolating between conditional and unconditional predictions.
+Diffusion models generate data by learning to reverse a gradual noising process. The **forward process** adds noise until data becomes pure noise; the **reverse process** learns to denoise step-by-step. **DDPM** formalized this with a tractable training objective. **Latent diffusion** (Stable Diffusion) operates in a compressed latent space via a VAE. **Classifier-free guidance** trades diversity for fidelity by interpolating between conditional and unconditional predictions.
 
 ## Intuition
 
@@ -25,21 +25,23 @@ The key insight: it's easier to learn small denoising steps than to generate a c
 
 ### Forward Process (Diffusion)
 
-Starting from clean data $\mathbf{x}_0$, we add noise progressively:
+Starting from clean data $\mathbf{x}_0$, we add noise progressively.
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\,\mathbf{x}_{t-1},\, \beta_t \mathbf{I})$$
 
-where $\beta_t$ is the noise schedule. Using the reparameterization trick, we can jump directly to any timestep:
+The noise schedule $\beta_t$ controls how much noise is added at each step. Using the reparameterization trick, we can jump directly to any timestep:
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0,\, (1 - \bar{\alpha}_t)\mathbf{I})$$
 
-where $\alpha_t = 1 - \beta_t$ and $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise.
+The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha_t = 1 - \beta_t$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise. This closed-form forward process lets us train without simulating every step.
 
 ### Reverse Process (Denoising)
 
 The model learns $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, which approximates the intractable reverse conditional $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$. DDPM parameterizes this as:
 
 $$p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \mathbf{I})$$
+
+The model predicts the mean of the reverse distribution at each timestep.
 
 ### DDPM Training Objective
 
@@ -125,6 +127,8 @@ $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \empt
 
 **Fréchet Inception Distance (FID)** — generation quality metric:
 $$\text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
+
+FID compares the feature distributions of real and generated images using a pretrained Inception network.
 
 ## Code Implementation
 

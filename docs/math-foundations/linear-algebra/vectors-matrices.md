@@ -25,25 +25,27 @@ A vector $\mathbf{v} \in \mathbb{R}^n$ is an ordered list of $n$ real numbers. G
 
 A **vector space** $V$ over $\mathbb{R}$ is a set closed under addition and scalar multiplication. A **subspace** is a subset of $V$ that is itself a vector space.
 
-**Linear independence**: Vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent if the only solution to
+**Linear independence**: A set of vectors is independent if none of them is a combination of the others. Formally, vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent when the only weighted sum that gives the zero vector is the all-zeros weighting:
 
 $$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
 
-is $c_1 = c_2 = \cdots = c_k = 0$. If any non-trivial combination yields $\mathbf{0}$, the vectors are **linearly dependent** — one can be written as a combination of the others.
+Here $c_1, \dots, c_k$ are scalars (real numbers). If any non-trivial combination yields zero, the vectors are **linearly dependent** — one can be written as a combination of the others. For example, $\mathbf{v}_1 = [1, 0]$, $\mathbf{v}_2 = [2, 0]$ are dependent because $2\mathbf{v}_1 - \mathbf{v}_2 = \mathbf{0}$.
 
-**Span**: The span of $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ is the set of all linear combinations:
+**Span**: The span of $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ is the set of all points reachable by linear combinations:
 
 $$\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_k) = \left\{ \sum_{i=1}^k c_i \mathbf{v}_i \;\middle|\; c_i \in \mathbb{R} \right\}$$
+
+Read this as: slide the scalars $c_i$ over all real numbers, and collect every point you can land on. If the vectors span the whole space, you can reach anywhere.
 
 **Basis**: A basis is a linearly independent set that spans the entire space. Every basis of $\mathbb{R}^n$ has exactly $n$ vectors.
 
 ### Matrix Operations
 
-**Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$:
+**Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, each entry of the product is a dot product between a row of $\mathbf{A}$ and a column of $\mathbf{B}$:
 
 $$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
 
-The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
+Operationally, the entry at position $(i,j)$ multiplies row $i$ of $\mathbf{A}$ against column $j$ of $\mathbf{B}$ term-by-term and sums them up. The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
 
 **Transpose**: $(\mathbf{A}^\top)_{ij} = A_{ji}$. Key properties:
 
@@ -56,25 +58,29 @@ The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}
 
 ### Norms
 
-Norms measure the "size" of vectors and matrices.
+Norms measure the "size" of vectors and matrices. The choice of norm encodes what "small" means — and different choices produce different regularization behavior.
 
-**L1 norm** (Manhattan distance):
+**L1 norm** (Manhattan distance) — sum of absolute values:
 
 $$\|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|$$
 
-**L2 norm** (Euclidean distance):
+What this means in practice: the L1 norm adds up the absolute values of each component, ignoring sign. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_1 = 7$.
+
+**L2 norm** (Euclidean distance) — square root of sum of squares:
 
 $$\|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$$
 
-**Frobenius norm** (for matrices):
+This is the familiar Pythagorean distance. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_2 = 5$.
+
+**Frobenius norm** (for matrices) — treats the matrix like a vector of all its entries:
 
 $$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2} = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$$
 
-**$\ell_p$ norm** (general):
+**$\ell_p$ norm** (general form) — unifies all vector $p$-norms:
 
 $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
 
-**Spectral norm** (for matrices, largest singular value):
+**Spectral norm** (for matrices) — the largest singular value:
 
 $$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
 
@@ -93,7 +99,7 @@ The **outer product** $\mathbf{u} \mathbf{v}^\top \in \mathbb{R}^{m \times n}$ p
 
 Two vectors are **orthogonal** if $\mathbf{u}^\top \mathbf{v} = 0$. An **orthogonal matrix** $\mathbf{Q}$ satisfies $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$, meaning its columns form an orthonormal set. Orthogonal matrices preserve lengths and angles — they represent rotations and reflections.
 
-The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is:
+The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is the closest point in that column space to $\mathbf{y}$. That closest point comes from solving a linear system:
 
 $$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{y}$$
 
@@ -117,15 +123,15 @@ A symmetric matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is:
 - **Positive definite (PD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} > 0$ for all $\mathbf{x} \neq \mathbf{0}$.
 - **Positive semi-definite (PSD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0$ for all $\mathbf{x}$.
 
-**Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as:
+**Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as the expected outer product of the centered data:
 
 $$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
 
-For any vector $\mathbf{a}$:
+For any vector $\mathbf{a}$, the quadratic form $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the projected random variable $\mathbf{a}^\top \mathbf{X}$. Since variance is always non-negative, the quadratic form is non-negative:
 
 $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (\mathbf{X} - \boldsymbol{\mu}))^2] = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
 
-A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction.
+A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction. For example, if $\mathbf{X}$ has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = [[4, 2],[2, 9]]$, and for $\mathbf{a} = [1, -1]^\top$ we get $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = 4 - 2 - 2 + 9 = 9 \geq 0$.
 
 ## Visual Explanation
 
@@ -152,9 +158,9 @@ graph TD
 
 1. **Linear combination**: $\mathbf{y} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \cdots + c_k\mathbf{v}_k$ where $c_i$ are scalars
 2. **Matrix-vector product**: $\mathbf{y} = \mathbf{A}\mathbf{x}$, where $y_i = \sum_j A_{ij} x_j$
-3. **L2 norm**: $\|\mathbf{x}\|_2 = \sqrt{\mathbf{x}^\top \mathbf{x}}$
-4. **Matrix Frobenius norm**: $\|\mathbf{A}\|_F = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$
-5. **Positive semi-definite condition**: $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0 \;\; \forall \mathbf{x}$
+3. **L2 norm**: $\|\mathbf{x}\|_2 = \sqrt{\mathbf{x}^\top \mathbf{x}}$ — Euclidean distance from origin.
+4. **Matrix Frobenius norm**: $\|\mathbf{A}\|_F = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$ — treats matrix as a stacked vector.
+5. **Positive semi-definite condition**: $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0 \;\; \forall \mathbf{x}$ — all quadratic forms non-negative.
 6. **Rank-nullity theorem**: $\text{rank}(\mathbf{A}) + \text{nullity}(\mathbf{A}) = n$ for $\mathbf{A} \in \mathbb{R}^{m \times n}$
 
 ## Code Implementation
@@ -296,4 +302,5 @@ A: No, but it can have a **pseudoinverse** (Moore-Penrose inverse) $\mathbf{A}^+
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "What does it mean for vectors {v_1, ..., v_k} to be linearly independent?", "options": ["Their sum equals zero", "The only solution to c_1 v_1 + ... + c_k v_k = 0 is c_1 = ... = c_k = 0", "They span the entire vector space R^n", "They are all orthogonal to each other"], "correct": 1, "explanation": "Linear independence means no vector can be written as a linear combination of the others. The trivial solution c_1 = ... = c_k = 0 to the zero-sum equation is the defining condition. If any non-trivial combination yields zero, the vectors are linearly dependent."}, {"question": "Why must the covariance matrix Σ always be positive semi-definite (PSD)?", "options": ["Because all eigenvalues are positive by construction", "Because for any vector a, a^T Σ a = Var(a^T X) ≥ 0, and variance is always non-negative", "Because covariance matrices are always invertible", "Because the trace of Σ is always positive"], "correct": 1, "explanation": "For any vector a, a^T Σ a = E[(a^T(X - μ))²] = Var(a^T X). Since variance is always non-negative, Σ is PSD by construction. Note it can be singular (PSD but not PD) when features are perfectly correlated."}, {"question": "What is the key geometric reason L1 regularization encourages sparsity while L2 does not?", "options": ["L1 is computed faster than L2", "The L1 ball has corners on the axes, so the optimization is likely to hit a corner where weights are exactly zero", "L2 regularization has a closed-form solution while L1 does not", "L1 penalizes large weights more than L2"], "correct": 1, "explanation": "The L1 ball (diamond) has vertices on the coordinate axes, so the contours of the loss function are likely to intersect at a corner where some weights are exactly zero. The L2 ball is smooth, so weights shrink toward zero but rarely reach it exactly."}, {"question": "For a matrix A ∈ R^(m×n), what does the rank-nullity theorem state?", "options": ["rank(A) = nullity(A)", "rank(A) + nullity(A) = m", "rank(A) + nullity(A) = n", "rank(A) × nullity(A) = n"], "correct": 2, "explanation": "The rank-nullity theorem states rank(A) + nullity(A) = n, where n is the number of columns. The rank is the dimension of the column space, and nullity is the dimension of the null space. Together they account for all dimensions of the input space R^n."}, {"question": "What properties must a projection matrix P = A(A^T A)^(-1) A^T satisfy?", "options": ["P must be orthogonal and symmetric", "P must be symmetric and idempotent (P² = P)", "P must be diagonal and invertible", "P must have all positive eigenvalues"], "correct": 1, "explanation": "A projection matrix is symmetric (P = P^T) and idempotent (P² = P). Symmetry means it projects orthogonally, and idempotence means projecting twice gives the same result as projecting once. The residual y - ŷ is always orthogonal to the column space of A."}]'></div>
+<div class="quiz" data-questions='[{"question": "What does it mean for vectors {v_1, ..., v_k} to be linearly independent?", "options": ["Their sum equals zero", "The only solution to c_1 v_1 + ... + c_k v_k = 0 is c_1 = ... = c_k = 0", "They span the entire vector space R^n", "They are all orthogonal to each other"], "correct": 1, "explanation": "Linear independence means no vector can be written as a linear combination of the others. The trivial solution c_1 = ... = c_k = 0 to the zero-sum equation is the defining condition. If any non-trivial combination yields zero, the vectors are linearly dependent."}, {"question": "Why must the covariance matrix Σ always be positive semi-definite (PSD)?", "options": ["Because all eigenvalues are positive by construction", "Because for any vector a, a^T Σ a = Var(a^T X) ≥ 0, and variance is always non-negative", "Because covariance matrices are always invertible", "Because the trace of Σ is always positive"], "correct": 1, "explanation": "For any vector a, a^T Σ a = E[(a^T(X - μ))²] = Var(a^T X). Since variance is always non-negative, Σ is PSD by construction. Note it can be singular (PSD but not PD) when features are perfectly correlated."}, {"question": "What is the key geometric reason L1 regularization encourages sparsity while L2 does not?", "options": ["L1 is computed faster than L2", "The L1 ball has corners on the axes, so the optimization is likely to hit a corner where weights are exactly zero", "L2 regularization has a closed-form solution while L1 does not", "L1 penalizes large weights more than L2"], "correct": 1, "explanation": "The L1 ball (diamond) has vertices on the coordinate axes, so the contours of the loss function are likely to intersect at a corner where some weights are exactly zero. The L2 ball is smooth, so weights shrink toward zero but rarely reach it exactly."}, {"question": "For a matrix A ∈ R^(m×n), what does the rank-nullity theorem state?", "options": ["rank(A) = nullity(A)", "rank(A) + nullity(A) = n for A in R^(m×n)", "rank(A) + nullity(A) = m", "rank(A) = nullity(A^T)"], "correct": 1, "explanation": "The rank-nullity theorem states that for a matrix A ∈ R^(m×n), rank(A) + nullity(A) = n. The nullity is the dimension of the null space (the set of vectors x such that Ax = 0). This means the total dimension of the domain R^n is partitioned between the part that maps to zero (null space) and the part that maps to the column space (rank)."}]'>
+</div>

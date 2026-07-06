@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Media GenAI Interview Guide
 
-The creative and media GenAI category — Runway, Midjourney, Pika, and Luma — builds AI-native tools for image, video, and 3D generation. These companies sit at the intersection of deep research (diffusion models, video architectures) and consumer product (creative tools used by millions). Runway, based in NYC, is the most established with a roughly 20-day interview process and a mature product line. Midjourney operates with a small, research-heavy team and minimal public information about hiring. Pika and Luma are earlier-stage with rapidly evolving processes. This guide covers the archetype, with company-specific detail where public information exists.
+The creative and media GenAI category — Runway, Midjourney, Pika, and Luma — builds AI-native tools for image, video, and 3D generation. These companies sit at the intersection of deep research (diffusion models, video architectures) and consumer product (creative tools used by millions). The interview bar reflects that duality — you need research depth and GPU-systems engineering in equal measure. Runway, based in NYC, is the most established with a roughly 20-day interview process and a mature product line. Midjourney operates with a small, research-heavy team and minimal public information about hiring. Pika and Luma are earlier-stage with rapidly evolving processes. This guide covers the archetype, with company-specific detail where public information exists.
 
 ## Interview Process
 

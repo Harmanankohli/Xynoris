@@ -10,7 +10,7 @@ Distributing a model across multiple GPUs when it's too large to fit on a single
 
 ## TL;DR
 
-Model parallelism splits a model across GPUs. **Tensor parallelism (TP)** shards individual weight matrices across GPUs within a layer (Megatron-style). **Pipeline parallelism (PP)** assigns different layers to different GPUs. **Sequence parallelism (SP)** shards along the sequence dimension for LayerNorm and Dropout. **Data parallelism (DP)** replicates the model and splits batches. **FSDP (ZeRO)** shards optimizer states, gradients, and parameters across data-parallel ranks. The key tradeoff: more parallelism = more communication. TP needs fast intra-node links (NVLink), PP tolerates slower inter-node links, and DP/FSDP communicates only at gradient sync boundaries.
+Model parallelism splits a model across GPUs using complementary strategies. **Tensor parallelism** shards individual weight matrices within a layer; **pipeline parallelism** assigns different layers to different GPUs. **FSDP (ZeRO)** shards optimizer states, gradients, and parameters across data-parallel ranks. The key tradeoff: more parallelism means more communication — TP needs fast intra-node links, while PP and FSDP tolerate slower connections.
 
 ## Intuition
 
@@ -181,6 +181,8 @@ where $B$ = batch size, $S$ = sequence length, $D$ = hidden dimension, factor 2 
 **Effective FLOPS with parallelism (simplified):**
 
 $$\text{MFU} = \frac{\text{Actual tokens/sec} \cdot 6 \cdot \text{params}}{\text{Peak FLOPS} \cdot \text{num\_GPUs}}$$
+
+MFU measures the effective utilization of hardware across parallelized training or inference.
 
 ## Code Implementation
 

@@ -71,28 +71,38 @@ This is called **L2-SP** or elastic weight consolidation (EWC) in more sophistic
 
 ### Standard Fine-Tuning Objective
 
+This objective finds the parameter values that minimize the average loss over the labeled training examples, adapting the pre-trained model to the target task.
+
 $$\theta^* = \arg\min_\theta \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}(f_\theta(x_i), y_i)$$
 
-where $\theta$ includes all model parameters, $\mathcal{L}$ is the task loss (cross-entropy for classification, negative log-likelihood for generation), and $(x_i, y_i)$ are labeled examples from the target dataset.
+Here $\theta$ includes all model parameters, $\mathcal{L}$ is the task loss (cross-entropy for classification, negative log-likelihood for generation), and $(x_i, y_i)$ are labeled examples from the target dataset.
 
 ### Gradient Update
 
+Gradient descent updates each parameter in the direction that reduces the loss, scaled by the learning rate.
+
 $$\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}$$
 
-In practice with AdamW:
+This simple update moves parameters toward lower loss; in practice, adaptive optimizers like AdamW refine it with momentum and per-parameter scaling.
 
+In practice with AdamW:
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+
+This first-moment estimate tracks the moving average of gradients, analogous to momentum in SGD.
 
 
 
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 
+This second-moment estimate tracks the moving average of squared gradients, adapting the learning rate per parameter.
+
 
 
 
 $$\theta_t \leftarrow \theta_{t-1} - \eta \left(\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_{t-1}\right)$$
 
+This combines the bias-corrected momentum and adaptive learning rate with weight decay for the final parameter update.
 where $g_t = \nabla_\theta \mathcal{L}$, $\hat{m}_t, \hat{v}_t$ are bias-corrected estimates, and $\lambda$ is the weight decay coefficient.
 
 ### Effective Number of Trainable Parameters

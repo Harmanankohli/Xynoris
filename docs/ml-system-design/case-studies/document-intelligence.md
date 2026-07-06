@@ -132,7 +132,7 @@ This is a **multi-task system** combining several ML problems:
 - **Retrieval**: Dense retrieval using document chunk embeddings (E5-Large, 335M params). Each document chunked into 512-token segments with 128-token overlap. Embeddings stored in a vector database (Qdrant).
 - **Reranking**: Cross-encoder (MiniLM-L6, 22M params) reranks top-20 retrieved chunks by relevance to the question.
 - **Answer generation**: Fine-tuned LLM (Llama-3-8B or Mistral-7B) with the top-5 chunks as context. Generates an answer with citations (page number, paragraph reference).
-- **Why RAG over fine-tuning**: Documents change daily. RAG doesn't require retraining the LLM when the corpus changes. The retrieval component stays current via real-time indexing.
+- **Why RAG over fine-tuning**: Documents change daily. Fine-tune your LLM on the corpus and you'll retrain every time a document updates. RAG separates retrieval from generation — the retrieval index updates in real-time, the LLM stays fixed. That's the difference between a system that scales and one that doesn't.
 
 ### Semantic Search
 

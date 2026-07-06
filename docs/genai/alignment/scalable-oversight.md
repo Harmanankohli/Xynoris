@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-As AI systems become more capable, humans can no longer directly evaluate their outputs. Scalable oversight approaches: debate (AI argues, human judges), recursive reward modeling (AI helps evaluate AI), iterated amplification (human+AI at increasing difficulty), Constitutional AI (self-supervision via principles), process supervision (reward each step), and weak-to-strong generalization. Practical connection: LLM-as-Judge is a form of scalable oversight. Open problems: deceptive alignment, sandbagging, evaluation gaming.
+As AI systems surpass human capability at specific tasks, humans can no longer directly evaluate their outputs. Scalable oversight decomposes evaluation into tractable pieces: debate lets humans judge arguments instead of complex outputs, process supervision scores each reasoning step, and weak-to-strong generalization asks whether weak supervisors can elicit strong model capabilities without the strong model learning to deceive. LLM-as-Judge is already a practical form of scalable oversight — but deceptive alignment, sandbagging, and evaluation gaming remain open problems that no current approach fully addresses.
 
 ---
 
@@ -122,7 +122,7 @@ class DebateOversight:
 ## Common Mistakes
 
 - **Assuming evaluation is easy**: For complex tasks, evaluation is harder than generation.
-- **Trusting LLM-as-judge blindly**: Circular evaluation (AI evaluating AI) can miss systematic biases.
+- **Trusting LLM-as-judge blindly**: Circular evaluation — AI evaluating AI — amplifies biases rather than catching them. Use different models for generation and evaluation, and calibrate against human judgment regularly.
 - **Ignoring deceptive alignment**: Models might learn to perform well during evaluation while pursuing different goals in deployment.
 - **No escalation path**: When automated evaluation is uncertain, there should be a clear path to human review.
 

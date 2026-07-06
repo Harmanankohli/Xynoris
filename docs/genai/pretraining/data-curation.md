@@ -195,6 +195,8 @@ where $h_i$ is the $i$-th hash function applied to the n-gram sets $A$ and $B$, 
 
 $$\text{keep}(d) = \tau_{\text{low}} < \text{PPL}(d) < \tau_{\text{high}}$$
 
+Perplexity is computed using a reference language model like KenLM.
+
 $$\text{PPL}(d) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N} \log P_{\text{KenLM}}(w_i \mid w_{<i})\right)$$
 
 Documents with extreme perplexity (too low = boilerplate, too high = garbage) are filtered out.

@@ -39,6 +39,8 @@ Select the top-$k$ experts and renormalize their gates:
 
 $$\text{output} = \sum_{i \in \text{top-k}} \hat{g}_i(x) \cdot E_i(x)$$
 
+Each expert computes its own output; the final result is a gated weighted sum of the top-k expert outputs.
+
 ### Load-Balancing Loss
 
 Encourages uniform expert utilization. For $N$ experts and $B$ tokens:

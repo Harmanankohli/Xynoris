@@ -93,31 +93,41 @@ where $\mathcal{G}(w)$ is the set of character n-grams of word $w$, and $z_g$ is
 
 ### Skip-gram Loss (Negative Sampling)
 
+This loss maximizes the probability of observed word-context pairs while minimizing the probability of randomly sampled negative pairs, avoiding the expensive full softmax.
+
 $$\mathcal{L} = \sum_{(w,c) \in \mathcal{D}} \left[ \log \sigma(v'_c \cdot v_w) + \sum_{i=1}^{k} \mathbb{E}_{n_i \sim P_n} \log \sigma(-v'_{n_i} \cdot v_w) \right]$$
 
+The first term pulls the word and its context together in embedding space, while the second term pushes them apart from unrelated words — the sum of these forces produces semantically meaningful vectors.
 - $(w, c)$: positive (word, context) pairs from the corpus
 - $n_i$: negative samples drawn from noise distribution $P_n(w) \propto f(w)^{3/4}$
 - $k$: number of negative samples (typically 5–20)
 
 ### GloVe Objective
 
+This objective fits word vectors to reproduce the log co-occurrence counts between every pair of words across the entire corpus.
+
 $$J = \sum_{i,j=1}^{V} f(X_{ij})(w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij})^2$$
 
+The squared error pushes the dot product of word vectors toward the log co-occurrence count, weighted by $f(X_{ij})$ to downplay extremely frequent pairs.
 - $X_{ij}$: co-occurrence count between words $i$ and $j$
 - $f(x)$: weighting function that prevents frequent pairs from dominating
 - The final embedding for word $i$ is typically $w_i + \tilde{w}_i$ (sum of both vectors)
 
 ### Cosine Similarity
 
+Cosine similarity measures the angle between two embedding vectors, ignoring their magnitude and focusing purely on direction.
+
 $$\text{sim}(w_i, w_j) = \frac{w_i \cdot w_j}{\|w_i\| \|w_j\|}$$
 
-This is the standard metric for measuring semantic similarity between embeddings. Values range from $-1$ (opposite) to $1$ (identical direction).
+This is the standard metric for measuring semantic similarity between embeddings — vectors pointing in similar directions have a cosine near 1, while orthogonal vectors have a cosine of 0. Values range from $-1$ (opposite) to $1$ (identical direction).
 
 ### Analogy as Vector Arithmetic
 
+This equation shows that embedding spaces encode relationships as directional offsets that transfer across word pairs.
+
 $$w_{\text{king}} - w_{\text{man}} + w_{\text{woman}} \approx w_{\text{queen}}$$
 
-This works because embeddings encode relational directions: the vector from "man" to "woman" captures a gender direction that transfers to other word pairs.
+The vector from "man" to "woman" captures the gender direction, and adding it to "king" lands near "queen" — proving that embeddings encode relational structure geometrically.
 
 ## Code Implementation
 

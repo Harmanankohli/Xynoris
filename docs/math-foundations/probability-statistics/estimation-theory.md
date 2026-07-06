@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Estimation theory provides the tools to learn model parameters from data. This page covers Maximum Likelihood Estimation (MLE) and Maximum A Posteriori (MAP) estimation, proves that L2 regularization equals MAP with a Gaussian prior, analyzes estimator quality through bias and variance, and introduces Fisher information and the Cramér-Rao lower bound as fundamental limits on estimation accuracy.
+Estimation theory answers: "Given data, what parameter values make this data most plausible?" Maximum Likelihood Estimation (MLE) finds the parameters that maximize the probability of the observed data. Maximum A Posteriori (MAP) adds a prior — and L2 regularization is exactly MAP with a Gaussian prior. The bias-variance decomposition (MSE = Bias² + Variance) explains why biased estimators like Ridge can outperform unbiased ones. The Cramér-Rao lower bound sets a fundamental floor on how accurate any unbiased estimator can be.
 
 ## Intuition
 
@@ -21,93 +21,126 @@ Estimation theory provides the tools to learn model parameters from data. This p
 
 ### Maximum Likelihood Estimation (MLE)
 
-Given i.i.d. data $\mathcal{D} = \{x_1, \ldots, x_n\}$ from distribution $p(x \mid \theta)$, the **likelihood function** is:
+Given i.i.d. data $\mathcal{D} = \{x_1, \ldots, x_n\}$ from distribution $p(x \mid \theta)$, the **likelihood function** quantifies how probable the data is for each parameter value.
 
 $$L(\theta) = p(\mathcal{D} \mid \theta) = \prod_{i=1}^n p(x_i \mid \theta)$$
 
-The **log-likelihood** (converting products to sums):
+The likelihood function captures how probable the observed data is for each parameter value.
+
+| Symbol | Meaning |
+|---|---|
+| $\mathcal{D}$ | observed data |
+| $\theta$ | parameter(s) to estimate |
+| $p(x \mid \theta)$ | probability density of one data point given $\theta$ |
+
+The likelihood multiplies the probability of each data point — this product form is what makes the log transform so convenient.
+
+The **log-likelihood** converts the product to a sum, which is easier to work with and numerically stable:
 
 $$\ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta)$$
 
-MLE finds the parameter that maximizes this:
+MLE finds the parameter that maximizes the log-likelihood — the value that makes the data most probable:
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \, \ell(\theta) = \arg\max_\theta \sum_{i=1}^n \log p(x_i \mid \theta)$$
 
+For a Gaussian distribution, the MLE has a simple closed-form solution.
+
 #### MLE for Gaussian
 
-For $x_i \sim \mathcal{N}(\mu, \sigma^2)$:
+For $x_i \sim \mathcal{N}(\mu, \sigma^2)$, the log-likelihood captures the fit via squared error:
 
 $$\ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2$$
 
-Taking $\frac{\partial \ell}{\partial \mu} = 0$:
+Setting the derivative w.r.t. $\mu$ to zero gives the sample mean — intuitively, the center of the data that minimizes total squared distance:
 
 $$\frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \implies \boxed{\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
 
-Taking $\frac{\partial \ell}{\partial \sigma^2} = 0$:
+For $\mu = 5$, $\sigma = 2$, and $n = 100$ data points, $\hat{\mu}_{\text{MLE}}$ will be close to 5 with standard error $\sigma/\sqrt{n} = 0.2$.
+
+Setting the derivative w.r.t. $\sigma^2$ to zero gives the MLE variance — the average squared deviation from the mean:
 
 $$-\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \mu)^2 = 0 \implies \boxed{\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2}$$
 
-Note: the MLE variance is the **biased** estimator (divides by $n$, not $n-1$).
+This is the **biased** estimator (divides by $n$, not $n-1$). For $n=10$, it systematically underestimates the true variance by about 10%.
 
 #### MLE for Bernoulli
 
-For $x_i \sim \text{Bernoulli}(p)$:
+For $x_i \sim \text{Bernoulli}(p)$, the log-likelihood sums the log-probabilities of each outcome:
 
 $$\ell(p) = \sum_{i=1}^n [x_i \log p + (1-x_i) \log(1-p)]$$
 
-Setting $\frac{d\ell}{dp} = 0$:
+Differentiating and solving gives the sample proportion:
 
 $$\sum_{i=1}^n \frac{x_i}{p} - \frac{n - \sum x_i}{1-p} = 0 \implies \boxed{\hat{p}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
 
+If 73 out of 100 users click, $\hat{p}_{\text{MLE}} = 0.73$.
+
 #### MLE for Poisson
 
-For $x_i \sim \text{Poisson}(\lambda)$:
+For $x_i \sim \text{Poisson}(\lambda)$, the log-likelihood involves a factorial term that's constant w.r.t. $\lambda$:
 
 $$\ell(\lambda) = \sum_{i=1}^n [x_i \log\lambda - \lambda - \log(x_i!)]$$
 
-Setting $\frac{d\ell}{d\lambda} = 0$:
+Solving $\frac{d\ell}{d\lambda} = 0$:
 
 $$\frac{\sum x_i}{\lambda} - n = 0 \implies \boxed{\hat{\lambda}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
 
+The MLE for all three distributions (Gaussian, Bernoulli, Poisson) is the sample mean — different distributions share this property when the mean is the parameter of interest. If the average page view count is 3.5 per day, the MLE rate is $\hat{\lambda} = 3.5$.
+
 ### Maximum A Posteriori (MAP) Estimation
 
-MAP incorporates a prior $p(\theta)$:
+MAP incorporates a prior $p(\theta)$, giving you the parameter value that's most probable given both data and prior knowledge:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D}) = \arg\max_\theta \left[\log p(\mathcal{D} \mid \theta) + \log p(\theta)\right]$$
 
-The posterior decomposes as:
+The posterior decomposes into log-likelihood plus log-prior (the evidence term is constant w.r.t. $\theta$ and drops out):
 
 $$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant w.r.t. } \theta}$$
 
+The posterior decomposes into likelihood, prior, and a constant evidence term.
+
 ### L2 Regularization = MAP with Gaussian Prior
 
-**Theorem**: Ridge regression ($L2$ penalty) is equivalent to MAP estimation with a Gaussian prior on the weights.
+**Theorem**: Ridge regression ($L2$ penalty) is equivalent to MAP estimation with a Gaussian prior on the weights. This is the key connection between statistics and ML practice.
 
 **Proof**: Consider linear regression $\mathbf{y} = \mathbf{X}\mathbf{w} + \boldsymbol{\epsilon}$ with $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$.
 
-The likelihood is:
+The likelihood multiplies the independent Gaussian noise contributions:
 
 $$p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = \prod_{i=1}^n \mathcal{N}(y_i \mid \mathbf{x}_i^T\mathbf{w}, \sigma^2)$$
 
+Taking logs gives the familiar squared-error loss:
+
 $$\log p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
 
-Place a Gaussian prior on $\mathbf{w}$:
+Now place a Gaussian prior on $\mathbf{w}$ — this encodes a belief that weights tend to be small:
 
 $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I}) = \prod_j \frac{1}{\sqrt{2\pi\tau^2}}\exp\left(-\frac{w_j^2}{2\tau^2}\right)$$
 
+The Gaussian prior places higher probability on weights closer to zero.
+
+| Symbol | Meaning |
+|---|---|
+| $\tau^2$ | prior variance (how large weights are expected to be) |
+| $\mathbf{I}$ | identity matrix (weights are independent a priori) |
+
+The log-prior penalizes the squared L2 norm of the weights:
+
 $$\log p(\mathbf{w}) = -\frac{d}{2}\log(2\pi\tau^2) - \frac{1}{2\tau^2}\|\mathbf{w}\|^2$$
 
-The MAP objective (ignoring constants):
+The MAP objective maximizes the sum of log-likelihood and log-prior. Dropping constants, this becomes minimizing the sum of squared error and a penalty:
 
 $$\hat{\mathbf{w}}_{\text{MAP}} = \arg\max_\mathbf{w} \left[-\frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 - \frac{1}{2\tau^2}\|\mathbf{w}\|^2\right]$$
 
+Maximizing the posterior is equivalent to minimizing a regularized squared error.
+
 $$= \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
 
-Letting $\lambda = \sigma^2 / \tau^2$:
+Letting $\lambda = \sigma^2 / \tau^2$ gives the ridge regression objective with a closed-form solution:
 
 $$\boxed{\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \lambda\|\mathbf{w}\|^2\right] = (\mathbf{X}^T\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}}$$
 
-This is exactly ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ balances data fit ($\sigma^2$) against prior confidence ($\tau^2$). A smaller $\tau^2$ (stronger prior belief in small weights) increases $\lambda$.
+This is exactly ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ balances data fit ($\sigma^2$) against prior confidence ($\tau^2$). A smaller $\tau^2$ (stronger prior belief in small weights) increases $\lambda$. For example, if $\sigma^2 = 1$ and $\tau^2 = 0.1$, then $\lambda = 10$ — strong regularization.
 
 Similarly, **L1 regularization** (Lasso) corresponds to MAP with a **Laplace prior** $p(w_j) \propto \exp(-|w_j|/b)$.
 
@@ -115,19 +148,25 @@ Similarly, **L1 regularization** (Lasso) corresponds to MAP with a **Laplace pri
 
 An estimator $\hat{\theta}$ is a function of the data (itself a random variable). Its quality is measured by:
 
-**Bias**:
+**Bias** — how far the estimator is from the truth on average:
 
 $$\text{Bias}(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta$$
 
 An estimator is **unbiased** if $\text{Bias}(\hat{\theta}) = 0$.
 
-**Variance**:
+**Variance** — how much the estimator bounces around from sample to sample:
 
 $$\text{Var}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \mathbb{E}[\hat{\theta}])^2]$$
 
-**Mean Squared Error** (bias-variance decomposition):
+**Mean Squared Error** (bias-variance decomposition) combines both into one measure of total error:
 
 $$\text{MSE}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \theta)^2] = \text{Bias}(\hat{\theta})^2 + \text{Var}(\hat{\theta})$$
+
+| Estimator | Bias | Variance |
+|---|---|---|
+| $\hat{\mu}_{\text{MLE}} = \bar{x}$ | 0 | $\sigma^2/n$ |
+| $\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum(x_i - \bar{x})^2$ | $-\sigma^2/n$ | $2\sigma^4/(n-1)$ |
+| Unbiased variance ($n-1$) | 0 | $2\sigma^4/(n-1)$ |
 
 **Examples**:
 - $\hat{\mu}_{\text{MLE}} = \bar{x}$ is unbiased: $\mathbb{E}[\bar{x}] = \mu$
@@ -138,19 +177,19 @@ MLE estimators are **asymptotically unbiased** and **asymptotically efficient** 
 
 ### Fisher Information and Cramér-Rao Bound
 
-The **Fisher information** quantifies how much information a single observation carries about $\theta$:
+The **Fisher information** quantifies how much information a single observation carries about $\theta$ — it's the curvature of the log-likelihood:
 
 $$\mathcal{I}(\theta) = \mathbb{E}\left[\left(\frac{\partial \log p(x \mid \theta)}{\partial \theta}\right)^2\right] = -\mathbb{E}\left[\frac{\partial^2 \log p(x \mid \theta)}{\partial \theta^2}\right]$$
 
-For $n$ i.i.d. observations, the total Fisher information is $n\mathcal{I}(\theta)$.
+For $n$ i.i.d. observations, the total Fisher information is $n\mathcal{I}(\theta)$. A sharply peaked log-likelihood means high Fisher information — the data strongly constrains $\theta$.
 
-**Cramér-Rao Lower Bound** (CRLB): For any unbiased estimator $\hat{\theta}$:
+**Cramér-Rao Lower Bound** (CRLB): For any unbiased estimator $\hat{\theta}$, the minimum possible variance is bounded by the inverse Fisher information:
 
 $$\text{Var}(\hat{\theta}) \geq \frac{1}{n\mathcal{I}(\theta)}$$
 
 This is a **fundamental limit**: no unbiased estimator can have variance below this bound. An estimator achieving the bound is called **efficient**.
 
-**For the Gaussian mean**: $\mathcal{I}(\mu) = 1/\sigma^2$, so $\text{Var}(\hat{\mu}) \geq \sigma^2/n$. The sample mean achieves this bound — it is the Minimum Variance Unbiased Estimator (MVUE).
+**For the Gaussian mean**: $\mathcal{I}(\mu) = 1/\sigma^2$, so $\text{Var}(\hat{\mu}) \geq \sigma^2/n$. The sample mean achieves this bound — it is the Minimum Variance Unbiased Estimator (MVUE). If $\sigma=2$ and $n=100$, the CRLB says $\text{Var}(\hat{\mu}) \geq 4/100 = 0.04$, and the sample mean achieves exactly $0.04$.
 
 ## Visual Explanation
 
@@ -440,4 +479,4 @@ if __name__ == "__main__":
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "What is the MLE for the variance of a Gaussian distribution, and why is it biased?", "options": ["σ²_mle = (1/n)Σ(x_i - x̄)²; it divides by n instead of n-1", "σ²_mle = (1/(n-1))Σ(x_i - x̄)²; it is actually unbiased", "σ²_mle = Σ(x_i - μ)²; it uses the true mean instead of the sample mean", "σ²_mle = (1/n)Σx_i²; it does not subtract the mean"], "correct": 0, "explanation": "The MLE variance divides by n instead of n-1 (Bessel&#39;s correction). This makes it biased: E[σ²_mle] = (n-1)/n × σ². The bias is -σ²/n, which vanishes as n→∞. The unbiased estimator (dividing by n-1) has higher MSE despite being unbiased — a concrete example of the bias-variance tradeoff."}, {"question": "Prove that L2 regularization (Ridge regression) is equivalent to MAP estimation with what prior?", "options": ["Laplace prior p(w) ∝ exp(-|w|/b)", "Gaussian prior w ~ N(0, τ²I)", "Uniform prior p(w) ∝ 1", "Beta prior w ~ Beta(α, β)"], "correct": 1, "explanation": "With a Gaussian prior w ~ N(0, τ²I), the log prior is -||w||²/(2τ²). Combined with the Gaussian likelihood, the MAP objective becomes ||y - Xw||² + (σ²/τ²)||w||², which is exactly Ridge regression with λ = σ²/τ². L1 regularization (Lasso) corresponds to a Laplace prior."}, {"question": "What does the Cramér-Rao lower bound (CRLB) tell us about an unbiased estimator?", "options": ["It gives the maximum possible variance for any estimator", "It gives a lower bound on the variance: Var(θ̂) ≥ 1/(nI(θ))", "It tells us the bias of the estimator", "It bounds the MSE but not the variance"], "correct": 1, "explanation": "The CRLB states that for any unbiased estimator θ̂, Var(θ̂) ≥ 1/(nI(θ)), where I(θ) is the Fisher information. This is a fundamental limit — no unbiased estimator can beat it. An estimator achieving the bound is called efficient. MLE is asymptotically efficient."}, {"question": "What is the relationship between the cross-entropy loss and MLE in classification?", "options": ["They are unrelated concepts", "Cross-entropy loss is the negative log-likelihood under a Categorical model, so minimizing cross-entropy equals MLE", "Cross-entropy is a regularization term added to MLE", "MLE maximizes accuracy while cross-entropy maximizes calibration"], "correct": 1, "explanation": "For K-class classification, the cross-entropy loss -Σ_i Σ_k y_ik log p_ik is exactly the negative log-likelihood under a Categorical model. Minimizing cross-entropy is identical to performing MLE for the class probabilities. This is why \"training with cross-entropy\" and \"doing MLE\" are the same thing."}, {"question": "How does the regularization strength λ in Ridge regression relate to the prior variance τ² and noise variance σ²?", "options": ["λ = τ²/σ²", "λ = σ²/τ²", "λ = σ²τ²", "λ = σ² + τ²"], "correct": 1, "explanation": "In the MAP derivation, λ = σ²/τ². A smaller τ² (stronger prior belief in small weights) increases λ, shrinking weights more aggressively. Conversely, larger σ² (noisier data) also increases λ, relying more on the prior. This balances data fit against prior confidence."}]'></div>
+<div class="quiz" data-questions='[{"question": "What is the MLE for the variance of a Gaussian distribution, and why is it biased?", "options": ["σ²_mle = (1/n)Σ(x_i - x̄)²; it divides by n instead of n-1", "σ²_mle = (1/(n-1))Σ(x_i - x̄)²; it is actually unbiased", "σ²_mle = Σ(x_i - μ)²; it uses the true mean instead of the sample mean", "σ²_mle = (1/n)Σx_i²; it does not subtract the mean"], "correct": 0, "explanation": "The MLE variance divides by n instead of n-1 (Bessel&#39;s correction). This makes it biased: E[σ²_mle] = (n-1)/n × σ². The bias is -σ²/n, which vanishes as n→∞. The unbiased estimator (dividing by n-1) has higher MSE despite being unbiased — a concrete example of the bias-variance tradeoff."}, {"question": "Prove that L2 regularization (Ridge regression) is equivalent to MAP estimation with what prior?", "options": ["Laplace prior p(w) ∝ exp(-|w|/b)", "Gaussian prior w ~ N(0, τ²I)", "Uniform prior p(w) ∝ 1", "Beta prior w ~ Beta(α, β)"], "correct": 1, "explanation": "With a Gaussian prior w ~ N(0, τ²I), the log prior is -||w||²/(2τ²). Combined with the Gaussian likelihood, the MAP objective becomes ||y - Xw||² + (σ²/τ²)||w||², which is exactly Ridge regression with λ = σ²/τ². L1 regularization (Lasso) corresponds to a Laplace prior."}, {"question": "What does the Cramér-Rao lower bound (CRLB) tell us about an unbiased estimator?", "options": ["It gives the maximum possible variance for any estimator", "It gives a lower bound on the variance: Var(θ̂) ≥ 1/(nI(θ))", "It tells us the bias of the estimator", "It bounds the MSE but not the variance"], "correct": 1, "explanation": "The CRLB states that for any unbiased estimator θ̂, Var(θ̂) ≥ 1/(nI(θ)), where I(θ) is the Fisher information. This is a fundamental limit — no unbiased estimator can beat it. An estimator achieving the bound is called efficient. MLE is asymptotically efficient."}, {"question": "What is the relationship between the cross-entropy loss and MLE in classification?", "options": ["They are unrelated", "Cross-entropy = negative log-likelihood under a Categorical model; minimizing cross-entropy = MLE", "MLE always uses squared error while cross-entropy is for classification", "Cross-entropy is a Bayesian alternative to MLE"], "correct": 1, "explanation": "For K-class classification, the cross-entropy loss is -Σ_i Σ_k y_ik log p_ik, which is exactly the negative log-likelihood under a Categorical distribution. Therefore, training neural networks with cross-entropy loss is equivalent to performing MLE for the class probabilities."}]'></div>

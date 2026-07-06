@@ -23,7 +23,7 @@ SVD works for **any** matrix — rectangular, singular, non-symmetric — unlike
 
 ### The SVD Factorization
 
-For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$:
+For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$, the SVD factors it into three matrices that reveal its geometric action:
 
 $$\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$$
 
@@ -41,7 +41,7 @@ The matrix $\mathbf{A}$ maps the unit sphere in $\mathbb{R}^n$ to a hyperellipse
 
 ### Low-Rank Approximation (Eckart-Young Theorem)
 
-The **best rank-$k$ approximation** to $\mathbf{A}$ (in both Frobenius and spectral norms) is:
+The **best rank-$k$ approximation** to $\mathbf{A}$ (in both Frobenius and spectral norms) keeps only the top $k$ singular triplets:
 
 $$\mathbf{A}_k = \sum_{i=1}^{k} \sigma_i \mathbf{u}_i \mathbf{v}_i^\top = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$$
 
@@ -49,9 +49,11 @@ The approximation error is:
 
 $$\|\mathbf{A} - \mathbf{A}_k\|_F = \sqrt{\sigma_{k+1}^2 + \sigma_{k+2}^2 + \cdots + \sigma_r^2}$$
 
+In the spectral norm, the error is just the first dropped singular value:
+
 $$\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$$
 
-This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation.
+This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation. For a $4 \times 3$ matrix with singular values $[25.46, 1.72, 0]$, a rank-1 approximation captures most of the information, and the approximation error in Frobenius norm is exactly $\sqrt{1.72^2 + 0^2} = 1.72$.
 
 ### Relationship to Eigendecomposition
 
@@ -266,4 +268,5 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "What are the dimensions of the matrices in a full SVD of a matrix A ∈ R^(m×n) where m > n?", "options": ["U ∈ R^(m×m), Σ ∈ R^(m×n), V ∈ R^(n×n)", "U ∈ R^(m×n), Σ ∈ R^(n×n), V ∈ R^(n×n)", "U ∈ R^(n×n), Σ ∈ R^(m×n), V ∈ R^(m×m)", "U ∈ R^(m×m), Σ ∈ R^(n×n), V ∈ R^(m×m)"], "correct": 0, "explanation": "In a full SVD, U is m×m orthogonal, Σ is m×n diagonal, and V is n×n orthogonal. The thin SVD computes only the n relevant columns of U, making it more efficient when m >> n."}, {"question": "According to the Eckart-Young theorem, what is the spectral norm approximation error of the best rank-k approximation A_k to a matrix A?", "options": ["σ_k", "σ_(k+1)", "√(σ_(k+1)² + ... + σ_r²)", "Σ_(i=k+1)^r σ_i"], "correct": 1, "explanation": "The spectral norm error ||A - A_k||_2 = σ_(k+1), the (k+1)-th singular value. The Frobenius norm error is √(σ_(k+1)² + ... + σ_r²). This guarantees that truncated SVD gives the provably optimal low-rank approximation."}, {"question": "Why is computing PCA via SVD preferred over eigendecomposing X^T X?", "options": ["SVD is always faster than eigendecomposition", "SVD avoids squaring the condition number, which amplifies numerical errors", "SVD produces more principal components than eigendecomposition", "Eigendecomposition cannot handle rectangular matrices"], "correct": 1, "explanation": "Computing X^T X squares the condition number, amplifying numerical errors from floating-point arithmetic. SVD of X directly provides singular vectors without forming X^T X, making it more numerically stable. This is the standard recommendation in practice."}, {"question": "In a recommender system using SVD, what do the columns of V represent?", "options": ["User preference vectors for each movie", "Latent dimensions in item space (e.g., genre-like features)", "Singular values measuring prediction confidence", "The sparse rating matrix entries"], "correct": 1, "explanation": "The right singular vectors (columns of V) represent latent dimensions in item space — abstract features like \"action-ness\" or \"romance-ness.\" The left singular vectors (U) represent users&#39; preferences along these dimensions, and predicted ratings come from U_k Σ_k V_k^T."}, {"question": "What is the computational complexity of randomized SVD for computing the top-k singular triplets of an m×n matrix?", "options": ["O(mn min(m, n))", "O(mnk)", "O(mn log k)", "O(k³)"], "correct": 2, "explanation": "Randomized SVD uses random projections to approximate the top-k singular triplets in O(mn log k) time, compared to O(mn min(m, n)) for full SVD. The algorithm multiplies A by a random matrix to capture the column space, then computes SVD of the smaller projected matrix."}]'></div>
+<div class="quiz" data-questions='[{"question": "What are the dimensions of the matrices in a full SVD of a matrix A ∈ R^(m×n) where m > n?", "options": ["U ∈ R^(m×m), Σ ∈ R^(m×n), V ∈ R^(n×n)", "U ∈ R^(m×n), Σ ∈ R^(n×n), V ∈ R^(n×n)", "U ∈ R^(n×n), Σ ∈ R^(m×n), V ∈ R^(m×m)", "U ∈ R^(m×m), Σ ∈ R^(n×n), V ∈ R^(m×m)"], "correct": 0, "explanation": "In a full SVD, U is m×m orthogonal, Σ is m×n diagonal, and V is n×n orthogonal. The thin SVD computes only the n relevant columns of U, making it more efficient when m >> n."}, {"question": "According to the Eckart-Young theorem, what is the spectral norm approximation error of the best rank-k approximation A_k to a matrix A?", "options": ["σ_k", "σ_(k+1)", "√(σ_(k+1)² + ... + σ_r²)", "Σ_(i=k+1)^r σ_i"], "correct": 1, "explanation": "The spectral norm error ||A - A_k||_2 = σ_(k+1), the (k+1)-th singular value. The Frobenius norm error is √(σ_(k+1)² + ... + σ_r²). This guarantees that truncated SVD gives the provably optimal low-rank approximation."}, {"question": "Why is computing PCA via SVD preferred over eigendecomposing X^T X?", "options": ["SVD is always faster than eigendecomposition", "SVD avoids squaring the condition number, which amplifies numerical errors", "SVD produces more principal components than eigendecomposition", "Eigendecomposition cannot handle rectangular matrices"], "correct": 1, "explanation": "Computing X^T X squares the condition number, amplifying numerical errors from floating-point arithmetic. SVD of X directly provides singular vectors without forming X^T X, making it more numerically stable. This is the standard recommendation in practice."}, {"question": "In a recommender system using SVD, what do the columns of V represent?", "options": ["User preference vectors for each movie", "Latent dimensions in item space (e.g., genre-like features)", "Singular values measuring prediction confidence", "The sparse rating matrix entries"], "correct": 1, "explanation": "The right singular vectors (columns of V) represent latent dimensions in item space — abstract features inferred from the rating patterns. The columns of U represent users' preferences along these latent dimensions. The singular values Σ scale each dimension by its importance."}]'>
+</div>

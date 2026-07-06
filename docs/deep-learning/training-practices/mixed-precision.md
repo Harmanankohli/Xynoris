@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Mixed precision training uses lower-precision floating-point formats (FP16 or BF16) for most computations while maintaining a master copy of weights in FP32. This reduces memory usage by roughly 2x and speeds up training 2-4x on modern GPUs with tensor cores, with negligible impact on model accuracy.
+Mixed precision training nearly doubles throughput and halves memory usage with negligible accuracy loss. It uses lower-precision floating-point formats (FP16 or BF16) for most computations while maintaining a master copy of weights in FP32, achieving 2-4x speedups on modern GPUs with tensor cores.
 
 ## Intuition
 
@@ -69,22 +69,21 @@ graph TD
    - Smallest positive normal: $6.10 \times 10^{-5}$
    - Precision: ~3.3 decimal digits
 
+   FP16 trades range for precision compared to FP32.
+
 2. **BF16 Range and Precision:**
    $$\text{BF16}: \text{1 sign bit, 8 exponent bits, 7 mantissa bits}$$
    - Range: $\pm 3.39 \times 10^{38}$ (same as FP32)
    - Smallest positive normal: $1.18 \times 10^{-38}$
    - Precision: ~2.4 decimal digits (less precise than FP16, but much larger range)
 
-3. **Dynamic Loss Scaling:**
+3. **Dynamic Loss Scaling.**
    $$L_{\text{scaled}} = S \cdot L$$
 
-
-
-
+   The gradients are scaled by the same factor during the backward pass.
    $$\nabla_\theta L_{\text{scaled}} = S \cdot \nabla_\theta L$$
 
-
-
+   The optimizer updates the weights using the unscaled gradients.
 
    $$\theta \leftarrow \theta - \eta \cdot \frac{\nabla_\theta L_{\text{scaled}}}{S}$$
    - $S$: loss scale factor (dynamically adjusted)

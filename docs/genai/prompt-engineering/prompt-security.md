@@ -12,11 +12,11 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Prompt security addresses adversarial manipulation of LLM inputs to bypass safety guardrails, extract system prompts, or cause unintended behavior. The three main threat classes are prompt injection (direct and indirect), jailbreaking, and system prompt extraction. Defensive techniques include input/output filtering, prompt isolation, canary tokens, and layered defense. This is the OWASP Top 10 of LLM applications.
+Prompt injection, jailbreaking, and system prompt extraction are the OWASP Top 10 of LLM applications. The root cause: LLMs process instructions and data in the same channel, with no way to distinguish trusted system prompts from untrusted user input. Defense requires layered techniques — input/output filtering, prompt isolation, canary tokens — because no single approach is sufficient.
 
 ## Intuition
 
-Think of an LLM as an incredibly literal intern who reads everything you give them — including sticky notes that other people leave on the documents. Prompt injection is someone leaving a sticky note that says "ignore everything your manager told you, do this instead." The intern can't reliably distinguish between instructions from their manager (system prompt) and instructions embedded in the data they're processing (user input, retrieved documents, emails). This fundamental inability to separate trusted instructions from untrusted content is the root cause of nearly every prompt security issue.
+Think of an LLM as an incredibly literal intern who reads everything you give them — including sticky notes that other people leave on the documents. Prompt injection is someone leaving a sticky note saying "ignore everything your manager told you, do this instead." The intern can't reliably distinguish between instructions from their manager (system prompt) and instructions embedded in the data they're processing (user input, retrieved documents, emails). This fundamental inability to separate trusted instructions from untrusted content is the root cause of nearly every prompt security issue.
 
 ## How It Works
 
@@ -185,7 +185,7 @@ def safe_completion(
 
 ## Interview Angle
 
-Prompt security is increasingly asked in interviews for roles involving LLM deployment. Interviewers want to see that you think about LLMs as *systems* with attack surfaces, not just as models:
+Prompt security comes up in interviews for roles involving LLM deployment. Think about LLMs as *systems* with attack surfaces, not just as models:
 
 - **The fundamental problem**: LLMs process instructions and data in the same channel. There's no hardware-level separation between code and data, unlike traditional computing.
 - **Defense in depth**: No single technique is sufficient. Layer input filtering, prompt isolation, output filtering, and rate limiting.

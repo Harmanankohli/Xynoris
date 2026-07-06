@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Amazon ML Interview Guide
 
-Amazon is the largest employer of ML practitioners in the world, with ML embedded in product recommendations, Alexa, AWS AI services, supply chain optimization, and fraud detection. Their interview process is unique due to the heavy emphasis on Leadership Principles alongside technical skills.
+Amazon is the largest employer of ML practitioners in the world, with ML embedded in product recommendations, Alexa, AWS AI services, supply chain optimization, and fraud detection. Their interview process stands apart. Leadership Principles carry as much weight as technical skills.
 
 ## Interview Process
 
@@ -43,7 +43,7 @@ For GenAI roles, expect prompts like: "Design a Bedrock Knowledge Bases-based RA
 
 ### Behavioral Round (2–3 rounds)
 
-This is where Amazon is unique. At least two of your five interviews will focus heavily on Leadership Principles. You must prepare stories for each of the 16 principles using the STAR format. Common principles tested include Customer Obsession, Ownership, Bias for Action, Dive Deep, Deliver Results, and Earn Trust. Interviewers will probe deeply — expect follow-up questions like "What specifically did you do?" and "What was the outcome?"
+This is where Amazon stands apart. At least two of your five interviews will focus heavily on Leadership Principles. You must prepare stories for each of the 16 principles using the STAR format. Common principles tested include Customer Obsession, Ownership, Bias for Action, Dive Deep, Deliver Results, and Earn Trust. Interviewers will probe deeply — expect follow-up questions like "What specifically did you do?" and "What was the outcome?"
 
 ### GenAI / LLM-Specific Roles
 

@@ -4,7 +4,7 @@ tags:
   - reference
   - changelog
   - "difficulty: beginner"
-last_reviewed: 2026-07-05
+last_reviewed: 2026-07
 ---
 
 # What's New

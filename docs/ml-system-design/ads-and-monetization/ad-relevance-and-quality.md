@@ -230,10 +230,10 @@ How many ads to show is a critical UX decision:
 | Advertisers can't reach users | Users install ad blockers |
 | Underutilized inventory | Decreased engagement with content |
 
-**Optimal ad load** varies by:
+Optimal ad load varies by:
 - Platform type (search vs. social vs. content)
 - Device (mobile has less screen space)
-- User tolerance (some users are more ad-tolerant)
+- User tolerance (some users are more ad-tolerant than others)
 - Content type (news vs. entertainment)
 
 ### Frequency Capping
@@ -408,7 +408,7 @@ graph TB
     H --> C
 ```
 
-**Key insight:** Quality enforcement is not just a compliance function — it's a revenue optimization function. Better ad quality leads to more user engagement, which creates more inventory, which generates more revenue.
+Quality enforcement isn't just a compliance function — it's a revenue optimization function. Better ad quality drives more user engagement, which creates more inventory, which generates more revenue. Treat quality as an investment, not a cost center.
 
 ---
 

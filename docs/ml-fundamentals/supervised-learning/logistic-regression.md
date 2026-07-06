@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Despite its name, Logistic Regression is a classification algorithm that models the probability of a binary outcome using the sigmoid function applied to a linear combination of features. It outputs calibrated probabilities between 0 and 1, trained by maximizing the log-likelihood (equivalently minimizing binary cross-entropy). It is the go-to baseline for binary classification and extends naturally to multi-class settings.
+Logistic Regression is the go-to baseline for binary classification — and despite the name, it's a classification algorithm, not regression. It models class probabilities via the sigmoid function applied to a linear combination of features, trained by maximizing log-likelihood (equivalently minimizing cross-entropy). Its outputs are naturally calibrated, and it extends to multi-class via softmax.
 
 ## Intuition
 
@@ -27,6 +27,8 @@ Think of it as fitting an S-shaped curve through your data instead of a straight
 For input $\mathbf{x}$, logistic regression computes:
 
 $$z = \mathbf{w}^T \mathbf{x} + b$$
+
+The sigmoid function squashes the linear score into the 0-to-1 probability range.
 
 $$\hat{p} = \sigma(z) = \frac{1}{1 + e^{-z}}$$
 
@@ -46,11 +48,15 @@ Unlike MSE (which is non-convex for logistic regression), the log-loss is convex
 
 $$J(\mathbf{w}) = -\frac{1}{m} \sum_{i=1}^{m} \left[ y^{(i)} \log(\hat{p}^{(i)}) + (1 - y^{(i)}) \log(1 - \hat{p}^{(i)}) \right]$$
 
+Minimizing this convex loss ensures convergence to the optimal weights.
+
 ### Gradient Descent Update
+
+The update rule adjusts each weight by the gradient of the loss:
 
 $$w_j := w_j - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( \hat{p}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
 
-Note the gradient has the same form as linear regression — the difference is in how $\hat{p}$ is computed.
+The gradient has the same form as linear regression — the difference is in how $\hat{p}$ is computed.
 
 ### Decision Boundary
 

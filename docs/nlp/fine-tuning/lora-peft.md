@@ -126,8 +126,11 @@ where $W_{\text{down}} \in \mathbb{R}^{d \times r}$, $W_{\text{up}} \in \mathbb{
 
 ### LoRA Forward Pass
 
+This modified forward pass adds a low-rank adaptation term to the frozen pre-trained weights, enabling fine-tuning with minimal parameters.
+
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
 
+The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices can be merged back into $W_0$ for zero additional compute overhead.
 - $W_0 \in \mathbb{R}^{d \times k}$: frozen pre-trained weights
 - $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$: trainable LoRA matrices
 - $\alpha$: scaling hyperparameter
@@ -135,7 +138,7 @@ $$h = W_0 x + \frac{\alpha}{r} BAx$$
 
 ### LoRA Parameter Count
 
-For a target module with weight $W \in \mathbb{R}^{d \times k}$:
+For a target module with weight $W \in \mathbb{R}^{d \times k}$, LoRA adds only the parameters of the low-rank matrices $A$ and $B$:
 
 $$P_{\text{LoRA}} = r \cdot (d + k)$$
 
@@ -143,19 +146,25 @@ For a full model with $L$ layers, each having $n_{\text{target}}$ target modules
 
 $$P_{\text{total LoRA}} = L \cdot n_{\text{target}} \cdot r \cdot 2d$$
 
+The savings are dramatic — for a $4096 \times 4096$ matrix with rank 16, LoRA uses only $131,072$ parameters versus the original $16.8$ million, a $128$x reduction.
+
 ### Rank Selection Heuristic
+
+This formula suggests that the minimum viable rank depends on task complexity, model dimensionality, and available compute.
 
 $$r_{\text{min}} = \frac{\text{task complexity} \times d}{\text{available compute}}$$
 
-In practice, this is rarely computed analytically. Use the empirical approach: sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest $r$ where validation loss is within 1% of full fine-tuning.
+In practice, this is rarely computed analytically — practitioners sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest rank where validation loss is within 1% of full fine-tuning. Use the empirical approach: sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest $r$ where validation loss is within 1% of full fine-tuning.
 
 ### QLoRA Memory Formula
+
+This formula estimates the GPU memory required for QLoRA, combining the quantized base model with the higher-precision LoRA adapters.
 
 For a $\Phi$-parameter model:
 
 $$\text{Memory}_{\text{QLoRA}} \approx \frac{\Phi}{2} + P_{\text{LoRA}} \times 2 + \text{optimizer states}$$
 
-The $\frac{\Phi}{2}$ term is the 4-bit quantized base (4 bits per parameter $\approx 0.5$ bytes). The $P_{\text{LoRA}} \times 2$ term is the LoRA weights in FP16. Optimizer states (Adam) require $\approx 8$ bytes per trainable parameter.
+The $\frac{\Phi}{2}$ term is the 4-bit quantized base (4 bits per parameter $\approx 0.5$ bytes), which is what enables fine-tuning a 65B model on a single 48GB GPU. The $P_{\text{LoRA}} \times 2$ term is the LoRA weights in FP16. Optimizer states (Adam) require $\approx 8$ bytes per trainable parameter.
 
 ## Code Implementation
 

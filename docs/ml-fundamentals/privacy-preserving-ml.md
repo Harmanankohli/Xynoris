@@ -15,7 +15,7 @@ Machine learning models can memorize and leak training data. Privacy-preserving 
 
 ## TL;DR
 
-Differential privacy provides a mathematical guarantee that no single training example significantly affects the model's output, bounded by parameters $\varepsilon$ (privacy budget) and $\delta$ (failure probability). DP-SGD adds calibrated noise to per-sample gradients during training. Federated learning trains models across decentralized devices without centralizing data — each device trains locally and shares only model updates. Secure aggregation ensures the server never sees individual updates. Membership inference and model inversion attacks demonstrate that standard models leak private data. LLMs memorize training data verbatim, enabling training-data extraction attacks. The privacy-utility tradeoff is real: more privacy (smaller $\varepsilon$) means less model accuracy.
+Differential privacy guarantees that no single training example significantly affects the model's output, bounded by $\varepsilon$ (privacy budget) and $\delta$ (failure probability). DP-SGD clips per-sample gradients and adds calibrated noise. Federated learning trains models across decentralized devices — each device trains locally and shares only model updates. Membership inference and model inversion attacks show that standard models leak private data. LLMs memorize training data verbatim, enabling extraction attacks. The privacy-utility tradeoff is real: smaller $\varepsilon$ means stronger privacy but lower accuracy.
 
 ## Intuition
 
@@ -55,7 +55,7 @@ graph TD
     G["Choice depends on sensitivity of data and task requirements"]
 ```
 
-There is no free lunch: stronger privacy guarantees require more noise, which degrades model utility. The art is finding the smallest $\varepsilon$ that provides meaningful privacy without destroying utility.
+No free lunch: stronger privacy guarantees require more noise, which degrades model utility. The art is finding the smallest $\varepsilon$ that provides meaningful privacy without destroying utility.
 
 ### DP-SGD (Differentially Private Stochastic Gradient Descent)
 
@@ -147,9 +147,15 @@ Large language models memorize training data verbatim. Carlini et al. (2021) sho
 
 ### $(\varepsilon, \delta)$-Differential Privacy
 
+This is the core definition — the probability of any output changes by at most a factor of $e^\varepsilon$ when you add or remove one record:
+
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
 
+This ensures individual records have negligible influence on the output.
+
 ### Gaussian Mechanism
+
+To achieve DP, add Gaussian noise calibrated to the function's sensitivity. The noise standard deviation scales with sensitivity and the desired privacy level:
 
 $$\mathcal{M}(D) = f(D) + \mathcal{N}\left(0, \sigma^2 I\right), \quad \sigma = \frac{\Delta f \sqrt{2\ln(1.25/\delta)}}{\varepsilon}$$
 
@@ -157,9 +163,15 @@ where $\Delta f = \max_{D, D'} \|f(D) - f(D')\|_2$ is the L2 sensitivity.
 
 ### DP-SGD Gradient
 
+The DP-SGD gradient clips each per-sample gradient, averages them, and adds Gaussian noise to hide individual contributions:
+
 $$\tilde{g} = \frac{1}{B}\left(\sum_i g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right) + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
 
+The clipping bounds each sample's influence, and the noise hides individual contributions in the aggregate. The privacy budget accumulates across training steps, tracked via a moments accountant.
+
 ### FedAvg Update
+
+FedAvg averages model updates from all devices, weighted by their data fractions:
 
 $$w_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} w_t^k$$
 

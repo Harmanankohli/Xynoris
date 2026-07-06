@@ -15,7 +15,7 @@ Generative Adversarial Networks (GANs) pit two neural networks against each othe
 
 ## TL;DR
 
-A GAN consists of a generator $G$ and a discriminator $D$ trained simultaneously via a minimax game. The generator maps noise $z \sim p(z)$ to fake samples; the discriminator classifies inputs as real or fake. The canonical objective $\min_G \max_D V(D, G)$ is theoretically elegant but practically unstable — mode collapse, vanishing gradients, and training divergence are common. Fixes include architectural guidelines (DCGAN), alternative losses (WGAN-GP), and progressive growing (StyleGAN). GANs still excel at super-resolution, style transfer, and as a fast sampler distilled from diffusion models, but diffusion models have overtaken them for high-fidelity image generation.
+GANs pit two networks against each other in a minimax game — and that adversarial dynamic is both their genius and their flaw. The generator $G$ maps noise $z \sim p(z)$ to fake samples while the discriminator $D$ tries to catch them. The objective $\min_G \max_D V(D, G)$ is theoretically elegant but practically unstable: mode collapse, vanishing gradients, and training divergence are the norm. Fixes include architectural guidelines (DCGAN), alternative losses (WGAN-GP), and progressive growing (StyleGAN). GANs still excel at super-resolution, style transfer, and fast sampling distilled from diffusion models, but diffusion models have overtaken them for high-fidelity generation.
 
 ## Intuition
 
@@ -27,12 +27,11 @@ The challenge: this game rarely converges cleanly. The counterfeiter might find 
 
 ### The Minimax Objective
 
-The original GAN formulation from Goodfellow et al. (2014):
+The GAN objective is a minimax game: the discriminator wants to maximize classification accuracy, the generator wants to minimize it. The original formulation from Goodfellow et al. (2014):
 
 $$\min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
 
-**Discriminator** maximizes: assigns high probability to real data, low to fake.
-**Generator** minimizes: makes $D(G(z))$ close to 1 (fools the discriminator).
+Read this as: the discriminator maximizes its ability to tell real from fake; the generator minimizes the discriminator's accuracy (by making $D(G(z))$ close to 1). At the Nash equilibrium, the generator has matched the data distribution perfectly, and the discriminator can only guess at 50% accuracy.
 
 At the Nash equilibrium, $D^*(x) = \frac{1}{2}$ for all $x$ and $p_g = p_{\text{data}}$.
 
@@ -142,9 +141,15 @@ GANs remain relevant in specific niches even as diffusion models dominate high-f
 
 ### Original GAN Loss
 
+The minimax objective pits the generator against the discriminator.
+
 $$V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
 
+In practice, the generator uses a modified loss that avoids saturation.
+
 ### Non-Saturating Generator Loss (practical replacement)
+
+The generator loss uses the discriminator's confidence on generated samples.
 
 $$\mathcal{L}_G = -\mathbb{E}_{z \sim p(z)}[\log D(G(z))]$$
 
@@ -152,13 +157,23 @@ The original $\log(1 - D(G(z)))$ saturates when $D$ is strong. Replacing it with
 
 ### Wasserstein Distance (WGAN)
 
+The Wasserstein distance measures the cost of transforming one distribution into another:
+
 $$W(p_{\text{data}}, p_g) = \sup_{\|f\|_L \leq 1} \left\{ \mathbb{E}_{x \sim p_{\text{data}}}[f(x)] - \mathbb{E}_{x \sim p_g}[f(x)] \right\}$$
+
+To enforce the Lipschitz constraint, WGAN-GP adds a gradient penalty term. This constraint ensures the critic's gradients are well-behaved. The Wasserstein distance gives stable training but requires the critic to be 1-Lipschitz.
 
 ### Gradient Penalty (WGAN-GP)
 
+The gradient penalty enforces the Lipschitz constraint by penalizing deviations from unit gradient norm. The penalty term acts as a regularizer on the critic's parameter space. The gradient of the critic at interpolated points should have norm close to 1.
+
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
 
+FID is the standard metric for evaluating GAN output quality.
+
 ### Fréchet Inception Distance (FID)
+
+FID compares the statistics of real and generated image distributions in feature space. It uses the mean and covariance of Inception-v3 features.
 
 $$\text{FID} = \|\mu_r - \mu_g\|^2 + \text{Tr}\left(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2}\right)$$
 

@@ -9,7 +9,7 @@ tags:
 
 ## Overview
 
-[Company]'s ML organization structure, what they work on, and what makes their ML culture unique.
+[Company]'s ML interviews test the trade-offs you'd actually face on the job — not textbook ML trivia. Their organization is known for [distinguishing characteristic], and you should tailor your preparation accordingly. A FAANG-style answer won't necessarily land here.
 
 !!! info "Company Snapshot"
     **ML Focus:** [Primary ML applications]
@@ -28,23 +28,25 @@ tags:
 | Onsite Round 3 | System Design | 45 min | ML system design |
 | Onsite Round 4 | Behavioral | 45 min | Culture fit |
 
+[Company]'s process is [longer/faster/more technical] than most FAANG tracks, and here's where it differs: [key difference]. Expect [specific aspect] to carry more weight than you'd think.
+
 ## Round-by-Round Breakdown
 
 ### Phone Screen
 
 **What to expect:**
-- Resume walkthrough
-- Why [Company]?
-- Basic ML questions
+- Resume walkthrough — they'll probe anything on your sheet, so don't bluff
+- Why [Company]? — they want a genuine answer, not a generic one
+- Basic ML questions — you should know your fundamentals cold
 
 **Preparation tips:**
-- Know your resume cold
-- Have a crisp "why [Company]" answer
+- Know your resume backwards. Every project, every paper, every bullet point.
+- Have a crisp "why [Company]" answer. Vague enthusiasm won't cut it.
 
 ### Technical Round 1 — [Topic]
 
 **What to expect:**
-- [Description of what's tested]
+- This round tests your [topic] depth more than your breadth. Expect to go deep on one or two problems rather than sprint through five.
 
 **Common questions:**
 - [Question 1]
@@ -57,12 +59,12 @@ tags:
 ### Technical Round 2 — [Topic]
 
 **What to expect:**
-- [Description]
+- [Topic] at [Company] means [specific emphasis]. You'll trade breadth for depth — they'd rather see you nail one hard problem than fumble five easy ones.
 
 ### System Design Round
 
 **What to expect:**
-- [Description of the system design round format]
+- [Company]'s design rounds prioritize [specific angle: scale/latency/cost/reliability] over others. That's a trade-off you need to navigate, not ignore. A solid design for a startup won't cut it here — or vice versa.
 
 **Common questions:**
 - [Question 1]
@@ -75,7 +77,7 @@ tags:
 ### Behavioral / Culture Fit
 
 **What to expect:**
-- [Description of behavioral round]
+- [Company] uses behavioral rounds to filter for [specific trait], not just culture fit. They want to see [what they look for] — and they'll spot a rehearsed answer from a mile away.
 
 **Company values they look for:**
 - [Value 1]
@@ -83,12 +85,14 @@ tags:
 
 ## What They Value
 
-[Company]-specific values and how they map to interview answers:
+Here's what [Company] actually cares about — and how to show you've got it:
 
 | Value | What It Means | How to Demonstrate |
 |-------|--------------|-------------------|
 | [Value 1] | [Definition] | [Example answer structure] |
 | [Value 2] | [Definition] | [Example answer structure] |
+
+[Company] is [honest about balancing / known for favoring] [Value 1] over [Value 2] when they conflict. Your answers should acknowledge that trade-off.
 
 ## Frequently Asked Questions
 
@@ -111,12 +115,12 @@ tags:
 
 ## Preparation Checklist
 
-- [ ] Review [Company]'s recent ML blog posts
-- [ ] Study [Company]'s open-source ML tools
-- [ ] Practice [specific topic] questions
-- [ ] Prepare STAR stories for [Company]'s values
-- [ ] Mock interviews focusing on [Company]'s style
-- [ ] Review [Company]'s ML papers (if applicable)
+- [ ] Review [Company]'s recent ML blog posts — know what they've shipped lately
+- [ ] Study [Company]'s open-source ML tools and understand why they built them
+- [ ] Practice [specific topic] questions — [Company] has a particular style
+- [ ] Prepare STAR stories that map to [Company]'s values, not generic leadership principles
+- [ ] Mock interviews focusing on [Company]'s interview style — it's different from FAANG
+- [ ] Review [Company]'s ML papers (if applicable) — they ask about their own work
 
 ## Resources
 

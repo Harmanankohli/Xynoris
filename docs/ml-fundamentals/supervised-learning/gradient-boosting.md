@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Gradient Boosting builds an ensemble of weak learners (typically decision trees) sequentially, where each new tree corrects the errors of the previous ensemble by fitting the negative gradient of the loss function. XGBoost and LightGBM are optimized implementations that add regularization, efficient split-finding, and histogram-based methods to achieve state-of-the-art performance on structured/tabular data. Gradient Boosting dominates Kaggle competitions and is the standard for tabular ML.
+Gradient Boosting is the algorithm that dominates tabular ML — Kaggle winners, industry pipelines, and credit risk models all rely on it. It builds trees sequentially, each one correcting the mistakes of the previous ensemble by fitting the negative gradient of the loss function. XGBoost and LightGBM add regularization, efficient split-finding, and histogram-based training that make it fast enough for production.
 
 ## Intuition
 

@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Support Vector Machines (SVMs) find the optimal hyperplane that separates classes with the maximum margin — the widest possible gap between the closest data points of each class (support vectors). For non-linearly separable data, SVMs use the kernel trick to implicitly map features into higher-dimensional spaces where a linear separator exists. SVMs are powerful for small-to-medium datasets with clear margin structure.
+SVMs are built on a deceptively simple idea: find the widest possible street separating two classes. The data points that define this street — the support vectors — are the only ones that matter for the decision boundary. For non-linearly separable data, the kernel trick maps features into higher dimensions where a linear separator exists, without ever computing the coordinates in that space. SVMs excel on small-to-medium datasets with clear margin structure.
 
 ## Intuition
 
@@ -24,19 +24,23 @@ For data that isn't linearly separable (like a circle of red points inside a rin
 
 ### Hard Margin SVM
 
-For linearly separable data, the SVM finds the hyperplane $\mathbf{w}^T\mathbf{x} + b = 0$ that maximizes the margin:
+For linearly separable data, the SVM finds the hyperplane $\mathbf{w}^T\mathbf{x} + b = 0$ that maximizes the margin. The primal form maximizes the margin subject to all points being correctly classified:
 
 $$\max_{\mathbf{w}, b} \frac{2}{\|\mathbf{w}\|} \quad \text{subject to} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 \;\forall\, i$$
 
-Equivalently (primal form):
+Equivalently, minimize the inverse margin:
 
 $$\min_{\mathbf{w}, b} \frac{1}{2}\|\mathbf{w}\|^2 \quad \text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$$
 
+This is the hard margin formulation — it only works when the data is perfectly separable.
+
 ### Soft Margin SVM
 
-Real data is rarely perfectly separable. The soft margin allows violations with a penalty:
+Real data is rarely perfectly separable. The soft margin formulation introduces slack variables $\xi_i$ for each misclassified point:
 
 $$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{m}\xi_i$$
+
+subject to the relaxed constraints, where $C$ controls the tradeoff between margin width and violations:
 
 $$\text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 - \xi_i, \quad \xi_i \geq 0$$
 
@@ -64,6 +68,8 @@ Common kernels:
 The SVM optimization is typically solved in its dual form:
 
 $$\max_{\boldsymbol{\alpha}} \sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i \alpha_j y_i y_j K(\mathbf{x}_i, \mathbf{x}_j)$$
+
+subject to box constraints and a linear equality constraint on the dual variables:
 
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \quad \sum_i \alpha_i y_i = 0$$
 

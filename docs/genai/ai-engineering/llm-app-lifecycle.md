@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The six phases of LLM application development: discovery (vibes-based prototyping), structured evaluation (define "good"), hardening (production readiness), deployment (safe rollout), production monitoring (quality maintenance), and iteration (continuous improvement). Key decisions at each phase: build vs buy, model selection, when to fine-tune vs prompt vs RAG. Anti-patterns: shipping without evals, prompt-and-pray, manual testing only.
+Don't ship an LLM app without evals. The six phases of LLM application development — discovery, structured evaluation, hardening, deployment, monitoring, and iteration — each have critical decisions (build vs buy, model selection, fine-tune vs prompt vs RAG) and anti-patterns to avoid. The most common failure: shipping without evals, treating prompting as prayer, and relying on manual testing alone.
 
 ---
 

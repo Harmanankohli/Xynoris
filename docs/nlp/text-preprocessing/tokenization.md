@@ -78,6 +78,8 @@ The dominant approach in modern NLP. Splits text into units between characters a
 
 ### Vocabulary Coverage
 
+Coverage measures the fraction of token occurrences that belong to vocabulary tokens, showing how well the vocabulary captures the corpus.
+
 The fraction of text covered by the vocabulary of size $V$:
 
 $$\text{coverage}(V) = \frac{\sum_{t \in \text{vocab}(V)} \text{count}(t)}{\sum_{t \in \text{all tokens}} \text{count}(t)}$$
@@ -85,6 +87,8 @@ $$\text{coverage}(V) = \frac{\sum_{t \in \text{vocab}(V)} \text{count}(t)}{\sum_
 Coverage follows a Zipfian distribution — a small vocabulary covers most text, but diminishing returns set in quickly.
 
 ### Sequence Length Trade-off
+
+The average token length depends on vocabulary size — larger vocabularies produce longer tokens and therefore shorter sequences.
 
 For a vocabulary of size $V$, the average token length $\bar{l}$ satisfies:
 
@@ -94,9 +98,11 @@ Larger $V$ → shorter sequences (more word-level), smaller $V$ → longer seque
 
 ### Byte Pair Encoding Merge Score
 
-At each BPE step, the pair with the highest frequency is merged:
+BPE selects the most frequent adjacent token pair at each step, greedily growing the vocabulary from characters upward.
 
 $$\text{merge}^* = \arg\max_{(a,b) \in \text{pairs}} \text{freq}(a, b)$$
+
+The frequency-based criterion is simple but effective — the most common pairs tend to be linguistically meaningful subword units.
 
 where $\text{freq}(a, b)$ counts how many times tokens $a$ and $b$ appear adjacent in the corpus.
 

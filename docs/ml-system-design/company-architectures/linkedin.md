@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How LinkedIn Does ML
 
-LinkedIn serves 900M+ members with ML-powered feed ranking, people recommendations, job matching, and messaging optimization. Their scale is unique — professional graphs, infrequent but high-stakes interactions, and a two-sided job marketplace.
+LinkedIn serves 900M+ members with ML-powered feed ranking, people recommendations, job matching, and messaging optimization. Their ML problems are unique: professional graphs, infrequent but high-stakes interactions, and a two-sided job marketplace. The stakes are higher here — bad recommendations affect careers, not just entertainment.
 
 ---
 

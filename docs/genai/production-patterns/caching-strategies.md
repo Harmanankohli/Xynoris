@@ -8,9 +8,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Caching is the highest-ROI optimization for LLM systems — it can reduce costs 60-90% and latency 10x by serving repeated or similar queries from cache instead of the model. Three strategies dominate: **exact-match caching** (hash the full prompt), **semantic caching** (embed and match similar queries), and **prefix caching** (reuse KV-cache for shared prompt prefixes). Each trades off hit rate vs. correctness. Provider-level caching (OpenAI, Anthropic) handles prefix caching automatically. The hard problems are invalidation, non-determinism, and cache poisoning.
-
-**Interview key**: The biggest risk in LLM caching is serving stale or incorrect results. A cache hit on a semantically similar but contextually different query can produce hallucinations. Always design for correctness first, then optimize hit rate.
+Caching reduces cost and latency by reusing LLM responses for identical or similar inputs. **Exact-match caching** (hash the prompt), **semantic caching** (embedding similarity), and **prefix caching** (KV-cache reuse) are the main strategies, each trading off hit rate vs. correctness. The hard problems are invalidation, non-determinism, and cache poisoning. Always design for correctness first.
 
 ---
 
@@ -222,14 +220,11 @@ $$\text{FPR}(\tau) = P(\text{sim}(q_1, q_2) > \tau \mid q_1 \neq q_2 \text{ sema
 Typical: $\tau = 0.95$ gives FPR ≈ 2-5%. $\tau = 0.90$ gives FPR ≈ 10-15%. Tune based on your error tolerance.
 
 **Prefix caching efficiency** — if the shared prefix is $P$ tokens and the unique suffix is $S$ tokens:
-
 $$\text{Cost with cache} = P \cdot c_{\text{cached}} + S \cdot c_{\text{full}}$$
 
-
-
+Without caching, the full sequence is re-computed at the full rate.
 
 $$\text{Cost without cache} = (P + S) \cdot c_{\text{full}}$$
-
 With Anthropic's pricing ($c_{\text{cached}} = 0.1 \cdot c_{\text{full}}$): a 90% prefix saves 81% of input cost.
 
 ---

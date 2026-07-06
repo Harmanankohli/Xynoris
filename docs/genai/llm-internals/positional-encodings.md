@@ -24,15 +24,12 @@ Imagine reading a sentence with all word positions scrambled — you'd lose mean
 
 ### Sinusoidal Encoding (Original Transformer)
 
-Each position $p$ gets a $d$-dimensional vector where each dimension uses a sine or cosine at a different frequency:
-
+Each position $p$ gets a $d$-dimensional vector where each dimension uses a sine or cosine at a different frequency. The even indices use sine and odd indices use cosine.
 $$PE_{(p, 2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right)$$
 
-
-
+The odd-indexed dimensions are encoded with the cosine function.
 
 $$PE_{(p, 2i+1)} = \cos\left(\frac{p}{10000^{2i/d}}\right)$$
-
 where $i$ is the dimension index and $d$ is the model dimension. The key property: $PE_{p+k}$ can be expressed as a linear function of $PE_p$, so the model can learn to attend to relative positions.
 
 **Pros**: No parameters, generalizes to unseen lengths (in theory), simple.
@@ -114,6 +111,8 @@ where $m_h = 2^{-8h/H}$ for head $h$ out of $H$ heads.
 **Position Interpolation scaling**:
 
 $$\theta'_i = \frac{1}{10000^{2i/d} \cdot (L_{new}/L_{old})}$$
+
+Position interpolation extends the effective context window by scaling the frequency components.
 
 ## Code Implementation
 

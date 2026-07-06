@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Correlation doesn't imply causation — and in ML systems, confusing the two leads to wrong decisions. If users who engage with a feature churn less, should you push that feature to everyone? Maybe not — heavy users both engage with features *and* churn less, and the feature might have zero causal effect. Causal inference provides the tools to estimate causal effects from observational data. The potential outcomes framework defines what a causal effect *is* (the difference between what happened and what would have happened). Propensity score methods, difference-in-differences, instrumental variables, and regression discontinuity are the workhorses for estimating causal effects when you can't run experiments. DAGs (directed acyclic graphs) formalize confounders, colliders, and mediators.
+Correlation doesn't imply causation — and in ML systems, confusing the two leads to wrong decisions. If users who engage with a feature churn less, should you push that feature to everyone? Maybe not — heavy users both engage with features *and* churn less, and the feature might have zero causal effect. Causal inference provides the tools to estimate causal effects from observational data through the potential outcomes framework, which defines a causal effect as the difference between what happened and what would have happened. Propensity score methods, difference-in-differences, instrumental variables, and regression discontinuity are the workhorses for estimating causal effects when you can't run experiments. DAGs (directed acyclic graphs) formalize confounders, colliders, and mediators.
 
 ## Intuition
 
@@ -157,6 +157,8 @@ graph TD
 If the backdoor criterion is satisfied, the causal effect is identifiable:
 
 $$P(Y \mid \text{do}(T)) = \sum_s P(Y \mid T, S = s) P(S = s)$$
+
+This formula adjusts for confounders by conditioning on the backdoor set $S$.
 
 ### Where Causal Inference Shows Up in ML
 

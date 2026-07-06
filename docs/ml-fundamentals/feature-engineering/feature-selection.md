@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Feature selection is the process of identifying and keeping only the most relevant input variables for your model while discarding redundant or irrelevant ones. It reduces overfitting, speeds up training, and improves interpretability. Use it when you have high-dimensional data, multicollinear features, or need a deployable model with a small feature footprint.
+More features don't mean better performance — irrelevant ones add noise, increase overfitting, and slow training. Feature selection keeps only the most relevant inputs, reducing overfitting, speeding up training, and improving interpretability. Use it when you have high-dimensional data, multicollinear features, or need a deployable model with a small feature footprint.
 
 ## Intuition
 

@@ -110,6 +110,8 @@ These are fundamentally different computation phases:
 
 $$\text{Arithmetic intensity}_{\text{decode}} = \frac{2BS \cdot d}{B \cdot S \cdot d \cdot 2 \text{ bytes}} \approx \frac{1}{\text{bytes}} \ll \text{GPU peak ratio}$$
 
+This low arithmetic intensity is why decode is memory-bound — the GPU spends most of its time waiting for data, not computing.
+
 ### Chunked Prefill
 
 When a long prompt arrives, naive prefill blocks all decode requests for potentially seconds. **Chunked prefill** splits the prompt into fixed-size chunks and interleaves them with decode iterations:

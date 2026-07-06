@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Few-shot prompting provides $k$ input-output examples in the prompt to teach the model a task at inference time — no gradient updates, no training data pipeline. It works via in-context learning: the model infers the task pattern from demonstrations. Success depends heavily on example selection, ordering, and formatting. Few-shot is the bridge between zero-shot simplicity and fine-tuning permanence.
+Few-shot prompting is the bridge between zero-shot simplicity and fine-tuning permanence — it teaches the model a task with just $k$ examples, no gradient updates needed. The model infers the pattern via in-context learning, but success depends heavily on example selection, ordering, and formatting. The right $k$ balances task performance against context window limits and cost.
 
 ## Intuition
 
@@ -82,11 +82,11 @@ Best practices:
 
 ## Key Equations
 
-Few-shot prompting performs **in-context learning** (ICL). The model computes the conditional probability:
+Few-shot prompting performs **in-context learning** (ICL). The model computes the conditional probability.
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1}) = \prod_{t=1}^{|y_{k+1}|} P(y_{k+1,t} \mid \text{context}, y_{k+1,<t})$$
 
-where the context includes all demonstration pairs. Each output token is generated autoregressively.
+where the context includes all demonstration pairs. The model generates each output token autoregressively.
 
 The effective "learning" happens through attention. The query tokens attend to demonstration tokens, and the attention pattern implicitly performs a form of gradient-free adaptation. Min et al. (2022) showed that the *format* of demonstrations matters more than the *correctness* — even with random labels, ICL performs reasonably if the input distribution matches.
 
@@ -97,6 +97,8 @@ $$\mathbf{e}_x = f_{\text{enc}}(x) \in \mathbb{R}^d$$
 and example relevance is measured by cosine similarity:
 
 $$\text{sim}(x_i, x_j) = \frac{\mathbf{e}_{x_i} \cdot \mathbf{e}_{x_j}}{||\mathbf{e}_{x_i}|| \cdot ||\mathbf{e}_{x_j}||}$$
+
+Example relevance is determined by cosine similarity between embeddings.
 
 ## Code Implementation
 
@@ -177,7 +179,7 @@ class FewShotPrompter:
 
 ## Interview Angle
 
-Few-shot prompting is the most frequently tested prompting topic in ML interviews because it connects theory (in-context learning) with engineering (example selection, formatting, cost optimization):
+Few-shot connects theory with engineering — that's why interviewers ask about it more than any other prompting topic:
 
 - **Why does ICL work without gradient updates?** The transformer's attention mechanism effectively performs a lookup over demonstrations. Min et al. (2022) showed the model uses demonstrations to identify the label space and input distribution, not to "learn" the input-output mapping.
 - **How do you select examples in production?** Embedding-based similarity search with a vector index. Pre-compute embeddings for your example pool, retrieve top-$k$ at query time.

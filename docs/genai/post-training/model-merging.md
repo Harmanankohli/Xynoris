@@ -61,6 +61,8 @@ $$\theta_{\text{merged}} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
 
 $$\theta_{\text{merged}} = \sum_{i=1}^{N} \alpha_i \theta_i, \quad \alpha_i \geq 0, \quad \sum_i \alpha_i = 1$$
 
+The learned coefficients determine each model's contribution to the final merged weights.
+
 ### Task Arithmetic
 
 Each fine-tuned model is represented as a **task vector** — the difference from the base model:

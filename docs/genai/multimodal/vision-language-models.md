@@ -96,6 +96,8 @@ where $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^T \mathbf{b}$ (since embe
 
 $$P(y = c \mid \mathbf{v}) = \frac{\exp(\text{sim}(\mathbf{v}, \mathbf{t}_c) / \tau)}{\sum_{k=1}^{C} \exp(\text{sim}(\mathbf{v}, \mathbf{t}_k) / \tau)}$$
 
+Zero-shot classification selects the class whose text description best matches the image embedding.
+
 ## Code Implementation
 
 ### CLIP Zero-Shot Classification

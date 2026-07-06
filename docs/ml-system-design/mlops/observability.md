@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-ML observability is the ability to understand the internal state of a deployed ML system from its external outputs. It goes beyond traditional monitoring (is the service up?) to answer ML-specific questions: Is the model still accurate? Has the input distribution shifted? Are predictions biased? Observability combines metrics, logs, traces, and ML-specific signals (data drift, prediction drift, feature importance shifts) into a unified view of production model health.
+"Is the service up?" is not enough for ML systems. Observability answers harder questions: Is the model still accurate? Has the input distribution shifted? Are predictions biased? It combines metrics, logs, traces, and ML-specific signals — data drift, prediction drift, feature importance shifts — into a unified view of production model health.
 
 ---
 

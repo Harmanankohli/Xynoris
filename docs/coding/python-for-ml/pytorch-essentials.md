@@ -79,7 +79,7 @@ t.squeeze()          # remove all size-1 dims
 t.squeeze(0)         # remove dim 0 if size 1
 ```
 
-**Interview gotcha:** `view` requires contiguous memory. If tensor was transposed, use `reshape` or call `.contiguous()` first. `reshape` handles non-contiguous tensors automatically.
+**Interview gotcha:** `view` requires contiguous memory. If you transposed the tensor, use `reshape` or call `.contiguous()` first. `reshape` handles non-contiguous tensors automatically.
 
 ## Device Management (CPU / GPU)
 

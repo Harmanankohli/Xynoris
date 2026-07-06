@@ -9,9 +9,9 @@ last_reviewed: 2026-07
 
 # LLM Internals
 
-## What Happens Inside an LLM?
+## TL;DR
 
-When you send a prompt to ChatGPT, Claude, or any LLM API, a complex pipeline executes in milliseconds. Understanding this pipeline is no longer optional for GenAI interviews — frontier labs (Anthropic, OpenAI, Google DeepMind, Meta FAIR) and L5+ roles at big tech expect candidates to explain what happens under the hood.
+Every LLM call triggers a pipeline from tokenization through attention to decoding — all in milliseconds. Understanding what happens under the hood is now table stakes for frontier lab and L5+ interviews. This section covers tokenization, positional encodings, attention variants, KV-cache, mixture of experts, decoding strategies, context windows, and mechanistic interpretability.
 
 ## End-to-End Inference Pipeline
 
@@ -32,11 +32,11 @@ graph LR
 
 ### The Journey of a Token
 
-1. **Tokenization**: Raw text is split into subword tokens using BPE, WordPiece, or SentencePiece. Each token maps to an integer ID. This determines the vocabulary, affects cost (tokens ≈ billing unit), and creates artifacts (e.g., GPT struggling with character-level tasks).
+1. **Tokenization**: BPE, WordPiece, or SentencePiece split raw text into subword tokens. Each token maps to an integer ID. This determines the vocabulary, affects cost (tokens ≈ billing unit), and creates artifacts (e.g., GPT struggling with character-level tasks).
 
-2. **Embedding**: Token IDs are looked up in an embedding table, producing dense vectors of dimension $d_{\text{model}}$ (e.g., 4096 for Llama 2 7B).
+2. **Embedding**: An embedding table maps token IDs to dense vectors of dimension $d_{\text{model}}$ (e.g., 4096 for Llama 2 7B).
 
-3. **Positional Encoding**: Since attention is permutation-invariant, position information is injected. Modern LLMs use RoPE (Rotary Position Embedding) or ALiBi.
+3. **Positional Encoding**: Because attention is permutation-invariant, transformers inject position information. Modern LLMs use RoPE (Rotary Position Embedding) or ALiBi.
 
 4. **Transformer Layers**: The core computation. Each layer applies:
    - Multi-head attention (with KV-cache during generation)
@@ -47,7 +47,7 @@ graph LR
 
 6. **Sampling**: A decoding strategy (greedy, top-k, top-p, temperature) selects the next token from the logit distribution.
 
-7. **Detokenization**: Token IDs are converted back to text.
+7. **Detokenization**: Detokenization converts token IDs back to text.
 
 ## Prerequisite Self-Assessment
 

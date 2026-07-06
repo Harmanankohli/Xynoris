@@ -31,23 +31,39 @@ DDIM reinterprets the reverse process as a non-Markovian deterministic mapping, 
 
 ### Forward Process (DDPM)
 
+The forward process gradually adds noise to data. At any timestep $t$, sample the noisy data directly:
+
 $$q(x_t | x_0) = \mathcal{N}(x_t; \sqrt{\bar{\alpha}_t} x_0, (1 - \bar{\alpha}_t) I)$$
 
 where $\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$ and $\alpha_s = 1 - \beta_s$.
 
 ### Cosine Schedule
 
+The cosine schedule controls how noise accumulates over time. Define $\bar{\alpha}_t$ as:
+
 $$\bar{\alpha}_t = \frac{f(t)}{f(0)}, \quad f(t) = \cos\left(\frac{t/T + s}{1 + s} \cdot \frac{\pi}{2}\right)^2$$
+
+This schedule anneals $\bar{\alpha}_t$ smoothly to zero, avoiding abrupt jumps in noise level.
 
 ### Training Objective (Noise Prediction)
 
+The model learns to predict the noise added at each timestep. Minimize the mean squared error between predicted and true noise:
+
 $$\mathcal{L} = \mathbb{E}_{t, x_0, \epsilon}\left[\|\epsilon - \epsilon_\theta(x_t, t)\|^2\right]$$
+
+This is a simple denoising objective — predict the noise, not the clean image.
 
 ### DDPM Sampling
 
+DDPM reverses the noising process step by step. At each step, remove a small amount of predicted noise:
+
 $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}} \epsilon_\theta(x_t, t)\right) + \sigma_t z$$
 
+Each step removes predicted noise, then re-adds a small amount of randomness for variety.
+
 ### DDIM Sampling
+
+DDIM reformulates the reverse step as a deterministic mapping, enabling timestep skipping:
 
 $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{t-1}} \cdot \epsilon_\theta(x_t, t)$$
 
@@ -523,7 +539,7 @@ The cosine schedule $\bar{\alpha}_t = \cos^2\left(\frac{t/T + s}{1+s} \cdot \fra
 
 ### 2. Forward Diffusion
 
-$q(x_t | x_0) = \sqrt{\bar{\alpha}_t} x_0 + \sqrt{1-\bar{\alpha}_t} \epsilon$ is a closed-form way to sample at any timestep without iterating. This is used during training to randomly sample $t$ for each batch element.
+$q(x_t | x_0) = \sqrt{\bar{\alpha}_t} x_0 + \sqrt{1-\bar{\alpha}_t} \epsilon$ is a closed-form way to sample at any timestep without iterating. During training, use this to randomly sample $t$ for each batch element.
 
 ### 3. Training (Noise Prediction)
 
@@ -531,7 +547,7 @@ The model predicts the noise $\epsilon$ that was added. The loss is simply $\|\e
 
 ### 4. DDPM Sampling
 
-Iterates from $t=T$ to $t=1$, removing a little noise at each step. The mean is computed from the predicted noise, and Gaussian noise is added (except at the final step). This is stochastic — running twice gives different samples.
+Iterates from $t=T$ to $t=1$, removing a little noise at each step. Compute the mean from the predicted noise and add Gaussian noise (except at the final step). This is stochastic — running twice gives different samples.
 
 ### 5. DDIM Sampling
 

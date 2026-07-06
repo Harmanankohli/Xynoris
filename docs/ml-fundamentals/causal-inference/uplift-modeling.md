@@ -60,13 +60,11 @@ Train separate models for treated and control:
 
 $$\hat{\mu}_1(x) = \mathbb{E}[Y \mid T = 1, X = x]$$
 
-
-
+This models the treated outcome.
 
 $$\hat{\mu}_0(x) = \mathbb{E}[Y \mid T = 0, X = x]$$
 
-
-
+This models the control outcome. The uplift estimate is the difference:
 
 $$\hat{\tau}(x) = \hat{\mu}_1(x) - \hat{\mu}_0(x)$$
 

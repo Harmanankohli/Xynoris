@@ -8,7 +8,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Speech AI covers **ASR** (speech-to-text), **TTS** (text-to-speech), and **Audio LLMs** (models that understand/generate speech natively). Traditional ASR used HMMs + GNNs; modern ASR is end-to-end (CTC, attention, transducer). **Whisper** is the dominant open ASR model — a Transformer encoder-decoder trained on 680K hours with weak supervision. TTS has evolved from concatenative/statistical to neural — **VITS** (end-to-end TTS with variational inference), **XTTS** (multilingual zero-shot TTS), and voice cloning systems. **EnCodec** compresses audio into discrete tokens via a neural codec, enabling LLM-style autoregressive audio generation. **Audio LLMs** (GPT-4o, Gemini, Qwen-Audio) natively process and generate speech within a single model. Real-time voice pipelines chain ASR → LLM → TTS with latency optimizations.
+Speech AI covers **ASR** (speech-to-text), **TTS** (text-to-speech), and **Audio LLMs** (models that natively process speech). **Whisper** is the dominant open ASR model — a Transformer encoder-decoder trained on 680K hours. TTS has evolved from concatenative to neural with models like VITS and XTTS. **EnCodec** compresses audio into discrete tokens for LLM-style generation. Real-time voice pipelines chain ASR → LLM → TTS with latency optimizations.
 
 ## Intuition
 
@@ -145,6 +145,8 @@ where $y$ includes both text tokens and special tokens (timestamps, language, ta
 
 **EnCodec reconstruction + commitment loss**:
 $$\mathcal{L} = \| \hat{\mathbf{x}} - \mathbf{x} \|_1 + \| \text{sg}[\mathbf{z}] - \mathbf{e} \|_2^2 + \| \mathbf{z} - \text{sg}[\mathbf{e}] \|_2^2$$
+
+The EnCodec loss combines reconstruction quality with commitment to the codebook.
 
 ## Code Implementation
 

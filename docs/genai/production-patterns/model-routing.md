@@ -8,9 +8,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Model routing directs each request to the best model based on complexity, cost, latency, and capability requirements. Instead of sending everything to GPT-4o, you route simple queries to cheaper/faster models (GPT-4o-mini, Haiku) and complex queries to capable models (GPT-4o, Opus). Routing strategies range from **rule-based** (keyword/length heuristics) to **classifier-based** (trained router) to **LLM-as-router** (ask a model to decide). **Fallback chains** ensure reliability when providers fail. **LLM gateways** (LiteLLM, Portkey, Martian) unify multi-provider access behind a single API.
-
-**Interview key**: Model routing is the highest-leverage cost optimization in production LLM systems. A well-tuned router can reduce costs 40-70% with minimal quality loss.
+Model routing directs each request to the best model based on complexity, cost, latency, and capability. Strategies range from **rule-based** (keyword/length heuristics) to **classifier-based** (trained router) to **LLM-as-router**. **Fallback chains** ensure reliability when providers fail; **LLM gateways** unify multi-provider access. A well-tuned router can reduce costs 40-70% with minimal quality loss.
 
 ---
 

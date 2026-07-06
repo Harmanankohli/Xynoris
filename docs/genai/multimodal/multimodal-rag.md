@@ -64,6 +64,8 @@ ColPali is the state-of-the-art for document retrieval. It uses a Vision Transfo
 
 $$\text{Score}(q, d) = \sum_{i=1}^{|q|} \max_{j \in d} \text{sim}(\mathbf{q}_i, \mathbf{d}_j)$$
 
+The late interaction score sums the maximum similarity between each query token and all document patches.
+
 **Why this works**: Instead of compressing a whole page into one vector (losing fine details), each patch retains its local information. The query "Q3 revenue" can match the specific patch containing that number in a table, even if the page also contains charts, logos, and other text.
 
 ```mermaid
@@ -101,6 +103,8 @@ Tools: LayoutLMv3, DocFormer, PaddleOCR, Surya, Azure Document Intelligence.
 **LayoutLMv3** jointly models text, layout, and image — treating document understanding as a multimodal problem:
 
 $$\text{LayoutLMv3}(\text{text tokens}, \text{bbox coordinates}, \text{image patches}) \rightarrow \text{document representations}$$
+
+This joint embedding captures the spatial and semantic structure of documents.
 
 ### Enterprise Document Intelligence Pipeline
 

@@ -10,7 +10,7 @@ The software layer between your model and production traffic — each framework 
 
 ## TL;DR
 
-**vLLM** is the open-source standard for high-throughput serving with PagedAttention and continuous batching. **TGI** (Hugging Face) is a production-ready alternative with strong quantization support. **TensorRT-LLM** (NVIDIA) offers the highest throughput on NVIDIA hardware via kernel fusion and graph optimization. **SGLang** introduces a RadixAttention for automatic prefix caching and structured generation. **Ollama** is the go-to for local/edge deployment. Key metrics: **throughput** (tokens/sec), **TTFT** (time to first token), and **TBT** (time between tokens). The best framework depends on your hardware, latency requirements, and operational complexity tolerance.
+**vLLM** is the open-source standard for high-throughput serving with PagedAttention and continuous batching. **TGI** and **TensorRT-LLM** offer strong production alternatives with different hardware and performance tradeoffs. **SGLang** introduces RadixAttention for prefix caching; **Ollama** is the go-to for local deployment. Key metrics include **throughput**, **TTFT**, and **TBT**. The best framework depends on your hardware, latency requirements, and operational complexity tolerance.
 
 ## Intuition
 
@@ -234,6 +234,8 @@ PagedAttention eliminates internal fragmentation (typically 60-80% waste with co
 **TTFT decomposition:**
 
 $$\text{TTFT} = T_{\text{queue}} + T_{\text{prefill}} + T_{\text{scheduling}}$$
+
+Time-to-first-token decomposes into queue wait, prefill compute, and scheduling overhead.
 
 ## Interview Angle
 

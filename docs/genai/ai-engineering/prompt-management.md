@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Prompts are code — they need version control, review processes, testing, and deployment pipelines. Prompt architecture: system/user separation, modular composition, template systems. Advanced patterns: chain-of-thought variations, output structuring (JSON mode, schema enforcement), multi-step orchestration. Failure modes: formatting sensitivity, instruction following degradation, conflicting instructions, prompt drift across model versions. Migration strategies for switching models.
+Prompts are code — treat them that way with version control, review, tests, and deployment pipelines. Most prompt failures aren't about wording; they're about architecture: system/user separation, modular composition, and template systems keep prompts maintainable across a team. The failure patterns repeat: formatting sensitivity, instruction degradation on long contexts, and drift when model providers roll new versions. Migrate between models carefully — test the target model with existing prompts first, then A/B test old vs new side by side.
 
 ---
 

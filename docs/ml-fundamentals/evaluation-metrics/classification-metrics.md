@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Classification metrics quantify how well a model assigns discrete labels to examples. Accuracy alone is misleading on imbalanced datasets, so you need precision, recall, and F1 to understand the trade-off between false positives and false negatives. AUC-ROC summarizes performance across all thresholds, making it the go-to for model comparison when you don't yet know the operating point.
+Accuracy lies. On imbalanced datasets — fraud detection, rare disease diagnosis, churn prediction — a model that always predicts "no" can achieve 99% accuracy while being completely useless. Precision, recall, and F1 reveal the real trade-off between false positives and false negatives. AUC-ROC summarizes performance across all thresholds, making it the default for model comparison when the operating point isn't fixed.
 
 ## Intuition
 

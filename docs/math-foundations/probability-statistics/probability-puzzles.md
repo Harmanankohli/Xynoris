@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # Probability Puzzles
 
-Classic probability puzzles appear frequently in ML interviews, especially at quant-heavy companies and frontier labs. This page covers 20 puzzles with full solutions, categorized by difficulty. Each solution walks through the reasoning step by step — understanding the *why* matters more than memorizing the answer.
+Classic probability puzzles show up in ML interviews because they test whether you genuinely understand probability or just memorized formulas. Each solution below walks through the reasoning step by step — understanding the *why* matters more than the answer.
 
 ---
 
@@ -21,19 +21,11 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 **Problem:** In a room of 23 people, what is the probability that at least two people share a birthday?
 
 ??? note "Solution"
-    Instead of computing P(at least one match) directly, compute the complement: P(no matches).
-
-    Person 1 can have any birthday: 365/365.
-    Person 2 must differ: 364/365.
-    Person 3 must differ from both: 363/365.
-    ...
-    Person 23 must differ from all 22 others: 343/365.
+    Compute the complement — the probability of no shared birthdays. Start with person 1 (any birthday works), then each subsequent person must avoid all previously taken dates:
 
     $$P(\text{no match}) = \frac{365}{365} \cdot \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{343}{365} = \frac{365!}{343! \cdot 365^{23}} \approx 0.4927$$
 
-
-
-
+    The complement gives the probability of at least one match:
 
     $$P(\text{at least one match}) = 1 - 0.4927 \approx 0.5073$$
 
@@ -58,7 +50,7 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     **Formal analysis using Bayes' theorem:**
 
-    Let $C_i$ = car is behind door $i$, $H_3$ = host opens door 3.
+    Let $C_i$ = car is behind door $i$, $H_3$ = host opens door 3. The prior probabilities are equal for each door:
 
     $$P(C_1) = P(C_2) = P(C_3) = \frac{1}{3}$$
 
@@ -68,11 +60,11 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     If the car is behind door 3 ($C_3$), the host *cannot* open door 3: $P(H_3 \mid C_3) = 0$.
 
+    Applying Bayes' theorem: the posterior probability that your initial pick was right stays at 1/3:
+
     $$P(C_1 \mid H_3) = \frac{P(H_3 \mid C_1) P(C_1)}{P(H_3)} = \frac{\frac{1}{2} \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{1}{3}$$
 
-
-
-
+    The posterior probability that the car is behind door 2 is 2/3:
 
     $$P(C_2 \mid H_3) = \frac{P(H_3 \mid C_2) P(C_2)}{P(H_3)} = \frac{1 \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{2}{3}$$
 
@@ -87,7 +79,7 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 ??? note "Solution"
     The sample space for two children is: {BB, BG, GB, GG}, each with probability 1/4.
 
-    Given that at least one is a boy, we eliminate GG. The remaining outcomes are {BB, BG, GB}.
+    Given that at least one is a boy, we eliminate GG. The remaining outcomes are {BB, BG, GB}. Only one of the three equally likely cases has both boys:
 
     $$P(\text{both boys} \mid \text{at least one boy}) = \frac{P(\text{BB})}{P(\text{BB or BG or GB})} = \frac{1/4}{3/4} = \frac{1}{3}$$
 
@@ -133,21 +125,15 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$E = \frac{1}{6}(1) + \frac{5}{6}(1 + E)$$
 
-
-
-
+    Expand and simplify:
 
     $$E = \frac{1}{6} + \frac{5}{6} + \frac{5}{6}E$$
 
-
-
-
+    Consolidate the $E$ terms:
 
     $$E - \frac{5}{6}E = 1$$
 
-
-
-
+    Solve for $E$:
 
     $$\frac{1}{6}E = 1 \implies E = 6$$
 
@@ -176,11 +162,11 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     Solving: $E_1 = 1 + \frac{5}{6}E_0$ and $E_0 = 1 + \frac{1}{6}E_1 + \frac{5}{6}E_0$.
 
+    Substitute $E_1$ into $E_0$:
+
     $$\frac{1}{6}E_0 = 1 + \frac{1}{6}E_1 \implies E_0 = 6 + E_1 = 6 + 1 + \frac{5}{6}E_0$$
 
-
-
-
+    Isolate $E_0$:
 
     $$\frac{1}{6}E_0 = 7 \implies E_0 = 42$$
 
@@ -215,9 +201,7 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$\frac{1}{2}E_0 = 1 + \frac{1}{2}(1 + \frac{1}{2}E_0) = 1 + \frac{1}{2} + \frac{1}{4}E_0$$
 
-
-
-
+    Simplify to isolate $E_0$:
 
     $$\frac{1}{4}E_0 = \frac{3}{2} \implies E_0 = 6$$
 
@@ -265,7 +249,7 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$E[M] = \frac{k(N+1)}{k+1}$$
 
-    Solving for $N$:
+    Solving for $N$ gives an unbiased estimator — it corrects for the gap between the observed maximum and the true total:
 
     $$\hat{N} = \frac{m(k+1)}{k} - 1 = m + \frac{m}{k} - 1$$
 
@@ -293,15 +277,11 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$P(D \mid T^+) = \frac{P(T^+ \mid D) P(D)}{P(T^+)}$$
 
-
-
-
+    Compute the denominator — the total probability of a positive test — by considering both disease and healthy cases:
 
     $$P(T^+) = P(T^+ \mid D)P(D) + P(T^+ \mid \neg D)P(\neg D) = 0.95 \times 0.01 + 0.05 \times 0.99 = 0.0095 + 0.0495 = 0.059$$
 
-
-
-
+    Now compute the posterior:
 
     $$P(D \mid T^+) = \frac{0.0095}{0.059} \approx 0.161$$
 
@@ -324,15 +304,13 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$p = \frac{1}{2} + \frac{1}{4}p$$
 
-
-
-
+    Solving for $p$:
 
     $$\frac{3}{4}p = \frac{1}{2} \implies p = \frac{2}{3}$$
 
     Alice wins with probability **2/3**. Bob wins with probability 1/3.
 
-    **Alternative approach:** The probability Alice wins on her $k$-th turn is $(1/2)^{2k-1}$ (both miss $k-1$ times, then Alice gets heads). Summing:
+    **Alternative approach:** The probability Alice wins on her $k$-th turn is $(1/2)^{2k-1}$ (both miss $k-1$ times, then Alice gets heads). Summing the infinite series:
 
     $$p = \sum_{k=1}^{\infty} \left(\frac{1}{2}\right)^{2k-1} = \frac{1/2}{1 - 1/4} = \frac{2}{3}$$
 
@@ -345,7 +323,7 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 ??? note "Solution"
     Let $X$ be the number of black cards drawn before the first red card.
 
-    The deck has 26 red and 26 black cards. The expected number of black cards before the first red card follows the hypergeometric distribution.
+    The deck has 26 red and 26 black cards.
 
     $$E[X] = \frac{26 \cdot 26}{52} = \frac{26}{2} = 13$$
 
@@ -393,12 +371,11 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$P(\text{item } k \text{ selected}) = \frac{1}{k}$$
 
-    For item $i < k$:
+    For item $i < k$, it remains selected only if the new item doesn't replace it.
 
     $$P(\text{item } i \text{ selected after } k) = P(\text{not replaced by } k) \cdot P(\text{was selected before})$$
 
-
-
+    Simplifying the probability gives the inductive result.
 
     $$= \left(1 - \frac{1}{k}\right) \cdot \frac{1}{k-1} = \frac{k-1}{k} \cdot \frac{1}{k-1} = \frac{1}{k}$$
 
@@ -422,6 +399,8 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
     - ...
     - Element at position 0 has probability 1 (it is whatever remains).
 
+    The total probability for any specific permutation multiplies across all positions:
+
     $$P(\pi) = \frac{1}{n} \cdot \frac{1}{n-1} \cdot \frac{1}{n-2} \cdots \frac{1}{1} = \frac{1}{n!}$$
 
     Every permutation has equal probability. ✓
@@ -435,15 +414,15 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 ??? note "Solution"
     Let $X_1, \ldots, X_n \sim \text{Uniform}(0, 1)$ and $M = \max(X_1, \ldots, X_n)$.
 
-    The CDF of $M$ is:
+    The CDF of $M$ is simply the probability that all $n$ variables fall below a threshold:
 
     $$P(M \leq x) = P(X_1 \leq x, \ldots, X_n \leq x) = x^n \quad \text{for } x \in [0, 1]$$
 
-    The PDF is $f_M(x) = nx^{n-1}$.
+    The PDF is $f_M(x) = nx^{n-1}$. The expected value integrates the PDF weighted by $x$:
 
     $$E[M] = \int_0^1 x \cdot nx^{n-1} \, dx = n \int_0^1 x^n \, dx = \frac{n}{n+1}$$
 
-    For $n = 2$: $E[M] = 2/3$. For $n = 10$: $E[M] = 10/11 \approx 0.909$.
+    For $n = 2$: $E[M] = 2/3$. For $n = 10$: $E[M] = 10/11 \approx 0.909$. With more samples, the maximum creeps closer to 1.
 
     **Generalization:** The $k$-th order statistic of $n$ uniform variables has expected value $k/(n+1)$.
 
@@ -462,9 +441,7 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$E[T_k] = \frac{1}{p_k} = \frac{n}{n-k+1}$$
 
-
-
-
+    The total expected coupons sums over all stages from 0 to $n$ types:
 
     $$E[T] = \sum_{k=1}^{n} E[T_k] = \sum_{k=1}^{n} \frac{n}{n-k+1} = n \sum_{j=1}^{n} \frac{1}{j} = n H_n$$
 
@@ -497,15 +474,11 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 
     $$E[X(X-1)] = p \cdot \frac{2}{p^3} = \frac{2}{p^2}$$
 
-
-
-
+    Now recover $E[X^2]$ and compute the variance:
 
     $$E[X^2] = \frac{2}{p^2} + \frac{1}{p}$$
 
-
-
-
+    Subtract the squared mean:
 
     $$\text{Var}(X) = \frac{2}{p^2} + \frac{1}{p} - \frac{1}{p^2} = \frac{1-p}{p^2} = \frac{q}{p^2}$$
 
@@ -520,11 +493,13 @@ Classic probability puzzles appear frequently in ML interviews, especially at qu
 ??? note "Solution"
     This is a random permutation of $n$ elements. A person assigned to themselves is a **fixed point** of the permutation.
 
-    Let $X_i = 1$ if person $i$ is assigned to themselves, $0$ otherwise.
+    Let $X_i = 1$ if person $i$ is assigned to themselves, $0$ otherwise. The probability that any specific person is self-assigned is:
 
     $$P(X_i = 1) = \frac{1}{n}$$
 
     (Person $i$ is equally likely to be assigned to any of the $n$ people.)
+
+    The expected total number of fixed points sums the individual expectations:
 
     $$E\left[\sum_{i=1}^n X_i\right] = \sum_{i=1}^n E[X_i] = \sum_{i=1}^n \frac{1}{n} = 1$$
 

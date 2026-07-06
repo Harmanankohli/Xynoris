@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The LLMOps landscape spans five categories: tracing & observability (distributed tracing for LLM calls), evaluation platforms (hosted eval pipelines), prompt management (version control, A/B testing), gateway/router (load balancing, fallback, caching), and fine-tuning platforms (managed training). Build vs buy: start with structured JSON logs and git, adopt a platform when you need distributed tracing or team collaboration. Key metrics: quality (eval pass rate), performance (P50/P95 latency), cost (per query), reliability (error rate).
+Start with structured JSON logs and git before reaching for an LLMOps platform. The landscape spans five categories — tracing & observability, evaluation, prompt management, gateway/router, and fine-tuning platforms — but most teams adopt too early. Buy when you need distributed tracing or team collaboration; build when you're still figuring out your stack. The metrics that matter: eval pass rate, P50/P95 latency, cost per query, and error rate.
 
 ---
 

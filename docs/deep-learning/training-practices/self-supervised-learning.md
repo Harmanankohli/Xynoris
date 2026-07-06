@@ -16,7 +16,7 @@ Self-supervised learning (SSL) trains models on data-derived supervisory signals
 
 ## TL;DR
 
-SSL creates supervisory signals from the data itself: predicting masked tokens (BERT/MAE), matching augmented views of the same image (SimCLR/MoCo), or aligning image-text pairs (CLIP). Contrastive methods learn by pulling positive pairs together and pushing negatives apart in embedding space. Non-contrastive methods (BYOL, DINO) avoid explicit negatives using momentum encoders and stop-gradient. The InfoNCE loss is the workhorse of contrastive learning, connecting to mutual information estimation. For embedding models used in retrieval, hard negative mining and in-batch negatives are critical for quality. SSL has become the default pretraining paradigm — nearly every large model today uses some form of self-supervised pretraining.
+Self-supervised learning (SSL) is the default pretraining paradigm — nearly every large model today uses some form of it. SSL creates supervisory signals from the data itself: predicting masked tokens (BERT/MAE), matching augmented views of the same image (SimCLR/MoCo), or aligning image-text pairs (CLIP). Contrastive methods learn by pulling positive pairs together and pushing negatives apart in embedding space. Non-contrastive methods (BYOL, DINO) avoid explicit negatives using momentum encoders and stop-gradient. The InfoNCE loss is the workhorse of contrastive learning, connecting to mutual information estimation. For embedding models used in retrieval, hard negative mining and in-batch negatives are critical for quality.
 
 ## Intuition
 
@@ -146,19 +146,39 @@ where $\mathcal{N}$ includes both in-batch negatives and mined hard negatives.
 
 ### InfoNCE Loss
 
+The InfoNCE loss maximizes similarity between positive pairs relative to all negative pairs in the batch.
+
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(z_i, z_j^+) / \tau)}{\sum_{k=1}^{2N} \mathbb{1}_{[k \neq i]} \exp(\text{sim}(z_i, z_k) / \tau)}$$
+
+InfoNCE is a lower bound on the mutual information between the two views. Maximizing InfoNCE is equivalent to maximizing a lower bound on mutual information.
 
 ### Mutual Information Lower Bound
 
+The mutual information between a sample and its positive pair is bounded below by the InfoNCE loss.
+
 $$I(x; x^+) \geq \log(N) - \mathcal{L}_{\text{InfoNCE}}$$
+
+This bound tightens as the InfoNCE loss decreases, meaning better contrastive learning directly improves the mutual information estimate.
+
+MoCo uses a momentum encoder to maintain a consistent representation of negatives. The momentum update stabilizes training by preventing the target encoder from changing too quickly. This momentum-based approach is what gives MoCo its large and consistent negative bank.
 
 ### MoCo Momentum Update
 
+The momentum encoder parameters are updated as an exponential moving average of the online encoder.
+
 $$\theta_{\text{momentum}} \leftarrow m \cdot \theta_{\text{momentum}} + (1 - m) \cdot \theta_{\text{online}}$$
+
+A high momentum value (typically 0.999) keeps the target encoder nearly frozen, providing stable targets.
+
+CLIP extends contrastive learning to the vision-language setting with a symmetric loss. It uses paired image-text data instead of augmented views.
 
 ### CLIP Symmetric Loss
 
+CLIP uses a symmetric contrastive loss that matches images to texts and texts to images.
+
 $$\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\left[\log \frac{\exp(\text{sim}(I_i, T_i)/\tau)}{\sum_j \exp(\text{sim}(I_i, T_j)/\tau)} + \log \frac{\exp(\text{sim}(T_i, I_i)/\tau)}{\sum_j \exp(\text{sim}(T_i, I_j)/\tau)}\right]$$
+
+The symmetric loss ensures both directions are aligned: images matched to their captions and captions matched to their images.
 
 ## Code Implementation
 

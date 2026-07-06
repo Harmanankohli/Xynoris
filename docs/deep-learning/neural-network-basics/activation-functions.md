@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Activation functions introduce nonlinearity into neural networks, enabling them to learn complex patterns beyond linear transformations. Without them, any multi-layer network collapses into a single linear layer regardless of depth. The choice of activation function affects gradient flow, training speed, and final performance.
+Without activation functions, a 100-layer network is mathematically identical to a single layer — just repeated matrix multiplications. Activations introduce the nonlinearity that makes deep learning deep. The choice — ReLU, sigmoid, tanh, GELU, SwiGLU — directly controls gradient flow and whether gradients vanish or explode.
 
 ## Intuition
 
@@ -35,6 +35,8 @@ where $\mathbf{W}' = \mathbf{W}_2 \mathbf{W}_1$. This is just a linear model —
 
 ### Sigmoid
 
+The sigmoid function squashes any real input into the range (0, 1):
+
 $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 
 - **Output range:** $(0, 1)$
@@ -43,6 +45,8 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 - **Problem:** Vanishing gradients for large $|z|$ (derivative approaches 0). Outputs are not zero-centered, causing zig-zag gradient dynamics.
 
 ### Tanh
+
+Tanh stretches the sigmoid to output between -1 and 1, giving zero-centered activations:
 
 $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
 
@@ -53,6 +57,8 @@ $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
 
 ### ReLU (Rectified Linear Unit)
 
+ReLU passes positive values unchanged and zeros out negative ones, making it computationally trivial:
+
 $$\text{ReLU}(z) = \max(0, z)$$
 
 - **Output range:** $[0, \infty)$
@@ -62,12 +68,16 @@ $$\text{ReLU}(z) = \max(0, z)$$
 
 ### Leaky ReLU
 
+Leaky ReLU fixes the dying neuron problem by allowing a small gradient for negative inputs:
+
 $$\text{LeakyReLU}(z) = \begin{cases} z & z > 0 \\ \alpha z & z \leq 0 \end{cases}$$
 
 - Typically $\alpha = 0.01$
 - Fixes the dying ReLU problem by allowing a small gradient for negative inputs
 
 ### GELU (Gaussian Error Linear Unit)
+
+GELU gates inputs smoothly based on their magnitude, giving a differentiable approximation to ReLU:
 
 $$\text{GELU}(z) = z \cdot \Phi(z) = z \cdot \frac{1}{2}\left[1 + \text{erf}\left(\frac{z}{\sqrt{2}}\right)\right]$$
 
@@ -77,12 +87,16 @@ $$\text{GELU}(z) = z \cdot \Phi(z) = z \cdot \frac{1}{2}\left[1 + \text{erf}\lef
 
 ### Swish / SiLU
 
+Swish uses self-gating — the input multiplies its own sigmoid — giving a smooth, non-monotonic activation:
+
 $$\text{Swish}(z) = z \cdot \sigma(z)$$
 
 - Self-gated variant, similar to GELU
 - Used in modern architectures (EfficientNet, Llama)
 
 ### Softmax (for output layers)
+
+Softmax converts logits into a valid probability distribution that sums to 1:
 
 $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}$$
 

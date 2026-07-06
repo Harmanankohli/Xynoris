@@ -119,7 +119,9 @@ where $\mathbf{P}_{i|j}$ is the relative position embedding from position $i$ to
    - Applied to every position, not just masked ones
 
 4. **DeBERTa Disentangled Attention Score:**
+   This attention score separates content and position into three distinct interaction terms, preventing the model from conflating what a word means with where it appears.
    $$A_{ij} = \mathbf{H}_i \mathbf{H}_j^T + \mathbf{H}_i \mathbf{P}_{i|j}^T + \mathbf{P}_{j|i} \mathbf{H}_j^T$$
+   The content-to-content, content-to-position, and position-to-content terms let the model independently reason about word identity and word position, which matters for tasks like negation scope detection.
 
 ## Code Implementation
 

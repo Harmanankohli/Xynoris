@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Data augmentation artificially expands a training dataset by applying label-preserving transformations to existing samples. It is one of the most effective and cheapest forms of regularization for deep learning, especially in computer vision, and directly combats overfitting when data is scarce.
+Data augmentation is one of the most effective and cheapest forms of regularization for deep learning. It artificially expands a training dataset by applying label-preserving transformations to existing samples, directly combating overfitting when data is scarce.
 
 ## Intuition
 
@@ -65,8 +65,7 @@ graph LR
 1. **Mixup Interpolation:**
    $$\tilde{x} = \lambda x_i + (1 - \lambda) x_j$$
 
-
-
+   The label mixing follows the same interpolation coefficient.
 
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
    - $x_i, x_j$: two input samples
@@ -77,8 +76,7 @@ graph LR
 2. **CutMix Replacement:**
    $$\tilde{x} = M \odot x_i + (1 - M) \odot x_j$$
 
-
-
+   The mask determines which spatial region to keep from each image.
 
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
    - $M$: binary mask indicating which patch to keep from $x_i$
@@ -89,6 +87,8 @@ graph LR
    $$\max_{\mathcal{A}} \; \mathbb{E}_{(x,y) \sim \mathcal{D}_{\text{val}}} \; \text{Acc}\big(f_{\theta^*(\mathcal{A})}(x), y\big)$$
    - $\mathcal{A}$: augmentation policy (sub-policies with operations and magnitudes)
    - $\theta^*(\mathcal{A})$: model parameters trained with policy $\mathcal{A}$
+
+   AutoAugment searches the policy that maximizes validation accuracy.
 
 ## Code Implementation
 

@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Advanced RAG techniques address the failure modes of naive RAG: queries that are too vague, too complex, or require information spread across multiple documents. Key techniques: **query decomposition** (break complex questions into sub-questions), **HyDE** (generate a hypothetical answer first, then embed it for retrieval), **RAPTOR** (hierarchical document summarization for multi-level retrieval), **multi-hop RAG** (iterative retrieval where each hop informs the next), and **Graph RAG** (build a knowledge graph and retrieve entities + relationships). These techniques trade latency and cost for significantly better retrieval quality on hard queries.
+Naive RAG fails when queries are vague, complex, or span multiple documents. Advanced techniques — query decomposition, HyDE, RAPTOR, multi-hop RAG, and Graph RAG — each address a specific failure mode. They trade latency and cost for significantly better retrieval quality on hard queries.
 
 ## Intuition
 
@@ -86,13 +86,11 @@ Build a knowledge graph from documents, then retrieve entities and relationships
 
 $$\hat{d} = g(q) \quad \text{(hypothetical document)}$$
 
-
-
+The hypothetical document is embedded using the same encoder as the corpus.
 
 $$\mathbf{e} = f(\hat{d}) \quad \text{(embed the hypothetical)}$$
 
-
-
+The embedded hypothetical is then matched against the corpus via similarity search.
 
 $$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
 
@@ -101,14 +99,11 @@ $$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
 $$S_j^{(\ell+1)} = \text{LLM}(\text{summarize}(C_j^{(\ell)}))$$
 
 **Multi-hop retrieval** — at hop $t$:
-
 $$q_t = \text{LLM}(\text{generate\_next\_query}(q, d_1, \ldots, d_{t-1}))$$
 
-
-
+The generated query is used to retrieve the next relevant document.
 
 $$d_t = \text{Retrieve}(q_t, \mathcal{D})$$
-
 **Graph RAG relevance** — entity relevance score:
 
 $$\text{rel}(e, q) = \text{sim}(\mathbf{e}_{\text{entity}}, \mathbf{e}_{\text{query}}) + \lambda \cdot \text{degree}(e)$$

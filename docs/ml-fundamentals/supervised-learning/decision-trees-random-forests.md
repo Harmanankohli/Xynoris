@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Decision Trees recursively split the feature space into regions by selecting the feature and threshold that best separate the data, measured by impurity metrics like Gini or entropy. Random Forests improve on single trees by training an ensemble of decorrelated trees on bootstrapped samples with random feature subsets, then averaging their predictions. Together, they form one of the most practical and interpretable model families in ML.
+A single decision tree is interpretable but noisy — it overfits to whatever data it saw first. Random Forests fix this by averaging hundreds of trees, each trained on a random subset of data and features, exploiting the wisdom-of-crowds principle. Together they form one of the most practical model families in ML: they handle mixed data types, require minimal preprocessing, and deliver strong out-of-the-box performance.
 
 ## Intuition
 

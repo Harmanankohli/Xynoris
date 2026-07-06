@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Netflix ML Interview Guide
 
-Netflix is a data-driven company where ML powers the recommendation engine, content personalization, streaming quality optimization, and content acquisition strategy. The interview process is known for being unique — highly collaborative, low on competitive coding, and focused on real-world problem solving.
+Netflix is a data-driven company where ML powers the recommendation engine, content personalization, streaming quality optimization, and content acquisition strategy. The interview process stands apart — highly collaborative, low on competitive coding, and focused on real-world problem solving.
 
 ## Interview Process
 

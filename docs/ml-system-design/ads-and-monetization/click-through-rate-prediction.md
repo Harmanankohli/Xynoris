@@ -290,7 +290,7 @@ More flexible than Platt scaling but requires more data and can overfit with sma
 | Temperature scaling | Single parameter, fast | Limited expressiveness |
 | Bucket-based | Intuitive, easy to monitor | Discontinuous |
 
-**Best practice:** Monitor calibration continuously in production. Track predicted vs. actual CTR in buckets (e.g., deciles). Alert on drift.
+Monitor calibration continuously in production. Track predicted vs. actual CTR in buckets — deciles work well. Alert on drift the moment it appears. A miscalibrated model is worse than an inaccurate one.
 
 ---
 
@@ -480,7 +480,7 @@ Key design choices:
 
 ## Key Takeaways
 
-1. CTR prediction is a **feature engineering** problem as much as a modeling problem — historical CTR features are the strongest signal
+1. CTR prediction is a feature engineering problem as much as a modeling problem. Historical CTR features are the strongest signal — don't ignore them for fancier architectures
 2. **Calibration matters** more in ads than in most ML applications because it directly affects auction outcomes and budgets
 3. **Latency is non-negotiable** — every millisecond of serving latency costs revenue
 4. **Online learning** is essential for adapting to rapidly changing ad inventory and user behavior

@@ -77,6 +77,8 @@ $$Q^{\pi}(s, a) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\midd
 
 $$V^{\pi}(s) = \sum_{a \in A} \pi(a \mid s) \, Q^{\pi}(s, a)$$
 
+This relationship lets us derive one from the other, which becomes useful when we only have access to one of them:
+
 ### Bellman Equations
 
 The Bellman equations decompose value into immediate reward plus discounted future value. They're the foundation of nearly all RL algorithms.
@@ -92,6 +94,8 @@ $$Q^{\pi}(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \sum_{a'}
 **Bellman optimality equations** (for the optimal policy $\pi^*$):
 
 $$V^*(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^*(s')\right]$$
+
+The optimal action-value function similarly bootstraps from the best next action:
 
 $$Q^*(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \max_{a'} Q^*(s', a')\right]$$
 

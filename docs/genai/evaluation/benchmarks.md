@@ -14,7 +14,7 @@ Standardized tests for measuring LLM capabilities across knowledge, reasoning, c
 
 ## TL;DR
 
-Benchmarks are standardized datasets with ground-truth answers used to objectively compare LLMs. MMLU tests broad knowledge across 57 subjects. HumanEval tests code generation. GPQA tests graduate-level science reasoning. GSM8K tests math. TruthfulQA tests resistance to misconceptions. Each benchmark targets a specific capability and has known limitations — no single benchmark captures overall model quality. Key concerns include contamination (test data leaking into training), saturation (top models approaching ceiling), and Goodhart's Law (optimizing for the benchmark rather than the underlying capability).
+Benchmarks are standardized datasets with ground-truth answers used to objectively compare LLMs across capabilities like knowledge (MMLU), coding (HumanEval), math (GSM8K), and science (GPQA). Each benchmark has known limitations — no single one captures overall model quality. Key concerns include contamination, saturation, and Goodhart's Law.
 
 ## Intuition
 

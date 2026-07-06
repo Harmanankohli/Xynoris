@@ -60,11 +60,17 @@ $$P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} \
 
 $$c_i = \text{ReLU}(W \cdot x_{i:i+k-1} + b)$$
 
+Max-pooling over time selects the most salient feature from each filter.
+
 $$\hat{c} = \max(c_1, c_2, \dots, c_{n-k+1})$$
+
+Max-pooling captures the strongest signal from each convolutional filter.
 
 - **BiLSTM:** Process the sequence in both directions, use the final hidden state (or attention-weighted sum) as the document representation.
 
 $$h_t = [\overrightarrow{\text{LSTM}}(x_t); \overleftarrow{\text{LSTM}}(x_t)]$$
+
+The document representation can be obtained via attention or the final hidden state.
 
 $$\mathbf{d} = \text{Attention}(h_1, \dots, h_T) \quad \text{or} \quad \mathbf{d} = h_T$$
 
@@ -75,6 +81,8 @@ $$\mathbf{d} = h_{\text{[CLS]}}^{(L)}$$
 **Step 3 — Classification head:** Apply a linear layer + softmax to predict the class.
 
 $$P(y = c | \mathbf{x}) = \text{softmax}(W \cdot \mathbf{d} + b)_c$$
+
+The softmax ensures the output is a proper probability distribution over classes.
 
 ### Multi-Label vs. Multi-Class
 
@@ -104,32 +112,45 @@ where $p_t$ is the model's predicted probability for the true class, and $\gamma
 
 ### Softmax Cross-Entropy (Multi-Class)
 
+This loss measures how far the predicted probability distribution is from the true class label, penalizing low confidence on the correct answer.
+
 $$\mathcal{L} = -\log \frac{\exp(z_y)}{\sum_{c=1}^{C} \exp(z_c)}$$
 
+Minimizing this loss pushes the model to assign high probability to the correct class while suppressing the logits for all other classes.
 - $z_y$: logit for the true class
 - $C$: number of classes
 
 ### Binary Cross-Entropy (Multi-Label)
 
+This loss treats each class as an independent binary decision, penalizing the model separately for each incorrect prediction.
+
 $$\mathcal{L} = -\frac{1}{C} \sum_{c=1}^{C} \left[ y_c \log \sigma(z_c) + (1 - y_c) \log(1 - \sigma(z_c)) \right]$$
+
+Unlike softmax, this formulation allows multiple classes to be active simultaneously since each class probability is computed independently.
 
 ### Macro vs. Micro F1
 
 **Micro F1:** Compute TP, FP, FN globally across all classes, then calculate F1. Dominated by frequent classes.
 
-$$F_1^{\text{micro}} = \frac{2 \cdot \sum_c \text{TP}_c}{2 \cdot \sum_c \text{TP}_c + \sum_c \text{FP}_c + \sum_c \text{FN}_c}$$
+$$F_1^{\text{micro}} = \frac{2 \cdot \sum_c \text{TP}_c}{2 \cdot \sum_c \text{TP}_c + \sum_c \text{FP}_c + \sum_c \text{FN}_c$$
 
-**Macro F1:** Compute F1 per class, then average. Treats all classes equally, important for imbalanced datasets.
+Micro F1 is dominated by frequent classes. Macro F1 computes F1 per class and averages, treating all classes equally.
 
 $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} F_{1,c}$$
 
+Macro F1 treats each class equally regardless of its frequency.
+
 ### Naive Bayes (Multinomial)
+
+This classifier selects the class with the highest combined log-probability from the class prior and the word-count-weighted likelihood of each word.
 
 $$\hat{c} = \arg\max_c \left[ \log P(c) + \sum_{i=1}^{V} x_i \log P(w_i | c) \right]$$
 
-where $x_i$ is the count of word $i$ in the document, and:
+where $x_i$ is the count of word $i$ in the document. The word probability given the class is estimated with Laplace smoothing:
 
 $$P(w_i | c) = \frac{\text{count}(w_i, c) + \alpha}{\sum_j \text{count}(w_j, c) + \alpha V}$$
+
+The additive smoothing parameter $\alpha$ prevents zero probabilities for unseen words, ensuring the classifier never assigns zero probability to a new word-class combination.
 
 with Laplace smoothing parameter $\alpha$ (typically $\alpha = 1$).
 

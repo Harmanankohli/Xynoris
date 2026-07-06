@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Retrieval-Augmented Generation (RAG) grounds an LLM in external knowledge by first **retrieving** relevant documents from a corpus, then **generating** an answer conditioned on those documents. This reduces hallucination, keeps answers current without retraining, and lets you cite sources. The canonical pipeline is: **Index → Retrieve → Augment → Generate**.
+RAG is the open-book exam for LLMs — instead of relying only on what the model memorized, it retrieves relevant documents and generates answers grounded in them. This reduces hallucination, keeps answers current without retraining, and lets you cite sources. The canonical pipeline: **Index → Retrieve → Augment → Generate**.
 
 ## Intuition
 
@@ -21,13 +21,13 @@ Imagine an open-book exam. A student who memorized a textbook (pure LLM) might c
 
 ### The RAG Pipeline
 
-1. **Indexing (offline)**: Documents are split into chunks, each chunk is embedded into a dense vector via an embedding model, and the vectors are stored in a vector database alongside the raw text. Metadata (source, page number, timestamp) is stored as payload.
+1. **Indexing (offline)**: Split documents into chunks, embed each chunk into a dense vector via an embedding model, and store the vectors in a vector database alongside the raw text. Store metadata (source, page number, timestamp) as payload.
 
-2. **Query Processing (online)**: The user's question is embedded with the same embedding model. Optionally, query transformations (rewriting, HyDE, decomposition) are applied first.
+2. **Query Processing (online)**: Embed the user's question with the same embedding model. Optionally, apply query transformations (rewriting, HyDE, decomposition) first.
 
 3. **Retrieval**: A similarity search (cosine, dot product, or L2) finds the top-$k$ most relevant chunks. Some systems also do sparse retrieval (BM25) and merge results.
 
-4. **Augmentation**: Retrieved chunks are concatenated with the original query into a structured prompt. A typical prompt template:
+4. **Augmentation**: Concatenate retrieved chunks with the original query into a structured prompt. A typical prompt template:
 
 ```text
 Context: {retrieved_chunks}
@@ -71,6 +71,8 @@ where $x$ is the query, $\mathcal{D}$ is the corpus, $d$ is a retrieved document
 **Chunk relevance score** (used to evaluate retrieval):
 
 $$\text{Precision@}k = \frac{|\{\text{relevant docs in top-}k\}|}{k}$$
+
+Precision at k measures the fraction of retrieved documents that are relevant.
 
 ## Code Implementation
 

@@ -184,7 +184,7 @@ Inside the block, attention follows the same mechanics as the standalone attenti
 `X = X + attn_out` adds the attention output back to the input. Residual connections solve the vanishing gradient problem in deep networks: gradients can flow directly through the skip connection, bypassing the attention computation. This allows training Transformers with 100+ layers.
 
 ### 4. Feedforward Network
-`_feedforward` applies two linear transformations with a GELU activation in between. It expands from d_model to d_ff (typically 4x), applies nonlinearity, then compresses back. This is applied position-wise: each token is processed independently, so the FFN can be seen as a per-token feature transformation.
+`_feedforward` applies two linear transformations with a GELU activation in between. It expands from d_model to d_ff (typically 4x), applies nonlinearity, then compresses back. Apply this position-wise: each token is processed independently, so the FFN acts as a per-token feature transformation.
 
 The FFN is where most of the model's parameters live (2 * d_model * d_ff vs. 4 * d_model² for attention). It's hypothesized to store factual knowledge.
 

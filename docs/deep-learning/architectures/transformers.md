@@ -14,7 +14,7 @@ The attention-based architecture that replaced recurrent networks for sequence p
 
 ## TL;DR
 
-Transformers process sequences by computing attention weights between every pair of positions, allowing direct information flow regardless of distance. The architecture stacks self-attention and feed-forward layers with residual connections, using positional encoding to inject sequence order information. This design enables massive parallelism during training and has become the foundation for GPT, BERT, and virtually all modern large language models.
+Transformers replaced recurrence with attention — every token directly connects to every other token, regardless of distance. The architecture stacks self-attention and feed-forward layers with residual connections, with positional encodings to inject sequence order. This design is massively parallelizable during training, which is why it dominates: GPT, BERT, Claude, Gemini, Llama — all transformers.
 
 ## Intuition
 
@@ -64,6 +64,8 @@ graph TD
     T --> U[Output Probabilities]
 ```
 
+The linear and softmax layers convert the decoder's final hidden states into token probabilities. The output distribution is a categorical distribution over the vocabulary.
+
 The original Transformer has an encoder-decoder structure. The encoder processes the input sequence; the decoder generates the output sequence autoregressively, attending to both the encoder output and previously generated tokens.
 
 ### Positional Encoding
@@ -72,6 +74,8 @@ Since self-attention is permutation-invariant (it treats the input as a set, not
 
 $$PE_{(pos, 2i)} = \sin\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
 
+The odd dimensions use the cosine function at the same frequency.
+
 $$PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
 
 **Variables:**
@@ -79,7 +83,7 @@ $$PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
 - $i$: Dimension index (0, 1, ..., $d_{\text{model}}/2 - 1$)
 - $d_{\text{model}}$: Model dimension
 
-**Why sinusoidal?** Each dimension oscillates at a different frequency, so each position gets a unique encoding. Relative positions are encoded linearly: $PE_{pos+k}$ can be represented as a linear function of $PE_{pos}$, allowing the model to learn relative position patterns.
+**Sinusoidal property.** Each dimension oscillates at a different frequency, so each position gets a unique encoding. Relative positions are encoded linearly: $PE_{pos+k}$ can be represented as a linear function of $PE_{pos}$, allowing the model to learn relative position patterns.
 
 **Modern alternative**: Learned positional embeddings (used in GPT, BERT) simply learn an embedding table $P \in \mathbb{R}^{L \times d_{\text{model}}}$ where $L$ is the maximum sequence length. These work equally well in practice.
 
@@ -109,13 +113,13 @@ where each $\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$
 - $h$: Number of heads (e.g., 8)
 - $W^O \in \mathbb{R}^{d_{\text{model}} \times d_{\text{model}}}$: Output projection
 
-**Why multiple heads?** Each head can attend to different types of relationships — one head might track syntactic dependencies, another semantic similarity, another positional patterns. The concatenated output combines all these perspectives.
+**Multiple heads.** Each head can attend to different types of relationships — one head might track syntactic dependencies, another semantic similarity, another positional patterns. The concatenated output combines all these perspectives.
 
-**Why scale by $\sqrt{d_k}$?** Without scaling, when $d_k$ is large, the dot products grow in magnitude, pushing the softmax into regions with extremely small gradients. Dividing by $\sqrt{d_k}$ keeps the variance of the dot products at approximately 1.
+**Scale by $\sqrt{d_k}$.** Without scaling, when $d_k$ is large, the dot products grow in magnitude, pushing the softmax into regions with extremely small gradients. Dividing by $\sqrt{d_k}$ keeps the variance of the dot products at approximately 1.
 
 ### Feed-Forward Network
 
-After attention, each position is independently processed by a two-layer MLP:
+After attention, each position is independently processed by a two-layer MLP.
 
 $$\text{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2$$
 
@@ -125,9 +129,11 @@ Modern variants use **SwiGLU** (LLaMA, PaLM) instead of ReLU:
 
 $$\text{SwiGLU}(x) = (\text{Swish}(xW_1) \odot xW_3)\, W_2$$
 
+Modern LLMs favor gated variants like SwiGLU over the original ReLU activation.
+
 ### Layer Normalization & Residual Connections
 
-Each sub-layer (attention, FFN) has a residual connection and layer normalization:
+Each sub-layer (attention, FFN) has a residual connection and layer normalization.
 
 $$\text{output} = \text{LayerNorm}(x + \text{SubLayer}(x))$$
 
@@ -137,13 +143,15 @@ $$\text{LayerNorm}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} 
 
 where $\mu$ and $\sigma^2$ are computed per token over the $d_{\text{model}}$ dimensions.
 
-**Pre-norm vs Post-norm**: The original Transformer uses post-norm (LayerNorm after the residual). Modern LLMs use **pre-norm** (LayerNorm before the sub-layer), which stabilizes training for very deep models:
+**Pre-norm vs Post-norm**: The original Transformer uses post-norm (LayerNorm after the residual). Modern LLMs use **pre-norm** (LayerNorm before the sub-layer), which stabilizes training for very deep models.
 
 $$\text{output} = x + \text{SubLayer}(\text{LayerNorm}(x))$$
 
+Pre-norm places the normalization inside the residual branch, improving gradient flow in deep networks.
+
 ### Decoder Masking
 
-In the decoder, each position can only attend to previous positions (and the encoder output). This is enforced with a causal mask applied before softmax:
+In the decoder, each position can only attend to previous positions (and the encoder output). This is enforced with a causal mask applied before softmax.
 
 $$\text{MaskedAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\right) V$$
 
@@ -164,6 +172,8 @@ During autoregressive generation, re-computing keys and values for all previous 
 ## Key Equations
 
 ### Scaled Dot-Product Attention
+
+Attention computes a weighted sum of values, with weights determined by the similarity between queries and keys.
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
@@ -186,6 +196,8 @@ $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)
 Self-attention is quadratic in sequence length — the main bottleneck for long sequences. This motivates efficient attention variants (sparse, linear, sliding window).
 
 ### Total Parameters per Transformer Layer
+
+The parameter count per layer includes attention, feed-forward, and normalization weights.
 
 $$\text{Params} = \underbrace{4d^2}_{\text{attention (Q,K,V,O)}} + \underbrace{2 \cdot d \cdot d_{\text{ff}}}_{\text{FFN}} + \underbrace{4d}_{\text{LayerNorm (2 layers)}}$$
 
@@ -358,7 +370,7 @@ def positional_encoding(seq_len, d_model):
 ## Common Mistakes & Misconceptions
 
 - **Forgetting that self-attention is permutation-equivariant**: Without positional encoding, the model treats the input as a bag of tokens. The positional encoding is not optional — it's what gives the model sequence awareness.
-- **Confusing the mask in the encoder vs decoder**: The encoder typically has no causal mask (bidirectional). The decoder uses a causal mask to prevent attending to future tokens. Padding masks are used in both.
+- **Confusing the mask in the encoder vs decoder**: The encoder typically has no causal mask (bidirectional). The decoder uses a causal mask to prevent attending to future tokens. Both use padding masks.
 - **Thinking attention weights are probabilities**: They are softmax-normalized weights, but they don't have the semantic meaning of probabilities. They're better understood as "how much does position $i$ care about position $j$."
 - **Not understanding why $QK^T$ and not $QKV$**: Attention is a soft lookup mechanism. $QK^T$ computes relevance scores; these scores then weight the values $V$. The query asks "what do I need?", keys answer "what do I have?", values are "here's the actual content."
 - **Assuming more heads is always better**: There are diminishing returns. Beyond a point, individual heads become redundant. The total dimension $d_{\text{model}}$ matters more than the number of heads.

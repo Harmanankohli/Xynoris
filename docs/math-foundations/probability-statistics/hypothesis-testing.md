@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Hypothesis testing is the frequentist framework for making data-driven decisions under uncertainty. This page covers null and alternative hypotheses, $p$-values (and their notorious misinterpretations), confidence intervals, Type I/II errors and statistical power, A/B testing math including sample size calculation, sequential testing, multiple comparison corrections, and modern alternatives like permutation tests and bootstrap.
+Hypothesis testing is the frequentist framework for making data-driven decisions under uncertainty. The $p$-value answers one question: "If the null hypothesis were true, how surprising is the observed data?" A low $p$-value says the data is inconsistent with the null, giving you license to reject it. But $p$-values don't tell you the probability that the null is true — that's the most common mistake in all of statistics. Modern practice adds permutation tests, bootstrap confidence intervals, sequential testing, and multiple comparison corrections (Bonferroni, Benjamini-Hochberg) to the classical toolkit.
 
 ## Intuition
 
@@ -34,15 +34,15 @@ Types of alternatives:
 
 ### $p$-Values: Definition and Interpretation
 
-The **$p$-value** is the probability, under $H_0$, of observing a test statistic at least as extreme as the one actually observed:
+The **$p$-value** quantifies surprise. It's the probability, under $H_0$, of seeing a test statistic at least as extreme as what you actually observed:
 
 $$p\text{-value} = P(\text{test statistic} \geq \text{observed} \mid H_0)$$
 
-**Formally**: If $T(X)$ is the test statistic and $t_{\text{obs}}$ is its observed value:
+In words: if the null were true, how often would random chance produce results this extreme? Formally, if $T(X)$ is the test statistic and $t_{\text{obs}}$ is its observed value:
 
 $$p = P(T(X) \geq t_{\text{obs}} \mid H_0)$$
 
-We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\alpha = 0.05$).
+Read this as the tail area of the null distribution beyond your observed statistic. We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\alpha = 0.05$).
 
 **Correct interpretation**: "If $H_0$ were true, there is a $p$ chance of seeing data this extreme or more extreme."
 
@@ -53,15 +53,15 @@ We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\al
 
 ### Confidence Intervals
 
-A **$(1-\alpha)\times 100\%$ confidence interval** is a random interval $[L(X), U(X)]$ such that:
+A **$(1-\alpha)\times 100\%$ confidence interval** is a random interval $[L(X), U(X)]$ that captures the true parameter with probability $1-\alpha$ over repeated sampling:
 
 $$P(\theta \in [L(X), U(X)]) = 1 - \alpha$$
 
-over repeated sampling. For a $z$-test, the $95\%$ CI for the mean is:
+The randomness comes from the data, not from $\theta$ — the parameter is fixed, the interval is random. For a $z$-test, the $95\%$ CI for the mean is:
 
 $$\bar{x} \pm z_{1-\alpha/2} \cdot \frac{\sigma}{\sqrt{n}}$$
 
-where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$.
+where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$. Concretely, if your sample mean is 10, $\sigma = 2$, and $n = 100$, your 95% CI is $10 \pm 1.96 \cdot 0.2 = [9.608, 10.392]$.
 
 **Correct interpretation**: "If we repeated this experiment many times, 95% of the computed intervals would contain the true $\theta$."
 
@@ -78,23 +78,27 @@ where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$.
 - **Power** $1 - \beta = P(\text{reject } H_0 \mid H_1 \text{ true})$ — depends on effect size, sample size, and $\alpha$
 - **Effect size**: standardized magnitude of the difference (e.g., Cohen's $d = \frac{\mu_1 - \mu_2}{\sigma}$)
 
-Power analysis for a two-sample $z$-test:
+Power analysis tells you the minimum sample size to detect a given effect. For a two-sample $z$-test, the required sample size per group depends on the significance level, desired power, variance, and effect size:
 
 $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
 
-where $\delta = \mu_1 - \mu_2$ is the minimum detectable effect.
+The minimum detectable effect $\delta = \mu_1 - \mu_2$ determines the sample size. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
 
 ### A/B Testing Math
 
 #### Sample Size Calculation
 
-For comparing two proportions $p_1$ vs $p_2$ (e.g., click-through rates):
+For comparing two proportions $p_1$ vs $p_2$ (e.g., click-through rates), the sample size formula answers: how many users per variant do you need to detect a given lift?
 
 $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot (p_1(1-p_1) + p_2(1-p_2))}{(p_1 - p_2)^2}$$
+
+For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with $\alpha=0.05$ and 80% power, you'd need roughly 4,400 users per variant.
 
 For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$:
 
 $$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
+
+The sample size grows quadratically as the effect size shrinks.
 
 #### Sequential Testing
 
@@ -108,9 +112,11 @@ The key constraint: at each look, the cumulative Type I error must stay $\leq \a
 
 #### Multiple Comparisons
 
-Testing $m$ hypotheses inflates the family-wise error rate (FWER):
+Testing $m$ hypotheses inflates the family-wise error rate (FWER) — the probability of at least one false rejection grows with $m$:
 
 $$P(\text{at least one false rejection}) = 1 - (1-\alpha)^m \approx m\alpha \text{ for small } \alpha$$
+
+With $m = 10$ tests at $\alpha = 0.05$, the chance of at least one false positive is $1 - 0.95^{10} \approx 40\%$, not 5%.
 
 **Bonferroni correction**: Use $\alpha' = \alpha/m$ for each test. Controls FWER but is conservative.
 
@@ -130,7 +136,11 @@ Non-parametric test that doesn't assume a distribution for the test statistic:
 3. Compute the test statistic $t_i$ for each permutation
 4. $p$-value = fraction of $t_i$ at least as extreme as $t_{\text{obs}}$
 
+Formally, the permutation $p$-value counts how many randomized statistics exceed the observed one:
+
 $$p = \frac{1}{B}\sum_{i=1}^B \mathbf{1}[|t_i| \geq |t_{\text{obs}}|]$$
+
+With $B = 10,000$ permutations, if only 23 exceed the observed statistic, the $p$-value is $23/10000 = 0.0023$.
 
 **Advantages**: Exact, no distributional assumptions, valid for small samples.
 
@@ -142,9 +152,11 @@ Resample *with replacement* from the observed data to estimate sampling distribu
 2. Compute the statistic of interest for each sample
 3. Use the distribution of bootstrap statistics for inference
 
-**Bootstrap confidence interval** (percentile method): Take the $\alpha/2$ and $1-\alpha/2$ quantiles of the bootstrap distribution.
+**Bootstrap confidence interval** (percentile method): Take the $\alpha/2$ and $1-\alpha/2$ quantiles of the bootstrap distribution:
 
 $$\text{CI}_{1-\alpha} = [\hat{\theta}^*_{(\alpha/2)}, \hat{\theta}^*_{(1-\alpha/2)}]$$
+
+If the bootstrap distribution of the mean is approximately Normal with center at $\bar{x}$, the percentile CI captures the sampling uncertainty without parametric assumptions.
 
 ## Visual Explanation
 
@@ -489,4 +501,4 @@ if __name__ == "__main__":
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "A p-value of 0.03 means which of the following?", "options": ["There is a 3% probability that the null hypothesis is true", "If H₀ were true, there is a 3% chance of seeing data this extreme or more extreme", "There is a 97% probability that the alternative hypothesis is true", "The effect size is 3% of the standard deviation"], "correct": 1, "explanation": "The p-value is P(data | H₀), not P(H₀ | data). It measures how surprising the observed data would be if the null hypothesis were true. A small p-value means the evidence is inconsistent with H₀, but it does NOT tell you the probability that H₀ is true — that requires Bayes&#39; theorem and a prior."}, {"question": "What is the difference between the Benjamini-Hochberg procedure and Bonferroni correction?", "options": ["BH controls FWER while Bonferroni controls FDR", "Bonferroni controls FWER while BH controls FDR, making BH less conservative for large-scale testing", "They are identical procedures with different names", "BH requires independence while Bonferroni does not"], "correct": 1, "explanation": "Bonferroni controls the family-wise error rate (FWER) by using α/m per test, which is very conservative. BH controls the false discovery rate (FDR) — the expected fraction of false rejections among all rejections. BH is less conservative and more appropriate for large-scale testing like genomics or feature selection."}, {"question": "When would you use a permutation test instead of a t-test?", "options": ["When you have a very large sample size", "When sample sizes are small, distributions are non-normal, or you want exact inference without distributional assumptions", "When you need to control for multiple comparisons", "When the data has missing values"], "correct": 1, "explanation": "Permutation tests are non-parametric and make no distributional assumptions. They work by randomly permuting group labels to build a null distribution for the test statistic. This makes them valid for small samples, non-normal data, and situations where parametric assumptions are questionable."}, {"question": "Can a very large sample size make a trivially small effect statistically significant?", "options": ["No, statistical significance always implies practical significance", "Yes — with enough data, even tiny practically meaningless differences become statistically significant", "Only if the effect size is at least 0.2 (Cohen&#39;s d)", "Only for one-sided tests"], "correct": 1, "explanation": "Statistical significance depends on both effect size and sample size. With enough data, even infinitesimal differences become statistically significant because the standard error σ/√n shrinks with n. This is why you should always report effect sizes alongside p-values and distinguish statistical from practical significance."}, {"question": "Why does peeking at A/B test results and stopping when p < 0.05 inflate Type I error?", "options": ["It doesn&#39;t — the p-value is valid at each look", "Each look is a separate hypothesis test, and repeated testing without correction inflates the cumulative false positive rate toward 100%", "Peeking reduces statistical power", "Peeking violates the normality assumption"], "correct": 1, "explanation": "Without correction, each peek is effectively a new hypothesis test at α = 0.05. Over many looks, the probability of at least one false rejection approaches 1. Sequential testing methods (O&#39;Brien-Fleming, alpha-spending) control this by distributing the total α across looks so cumulative Type I error stays ≤ α."}]'></div>
+<div class="quiz" data-questions='[{"question": "A p-value of 0.03 means which of the following?", "options": ["There is a 3% probability that the null hypothesis is true", "If H₀ were true, there is a 3% chance of seeing data this extreme or more extreme", "There is a 97% probability that the alternative hypothesis is true", "The effect size is 3% of the standard deviation"], "correct": 1, "explanation": "The p-value is P(data | H₀), not P(H₀ | data). It measures how surprising the observed data would be if the null hypothesis were true. A small p-value means the evidence is inconsistent with H₀, but it does NOT tell you the probability that H₀ is true — that requires Bayes&#39; theorem and a prior."}, {"question": "What is the difference between the Benjamini-Hochberg procedure and Bonferroni correction?", "options": ["BH controls FWER while Bonferroni controls FDR", "Bonferroni controls FWER while BH controls FDR, making BH less conservative for large-scale testing", "They are identical procedures with different names", "BH requires independence while Bonferroni does not"], "correct": 1, "explanation": "Bonferroni controls the family-wise error rate (FWER) by using α/m per test, which is very conservative. BH controls the false discovery rate (FDR) — the expected fraction of false rejections among all rejections. BH is less conservative and more appropriate for large-scale testing like genomics or feature selection."}, {"question": "When would you use a permutation test instead of a t-test?", "options": ["When you have a very large sample size", "When sample sizes are small, distributions are non-normal, or you want exact inference without distributional assumptions", "When you need to control for multiple comparisons", "When the data has missing values"], "correct": 1, "explanation": "Permutation tests are non-parametric and make no distributional assumptions. They work by randomly permuting group labels to build a null distribution for the test statistic. This makes them exact for any sample size and distribution, ideal when t-test assumptions (normality, equal variance) are questionable."}, {"question": "What is the correct interpretation of a 95% confidence interval?", "options": ["There is a 95% probability that the true parameter lies in this interval", "95% of intervals constructed this way from repeated experiments would contain the true parameter", "The interval contains 95% of the data", "There is a 95% chance the interval was computed correctly"], "correct": 1, "explanation": "In frequentist statistics, the parameter is fixed (not random), and the interval is random. The 95% refers to the coverage probability of the procedure over repeated experiments: if you compute 100 such intervals from 100 independent experiments, about 95 will contain the true parameter. Once computed, a specific interval either contains θ or it doesn&#39;t — no probability attached."}]'></div>

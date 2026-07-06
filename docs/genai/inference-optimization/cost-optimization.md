@@ -47,6 +47,8 @@ The big insight: most production traffic follows a power law. 80% of queries are
 
 $$\text{Cost} = \frac{P_{\text{in}} \times N_{\text{input}} + P_{\text{out}} \times N_{\text{output}}}{10^6}$$
 
+The total cost scales linearly with the number of input and output tokens.
+
 ### Prompt Caching Strategies
 
 **1. KV Cache Prefix Caching**

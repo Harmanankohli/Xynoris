@@ -22,7 +22,7 @@ Derivatives measure how a function's output changes with respect to a single inp
 
 ### Single-Variable Derivative
 
-The derivative of $f(x)$ at point $x$ is defined as the limit of the difference quotient:
+The derivative of $f(x)$ at point $x$ is defined as the limit of the difference quotient — the slope of the tangent line as the interval shrinks to zero:
 
 $$
 f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
@@ -42,7 +42,7 @@ Each partial derivative captures how $f$ changes when you wiggle exactly one inp
 
 ### The Gradient Vector
 
-The gradient collects all partial derivatives into a single vector:
+The gradient collects all partial derivatives into a single vector — the direction of steepest ascent:
 
 $$
 \nabla f(\mathbf{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \dfrac{\partial f}{\partial x_2} \\ \vdots \\ \dfrac{\partial f}{\partial x_n} \end{bmatrix}
@@ -78,6 +78,8 @@ $$
 \frac{dy}{dx} = \prod_{l=1}^{L} f_l'(\cdot)
 $$
 
+This product structure is where vanishing and exploding gradients come from — multiplying many derivatives together compounds the scaling.
+
 ### Multivariate Chain Rule
 
 If $\mathbf{z} = g(\mathbf{x})$ and $L = f(\mathbf{z})$, then for each component $x_j$:
@@ -104,9 +106,13 @@ $$
 \frac{\partial L}{\partial \hat{y}_i} = \frac{2}{n}(\hat{y}_i - y_i)
 $$
 
+Averaging across all samples and applying the chain rule through the linear predictor gives the full gradient:
+
 $$
 \frac{\partial L}{\partial \mathbf{w}} = \frac{2}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i) \mathbf{x}_i = \frac{2}{n} X^\top (\hat{\mathbf{y}} - \mathbf{y})
 $$
+
+The same chain-rule decomposition works for cross-entropy loss, but with a different local derivative at the output.
 
 ### Gradient of Cross-Entropy Loss
 
@@ -312,4 +318,5 @@ A: Scaling the loss by a constant scales the gradient by the same constant. Usin
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "Why is the gradient of cross-entropy with sigmoid so clean (yhat - y)?", "options": ["Because cross-entropy is a linear function", "Because the sigmoid derivative sigma(z)(1-sigma(z)) cancels the denominators in the log derivative", "Because the gradient is computed numerically rather than analytically", "Because cross-entropy ignores the sigmoid activation entirely"], "correct": 1, "explanation": "The sigmoid derivative sigma prime(z) = sigma(z)(1 - sigma(z)) exactly cancels the denominators that arise from differentiating log(sigma(z)) and log(1 - sigma(z)), yielding the elegant result (yhat - y) / n."}, {"question": "What is the difference between a gradient and a Jacobian?", "options": ["They are the same thing", "A gradient applies to scalar-valued functions (R^n to R), while a Jacobian applies to vector-valued functions (R^n to R^m) as an m x n matrix", "A Jacobian is the second derivative while a gradient is the first derivative", "A gradient is always a row vector while a Jacobian is always a column vector"], "correct": 1, "explanation": "The gradient nabla f is a vector of partial derivatives for f: R^n to R. The Jacobian is the generalization for f: R^n to R^m, forming an m x n matrix where J_ij = partial f_i / partial x_j. The gradient is a special case of the transposed Jacobian for scalar outputs."}, {"question": "Why does gradient descent use the negative gradient direction?", "options": ["To make the computation faster", "The gradient points uphill (steepest ascent), so the negative gradient points toward steepest descent to minimize the loss", "It is a mathematical convention with no practical reason", "To ensure the learning rate stays positive"], "correct": 1, "explanation": "The gradient nabla f points in the direction where f increases fastest. To minimize f, we step in the opposite direction: x = x - eta * nabla f(x). The learning rate eta controls step size."}, {"question": "Can a zero gradient guarantee you have found a global minimum?", "options": ["Yes, always", "Yes, but only for convex functions", "No, a zero gradient can indicate a local minimum, local maximum, or saddle point", "No, zero gradients only occur at the boundary of the domain"], "correct": 2, "explanation": "A zero gradient (critical point) can be a local minimum, local maximum, or saddle point. The Hessian eigenvalues determine which: all positive means local min, all negative means max, mixed means saddle. This is why second-order methods and momentum help in practice."}, {"question": "Why does MSE loss have vanishing gradient problems near saturated sigmoids while cross-entropy does not?", "options": ["MSE has a larger learning rate", "MSE gradient involves sigma prime(z) which vanishes near saturation, while cross-entropy gradient is proportional to (yhat - y) which remains significant", "Cross-entropy uses a different activation function", "MSE requires more parameters to compute"], "correct": 1, "explanation": "With MSE, the gradient involves sigma prime(z) = sigma(z)(1 - sigma(z)), which approaches zero when the sigmoid saturates. Cross-entropy cancels this term, keeping the gradient proportional to the prediction error (yhat - y), which remains meaningful even with confident-but-wrong predictions."}]'></div>
+<div class="quiz" data-questions='[{"question": "Why is the gradient of cross-entropy with sigmoid so clean (yhat - y)?", "options": ["Because cross-entropy is a linear function", "Because the sigmoid derivative sigma(z)(1-sigma(z)) cancels the denominators in the log derivative", "Because the gradient is computed numerically rather than analytically", "Because cross-entropy ignores the sigmoid activation entirely"], "correct": 1, "explanation": "The sigmoid derivative sigma prime(z) = sigma(z)(1 - sigma(z)) exactly cancels the denominators that arise from differentiating log(sigma(z)) and log(1 - sigma(z)), yielding the elegant result (yhat - y) / n."}, {"question": "What is the difference between a gradient and a Jacobian?", "options": ["They are the same thing", "A gradient applies to scalar-valued functions (R^n to R), while a Jacobian applies to vector-valued functions (R^n to R^m) as an m x n matrix", "A Jacobian is the second derivative while a gradient is the first derivative", "A gradient is always a row vector while a Jacobian is always a column vector"], "correct": 1, "explanation": "The gradient nabla f is a vector of partial derivatives for f: R^n to R. The Jacobian is the generalization for f: R^n to R^m, forming an m x n matrix where J_ij = partial f_i / partial x_j. The gradient is a special case of the transposed Jacobian for scalar outputs."}, {"question": "Why does gradient descent use the negative gradient direction?", "options": ["To make the computation faster", "The gradient points uphill (steepest ascent), so the negative gradient points toward steepest descent to minimize the loss", "It is a mathematical convention with no practical reason", "To ensure the learning rate stays positive"], "correct": 1, "explanation": "The gradient nabla f points in the direction where f increases fastest. To minimize f, we step in the opposite direction: x = x - eta * nabla f(x). The learning rate eta controls step size."}, {"question": "Can a zero gradient guarantee you have found the global minimum?", "options": ["Yes, a zero gradient always means global minimum", "No, a zero gradient could be a local minimum, local maximum, or saddle point. You need the Hessian eigenvalues to classify it", "Only for convex functions", "Yes, if the learning rate is small enough"], "correct": 1, "explanation": "A zero gradient is a critical point, which can be a local minimum, local maximum, or saddle point. The Hessian determines which: all positive eigenvalues = local minimum, all negative = local maximum, mixed signs = saddle point. Momentum and second-order methods help escape saddle points."}]'>
+</div>

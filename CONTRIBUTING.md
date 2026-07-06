@@ -18,6 +18,9 @@ Thank you for your interest in contributing to this ML interview prep repository
 - Follow the file structure and naming conventions used in the repository
 - Check that existing content is not duplicated
 - Proofread for spelling and grammar
+- Run `python scripts/lint_content.py` to check for basic content issues
+- For style‑related changes, also run `python scripts/lint_content.py --style`
+- If modifying prose in math‑bearing files, run `python scripts/check_frozen_content.py --base main <your-files>` to verify equations and code blocks are intact
 
 ### PR Requirements
 
@@ -61,6 +64,19 @@ Content should cover material commonly asked in ML/AI interviews at top-tier com
 - Use lowercase with hyphens: `transformer-attention.md`
 - Group related topics in directories
 - Use descriptive names that reflect the content
+
+### Writing Style
+
+All prose under `docs/` should follow the [EpochZero Writing Style Guide](_templates/STYLE.md) — a conversational, authoritative voice inspired by Chip Huyen's writing. Key rules:
+
+- **Conversational formality** — Contractions are fine, use direct address for advice
+- **Active voice, present tense** — Default to active constructions
+- **Opinions stated, then justified** — State a position, then back it up
+- **Trade-offs get explicit framing** — Name the axis (e.g., `**Speed vs. Accuracy**`), present both sides, weigh in
+- **Math gets plain-English wrapping** — Intuition sentence before every `$$`, "in plain terms" sentence after
+- **Equations are frozen** — Never change LaTeX inside `$…$` or `$$…$$`
+
+See the [Style Guide](_templates/STYLE.md) for the full rules, banned phrases list, and worked exemplars. The [Style Rubric](_templates/STYLE-RUBRIC.md) provides a 15-item checklist that every rewritten article must pass.
 
 ### Content Format
 

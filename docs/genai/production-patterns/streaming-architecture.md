@@ -8,9 +8,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Streaming delivers LLM tokens to users as they're generated, reducing perceived latency from seconds to milliseconds. The transport layer uses **Server-Sent Events (SSE)** for unidirectional server→client streaming or **WebSockets** for bidirectional communication. On the backend, **async generators** produce token streams with backpressure handling. On the frontend, React hooks consume the stream and update the UI incrementally. Streaming composes with structured output and tool use, but adds complexity — partial JSON parsing, delta accumulation, and multi-step tool call orchestration.
-
-**Interview key**: Streaming is an *architecture* decision, not just a UI polish. It affects error handling, cancellation, retry semantics, and how you compose with other patterns like structured output and tool calling.
+Streaming delivers LLM tokens as they're generated, reducing perceived latency from seconds to milliseconds. The transport uses **SSE** or **WebSockets**; backend **async generators** handle backpressure. Streaming composes with structured output and tool use but adds complexity around error handling, cancellation, and retry semantics.
 
 ---
 

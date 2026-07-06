@@ -203,6 +203,8 @@ where $l$ is the number of layers and $w$ is the window size.
 
 $$M_{\text{kv}} = 2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times N \times b$$
 
+The KV-cache memory grows linearly with sequence length, number of layers, and batch size.
+
 ## Code Implementation
 
 ### Position Interpolation

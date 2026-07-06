@@ -100,25 +100,35 @@ To improve reliability:
 
 **Win rate (pairwise):**
 
+Win rate counts how often a response is preferred, with ties contributing half a win.
+
 $$W_A = \frac{\text{count}(A \text{ wins}) + 0.5 \cdot \text{count}(\text{tie})}{\text{count}(\text{total comparisons})}$$
+
+This gives a clean 0-to-1 score representing how often model A beats model B in head-to-head comparisons.
 
 **Inter-annotator agreement (Cohen's $\kappa$ for reliability):**
 
+Cohen's $\kappa$ measures agreement between two judges, correcting for the agreement that would happen by chance alone.
+
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
 
-where $P_o$ is observed agreement and $P_e$ is expected agreement by chance.
+where $P_o$ is observed agreement and $P_e$ is expected agreement by chance. A $\kappa$ above 0.6 indicates substantial agreement and trustworthy LLM judgments.
 
 **Position-debiased win rate:**
 
+This debiasing technique averages win rates across both orderings to cancel out position preference bias.
+
 $$W_A^{\text{debiased}} = \frac{1}{2}\left(W_{A,\text{first}} + W_{A,\text{second}}\right)$$
 
-where $W_{A,\text{first}}$ is the win rate when A is shown first.
+where $W_{A,\text{first}}$ is the win rate when A is shown first. Running comparisons in both orders and averaging eliminates the systematic position bias.
 
 **Correlation with human judgment (Spearman $\rho$):**
 
+Spearman's rank correlation measures how well the LLM judge's rankings agree with human rankings, based on rank differences.
+
 $$\rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)}$$
 
-where $d_i$ is the rank difference between LLM and human ratings for item $i$.
+where $d_i$ is the rank difference between LLM and human ratings for item $i$. A $\rho$ above 0.8 means the LLM judge reliably reproduces human preference orderings.
 
 ## Code Implementation
 

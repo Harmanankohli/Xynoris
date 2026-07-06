@@ -109,6 +109,8 @@ $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\le
 **Linear decay:**
 $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
 
+These schedules all serve the same purpose — adjusting the learning rate over time to balance early exploration and late convergence:
+
 ## Code Implementation
 
 ### PyTorch

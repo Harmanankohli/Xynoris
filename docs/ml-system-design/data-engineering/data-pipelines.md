@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Data pipelines are automated workflows that ingest, transform, and deliver data from source systems to downstream consumers (training jobs, feature stores, serving systems). They are the circulatory system of any ML platform — without reliable pipelines, models starve or train on stale, corrupted data.
+Data pipelines are the circulatory system of every ML platform. Without reliable ingestion and transformation, models starve or train on stale data. The hard problems are not ETL logic — they're failure handling, backfill, and consistency guarantees. Most teams under-invest here and pay for it in debugging time.
 
 ---
 

@@ -12,9 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-API-as-retrieval treats function calling as "structured retrieval" — the LLM decides what data it needs and calls an API to get it. Unlike vector RAG (pre-indexed, unstructured, potentially stale), API retrieval is fresh, authoritative, and structured. This is the natural extension of [tool use](../agentic-systems/tool-use.md) into grounding: the tool is the retrieval mechanism, and the result is grounded context.
-
-**Interview key**: API retrieval is the right answer for real-time, operational, or computed data that cannot be pre-indexed. Know when to reach for it vs. vector RAG vs. text-to-SQL.
+API-as-retrieval treats function calling as structured retrieval — the LLM calls an API to get fresh, authoritative data instead of relying on pre-indexed vector stores. This extends [tool use](../agentic-systems/tool-use.md) into grounding: the tool is the retrieval mechanism. API retrieval is ideal for real-time, operational, or computed data that cannot be pre-indexed.
 
 ---
 

@@ -88,28 +88,37 @@ $$\text{idf}(t, D) = \log \frac{1 + |D|}{1 + |\{d \in D : t \in d\}|} + 1$$
 
 ### Bag of Words
 
+This vector represents a document as the count of each vocabulary term, completely ignoring word order.
+
 $$\mathbf{x}_d = [f_{t_1, d}, f_{t_2, d}, \dots, f_{t_{|V|}, d}]$$
 
+Each position in the vector corresponds to a vocabulary term, and the value is how many times that term appears in the document — longer documents naturally have larger counts.
 - $\mathbf{x}_d \in \mathbb{R}^{|V|}$: document vector
 - $f_{t_i, d}$: count of term $t_i$ in document $d$
 
 ### TF-IDF
 
+This formula weights each term by how often it appears in the document (TF) and how rare it is across the corpus (IDF), producing informative features.
+
 $$\text{tfidf}(t, d) = \left(1 + \log f_{t,d}\right) \times \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
 
-Using sublinear TF and standard IDF. The score is 0 if the term doesn't appear in the document.
+Using sublinear TF and standard IDF. The score is 0 if the term doesn't appear in the document — common words like "the" get near-zero scores while distinctive terms get high weights.
 
 ### Cosine Similarity (for retrieval)
 
+Cosine similarity measures the angle between two document vectors, ignoring magnitude and focusing purely on directional agreement.
+
 $$\text{sim}(d_1, d_2) = \frac{\mathbf{x}_{d_1} \cdot \mathbf{x}_{d_2}}{\|\mathbf{x}_{d_1}\| \|\mathbf{x}_{d_2}\|}$$
 
-TF-IDF vectors are typically compared with cosine similarity rather than Euclidean distance, because cosine is invariant to document length.
+TF-IDF vectors are typically compared with cosine similarity rather than Euclidean distance, because cosine is invariant to document length — two documents on the same topic get a high score even if one is much longer.
 
 ### L2 Normalization
 
+This operation scales each document vector to unit length, making all documents comparable regardless of their original magnitude.
+
 $$\hat{\mathbf{x}}_d = \frac{\mathbf{x}_d}{\|\mathbf{x}_d\|_2}$$
 
-After TF-IDF weighting, L2 normalization ensures each document vector has unit length, making cosine similarity equivalent to dot product.
+After TF-IDF weighting, L2 normalization ensures each document vector has unit length, making cosine similarity equivalent to dot product and simplifying downstream computations.
 
 ## Code Implementation
 

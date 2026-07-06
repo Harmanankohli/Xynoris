@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Linear Regression models the relationship between a continuous target variable and one or more features by fitting a straight line (or hyperplane) that minimizes the sum of squared prediction errors. It is the simplest parametric regression model and the starting point for understanding more complex algorithms. Despite its simplicity, it remains widely used due to interpretability, speed, and strong theoretical foundations.
+Linear Regression is the simplest algorithm that actually works — fit a line (or hyperplane) that minimizes squared prediction errors. Despite being the starting point for ML education, it remains widely used in production for its interpretability, speed, and well-understood statistical properties. The key insight: the same least-squares solution powers everything from simple trend lines to the final layer of neural networks.
 
 ## Intuition
 
@@ -28,7 +28,7 @@ Linear Regression assumes the target $y$ is a linear combination of the input fe
 
 $$\hat{y} = \mathbf{w}^T \mathbf{x} + b = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n + b$$
 
-where $\mathbf{w}$ is the weight vector and $b$ is the bias (intercept).
+where $\mathbf{w}$ is the weight vector and $b$ is the bias (intercept). The weights define how each input feature contributes to the prediction.
 
 ### Training: Ordinary Least Squares (OLS)
 
@@ -49,6 +49,8 @@ This gives the exact optimal weights in one computation — no iteration needed.
 When the feature matrix is too large for matrix inversion ($O(n^3)$ complexity), gradient descent updates weights iteratively:
 
 $$w_j := w_j - \alpha \frac{\partial J}{\partial w_j} = w_j - \alpha \frac{2}{m} \sum_{i=1}^{m} \left( \hat{y}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
+
+The learning rate $\alpha$ controls step size — too large and you overshoot, too small and training crawls.
 
 ### Assumptions
 

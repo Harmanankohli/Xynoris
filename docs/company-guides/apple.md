@@ -45,7 +45,7 @@ Apple places strong emphasis on cultural fit and collaboration. You will be aske
 
 ### GenAI / LLM-Specific Roles
 
-As of 2026, Apple Intelligence and Siri teams reportedly ask GenAI questions through the same privacy-first lens that defines all of Apple's ML work. The team-specific interview loop applies here too — candidates report that the ML Fundamentals round now probes GenAI topics where relevant: transformer architecture, RAG vs. fine-tuning tradeoffs, and efficient inference, but always framed around Apple's on-device and privacy constraints. ML System Design rounds increasingly include GenAI prompts such as designing on-device text summarization or a privacy-preserving cloud LLM inference system. Note that Apple's secrecy culture means there is less public information about their GenAI interview process than any other major tech company — take candidate reports with appropriate caution.
+As of 2026, Apple Intelligence and Siri teams reportedly ask GenAI questions through the same privacy-first lens that defines all of Apple's ML work. The team-specific interview loop applies here too — candidates report that the ML Fundamentals round now probes GenAI topics where relevant: transformer architecture, RAG vs. fine-tuning tradeoffs, and efficient inference, but always framed around Apple's on-device and privacy constraints. ML System Design rounds increasingly include GenAI prompts such as designing on-device text summarization or a privacy-preserving cloud LLM inference system. Apple's secrecy culture means there is less public information about their GenAI interview process than any other major tech company — take candidate reports with appropriate caution.
 
 ## What They Value
 

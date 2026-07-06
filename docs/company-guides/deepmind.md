@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # DeepMind Interview Guide
 
-DeepMind, a subsidiary of Alphabet, is one of the world's premier AI research labs. Known for AlphaGo, AlphaFold, and groundbreaking work in reinforcement learning, DeepMind operates more like an academic research lab than a typical tech company. The interview process is deeply research-oriented and highly selective.
+DeepMind, a subsidiary of Alphabet, is one of the world's premier AI research labs. Known for AlphaGo, AlphaFold, and groundbreaking work in reinforcement learning, DeepMind operates more like an academic research lab than a typical tech company. The interview process is deeply research-oriented and among the most selective in AI.
 
 ## Interview Process
 

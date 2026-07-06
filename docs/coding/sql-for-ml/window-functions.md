@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # Window Functions
 
-Window functions are among the most frequently tested SQL concepts in ML and data science interviews. Unlike aggregate functions that collapse rows, window functions compute a value for each row based on a "window" of related rows while preserving the full result set.
+Interviewers frequently test window functions in ML and data science interviews. Unlike aggregate functions that collapse rows, window functions compute a value for each row based on a "window" of related rows while preserving the full result set.
 
 ## Core Syntax
 
