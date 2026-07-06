@@ -252,7 +252,7 @@ LinkedIn's feed has unique characteristics:
 graph TB
     subgraph Request Flow
         A[User Opens Feed] --> B[API Gateway<br/>Rate Limiting, Auth]
-        B --> C[Feature Fetch<br/>Redis, <5ms]
+        B --> C["Feature Fetch<br/>Redis, &lt;5ms"]
         B --> D[Candidate Sourcing<br/>Pre-computed + Real-time]
         D --> E[First-Pass Ranker<br/>CPU, 100ms]
         E --> F[Second-Pass Ranker<br/>GPU, 100ms]

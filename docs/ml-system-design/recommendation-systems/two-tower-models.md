@@ -51,7 +51,7 @@ graph TB
         L[User Tower runs ONLINE<br/>Real-time per request]
         K --> M[FAISS/ScaNN Index]
         L --> M
-        M --> N[Top-K Candidates<br/>in <5ms]
+        M --> N["Top-K Candidates<br/>in &lt;5ms"]
     end
 ```
 
@@ -212,7 +212,7 @@ graph TB
     D --> G
     B --> H[Task Head 2<br/>Purchase Prediction]
     D --> H
-    B --> I[Task Head 3<br/>Watch Time > 30s]
+    B --> I["Task Head 3<br/>Watch Time &gt; 30s"]
     D --> I
 ```
 

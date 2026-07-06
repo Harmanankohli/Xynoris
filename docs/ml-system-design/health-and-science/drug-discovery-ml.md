@@ -36,7 +36,7 @@ graph LR
     A -.- G["ML: Target-disease<br/>association"]
     B -.- H["ML: Virtual screening,<br/>molecular generation"]
     C -.- I["ML: Property prediction,<br/>multi-objective optimization"]
-    D -.- J["ML: ADMET prediction,</>toxicity modeling"]
+    D -.- J["ML: ADMET prediction,<br/>toxicity modeling"]
 ```
 
 ### Where ML Adds Value

@@ -40,7 +40,7 @@ flowchart LR
     A[Audio 30s] --> ME[Log-Mel\nSpectrogram\n80 bands]
     ME --> ENC[Transformer\nEncoder]
     ENC --> DEC[Transformer\nDecoder]
-    T[Previous tokens\n<|startoftranscript|>\n<|en|>\n<|transcribe|>] --> DEC
+    T["Previous tokens<br/>&lt;|startoftranscript|&gt;<br/>&lt;|en|&gt;<br/>&lt;|transcribe|&gt;"] --> DEC
     DEC --> O["The quick brown fox..."]
 ```
 

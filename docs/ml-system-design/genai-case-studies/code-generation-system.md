@@ -39,8 +39,8 @@ graph LR
     B --> C[Context Assembler]
     C --> D[Request Proxy<br/>Debounce + Cache]
     D --> E[Model Router]
-    E --> F[Fast Model<br/>Inline Completions<br/><200ms]
-    E --> G[Quality Model<br/>Multi-line / Chat<br/><2s]
+    E --> F["Fast Model<br/>Inline Completions<br/>&lt;200ms"]
+    E --> G["Quality Model<br/>Multi-line / Chat<br/>&lt;2s"]
     F --> H[Post-Processor]
     G --> H
     H --> I[Safety Filter]

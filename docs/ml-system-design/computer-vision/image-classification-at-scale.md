@@ -93,7 +93,7 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-    A[What's your constraint?] --> B{Latency < 10ms?}
+    A["What&#39;s your constraint?"] --> B{Latency < 10ms?}
     B -->|Yes| C[EfficientNet-B0/B1<br/>or MobileNet]
     B -->|No| D{Data > 1M images?}
     D -->|Yes| E[ViT or Swin<br/>data-hungry but best accuracy]

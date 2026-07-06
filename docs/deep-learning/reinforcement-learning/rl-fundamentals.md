@@ -223,7 +223,7 @@ graph TD
     A[Current state s] --> B[Q-Network Q· θ]
     B --> C["Select action a = argmax Q(s, a)"]
     C --> D[Execute action in environment]
-    D --> E[Store s, a, r, s' in replay buffer]
+    D --> E["Store s, a, r, s&#39; in replay buffer"]
     E --> F[Sample mini-batch from buffer]
     F --> G["Compute target: r + γ max Q(s', a'; θ⁻)"]
     G --> H["Update θ via gradient descent on MSE loss"]

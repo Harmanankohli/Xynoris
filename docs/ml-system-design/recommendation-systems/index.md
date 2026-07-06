@@ -34,7 +34,7 @@ graph TB
 
     subgraph Online
         G[User Request] --> H[API Gateway]
-        H --> I[User Feature Fetch<br/>Redis, <5ms]
+        H --> I["User Feature Fetch<br/>Redis, &lt;5ms"]
         H --> J["Stage 1: Retrieval<br/>100M → 1000 items"]
         J --> K["Stage 2: Pre-Ranking<br/>1000 → 200 items"]
         K --> L["Stage 3: Ranking<br/>200 → 50 items"]

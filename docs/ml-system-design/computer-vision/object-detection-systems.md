@@ -97,7 +97,7 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-    A[What's your priority?] --> B{Real-time > 30 FPS?}
+    A["What&#39;s your priority?"] --> B{Real-time > 30 FPS?}
     B -->|Yes| C{Edge deployment?}
     C -->|Yes| D[YOLOv8-n/s<br/>optimized for edge]
     C -->|No| E[YOLOv8-m/l<br/>or RT-DETR]

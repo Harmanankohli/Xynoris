@@ -222,7 +222,7 @@ If a field is not found, set it to null.
 
 ```mermaid
 flowchart LR
-    A[ID Document Image] --> B[Document Type Classifier<br/>passport, driver's license, national ID]
+    A[ID Document Image] --> B["Document Type Classifier<br/>passport, driver&#39;s license, national ID"]
     B --> C[Face Detection<br/>extract portrait photo]
     B --> D[OCR<br/>extract text fields]
     C --> E[Face Matching<br/>compare with selfie]

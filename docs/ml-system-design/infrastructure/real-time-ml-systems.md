@@ -244,7 +244,7 @@ graph LR
 
 ```mermaid
 graph LR
-    LOW_LAT[Low Latency<br/>< 10ms] --> SMALL[Small batch size<br/>1 event at a time]
+    LOW_LAT["Low Latency<br/>&lt; 10ms"] --> SMALL["Small batch size<br/>1 event at a time"]
     HIGH_TP[High Throughput<br/>1M events/sec] --> LARGE[Large batch size<br/>1000 events at a time]
 
     SMALL -.->|"Trade-off"| LARGE

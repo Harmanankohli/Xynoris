@@ -216,9 +216,9 @@ graph TB
     end
 
     subgraph "Response"
-        AUTO[Auto-Remove < 1 min]
-        FAST[Human Review < 1 hour]
-        NORMAL[Human Review < 24 hours]
+        AUTO["Auto-Remove &lt; 1 min"]
+        FAST["Human Review &lt; 1 hour"]
+        NORMAL["Human Review &lt; 24 hours"]
         BATCH[Batch Review Weekly]
     end
 

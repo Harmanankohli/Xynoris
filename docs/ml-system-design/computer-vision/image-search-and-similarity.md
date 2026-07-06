@@ -78,7 +78,7 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-    A[What's your search type?] --> B{Text-to-image?}
+    A["What&#39;s your search type?"] --> B{Text-to-image?}
     B -->|Yes| C[CLIP / SigLIP<br/>multimodal embeddings]
     B -->|No| D{Domain-specific?}
     D -->|Yes| E[Fine-tuned model<br/>with domain data]
