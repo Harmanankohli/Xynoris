@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-AI Engineering is building applications on top of foundation models — the role between ML research and product engineering. Unlike traditional MLOps: non-deterministic outputs require new evaluation paradigms, prompt management replaces feature engineering, and cost/latency are first-class concerns. The stack: model providers → orchestration → evaluation → observability → deployment. This section ties individual production techniques into a coherent lifecycle.
+AI Engineering is what happens when you build products on foundation models — the discipline between ML research and software engineering, with its own rules. Unlike traditional MLOps, non-deterministic outputs demand new evaluation paradigms, prompt management replaces feature engineering, and cost/latency are first-class concerns. The stack: model providers → orchestration → evaluation → observability → deployment. This section ties individual production techniques into a coherent lifecycle.
 
 ---
 

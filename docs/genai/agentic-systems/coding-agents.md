@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Coding agents are the most deployed and most successful category of AI agents. They autonomously write, edit, debug, and refactor code by combining LLM reasoning with a **harness** of tools: file editors, shell commands, search (grep/find), and test runners. The key design elements are: (1) **harness design** — what tools the agent has access to and how they're exposed, (2) **repo context strategies** — how the agent understands a large codebase without seeing everything at once, (3) **verification loops** — using tests, linters, and type checkers as automated reward signals, and (4) **safety** — sandboxing execution and keeping humans in the loop. Coding is uniquely agent-friendly because code is **verifiable** (tests pass or fail), **reversible** (git revert), and **structured** (ASTs, types, linters provide feedback). SWE-bench is the primary benchmark, but has significant limitations. The best coding agents achieve 30-50% on SWE-bench Verified — impressive but far from replacing human developers.
+Coding agents are the most deployed AI agent category for good reason. They write, edit, debug, and refactor code by combining LLM reasoning with a **harness** of tools — file editors, shell commands, search (grep/find), and test runners. Four design elements matter: **harness design** (what tools the agent gets), **repo context strategies** (understanding a large codebase without seeing it all at once), **verification loops** (tests, linters, type checkers as automated reward signals), and **safety** (sandboxing execution, keeping humans in the loop). Coding is uniquely agent-friendly because code is **verifiable** (tests pass or fail), **reversible** (git revert), and **structured** (ASTs, types, linters provide feedback). SWE-bench is the primary benchmark, but its limitations are significant. The best agents hit 30-50% on SWE-bench Verified — impressive, but far from replacing developers.
 
 ## Intuition
 
@@ -104,7 +104,7 @@ The agent iterates: edit → test → analyze failure → edit again. This loop 
 
 ### SWE-bench and Its Limitations
 
-**SWE-bench** evaluates coding agents on real GitHub issues. Given a repository and an issue description, the agent must produce a patch that resolves the issue (verified by the repository's test suite).
+**SWE-bench** evaluates coding agents on real GitHub issues. The agent receives a repository and an issue description, then must produce a patch that resolves the issue. The repository's test suite verifies correctness.
 
 | Benchmark | What It Measures | Limitations |
 |-----------|-----------------|-------------|

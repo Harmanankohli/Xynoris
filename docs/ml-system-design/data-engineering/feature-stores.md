@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A feature store is a centralized system for storing, managing, and serving ML features. It bridges the gap between data engineering (computing features) and model serving (retrieving features at inference time), ensuring consistency between training and serving while enabling feature reuse across teams.
+Training-serving skew is the silent killer of production ML models — and the feature store exists to prevent it. A centralized system for storing, managing, and serving features, it bridges data engineering (feature computation) with model serving (inference retrieval), ensuring consistency while enabling cross-team reuse.
 
 ---
 

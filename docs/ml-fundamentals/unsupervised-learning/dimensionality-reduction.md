@@ -83,6 +83,8 @@ graph TD
 
 ### PCA: Covariance and Projection
 
+PCA finds eigenvectors of the covariance matrix — directions that maximize captured variance:
+
 $$\Sigma = \frac{1}{n-1} X^T X, \quad \Sigma w = \lambda w$$
 
 - $X$: centered data matrix ($n \times d$)
@@ -97,13 +99,19 @@ $$Z = X W_d$$
 - $W_d$: matrix whose columns are the top $d$ eigenvectors ($d \times d'$, where $d' < d$)
 - $Z$: reduced data ($n \times d'$)
 
+The number of components to keep depends on how much variance you want to retain.
+
 ### Variance Explained
+
+Each component's eigenvalue as a fraction of the total tells you how much variance it captures:
 
 $$\text{Explained Variance Ratio}_i = \frac{\lambda_i}{\sum_{j=1}^{d} \lambda_j}$$
 
+The cumulative explained variance plot helps choose $d'$ — look for the elbow where adding more components yields diminishing returns.
+
 ### t-SNE: Perplexity
 
-Perplexity controls the effective number of neighbors:
+Perplexity sets the effective number of neighbors for each point by tuning the Gaussian bandwidth:
 
 $$\text{Perp}(P_i) = 2^{H(P_i)}, \quad H(P_i) = -\sum_j p_{j|i} \log_2 p_{j|i}$$
 
@@ -111,11 +119,15 @@ Typical range: 5–50. It indirectly sets $\sigma_i$ for each point.
 
 ### t-SNE: KL Divergence Objective
 
+t-SNE minimizes the KL divergence between high-dimensional and low-dimensional similarity distributions:
+
 $$KL(P \| Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$$
 
 This is asymmetric: it penalizes placing far-apart high-D points close in low-D (via the $p_{ij} \log(p_{ij}/q_{ij})$ term) more heavily than the reverse.
 
 ### UMAP: Cross-Entropy Loss
+
+UMAP optimizes a cross-entropy loss between the high-dimensional graph weights and the low-dimensional similarities.
 
 $$\text{CE} = \sum_{(i,j)} \left[ w_{ij} \log \frac{w_{ij}}{q_{ij}} + (1 - w_{ij}) \log \frac{1 - w_{ij}}{1 - q_{ij}} \right]$$
 

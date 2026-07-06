@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How Stripe Does ML
 
-Stripe processes hundreds of billions of dollars in payments annually. ML powers fraud detection (Radar), payment acceptance optimization, revenue recovery, and risk scoring. Stripe's ML challenges are distinctive: **real-time decisions at payments scale, adversarial fraudsters, and the cost of false positives**.
+Stripe processes hundreds of billions of dollars in payments annually. ML powers fraud detection (Radar), payment acceptance optimization, revenue recovery, and risk scoring. Their challenges are distinctive: **real-time decisions at payments scale, adversarial fraudsters who adapt to your models, and the painful cost of false positives** — blocking a good customer often does more damage than missing fraud.
 
 ---
 

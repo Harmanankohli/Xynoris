@@ -8,7 +8,7 @@ last_reviewed: 2026-07
 
 # Offer Negotiation
 
-ML compensation has a specific structure that differs from general software engineering. Understanding the components — and how they vary across FAANG, frontier labs, and startups — is critical for effective negotiation. Almost every company expects negotiation; accepting the first offer without discussion leaves significant money on the table.
+ML compensation has a specific structure that differs from general software engineering. Understanding the components — and how they vary across FAANG, frontier labs, and startups — is critical for effective negotiation. Almost every company expects negotiation. Accepting the first offer without discussion leaves significant money on the table.
 
 ---
 

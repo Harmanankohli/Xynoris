@@ -47,6 +47,8 @@ Starting from $\nabla_\theta J(\theta) = \nabla_\theta \mathbb{E}_{\pi_\theta}[G
 
 $$\nabla_\theta J(\theta) = \nabla_\theta \sum_\tau P(\tau \mid \theta) G(\tau) = \sum_\tau \nabla_\theta P(\tau \mid \theta) G(\tau)$$
 
+Applying the log-derivative trick converts the gradient of the probability into a form estimable from samples:
+
 $$= \sum_\tau P(\tau \mid \theta) \nabla_\theta \log P(\tau \mid \theta) G(\tau) = \mathbb{E}_{\tau \sim \pi_\theta}[\nabla_\theta \log P(\tau \mid \theta) G(\tau)]$$
 
 Since $P(\tau \mid \theta) = \prod_t P(s_{t+1} \mid s_t, a_t) \pi_\theta(a_t \mid s_t)$, the transition probabilities don't depend on $\theta$, so:

@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-When LLMs interact with external systems, the security boundary extends beyond the model itself. OWASP LLM05 (Improper Output Handling) covers XSS, command injection, and SQL injection via LLM output. LLM06 (Excessive Agency) covers overly broad agent permissions. LLM07 (System Prompt Leakage) covers extraction of hidden instructions. LLM10 (Unbounded Consumption) covers denial-of-wallet and resource exhaustion. Defense patterns include output sanitization, least-privilege permissions, confirmation gates, and budget limiting.
+When LLMs interact with external systems, OWASP categories LLM05-LLM10 cover risks from improper output handling, excessive agency, system prompt leakage, and unbounded consumption. Defense patterns include output sanitization, least-privilege permissions, confirmation gates, and budget limiting.
 
 ---
 

@@ -132,27 +132,39 @@ Tokens: ["▁你好", "世界"]
 
 ### BPE Merge Frequency
 
+BPE selects the adjacent token pair that appears most frequently in the corpus, merging them into a single token.
+
 $$\text{merge}^* = \arg\max_{(a,b)} \text{count}(a \cdot b)$$
 
-where $\text{count}(a \cdot b)$ is the number of times tokens $a$ and $b$ appear adjacent in the tokenized corpus.
+where $\text{count}(a \cdot b)$ is the number of times tokens $a$ and $b$ appear adjacent in the tokenized corpus. This greedy merge process builds up the vocabulary from individual characters to common subwords.
 
 ### WordPiece Merge Score
 
+WordPiece scores each token pair by how much they co-occur relative to their individual frequencies, preferring surprisingly common combinations.
+
 $$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \cdot \text{freq}(b)}$$
 
-This is the pointwise mutual information (PMI) between the two tokens. It prefers merging tokens that co-occur more than expected by chance, which tends to produce linguistically meaningful subwords.
+This is the pointwise mutual information (PMI) between the two tokens — it merges pairs that appear together more often than expected by chance, which tends to produce linguistically meaningful subwords. It prefers merging tokens that co-occur more than expected by chance, which tends to produce linguistically meaningful subwords.
 
 ### Unigram Likelihood
 
+This objective sums the log-probability of each subword across all possible segmentations, weighting each segmentation by its probability.
+
 $$\mathcal{L} = \sum_{s \in \mathcal{S}} \log P(s) = \sum_{s \in \mathcal{S}} \sum_{x_i \in s} \log P(x_i)$$
 
-where $\mathcal{S}$ is the set of all possible segmentations weighted by their probability. The model uses the expectation-maximization algorithm to optimize subword probabilities.
+where $\mathcal{S}$ is the set of all possible segmentations weighted by their probability. The model uses the expectation-maximization algorithm to optimize subword probabilities — maximizing the likelihood of the data under the unigram model.
 
 ### Unigram Per-Segment Probability
 
+Each subword's probability is proportional to its frequency in the corpus, normalized over all vocabulary items.
+
 $$P(x_i) = \frac{\text{count}(x_i)}{\sum_{j=1}^{V} \text{count}(x_j)}$$
 
+This gives the unigram model a straightforward way to score and prune candidate subwords during vocabulary construction.
+
 ### Vocabulary Size vs. Compression
+
+The compression ratio measures how many characters each token represents on average, reflecting how densely the tokenizer packs information.
 
 $$\text{compression ratio} = \frac{\text{total characters}}{\text{total tokens}}$$
 

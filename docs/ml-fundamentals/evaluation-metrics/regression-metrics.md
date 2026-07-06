@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Regression metrics measure how far a model's continuous predictions deviate from actual values. MSE penalizes large errors quadratically and is differentiable (good for training), while MAE treats all errors equally and is robust to outliers. R² tells you what fraction of variance your model explains relative to a baseline that always predicts the mean.
+MSE punishes big mistakes — quadratically. MAE treats every error the same. The choice between them expresses your tolerance for outliers: MSE for training (differentiable, smooth), MAE for interpretable reporting. R² tells you what fraction of variance your model explains relative to a mean-predicting baseline. But R² outside [0,1] means your model is worse than guessing the mean.
 
 ## Intuition
 

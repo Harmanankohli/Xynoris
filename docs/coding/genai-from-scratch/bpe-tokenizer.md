@@ -300,7 +300,7 @@ The `bytes_to_unicode` function maps all 256 byte values to printable unicode ch
 
 ### 2. Training Loop
 
-Each iteration counts all adjacent pairs across all words, picks the most frequent, and applies that merge globally. The merge rank (order) determines priority during encoding — earlier merges are applied first.
+Each iteration counts all adjacent pairs across all words, picks the most frequent, and applies that merge globally. The merge rank (order) determines priority during encoding — apply earlier merges first.
 
 ### 3. Greedy Encoding
 

@@ -9,9 +9,9 @@ last_reviewed: 2026-07
 
 # Multimodal AI
 
-## Why Multimodal AI Matters
+## TL;DR
 
-Every major model is now multimodal — GPT-4o, Gemini, Claude 3.5, Llama 3.2 Vision. The fastest-growing interview topic area, multimodal AI covers vision-language models, image generation, speech, video understanding, and multimodal retrieval. If you're interviewing at any frontier lab or applied AI team in 2025+, expect multimodal questions.
+Every frontier model is multimodal now — GPT-4o, Gemini, Claude 3.5, Llama 3.2 Vision. This section covers vision-language models (CLIP, LLaVA, GPT-4V), image generation (diffusion models, Stable Diffusion, ControlNet), speech/audio (Whisper, TTS, audio LLMs), video understanding and generation (DiTs, Sora), and multimodal RAG. Expect multimodal questions in any frontier lab or applied AI interview.
 
 ## The Multimodal Landscape
 

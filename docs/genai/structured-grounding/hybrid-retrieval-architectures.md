@@ -14,7 +14,7 @@ last_reviewed: 2026-07
 
 Production retrieval systems rarely use a single grounding paradigm. Hybrid architectures combine vector RAG, text-to-SQL, knowledge graphs, and API calls — routing each query to the right source. Three core patterns: **router** (classify query → send to one source), **fusion** (query all sources → merge results), and **cascading** (try cheapest first → escalate if insufficient). The router is the brain; the sources are the specialists.
 
-**Interview key**: "Design the knowledge infrastructure for an enterprise AI assistant" is a hybrid retrieval question. The answer is identifying which data belongs in which paradigm and how to route queries across them.
+**Interview key**: "Design the knowledge infrastructure for an enterprise AI assistant" is a hybrid retrieval question — the answer is identifying which data belongs in which paradigm and how to route queries across them.
 
 ---
 

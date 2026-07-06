@@ -10,11 +10,11 @@ last_reviewed: 2026-07
 
 # Synthetic Data Generation
 
-Creating artificial training data using LLMs to augment, replace, or bootstrap datasets when real data is scarce, expensive, or privacy-restricted.
+LLMs can generate their own training data — and that changes how you think about data scarcity.
 
 ## TL;DR
 
-Synthetic data generation uses LLMs to create training examples that mimic real data distributions. Key techniques: Self-Instruct (generate instruction-following data from seed tasks), Evol-Instruct (evolve instructions to increase complexity), and Humpback (self-alignment through self-instruct). Quality control is critical — synthetic data must be filtered for correctness, diversity, and relevance. Domain-specific generation requires careful prompt engineering and validation against expert knowledge. Tools like Argilla, Distilabel, and Bonito streamline the pipeline. The biggest risk is model collapse: training on synthetic data from the same model can amplify errors and reduce diversity over successive generations.
+LLMs can generate their own training data — that changes how you think about data scarcity. Self-Instruct, Evol-Instruct, and Humpback each bootstrap high-quality examples from seed data, but without careful quality control, synthetic data does more harm than good. The biggest risk is model collapse: training on synthetic data from the same model amplifies errors and reduces diversity over successive generations.
 
 ## Intuition
 

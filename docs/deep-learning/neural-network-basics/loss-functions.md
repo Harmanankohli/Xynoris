@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-A loss function quantifies how far a model's predictions are from the ground truth. It's the objective the optimizer tries to minimize. The choice of loss function encodes what "being wrong" means for your task — squared errors for regression, cross-entropy for classification, ranking losses for recommendation. Choosing the wrong loss function is one of the most common silent failures in ML.
+Choosing the wrong loss function is one of the most common silent failures in ML. The loss function tells the optimizer what "being wrong" means: squared errors for regression, cross-entropy for classification, ranking losses for recommendation. It quantifies how far predictions are from ground truth — and that choice determines whether your model converges to something useful.
 
 ## Intuition
 
@@ -68,9 +68,13 @@ where $p_t$ is the predicted probability for the true class. Down-weights easy e
 
 **Triplet Loss:**
 
+The triplet loss pulls an anchor closer to a positive example while pushing it away from a negative example.
+
 $$\mathcal{L}_{\text{triplet}} = \max\left(0, \|f(a) - f(p)\|^2 - \|f(a) - f(n)\|^2 + \alpha\right)$$
 
-Forces the anchor $a$ to be closer to the positive $p$ than to the negative $n$ by at least margin $\alpha$. Used in face verification, image retrieval.
+The distance between anchor and positive is minimized, while the distance between anchor and negative is pushed beyond the margin $\alpha$.
+
+This forces the anchor $a$ to be closer to the positive $p$ than to the negative $n$ by at least margin $\alpha$. Used in face verification, image retrieval.
 
 **Contrastive Loss:**
 
@@ -79,6 +83,8 @@ $$\mathcal{L}_{\text{contrastive}} = y \cdot d^2 + (1-y) \cdot \max(0, m - d)^2$
 where $d = \|f(x_1) - f(x_2)\|$ and $m$ is a margin. Pulls similar pairs together, pushes dissimilar pairs apart.
 
 ### KL Divergence
+
+KL divergence measures the information lost when using $Q$ to approximate $P$.
 
 $$D_{\text{KL}}(P \| Q) = \sum_{k} P(k) \log \frac{P(k)}{Q(k)}$$
 

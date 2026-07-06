@@ -10,11 +10,9 @@ last_reviewed: 2026-07
 
 # Time Series Forecasting
 
-Time series forecasting predicts future values from historical sequences, with temporal dependencies and distributional structure that demand specialized techniques. The field spans classical statistical models, gradient boosting with engineered features, deep learning architectures, and emerging foundation models — with gradient boosting remaining the industry workhorse for most tabular forecasting tasks.
-
 ## TL;DR
 
-Time series data has unique structure — trend, seasonality, autocorrelation, non-stationarity — that violates the i.i.d. assumption of standard ML. Classical models (ARIMA, ETS) decompose and extrapolate these components. In practice, gradient boosting with lag features and calendar features dominates industry forecasting because it handles multiple related series, missing data, and mixed feature types naturally. Deep learning models (DeepAR, N-BEATS, TFT) excel at capturing complex cross-series patterns but require more data and compute. Foundation models (TimesFM, Chronos) show promise for zero-shot forecasting. Critical: never use random cross-validation — always use temporal splits to prevent data leakage. Metrics like MAPE, sMAPE, and pinball loss serve different purposes depending on whether you need point forecasts, symmetric error, or probabilistic predictions.
+Gradient boosting with lag features, rolling statistics, and calendar features dominates industry forecasting because it handles multiple related series, missing data, and mixed feature types naturally. Classical models (ARIMA, ETS) decompose trend and seasonality — a strong baseline for individual univariate series. Deep learning (DeepAR, N-BEATS, TFT) excels at cross-series patterns but demands more data. Foundation models (TimesFM, Chronos) show zero-shot promise but aren't yet dominant. Never use random cross-validation — temporal splits are mandatory to prevent data leakage. Choose your metric carefully: MAPE fails on zero values and intermittent demand, MASE is scale-free and comparable across series.
 
 ## Intuition
 
@@ -189,29 +187,47 @@ for train_idx, val_idx in tscv.split(X):
 | **Pinball** | $\frac{1}{n}\sum \rho_\tau(y - \hat{y}_\tau)$ | Quantile forecasts, probabilistic |
 | **MASE** | $\text{MAE} / \text{MAE}_{\text{naive}}$ | Scale-free, comparable across series |
 
-**MAPE pitfalls**: Undefined when actual is zero, penalizes under-forecasting more than over-forecasting, and is misleading for intermittent demand. Use MASE or weighted MAPE instead.
+MAPE is undefined when the actual is zero, penalizes under-forecasting more than over-forecasting, and is misleading for intermittent demand. Use MASE or weighted MAPE instead.
 
-**Pinball loss** for quantile forecasts:
+For quantile forecasts, pinball loss measures the cost of over- and under-prediction asymmetrically:
 
 $$\rho_\tau(u) = \begin{cases} \tau \cdot u & \text{if } u \geq 0 \\ (\tau - 1) \cdot u & \text{if } u < 0 \end{cases}$$
+
+This loss function is used to train and evaluate models that output prediction intervals rather than single point forecasts.
 
 ## Key Equations
 
 ### ARIMA(p, d, q)
 
+ARIMA combines autoregressive terms, differencing, and moving-average errors into a single expression:
+
 $$(1 - \phi_1 B - \ldots - \phi_p B^p)(1 - B)^d y_t = (1 + \theta_1 B + \ldots + \theta_q B^q)\epsilon_t$$
+
+This expresses how past values and past errors combine to produce the current value in a stationary series.
 
 ### MAPE
 
+Mean Absolute Percentage Error measures forecast accuracy as a percentage:
+
 $$\text{MAPE} = \frac{100}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$$
+
+MAPE is intuitive — percentage error — but fails when actual values are near zero.
 
 ### Pinball Loss
 
+Pinball loss evaluates quantile forecasts asymmetrically — over- and under-prediction carry different costs depending on the quantile:
+
 $$\rho_\tau(u) = u(\tau - \mathbb{1}_{u < 0})$$
+
+The cost differs depending on whether the prediction over- or under-shoots the actual value.
 
 ### MASE
 
+Mean Absolute Scaled Error compares your model's MAE against a naive forecast's MAE:
+
 $$\text{MASE} = \frac{\frac{1}{n}\sum|y_i - \hat{y}_i|}{\frac{1}{n-1}\sum_{i=2}^{n}|y_i - y_{i-1}|}$$
+
+A value below 1 means your model beats the naive forecast. This makes MASE comparable across series with different scales.
 
 ## Code Implementation
 

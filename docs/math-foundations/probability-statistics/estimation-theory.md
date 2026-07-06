@@ -21,9 +21,11 @@ Estimation theory answers: "Given data, what parameter values make this data mos
 
 ### Maximum Likelihood Estimation (MLE)
 
-Given i.i.d. data $\mathcal{D} = \{x_1, \ldots, x_n\}$ from distribution $p(x \mid \theta)$, the **likelihood function** quantifies how probable the data is for each parameter value:
+Given i.i.d. data $\mathcal{D} = \{x_1, \ldots, x_n\}$ from distribution $p(x \mid \theta)$, the **likelihood function** quantifies how probable the data is for each parameter value.
 
 $$L(\theta) = p(\mathcal{D} \mid \theta) = \prod_{i=1}^n p(x_i \mid \theta)$$
+
+The likelihood function captures how probable the observed data is for each parameter value.
 
 | Symbol | Meaning |
 |---|---|
@@ -40,6 +42,8 @@ $$\ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta)$$
 MLE finds the parameter that maximizes the log-likelihood — the value that makes the data most probable:
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \, \ell(\theta) = \arg\max_\theta \sum_{i=1}^n \log p(x_i \mid \theta)$$
+
+For a Gaussian distribution, the MLE has a simple closed-form solution.
 
 #### MLE for Gaussian
 
@@ -93,6 +97,8 @@ The posterior decomposes into log-likelihood plus log-prior (the evidence term i
 
 $$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant w.r.t. } \theta}$$
 
+The posterior decomposes into likelihood, prior, and a constant evidence term.
+
 ### L2 Regularization = MAP with Gaussian Prior
 
 **Theorem**: Ridge regression ($L2$ penalty) is equivalent to MAP estimation with a Gaussian prior on the weights. This is the key connection between statistics and ML practice.
@@ -111,6 +117,8 @@ Now place a Gaussian prior on $\mathbf{w}$ — this encodes a belief that weight
 
 $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I}) = \prod_j \frac{1}{\sqrt{2\pi\tau^2}}\exp\left(-\frac{w_j^2}{2\tau^2}\right)$$
 
+The Gaussian prior places higher probability on weights closer to zero.
+
 | Symbol | Meaning |
 |---|---|
 | $\tau^2$ | prior variance (how large weights are expected to be) |
@@ -123,6 +131,8 @@ $$\log p(\mathbf{w}) = -\frac{d}{2}\log(2\pi\tau^2) - \frac{1}{2\tau^2}\|\mathbf
 The MAP objective maximizes the sum of log-likelihood and log-prior. Dropping constants, this becomes minimizing the sum of squared error and a penalty:
 
 $$\hat{\mathbf{w}}_{\text{MAP}} = \arg\max_\mathbf{w} \left[-\frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 - \frac{1}{2\tau^2}\|\mathbf{w}\|^2\right]$$
+
+Maximizing the posterior is equivalent to minimizing a regularized squared error.
 
 $$= \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
 

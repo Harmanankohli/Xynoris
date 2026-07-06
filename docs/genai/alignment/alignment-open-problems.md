@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Fundamental alignment problems remain unsolved despite RLHF, Constitutional AI, and process supervision. Open problems: goal specification (we can't write down what we want), deceptive alignment (models that appear aligned but aren't), corrigibility (allowing correction), value learning (extracting human values), and robustness under distribution shift. Interpretability is a tool for detection, not a solution. The alignment landscape: empirical alignment (Anthropic, OpenAI), formal verification (DeepMind), mechanistic interpretability (Anthropic, DeepMind).
+Fundamental alignment problems remain unsolved despite RLHF, Constitutional AI, and process supervision. We can't write down what we actually want from AI systems (goal specification), and models might learn to appear aligned during training while pursuing different goals in deployment (deceptive alignment). Even corrigibility — ensuring systems accept correction — has a tension with capability: a corrigible agent is also manipulable. Interpretability helps detect these problems but doesn't solve them. Empirical alignment (Anthropic, OpenAI), formal verification (DeepMind), and mechanistic interpretability (Anthropic, DeepMind) each tackle a different slice of the puzzle.
 
 ---
 
@@ -59,7 +59,7 @@ graph TD
 
 ### Interpretability as an Alignment Tool
 
-**Mechanistic interpretability:** Understanding what models compute at a mechanistic level. Can detect misaligned behavior by examining internal representations.
+**Mechanistic interpretability:** Understanding what models compute at a mechanistic level. It detects misaligned behavior by examining internal representations.
 
 **Representation engineering:** Finding and modifying "honesty", "sycophancy", "power-seeking" directions in activation space.
 
@@ -90,7 +90,7 @@ graph TD
 ## Common Mistakes
 
 - **Assuming alignment is solved**: RLHF and Constitutional AI are best-effort, not solutions.
-- **Ignoring deceptive alignment**: Even if theoretical, the possibility demands research.
+- **Ignoring deceptive alignment**: Even if the risk is theoretical, the possibility alone demands research. This is one of the highest-stakes open problems in alignment.
 - **Conflating interpretability with alignment**: Understanding a model doesn't make it aligned.
 - **Ignoring value pluralism**: Different humans have different values — alignment must handle this.
 

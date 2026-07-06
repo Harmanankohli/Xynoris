@@ -14,7 +14,7 @@ Autoencoders learn compressed representations by training a network to reconstru
 
 ## TL;DR
 
-An autoencoder compresses input into a lower-dimensional latent code and reconstructs it, learning efficient representations without labels. A Variational Autoencoder (VAE) regularizes the latent space to follow a known distribution (typically Gaussian), enabling generation of new data by sampling from the latent space. The VAE's key innovation is the reparameterization trick, which allows backpropagation through stochastic sampling.
+You don't need labels to learn useful representations — autoencoders prove it. They compress input into a lower-dimensional code and reconstruct it, forcing the network to extract the most salient features. VAEs go further: they regularize the latent space to follow a known distribution, enabling generation of new data by sampling. The reparameterization trick makes this trainable — it's the key innovation that lets gradients flow through stochastic sampling.
 
 ## Intuition
 
@@ -59,6 +59,8 @@ where $\tilde{x}$ is a corrupted version of $x$ (e.g., with added Gaussian noise
 **Contractive AE**: Adds a penalty on the Jacobian of the encoder, encouraging the learned representation to be locally invariant:
 $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \left\|\frac{\partial f_\phi(x)}{\partial x}\right\|_F^2$$
 
+This regularizer encourages the encoder to be locally smooth, so small changes in input don't cause large changes in the latent code.
+
 ### Variational Autoencoder (VAE)
 
 The VAE replaces the deterministic encoder with a probabilistic one. Instead of mapping $x$ to a single point $z$, it maps to a distribution:
@@ -82,6 +84,8 @@ where $p(z) = \mathcal{N}(0, I)$ is the prior.
 
 For a Gaussian encoder and standard normal prior, the KL divergence has a closed form:
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+
+This closed form makes the regularization term efficient to compute and differentiate through during training.
 
 ### The Reparameterization Trick
 
@@ -110,6 +114,8 @@ Higher $\beta$ encourages more disentangled representations, where each latent d
 
 ### ELBO (Evidence Lower Bound)
 
+The variational bound we maximize states that the log-likelihood is at least:
+
 $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{KL}(q_\phi(z|x) \| p(z))$$
 
 **Variables:**
@@ -123,9 +129,15 @@ $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_
 
 ### KL Divergence for Gaussian $q_\phi(z|x)$ vs $\mathcal{N}(0, I)$
 
+For two Gaussians, the KL divergence simplifies to a clean expression:
+
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
 
+Plugging this into the ELBO gives us a tractable objective.
+
 ### Reparameterization
+
+We make the sampling step differentiable by expressing the latent variable as a deterministic function of noise:
 
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
 
@@ -133,13 +145,19 @@ Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each for
 
 ### Reconstruction Loss (Gaussian decoder)
 
+When we assume Gaussian decoder noise, the log-likelihood becomes:
+
 $$\log p_\theta(x|z) = -\frac{1}{2\sigma^2} \|x - \mu_\theta(z)\|^2 + \text{const}$$
 
 For unit variance, this simplifies to MSE loss.
 
 ### VAE Total Loss
 
+Combining both terms gives the complete training objective:
+
 $$\mathcal{L} = \underbrace{\frac{1}{N}\sum_{i=1}^{N} \|x_i - \hat{x}_i\|^2}_{\text{MSE reconstruction}} + \underbrace{\frac{1}{N}\sum_{i=1}^{N} \left(-\frac{1}{2}\sum_{j=1}^{d_z}(1 + \log \sigma_{ij}^2 - \mu_{ij}^2 - \sigma_{ij}^2)\right)}_{\text{KL regularization}}$$
+
+This loss balances reconstruction fidelity against latent space regularization during training.
 
 ## Code Implementation
 

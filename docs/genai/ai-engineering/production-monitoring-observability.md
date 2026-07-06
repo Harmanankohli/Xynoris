@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-LLM monitoring requires different approaches than traditional software: non-deterministic outputs, no single "correct" answer, slow degradation vs sudden failures, and cost explosion risks. Three observability layers: trace-level (full request path), eval-level (continuous quality evaluation), aggregate-level (dashboards and alerting). Drift detection covers semantic drift, retrieval drift, and user behavior drift. Incident response: debug quality regressions by isolating the cause (prompt change? model update? data issue? traffic shift?).
+Traditional monitoring breaks on LLM apps — non-deterministic outputs mean no single "correct" answer, degradation is slow instead of sudden, and costs can explode without warning. Three observability layers catch the failures traditional tools miss: trace-level (full request path), eval-level (continuous quality evaluation), and aggregate-level (dashboards and alerting). Drift detection must cover semantic drift, retrieval drift, and user behavior drift — not just input stats.
 
 ---
 
@@ -181,10 +181,10 @@ class CostTracker:
 
 ## Common Mistakes
 
-- **No sampling**: Monitoring every request is expensive. Sample 1-10% for quality checks.
-- **No drift detection**: Quality can degrade slowly without triggering error alerts.
+- **No sampling**: Monitoring every LLM call is prohibitively expensive. Sample 1-10% for quality checks — that's plenty for detecting regressions, and the savings pay for better tracing.
+- **No drift detection**: LLM quality degrades slowly, not suddenly. By the time error alerts trigger, you've already lost users. Drift detection catches it early.
 - **No cost monitoring**: A single adversarial query can exhaust your daily budget.
-- **No rollback plan**: When quality drops, you need a fast way to revert changes.
+- **No rollback plan**: Quality drops need fast rollbacks. If rolling back takes longer than an hour, your incident response is broken.
 - **Monitoring only errors**: LLM "success" (200 response) doesn't mean quality is good.
 
 ---

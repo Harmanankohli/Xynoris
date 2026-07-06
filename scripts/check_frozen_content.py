@@ -17,6 +17,7 @@ Exit code 0 = no frozen content changed, 1 = at least one difference found.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -106,9 +107,13 @@ def compare_frozen(file_rel: str,
                                         f"Equation {i+1} added in current:\n  {current.display_math[i][:80]}"))
 
     # Compare inline math
-    if base.inline_math != current.inline_math:
+    # Allow additions (new prose may reference symbols per Rule 12), but flag removals
+    base_inline_set = set(base.inline_math)
+    cur_inline_set = set(current.inline_math)
+    removed = base_inline_set - cur_inline_set
+    if removed:
         diffs.append(FrozenDiff(file_rel, "inline-math",
-                                f"Inline math count changed: {len(base.inline_math)} → {len(current.inline_math)}"))
+                                f"Original inline math removed: {len(removed)} span(s)"))
 
     # Compare code blocks
     if base.code_blocks != current.code_blocks:
@@ -160,8 +165,14 @@ def compare_frozen(file_rel: str,
 def get_base_text(git_ref: str, filepath: Path) -> str | None:
     """Return the file content at *git_ref*, or None if the file didn't exist then."""
     try:
+        # git show expects paths relative to the repo root
+        repo_root = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, check=True, timeout=10,
+        ).stdout.strip()
+        rel_path = os.path.relpath(filepath, repo_root)
         result = subprocess.run(
-            ["git", "show", f"{git_ref}:{filepath}"],
+            ["git", "show", f"{git_ref}:{rel_path}"],
             capture_output=True, text=True, check=False, timeout=30,
         )
         if result.returncode == 0:

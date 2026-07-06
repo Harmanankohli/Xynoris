@@ -82,6 +82,8 @@ With KV cache: loads $O(L \times d \times B)$ bytes for $O(L \times d \times B)$
 
 ### MFU (Model FLOPs Utilization)
 
+MFU measures how efficiently the hardware is utilized relative to its theoretical peak.
+
 $$\text{MFU} = \frac{\text{Achieved tokens/sec} \times 6 \times \text{params}}{\text{Peak FLOPS} \times \text{num\_GPUs}}$$
 
 The factor of 6 comes from the approximation that each token requires ~2 FLOPs per parameter for forward pass (multiply by 3 for forward+backward during training, but inference is forward-only, so factor varies by context).
@@ -167,6 +169,8 @@ When $M=1$ (decode), $I \approx \frac{2}{\text{bytes}}$ — memory-bound.
 **Decode throughput bound:**
 
 $$\text{Tokens/sec} \leq \frac{\text{HBM bandwidth}}{\text{Bytes per token per layer} \times L}$$
+
+Decode throughput is fundamentally limited by memory bandwidth rather than compute.
 
 ## Code Implementation
 

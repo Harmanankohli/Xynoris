@@ -10,11 +10,11 @@ last_reviewed: 2026-07
 
 # LLM Data Labeling
 
-Using large language models as automated annotators to label training data — when it works, when it doesn't, and how to build hybrid human-LLM labeling pipelines.
+LLMs can label data 100-1000x cheaper than humans — but only for the right tasks.
 
 ## TL;DR
 
-LLMs can label data at $0.001-0.01 per example vs. $1-5 for human annotators — a 100-1000x cost reduction. They excel at tasks with clear criteria (sentiment analysis, text classification, entity extraction) but struggle with subjective judgments, cultural nuance, and edge cases. Quality assurance uses inter-annotator agreement (LLM vs. human), calibration with gold-standard datasets, and active learning to focus human effort where it matters most. Production pipelines cascade: LLM labels everything, humans review uncertain cases, and the feedback loop continuously improves the LLM annotator. The key insight is that LLMs are best used as force multipliers for human annotators, not replacements.
+LLMs can label data at $0.001-0.01 per example vs. $1-5 for human annotators — a 100-1000x cost reduction. They excel at tasks with clear criteria (sentiment analysis, text classification, entity extraction) but struggle with subjective judgments, cultural nuance, and edge cases. Quality assurance relies on inter-annotator agreement, calibration against gold-standard datasets, and active learning to focus human effort on uncertain cases. Production pipelines cascade: LLM labels everything, humans review uncertain cases, and the feedback loop continuously improves the LLM annotator. The key insight is that LLMs are best used as force multipliers for human annotators, not replacements.
 
 ## Intuition
 

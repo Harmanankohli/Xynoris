@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-**TensorFlow Serving** is the standard for TF models. **Triton** (NVIDIA) is the most versatile — supports multiple frameworks, dynamic batching, and GPU optimization. **vLLM** is the best for LLM serving (PagedAttention). **TGI** (Hugging Face) is the easiest path for HuggingFace models. **Ray Serve** is best for complex multi-model pipelines. Choose based on your model framework, scale requirements, and infrastructure.
+Pick your serving framework based on your model type, not your favorite logo. **vLLM** dominates LLM serving — PagedAttention is that good. **Triton** is the most versatile for non-LLM models across frameworks. **TGI** gets you from HuggingFace to production fastest. **Ray Serve** handles complex multi-model DAGs that single-model servers can't. Everything else is a special case of these four.
 
 ## Comparison Table
 

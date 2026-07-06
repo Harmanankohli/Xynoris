@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Training dynamics govern *how* a model learns during pre-training: what the loss curve looks like, how learning rate affects convergence, what causes training instabilities, and how performance scales with compute. **Loss curves** follow predictable patterns — smooth decay with occasional spikes. **Learning rate schedules** (warmup + cosine decay) are critical for stability. **Gradient clipping** prevents explosion. **Scaling laws** (Kaplan et al., Chinchilla) quantify the relationship between parameters, data, and loss. The key insight: **compute-optimal training** (Chinchilla) balances parameters and tokens, but **inference-optimal training** favors smaller models trained on more data. Training instabilities (loss spikes, NaN gradients) are common at scale and require specific mitigations: μP, QK-norm, Z-loss.
+Training dynamics govern how loss, gradients, and model internals evolve during pre-training. **Loss curves** follow predictable patterns with occasional spikes; **learning rate schedules** (warmup + cosine decay) are critical for stability. **Scaling laws** quantify the relationship between parameters, data, and loss — **compute-optimal training** balances the two, while **inference-optimal training** favors smaller models on more data. Training instabilities at scale require mitigations like gradient clipping, μP, QK-norm, and Z-loss.
 
 ## Intuition
 
@@ -214,6 +214,8 @@ Some capabilities appear only at sufficient scale — they're absent in smaller 
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
 
+The cosine schedule starts with a high learning rate, decays smoothly, and provides a natural annealing effect during training.
+
 **Gradient clipping:**
 
 $$\hat{g} = \begin{cases} g & \text{if } \|g\| \leq \lambda \\ \frac{\lambda}{\|g\|} g & \text{if } \|g\| > \lambda \end{cases}$$
@@ -231,6 +233,8 @@ with $a \approx 0.5$, $b \approx 0.5$, and $G \approx 0.94$.
 **Z-loss:**
 
 $$\mathcal{L}_z = \alpha \cdot \left(\log \sum_i e^{z_i}\right)^2$$
+
+This auxiliary loss keeps the logits well-behaved for stable training.
 
 ## Code Implementation
 

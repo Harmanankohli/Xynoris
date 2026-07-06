@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # ML System Design Framework
 
-A structured, step-by-step framework for tackling ML system design interviews. Use this as your mental checklist during a 45-minute session to stay organized, cover every critical area, and demonstrate depth without getting lost in the weeds.
+The difference between a good interview and a great one is structure. Use this 9-step framework as your mental checklist during a 45-minute session — it keeps you organized, covers every critical area, and lets you go deep without getting lost in the weeds. Adapt it to the conversation, don't recite it.
 
 ---
 

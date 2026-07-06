@@ -103,7 +103,7 @@ We frame it as a two-layer system:
 ### Model Selection
 
 **Primary model: Gradient-boosted trees (XGBoost/LightGBM)**
-- **Why**: Handles tabular data with mixed feature types natively. Fast inference (~1ms per transaction). Robust to missing values. Strong performance with 100-500 features.
+- **Why**: Tabular data with mixed feature types is what GBDTs were built for. Fast inference (~1ms per transaction). Robust to missing values. Strong performance with 100-500 features. Neural networks don't beat trees on tabular fraud data — and they're slower to serve.
 - **Architecture**: 1,000 trees, max depth 8, with scale_pos_weight set to the inverse class frequency.
 - **Training**: 100M+ labeled transactions (last 12 months). Stratified sampling to maintain 1:100 fraud-to-legit ratio in each mini-batch. Retrain weekly.
 

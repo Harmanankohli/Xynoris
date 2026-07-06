@@ -10,7 +10,7 @@ last_reviewed: 2026-07
 
 # How DoorDash Does ML
 
-DoorDash connects consumers, merchants, and dashers in a three-sided marketplace. ML powers every aspect: ETA prediction, search ranking, fraud detection, logistics optimization, and demand forecasting. DoorDash processes millions of deliveries daily across 25+ countries.
+DoorDash connects consumers, merchants, and dashers in a three-sided marketplace — one more side than most marketplace ML problems. ML powers ETA prediction, search ranking, fraud detection, logistics optimization, and demand forecasting. Each stakeholder has competing objectives, which makes every ML decision a balancing act.
 
 ---
 

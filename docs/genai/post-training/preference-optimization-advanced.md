@@ -130,9 +130,11 @@ The standard reward model assumes preferences follow the Bradley-Terry model:
 
 $$P(y_w \succ y_l | x) = \sigma(r(x, y_w) - r(x, y_l))$$
 
-where $r(x, y)$ is the reward function. Train by minimizing:
+The reward function $r(x, y)$ assigns a scalar value to each response. Training minimizes the negative log-likelihood of the observed preferences.
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l)) \right]$$
+
+This objective pushes the reward model to assign higher scores to preferred responses.
 
 ### Margin Losses
 

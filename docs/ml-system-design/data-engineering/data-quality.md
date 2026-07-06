@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Data quality encompasses the processes and tools that ensure data is accurate, complete, consistent, timely, and valid. In ML, data quality directly determines model quality — no amount of architecture tuning compensates for bad data. Data quality checks should be embedded at every stage of the pipeline, from ingestion through feature computation to training dataset creation.
+No amount of architecture tuning compensates for bad data. Data quality is the set of practices that catch bad data before it reaches your model — accuracy, completeness, consistency, timeliness, and validity checks embedded at every pipeline stage. Most teams focus on model improvements while their training data silently degrades; the best teams treat data quality as a first-class engineering problem.
 
 ---
 

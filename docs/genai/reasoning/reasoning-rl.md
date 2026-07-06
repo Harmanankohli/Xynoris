@@ -83,13 +83,15 @@ Problems for reasoning:
 
 ### GRPO: The Group-Relative Baseline
 
-GRPO eliminates the value network entirely. For each prompt $x$, sample $G$ completions $\{y_1, \ldots, y_G\}$ from the current policy. Compute rewards $\{r_1, \ldots, r_G\}$. The advantage for each sample is:
+GRPO eliminates the value network entirely. For each prompt $x$, sample $G$ completions $\{y_1, \ldots, y_G\}$ from the current policy. Compute rewards $\{r_1, \ldots, r_G\}$. The advantage for each sample is.
 
 $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, \ldots, r_G\})}{\text{std}(\{r_1, \ldots, r_G\})}$$
 
 That's it. The group mean is the baseline. No value network needed.
 
 ### The Full GRPO Loss
+
+The GRPO loss combines clipped policy gradient with KL regularization against the reference policy.
 
 $$\mathcal{L}_{\text{GRPO}}(\theta) = -\frac{1}{G} \sum_{i=1}^{G} \left[ \min\left( \frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)} \hat{A}_i, \ \text{clip}\left(\frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)}, 1-\epsilon, 1+\epsilon\right) \hat{A}_i \right) - \beta \, D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]$$
 
@@ -195,6 +197,8 @@ Use a strong LLM to evaluate responses against a rubric:
 
 $$r(x, y) = \text{LLM\_judge}(x, y, \text{rubric})$$
 
+The judge LLM scores responses against a predefined rubric. This gives you a reward signal for any domain without training a custom reward model.
+
 **Pros**: Flexible, works for any domain, can encode complex criteria.
 **Cons**: Expensive (requires LLM inference for each evaluation), inconsistent (judge LLM has its own biases), subject to position bias and verbosity bias.
 
@@ -209,6 +213,8 @@ where $r_t$ is the step-level reward. Requires step-level annotations (expensive
 **Monte Carlo step-level annotation**: For each step $t$, roll out $K$ completions from step $t$ to the end. The step reward is the fraction of rollouts that reach the correct final answer:
 
 $$r_t = \frac{1}{K} \sum_{k=1}^{K} \mathbb{1}[\text{answer}(y_{\leq t} \oplus y_t^{(k)}) = \text{gold}(x)]$$
+
+The step reward is the proportion of rollouts reaching the correct answer from that partial trajectory.
 
 ## Data Considerations
 

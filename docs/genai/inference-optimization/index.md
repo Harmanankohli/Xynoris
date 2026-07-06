@@ -9,11 +9,9 @@ last_reviewed: 2026-07
 
 # LLM Inference & Serving
 
-## Why Inference Optimization Matters
+## TL;DR
 
-The hottest hiring area in GenAI is inference infrastructure. Companies like Anthropic, OpenAI, Google, Amazon (Bedrock), and GPU-cloud startups are all competing on inference efficiency. The reason is simple: **inference cost is the #1 blocker for GenAI adoption at scale**.
-
-A model that costs $0.01 per request is viable for a search engine. At $0.10, it's viable for customer support. At $1.00, only premium enterprise use cases work. Inference optimization is the difference between a demo and a product.
+Inference cost is the #1 blocker for GenAI adoption at scale — and the hottest hiring area in infrastructure. A model at $0.01/request works for search; $0.10 for customer support; $1.00 only for premium enterprise. Inference optimization is the difference between a demo and a product. This section covers the full stack: serving frameworks, continuous batching, quantization, model parallelism, speculative decoding, GPU memory management, and cost optimization.
 
 ## The Inference Optimization Stack
 

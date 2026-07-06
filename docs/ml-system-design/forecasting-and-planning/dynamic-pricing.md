@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## Problem Statement
 
-Design a dynamic pricing system for ride-sharing, e-commerce, or hospitality that adjusts prices in real time based on supply, demand, competition, and customer willingness to pay.
+Dynamic pricing is about finding the right price at the right time — charge too much and you lose customers, charge too little and you leave money on the table. The system must balance supply, demand, competition, and customer willingness to pay while respecting fairness constraints and avoiding regulatory backlash.
 
 ---
 

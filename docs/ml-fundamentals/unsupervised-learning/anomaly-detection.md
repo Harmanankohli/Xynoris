@@ -83,6 +83,8 @@ graph TD
 
 ### Isolation Forest Anomaly Score
 
+The anomaly score normalizes the average path length so it falls between 0 and 1:
+
 $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
 
 - $h(x)$: path length of point $x$ in a single isolation tree (number of edges from root to leaf)
@@ -94,6 +96,8 @@ $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
 
 ### LOF (recap)
 
+The LOF score compares a point's density to its neighbors' densities:
+
 $$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{lrd of } p}$$
 
 - $\text{LOF} \approx 1$: normal density
@@ -101,6 +105,8 @@ $$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{l
 - $\text{LOF} < 1$: higher density than neighbors → very normal
 
 ### Mahalanobis Distance
+
+Mahalanobis distance accounts for feature correlations by using the inverse covariance matrix:
 
 $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
 
@@ -110,6 +116,8 @@ $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
 - Under multivariate normality, $D_M^2 \sim \chi^2_d$ — so you can set a threshold using the chi-squared distribution.
 
 ### Z-Score
+
+The z-score measures how many standard deviations a point lies from the mean.
 
 $$z_i = \frac{x_i - \mu}{\sigma}$$
 

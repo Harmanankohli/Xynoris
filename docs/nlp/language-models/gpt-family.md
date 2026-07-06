@@ -13,7 +13,7 @@ Decoder-only autoregressive language models that scale from 117M to rumored tril
 
 ## TL;DR
 
-GPT models use a decoder-only Transformer with causal masking to predict the next token given all previous tokens. GPT-1 proved the pre-train/fine-tune paradigm for generation tasks. GPT-2 showed zero-shot capability by scaling up. GPT-3 introduced in-context learning (few-shot prompting without fine-tuning). GPT-3.5/ChatGPT added RLHF for instruction following. GPT-4 is a multimodal system with reportedly a mixture-of-experts architecture. The core thesis: a sufficiently large model trained on enough data with next-token prediction learns to do almost anything.
+GPT models use a decoder-only Transformer with causal masking to predict the next token given all previous tokens. GPT-1 proved the pre-train/fine-tune paradigm for generation tasks. GPT-2 showed zero-shot capability by scaling up. GPT-3 introduced in-context learning (few-shot prompting without fine-tuning), and GPT-3.5/ChatGPT added RLHF for instruction following. GPT-4 is a multimodal system with reportedly a mixture-of-experts architecture. The core thesis: a sufficiently large model trained on enough data with next-token prediction learns to do almost anything.
 
 ## Intuition
 
@@ -135,22 +135,30 @@ Recent theoretical work shows that a single linear self-attention layer can impl
 ## Key Equations
 
 1. **Autoregressive LM Objective:**
+   This loss sums the negative log-probability of each ground-truth token given all preceding tokens, rewarding the model for assigning high probability to the actual next token at every position.
    $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t \mid x_{<t}; \theta) = -\sum_{t=1}^{T} \log \frac{\exp(\mathbf{h}_t^T \mathbf{e}_{x_t})}{\sum_{v} \exp(\mathbf{h}_t^T \mathbf{e}_v)}$$
+   During pre-training the model minimizes this objective, which forces the hidden states to encode information useful for predicting upcoming tokens.
    - $\mathbf{h}_t$: hidden state at position $t$
    - $\mathbf{e}_v$: embedding of vocabulary token $v$
 
 2. **Causal Mask Attention:**
+   This attention variant with a causal mask prevents each position from attending to future tokens, enforcing the left-to-right dependency that makes autoregressive generation possible.
    $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\right)V$$
+   The mask $M$ zeros out attention to future tokens while preserving full attention to past and current tokens, which lets the model generate one token at a time without peeking ahead.
    - $M_{ij} = 0$ if $i \geq j$, $M_{ij} = -\infty$ if $i < j$
 
 3. **RLHF Objective (PPO):**
+   This objective maximizes the expected reward from the learned reward model while penalizing large deviations from the reference policy via a KL divergence term.
    $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{(x, y) \sim \pi_\theta} \left[ r_\phi(x, y) - \beta \cdot D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]$$
+   The KL penalty prevents reward hacking by keeping the policy close to the supervised fine-tuned model, ensuring the model does not exploit the reward model's blind spots.
    - $r_\phi$: learned reward model
    - $\beta$: KL penalty coefficient
    - $\pi_{\text{ref}}$: reference (SFT) policy
 
 4. **Scaling Law (Kaplan et al.):**
+   This power law predicts how loss decreases as model size increases, following a smooth exponential decay as parameters grow.
    $$L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha_N}$$
+   The exponent $\alpha_N \approx 0.076$ means that each 10x increase in parameters reduces loss by a predictable, diminishing amount.
    - Loss decreases as a power law with model size $N$
 
 ## Code Implementation

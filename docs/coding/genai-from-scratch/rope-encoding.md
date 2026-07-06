@@ -33,11 +33,15 @@ For a 2D vector $[x_1, x_2]$ at position $m$, RoPE applies:
 
 $$R_m \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
 
+The rotation matrix pairs dimensions and rotates them by $m\theta$.
+
 ### Extending to d dimensions
 
 For a vector of dimension $d$, we split it into $d/2$ pairs and rotate each pair independently with a different frequency $\theta_i$:
 
 $$\theta_i = 10000^{-2i/d}, \quad i = 0, 1, \ldots, d/2 - 1$$
+
+Each dimension pair rotates at a different frequency, giving a unique rotation pattern per position.
 
 ### Relative Position Property
 
@@ -283,14 +287,11 @@ The rotation can be written compactly using complex arithmetic. Treating each pa
 $$z' = z \cdot e^{im\theta_i} = z \cdot (\cos(m\theta_i) + j\sin(m\theta_i))$$
 
 Expanding:
-
 $$\text{Re}(z') = x_{2i}\cos(m\theta_i) - x_{2i+1}\sin(m\theta_i)$$
 
-
-
+The imaginary part follows the same structure with swapped signs:
 
 $$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
-
 This matches the matrix rotation exactly.
 
 ## Position Interpolation

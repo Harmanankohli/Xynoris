@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Cohere Interview Guide
 
-Cohere is an enterprise-focused LLM lab headquartered in Toronto, building the Command (generation), Embed (embeddings), and Rerank (semantic reranking) product families. Founded in 2019 by Aidan Gomez (co-author of "Attention Is All You Need") and others, Cohere differentiates through enterprise pragmatism — private deployments, retrieval-augmented generation, fine-tuning on proprietary data, and strong multilingual capabilities via the Aya project. The interview process emphasizes tensor-level PyTorch coding and deep architectural understanding over generic algorithm puzzles.
+Cohere is an enterprise-focused LLM lab headquartered in Toronto, building the Command (generation), Embed (embeddings), and Rerank (semantic reranking) product families. Founded in 2019 by Aidan Gomez (co-author of "Attention Is All You Need") and others, Cohere differentiates through enterprise pragmatism — private deployments, retrieval-augmented generation, fine-tuning on proprietary data, and strong multilingual capabilities via the Aya project. The interview process emphasizes tensor-level PyTorch coding and deep architectural understanding over generic algorithm puzzles. That focus makes it one of the more technically demanding enterprise ML interviews.
 
 ## Interview Process
 

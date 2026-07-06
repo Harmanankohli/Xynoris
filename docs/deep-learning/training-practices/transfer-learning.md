@@ -13,7 +13,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Transfer learning reuses a model trained on a large source dataset as the starting point for a new task with limited data. It is the default approach in modern deep learning — from ImageNet-pretrained CNNs to fine-tuned large language models — because training from scratch is prohibitively expensive for most practitioners.
+Training from scratch is prohibitively expensive for most practitioners — transfer learning reuses a model trained on a large source dataset as the starting point for a new task with limited data. It is the default approach in modern deep learning, from ImageNet-pretrained CNNs to fine-tuned large language models.
 
 ## Intuition
 

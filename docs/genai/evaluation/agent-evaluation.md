@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Evaluating agents is fundamentally harder than evaluating single-turn models because agents take **multi-step trajectories** through dynamic environments. A single-turn LLM produces one response; an agent produces a sequence of actions, tool calls, and decisions over many steps. Standard metrics (BLEU, ROUGE, single-turn accuracy) don't capture trajectory quality. The key evaluation paradigms are: **trajectory evaluation** (did the agent accomplish the task?), **pass^k** (how reliably does it succeed across multiple trials?), and **step-level grading** (was each individual action correct?). Benchmark families include τ-bench (retail/domains), SWE-bench (coding), OSWorld/WebArena (computer use), and GAIA (general assistants). **LLM-as-judge** can evaluate trajectories but has systematic failure modes (position bias, verbosity preference, inability to verify factual claims). Building an internal eval harness requires environment seeding, determinism controls, and cost management. Online evaluation uses A/B testing and human escalation rate as production signals.
+Evaluating agents is fundamentally harder than evaluating single-turn models because agents take **multi-step trajectories** through dynamic environments. Standard metrics don't capture trajectory quality — key paradigms include **trajectory evaluation**, **pass^k**, and **step-level grading**. Benchmarks like τ-bench, SWE-bench, and GAIA test different agent capabilities. **LLM-as-judge** can evaluate trajectories but has systematic failure modes. Building an eval harness requires environment seeding, determinism controls, and cost management.
 
 ## Intuition
 
@@ -228,6 +228,8 @@ where $L$ is the trajectory length. For $p = 0.95$ and $L = 20$: $0.95^{20} \app
 
 **Cost per eval**:
 $$\text{Cost} = \sum_{t=1}^{T} \left( c_{\text{in}} \cdot n_{\text{in},t} + c_{\text{out}} \cdot n_{\text{out},t} \right) + \text{env\_cost}$$
+
+The total evaluation cost accounts for all input and output tokens plus the environment execution cost.
 
 ## Code Implementation
 

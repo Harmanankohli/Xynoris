@@ -407,7 +407,7 @@ For very large matrices, use randomized SVD (Halko et al., 2011) to approximate 
 
 - **Prerequisite:** [Linear Regression](linear-regression.md) — both involve projections and least-squares
 - **Related:** [K-Means](kmeans.md) — PCA is often used before k-means to reduce dimensionality
-- **Next:** [Neural Network](neural-network.md) — PCA can be seen as a linear autoencoder
+- **Next:** [Neural Network](neural-network.md) — PCA acts as a linear autoencoder
 
 ## Knowledge Check
 

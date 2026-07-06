@@ -104,30 +104,45 @@ $$P(y_t | \mathbf{x}) = \text{softmax}(W \cdot h_t^{\text{BERT}} + b)$$
 
 ### CRF Sequence Score
 
+This score combines how well each token matches its predicted label (emissions) with how likely the label sequence is (transitions), rewarding globally consistent label sequences.
+
 $$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} E_{t, y_t} + \sum_{t=1}^{T} A_{y_{t-1}, y_t}$$
 
+The emission term scores individual token-label matches, while the transition term enforces label sequence constraints — for example, I-PER should never follow B-LOC.
 - $E_{t, y_t}$: emission score (how likely token $t$ has label $y_t$)
 - $A_{y_{t-1}, y_t}$: transition score (how likely label $y_{t-1}$ is followed by $y_t$)
 
 ### CRF Log-Likelihood
 
+This is the log-probability of the true label sequence, computed as the score of the true sequence minus the log of all possible sequences' scores (the partition function).
+
 $$\log P(\mathbf{y} | \mathbf{x}) = \text{score}(\mathbf{x}, \mathbf{y}) - \log \sum_{\mathbf{y}'} \exp(\text{score}(\mathbf{x}, \mathbf{y}'))$$
+
+Maximizing this objective during training pushes up the score of correct label sequences while suppressing all alternative sequences.
 
 ### Viterbi Decoding (Inference)
 
+Viterbi decoding finds the single highest-scoring label sequence, using dynamic programming to avoid enumerating all exponential possibilities.
+
 $$\mathbf{y}^* = \arg\max_{\mathbf{y}} \text{score}(\mathbf{x}, \mathbf{y})$$
 
-Solved with dynamic programming in $O(T \cdot L^2)$ where $T$ is sequence length and $L$ is the number of labels.
+Solved with dynamic programming in $O(T \cdot L^2)$ where $T$ is sequence length and $L$ is the number of labels — the algorithm efficiently prunes low-probability paths while constructing the optimal sequence.
 
 ### Entity-Level F1
 
+Precision measures what fraction of predicted entities are correct, while recall measures what fraction of gold entities the model found.
+
 $$\text{Precision} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{predicted entities}|}$$
+
+Recall measures the fraction of gold entities that the model found.
 
 $$\text{Recall} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{gold entities}|}$$
 
+The F1 score is the harmonic mean of precision and recall.
+
 $$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
 
-An entity is correct only if both the span boundaries and the entity type match exactly.
+An entity is correct only if both the span boundaries and the entity type match exactly — token-level accuracy is misleading because it gives partial credit for partially correct spans.
 
 ## Code Implementation
 

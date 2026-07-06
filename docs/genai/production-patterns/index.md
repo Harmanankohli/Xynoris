@@ -9,11 +9,9 @@ last_reviewed: 2026-07
 
 # Production LLM Patterns
 
-## Why Production Patterns Matter
+## TL;DR
 
-The "AI Engineer" role — distinct from ML Engineer — focuses on building products with LLMs. Companies like Stripe, Notion, Cursor, Vercel, Databricks, and applied teams at big tech interview on production concerns: how to get structured output from LLMs, how to stream responses, how to observe and debug LLM behavior, how to route between models, and how to manage costs.
-
-These patterns are what separate a working prototype from a production system.
+AI Engineering — distinct from ML Engineering — means building products with LLMs. The patterns that separate a prototype from a production system: structured output, streaming, observability, model routing, and caching. This section covers each pattern with production reference architectures, trade-offs, and the failure modes that only emerge at scale.
 
 ## The Production Stack
 

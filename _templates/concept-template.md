@@ -41,6 +41,9 @@ graph TD
 
 ## Key Equations
 
+> **Template note — For each equation, follow the STYLE.md pattern:**
+> intuition sentence → equation → plain-terms sentence → symbol table → numeric mini-example.
+
 1. **Loss Function:** The loss quantifies how wrong your predictions are. Mean squared error — average the squared differences between predicted and actual values:
 
    $$L(\theta) = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$

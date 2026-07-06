@@ -72,6 +72,8 @@ Instead of learning to reverse a discrete noise process, learn a **continuous ve
 
 $$\mathbf{x}_t = (1 - t)\,\mathbf{x}_0 + t\,\mathbf{x}_1$$
 
+The model learns to predict the velocity that moves from the noise distribution toward the data distribution.
+
 $$\mathbf{v}_\theta(\mathbf{x}_t, t) \approx \mathbf{x}_1 - \mathbf{x}_0$$
 
 The training objective is simply:

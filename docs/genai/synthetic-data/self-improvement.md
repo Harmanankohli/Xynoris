@@ -10,11 +10,11 @@ last_reviewed: 2026-07
 
 # Self-Improvement and Iterative Refinement
 
-Techniques where models generate their own training data, critique their own outputs, and iteratively improve — the frontier of autonomous capability enhancement and its risks.
+Models that generate their own training data and critique their own outputs — this is the frontier of autonomous capability enhancement, and it comes with serious risks.
 
 ## TL;DR
 
-Self-improvement enables LLMs to get better without external human feedback. Constitutional AI trains models to revise their own outputs against principles. RLAIF replaces human preference labels with AI-generated ones. Self-play pits models against each other to generate harder challenges. Iterative refinement loops generate → evaluate → retrain. STaR (Self-Taught Reasoner) bootstraps chain-of-thought reasoning by generating rationales, keeping correct ones, and training on them. Weak-to-strong generalization explores whether weaker models can supervise stronger ones. The critical risk is model collapse: without fresh signal, self-improvement converges to narrow, degenerate outputs. The data flywheel concept — where deployment generates data that improves the model — is the production manifestation of these ideas.
+Self-improvement lets LLMs get better without external human feedback — but only up to a point. Constitutional AI, RLAIF, self-play, and STaR each take different approaches to bootstrapping capability. Without fresh signal from the real world, self-improvement converges to narrow, degenerate outputs — this is model collapse, and it's the defining risk of the entire approach.
 
 ## Intuition
 

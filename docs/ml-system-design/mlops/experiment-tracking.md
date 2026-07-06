@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Experiment tracking is the practice of systematically recording ML experiments — the code, data, hyperparameters, environment, and metrics — so that results are reproducible, comparable, and auditable. It replaces the "I tried that in a notebook somewhere" problem with a structured log of what was tried, what worked, and why.
+"I tried that in a notebook somewhere" is not a reproducible experiment. Experiment tracking systematically records code, data, hyperparameters, environment, and metrics so results are reproducible, comparable, and auditable. It transforms ad-hoc exploration into structured science.
 
 ---
 

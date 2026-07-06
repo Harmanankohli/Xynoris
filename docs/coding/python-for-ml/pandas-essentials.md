@@ -62,7 +62,7 @@ df.at['y', 'b']           # 50
 df.iat[1, 1]              # 50
 ```
 
-**Interview gotcha:** `loc` slicing is *inclusive* on both ends. `iloc` slicing follows Python convention (exclusive end). `df[0:2]` uses integer slicing on rows, but `df['a']` selects a column — this inconsistency is why `loc`/`iloc` are preferred.
+**Interview gotcha:** `loc` slicing is *inclusive* on both ends. `iloc` slicing follows Python convention (exclusive end). `df[0:2]` uses integer slicing on rows, but `df['a']` selects a column — prefer `loc`/`iloc` to avoid this inconsistency.
 
 ## Selection Patterns
 

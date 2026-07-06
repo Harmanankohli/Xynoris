@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # ML-Specific Behavioral Questions
 
-ML roles have behavioral questions that don't appear in generic software engineering interviews. These questions probe how you handle the unique challenges of machine learning: model failures, data issues, ethical dilemmas, and disagreements about technical approaches. This page covers the major categories with sample answers.
+ML roles have behavioral questions that don't appear in generic software engineering interviews. They probe how you handle the unique challenges of machine learning: model failures, data issues, ethical dilemmas, and disagreements about technical approaches. This page covers the major categories with sample answers.
 
 ## Explaining Failed Projects
 

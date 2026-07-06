@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Distributed training splits the workload of training a neural network across multiple devices (GPUs/TPUs). The two main strategies are **data parallelism** (replicate the model, split the data) and **model parallelism** (split the model across devices). Modern large-scale training often combines both, along with pipeline parallelism and optimizer sharding, to train models that would be impossible on a single device.
+Training a large neural network on a single GPU is impossible — distributed training splits the workload across multiple devices. The two main strategies are **data parallelism** (replicate the model, split the data) and **model parallelism** (split the model across devices). Modern large-scale training combines both, along with pipeline parallelism and optimizer sharding, to train models far beyond the capacity of any single device.
 
 ## Intuition
 

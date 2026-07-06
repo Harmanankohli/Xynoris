@@ -14,7 +14,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Vector databases enable **approximate nearest neighbor (ANN) search** on high-dimensional embeddings at scale. **Pinecone** is the easiest managed option. **Qdrant** is the best self-hosted choice. **Milvus** handles the largest scale. **pgvector** is best when you already use PostgreSQL. **FAISS** is a library, not a database — fastest for pure ANN but no persistence or filtering.
+Most teams don't need a vector database — below 100K vectors, brute-force NumPy is faster. When you do, **Pinecone** is the easiest managed path, **Qdrant** the best self-hosted option, **Milvus** handles billion-scale, and **pgvector** is a no-brainer if you already run PostgreSQL. **FAISS** is a library, not a database — fastest for pure ANN but no persistence or filtering. Know the difference.
 
 ## What Vector Databases Solve
 

@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-An embedding model maps text (or images, code, etc.) into a dense vector in a high-dimensional space where semantic similarity corresponds to geometric proximity. In RAG, both documents and queries are embedded, and retrieval is done by finding the nearest vectors. Key properties: dimensionality, max input length, domain specificity, and speed. Popular models range from lightweight (`all-MiniLM-L6-v2`, 384d) to frontier (`text-embedding-3-large`, 3072d).
+The embedding model determines what "similar" means in your RAG system. Choose the wrong model and retrieval quality collapses — no matter how good your vector database or LLM is. Key choices include dimensionality (384 to 3072), max input length, domain specificity, and speed. Models range from lightweight open-source (`all-MiniLM-L6-v2`, 384d) to frontier API models (`text-embedding-3-large`, 3072d).
 
 ## Intuition
 

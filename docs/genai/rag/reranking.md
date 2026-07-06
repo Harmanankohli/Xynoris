@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Reranking is a post-retrieval step that re-orders the top-$k$ candidates from an initial retrieval pass using a more accurate (but slower) model. A **cross-encoder** reranker jointly encodes the query and each candidate document, producing a relevance score that's far more accurate than the bi-encoder similarity used in initial retrieval. The standard pattern: retrieve top-20 with fast bi-encoder, rerank to top-5 with cross-encoder, generate with LLM. Reranking is the single highest-ROI improvement to a naive RAG pipeline.
+Reranking is the single highest-ROI improvement to a naive RAG pipeline. The standard pattern — retrieve top-20 with a fast bi-encoder, rerank to top-5 with a cross-encoder — adds ~100ms of latency for a 5-15% precision gain. A cross-encoder jointly encodes query and candidate, producing a relevance score far more accurate than bi-encoder similarity.
 
 ## Intuition
 

@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-Chain of Thought (CoT) prompting elicits intermediate reasoning steps from LLMs before producing a final answer. Instead of jumping from question to answer, the model writes out its logic. This dramatically improves performance on multi-step reasoning tasks — math, logic, code — at the cost of more tokens and latency. Tree of Thought (ToT) and self-consistency extend CoT by exploring multiple reasoning paths.
+Chain of Thought is the single highest-leverage prompting technique for reasoning tasks — it forces the model to show its work instead of jumping to an answer. By eliciting intermediate reasoning steps, CoT dramatically improves performance on math, logic, and code tasks at the cost of more tokens and latency. Tree of Thought (ToT) and self-consistency extend CoT by exploring and voting across multiple reasoning paths.
 
 ## Intuition
 
@@ -22,7 +22,7 @@ Imagine asking someone a complex math problem. If you say "just give me the answ
 
 ### Standard Chain of Thought (CoT)
 
-CoT was introduced by Wei et al. (2022). The key insight: adding "Let's think step by step" or providing reasoning examples causes the model to decompose problems into sub-steps.
+Wei et al. (2022) introduced CoT. The key insight: adding "Let's think step by step" or providing reasoning examples causes the model to decompose problems into sub-steps.
 
 **Zero-shot CoT** — append a reasoning trigger:
 
@@ -58,7 +58,7 @@ The process:
 
 Formally, for a problem with solution depth $d$ and branching factor $b$, standard CoT explores $O(1)$ paths while ToT explores $O(b^d)$ paths — exponentially more reasoning space.
 
-This excels for tasks requiring planning or exploration (puzzles, creative writing, game strategy) where the first reasoning attempt may lead to a dead end.
+ToT excels for tasks requiring planning or exploration — puzzles, creative writing, game strategy — where the first reasoning attempt may lead to a dead end.
 
 ### Self-Consistency
 
@@ -164,7 +164,7 @@ CoT is one of the highest-impact concepts in applied LLM engineering. Interviewe
 ## Common Follow-Up Questions
 
 **Q: Is CoT actually "reasoning" or pattern matching?**
-Debated. CoT chains are not guaranteed to reflect the model's internal computation — the model may arrive at the answer through internal activation patterns and then post-hoc rationalize. But empirically, CoT improves accuracy on reasoning benchmarks, so it's practically useful regardless of the philosophical question.
+It's debated. CoT chains don't necessarily reflect the model's internal computation — the model may arrive at the answer through internal activation patterns and then post-hoc rationalize. But empirically, CoT improves accuracy on reasoning benchmarks, so it's practically useful regardless of the philosophical question.
 
 **Q: How does self-consistency compare to ToT?**
 Self-consistency is cheaper — it samples independent chains without tree search. ToT is more powerful for tasks requiring backtracking or exploration, but costs $O(b^d)$ model calls vs. $O(n)$ for self-consistency. Use self-consistency first; escalate to ToT only for hard planning tasks.

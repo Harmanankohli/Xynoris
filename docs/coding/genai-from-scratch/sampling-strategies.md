@@ -323,7 +323,7 @@ where $V$ = vocab size (~50k for GPT-2, ~128k for LLaMA 3), $H$ = history length
 !!! info "What Interviewers Want to Hear"
     - Temperature controls the entropy of the sampling distribution
     - Top-k is fixed, top-p is adaptive — top-p is almost always preferred
-    - Repetition penalty is applied to raw logits, not probabilities
+    - Apply repetition penalty to raw logits, not probabilities
     - Greedy is a special case of temperature sampling ($T \to 0$)
     - Real systems combine these: e.g., temperature=0.7 + top_p=0.9 is common
 

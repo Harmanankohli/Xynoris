@@ -12,7 +12,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-The perceptron is the simplest neural network — a single neuron that makes linear decisions by weighting its inputs and thresholding the sum. A Multi-Layer Perceptron (MLP) stacks these neurons into layers with nonlinear activations between them, giving the network the ability to learn arbitrarily complex decision boundaries. MLPs are the foundation every other architecture is built on.
+The perceptron is the atomic unit of deep learning — and the gap between one neuron and a universal function approximator is simply: stack them. An MLP layers perceptrons with nonlinear activations between them, turning a linear classifier into something that can approximate any continuous function. Every architecture — CNNs, RNNs, Transformers — is an MLP with structural priors added.
 
 ## Intuition
 
@@ -28,12 +28,9 @@ The key insight: one layer gives you lines. Two or more layers (with nonlinearit
 ### Step 1: The Perceptron
 
 A single perceptron computes:
-
 $$z = \mathbf{w}^T \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b$$
 
-
-
-
+The activation function produces the final output of the perceptron.
 
 $$\hat{y} = \sigma(z)$$
 
@@ -46,7 +43,7 @@ The decision boundary of a single perceptron is a hyperplane in the input space.
 An MLP solves the linearity limitation by chaining layers:
 
 1. **Input layer**: raw features $\mathbf{x} \in \mathbb{R}^d$
-2. **Hidden layer(s)**: each neuron computes a weighted sum + activation. For layer $l$ with $n_l$ neurons:
+2. **Hidden layer(s)**: each neuron computes a weighted sum plus activation. For layer $l$ with $n_l$ neurons.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$$
 
@@ -61,16 +58,13 @@ The universal approximation theorem (Cybenko 1989, Hornik 1991) states that a si
 ### Step 4: Forward Pass
 
 For an MLP with $L$ layers, the forward pass is a sequence of matrix multiplications and nonlinearities:
-
 $$\mathbf{h}^{(0)} = \mathbf{x}$$
 
-
-
+Each hidden layer transforms the previous layer's activations.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \quad l = 1, \ldots, L-1$$
 
-
-
+The output layer produces the final prediction using the appropriate activation.
 
 $$\hat{y} = g\left(\mathbf{W}^{(L)} \mathbf{h}^{(L-1)} + \mathbf{b}^{(L)}\right)$$
 

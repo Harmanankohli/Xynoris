@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Leadership Principles
 
-Many top tech companies evaluate candidates against a set of leadership principles or cultural values. Understanding these — and preparing stories that map to them — gives you a significant advantage. This page covers the major frameworks: Amazon's Leadership Principles, Google's hiring attributes, and how to prepare for each.
+Top tech companies evaluate candidates against leadership principles and cultural values. Understanding these — and preparing stories that map to them — gives you a significant advantage. This page covers the major frameworks: Amazon's Leadership Principles, Google's hiring attributes, and how to prepare for each.
 
 ## Amazon Leadership Principles
 

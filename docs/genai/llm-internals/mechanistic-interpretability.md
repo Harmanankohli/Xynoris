@@ -146,19 +146,31 @@ Mech interp has concrete applications for AI safety:
 
 ### Feature Direction
 
+A feature direction in the residual stream can be detected by projecting activations onto a learned vector.
+
 $$f = \mathbf{w}^\top \mathbf{h}$$
 
-A feature is a direction in activation space. The activation of a feature is the projection of the residual stream onto that direction.
+Features correspond to interpretable concepts that activate along specific directions.
 
 ### Sparse Autoencoder Objective
 
+Sparse autoencoders learn a sparse decomposition of the residual stream into interpretable features.
+
 $$\mathcal{L} = \|\mathbf{h} - W_d \cdot \text{ReLU}(W_e\mathbf{h} + b_e)\|^2 + \lambda \|\text{ReLU}(W_e\mathbf{h} + b_e)\|_1$$
+
+The reconstruction and sparsity terms balance fidelity against interpretability.
 
 ### Activation Patching
 
+Activation patching measures a component's causal contribution by replacing its activation with a counterfactual.
+
 $$\text{Effect}(l, p) = \text{Score}(\text{corrupted with patch at } l, p) - \text{Score}(\text{fully corrupted})$$
 
+Patching reveals which layers and positions are causally responsible for the model's outputs.
+
 ### Logit Attribution
+
+The final logit can be decomposed into additive contributions from each attention head and MLP layer.
 
 $$\text{logit}_{\text{final}} = \mathbf{W}_{\text{out}} \cdot \left(\sum_{l} \sum_{h} \text{head}_{l,h}(\mathbf{x})\right)$$
 

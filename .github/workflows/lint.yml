@@ -22,3 +22,13 @@ jobs:
 
       - name: Build site (strict mode)
         run: uv run mkdocs build --strict
+
+      - name: Check frozen content
+        run: |
+          # Find files with display math equations and verify none were altered
+          FILES=$(git diff --name-only origin/main...HEAD -- 'docs/**/*.md' | grep -v '^docs/assets/' || true)
+          if [ -n "$FILES" ]; then
+            echo "$FILES" | xargs -r uv run python scripts/check_frozen_content.py --base origin/main
+          else
+            echo "No Markdown files changed — skipping frozen content check."
+          fi

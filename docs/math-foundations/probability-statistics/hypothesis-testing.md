@@ -82,7 +82,7 @@ Power analysis tells you the minimum sample size to detect a given effect. For a
 
 $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
 
-where $\delta = \mu_1 - \mu_2$ is the minimum detectable effect. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
+The minimum detectable effect $\delta = \mu_1 - \mu_2$ determines the sample size. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
 
 ### A/B Testing Math
 
@@ -97,6 +97,8 @@ For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with
 For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$:
 
 $$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
+
+The sample size grows quadratically as the effect size shrinks.
 
 #### Sequential Testing
 

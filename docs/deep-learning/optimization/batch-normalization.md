@@ -33,13 +33,11 @@ Given a mini-batch of activations $\{x_1, \ldots, x_B\}$ along the batch dimensi
 **Training:**
 $$\mu_B = \frac{1}{B}\sum_{i=1}^{B} x_i, \quad \sigma_B^2 = \frac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$$
 
-
-
+Using these statistics, the layer normalizes each activation:
 
 $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$$
 
-
-
+Then it applies a learnable scale and shift to restore representational power:
 
 $$y_i = \gamma \hat{x}_i + \beta$$
 
@@ -60,8 +58,7 @@ Normalizes across the feature dimension for each individual sample:
 
 $$\mu_i = \frac{1}{D}\sum_{d=1}^{D} x_{i,d}, \quad \sigma_i^2 = \frac{1}{D}\sum_{d=1}^{D} (x_{i,d} - \mu_i)^2$$
 
-
-
+It then normalizes each feature using that sample’s mean and variance:
 
 $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}$$
 
@@ -91,8 +88,7 @@ Simplifies LayerNorm by removing the mean-centering step, using only the root-me
 
 $$\text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^{D} x_d^2}$$
 
-
-
+It then scales each feature by the learnable parameter gamma without mean-centering:
 
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d$$
 
@@ -115,6 +111,8 @@ $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad y_
 
 **RMSNorm (per sample, over features):**
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d, \quad \text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^D x_d^2}$$
+
+Each normalization variant serves a different purpose depending on the architecture and batch size:
 
 ## Code Implementation
 
