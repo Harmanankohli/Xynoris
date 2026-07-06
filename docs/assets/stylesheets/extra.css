@@ -123,7 +123,7 @@
 }
 
 .diagram-zoom-container svg {
-  background: white;
+  background: var(--md-default-bg-color);
   border-radius: 8px;
   padding: 2rem;
   max-width: 90vw;

@@ -210,18 +210,31 @@
     clone.style.transformOrigin = "center center";
     clone.style.cursor = "grab";
 
-    // Force a white background on the overlay SVG regardless of the current
-    // color scheme. The clone's internal <style> uses --md-mermaid-* CSS
-    // variables which in dark mode may resolve to light-colored text. Without
-    // a light background those light colours would be invisible against the
-    // dark page background. White ensures all diagram content is readable in
-    // both light and dark mode without requiring a <style> injection (which
-    // would leak to the whole document).
-    clone.style.background = "white";
+    // Match the overlay SVG background to the active color scheme. The
+    // clone's internal <style> uses --md-mermaid-* CSS variables, which in
+    // dark mode resolve to light text/strokes — those need a dark background
+    // to stay visible (a fixed white background makes them invisible).
+    // var(--md-default-bg-color) resolves in the light DOM the same way it
+    // does inside the shadow root, so the clone always matches the theme.
+    clone.style.background = "var(--md-default-bg-color)";
     clone.style.borderRadius = "8px";
     var bgRect = clone.querySelector(".background");
     if (bgRect) {
-      bgRect.style.setProperty("fill", "white", "important");
+      bgRect.style.setProperty("fill", "var(--md-default-bg-color)", "important");
+    }
+
+    // The shadow root's :host-context(...) fill-opacity rules don't apply to
+    // the clone (it lives in the light DOM), so re-apply them inline: diagram
+    // style-directives write hardcoded light fills that would clash with the
+    // dark background.
+    if (document.body.getAttribute("data-md-color-scheme") === "slate") {
+      var styledShapes = clone.querySelectorAll(
+        ".cluster rect[style], .node rect[style], .node circle[style]," +
+        ".node polygon[style], .node ellipse[style], .node path[style]"
+      );
+      styledShapes.forEach(function (shape) {
+        shape.style.setProperty("fill-opacity", ".15", "important");
+      });
     }
 
     container.appendChild(clone);
