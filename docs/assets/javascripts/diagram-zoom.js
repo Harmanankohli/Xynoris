@@ -7,14 +7,27 @@
   // keep a reference to each mermaid host's shadow root.
   var mermaidShadowRoots = typeof WeakMap !== "undefined" ? new WeakMap() : null;
 
-  // CSS injected into every mermaid shadow root so the SVG background tracks
-  // Material's --md-default-bg-color (white in light, dark in slate).  The
-  // variable cascades from the document into closed shadow roots automatically,
-  // so this single injection handles both light/dark and live theme toggles
-  // without any filter that would double-invert the CSS-variable-adapted text.
+  // CSS injected into every mermaid shadow root.
+  // – svg/background: tracks --md-default-bg-color which cascades from the
+  //   document into closed shadow roots and adapts live on theme toggle.
+  // – :host-context dark-mode rules: diagram style-directives (e.g.
+  //   "style Convex fill:#e8f5e9") write hardcoded light fills as inline
+  //   style attributes that CSS variables cannot override. fill-opacity:.15
+  //   makes those fills nearly transparent so the dark background shows
+  //   through while the strokes still provide colour identity.
+  // NOTE: this CSS is only safe inside a shadow root. Never insert it as a
+  // <style> in a regular DOM context — svg{background:...!important} would
+  // apply to every SVG on the page (icons, logos, etc.) and cause distortion.
   var SHADOW_THEME_CSS =
     "svg{background:var(--md-default-bg-color)!important}" +
-    ".background{fill:var(--md-default-bg-color)!important}";
+    ".background,svg>rect:first-child{fill:var(--md-default-bg-color)!important}" +
+    ":host-context([data-md-color-scheme=slate]) .cluster rect[style]," +
+    ":host-context([data-md-color-scheme=slate]) .node rect[style]," +
+    ":host-context([data-md-color-scheme=slate]) .node circle[style]," +
+    ":host-context([data-md-color-scheme=slate]) .node polygon[style]," +
+    ":host-context([data-md-color-scheme=slate]) .node ellipse[style]," +
+    ":host-context([data-md-color-scheme=slate]) .node path[style]" +
+    "{fill-opacity:.15!important}";
 
   if (mermaidShadowRoots && Element.prototype.attachShadow) {
     var nativeAttachShadow = Element.prototype.attachShadow;
@@ -22,7 +35,8 @@
       var shadow = nativeAttachShadow.call(this, init);
       if (this.classList && this.classList.contains("mermaid")) {
         mermaidShadowRoots.set(this, shadow);
-        // Inject after innerHTML is set (MutationObserver fires as a microtask)
+        // MutationObserver fires as a microtask after s.innerHTML = svg is set,
+        // so our <style> appends after the content (not overwritten by innerHTML)
         var mo = new MutationObserver(function () {
           mo.disconnect();
           var style = document.createElement("style");
@@ -195,11 +209,17 @@
     clone.style.height = "auto";
     clone.style.transformOrigin = "center center";
     clone.style.cursor = "grab";
-    // The cloned SVG has no shadow-root injection, so carry the background fix
-    // into it directly so the zoom view tracks the current color scheme too.
-    var overlayStyle = document.createElement("style");
-    overlayStyle.textContent = SHADOW_THEME_CSS;
-    clone.insertBefore(overlayStyle, clone.firstChild);
+
+    // Fix the cloned SVG's background WITHOUT inserting a <style> element.
+    // A <style> inside an inline SVG is not shadow-scoped and would leak
+    // rules like svg{background:...} to every SVG on the page, distorting
+    // icons and other graphics after the overlay is closed.
+    clone.style.background = "var(--md-default-bg-color)";
+    var bgRect = clone.querySelector(".background, svg > rect:first-child");
+    if (bgRect) {
+      bgRect.style.setProperty("fill", "var(--md-default-bg-color)", "important");
+    }
+
     container.appendChild(clone);
 
     currentScale = 1;
