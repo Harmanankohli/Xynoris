@@ -136,18 +136,18 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
 
 <div class="quiz" data-questions='[
   {
-    "question": "What distinguishes Google'\''s coding interviews from Meta'\''s?",
+    "question": "What distinguishes Google&#39;s coding interviews from Meta&#39;s?",
     "options": [
       "Google asks easier problems",
       "Google has a higher coding bar and asks harder DSA problems",
       "Google only asks system design",
-      "Google doesn't ask coding questions"
+      "Google doesn&#39;t ask coding questions"
     ],
     "correct": 1,
     "explanation": "Google is known for a higher coding bar than Meta, with a focus on medium-hard LeetCode problems requiring optimal solutions."
   },
   {
-    "question": "What is the 'Googleyness' round primarily assessing?",
+    "question": "What is the &#39;Googleyness&#39; round primarily assessing?",
     "options": [
       "Technical depth",
       "Collaboration, humility, and comfort with ambiguity",

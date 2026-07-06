@@ -114,7 +114,7 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
 
 <div class="quiz" data-questions='[
   {
-    "question": "What is the '"'"'as appropriate'"'"' round at Microsoft?",
+    "question": "What is the &#39;as appropriate&#39; round at Microsoft?",
     "options": [
       "An optional technical round",
       "A behavioral round with the hiring manager — often make-or-break",
@@ -122,18 +122,18 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
       "A coding round for senior candidates"
     ],
     "correct": 1,
-    "explanation": "The '"'"'as appropriate'"'"' round is a behavioral interview with the hiring manager. It'\''s called that because it only happens if the hiring manager decides to proceed. It'\''s often the deciding factor."
+    "explanation": "The &#39;as appropriate&#39; round is a behavioral interview with the hiring manager. It&#39;s called that because it only happens if the hiring manager decides to proceed. It&#39;s often the deciding factor."
   },
   {
     "question": "Why is GenAI knowledge particularly important for Microsoft interviews?",
     "options": [
-      "Microsoft doesn't do traditional ML",
+      "Microsoft doesn&#39;t do traditional ML",
       "Microsoft is all-in on Azure OpenAI and Copilot — GenAI is a major focus",
       "GenAI is easier to test",
       "All Microsoft roles require GenAI expertise"
     ],
     "correct": 1,
-    "explanation": "Microsoft'\''s major investments in Azure OpenAI, Copilot, and GenAI products mean GenAI knowledge is increasingly expected in MLE interviews."
+    "explanation": "Microsoft&#39;s major investments in Azure OpenAI, Copilot, and GenAI products mean GenAI knowledge is increasingly expected in MLE interviews."
   },
   {
     "question": "What Azure service should you be familiar with for Microsoft MLE interviews?",
@@ -150,12 +150,12 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
     "question": "How many coding rounds does a typical Microsoft MLE onsite include?",
     "options": [
       "3 coding rounds",
-      "1 coding round +1 ML design +1 '"'"'as appropriate'"'"'",
+      "1 coding round +1 ML design +1 &#39;as appropriate&#39;",
       "2 coding rounds +2 system design",
       "No coding rounds"
     ],
     "correct": 1,
-    "explanation": "A typical Microsoft onsite includes1 coding round,1 ML design round, and1 '"'"'as appropriate'"'"' behavioral round with the hiring manager."
+    "explanation": "A typical Microsoft onsite includes1 coding round,1 ML design round, and1 &#39;as appropriate&#39; behavioral round with the hiring manager."
   },
   {
     "question": "What should you emphasize in Microsoft behavioral answers?",

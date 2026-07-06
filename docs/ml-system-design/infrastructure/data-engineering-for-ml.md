@@ -364,11 +364,11 @@ for col, result in report.items():
     "options": [
       "Parquet files are human-readable",
       "Parquet is columnar, enabling column pruning and5-10x better compression",
-      "CSV doesn't support null values",
+      "CSV doesn&#39;t support null values",
       "Parquet is faster to write"
     ],
     "correct": 1,
-    "explanation": "Parquet's columnar format allows reading only needed columns and achieves5-10x compression over CSV. For ML workloads that read a subset of features, this is a massive I/O improvement."
+    "explanation": "Parquet&#39;s columnar format allows reading only needed columns and achieves5-10x compression over CSV. For ML workloads that read a subset of features, this is a massive I/O improvement."
   },
   {
     "question": "What is point-in-time correctness in feature engineering?",

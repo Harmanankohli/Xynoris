@@ -219,7 +219,7 @@ print(prepare_fine_tuning_data(data))
       "Real-time knowledge updates"
     ],
     "correct": 1,
-    "explanation": "Fine-tuning changes the model'\''s weights, enabling deep changes in behavior, reasoning patterns, and output format — not just adding context."
+    "explanation": "Fine-tuning changes the model&#39;s weights, enabling deep changes in behavior, reasoning patterns, and output format — not just adding context."
   },
   {
     "question": "When would you combine RAG and fine-tuning?",

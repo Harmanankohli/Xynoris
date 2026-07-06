@@ -136,15 +136,15 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
       "Leadership principles"
     ],
     "correct": 1,
-    "explanation": "Apple'\''s privacy-first culture means every ML answer should consider privacy implications and the trade-off between on-device and cloud processing."
+    "explanation": "Apple&#39;s privacy-first culture means every ML answer should consider privacy implications and the trade-off between on-device and cloud processing."
   },
   {
     "question": "Why is quantization particularly important for Apple ML roles?",
     "options": [
-      "It'\''s the only technique Apple uses",
+      "It&#39;s the only technique Apple uses",
       "On-device models must fit in limited mobile memory and compute",
-      "Apple doesn't use cloud inference",
-      "Quantization is required by Apple'\''s privacy policy"
+      "Apple doesn&#39;t use cloud inference",
+      "Quantization is required by Apple&#39;s privacy policy"
     ],
     "correct": 1,
     "explanation": "Apple runs many models on-device (Siri, keyboard, photos). Quantization (INT4/INT8) reduces model size and latency to fit within mobile constraints."
@@ -153,12 +153,12 @@ Read all [ML System Design Framework](../../ml-system-design/framework/index.md)
     "question": "What should you NOT expect during Apple interviews?",
     "options": [
       "Privacy-related questions",
-      "Detailed information about the team'\''s current projects",
+      "Detailed information about the team&#39;s current projects",
       "Cross-functional collaboration scenarios",
       "On-device ML trade-offs"
     ],
     "correct": 1,
-    "explanation": "Apple'\''s secrecy culture means interviewers typically don't share specific team details or project information until later in the process."
+    "explanation": "Apple&#39;s secrecy culture means interviewers typically don&#39;t share specific team details or project information until later in the process."
   },
   {
     "question": "Which cross-functional teams do Apple MLEs typically collaborate with?",

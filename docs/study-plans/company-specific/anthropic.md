@@ -133,7 +133,7 @@ A 4-week guided study plan for Anthropic Research Engineer / Applied ML Engineer
 
 <div class="quiz" data-questions='[
   {
-    "question": "What is Anthropic's core research focus?",
+    "question": "What is Anthropic&#39;s core research focus?",
     "options": [
       "Scaling laws",
       "Mechanistic interpretability and AI safety",
@@ -141,14 +141,14 @@ A 4-week guided study plan for Anthropic Research Engineer / Applied ML Engineer
       "Reinforcement learning from human feedback only"
     ],
     "correct": 1,
-    "explanation": "Anthropic'\''s core research area is mechanistic interpretability — understanding what happens inside neural networks — combined with AI safety and alignment."
+    "explanation": "Anthropic&#39;s core research area is mechanistic interpretability — understanding what happens inside neural networks — combined with AI safety and alignment."
   },
   {
     "question": "Why is the take-home project particularly important at Anthropic?",
     "options": [
-      "It'\''s the easiest round",
+      "It&#39;s the easiest round",
       "It demonstrates real coding ability and approach to complex problems — weighted heavily in evaluation",
-      "It'\''s optional",
+      "It&#39;s optional",
       "Only applied roles have take-homes"
     ],
     "correct": 1,
@@ -174,7 +174,7 @@ A 4-week guided study plan for Anthropic Research Engineer / Applied ML Engineer
       "A data labeling methodology"
     ],
     "correct": 1,
-    "explanation": "Constitutional AI is Anthropic's alignment technique where the AI critiques and revises its own outputs using a set of constitutional principles, reducing the need for human feedback."
+    "explanation": "Constitutional AI is Anthropic&#39;s alignment technique where the AI critiques and revises its own outputs using a set of constitutional principles, reducing the need for human feedback."
   },
   {
     "question": "Which GenAI from scratch implementations should you prioritize for Anthropic?",

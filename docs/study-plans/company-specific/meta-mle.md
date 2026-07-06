@@ -164,7 +164,7 @@ Read all framework pages in order:
       "Deep knowledge of neural network architectures",
       "Product sense — thinking about ML as a product with users and metrics",
       "Ability to write production code",
-      "Knowledge of Meta'\''s internal infrastructure"
+      "Knowledge of Meta&#39;s internal infrastructure"
     ],
     "correct": 1,
     "explanation": "Meta emphasizes product sense in system design. Candidates should start with the user, define product metrics, and connect ML decisions to business impact."
@@ -178,7 +178,7 @@ Read all framework pages in order:
       "Leadership principles are only for Amazon"
     ],
     "correct": 1,
-    "explanation": "While Meta doesn't have formal leadership principles like Amazon, the behavioral round assesses leadership, impact, and collaboration. Prepare8-10 structured stories covering different themes."
+    "explanation": "While Meta doesn&#39;t have formal leadership principles like Amazon, the behavioral round assesses leadership, impact, and collaboration. Prepare8-10 structured stories covering different themes."
   },
   {
     "question": "Which DSA patterns should you prioritize for Meta coding interviews?",
@@ -194,9 +194,9 @@ Read all framework pages in order:
   {
     "question": "Why is the fairness page recommended in the Meta study path?",
     "options": [
-      "It'\''s a required topic for all companies",
+      "It&#39;s a required topic for all companies",
       "Meta frequently asks about responsible AI and fairness in behavioral rounds",
-      "It'\''s the easiest page to study",
+      "It&#39;s the easiest page to study",
       "Meta requires a fairness certification"
     ],
     "correct": 1,
@@ -211,6 +211,6 @@ Read all framework pages in order:
       "No specific allocation — study what you want"
     ],
     "correct": 1,
-    "explanation": "The Week1 plan allocates3 hours for ML fundamentals,2 hours for DSA patterns (Meta'\''s coding focus), and1 hour for implementing ML algorithms from scratch."
+    "explanation": "The Week1 plan allocates3 hours for ML fundamentals,2 hours for DSA patterns (Meta&#39;s coding focus), and1 hour for implementing ML algorithms from scratch."
   }
 ]'></div>

@@ -157,6 +157,6 @@ Most production systems start with vector RAG and add structured grounding as fa
       "Embedding structured data always produces low-quality vectors"
     ],
     "correct": 1,
-    "explanation": "Analytical queries like COUNT, SUM, GROUP BY, and multi-table JOINs require precise relational operations. Semantic similarity search retrieves chunks that are conceptually similar but cannot compute aggregations or enforce exact filter conditions. The answer to 'how many orders' is a computed number, not a retrievable chunk."
+    "explanation": "Analytical queries like COUNT, SUM, GROUP BY, and multi-table JOINs require precise relational operations. Semantic similarity search retrieves chunks that are conceptually similar but cannot compute aggregations or enforce exact filter conditions. The answer to &#39;how many orders&#39; is a computed number, not a retrievable chunk."
   }
 ]'></div>

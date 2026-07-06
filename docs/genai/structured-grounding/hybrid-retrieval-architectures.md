@@ -260,7 +260,7 @@ def cascading_retrieve(question: str, threshold: float = 0.7) -> tuple[str, str]
     "explanation": "Cascading tries the cheapest and fastest source first (e.g., vector RAG at ~50ms). If confidence is high, it returns immediately. Only queries that fail the confidence threshold escalate to more expensive sources (SQL, KG, API). This keeps average cost and latency low while maintaining quality."
   },
   {
-    "question": "How should a hybrid system handle a query that spans multiple data sources, like 'What&#39;s the revenue for the team that manages Project Alpha?'",
+    "question": "How should a hybrid system handle a query that spans multiple data sources, like &#39;What&#39;s the revenue for the team that manages Project Alpha?&#39;",
     "options": [
       "Pick the single most likely source and hope for the best",
       "Decompose the query into sub-queries, route each to the appropriate source, and synthesize the results",
@@ -268,7 +268,7 @@ def cascading_retrieve(question: str, threshold: float = 0.7) -> tuple[str, str]
       "Ask the user to split their question into simpler queries"
     ],
     "correct": 1,
-    "explanation": "Multi-source queries require decomposition: 'Which team manages Project Alpha?' goes to the knowledge graph, and 'What is that team's revenue?' goes to text-to-SQL. The system routes each sub-query independently and synthesizes the final answer from all results."
+    "explanation": "Multi-source queries require decomposition: &#39;Which team manages Project Alpha?&#39; goes to the knowledge graph, and &#39;What is that team&#39;s revenue?&#39; goes to text-to-SQL. The system routes each sub-query independently and synthesizes the final answer from all results."
   },
   {
     "question": "When is a hybrid retrieval system over-engineered?",

@@ -310,6 +310,6 @@ print(dict(zip(X.columns, model.feature_importances_)))
       "When you need the simplest possible model"
     ],
     "correct": 1,
-    "explanation": "CatBoost's ordered target statistics handle high-cardinality categoricals natively and effectively, without the memory explosion of one-hot encoding."
+    "explanation": "CatBoost&#39;s ordered target statistics handle high-cardinality categoricals natively and effectively, without the memory explosion of one-hot encoding."
   }
 ]'></div>

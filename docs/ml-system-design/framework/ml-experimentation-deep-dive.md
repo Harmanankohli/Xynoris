@@ -309,8 +309,8 @@ print(f"Effective sample size increase: {1/(1-reduction):.1f}x")
     "options": [
       "Interleaving is cheaper to implement",
       "Interleaving is 10-100x more sensitive because each user directly compares both rankers",
-      "A/B tests don't work for recommendations",
-      "Interleaving doesn't require randomization"
+      "A/B tests don&#39;t work for recommendations",
+      "Interleaving doesn&#39;t require randomization"
     ],
     "correct": 1,
     "explanation": "Interleaving puts results from both rankers in the same list, so each user provides a direct comparison signal. This reduces inter-user variance dramatically."
@@ -332,7 +332,7 @@ print(f"Effective sample size increase: {1/(1-reduction):.1f}x")
       "It is too expensive to implement",
       "Treatment effects spill over to control users through social connections, violating SUTVA",
       "Users complain about being in the control group",
-      "Social networks don't support A/B testing infrastructure"
+      "Social networks don&#39;t support A/B testing infrastructure"
     ],
     "correct": 1,
     "explanation": "When treatment users interact with control users, the control group is contaminated. A user seeing a new feature changes what their friends (in control) see, violating the stable unit treatment value assumption."

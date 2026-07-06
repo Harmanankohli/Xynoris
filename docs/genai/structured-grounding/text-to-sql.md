@@ -232,7 +232,7 @@ print(result["sql"])
       "It uses a separate model to validate the SQL before execution"
     ],
     "correct": 1,
-    "explanation": "Self-correction executes the generated SQL and, on failure, includes the database error message in the prompt for the next attempt. The LLM uses the error (e.g., 'column X does not exist') to fix the query. This pattern corrects most syntax and schema errors in 1-2 retries."
+    "explanation": "Self-correction executes the generated SQL and, on failure, includes the database error message in the prompt for the next attempt. The LLM uses the error (e.g., &#39;column X does not exist&#39;) to fix the query. This pattern corrects most syntax and schema errors in 1-2 retries."
   },
   {
     "question": "Why should text-to-SQL systems enforce read-only database access?",
@@ -243,7 +243,7 @@ print(result["sql"])
       "Read-only access is required for schema linking to work"
     ],
     "correct": 1,
-    "explanation": "Even with careful prompting, an LLM might generate destructive SQL (DROP TABLE, DELETE FROM, etc.). Enforcing read-only access at the database permission level is a hard security boundary — it doesn't rely on the LLM behaving correctly. This is defense in depth."
+    "explanation": "Even with careful prompting, an LLM might generate destructive SQL (DROP TABLE, DELETE FROM, etc.). Enforcing read-only access at the database permission level is a hard security boundary — it doesn&#39;t rely on the LLM behaving correctly. This is defense in depth."
   },
   {
     "question": "What is the highest-ROI improvement for most text-to-SQL systems?",

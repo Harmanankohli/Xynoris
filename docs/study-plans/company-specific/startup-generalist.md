@@ -181,8 +181,8 @@ Pick the most relevant company guide:
   {
     "question": "Why is cost awareness particularly important for startup interviews?",
     "options": [
-      "Startups don't use GPUs",
-      "Startups have limited budgets and can't afford GPU waste — cost optimization is critical",
+      "Startups don&#39;t use GPUs",
+      "Startups have limited budgets and can&#39;t afford GPU waste — cost optimization is critical",
       "Cost is not relevant to startups",
       "Only big tech cares about cost"
     ],

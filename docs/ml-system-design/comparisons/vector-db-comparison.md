@@ -114,7 +114,7 @@ graph TD
     "question": "Which vector database is best when you already use PostgreSQL?",
     "options": [
       "Pinecone",
-      "pgvector — it'\''s a PostgreSQL extension, no additional infrastructure needed",
+      "pgvector — it&#39;s a PostgreSQL extension, no additional infrastructure needed",
       "Milvus",
       "FAISS"
     ],

@@ -84,7 +84,7 @@ For LLM serving, the key differentiators are:
       "A simple Flask API"
     ],
     "correct": 1,
-    "explanation": "vLLM'\''s PagedAttention dynamically allocates KV-cache memory, and continuous batching maximizes GPU utilization — making it the best choice for LLM serving."
+    "explanation": "vLLM&#39;s PagedAttention dynamically allocates KV-cache memory, and continuous batching maximizes GPU utilization — making it the best choice for LLM serving."
   },
   {
     "question": "What is PagedAttention?",

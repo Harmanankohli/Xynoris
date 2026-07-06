@@ -136,7 +136,7 @@ OpenAI asks harder DSA than most AI labs:
 
 <div class="quiz" data-questions='[
   {
-    "question": "What is OpenAI's '"'"'o-series'"'"' focused on?",
+    "question": "What is OpenAI&#39;s &#39;o-series&#39; focused on?",
     "options": [
       "Faster inference",
       "Reasoning models with test-time compute",
@@ -144,10 +144,10 @@ OpenAI asks harder DSA than most AI labs:
       "Smaller models"
     ],
     "correct": 1,
-    "explanation": "OpenAI'\''s o-series (o1, o3) focuses on reasoning models that use more compute at inference time (test-time compute) to solve complex problems."
+    "explanation": "OpenAI&#39;s o-series (o1, o3) focuses on reasoning models that use more compute at inference time (test-time compute) to solve complex problems."
   },
   {
-    "question": "How does OpenAI's coding difficulty compare to other AI labs?",
+    "question": "How does OpenAI&#39;s coding difficulty compare to other AI labs?",
     "options": [
       "Easier than most",
       "Harder than most AI labs — similar to big tech",
@@ -188,6 +188,6 @@ OpenAI asks harder DSA than most AI labs:
       "Long-term planning"
     ],
     "correct": 1,
-    "explanation": "OpenAI'\''s fast-paced culture values urgency, ambition, and the ability to ship quickly. Demonstrate these traits in your interview answers."
+    "explanation": "OpenAI&#39;s fast-paced culture values urgency, ambition, and the ability to ship quickly. Demonstrate these traits in your interview answers."
   }
 ]'></div>

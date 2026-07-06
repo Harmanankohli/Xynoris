@@ -86,7 +86,7 @@ graph TD
     "question": "How do company-specific study paths differ from time-based plans?",
     "options": [
       "They cover more topics",
-      "They sequence content by the target company'\''s interview rounds and priorities",
+      "They sequence content by the target company&#39;s interview rounds and priorities",
       "They are shorter",
       "They focus only on coding"
     ],
@@ -124,7 +124,7 @@ graph TD
       "Meta AI"
     ],
     "correct": 2,
-    "explanation": "Anthropic'\''s core mission is AI safety. Safety/alignment reasoning is expected in every answer, and interpretability knowledge is strongly valued."
+    "explanation": "Anthropic&#39;s core mission is AI safety. Safety/alignment reasoning is expected in every answer, and interpretability knowledge is strongly valued."
   },
   {
     "question": "What is the recommended study plan length for startup interviews?",

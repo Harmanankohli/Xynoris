@@ -238,7 +238,7 @@ def retrieve_subgraph(G: nx.DiGraph, seed_entities: list[str], hops: int = 2) ->
       "KGs can store unstructured text documents"
     ],
     "correct": 1,
-    "explanation": "Knowledge graphs explicitly represent entities and relationships as structured edges. Multi-hop questions like 'who manages the team that built X' require traversing these relationships. Vector RAG retrieves chunks by semantic similarity, which cannot express or traverse structured entity connections."
+    "explanation": "Knowledge graphs explicitly represent entities and relationships as structured edges. Multi-hop questions like &#39;who manages the team that built X&#39; require traversing these relationships. Vector RAG retrieves chunks by semantic similarity, which cannot express or traverse structured entity connections."
   },
   {
     "question": "What problem does Microsoft&#39;s GraphRAG community summary approach solve?",
@@ -249,7 +249,7 @@ def retrieve_subgraph(G: nx.DiGraph, seed_entities: list[str], hops: int = 2) ->
       "How to replace vector RAG entirely"
     ],
     "correct": 1,
-    "explanation": "Standard KG grounding retrieves a local subgraph around seed entities, which fails for global queries like 'what are the main themes across all projects.' GraphRAG clusters the graph into communities, generates LLM summaries for each, and uses a map-reduce approach to answer global questions from these summaries."
+    "explanation": "Standard KG grounding retrieves a local subgraph around seed entities, which fails for global queries like &#39;what are the main themes across all projects.&#39; GraphRAG clusters the graph into communities, generates LLM summaries for each, and uses a map-reduce approach to answer global questions from these summaries."
   },
   {
     "question": "Why is entity resolution important when building knowledge graphs?",
@@ -260,7 +260,7 @@ def retrieve_subgraph(G: nx.DiGraph, seed_entities: list[str], hops: int = 2) ->
       "It converts entity names to lowercase for consistency"
     ],
     "correct": 1,
-    "explanation": "Without entity resolution, 'Sarah Chen', 'S. Chen', and 'sarah.chen@company.com' become separate nodes. This breaks multi-hop traversal — a path through 'Sarah Chen' won't connect to a path through 'S. Chen'. Resolution merges these into one entity, preserving graph connectivity."
+    "explanation": "Without entity resolution, &#39;Sarah Chen&#39;, &#39;S. Chen&#39;, and &#39;sarah.chen@company.com&#39; become separate nodes. This breaks multi-hop traversal — a path through &#39;Sarah Chen&#39; won&#39;t connect to a path through &#39;S. Chen&#39;. Resolution merges these into one entity, preserving graph connectivity."
   },
   {
     "question": "When should you choose knowledge graph grounding over text-to-SQL for relationship queries?",
@@ -282,6 +282,6 @@ def retrieve_subgraph(G: nx.DiGraph, seed_entities: list[str], hops: int = 2) ->
       "Use binary encoding for efficiency"
     ],
     "correct": 1,
-    "explanation": "Natural language sentences like 'Project Alpha was built by Team Beta, which is managed by Sarah Chen' are much easier for LLMs to reason over than raw structured formats. Keep the serialization concise and include entity types and relationship properties for context."
+    "explanation": "Natural language sentences like &#39;Project Alpha was built by Team Beta, which is managed by Sarah Chen&#39; are much easier for LLMs to reason over than raw structured formats. Keep the serialization concise and include entity types and relationship properties for context."
   }
 ]'></div>

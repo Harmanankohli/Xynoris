@@ -129,7 +129,7 @@ last_reviewed: 2026-07
     "options": [
       "DynamoDB is always faster",
       "DynamoDB offers better persistence, auto-scaling, and managed infrastructure",
-      "Redis doesn't support key-value lookups",
+      "Redis doesn&#39;t support key-value lookups",
       "DynamoDB is free"
     ],
     "correct": 1,

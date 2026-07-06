@@ -156,7 +156,7 @@ Amazon asks standard LeetCode mediums:
       "Leadership principles are optional"
     ],
     "correct": 1,
-    "explanation": "Amazon'\''s behavioral rounds are LP-driven. Prepare8-10 structured STAR stories that cover all16 leadership principles."
+    "explanation": "Amazon&#39;s behavioral rounds are LP-driven. Prepare8-10 structured STAR stories that cover all16 leadership principles."
   },
   {
     "question": "What should you always mention in Amazon system design interviews?",
@@ -170,7 +170,7 @@ Amazon asks standard LeetCode mediums:
     "explanation": "Amazon values frugality and cost-consciousness. System design answers should address cost trade-offs (Spot instances, model compression, serving efficiency)."
   },
   {
-    "question": "What is the 'raise the bar' concept at Amazon?",
+    "question": "What is the &#39;raise the bar&#39; concept at Amazon?",
     "options": [
       "Getting the highest performance rating",
       "Each hire should be better than half the current employees at that level",
@@ -178,7 +178,7 @@ Amazon asks standard LeetCode mediums:
       "Increasing the difficulty of coding questions"
     ],
     "correct": 1,
-    "explanation": "Amazon'\''s hiring philosophy is that each new hire should raise the bar — be better than50% of current employees at the same level."
+    "explanation": "Amazon&#39;s hiring philosophy is that each new hire should raise the bar — be better than50% of current employees at the same level."
   },
   {
     "question": "Which Amazon interview round is most likely to make or break your candidacy?",
@@ -189,7 +189,7 @@ Amazon asks standard LeetCode mediums:
       "Phone screen"
     ],
     "correct": 2,
-    "explanation": "Amazon'\''s behavioral rounds weighted heavily. Strong LP stories can compensate for weaker technical performance, but weak LP stories are hard to overcome."
+    "explanation": "Amazon&#39;s behavioral rounds weighted heavily. Strong LP stories can compensate for weaker technical performance, but weak LP stories are hard to overcome."
   },
   {
     "question": "How many behavioral rounds does a typical Amazon onsite include?",

@@ -126,7 +126,7 @@ def retrain_model():
       "Static image classification"
     ],
     "correct": 1,
-    "explanation": "Fraud detection requires online learning because fraud patterns evolve rapidly — a model trained on last month's data may miss this week's new fraud patterns."
+    "explanation": "Fraud detection requires online learning because fraud patterns evolve rapidly — a model trained on last month&#39;s data may miss this week&#39;s new fraud patterns."
   },
   {
     "question": "What infrastructure is required for online learning?",
