@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Role-Based Study Tracks
 
-Different ML roles have fundamentally different interview loops. A Research Engineer at a frontier lab faces a completely different bar than an AI Engineer at a startup. This page defines four common ML career tracks, maps each to its interview shape, and gives you a section-by-section priority guide over the entire EpochZero curriculum.
+Different ML roles have fundamentally different interview loops. A Research Engineer at a frontier lab faces a completely different bar than an AI Engineer at a startup. This page defines four common ML career tracks, maps each to its interview shape, and gives you a section-by-section priority guide over the entire Xynoris curriculum.
 
 Use this to focus your preparation — do not try to study everything equally. The goal is to be excellent at what your target role tests, and competent at the rest.
 

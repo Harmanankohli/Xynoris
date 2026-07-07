@@ -1,6 +1,6 @@
 # RAG Patterns & Agentic Patterns — Implementation Plan
 
-> **Purpose:** Close the remaining gaps in EpochZero's RAG and Agentic Systems coverage. The site already has strong foundations (7 RAG pages, 12 agentic-systems pages), but is missing several important RAG families and agentic design patterns that are now standard interview topics and production patterns.
+> **Purpose:** Close the remaining gaps in Xynoris's RAG and Agentic Systems coverage. The site already has strong foundations (7 RAG pages, 12 agentic-systems pages), but is missing several important RAG families and agentic design patterns that are now standard interview topics and production patterns.
 >
 > **Estimated new pages:** ~13 new pages + nav/cross-link updates
 > **Task ID prefix:** `RAP` (RAG & Agentic Patterns)

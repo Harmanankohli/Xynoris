@@ -1,11 +1,23 @@
 /**
- * Progress Tracker for EpochZero
+ * Progress Tracker for Xynoris
  * Stores completion state in localStorage, no backend required.
  */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "epochzero-progress";
+  const STORAGE_KEY = "xynoris-progress";
+
+  // Migrate from legacy key
+  (function migrateOldKey() {
+    try {
+      const OLD_KEY = "epochzero-progress";
+      const old = localStorage.getItem(OLD_KEY);
+      if (old && !localStorage.getItem(STORAGE_KEY)) {
+        localStorage.setItem(STORAGE_KEY, old);
+        localStorage.removeItem(OLD_KEY);
+      }
+    } catch { /* localStorage unavailable */ }
+  })();
 
   const CATEGORIES = {
     "math-foundations": {

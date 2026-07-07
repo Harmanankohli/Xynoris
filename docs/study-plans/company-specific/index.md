@@ -11,7 +11,7 @@ last_reviewed: 2026-07
 
 ## TL;DR
 
-These study paths sequence the most relevant EpochZero content for a specific company's interview loop. Unlike time-based plans (4/8/12-week) that cover everything broadly, company-specific paths focus on what *that company* actually asks. Unlike company guides (which describe the interview process), these paths tell you **what to study and in what order**.
+These study paths sequence the most relevant Xynoris content for a specific company's interview loop. Unlike time-based plans (4/8/12-week) that cover everything broadly, company-specific paths focus on what *that company* actually asks. Unlike company guides (which describe the interview process), these paths tell you **what to study and in what order**.
 
 ## How These Differ from Other Plans
 
@@ -67,7 +67,7 @@ graph TD
 
 1. **Pick your target company** (or narrow to2–3 if undecided)
 2. **Read the company guide first** — understand the interview process, rounds, and culture
-3. **Follow the week-by-week plan** — each week links to specific EpochZero pages
+3. **Follow the week-by-week plan** — each week links to specific Xynoris pages
 4. **Adjust the timeline** — if you have more or fewer weeks, scale accordingly
 5. **Use the "skip if short on time" markers** — prioritize high-impact content
 6. **Practice mocks** — each path recommends specific mock interview pages

@@ -1,4 +1,4 @@
-# Style Guide: EpochZero Writing Voice
+# Style Guide: Xynoris Writing Voice
 
 This guide codifies the writing style for all content under `docs/`. It targets the voice of
 Chip Huyen's blog, defined by two source articles:

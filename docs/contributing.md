@@ -6,9 +6,9 @@ tags:
 last_reviewed: 2026-07
 ---
 
-# Contributing to EpochZero
+# Contributing to Xynoris
 
-This guide explains how to author content for EpochZero. Whether you're a human contributor or an AI agent, follow these standards to ensure consistency.
+This guide explains how to author content for Xynoris. Whether you're a human contributor or an AI agent, follow these standards to ensure consistency.
 
 ## Templates
 

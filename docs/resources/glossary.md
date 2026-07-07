@@ -9,7 +9,7 @@ last_reviewed: 2026-07
 
 # Glossary
 
-Alphabetically sorted glossary of key terms used across the EpochZero site, with links to the relevant pages for deeper reading.
+Alphabetically sorted glossary of key terms used across the Xynoris site, with links to the relevant pages for deeper reading.
 
 ## A
 

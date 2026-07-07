@@ -1,8 +1,8 @@
-site_name: EpochZero
-site_url: https://HarmananKohli.github.io/epochzero/
+site_name: Xynoris
+site_url: https://HarmananKohli.github.io/Xynoris/
 site_description: Your structured path to AI/ML/GenAI roles at top tech companies
-repo_url: https://github.com/HarmananKohli/epochzero
-repo_name: epochzero
+repo_url: https://github.com/HarmananKohli/Xynoris
+repo_name: Xynoris
 
 theme:
   name: material
@@ -87,7 +87,7 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/HarmananKohli/epochzero
+      link: https://github.com/HarmananKohli/Xynoris
       name: GitHub
   generator: false
   tags_file: tags.md
@@ -105,7 +105,7 @@ extra:
           name: This page could be improved
           data: 0
           note: Thanks for your feedback! Help us improve by
-            <a href="https://github.com/HarmananKohli/epochzero/issues" target="_blank" rel="noopener">opening an issue</a>.
+            <a href="https://github.com/HarmananKohli/Xynoris/issues" target="_blank" rel="noopener">opening an issue</a>.
 
 extra_css:
   - assets/stylesheets/extra.css

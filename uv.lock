@@ -279,7 +279,7 @@ wheels = [
 ]
 
 [[package]]
-name = "epochzero"
+name = "xynoris"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

@@ -9,10 +9,10 @@ last_reviewed: 2026-07
 
 # What's New
 
-Reverse-chronological list of content additions and major updates to EpochZero.
+Reverse-chronological list of content additions and major updates to Xynoris.
 
 !!! tip "Stay Updated"
-    Subscribe to updates by [watching the GitHub repo](https://github.com/HarmananKohli/epochzero) → Watch → Releases.
+    Subscribe to updates by [watching the GitHub repo](https://github.com/HarmananKohli/Xynoris) → Watch → Releases.
 
 ## July 2026
 
@@ -54,7 +54,7 @@ Reverse-chronological list of content additions and major updates to EpochZero.
 
 ### Infrastructure
 
-- **Renamed:** Project from "ML Interview Forge" to "EpochZero"
+- **Renamed:** Project from "ML Interview Forge" to "EpochZero", later to "Xynoris"
 - **Fixed:** Quiz widgets, diagram zoom, dark mode, MathJax rendering, Mermaid labels
 - **Improved:** Navigation (16 tabs → 7), search, code copy, accessibility
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Content quality linter for the EpochZero MkDocs site.
+Content quality linter for the Xynoris MkDocs site.
 
 Checks:
   1. Frontmatter: every .md file under docs/ must have YAML frontmatter
@@ -349,7 +349,7 @@ def main() -> int:
         print(f"ERROR: docs directory not found at {DOCS_DIR}", file=sys.stderr)
         return 1
 
-    parser = argparse.ArgumentParser(description="EpochZero content linter.")
+    parser = argparse.ArgumentParser(description="Xynoris content linter.")
     parser.add_argument("--style", action="store_true",
                         help="Run style checks (banned phrases, TL;DR length, equation prose)")
     args, _ = parser.parse_known_args()

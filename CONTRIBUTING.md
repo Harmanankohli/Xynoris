@@ -1,11 +1,11 @@
-# Contributing to EpochZero
+# Contributing to Xynoris
 
 Thank you for your interest in contributing to this ML interview prep repository. This guide covers everything you need to get started.
 
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork: `git clone https://github.com/<your-username>/EpochZero.git`
+2. Clone your fork: `git clone https://github.com/<your-username>/Xynoris.git`
 3. Create a branch: `git checkout -b feature/your-topic-name`
 4. Make your changes
 5. Push and open a PR
@@ -67,7 +67,7 @@ Content should cover material commonly asked in ML/AI interviews at top-tier com
 
 ### Writing Style
 
-All prose under `docs/` should follow the [EpochZero Writing Style Guide](_templates/STYLE.md) — a conversational, authoritative voice inspired by Chip Huyen's writing. Key rules:
+All prose under `docs/` should follow the [Xynoris Writing Style Guide](_templates/STYLE.md) — a conversational, authoritative voice inspired by Chip Huyen's writing. Key rules:
 
 - **Conversational formality** — Contractions are fine, use direct address for advice
 - **Active voice, present tense** — Default to active constructions

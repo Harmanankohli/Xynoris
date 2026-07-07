@@ -1,6 +1,6 @@
 # Content Gaps — "Hero" Completeness Implementation Plan
 
-> **Purpose:** A full-site audit (July 2026) against the current ML/AI interview landscape found that EpochZero is deep in system design, agents/MCP-A2A, DSA, and classic ML — but has five pillar-level gaps (reasoning models & test-time compute, reinforcement learning, causal inference, knowledge distillation, interpretability) plus a set of completeness and career-polish gaps. This plan closes all of them.
+> **Purpose:** A full-site audit (July 2026) against the current ML/AI interview landscape found that Xynoris is deep in system design, agents/MCP-A2A, DSA, and classic ML — but has five pillar-level gaps (reasoning models & test-time compute, reinforcement learning, causal inference, knowledge distillation, interpretability) plus a set of completeness and career-polish gaps. This plan closes all of them.
 >
 > **Estimated new pages:** ~52 new pages + 1 structural fix (`tries/index.md`) + nav/cross-reference updates
 > **Task ID prefix:** `CG` (Content Gaps)

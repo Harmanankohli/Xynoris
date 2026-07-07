@@ -1,12 +1,12 @@
 ---
-title: EpochZero
+title: Xynoris
 tags:
   - home
   - "difficulty: beginner"
 last_reviewed: 2026-07
 ---
 
-# EpochZero
+# Xynoris
 
 **Your structured path to AI/ML/GenAI roles at top tech companies.**
 
@@ -131,6 +131,6 @@ See the full [How to Use](how-to-use.md) guide for more details.
 
 ## Stay Updated
 
-:material-github: [Star the repo](https://github.com/HarmananKohli/epochzero) to get notified of new content.
+:material-github: [Star the repo](https://github.com/HarmananKohli/Xynoris) to get notified of new content.
 
 :material-hand-heart: [Contributing](contributing.md) — Help us build the best ML interview prep resource.

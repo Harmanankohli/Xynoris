@@ -1,6 +1,6 @@
 # Advanced Topics — Second-Wave Completeness Plan
 
-> **Purpose:** A synthesis review (July 2026) of all 10 existing EpochZero plans identified nine high-impact topics that are either completely absent or insufficiently covered despite being actively tested in 2025–2026 AI/ML/GenAI interviews. This plan closes those gaps with 5 new topic clusters and 4 enhancement expansions.
+> **Purpose:** A synthesis review (July 2026) of all 10 existing Xynoris plans identified nine high-impact topics that are either completely absent or insufficiently covered despite being actively tested in 2025–2026 AI/ML/GenAI interviews. This plan closes those gaps with 5 new topic clusters and 4 enhancement expansions.
 >
 > **Estimated new pages:** ~38 new pages + 6 page expansions + nav/cross-reference updates
 > **Task ID prefix:** `AT` (Advanced Topics)
@@ -1037,6 +1037,6 @@ Landing page. Content:
 4. **Quiz format:** Follow the exact widget format from `docs/assets/javascripts/quiz.js`. See any existing page with a "Knowledge Check" section for reference.
 5. **Mermaid diagrams:** Use `mermaid` code fences. Keep diagrams readable (max 15 nodes). Test that they render in MkDocs Material's Mermaid plugin.
 6. **Interview Angle:** This is the most important section for users. Questions should be exact phrasings a real interviewer would use. Include 5–8 per page.
-7. **No external links:** All cross-references must be relative markdown links to other EpochZero pages. No absolute URLs in content.
+7. **No external links:** All cross-references must be relative markdown links to other Xynoris pages. No absolute URLs in content.
 8. **Length:** Concept pages should be 800–1500 words (excluding code blocks). Mock interview pages can be longer (2000–3000 words).
 9. **Build verification:** After completing any phase, run `mkdocs build --strict` before marking the phase complete.

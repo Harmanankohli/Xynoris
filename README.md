@@ -1,4 +1,4 @@
-# EpochZero
+# Xynoris
 
 Your structured path to AI/ML/GenAI roles at top tech companies.
 
@@ -20,8 +20,8 @@ A comprehensive, open-source study platform for engineers preparing for AI/ML/Ge
 
 ```bash
 # Clone the repo
-git clone https://github.com/HarmananKohli/epochzero.git
-cd epochzero
+git clone https://github.com/HarmananKohli/Xynoris.git
+cd Xynoris
 
 # Install dependencies (requires uv: https://docs.astral.sh/uv/)
 uv sync
