@@ -68,11 +68,12 @@ $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Remember the assembly line? Now you walk backwards from the end to the start. At each
-    station you ask: "How much did YOUR work contribute to the final mistake?" The output
-    station's answer depends on how wrong the final product was. The next station's answer
-    depends on the output station's answer, and so on. Working backwards like this tells
-    you exactly which station needs to change its recipe the most.
+    Walk backwards along the assembly line. The last station's mistake is "how wrong is the
+    final toy" times "how much this station's dial twists the toy" — that's the error signal.
+    The next station back takes that error signal and multiplies by "how much this station's
+    dial affects the next station." Same pattern backward. For every weight dial at a station,
+    multiply its error signal by whatever ingredient arrived. That's the gradient — exactly
+    how much to turn each dial.
 
 The bias gradient equals the error signal at each layer.
 
@@ -80,9 +81,12 @@ $$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
 The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Every station has a "bias knob" that's easy to fix — it turns out the bias gradient is
-    just the same error signal you already computed. No extra math needed. It's like knowing
-    the volume is too loud and instantly knowing exactly how much to turn down the knob.
+    Each station has two kinds of dials: weight dials that control each ingredient's
+    importance, and a single bias dial sitting off to the side adding its own number
+    regardless of what came in. Because the bias doesn't care what ingredients arrived,
+    its gradient is just the station's error signal directly — no extra multiplication.
+    Fixing the bias is like turning down a background hum by exactly how much it
+    contributed to the noise.
 
 ### Step 4: Update Weights
 
@@ -194,10 +198,11 @@ $$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
 After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $w_1$ increased slightly. Running this for many iterations converges toward the target.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The walkthrough above is like watching someone tune a guitar one string at a time, writing
-    down every twist of every tuning peg. It looks like a lot of steps, but the pattern is
-    simple: check how off the note is, figure out which peg to turn and by how much, turn it
-    a tiny bit, then check again. Do this a thousand times and the guitar is perfectly in tune.
+    The walkthrough above is like watching someone tune a guitar one string at a time. They
+    pluck a string (forward pass), hear how off it is (loss), then work backwards: the tuning
+    peg's mistake is the note error times how sensitive that peg is. Turn each peg down by a
+    fraction of its mistake so you don't overshoot. Pluck again — closer this time — and
+    repeat. A thousand tiny turns and the guitar sings perfectly.
 
 ## Key Equations
 

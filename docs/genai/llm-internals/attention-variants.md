@@ -37,11 +37,13 @@ $$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
 Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and $h = 32$, each head has $d_k = 128$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're at a party with lots of friends. Each friend gets a personal spotlight to look at
-    everyone else. Every friend asks "who's saying something interesting?" and the spotlight
-    helps them aim. The first recipe says how to shine each spotlight; the second says how
-    bright it is when two spotlights overlap. The third recipe stirs all those views together
-    into one big picture.
+    You're at a party and each friend has a personal spotlight. First, every friend crafts
+    three questions: "who am I?" (query), "who is everyone else?" (key), and "what are they
+    saying?" (value). Second, each friend compares their query with everyone's key — the
+    more overlap, the brighter that person's spotlight. Each friend now has a brightness
+    map telling them who to listen to. Third, every friend gathers what they heard by
+    mixing everyone's value weighted by brightness, then everyone pools their notes into
+    one shared summary.
 
 ### MQA (Multi-Query Attention)
 

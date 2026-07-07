@@ -31,10 +31,11 @@ $$
 Geometrically, this is the slope of the tangent line to the curve at $(x, f(x))$. It tells you the instantaneous rate of change.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're on a slide in the playground. If you scoot forward just a tiny bit, the slide
-    tells you how much steeper or shallower it just got. That little change — the "whoa,
-    the slope changed by this much!" feeling — is the derivative. It's a number that says
-    how fast something is tilting at one exact spot.
+    Pick two spots on a slide that are practically on top of each other — as close as you
+    can without being the same point. Measure the slope between them: that's the rise over
+    the run for a teeny-tiny step. Now squeeze those two spots even closer and measure
+    again. The number you approach as they get infinitely close is the derivative — the
+    exact steepness at that single point, not averaged over a big distance.
 
 ### Partial Derivatives
 
@@ -47,10 +48,12 @@ $$
 Each partial derivative captures how $f$ changes when you wiggle exactly one input.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a cake recipe with flour, sugar, and eggs. If you change just the sugar by a tiny
-    spoonful, how much does the cake change? That's one partial derivative — you wiggle only
-    one ingredient and ignore everything else. Do that for each ingredient separately and you
-    get the full picture.
+    Your cake recipe uses flour, sugar, and eggs. Bake two cakes that are identical except
+    one has a tiny bit more sugar — the difference in taste is the "sugar partial." You
+    changed exactly one thing and held everything else perfectly still. Now bake two more:
+    identical except one has a different amount of flour. That's the "flour partial." Do
+    this separately for every ingredient, and you know exactly which knob changes the cake
+    the most and which barely matters.
 
 ### The Gradient Vector
 
