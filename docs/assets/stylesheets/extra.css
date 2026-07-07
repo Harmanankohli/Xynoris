@@ -275,3 +275,28 @@ a:focus-visible {
 .tag-page-list li {
   margin-bottom: 0.4rem;
 }
+
+/* ── ELI5 admonition (Explain Like I'm 5) ────────────────────── */
+
+:root {
+  --md-admonition-icon--eli5:
+    url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m4.5-9.5A1.5 1.5 0 0 1 15 12a1.5 1.5 0 0 1-1.5-1.5A1.5 1.5 0 0 1 15 9a1.5 1.5 0 0 1 1.5 1.5m-7 0A1.5 1.5 0 0 1 8 12a1.5 1.5 0 0 1-1.5-1.5A1.5 1.5 0 0 1 8 9a1.5 1.5 0 0 1 1.5 1.5M12 17.5c-2.33 0-4.31-1.46-5.11-3.5h10.22c-.81 2.04-2.78 3.5-5.11 3.5z"/></svg>');
+}
+
+.md-typeset .admonition.eli5,
+.md-typeset details.eli5 {
+  border-color: rgb(255, 109, 0);
+}
+
+.md-typeset .eli5 > .admonition-title,
+.md-typeset .eli5 > summary {
+  background-color: rgba(255, 109, 0, 0.1);
+  border-color: rgb(255, 109, 0);
+}
+
+.md-typeset .eli5 > .admonition-title::before,
+.md-typeset .eli5 > summary::before {
+  background-color: rgb(255, 109, 0);
+  -webkit-mask-image: var(--md-admonition-icon--eli5);
+  mask-image: var(--md-admonition-icon--eli5);
+}
