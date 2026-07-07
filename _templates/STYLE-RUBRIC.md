@@ -20,6 +20,10 @@ Check every item against the **rewritten** article. All items must be ✅ for th
 | 14 | **No passive voice chains** | A sentence with `is/are/was/were` + past participle is allowed (rarely), but two consecutive such sentences are not. |
 | 15 | **Equation-framing phrasing varies** | Count display equations and occurrences of the literal string `In plain terms:`. The literal must appear on at most 50% of the article's `$$` blocks (STYLE.md Rule 11 lists alternatives). Trivially ✅ for articles with fewer than 2 display equations. |
 | 16 | **Worked numeric example present, no new LaTeX** | For articles with 3+ display equations: at least one worked numeric example (real numbers, in plain text or code spans — never new `$…$` spans) follows a load-bearing equation (STYLE.md Rules 13–14). Trivially ✅ for articles with fewer than 3 display equations. |
+| 17 | **Every `$$` block covered by ELI5 or skip** | Every display equation in the article is followed by a `???+ eli5` block **or** has a reasoned `<!-- eli5-skip: … -->` comment on the line after its closing `$$`. Clusters: one ELI5 block may cover up to 3 consecutive related equations in the same subsection. |
+| 18 | **No LaTeX, symbols, or jargon in ELI5 blocks** | Every ELI5 block contains zero `$…$` spans, zero backslash commands, zero Greek letters, zero variable names, and no jargon terms (e.g., "vector," "probability," "log"). Search each block for `$`, `\`, and known jargon. |
+| 19 | **ELI5 block length ≤ 5 sentences / 90 words** | Every ELI5 block has at most 5 sentences and at most 90 words. Count sentences by splitting on `[.!?]`; count words by splitting on whitespace. |
+| 20 | **No repeated analogy families on the same page** | No two ELI5 blocks on the same page reuse the same analogy family (e.g., hills, cookies, sorting socks). Scan all blocks on the page and flag any family that appears twice. |
 
 ---
 

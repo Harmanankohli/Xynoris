@@ -69,7 +69,18 @@ graph TD
    | $\alpha$ | learning rate — step size |
    | $\nabla L(\theta)$ | gradient of the loss w.r.t. parameters |
 
-   **Mini-example:** Start at $\theta = [2.0, -1.0]$, $\nabla L = [0.4, -0.3]$, $\alpha = 0.1$. New $\theta = [2.0 - 0.04,\; -1.0 + 0.03] = [1.96, -0.97]$.
+    **Mini-example:** Start at $\theta = [2.0, -1.0]$, $\nabla L = [0.4, -0.3]$, $\alpha = 0.1$. New $\theta = [2.0 - 0.04,\; -1.0 + 0.03] = [1.96, -0.97]$.
+
+> **Template note — Add one ELI5 block per equation cluster:**
+>
+> ```markdown
+> ???+ eli5 "🧸 Explain Like I'm 5"
+>     Imagine you're walking up a bumpy hill wearing a blindfold. You slide your foot
+>     around in a little circle to feel which way the ground rises fastest — that
+>     direction is the gradient. The steeper the ground feels, the bigger the gradient.
+>     Computers do the same foot-sliding trick with math so they know which way to walk
+>     to get better at their job.
+> ```
 
 ## Code Implementation
 
