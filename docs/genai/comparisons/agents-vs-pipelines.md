@@ -129,6 +129,7 @@ class ConstrainedAgent:
 - **Related:** [Tool Use](../agentic-systems/tool-use.md) — agent tool integration
 - **Related:** [Structured Output](../production-patterns/structured-output.md) — constraining agent output
 - **Related:** [Production Patterns](../production-patterns/index.md) — production considerations
+- **Related:** [Deterministic Workflows](../agentic-systems/deterministic-workflows.md) — state machines, DAG pipelines, and prompt chaining as the controlled middle ground
 - **Next:** [Boosting vs. Deep Learning](../../ml-fundamentals/comparisons/boosting-vs-deep-learning.md) — ML model selection
 
 ## Knowledge Check

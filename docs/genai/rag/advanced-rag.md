@@ -258,6 +258,8 @@ Query → Query Classifier (simple/complex)
 - **→ [RAG Fundamentals](rag-fundamentals.md)**: These techniques build on top of the naive RAG pipeline.
 - **→ [Retrieval Strategies](retrieval-strategies.md)**: Each hop in multi-hop RAG can use dense, sparse, or hybrid retrieval.
 - **→ [Reranking](reranking.md)**: Reranking is complementary — apply it at each hop for better precision.
+- **→ [Agentic RAG](agentic-rag.md)**: An agent that dynamically decides retrieval strategy per query — including when to use advanced techniques vs. simple retrieval.
+- **→ [Corrective RAG](corrective-rag.md)**: Verification layers for retrieval and generation quality that complement advanced retrieval strategies.
 - **→ [Embedding Models](embedding-models.md)**: HyDE's effectiveness depends on how well the embedding model captures hypothetical-answer semantics.
 - **→ [Chunking Strategies](chunking-strategies.md)**: RAPTOR's quality depends on the initial chunking granularity.
 - **→ [Vector Databases](vector-databases.md)**: RAPTOR stores all tree levels in the vector DB; graph RAG may use a graph DB alongside the vector DB.

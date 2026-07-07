@@ -326,6 +326,9 @@ A: Max iteration limits, cost budgets, time limits, human-in-the-loop checkpoint
 - **Memory & State**: Deep Agents especially depend on memory to maintain context across long execution spans. Plan-and-Execute needs state to track plan progress.
 - **MCP & A2A**: When agents communicate across processes or organizations, they use protocols like MCP (tool access) and A2A (agent-to-agent messaging). See [MCP Deep Dive](mcp-deep-dive.md), [A2A Deep Dive](a2a-deep-dive.md), and [MCP + A2A Integration](mcp-a2a-integration.md) for comprehensive coverage.
 - **ReAct paper**: Yao et al., 2022 — "ReAct: Synergizing Reasoning and Acting in Language Models." The foundational paper for agent architectures.
+- **→ [Reflection & Self-Critique Patterns](reflection-patterns.md)**: Deep Agents use reflection as their self-correction mechanism. Distinct single-agent patterns for generation-critique loops.
+- **→ [Deterministic Workflows](deterministic-workflows.md)**: State machines and DAG-based agents as an alternative to fully autonomous architectures. When NOT to use autonomy.
+- **→ [Agent Safety & Guardrails](agent-safety-guardrails.md)**: Budget controls, permission systems, and sandboxing that protect agent architectures in production.
 - **Company interview relevance**: Agentic AI system design is increasingly tested at [Google](../../company-guides/google.md) (Agentspace), [Microsoft](../../company-guides/microsoft.md) (Foundry Agent Service), and [Amazon](../../company-guides/amazon.md) (Bedrock AgentCore). See each guide for company-specific agent design prompts.
 
 ## Knowledge Check

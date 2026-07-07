@@ -190,6 +190,7 @@ Chunking decisions surface in system design interviews when discussing the **ing
 - **→ [Retrieval Strategies](retrieval-strategies.md)**: Chunk granularity affects whether dense or sparse retrieval works better.
 - **→ [Reranking](reranking.md)**: Reranking partially compensates for imperfect chunking by re-scoring retrieved results.
 - **→ [Advanced RAG](advanced-rag.md)**: Parent-child chunking and late chunking are advanced strategies that build on these fundamentals.
+- **→ [Domain-Specific RAG](domain-specific-rag.md)**: Domain-aware chunking — by legal section, clinical note section, or AST for code — adapts chunking to document structure.
 
 ## Knowledge Check
 

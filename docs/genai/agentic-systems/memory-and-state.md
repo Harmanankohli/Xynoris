@@ -402,6 +402,7 @@ A: Three patterns: (1) shared state object (LangGraph) — all agents read/write
 - **Multi-Agent Orchestration**: Shared state is the backbone of multi-agent coordination. LangGraph's state graph is a memory management pattern.
 - **MCP & A2A**: MCP resources can expose memory systems as standardized data sources. A2A tasks carry state through their lifecycle. Both protocols need state management patterns. See [MCP Deep Dive](mcp-deep-dive.md) for MCP resources and [A2A Deep Dive](a2a-deep-dive.md) for task state management.
 - **RAG**: RAG is a memory retrieval pattern — the vector store is long-term memory, the retrieval step is recall. Agent memory generalizes RAG to include episodic and procedural memory.
+- **→ [Conversational RAG](../rag/conversational-rag.md)**: Session memory and query contextualization for multi-turn RAG, bridging agent memory patterns with document retrieval.
 
 ## Knowledge Check
 

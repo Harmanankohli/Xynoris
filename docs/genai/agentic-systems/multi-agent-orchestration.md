@@ -321,6 +321,7 @@ A: Coordination failure. Agents can: (1) loop — A delegates to B, B delegates 
 - **Memory & State**: Multi-agent systems require explicit state management. LangGraph's state graph is the standard approach. Long-running multi-agent systems need persistent memory.
 - **MCP & A2A**: When agents run as separate services (not just functions in a graph), they need protocols like A2A for communication and MCP for tool access. For inter-system agent communication, see [A2A Deep Dive](a2a-deep-dive.md). For how MCP and A2A compose, see [MCP + A2A Integration](mcp-a2a-integration.md).
 - **LangGraph**: The dominant framework for multi-agent orchestration. Understanding its state graph model is essential for interviews.
+- **→ [Human-in-the-Loop](human-in-the-loop.md)**: Approval gates, escalation policies, and active learning for scenarios where multi-agent systems need human oversight.
 
 ## Knowledge Check
 

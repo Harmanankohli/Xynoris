@@ -254,6 +254,7 @@ A: Validate the function name against the registered tools list. Validate argume
 - **MCP (Model Context Protocol)**: MCP is a standardized way to register and discover tools across systems. It's the protocol layer on top of tool use. For a deep dive into MCP as the standardized implementation of tool use, see [MCP Deep Dive](mcp-deep-dive.md).
 - **RAG vs. Tool Use**: RAG can be implemented as a tool (`search_documents(query)`). Many agent systems treat retrieval as just another tool.
 - **Structured outputs**: Constrained decoding that powers both structured responses and strict tool argument generation.
+- **→ [Agent Safety & Guardrails](agent-safety-guardrails.md)**: Tool-level and action-level permissions, sandboxing, and prompt injection defense for tool-using agents.
 
 ## Knowledge Check
 

@@ -328,6 +328,14 @@ nav:
       - genai/rag/retrieval-strategies.md
       - genai/rag/reranking.md
       - genai/rag/advanced-rag.md
+      - genai/rag/agentic-rag.md
+      - genai/rag/corrective-rag.md
+      - genai/rag/conversational-rag.md
+      - genai/rag/domain-specific-rag.md
+      - genai/rag/cache-augmented-generation.md
+      - genai/rag/streaming-real-time-rag.md
+      - genai/rag/federated-privacy-rag.md
+      - genai/rag/rag-evaluation.md
     - Structured Grounding:
       - genai/structured-grounding/index.md
       - genai/structured-grounding/text-to-sql.md
@@ -357,6 +365,10 @@ nav:
       - genai/agentic-systems/memory-frameworks.md
       - genai/agentic-systems/computer-use-agents.md
       - genai/agentic-systems/coding-agents.md
+      - genai/agentic-systems/reflection-patterns.md
+      - genai/agentic-systems/human-in-the-loop.md
+      - genai/agentic-systems/deterministic-workflows.md
+      - genai/agentic-systems/agent-safety-guardrails.md
     - Production Patterns:
       - genai/production-patterns/index.md
       - genai/production-patterns/structured-output.md
@@ -364,6 +376,7 @@ nav:
       - genai/production-patterns/llm-observability.md
       - genai/production-patterns/model-routing.md
       - genai/production-patterns/caching-strategies.md
+      - genai/production-patterns/agentic-rag-production.md
     - AI Engineering:
       - genai/ai-engineering/index.md
       - genai/ai-engineering/llm-app-lifecycle.md

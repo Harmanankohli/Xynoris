@@ -350,6 +350,7 @@ A: Run the router on a labeled dataset where you know the optimal model for each
 - **Structured Output**: Route structured output tasks to models with native schema support (GPT-4o with Structured Outputs) rather than models that need retry logic.
 - **Streaming Architecture**: Route before streaming starts. Streaming + routing means committing to a model before seeing output quality.
 - **Inference Optimization**: Routing to smaller models is the biggest inference optimization. A 3B model handling 70% of queries beats optimizing the 70B model's throughput.
+- **→ [Agentic RAG Production](agentic-rag-production.md)**: Model routing applied to RAG agents — small models for query rewriting and retrieval grading, large models only for final generation.
 
 ## Knowledge Check
 

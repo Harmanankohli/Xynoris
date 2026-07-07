@@ -194,6 +194,7 @@ print(prepare_fine_tuning_data(data))
 - **Related:** [Fine-Tuning Overview](../../nlp/fine-tuning/full-fine-tuning.md) — how fine-tuning works
 - **Related:** [LoRA/PEFT](../../nlp/fine-tuning/lora-peft.md) — parameter-efficient fine-tuning
 - **Related:** [Production Patterns](../production-patterns/index.md) — production considerations
+- **Related:** [Cache-Augmented Generation](../rag/cache-augmented-generation.md) — a new comparison axis: RAG vs. CAG, where long-context models replace retrieval entirely
 - **Next:** [Open vs. Closed Models](open-vs-closed-models.md) — another key decision
 
 ## Knowledge Check

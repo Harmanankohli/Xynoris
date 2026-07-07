@@ -196,6 +196,8 @@ Retrieval strategy is a key architectural decision in ML system design:
 - **→ [Vector Databases](vector-databases.md)**: The vector DB implements the dense search; some also support sparse (BM25) natively.
 - **→ [Reranking](reranking.md)**: Retrieve with hybrid (top-20), then rerank to top-5. Reranking compensates for imprecision in both sparse and dense retrieval.
 - **→ [Advanced RAG](advanced-rag.md)**: Query decomposition and HyDE change the query before retrieval; multi-hop RAG does multiple retrieval rounds.
+- **→ [Streaming / Real-Time RAG](streaming-real-time-rag.md)**: Incremental indexing and time-weighted retrieval for dynamic corpora.
+- **→ [Federated / Privacy-Preserving RAG](federated-privacy-rag.md)**: Distributed retrieval across data silos with privacy guarantees.
 
 ## Knowledge Check
 

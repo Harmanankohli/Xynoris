@@ -165,6 +165,7 @@ Embedding model choice is a foundational system design decision:
 - **→ [Reranking](reranking.md)**: Rerankers use cross-encoders (not bi-encoders like embeddings) for higher accuracy at higher cost.
 - **[Contrastive Embeddings from Scratch](../../coding/genai-from-scratch/contrastive-embeddings.md)** — Implement the InfoNCE loss and contrastive training loop that powers modern embedding models.
 - **[Self-Supervised Learning](../../deep-learning/training-practices/self-supervised-learning.md)** — The training paradigm behind embedding models; contrastive pre-training and masked autoencoding.
+- **→ [Domain-Specific RAG](domain-specific-rag.md)**: Domain-tuned embeddings (PubMedBERT, Legal-BERT, CodeBERT) and fine-tuning strategies for vertical RAG.
 
 ## Knowledge Check
 

@@ -189,6 +189,8 @@ The vector database is a critical component in the retrieval layer of any RAG sy
 - **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense search uses vector similarity; hybrid search adds BM25.
 - **→ [Reranking](reranking.md)**: Retrieve from vector DB with top-20, then rerank to top-5.
 - **→ [Advanced RAG](advanced-rag.md)**: Multi-hop RAG and graph RAG may use the vector DB as one of several retrieval sources.
+- **→ [Federated / Privacy-Preserving RAG](federated-privacy-rag.md)**: Per-tenant isolation, row-level security, and encrypted retrieval patterns for the vector DB.
+- **→ [Streaming / Real-Time RAG](streaming-real-time-rag.md)**: Incremental indexing, blue-green index deployment, and hot/cold architectures for the vector DB.
 
 ## Knowledge Check
 

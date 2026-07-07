@@ -321,6 +321,7 @@ def evaluate_position_bias(model, tokenizer, fact: str, context_template: str, p
 - **→ [Attention Variants](attention-variants.md)**: Flash Attention enables long context by eliminating $O(N^2)$ memory. Sliding window trades global attention for constant memory. Ring Attention distributes context across GPUs.
 - **→ [KV-Cache](kv-cache.md)**: KV-cache is the memory bottleneck for long contexts. Compression and paging techniques enable practical long-context serving.
 - **→ [Mixture of Experts](mixture-of-experts.md)**: MoE doesn't directly affect context length, but combined with long context, it enables models that are both knowledge-rich (MoE) and context-rich (long window).
+- **→ [Cache-Augmented Generation](../rag/cache-augmented-generation.md)**: Long context as a RAG alternative — CAG preloads the corpus into the context window and skips retrieval entirely.
 
 ## Knowledge Check
 

@@ -198,6 +198,7 @@ Reranking is a critical layer in the retrieval pipeline:
 - **→ [Embedding Models](embedding-models.md)**: Bi-encoders (embeddings) do initial retrieval; cross-encoders do reranking. Different architectures for different stages.
 - **→ [Vector Databases](vector-databases.md)**: The vector DB returns top-$k$ candidates; the reranker refines them.
 - **→ [Advanced RAG](advanced-rag.md)**: Advanced techniques like multi-hop RAG may rerank at each hop.
+- **→ [Corrective RAG](corrective-rag.md)**: Reranker scores serve as a lightweight retrieval quality proxy for corrective RAG's verification layer.
 
 ## Knowledge Check
 

@@ -413,6 +413,7 @@ A: Version-stamp your cache keys with the knowledge base version. When the KB up
 - **LLM Observability**: Track cache hit rate, false positive rate, cost savings, and latency reduction as key observability metrics. Cache metrics are a core part of LLM cost dashboards.
 - **Structured Output**: Cached structured outputs are guaranteed to parse correctly (they already did once). This makes structured output caching especially reliable.
 - **Prompt Engineering**: Prompt design affects cacheability. Stable, version-stamped system prompts maximize prefix cache hits. Avoid prompts with dynamic timestamps or request IDs that break cache keys.
+- **→ [Streaming / Real-Time RAG](../rag/streaming-real-time-rag.md)**: TTL-based and event-driven cache invalidation for RAG systems with dynamic data. Hot/cold cache architectures for time-sensitive content.
 
 ## Knowledge Check
 

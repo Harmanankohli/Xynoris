@@ -173,6 +173,10 @@ A strong answer structures the system as: **Ingestion Pipeline → Vector Store 
 - **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense, sparse, and hybrid approaches each have tradeoffs.
 - **→ [Reranking](reranking.md)**: Post-retrieval reranking is the highest-ROI improvement to naive RAG.
 - **→ [Advanced RAG](advanced-rag.md)**: Query decomposition, HyDE, and multi-hop RAG build on the fundamentals here.
+- **→ [Corrective RAG](corrective-rag.md)**: Detection and recovery from bad retrieval — reranking scores, answer grounding, and fallback chains.
+- **→ [Conversational RAG](conversational-rag.md)**: Multi-turn RAG with query contextualization and session memory for follow-up questions.
+- **→ [Cache-Augmented Generation](cache-augmented-generation.md)**: An alternative to RAG: preload the corpus into long context and skip retrieval entirely.
+- **→ [RAG Evaluation](rag-evaluation.md)**: Metrics, diagnostics, and frameworks for measuring RAG quality end-to-end.
 - **Company interview relevance**: RAG system design is a core topic at [Google](../../company-guides/google.md), [Microsoft](../../company-guides/microsoft.md), and [Amazon](../../company-guides/amazon.md). Each company's guide covers company-specific RAG infrastructure (Gemini grounding, Azure AI Search, Bedrock Knowledge Bases).
 
 ## Knowledge Check
