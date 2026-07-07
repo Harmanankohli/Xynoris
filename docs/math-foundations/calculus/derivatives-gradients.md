@@ -30,6 +30,12 @@ $$
 
 Geometrically, this is the slope of the tangent line to the curve at $(x, f(x))$. It tells you the instantaneous rate of change.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're on a slide in the playground. If you scoot forward just a tiny bit, the slide
+    tells you how much steeper or shallower it just got. That little change — the "whoa,
+    the slope changed by this much!" feeling — is the derivative. It's a number that says
+    how fast something is tilting at one exact spot.
+
 ### Partial Derivatives
 
 When $f$ depends on multiple variables, $f : \mathbb{R}^n \to \mathbb{R}$, we take the derivative with respect to one variable while holding all others constant:
@@ -40,6 +46,12 @@ $$
 
 Each partial derivative captures how $f$ changes when you wiggle exactly one input.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a cake recipe with flour, sugar, and eggs. If you change just the sugar by a tiny
+    spoonful, how much does the cake change? That's one partial derivative — you wiggle only
+    one ingredient and ignore everything else. Do that for each ingredient separately and you
+    get the full picture.
+
 ### The Gradient Vector
 
 The gradient collects all partial derivatives into a single vector — the direction of steepest ascent:
@@ -47,6 +59,12 @@ The gradient collects all partial derivatives into a single vector — the direc
 $$
 \nabla f(\mathbf{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \dfrac{\partial f}{\partial x_2} \\ \vdots \\ \dfrac{\partial f}{\partial x_n} \end{bmatrix}
 $$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're holding a compass that points to the steepest uphill direction. But instead of
+    north, this compass has a separate needle for every direction — left-right, forward-back,
+    up-down. The gradient bundles all those needles into one arrow that says "this way is up!"
+    The longer the arrow, the steeper the climb.
 
 Key properties:
 
@@ -64,6 +82,12 @@ $$
 
 where $\theta$ is the angle between $\nabla f$ and $\mathbf{u}$. This is maximized when $\mathbf{u}$ aligns with $\nabla f$ (steepest ascent) and minimized when $\mathbf{u} = -\nabla f / \|\nabla f\|$ (steepest descent — the direction gradient descent uses).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're on a hill and you pick a direction to walk — not straight up, but at an angle. The
+    directional derivative is how steep the hill feels in that chosen direction. If you walk
+    straight uphill, you get the full steepness. Walk sideways and it's flat. Walk backwards
+    and you're going downhill.
+
 ### Chain Rule (Single Variable)
 
 If $y = f(g(x))$, then:
@@ -79,6 +103,12 @@ $$
 $$
 
 This product structure is where vanishing and exploding gradients come from — multiplying many derivatives together compounds the scaling.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Your big sister gets a weekly allowance that depends on how many chores you both do. Your
+    allowance depends on what she gets. So if you do one extra chore, the chain rule figures out
+    how that tiny change ripples through your sister first, then to you: her change times your
+    change. Stack ten people in that chain and a tiny ripple can grow huge — or shrink to nothing.
 
 ### Multivariate Chain Rule
 
@@ -98,6 +128,12 @@ $$
 
 These three identities are the workhorse equations of backpropagation.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A toy factory has many machines in a row. Each machine stamps, paints, then packs. If the
+    final box is crooked, you trace backwards: was it the packing machine, the painter, or the
+    stamper? The multivariate chain rule is the math for tracing blame through many machines at
+    once, where each machine's output feeds into several others.
+
 ### Gradient of MSE Loss
 
 For mean squared error $L = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$ with linear model $\hat{y}_i = \mathbf{w}^\top \mathbf{x}_i$:
@@ -114,6 +150,12 @@ $$
 
 The same chain-rule decomposition works for cross-entropy loss, but with a different local derivative at the output.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Your teacher grades a test by checking each answer: the bigger the mistake, the more points
+    off. MSE gradient works the same way — it looks at every wrong answer, figures out how wrong
+    each one is, and points the model in the direction that fixes the biggest errors first.
+    It's like studying for a test by practicing the questions you got most wrong.
+
 ### Gradient of Cross-Entropy Loss
 
 For binary cross-entropy $L = -\frac{1}{n} \sum_{i} [y_i \log \sigma(z_i) + (1-y_i)\log(1-\sigma(z_i))]$ where $\sigma(z) = \frac{1}{1+e^{-z}}$:
@@ -123,6 +165,13 @@ $$
 $$
 
 This elegant result — identical in form to MSE on the logits — arises because $\sigma'(z) = \sigma(z)(1-\sigma(z))$ cancels the denominators exactly.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A guessing game where you shout "A or B?" and the answer is yes or no. Cross-entropy's
+    gradient is sneaky-clean: it's just "how wrong was your guess?" times "how sure did you
+    sound?" If you were super confident and completely wrong, the fix is big. If you were
+    unsure and slightly wrong, the fix is small. The math magically simplifies to just
+    "your guess minus the right answer."
 
 ## Visual Explanation
 

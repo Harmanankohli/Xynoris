@@ -36,6 +36,12 @@ The activation applies a non-linear function to the pre-activation.
 $$a^{(l)} = \sigma(z^{(l)})$$
 where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because we'll need them for the backward pass.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of an assembly line where each station does one job. The first recipe takes raw parts
+    and makes a widget; the second takes that widget and paints it. Your input goes through
+    every station in order, and each station writes down what it did — that's the forward pass.
+    You save those notes because you'll need them later to figure out which station messed up.
+
 ### Step 2: Compute Loss
 
 The loss function measures the error between the network output and the target.
@@ -43,6 +49,11 @@ The loss function measures the error between the network output and the target.
 $$\mathcal{L} = \text{loss}(a^{(L)}, y)$$
 
 For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You took a test and got your score back. The loss is just a number that says how far off
+    your answers were from the perfect score. If you scored 90 out of 100, the loss is 10.
+    If you scored 20 out of 100, the loss is 80 — big mistakes mean a big loss number.
 
 ### Step 3: Backward Pass (the core of backprop)
 
@@ -61,6 +72,13 @@ The bias gradient equals the error signal at each layer.
 $$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
 The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Remember the assembly line? Now you walk backwards from the end to the start. At each
+    station you ask: "How much did YOUR work contribute to the final mistake?" The output
+    station's answer depends on how wrong the final product was. The next station's answer
+    depends on the output station's answer, and so on. Working backwards like this tells
+    you exactly which station needs to change its recipe the most.
+
 ### Step 4: Update Weights
 
 Each parameter is updated in the direction that reduces the loss.
@@ -68,6 +86,12 @@ Each parameter is updated in the direction that reduces the loss.
 $$W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$$
 
 where $\alpha$ is the learning rate.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Now that you know which stations messed up, you nudge each one's recipe in the right
+    direction — just a tiny tweak, not a full rewrite. The learning rate is like saying
+    "only fix 1% of what you just learned," so you don't overcorrect. Make tiny fixes,
+    check the result, fix again. That's training.
 
 ### Step-by-Step Numerical Example
 
@@ -145,6 +169,12 @@ The output bias follows the same update rule.
 $$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
 
 After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $w_1$ increased slightly. Running this for many iterations converges toward the target.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The walkthrough above is like watching someone tune a guitar one string at a time, writing
+    down every twist of every tuning peg. It looks like a lot of steps, but the pattern is
+    simple: check how off the note is, figure out which peg to turn and by how much, turn it
+    a tiny bit, then check again. Do this a thousand times and the guitar is perfectly in tune.
 
 ## Key Equations
 
