@@ -36,6 +36,13 @@ The outputs of all heads are concatenated and projected back to the model dimens
 $$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
 Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and $h = 32$, each head has $d_k = 128$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're at a party with lots of friends. Each friend gets a personal spotlight to look at
+    everyone else. Every friend asks "who's saying something interesting?" and the spotlight
+    helps them aim. The first recipe says how to shine each spotlight; the second says how
+    bright it is when two spotlights overlap. The third recipe stirs all those views together
+    into one big picture.
+
 ### MQA (Multi-Query Attention)
 
 All query heads share the same key and value:
@@ -44,6 +51,12 @@ $$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
 The shared key-value projection means all query heads attend to the same representation.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Now imagine all your friends share one pair of binoculars instead of each having their own.
+    Everyone still gets to look, but they all look through the same lenses. It's way cheaper
+    — you only need one set of binoculars instead of 32 — and usually works almost as well
+    because most friends are looking in similar directions anyway.
 
 **KV-cache reduction**: From $2 \times h \times N \times d_k$ to $2 \times 1 \times N \times d_k$. For $h = 32$, that's a **32x reduction** in KV-cache size.
 
@@ -56,6 +69,13 @@ $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
 The middle ground: divide $h$ query heads into $g$ groups, each group sharing one KV head:
 
 $$Q_i = XW_i^Q, \quad K_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^K, \quad V_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^V$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Split your friends into groups of four. Each group shares one pair of binoculars. Now
+    you have 8 pairs instead of 1, but still way fewer than 32. Everyone in a group sees
+    through the same lenses, but different groups can look in different directions. It's
+    the "just right" bowl of porridge — cheaper than personal binoculars, better than
+    completely sharing.
 
 **Common configurations**:
 
@@ -84,6 +104,14 @@ $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 The denominator sum is updated with the appropriate exponential scaling factors.
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're putting together a giant puzzle on a tiny table. Instead of dumping all 1000 pieces
+    at once (which won't fit), you work on one corner at a time. The first recipe remembers
+    the biggest number you've seen so far, and the second adjusts everything when you find an
+    even bigger number. Piece by piece, you build the full picture without ever needing a
+    bigger table.
+
 **Complexity**: Same $O(N^2 d)$ FLOPs, but HBM accesses drop from $O(N^2 + Nd)$ to $O(N^2 d^2 / M)$ where $M$ is SRAM size.
 
 ### Flash Attention 2 & 3
@@ -115,6 +143,12 @@ Each token attends only to a fixed window of $w$ neighboring tokens:
 
 $$\text{Attention}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're reading a book but you can only see 10 words at a time through a paper tube.
+    Each layer of the model is like a new tube position — you slide it forward a bit and
+    peek at the next 10 words. By the time you stack 32 tubes, you've peeking at a whole
+    paragraph's worth of words, even though each tube only sees 10 at once.
+
 Information propagates across layers: layer $l$ can access tokens within $l \times w$ positions. With 32 layers and $w = 4096$, effective context is $32 \times 4096 = 131072$ tokens.
 
 **Used by**: Mistral 7B ($w = 4096$), Gemma 2 (interleaved sliding + global).
@@ -124,6 +158,7 @@ Information propagates across layers: layer $l$ can access tokens within $l \tim
 **Standard attention**:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+<!-- eli5-skip: notation restatement of the per-head attention formula above -->
 
 **KV-cache memory** (for one layer):
 
@@ -133,11 +168,24 @@ For GQA with 8 KV heads, head dimension 128, sequence length 4096, FP16:
 
 $$2 \times 8 \times 4096 \times 128 \times 2 \text{ bytes} = 16 \text{ MB per layer}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every friend at the party writes down what everyone said on a sticky note. The KV-cache
+    formula counts how many sticky notes you need: 2 colors (keys and values), times how many
+    friends are taking notes per group (KV heads), times how many words were said (sequence
+    length), times how detailed each note is (head dimension). For the 70B model, all those
+    sticky notes fill about as much space as a small photo on your phone.
+
 For a 32-layer model: **512 MB total KV-cache per sequence**.
 
 **Flash Attention HBM accesses**:
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{Flash: } O\left(\frac{N^2 d^2}{M}\right)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The first recipe says "write everything on a giant whiteboard, then read it back" — lots
+    of walking between the board and your desk. The second says "keep a tiny notepad at your
+    desk and only write down what fits." Same amount of writing, way less walking. That's
+    why Flash Attention is faster even though it does the same math.
 
 where $M$ is SRAM size (~20 MB on A100).
 
