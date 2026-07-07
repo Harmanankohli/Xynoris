@@ -84,12 +84,18 @@
       finished: false,
     };
 
-    // Restore a finished quiz so users see their previous results.
-    if (saved && saved.finished) {
-      state.currentIndex = saved.currentIndex;
-      state.answers = saved.answers;
-      state.score = saved.score;
-      state.finished = true;
+    // Restore in-progress answers so partial progress survives page reload.
+    // Never auto-restore a finished quiz (would show all answers before user interaction).
+    if (saved && !saved.finished && saved.answers) {
+      state.currentIndex = saved.currentIndex || 0;
+      for (var i = 0; i < state.answers.length && i < saved.answers.length; i++) {
+        if (saved.answers[i] !== null) {
+          state.answers[i] = saved.answers[i];
+          if (saved.answers[i] === questions[i].correct) {
+            state.score++;
+          }
+        }
+      }
     }
 
     // ── DOM scaffold ──
