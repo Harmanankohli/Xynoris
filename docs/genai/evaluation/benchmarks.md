@@ -461,6 +461,8 @@ class BenchmarkSuite:
 - **[Human Evaluation](human-evaluation.md)**: Human evaluation validates benchmark scores and captures subjective quality dimensions that benchmarks miss.
 - **[Hallucination Detection](../guardrails-safety/hallucination-detection.md)**: TruthfulQA directly measures hallucination-prone behavior. Hallucination metrics are increasingly included in benchmark suites.
 - **[Chain of Thought](../prompt-engineering/chain-of-thought.md)**: Chain-of-thought prompting dramatically improves performance on reasoning benchmarks (GSM8K, BBH), making prompting technique inseparable from benchmark evaluation.
+- **[Benchmark Contamination](benchmark-contamination.md)**: MMLU is ~29% contaminated; models drop 13 points on clean tests — how to detect and mitigate contamination.
+- **[Dynamic Evaluation](dynamic-evaluation.md)**: Static benchmarks saturate and get contaminated — LiveBench, self-evolving benchmarks, and evaluation methodology best practices.
 
 ## Knowledge Check
 

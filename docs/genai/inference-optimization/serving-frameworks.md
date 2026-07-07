@@ -271,6 +271,7 @@ Time-to-first-token decomposes into queue wait, prefill compute, and scheduling 
 - **[GPU Memory Management](gpu-memory-management.md)**: Framework configuration (batch size, KV cache budget, quantization) depends on understanding GPU memory anatomy.
 - **[Quantization](quantization.md)**: Each framework supports different quantization formats. Choice of quantization method constrains framework choice and vice versa.
 - **[Cost Optimization](cost-optimization.md)**: Framework selection directly impacts cost/token. The fastest framework on your hardware gives the lowest cost.
+- **[AI Inference Hardware Landscape](inference-hardware-landscape.md)**: Framework performance depends on hardware — GPUs, TPUs, LPUs each have different optimal serving frameworks.
 
 ## Knowledge Check
 

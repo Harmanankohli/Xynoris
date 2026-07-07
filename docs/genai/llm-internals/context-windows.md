@@ -322,6 +322,7 @@ def evaluate_position_bias(model, tokenizer, fact: str, context_template: str, p
 - **→ [KV-Cache](kv-cache.md)**: KV-cache is the memory bottleneck for long contexts. Compression and paging techniques enable practical long-context serving.
 - **→ [Mixture of Experts](mixture-of-experts.md)**: MoE doesn't directly affect context length, but combined with long context, it enables models that are both knowledge-rich (MoE) and context-rich (long window).
 - **→ [Cache-Augmented Generation](../rag/cache-augmented-generation.md)**: Long context as a RAG alternative — CAG preloads the corpus into the context window and skips retrieval entirely.
+- **→ [Long Context Engineering](../inference-optimization/long-context-engineering.md)**: Production engineering for million-token context — position encoding extensions, lost-in-the-middle mitigation, and infrastructure strategies.
 
 ## Knowledge Check
 

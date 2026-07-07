@@ -173,6 +173,24 @@ Regardless of track, every ML candidate should be competent in:
 
 These cross-track skills form the foundation. Your track-specific preparation builds on top of them.
 
+## Research Frontiers by Track (2025-2026)
+
+The research frontiers covered in this site are relevant across all tracks, but different tracks should prioritize different topics:
+
+| Track | Priority Frontiers | Why |
+|-------|-------------------|-----|
+| **Research Engineer** | TTT, Flow Matching, AI for Science, Reward Modeling | These are the active research areas at frontier labs — expect interview questions |
+| **ML Engineer (Infrastructure focus)** | Long Context Engineering, Inference Hardware, KV Cache Optimization | Serving optimization and hardware decisions are core infrastructure skills |
+| **AI Engineer** | Long Context Engineering, Prefix Caching, Dynamic Evaluation | Practical production skills for GenAI products — cost optimization and fair evaluation |
+| **Multimodal Specialist** | Native Multimodal, Flow Matching, Any-to-Any Generation | The multimodal paradigm shift from modular to native architectures |
+| **Applied Scientist** | Continual Learning, AI for Science, Benchmark Contamination | Research methodology depth — understanding evaluation rigor and scientific ML |
+
+**Key resources for all tracks:**
+- [Research Frontiers Deep Dive Mock Interview](../interview-prep/mock-interviews/research-frontiers-deep-dive.md) — Practice the full 60-minute research-focused interview
+- [Long Context System Design](../ml-system-design/genai-case-studies/long-context-system.md) — System design case study for million-token inference
+- [Multimodal Pipeline Design](../ml-system-design/genai-case-studies/multimodal-pipeline.md) — System design case study for native multimodal serving
+- [Scientific ML Platform Design](../ml-system-design/genai-case-studies/scientific-ml-platform.md) — System design case study for AI-driven drug discovery
+
 ## Connections
 
 - **[4-Week Plan](4-week-plan.md)**: Use the pointers above to customize the plan for your track.

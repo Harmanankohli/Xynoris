@@ -341,6 +341,8 @@ print(f"Total KV-cache: {result['total_gb']:.1f} GB")
 - **[Speculative Decoding](../inference-optimization/speculative-decoding.md)** — Uses a draft model to generate candidate tokens, sharing KV-cache management techniques.
 - **[Disaggregated Serving](../inference-optimization/disaggregated-serving.md)** — Separates prefill and decode onto different hardware, directly impacting KV-cache placement.
 - **Company interview relevance**: KV-cache mechanics are a core topic at [NVIDIA](../../company-guides/nvidia.md) (inference optimization) and [TikTok/ByteDance](../../company-guides/tiktok-bytedance.md) (LLM architecture interviews). See each guide for company-specific KV-cache interview questions.
+- **→ [KV Cache Optimization](../inference-optimization/kv-cache-optimization.md)**: Production-grade PagedAttention, quantization, and eviction strategies that build on the KV-cache concept.
+- **→ [Prefix Caching](../inference-optimization/prefix-caching.md)**: Reusing KV-cache across requests with shared prefixes — 85-95% cost savings on repeated prompts.
 
 ## Knowledge Check
 

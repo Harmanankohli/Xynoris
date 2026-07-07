@@ -277,6 +277,8 @@ print(f"KV-cache memory: {mem / 1e9:.2f} GB")  # ~1.34 GB per sequence
 - **→ [Positional Encodings](positional-encodings.md)**: RoPE is applied to Q and K before attention. GQA groups affect how RoPE is applied across heads.
 - **→ [Context Windows](context-windows.md)**: Sliding window and Ring Attention enable longer context by modifying the attention pattern.
 - **→ [Mixture of Experts](mixture-of-experts.md)**: MoE replaces the FFN layer, not attention. But combined with GQA, it creates models that are both memory-efficient in attention (GQA) and compute-efficient in FFN (MoE).
+- **→ [Attention Engineering](../inference-optimization/attention-engineering.md)**: Deep dive into FlashAttention tiling, Ring Attention, and the attention kernel engineering stack.
+- **→ [Test-Time Training](test-time-training.md)**: TTT layers share architectural patterns with attention — the KV-binding formulation reveals TTT is secretly linear attention.
 
 ## Knowledge Check
 

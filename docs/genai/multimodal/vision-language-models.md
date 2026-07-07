@@ -178,6 +178,7 @@ response = processor.decode(output[0], skip_special_tokens=True)
 - **→ [Text-to-Image](text-to-image.md)**: CLIP score is a key evaluation metric; CLIP embeddings drive IP-Adapter and ControlNet conditioning.
 - **→ [Multimodal RAG](multimodal-rag.md)**: CLIP embeddings enable cross-modal retrieval (text query → image results).
 - **→ [Embedding Models](../rag/embedding-models.md)**: CLIP is an embedding model for the visual-linguistic space.
+- **→ [Native Multimodal / Omni Models](native-multimodal-models.md)**: The paradigm shift from modular VLM pipelines to single transformers trained from scratch on mixed-modality data.
 
 ## Knowledge Check
 

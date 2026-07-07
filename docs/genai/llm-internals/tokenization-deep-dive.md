@@ -232,6 +232,7 @@ def encode_bpe(text: str, merges: list[tuple[str, str]]) -> list[str]:
 - **→ [Context Windows](context-windows.md)**: Context length is measured in tokens, not words. Tokenization efficiency directly determines how much text fits in the window.
 - **→ [Decoding Strategies](decoding-strategies.md)**: Decoding operates over token logits. The tokenizer defines the output vocabulary.
 - **→ [KV-Cache](kv-cache.md)**: Each token generates a key-value pair. More tokens = more KV-cache memory.
+- **→ [Byte-Level Models](byte-level-models.md)**: The case against tokenization — byte-level models that operate on raw bytes instead of BPE, challenging the assumption that tokenization is necessary.
 
 ## Knowledge Check
 

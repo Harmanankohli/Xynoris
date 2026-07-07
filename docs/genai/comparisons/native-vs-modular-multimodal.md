@@ -1,0 +1,49 @@
+---
+title: "Native vs. Modular Multimodal"
+tags:
+  - genai
+  - comparisons
+  - "difficulty: intermediate"
+last_reviewed: 2026-07
+---
+
+# Native vs. Modular Multimodal
+
+## TL;DR
+
+Modular multimodal (2023–2024) connects separate encoders to an LLM via projection layers — fast to build but limited in cross-modal reasoning. Native multimodal (2025–2026) trains a single transformer from scratch on mixed-modality data — more capable across modalities but expensive to train. The right choice depends on your budget, latency requirements, and whether you need genuine cross-modal reasoning or just multi-input understanding.
+
+## Comparison Table
+
+| Dimension | Modular Multimodal | Native Multimodal |
+|-----------|-------------------|-------------------|
+| **Architecture** | Separate encoders + projector + LLM | Single unified transformer |
+| **Training cost** | Low (freeze LLM, train projector only) | High (train entire model from scratch) |
+| **Cross-modal reasoning** | Limited — each modality processed independently before fusion | Emergent — attention across modalities from layer 0 |
+| **Adding new modalities** | Easy — add encoder + projector | Hard — requires full retraining |
+| **Per-modality quality** | Strong — specialized encoders for each modality | Variable — single model trades off per-modality performance |
+| **Latency** | Lower — can skip unused modalities | Higher — all modalities processed through full model |
+| **Flexibility** | High — swap encoders independently | Low — everything is coupled |
+| **Production maturity** | Proven (LLaVA, Qwen-VL, GPT-4V) | Emerging (Gemini 2.5, Qwen3.5-Omni, GPT-4o) |
+
+## When to Choose Each
+
+**Choose modular when:**
+- You're building a system quickly with pre-trained components
+- Your primary modality is text, with occasional image/audio input
+- You need to add or remove modalities independently
+- Budget for training is limited
+
+**Choose native when:**
+- Cross-modal reasoning is critical (e.g., "describe the relationship between the audio and the image")
+- You're building a foundation model from scratch
+- Streaming multimodal output is required (text + audio simultaneously)
+- You need any-to-any generation (not just understanding)
+
+## The Convergence
+
+Most frontier labs are moving toward native multimodal for their flagship models, while keeping modular approaches for specialized use cases. The hybrid sweet spot: a native multimodal backbone with modular adapters for niche modalities (thermal imaging, radar, specialized sensor data).
+
+## Quiz
+
+<div class="quiz" data-questions='[{"question": "What is the key advantage of native multimodal models over modular multimodal?", "options": ["Native models are cheaper to train", "Native models can reason jointly across modalities because attention operates across all modalities from layer 0", "Native models are easier to extend to new modalities", "Native models use less GPU memory at inference"], "correct": 1, "explanation": "Native multimodal models process all modalities through a single transformer from the first layer, enabling emergent cross-modal reasoning. Modular models process each modality independently before fusion, limiting how well they can integrate information across modalities."}, {"question": "When would you choose a modular multimodal architecture over a native one?", "options": ["When you need the best possible cross-modal reasoning", "When you're building quickly with pre-trained components and don't need deep cross-modal integration", "When you need any-to-any generation", "When you're training a foundation model from scratch"], "correct": 1, "explanation": "Modular architectures let you leverage pre-trained encoders and LLMs with minimal training (just the projector). This is ideal when time and budget are limited and deep cross-modal reasoning isn't required."}, {"question": "What is the Thinker-Talker architecture in native multimodal models?", "options": ["A system where one model thinks and a separate model generates output", "A unified architecture where an internal thinker processes all modalities and a talker generates text/audio/video output", "A modular approach where each modality has its own encoder", "A reinforcement learning approach for multimodal training"], "correct": 1, "explanation": "The Thinker-Talker architecture (used in Qwen3.5-Omni) separates internal reasoning (thinker) from output generation (talker), enabling streaming multimodal responses."}, {"question": "Why is the trend shifting from modular to native multimodal at frontier labs?", "options": ["Modular architectures cannot process images", "Native training unlocks emergent cross-modal capabilities that modular approaches cannot achieve", "Native models are easier to deploy", "Modular models are too slow for production"], "correct": 1, "explanation": "Modular approaches hit a ceiling on cross-modal reasoning — they can describe images but struggle to reason jointly across modalities. Native training from scratch on mixed-modality data unlocks genuinely emergent cross-modal understanding."}, {"question": "Which approach requires more training data and compute?", "options": ["Modular multimodal", "Native multimodal", "Both require the same amount", "It depends on the number of modalities"], "correct": 1, "explanation": "Native multimodal models require training a single large transformer from scratch on mixed-modality data, which is significantly more expensive than the modular approach of fine-tuning a projector on top of frozen pre-trained encoders and LLMs."}]'></div>

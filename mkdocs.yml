@@ -233,6 +233,8 @@ nav:
       - deep-learning/architectures/autoencoders-vaes.md
       - deep-learning/architectures/gans.md
       - deep-learning/architectures/state-space-models.md
+      - deep-learning/architectures/normalizing-flows-neural-odes.md
+      - deep-learning/architectures/neuro-symbolic-ai.md
     - Training Practices:
       - deep-learning/training-practices/data-augmentation.md
       - deep-learning/training-practices/dropout-regularization.md
@@ -241,12 +243,22 @@ nav:
       - deep-learning/training-practices/distributed-training.md
       - deep-learning/training-practices/knowledge-distillation.md
       - deep-learning/training-practices/self-supervised-learning.md
+      - deep-learning/training-practices/continual-learning.md
+      - deep-learning/training-practices/transfer-learning-theory.md
     - Model Compression:
       - deep-learning/model-compression/index.md
       - deep-learning/model-compression/pruning.md
       - deep-learning/model-compression/quantization-pipeline.md
       - deep-learning/model-compression/compression-aware-training.md
       - deep-learning/model-compression/edge-deployment.md
+    - AI for Science:
+      - deep-learning/ai-for-science/index.md
+      - deep-learning/ai-for-science/scientific-ml-foundations.md
+      - deep-learning/ai-for-science/protein-structure-prediction.md
+      - deep-learning/ai-for-science/molecular-generation-drug-discovery.md
+      - deep-learning/ai-for-science/materials-discovery.md
+    - Comparisons:
+      - Continual vs. Transfer Learning: deep-learning/comparisons/continual-vs-transfer-learning.md
     - Reinforcement Learning:
       - deep-learning/reinforcement-learning/index.md
       - deep-learning/reinforcement-learning/rl-fundamentals.md
@@ -289,6 +301,8 @@ nav:
       - genai/llm-internals/context-windows.md
       - genai/llm-internals/mixture-of-experts.md
       - genai/llm-internals/mechanistic-interpretability.md
+      - genai/llm-internals/test-time-training.md
+      - genai/llm-internals/byte-level-models.md
     - Inference Optimization:
       - genai/inference-optimization/index.md
       - genai/inference-optimization/quantization.md
@@ -299,6 +313,12 @@ nav:
       - genai/inference-optimization/serving-frameworks.md
       - genai/inference-optimization/gpu-memory-management.md
       - genai/inference-optimization/cost-optimization.md
+      - genai/inference-optimization/long-context-engineering.md
+      - genai/inference-optimization/attention-engineering.md
+      - genai/inference-optimization/kv-cache-optimization.md
+      - genai/inference-optimization/prefix-caching.md
+      - genai/inference-optimization/inference-hardware-landscape.md
+      - genai/inference-optimization/hardware-aware-optimization.md
     - Pre-training:
       - genai/pretraining/index.md
       - genai/pretraining/pretraining-objectives.md
@@ -310,6 +330,8 @@ nav:
       - genai/reasoning/test-time-compute.md
       - genai/reasoning/reasoning-rl.md
       - genai/reasoning/reasoning-distillation.md
+      - genai/reasoning/reward-modeling-deep-dive.md
+      - genai/reasoning/process-reward-models.md
     - Post-Training:
       - genai/post-training/index.md
       - genai/post-training/post-training-pipeline.md
@@ -325,6 +347,9 @@ nav:
       - genai/multimodal/video-generation-world-models.md
       - genai/multimodal/vla-robotics-foundation-models.md
       - genai/multimodal/multimodal-rag.md
+      - genai/multimodal/native-multimodal-models.md
+      - genai/multimodal/any-to-any-generation.md
+      - genai/multimodal/flow-matching.md
     - RAG:
       - genai/rag/rag-fundamentals.md
       - genai/rag/chunking-strategies.md
@@ -352,6 +377,8 @@ nav:
       - RAG vs. Fine-Tuning: genai/comparisons/rag-vs-fine-tuning.md
       - Open vs. Closed Models: genai/comparisons/open-vs-closed-models.md
       - Agents vs. Pipelines: genai/comparisons/agents-vs-pipelines.md
+      - Flow Matching vs. Diffusion: genai/comparisons/flow-matching-vs-diffusion.md
+      - Native vs. Modular Multimodal: genai/comparisons/native-vs-modular-multimodal.md
     - Prompt Engineering:
       - genai/prompt-engineering/prompting-techniques.md
       - genai/prompt-engineering/chain-of-thought.md
@@ -421,6 +448,8 @@ nav:
       - genai/evaluation/human-evaluation.md
       - genai/evaluation/benchmarks.md
       - genai/evaluation/agent-evaluation.md
+      - genai/evaluation/benchmark-contamination.md
+      - genai/evaluation/dynamic-evaluation.md
   - ML System Design:
     - ml-system-design/index.md
     - ml-system-design/design-framework.md
@@ -519,6 +548,9 @@ nav:
       - ml-system-design/genai-case-studies/content-generation-pipeline.md
       - ml-system-design/genai-case-studies/voice-ai-assistant.md
       - ml-system-design/genai-case-studies/document-understanding.md
+      - ml-system-design/genai-case-studies/long-context-system.md
+      - ml-system-design/genai-case-studies/multimodal-pipeline.md
+      - ml-system-design/genai-case-studies/scientific-ml-platform.md
     - GenAI Production Systems:
       - ml-system-design/genai-production-systems/index.md
       - ml-system-design/genai-production-systems/llm-evaluation-pipeline.md
@@ -616,6 +648,10 @@ nav:
       - coding/genai-from-scratch/speculative-decoding.md
       - coding/genai-from-scratch/diffusion-sampler.md
       - coding/genai-from-scratch/moe-router.md
+      - coding/genai-from-scratch/flow-matching-sampler.md
+      - coding/genai-from-scratch/byte-level-encoder.md
+      - coding/genai-from-scratch/paged-attention.md
+      - coding/genai-from-scratch/process-reward-model.md
     - DSA Patterns:
       - coding/dsa-patterns/index.md
       - Arrays & Hashing:
@@ -748,6 +784,8 @@ nav:
       - company-guides/media-genai.md
       # Archetype
       - company-guides/ai-startups.md
+      - company-guides/isomorphic-labs.md
+      - company-guides/stability-ai.md
     - Career:
       - career/index.md
       - career/resume-and-portfolio.md
@@ -759,6 +797,7 @@ nav:
       - interview-prep/mock-interviews/ml-theory-rapid-fire.md
       - interview-prep/mock-interviews/genai-deep-dive-mock.md
       - interview-prep/mock-interviews/ml-fundamentals-walkthrough.md
+      - interview-prep/mock-interviews/research-frontiers-deep-dive.md
     - Resources:
       - resources/index.md
       - resources/cheat-sheets.md

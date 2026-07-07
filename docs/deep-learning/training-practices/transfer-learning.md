@@ -237,6 +237,8 @@ def select_finetuning_strategy(target_size, source_size):
 - **Prerequisite:** [CNNs](../architectures/cnns.md), [Transformers](../architectures/transformers.md), [Loss Functions](../neural-network-basics/loss-functions.md)
 - **Related:** [Data Augmentation](./data-augmentation.md), [Learning Rate Schedules](../optimization/learning-rate-schedules.md), [Weight Initialization](../neural-network-basics/weight-initialization.md)
 - **Next:** [Distributed Training](./distributed-training.md), [Mixed Precision Training](./mixed-precision.md)
+- **Related (research frontier):** [Transfer Learning Theory](transfer-learning-theory.md) — deep dive into negative transfer, domain adaptation, and the foundation model adaptation continuum.
+- **Related (research frontier):** [Continual Learning](continual-learning.md) — learning new tasks without forgetting, critical for production LLMs and AI agents.
 
 ## References
 

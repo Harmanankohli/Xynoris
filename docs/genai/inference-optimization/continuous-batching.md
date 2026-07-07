@@ -327,6 +327,7 @@ outputs = llm.generate(
 - **[Model Parallelism](model-parallelism.md)**: TP degree affects the effective batch size per GPU. PP constrains how micro-batches flow through pipeline stages.
 - **[Speculative Decoding](speculative-decoding.md)** — Uses a small draft model to propose tokens that the target model verifies in a single batched forward pass, reducing decode iterations.
 - **[Disaggregated Serving](disaggregated-serving.md)** — Splits prefill and decode onto separate GPU clusters; pairs with continuous batching for optimal resource utilization.
+- **[KV Cache Optimization](kv-cache-optimization.md)** — PagedAttention and continuous batching are deeply connected; both were pioneered in vLLM and together enable 2-4× throughput improvement.
 
 ## Knowledge Check
 

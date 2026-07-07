@@ -413,6 +413,8 @@ RLVR doesn't replace RLHF — they solve different problems. RLHF aligns the mod
 - **→ [Reasoning Distillation](reasoning-distillation.md)**: After training a large reasoning model via RLVR, distill its capabilities into smaller models via SFT on its reasoning traces.
 - **→ [RLHF & Preference Optimization](../post-training/preference-optimization-advanced.md)**: GRPO builds on the same PPO infrastructure used for RLHF, but replaces the value network with group-relative baselines.
 - **→ [Synthetic Data](../synthetic-data/index.md)**: RL-generated reasoning traces become synthetic training data for distillation and iterative SFT.
+- **→ [Reward Modeling Deep Dive](reward-modeling-deep-dive.md)**: The quality of RL training is bounded by the reward signal — deep dive into ORMs, PRMs, and automated supervision.
+- **→ [Process Reward Models](process-reward-models.md)**: Step-level verification for reasoning — PRM architectures, training, and deployment with MCTS and beam search.
 
 ## Knowledge Check
 

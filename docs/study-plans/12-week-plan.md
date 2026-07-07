@@ -242,7 +242,22 @@ In addition to the mock schedule below, weave in these advanced GenAI topics dur
 - [Reasoning & RL](../genai/reasoning/index.md) — Chain-of-thought, test-time compute, RL for reasoning
 - [Post-Training Pipeline](../genai/post-training/post-training-pipeline.md) — Full alignment pipeline from SFT to preference optimization
 
-### Week 12 — Mock Interviews & Final Review
+**Research Frontiers (advanced optional):**
++
++If you're targeting frontier labs (Anthropic, DeepMind, OpenAI) or research-heavy roles, study these advanced topics:
++- [Test-Time Training](../genai/llm-internals/test-time-training.md) — Weight updates at inference time for 35× speedup at 2M tokens
++- [Flow Matching & Rectified Flow](../genai/multimodal/flow-matching.md) — The generative paradigm that replaced DDPM (SD3, Flux, Sora 2)
++- [Native Multimodal / Omni Models](../genai/multimodal/native-multimodal-models.md) — Unified any-to-any models replacing modular VLM pipelines
++- [Advanced Reward Modeling](../genai/reasoning/reward-modeling-deep-dive.md) — PRMs vs ORMs, ThinkPRM, and the reward model lifecycle
++- [AI for Science](../deep-learning/ai-for-science/index.md) — AlphaFold, GNoME, and AI-driven drug discovery
++- [Long Context Engineering](../genai/inference-optimization/long-context-engineering.md) — Million-token inference with Ring Attention, FlashAttention-3, prefix caching
++- [Byte-Level Models](../genai/llm-internals/byte-level-models.md) — Tokenizer-free models challenging BPE dominance
++- [Continual Learning](../deep-learning/training-practices/continual-learning.md) — Fine-tuning without catastrophic forgetting
++- [Benchmark Contamination & Dynamic Evaluation](../genai/evaluation/benchmark-contamination.md) — How to evaluate fairly in 2026
++- [Inference Hardware Landscape](../genai/inference-optimization/inference-hardware-landscape.md) — GPU vs TPU vs LPU for inference
++- [KV Cache Optimization](../genai/inference-optimization/kv-cache-optimization.md) — PagedAttention, prefix caching, and 85-95% cost savings
++
++### Week 12 — Mock Interviews & Final Review
 
 | Day | Focus | Activities |
 |---|---|---|
