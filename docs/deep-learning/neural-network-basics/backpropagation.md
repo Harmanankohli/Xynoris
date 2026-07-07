@@ -67,17 +67,22 @@ $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
 **Parameter gradients.**
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
 
-The bias gradient equals the error signal at each layer.
-
-$$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
-The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
-
 ???+ eli5 "🧸 Explain Like I'm 5"
     Remember the assembly line? Now you walk backwards from the end to the start. At each
     station you ask: "How much did YOUR work contribute to the final mistake?" The output
     station's answer depends on how wrong the final product was. The next station's answer
     depends on the output station's answer, and so on. Working backwards like this tells
     you exactly which station needs to change its recipe the most.
+
+The bias gradient equals the error signal at each layer.
+
+$$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
+The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every station has a "bias knob" that's easy to fix — it turns out the bias gradient is
+    just the same error signal you already computed. No extra math needed. It's like knowing
+    the volume is too loud and instantly knowing exactly how much to turn down the knob.
 
 ### Step 4: Update Weights
 
@@ -107,66 +112,84 @@ Let's work through a tiny network: 1 input, 1 hidden neuron (sigmoid), 1 output 
 
 **Forward pass:**
 $$z_1 = 0.8 \times 0.5 + 0.1 = 0.5$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden neuron's activation applies the sigmoid to this pre-activation.
 $$a_1 = \sigma(0.5) = \frac{1}{1 + e^{-0.5}} = 0.6225$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output pre-activation combines the hidden activation with the output weights.
 $$z_2 = 0.5 \times 0.6225 + (-0.2) = 0.1112$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output activation gives the network's prediction.
 
 $$\hat{y} = \sigma(0.1112) = 0.5278$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The MSE loss measures the squared difference from the target.
 
 $$\mathcal{L} = \frac{1}{2}(0.5278 - 1)^2 = 0.1115$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 **Backward pass:**
 
 The sigmoid derivative is $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
 $$\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.5278 - 1 = -0.4722$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The sigmoid derivative at the output is needed to compute the error signal.
 $$\sigma'(z_2) = 0.5278 \times (1 - 0.5278) = 0.2493$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output error signal combines the loss gradient and sigmoid derivative.
 $$\delta_2 = (-0.4722) \times 0.2493 = -0.1177$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The weight gradient is the error signal times the hidden activation.
 $$\frac{\partial \mathcal{L}}{\partial w_2} = \delta_2 \cdot a_1 = -0.1177 \times 0.6225 = -0.0733$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The bias gradient equals the error signal directly.
 
 $$\frac{\partial \mathcal{L}}{\partial b_2} = \delta_2 = -0.1177$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 Now propagate to hidden layer.
 
 $$\delta_1 = w_2 \cdot \delta_2 \cdot \sigma'(z_1) = 0.5 \times (-0.1177) \times (0.6225 \times 0.3775)$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 Simplifying the computation gives the hidden error signal.
 $$= 0.5 \times (-0.1177) \times 0.2350 = -0.01384$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden weight gradient uses this error signal and the original input.
 $$\frac{\partial \mathcal{L}}{\partial w_1} = \delta_1 \cdot x = -0.01384 \times 0.5 = -0.00692$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden bias gradient equals the hidden error signal.
 
 $$\frac{\partial \mathcal{L}}{\partial b_1} = \delta_1 = -0.01384$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 **Update with $\alpha = 0.5$:**
 
 $$w_1 \leftarrow 0.8 - 0.5 \times (-0.00692) = 0.8035$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden bias is updated with the same learning rate.
 
 $$b_1 \leftarrow 0.1 - 0.5 \times (-0.01384) = 0.1069$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output weight is adjusted based on its gradient.
 
 $$w_2 \leftarrow 0.5 - 0.5 \times (-0.0733) = 0.5367$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output bias follows the same update rule.
 
 $$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $w_1$ increased slightly. Running this for many iterations converges toward the target.
 
