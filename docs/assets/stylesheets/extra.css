@@ -4,6 +4,65 @@
   max-width: 1440px;
 }
 
+/* --- Sidebar navigation enhancements --- */
+
+/* Smooth expand/collapse for nav sections */
+.md-nav__list {
+  transition: max-height 0.25s ease-in-out, opacity 0.2s ease;
+}
+
+/* Sidebar nav items: hover feedback */
+.md-nav__item .md-nav__link {
+  border-radius: 4px;
+  transition: background 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+}
+
+.md-nav__item .md-nav__link:hover {
+  background: var(--md-accent-fg-color--transparent);
+  padding-left: 0.6rem;
+}
+
+/* Active page: bold left accent */
+.md-nav__item--active > .md-nav__link {
+  border-left: 3px solid var(--md-accent-fg-color);
+  padding-left: 0.5rem;
+  font-weight: 600;
+  color: var(--md-accent-fg-color);
+}
+
+/* Section toggle arrows: smoother rotation */
+.md-nav__icon {
+  transition: transform 0.2s ease;
+}
+
+/* Instant-loading progress bar color */
+.md-progress {
+  background-color: var(--md-accent-fg-color);
+}
+
+/* Navigation footer (prev/next) styling */
+.md-footer__link {
+  transition: opacity 0.2s ease;
+}
+
+.md-footer__link:hover {
+  opacity: 0.8;
+}
+
+/* Tab bar: active tab underline animation */
+.md-tabs__link--active {
+  border-bottom: 2px solid var(--md-accent-fg-color);
+}
+
+.md-tabs__link {
+  transition: border-bottom 0.2s ease, opacity 0.15s ease;
+  border-bottom: 2px solid transparent;
+}
+
+.md-tabs__link:hover {
+  opacity: 1;
+}
+
 /* Flashcard styles */
 .flashcard {
   perspective: 1000px;

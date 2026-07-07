@@ -25,12 +25,17 @@ theme:
   features:
     - navigation.tabs
     - navigation.tabs.sticky
-    - navigation.sections
     - navigation.top
     - navigation.indexes
     - navigation.path
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.prune
+    - navigation.footer
+    - toc.follow
     - search.suggest
     - search.highlight
+    - search.share
     - content.code.copy
     - content.tabs.link
   icon:
