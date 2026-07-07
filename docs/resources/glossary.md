@@ -19,6 +19,12 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Adam Optimizer** — An adaptive learning rate optimizer that combines momentum with per-parameter learning rate adjustment. See [Adam and Beyond](../deep-learning/optimization/adam-and-beyond.md).
 
+**Agentic RAG** — An approach where an LLM agent dynamically decides per query whether to retrieve, which retrieval method to use, and whether results are sufficient. See [Agentic RAG](../genai/rag/agentic-rag.md).
+
+**Agentic RAG Production** — Production patterns for agent-orchestrated RAG: RAG-as-tool, multi-source RAG, iterative RAG, and RAG + action, with caching, model routing, and retrieval budgets. See [Agentic RAG Production](../genai/production-patterns/agentic-rag-production.md).
+
+**Agent Safety Guardrails** — Safety constraints for LLM agents that act in the world: token budgets, tool-level permissions, action journaling, sandboxed execution, and human escalation for dangerous operations. See [Agent Safety & Guardrails](../genai/agentic-systems/agent-safety-guardrails.md).
+
 **A/B Testing** — A statistical method for comparing two variants by randomly assigning users and measuring outcomes. See [A/B Testing](../ml-system-design/model-serving/ab-testing.md).
 
 **ANN (Approximate Nearest Neighbor)** — Algorithms that find similar vectors in sub-linear time by trading exactness for speed. See [Vector Database Comparison](../ml-system-design/comparisons/vector-db-comparison.md).
@@ -55,6 +61,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **Causal Inference** — Determining cause-and-effect relationships from data, beyond mere correlation. See [Causal Inference Fundamentals](../ml-fundamentals/causal-inference/causal-inference-fundamentals.md).
 
+**Cache-Augmented Generation (CAG)** — A RAG alternative that skips retrieval by preloading the entire corpus into the model's context window and caching its KV representation. Only works when the corpus fits the context window. See [Cache-Augmented Generation](../genai/rag/cache-augmented-generation.md).
+
 **Chunking** — Splitting documents into smaller segments for retrieval in RAG systems. See [Chunking Strategies](../genai/rag/chunking-strategies.md).
 
 **CNN (Convolutional Neural Network)** — A neural network using convolutional layers to detect spatial patterns in images and sequences. See [CNNs](../deep-learning/architectures/cnns.md).
@@ -64,6 +72,10 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Content Moderation** — Systems that detect and filter harmful, spam, or policy-violating content at scale. See [Content Moderation at Scale](../ml-system-design/trust-and-safety/content-moderation-at-scale.md).
 
 **Continuous Batching** — An inference optimization that dynamically groups requests to maximize GPU utilization. See [Continuous Batching](../genai/inference-optimization/continuous-batching.md).
+
+**Conversational RAG** — RAG that rewrites queries using conversation history and maintains session memory for multi-turn dialogue. See [Conversational RAG](../genai/rag/conversational-rag.md).
+
+**Corrective RAG / Self-RAG** — RAG with verification layers: grade retrieval quality before generation, grade answers after generation, and fall back to corrective actions when quality is low. See [Corrective RAG](../genai/rag/corrective-rag.md).
 
 **Contrastive Learning** — A self-supervised approach that learns representations by pulling similar pairs together and pushing dissimilar pairs apart. See [Self-Supervised Learning](../deep-learning/training-practices/self-supervised-learning.md).
 
@@ -84,6 +96,10 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Diffusion Model** — A generative model that learns to reverse a gradual noise-addition process. See [Diffusion Models](../genai/multimodal/diffusion-models.md).
 
 **DPO (Direct Preference Optimization)** — An alignment method that directly optimizes for human preferences without training a reward model. See [RLHF/DPO](../nlp/fine-tuning/rlhf-dpo.md).
+
+**Deterministic Workflow** — A pattern on the spectrum between fully autonomous and fully deterministic: prompt chaining, DAG-based workflows, state machine agents, and hybrid flows with LLM flexibility at decision points. See [Deterministic Workflows](../genai/agentic-systems/deterministic-workflows.md).
+
+**Domain-Specific RAG** — RAG tuned for specialized corpora (legal, medical, financial, code) with custom embeddings, structure-aware chunking, metadata filtering, and domain-tuned prompts. See [Domain-Specific RAG](../genai/rag/domain-specific-rag.md).
 
 **Dropout** — A regularization technique that randomly zeros neurons during training to prevent co-adaptation. See [Dropout Regularization](../deep-learning/training-practices/dropout-regularization.md).
 
@@ -114,6 +130,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Fine-Tuning** — Adapting a pre-trained model to a specific task by continuing training on domain-specific data. See [Full Fine-Tuning](../nlp/fine-tuning/full-fine-tuning.md).
 
 **Flash Attention** — An IO-aware attention algorithm that reduces memory from $O(N^2)$ to $O(N)$ by tiling. See [Attention Variants](../genai/llm-internals/attention-variants.md).
+
+**Federated / Privacy-Preserving RAG** — RAG that fans out queries to multiple siloed retrieval systems and merges results without centralizing sensitive data, using differential privacy, PII redaction, and access control. See [Federated RAG](../genai/rag/federated-privacy-rag.md).
 
 **FPR (False Positive Rate)** — The fraction of negative examples incorrectly classified as positive. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
 
@@ -148,6 +166,8 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 **Hallucination** — When an LLM generates plausible-sounding but factually incorrect or fabricated information. See [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md).
 
 **HNSW (Hierarchical Navigable Small World)** — An ANN algorithm using a hierarchical graph for fast similarity search. See [Vector Database Comparison](../ml-system-design/comparisons/vector-db-comparison.md).
+
+**Human-in-the-Loop (HITL)** — A pattern that inserts a person at decision points where an agent could make expensive or irreversible mistakes, using tiered autonomy: low-risk auto-executes, medium-risk notifies, high-risk pauses for approval. See [Human-in-the-Loop](../genai/agentic-systems/human-in-the-loop.md).
 
 **Hybrid Search** — Combining keyword (BM25) and semantic (vector) search for better retrieval. See [Hybrid Search](../ml-system-design/search-and-ranking/hybrid-search.md).
 
@@ -271,11 +291,17 @@ Alphabetically sorted glossary of key terms used across the EpochZero site, with
 
 **RAG (Retrieval-Augmented Generation)** — A pattern where LLMs retrieve relevant documents before generating answers. See [RAG Fundamentals](../genai/rag/rag-fundamentals.md).
 
+**RAG Evaluation** — Metrics and diagnostics for RAG systems: retrieval metrics (Recall@k, MRR, NDCG), generation metrics (faithfulness, answer relevance), and the RAGAS framework. See [RAG Evaluation](../genai/rag/rag-evaluation.md).
+
 **Random Forest** — An ensemble of decision trees trained on random subsets of data and features. See [Decision Trees & Random Forests](../ml-fundamentals/supervised-learning/decision-trees-random-forests.md).
 
 **Recall** — The fraction of actual positives correctly identified: $Recall = \frac{TP}{TP + FN}$. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).
 
+**Real-Time RAG / Streaming RAG** — RAG with incremental indexing pipeline (CDC, processing queue, embedding service) and time-weighted retrieval for near-real-time data. See [Streaming / Real-Time RAG](../genai/rag/streaming-real-time-rag.md).
+
 **Recommendation System** — ML systems that suggest relevant items to users based on behavior and preferences. See [Recommendation System](../ml-system-design/case-studies/recommendation-system.md).
+
+**Reflection / Self-Critique** — An agentic pattern where the agent generates output, evaluates it against criteria, and revises before finalizing, either through self-reflection or a separate critic LLM. See [Reflection Patterns](../genai/agentic-systems/reflection-patterns.md).
 
 **Red Teaming** — Adversarial testing of LLMs to discover vulnerabilities, jailbreaks, and unsafe behaviors. See [Red Teaming](../genai/guardrails-safety/red-teaming.md).
 

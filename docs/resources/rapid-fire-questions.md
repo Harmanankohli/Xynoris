@@ -475,93 +475,145 @@ A security attack where adversarial text in the input causes the LLM to ignore i
 
 ---
 
+## RAG & Agentic Systems (8 questions)
+
+**Q76: What is Agentic / Adaptive RAG?**
+
+A RAG system where an LLM agent dynamically decides per query whether to retrieve, which retrieval method to use, how many hops to take, and when to stop. Unlike naive RAG (always retrieve), it adapts to each query — simple questions skip retrieval, complex ones do multi-step search.
+
+[Go deeper](../genai/rag/agentic-rag.md)
+
+**Q77: What is Corrective RAG / Self-RAG?**
+
+RAG with verification layers: grade retrieval quality before generation, grade the answer after generation, and fall back to corrective actions (re-retrieve, web search, or refuse) when quality is low. Self-RAG embeds the grading directly into the LLM via special reflection tokens.
+
+[Go deeper](../genai/rag/corrective-rag.md)
+
+**Q78: What is Conversational / Memory-Augmented RAG?**
+
+Standard RAG treats every query independently. Conversational RAG rewrites queries using conversation history and maintains session memory (short-term, medium-term, long-term) that feeds into retrieval. The extra LLM calls for contextualization are the main cost.
+
+[Go deeper](../genai/rag/conversational-rag.md)
+
+**Q79: What is Cache-Augmented Generation (CAG)?**
+
+CAG skips retrieval by preloading the entire reference corpus into the model's context window and caching its KV representation. No vector DB, embedding pipeline, or chunking needed. Only works when the corpus fits in the context window (~1M tokens).
+
+[Go deeper](../genai/rag/cache-augmented-generation.md)
+
+**Q80: What is the Reflection / Self-Critique pattern in agentic systems?**
+
+The agent generates output, evaluates it against criteria, and revises before finalizing. Self-reflection is cheap but prone to rubber-stamping; a separate critic LLM catches more errors. Use when quality matters more than speed.
+
+[Go deeper](../genai/agentic-systems/reflection-patterns.md)
+
+**Q81: What is Human-in-the-Loop (HITL) in agentic systems?**
+
+Inserting a person at decision points where the agent could make expensive or irreversible mistakes. Production agents use tiered autonomy: low-risk actions auto-execute, medium-risk notify, high-risk pause for approval.
+
+[Go deeper](../genai/agentic-systems/human-in-the-loop.md)
+
+**Q82: What are Deterministic Workflows in agentic systems?**
+
+A spectrum between fully autonomous and fully deterministic: prompt chaining (fixed sequential LLM calls), DAG-based workflows (directed acyclic graph of steps), state machine agents (explicit states with deterministic transitions), and hybrid flows (fixed structure with LLM decision points). More deterministic = easier to test and debug.
+
+[Go deeper](../genai/agentic-systems/deterministic-workflows.md)
+
+**Q83: What are Agent Safety Guardrails?**
+
+Constraints on what an agent can do: token and cost budgets, tool-level permissions, action journaling, sandboxed execution, and human escalation for dangerous operations. Layered defense (multiple independent guardrails) beats any single safety measure.
+
+[Go deeper](../genai/agentic-systems/agent-safety-guardrails.md)
+
+---
+
 ## System Design (15 questions)
 
-**Q76: What are the stages of a recommendation system?**
+**Q84: What are the stages of a recommendation system?**
 
 Candidate generation (retrieve thousands from millions) → pre-ranking (filter to hundreds) → ranking (score with heavy model) → re-ranking (diversity, business logic) → mixing (ads, organic).
 
 [Go deeper](../ml-system-design/case-studies/recommendation-system.md)
 
-**Q77: What is training-serving skew?**
+**Q85: What is training-serving skew?**
 
 When the features or data distribution seen during training differs from what the model sees in production. Causes: different preprocessing, data staleness, or feature computation timing.
 
 [Go deeper](../ml-system-design/framework/data-strategy.md)
 
-**Q78: What is a feature store?**
+**Q86: What is a feature store?**
 
 A centralized system for storing, managing, and serving features for ML models. It ensures consistency between training and serving features and enables feature reuse across teams.
 
 [Go deeper](../ml-system-design/infrastructure/feature-platforms.md)
 
-**Q79: What is A/B testing?**
+**Q87: What is A/B testing?**
 
 An experiment where users are randomly split into control and treatment groups to measure the effect of a change. Requires sufficient sample size, proper randomization, and pre-defined success metrics.
 
 [Go deeper](../ml-system-design/model-serving/ab-testing.md)
 
-**Q80: What is a shadow deployment?**
+**Q88: What is a shadow deployment?**
 
 Running a new model in parallel with the production model, logging its predictions without serving them to users. It allows you to validate the new model on production traffic before switching.
 
 [Go deeper](../ml-system-design/model-serving/serving-architectures.md)
 
-**Q81: What is model monitoring?**
+**Q89: What is model monitoring?**
 
 Tracking model performance, data quality, and system health in production. Key signals: prediction distribution shifts, latency changes, error rate increases, and feature drift.
 
 [Go deeper](../ml-system-design/model-serving/model-monitoring.md)
 
-**Q82: What is the difference between batch, online, and near-real-time inference?**
+**Q90: What is the difference between batch, online, and near-real-time inference?**
 
 Batch: process large datasets periodically (e.g., nightly recommendations). Online: serve predictions in real-time per request (< 100ms). Near-real-time: process data in small batches with low latency (minutes).
 
 [Go deeper](../ml-system-design/model-serving/serving-architectures.md)
 
-**Q83: What is model distillation in the serving context?**
+**Q91: What is model distillation in the serving context?**
 
 Training a smaller, faster model to approximate the behavior of a larger, more accurate model. The smaller model is deployed for serving, reducing latency and cost while preserving most of the quality.
 
 [Go deeper](../deep-learning/training-practices/knowledge-distillation.md)
 
-**Q84: What is a two-tower model?**
+**Q92: What is a two-tower model?**
 
 An architecture for retrieval: one tower encodes the query, the other encodes the candidate. The similarity between tower outputs (dot product or cosine) determines relevance. Enables efficient ANN retrieval.
 
 [Go deeper](../ml-system-design/recommendation-systems/two-tower-models.md)
 
-**Q85: What is point-in-time correctness in feature engineering?**
+**Q93: What is point-in-time correctness in feature engineering?**
 
 When generating training data, features must be computed using only data available before the prediction timestamp. Without this, you introduce future information leakage.
 
 [Go deeper](../ml-system-design/infrastructure/online-offline-consistency.md)
 
-**Q86: What is a model registry?**
+**Q94: What is a model registry?**
 
 A centralized repository for storing trained models with versioning, metadata, and lifecycle management (staging → production → archived). Examples: MLflow Model Registry, Vertex AI Model Registry.
 
 [Go deeper](../ml-system-design/mlops/model-registry.md)
 
-**Q87: What is data parallelism in distributed training?**
+**Q95: What is data parallelism in distributed training?**
 
 Splitting the training data across multiple GPUs, each with a copy of the model. Gradients are synchronized after each step via all-reduce. It scales linearly with GPU count for most models.
 
 [Go deeper](../deep-learning/training-practices/distributed-training.md)
 
-**Q88: What is tensor parallelism?**
+**Q96: What is tensor parallelism?**
 
 Splitting individual model layers across multiple GPUs — e.g., splitting attention heads or feed-forward dimensions. Requires fast interconnect (NVLink) due to frequent communication.
 
 [Go deeper](../genai/inference-optimization/model-parallelism.md)
 
-**Q89: What is pipeline parallelism?**
+**Q97: What is pipeline parallelism?**
 
 Splitting the model into sequential stages, each on a different GPU. Communication happens only at stage boundaries. Introduces pipeline bubbles but works with slower interconnects.
 
 [Go deeper](../genai/inference-optimization/model-parallelism.md)
 
-**Q90: What is experiment tracking?**
+**Q98: What is experiment tracking?**
 
 Logging parameters, metrics, artifacts, and code versions for each training run. It enables reproducibility, comparison across runs, and collaboration. Tools: MLflow, Weights & Biases, Neptune.
 

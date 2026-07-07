@@ -218,6 +218,24 @@ In addition to the core case studies above, spend extra time this week on conten
 
 In addition to the mock schedule below, weave in these advanced GenAI topics during the rest of your study time this week:
 
+**Advanced RAG variants:**
+- [Agentic / Adaptive RAG](../genai/rag/agentic-rag.md) — Agent dynamically decides retrieval strategy per query
+- [Corrective RAG / Self-RAG](../genai/rag/corrective-rag.md) — Verification layers that grade retrieval and generation quality
+- [Conversational RAG](../genai/rag/conversational-rag.md) — Query rewriting and session memory for multi-turn dialogue
+- [Cache-Augmented Generation (CAG)](../genai/rag/cache-augmented-generation.md) — Skip retrieval entirely by preloading corpus into context
+- [Streaming / Real-Time RAG](../genai/rag/streaming-real-time-rag.md) — Incremental indexing and time-weighted retrieval for dynamic data
+- [Federated / Privacy-Preserving RAG](../genai/rag/federated-privacy-rag.md) — Distributed retrieval across data silos with privacy guarantees
+- [Domain-Specific RAG](../genai/rag/domain-specific-rag.md) — Custom embeddings and chunking for specialized corpora
+- [RAG Evaluation & Diagnostics](../genai/rag/rag-evaluation.md) — Metrics and frameworks for RAG quality end-to-end
+
+**Agentic design patterns:**
+- [Reflection & Self-Critique](../genai/agentic-systems/reflection-patterns.md) — Agent evaluates and revises its own output before finalizing
+- [Human-in-the-Loop](../genai/agentic-systems/human-in-the-loop.md) — Tiered autonomy with human approval for high-risk actions
+- [Deterministic Workflows](../genai/agentic-systems/deterministic-workflows.md) — Prompt chaining, DAG workflows, state machines, hybrid flows
+- [Agent Safety & Guardrails](../genai/agentic-systems/agent-safety-guardrails.md) — Token budgets, tool permissions, sandboxed execution
+
+**Production patterns:**
+- [Agentic RAG Production](../genai/production-patterns/agentic-rag-production.md) — Productionizing agent-orchestrated RAG with caching, routing, evaluation, and cost control
 - [MCP & A2A Protocols](../genai/agentic-systems/mcp-a2a-protocols.md) — Model Context Protocol and Agent-to-Agent protocol deep dives
 - [Computer Use Agents](../genai/agentic-systems/computer-use-agents.md) — Agents that interact with GUI environments
 - [Coding Agents](../genai/agentic-systems/coding-agents.md) — AI-assisted software development patterns

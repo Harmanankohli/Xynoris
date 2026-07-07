@@ -18,6 +18,7 @@ Reverse-chronological list of content additions and major updates to EpochZero.
 
 ### New Content
 
+- **13 RAG & Agentic Systems pages**: Added advanced RAG variants (agentic/adaptive RAG, corrective/self-RAG, conversational/memory-augmented RAG, domain-specific RAG, cache-augmented generation, streaming/real-time RAG, federated/privacy-preserving RAG, RAG evaluation & diagnostics) and agentic design patterns (reflection & self-critique, human-in-the-loop, deterministic workflows, agent safety guardrails), plus a capstone on agentic RAG production patterns
 - **39 advanced topic pages**: Added pages across 10 phases covering reasoning models, reinforcement learning, causal inference, state-space models, model compression, data-centric AI, and more
 - **53 pillar-level content pages**: Filled all remaining content gaps (CG-0 through CG-8) across math, ML, deep learning, GenAI, system design, and coding sections
 - **GenAI company guides**: Added GenAI-specific interview sections to all 8 big tech company guides (Google, Meta, Amazon, Apple, Microsoft, Netflix, TikTok, NVIDIA)
