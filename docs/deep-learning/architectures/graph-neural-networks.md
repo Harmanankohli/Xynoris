@@ -44,6 +44,9 @@ $$\bar{m}_i^{(l)} = \text{AGG}^{(l)}(\{m_{j \to i}^{(l)} : j \in \mathcal{N}(i)\
 **3. Update**: Combine aggregated messages with current representation:
 $$h_i^{(l+1)} = \text{UPD}^{(l)}(h_i^{(l)}, \bar{m}_i^{(l)})$$
 
+???+ eli5 "Touchable Explain Like I'm 5"
+    Imagine a group chat. Each person **j** sends a message **m_{j→i}** to person **i**, crafted from what **j** knows (**hⱼ**) and what **i** already knows (**hᵢ**), sometimes also considering the relationship between them (**e_{ij}**). That is the **MSG** step. Then person **i** gathers all incoming messages into one pile — that is **AGG**, the aggregation step, which might sum them up, take the average, or pick the biggest. Finally, person **i** updates their own understanding **hᵢ** by mixing their old view with the pile of messages — that is **UPD**. Repeat this across layers and every node gradually absorbs information from further and further away.
+
 where $\mathcal{N}(i)$ is the set of neighbors of node $i$, and $h_i^{(0)} = x_i$.
 
 ### Graph Convolutional Network (GCN)
@@ -51,6 +54,9 @@ where $\mathcal{N}(i)$ is the set of neighbors of node $i$, and $h_i^{(0)} = x_i
 The simplest and most widely used GNN. The message function is a simple linear transformation, and aggregation is a normalized sum:
 
 $$H^{(l+1)} = \sigma(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(l)} W^{(l)})$$
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    A GCN layer is a two-step recipe. First, multiply the node features **H^(l)** by a weight matrix **W^(l)** — that transforms each node's own description. Then multiply by the normalized adjacency **D̃^{−½} Ã D̃^{−½}** — that mixes each node's transformed features with its neighbors'. The normalization **D̃^{−½}** prevents popular nodes with many connections from drowning out quieter ones. The activation **σ** adds nonlinearity so the model can learn complex patterns. One layer mixes one-hop neighbors; stack layers and you reach further across the graph.
 
 **Variables:**
 - $H^{(l)} \in \mathbb{R}^{N \times d_l}$: Node features at layer $l$
@@ -70,6 +76,9 @@ Instead of fixed normalization, GAT learns attention weights between neighbors:
 
 $$h_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} W^{(l)} h_j^{(l)}\right)$$
 
+???+ eli5 "Touchable Explain Like I'm 5"
+    Instead of treating all neighbors equally, a GAT lets each node play favorites. The formula sums over neighbors **j ∈ N(i)**, but each neighbor's contribution is multiplied by an attention weight **αᵢⱼ** — a percentage between 0 and 1. The weight comes from comparing the transformed features **Whᵢ** and **Whⱼ** through a learned vector **a**. **LeakyReLU** adds a bit of negativity so the model can express "I actively dislike this neighbor." **softmax** across all neighbors makes the percentages add up to 1.
+
 where attention coefficients are computed as:
 
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_k]))}$$
@@ -85,6 +94,9 @@ GAT extends multi-head attention to graphs — each attention head computes inde
 
 GraphSAGE (Sample and Aggregate) uses neighborhood sampling and aggregation functions designed for inductive learning (generalizing to unseen nodes):
 $$h_{\mathcal{N}(i)}^{(l)} = \text{AGG}(\{h_j^{(l)} : j \in \mathcal{S}(i)\})$$
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    Instead of talking to every neighbor, GraphSAGE picks a random sample **S(i)** — like sending a survey to a few friends rather than the whole school. The **AGG** function bundles those sampled responses into one summary **h_{N(i)}** — you can average them, take the max, or even run an LSTM over them. Then the node concatenates that summary with its own features and runs it through a neural network. This sampling trick lets the model scale to massive graphs and generalize to nodes it has never seen during training.
 
 Then it concatenates the aggregated neighbor representation with the node's own features and applies a linear transformation and nonlinearity:
 
@@ -138,6 +150,9 @@ $$H^{(l+1)} = \sigma(\hat{A} H^{(l)} W^{(l)})$$
 
 where $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$ is the normalized adjacency with self-loops.
 
+???+ eli5 "Touchable Explain Like I'm 5"
+    Here is the GCN recipe in one line: transform, mix, activate. The weight matrix **W^(l)** remixes each node's features. The normalized adjacency **Â** spreads each node's new features to its neighbors — but carefully, scaling by the inverse square root of both nodes' degrees so popular nodes do not dominate. The activation **σ** adds nonlinear juice. Stack a few of these layers and each node's representation gradually absorbs context from wider and wider neighborhoods.
+
 **Variables:**
 - $\hat{A} \in \mathbb{R}^{N \times N}$: Normalized adjacency matrix
 - $H^{(l)} \in \mathbb{R}^{N \times d_l}$: Node feature matrix at layer $l$
@@ -150,6 +165,9 @@ GAT computes a normalized attention weight for each neighbor using a learned att
 
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_k]))}$$
 
+???+ eli5 "Touchable Explain Like I'm 5"
+    Each neighbor pair gets a score by concatenating their transformed features **Whᵢ** and **Whⱼ**, squeezing them through the learned vector **a**, and passing through **LeakyReLU** to keep small negative values. Then **exp** and **softmax** turn those raw scores into percentages that add to 1. The result: node **i** pays more attention to neighbors that are more relevant to its task, and less to the rest.
+
 This self-attention over neighbors lets each node focus on the most relevant connections:
 
 ### Weisfeiler-Leman (WL) Test
@@ -161,6 +179,9 @@ The 1-WL test iteratively refines node labels by aggregating neighbor labels. A 
 Each GNN variant has a distinct parameter count based on its architecture:
 
 $$\text{GCN: } d_l \times d_{l+1}$$
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    A GCN layer is lean: it only needs one weight matrix with **d_l × d_{l+1}** parameters — the cost of transforming each node's features from the input dimension to the output dimension. The neighbor mixing is free because the adjacency matrix is precomputed. That is why GCNs scale well to large graphs.
 
 GAT adds extra parameters for the learned attention mechanism:
 

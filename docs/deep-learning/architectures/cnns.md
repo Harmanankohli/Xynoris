@@ -74,6 +74,9 @@ ResNets introduced skip connections that solve the degradation problem in deep n
 
 $$y = F(x, \{W_i\}) + x$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A ResNet block says: "Before I try to transform the input, let me just pass it through unchanged — that is the **+ x** part — and then add whatever improvements I can on top." The function **F(x)** only needs to learn the difference between what the input is and what it should be. If the best thing to do is nothing, **F(x)** just learns to output zero, and the input passes through unchanged. This skip connection creates a highway for gradients, which is why ResNets can be trained with hundreds of layers without the signal dying out.
+
 where $F(x)$ is the learned residual mapping. Instead of learning the full mapping $H(x)$, the network learns the residual $F(x) = H(x) - x$. If identity is optimal, the network can easily learn $F(x) = 0$.
 
 ## Key Equations
@@ -83,6 +86,9 @@ where $F(x)$ is the learned residual mapping. Instead of learning the full mappi
 For a single filter $W$ with bias $b$ applied to input $X$:
 
 $$Y[i, j] = b + \sum_{c=0}^{C_{in}-1} \sum_{m=0}^{k_h-1} \sum_{n=0}^{k_w-1} W[c, m, n] \cdot X[c, \, s \cdot i + m, \, s \cdot j + n]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a tiny magnifying glass with a grid of numbers on it — that is your filter **W**. You slide it across a photo **X**, and at each spot you multiply overlapping numbers and add them all up, plus a bias **b**. The triple sum over **c**, **m**, and **n** means you are looking across every color channel and every position inside the filter window. The stride **s** controls how far you hop each time. The result is a single number **Y[i, j]** in the output feature map — one "yes, I found that pattern here" signal.
 
 **Variables:**
 - $X[c, h, w]$: Input activation at channel $c$, position $(h, w)$
@@ -98,6 +104,9 @@ The output spatial dimensions shrink predictably based on the input size, kernel
 
 $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The output size formula **H′ = ⌊(H + 2p − k) / s⌋ + 1** tells you how many spots the magnifying glass can visit. The original height **H** gets padded by **p** on each side, then the filter of size **k** eats up **k − 1** pixels at a time, and the stride **s** says how far to jump. The floor division means any leftover pixels that are too small for a full hop get discarded. This is why a 224×224 image shrinks to 112×112 after a stride-2 convolution.
+
 **Variables:**
 - $H$: Input height
 - $p$: Padding
@@ -110,6 +119,9 @@ Each convolutional layer adds a specific number of trainable parameters based on
 
 $$\text{Params} = C_{out} \times (C_{in} \times k_h \times k_w + 1)$$
 
+???+ eli5 "Touchable Explain Like I'm 5"
+    Every filter has **C_in × k_h × k_w** weight numbers — one for each color channel and each pixel in the window — plus **1** bias. That gives one filter's worth of parameters. Multiply by **C_out** because you have that many filters, each looking for a different pattern. That is the total price in learnable numbers for the layer. Even though the filter slides over thousands of positions, the same weights are reused everywhere — that is weight sharing, and it is what makes CNNs efficient.
+
 The receptive field then grows with each additional layer:
 
 ### Receptive Field Growth
@@ -117,6 +129,9 @@ The receptive field then grows with each additional layer:
 After $L$ layers with kernel size $k$:
 
 $$RF_L = 1 + L \times (k - 1)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each layer widens the window the network can see. A single 3×3 filter sees a 3×3 patch — that is a receptive field of **1 + 1×(3−1) = 3**. Stack two 3×3 layers and the second layer sees through the first, expanding the view to **1 + 2×(3−1) = 5**. The formula **RF_L = 1 + L×(k−1)** captures this: every new layer adds **k−1** to the window. Pooling layers with stride 2 accelerate this growth even faster.
 
 With stride-2 pooling every $N$ layers, the receptive field grows much faster.
 

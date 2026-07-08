@@ -37,11 +37,17 @@ $$\text{Attention}(Q, K, V) = \sum_i \alpha_i v_i$$
 
 The weights $\alpha_i$ come from comparing each query against each key, and the sum blends the values accordingly. Different attention variants compute this compatibility differently.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a librarian helping you find information. You hand over a search query **Q** describing what you need. The library has books labeled with subject keys **K**, and inside each book are the actual pages of content **V**. The librarian compares your query to every book's subject label, figures out how relevant each book is, and then hands you a blended summary pulled from all the books — weighted by relevance. The formula **Attention(Q, K, V)** = sum of **αᵢvᵢ** does exactly this: **αᵢ** measures how well your query matches each key, and **vᵢ** is the content you retrieve from that position. This is why attention beats a single summary vector — you get a custom blend every time.
+
 ### Dot-Product Attention
 
 The most common variant, used in Transformers:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two people at a party try to find out who has what they need. Each person holds a name tag **Q** (what they want) and a label **K** (what they offer). They walk around comparing name tags: each pair shakes hands and gets a handshake score — that is **QKᵀ**. But when there are many people, these scores can get really big, so we divide by the square root of the key dimension **√dₖ** to keep things balanced. Then **softmax** turns those scores into percentages that add up to 1. Finally, you take a weighted blend of what each person actually has (**V**), and that is the result. The division by **√dₖ** prevents the percentages from becoming too extreme, which would make learning stuck.
 
 **Matrix dimension walkthrough** for a single head:
 
@@ -80,6 +86,9 @@ We normalize these scores across all encoder positions with a softmax to get the
 
 $$\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_k \exp(e_{ik})}$$
 
+???+ eli5 "/tiny Explain Like I'm 5"
+    Instead of a simple handshake, think of a judge scoring a talent show. The decoder holds a question **s_{i-1}** about what it needs. Each encoder position holds a candidate answer **h_j**. The judge runs both through a small neural network — that is **W_a** and **U_a** — and squashes the result with **tanh** to get a raw score **e_{ij}**. Then **softmax** turns those scores into percentages that add up to 1, giving you **α_{ij}**, the attention weight. The bigger the weight, the more the decoder borrows from that encoder position.
+
 **Variables:**
 - $s_{i-1}$: Decoder state at step $i-1$ (the query)
 - $h_j$: Encoder state at position $j$ (the key)
@@ -106,6 +115,9 @@ Self-attention is when $Q$, $K$, and $V$ all come from the same sequence:
 
 $$Q = XW^Q, \quad K = XW^K, \quad V = XW^V$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A classroom of students all sit in a circle. Each student has a question **Q**, a label **K**, and something to share **V**. Everyone compares their question to everyone else's label — including their own. The projection matrices **W^Q**, **W^K**, and **W^V** are like three different pairs of glasses: they let the same input **X** be viewed as a question, a label, or a contribution. Because all three come from the same sentence, every word can look at every other word and pull in relevant context — that is the power of self-attention.
+
 Each position in the sequence attends to every other position (including itself). This allows the model to capture long-range dependencies directly, without passing information through intermediate positions.
 
 **Self-attention in the encoder**: Bidirectional — every position can attend to every other position.
@@ -117,6 +129,9 @@ Each position in the sequence attends to every other position (including itself)
 Cross-attention is when $Q$ comes from one sequence and $K$, $V$ come from another:
 
 $$Q = YW^Q \quad (\text{from decoder}), \quad K = XW^K, \quad V = XW^V \quad (\text{from encoder})$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine two teams on a game show. The decoder team has questions **Q** generated from the output it is building, projected through **W^Q**. The encoder team holds the answers **K** and **V** from the input it already processed, projected through **W^K** and **W^V**. Cross-attention lets the decoder's questions query the encoder's answers directly — that is how a translator decides which source word matters when generating each target word.
 
 This is how the decoder "reads" the encoder output. The decoder queries the encoder's key-value pairs, retrieving relevant information for each generation step.
 
@@ -142,6 +157,9 @@ $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)
 Each head computes its own attention using separate learned projections:
 
 $$\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of one person doing all the analysis, imagine a panel of **h** specialists. Each specialist gets their own view of the problem through their personal projection matrices **W_i^Q**, **W_i^K**, and **W_i^V** — like different reading glasses. Each head computes attention independently and produces a different slice of insight. Then **Concat** stacks all those slices together, and a final projection **W^O** blends them into one unified answer. This lets the model track syntax, meaning, and position all at once, rather than forcing everything through a single lens.
 
 **Multi-head dimensions:**
 ```text
@@ -183,6 +201,9 @@ The core attention equation computes a weighted sum where the weights come from 
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a radio dial and many stations. Your query **Q** is the frequency you tune to, each key **K** is a station's frequency, and each value **V** is the song that station plays. You measure how close your frequency is to each station's — that is **QKᵀ** — and divide by **√dₖ** so no station dominates just because the signal is loud. **softmax** turns those closeness scores into dial positions between 0 and 1, and you mix the songs accordingly. The result is a custom playlist built from the most relevant stations.
+
 In per-position form, this gives the attention weight from query position $i$ to key position $j$:
 
 ### Attention Score Computation
@@ -190,6 +211,9 @@ In per-position form, this gives the attention weight from query position $i$ to
 This computes the normalized similarity between each query and every key:
 
 $$\alpha_{ij} = \frac{\exp(q_i^T k_j / \sqrt{d_k})}{\sum_{l=1}^{n} \exp(q_i^T k_l / \sqrt{d_k})}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Zoom into one person in the crowd. That person's query **qᵢ** shakes hands with every other person's key **kⱼ**, and each handshake produces a raw score **qᵢᵀkⱼ / √dₖ**. We push each score through **exp** to make negatives vanish and positives pop, then divide by the sum of all **exp** scores so the weights **αᵢⱼ** add up to exactly 1. The result is a neat percentage: how much attention position **i** pays to position **j**.
 
 **Variables:**
 - $q_i$: Query vector for position $i$
@@ -206,11 +230,17 @@ $$o_i = \sum_{j=1}^{n} \alpha_{ij} v_j$$
 
 where $\alpha_{ij}$ depends on the query from the decoder position $i$ and all encoder keys.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    After the percentages are set, you blend the actual content. Each value **vⱼ** is a piece of information, and its weight **αᵢⱼ** says how much to include. The output **oᵢ** is the final cocktail: every ingredient contributes in proportion to how relevant it is. That is why cross-attention lets the decoder cherry-pick the right pieces from the encoder — the weights decide who gets poured in and how much.
+
 ### Number of Attention Parameters
 
 The total parameter count comes from all the projection matrices:
 
 $$\text{Params} = h \times (d_{\text{model}} \times d_k + d_{\text{model}} \times d_k + d_{\text{model}} \times d_v) + d_{\text{model}}^2$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every head needs three projection matrices — one each for **Q**, **K**, and **V** — plus a final output matrix **W^O** that stitches the heads back together. With **h** heads and model dimension **d_model**, the count is **h** copies of three small matrices, plus one big square matrix. When **d_k = d_v = d_model / h**, this simplifies to about **4 × d_model²** parameters — a compact footprint for a mechanism that lets every token talk to every other token.
 
 For $d_k = d_v = d_{\text{model}} / h$: simplifies to $4 d_{\text{model}}^2$ (three input projections + one output projection).
 
