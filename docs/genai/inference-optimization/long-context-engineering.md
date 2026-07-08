@@ -64,6 +64,9 @@ $$\alpha = \frac{128000}{4096} = 31.25$$
 
 Positions 0-128K map to 0-4K. The model never sees a position beyond its training range.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a ruler that only goes up to 4 inches. You need to measure a 128-inch hallway. **Position Interpolation** simply scales everything down so 128 inches fits onto your 4-inch ruler — every inch on the ruler now represents 32 real inches. The problem: two adjacent tiles on the floor that are 1 inch apart now map to the same tiny mark on your ruler, so the model can barely tell them apart.
+
 **Problem**: Uniform compression degrades high-frequency (local) information. If two adjacent tokens at position $i$ and $i+1$ are mapped to the same or nearly-same position, the model loses local resolution. PI requires ~1000 steps of fine-tuning to recover.
 
 #### NTK-Aware Scaling
@@ -79,6 +82,9 @@ where $\alpha = L_{\text{target}} / L_{\text{train}}$.
 **Why it works**: High-frequency dimensions (which encode fine-grained position differences) are mostly unchanged. Low-frequency dimensions (which encode global position) get compressed less aggressively than in PI. The result: the model retains local coherence while gaining long-range coverage.
 
 **Advantage**: Can be applied without fine-tuning (though fine-tuning helps). Many LLaMA-3 extensions use NTK scaling as the starting point.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of RoPE as a set of gears spinning at different speeds. **High-frequency** gears spin fast — they track whether two words are right next to each other. **Low-frequency** gears spin slowly — they tell you roughly where you are in the whole book. **NTK scaling** leaves the fast gears alone (keeping local detail sharp) but stretches the slow gears so you can cover a much longer book without the gears jamming.
 
 #### YaRN (Yet another RoPE extensioN)
 
@@ -102,6 +108,9 @@ The attention logits are divided by $t$:
 
 $$\text{Attn} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    When you stretch a rubber band, it gets stiffer and harder to pull. Similarly, stretching the position encoding makes attention scores more spread out — the model becomes less confident about which positions matter. The **temperature** **t** is a knob that loosens the rubber band again, scaling attention back to its natural sharpness so the model can focus clearly even across a much longer context.
+
 3. **Minimal fine-tuning**: YaRN achieves good results with as few as 400 steps of fine-tuning. The frequency blending preserves most of the model's existing behavior.
 
 #### ALiBi (Attention with Linear Biases)
@@ -111,6 +120,9 @@ Instead of adding position information to the embeddings, ALiBi biases the atten
 $$\text{Attn}(q_i, K) = \text{softmax}\left(\frac{q_i K^T}{\sqrt{d_k}} - m \cdot (i - j)\right)$$
 
 where $m$ is a head-specific slope.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you are standing in a long hallway. The closer someone is to you, the louder they sound. **ALiBi** adds a penalty to the attention score that grows with distance — like sound fading with a fixed slope **m**. Each attention head uses a different slope: one head listens to nearby people, another hears across the whole hall. Because the bias is just distance, it works no matter how long the hallway grows.
 
 **Key property**: ALiBi naturally extends to any context length — it's an *extrapolation* method, not an *interpolation* method. The bias is a function of *distance*, not *absolute position*. A model trained at 2K can handle 128K without any modification.
 
@@ -291,6 +303,9 @@ $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = se
 **Example** (LLaMA 3.1 405B, $N = 1M$):
 
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = 516 \text{ GB}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a library where every word you read leaves a sticky note on a shelf. For a 1-million-word book, the sticky notes alone weigh **516 gigabytes** — heavier than a whole rack of GPU memory. That is why you cannot just throw a massive document at a single GPU and hope it works; you need clever compression or extra GPUs to handle all those notes.
 
 **YaRN temperature correction**:
 

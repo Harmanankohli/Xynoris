@@ -217,6 +217,9 @@ graph TD
 
 $$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time}} = \frac{\sum_i \text{tokens}_i}{T}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a factory conveyor belt producing toy cars. **Throughput** is the total number of cars that come off the belt divided by the hours the factory was running. If you cram more cars onto the belt at once (bigger batch) and keep the belt running non-stop (continuous batching), you push out more cars per hour — that is higher throughput.
+
 **Effective cost per token:**
 
 $$\text{Cost/token} = \frac{\text{GPU cost/hour} \times \text{num\_GPUs}}{\text{Throughput (tokens/sec)} \times 3600}$$
@@ -234,6 +237,9 @@ PagedAttention eliminates internal fragmentation (typically 60-80% waste with co
 **TTFT decomposition:**
 
 $$\text{TTFT} = T_{\text{queue}} + T_{\text{prefill}} + T_{\text{scheduling}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    When you walk into a coffee shop, the time before you get your first sip has three parts: the **queue** wait (**T_queue**), the barista making the drink (**T_prefill**), and the hand-off moment where they call your name (**T_scheduling**). To make your coffee arrive faster, you can shorten the line, speed up the barista, or streamline the hand-off — all three matter.
 
 Time-to-first-token decomposes into queue wait, prefill compute, and scheduling overhead.
 

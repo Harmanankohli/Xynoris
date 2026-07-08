@@ -102,6 +102,9 @@ The effective speedup of speculative decoding depends on the acceptance rate $\a
 
 $$\text{Speedup} \approx \frac{k \cdot \alpha + 1}{1 + c \cdot k}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a relay race where the **draft runner** (**k** runners) sprints ahead carrying a baton, and the **anchor runner** (the expensive model) checks each hand-off. If the draft runners are good (**high alpha**), most hand-offs succeed and you win big. If they stumble often (**low alpha**), the anchor spends more time fixing mistakes than running. The small cost **c** is the draft runners' salary — cheap compared to the anchor's, but not free.
+
 where $c$ is the ratio of draft model cost to target model cost (typically 0.01–0.1 for a small draft), and the $+1$ accounts for the token generated on rejection or after all $k$ are accepted.
 
 Key tradeoffs:
@@ -135,11 +138,17 @@ In practice, serving frameworks like vLLM implement speculative decoding at the 
 **Acceptance probability**:
 $$P(\text{accept } x_i) = \min\left(1, \frac{p(x_i \mid x_{<i})}{q(x_i \mid x_{<i})}\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A junior typist (**draft model**) rushes through a sentence and hands it to a senior editor (**target model**). The editor compares each word to what they would have written. If the junior's word is the same, it stays. If it is different, the editor **rejects** it and writes their own. The acceptance probability says: the more the junior's guess matches the editor's, the more words you keep — and the fewer times the editor has to type from scratch.
+
 **Resampling distribution on rejection**:
 $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x'} \max(0, p(x') - q(x'))}$$
 
 **Expected accepted tokens per round**:
 $$\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{k+1}}{1 - \alpha}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Flip a biased coin that lands heads with probability **alpha**. How many heads do you expect before the first tail in **k+1** flips? That is exactly what this formula answers. A higher **alpha** means more heads (more accepted tokens) before a rejection, so each round produces more output — the sweet spot of speculative decoding.
 
 where $\alpha$ is the per-token acceptance rate (assuming it's constant across positions).
 

@@ -287,6 +287,9 @@ $$\text{Cost per request} = \frac{C_\text{prefill}}{N_\text{sharing}} \times \fr
 
 Where $N_\text{sharing}$ is the number of requests sharing the prefix. As $N_\text{sharing} \to \infty$, the prefill cost per request approaches zero (only decode cost remains).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a restaurant that serves the same appetizer to every table. Instead of cooking a new plate each time, the chef prepares **one big platter** and serves everyone from it. The more tables share that platter (**N_sharing** goes up), the less it costs per person. Eventually the appetizer cost per diner is basically zero — you only pay for the main course (**C_decode**) each person orders.
+
 **Cache hit rate requirement for benefit:**
 
 $$R_\text{hit} \times \text{TTFT}_\text{cached} + (1 - R_\text{hit}) \times \text{TTFT}_\text{miss} < \text{TTFT}_\text{no cache}$$
@@ -296,6 +299,9 @@ For prefix caching to break even on latency, the hit rate must exceed:
 $$R_\text{hit} > \frac{\text{TTFT}_\text{no cache} - \text{TTFT}_\text{cached}}{\text{TTFT}_\text{miss} - \text{TTFT}_\text{cached}}$$
 
 If TTFT_no_cache = 10s, TTFT_cached = 0.1s, TTFT_miss = 10.1s, the breakeven is $R > 0.98$ — meaning simpler approaches (which miss on small prefix changes) can actually hurt latency.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a librarian who finds your book in **0.1 seconds** when it is on the right shelf, but takes **10 seconds** when she has to search from scratch. If the book is on the right shelf only **98 %** of the time, the rare misses cost so much time that you might as well not bother with the shelf system. That is why your prefix cache needs a **very high hit rate** to actually speed things up.
 
 **Radix tree storage efficiency:**
 

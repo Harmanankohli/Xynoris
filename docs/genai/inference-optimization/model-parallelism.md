@@ -80,6 +80,9 @@ Shards individual weight matrices across GPUs. For a linear layer $Y = XW$, spli
 
 $$W = [W_1 | W_2], \quad Y = X[W_1 | W_2] = [XW_1 | XW_2]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture two students each holding half of a long multiplication worksheet. Student 1 works on columns 1-6, student 2 on columns 7-12. They both get the same input (**X**) and finish their half independently. Then they tape their answers together to form the full result. That is **tensor parallelism** — splitting one big matrix into slices that different GPUs compute in parallel, then combining the pieces.
+
 Each GPU computes its shard independently, then results are concatenated. For attention, the heads are naturally parallel — each GPU handles a subset of attention heads.
 
 **Megatron-LM style TP for a Transformer block:**
@@ -117,6 +120,9 @@ Assigns consecutive layers to different GPUs. GPU 0 gets layers 0-7, GPU 1 gets 
 $$\text{Pipeline efficiency} = \frac{m}{m + p - 1}$$
 
 where $m$ is the number of micro-batches and $p$ is the number of pipeline stages. With $m=32$ and $p=4$: efficiency = $32/(32+3) = 91\%$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a four-station assembly line where each station has one worker. The first worker starts building while workers 2, 3, and 4 stand idle. That idle time is the **bubble**. By feeding **32 small batches** instead of one big one, the line fills up fast and the idle time shrinks to almost nothing — like pouring 32 small cups instead of one giant bucket so every station stays busy.
 
 **When to use:** Inter-node (across machines). PP tolerates lower bandwidth since each stage only sends activations (not gradients) to the next stage. One forward pass sends ~$B \times S \times d$ bytes per layer transition.
 
@@ -167,6 +173,9 @@ $$\text{Volume}_{\text{AllReduce}} = 2 \cdot \frac{N-1}{N} \cdot |\text{params}|
 **ZeRO-3 memory per GPU (N GPUs):**
 
 $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}{N} + M_{\text{activation}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a class project where each student used to print the whole textbook. With **ZeRO-3**, each student prints only **1/N** of the book (parameters, gradients, optimizer) and borrows the rest from neighbours when needed. The only thing that stays fully on every desk is the workspace (**activations**) — like the notebook where each student does their own scratch work.
 
 **Pipeline bubble fraction:**
 
