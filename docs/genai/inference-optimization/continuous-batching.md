@@ -110,6 +110,9 @@ These are fundamentally different computation phases:
 
 $$\text{Arithmetic intensity}_{\text{decode}} = \frac{2BS \cdot d}{B \cdot S \cdot d \cdot 2 \text{ bytes}} \approx \frac{1}{\text{bytes}} \ll \text{GPU peak ratio}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a chef who must open the entire pantry (**HBM**) to grab one ingredient, chop it once, then put everything back — just to repeat the process for the next ingredient. That is **decode**: for every single token the model generates, it reads the full **KV cache** and **weights** from memory but performs only a tiny matrix-vector multiply. The ratio of useful chopping (**FLOPs**) to pantry trips (**bytes loaded**) is about **1–2**, far below the GPU's ideal of 150+. That is why decode is memory-bound: the GPU is waiting on the pantry door, not sharpening its knives.
+
 This low arithmetic intensity is why decode is memory-bound — the GPU spends most of its time waiting for data, not computing.
 
 ### Chunked Prefill
@@ -199,6 +202,9 @@ With high variance in sequence lengths, $\eta$ can be as low as 0.2-0.3.
 $$\text{TTFT} = \frac{P \cdot 2 \cdot \text{params}}{C_{\text{GPU}}} + \text{queueing delay}$$
 
 where $P$ is prompt length in tokens. Chunked prefill reduces the first term by processing $P$ in chunks.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Time to first token** is like how long a reader waits before the writer hands them the first page. The longer the prompt **P**, the more math the GPU must do before writing a single output word. If **P** is 2000 tokens on a 70B-parameter model, the prefill math alone can take seconds. **Chunked prefill** splits that 2000-token prompt into smaller pieces — say 512 tokens each — and interleaves them with other requests, so nobody waits too long for their first page.
 
 **Decode throughput (memory-bound):**
 

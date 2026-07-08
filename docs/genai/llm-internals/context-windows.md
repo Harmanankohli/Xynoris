@@ -185,25 +185,36 @@ graph LR
 
 $$\text{FLOPs} = O(N^2 d), \quad \text{Memory} = O(N^2) \text{ (standard)}, \quad O(N) \text{ (Flash)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine every person in a room shaking hands with every other person. If there are **N** people, that's **N²** handshakes. Self-attention does the same thing — every token "shakes hands" (computes a score) with every other token, giving **N²** work. Flash Attention is clever: it still does **N²** work but never stores the full handshake list at once — it computes chunks on the fly and throws them away, keeping memory at **O(N)**. That's why long contexts are possible with Flash Attention even though the compute is still quadratic.
+
 **Position interpolation scaling factor**:
 
 $$\alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a ruler that only goes up to 12 inches. You need to measure a 36-inch shelf. Position interpolation says: "just squish — call 36 inches '12 inches' by dividing every measurement by **α = 3**." Every position gets scaled down so that the new maximum **L_target** fits into the old range **L_train**. The model already learned patterns for positions 0-4K, so by compressing positions 0-32K into that same 0-4K range, the model can still recognize positional patterns — they're just denser. The trade-off is that local detail gets a bit blurry since positions that were far apart are now squeezed closer.
 
 **YaRN temperature correction**:
 
 $$t = 0.1 \ln(\alpha) + 1$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    When you stretch a model's context window with position interpolation, the attention scores become slightly "off" — like tuning a guitar string tighter than normal. The temperature **t** compensates for this drift. If **α** is large (you extended context a lot), **t** grows a little, which softens the attention distribution so the model doesn't get overconfident or underconfident. The formula **0.1 ln(α) + 1** is a small, calibrated nudge: at **α = 8** (extending from 4K to 32K), **t ≈ 1.21** — just enough to keep attention well-calibrated without a full retrain.
+
 **Sliding window effective context**:
 
 $$L_{\text{eff}} = l \times w$$
 
-where $l$ is the number of layers and $w$ is the window size.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a game of telephone. Each person (layer) can only whisper to the **w** people directly next to them (sliding window). But after **l** rounds of whispering, the message has traveled through **l × w** people total. So even though each layer only sees a small window **w**, stacking **l** layers gives an effective reach of **L_eff = l × w**. With 32 layers and a window of 4,096 tokens, the model can theoretically "see" 131K tokens — not directly, but through层层 propagation across layers. The catch is that information can fade or distort as it hops through many layers.
 
 **KV-cache memory at context length $N$**:
 
 $$M_{\text{kv}} = 2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times N \times b$$
 
-The KV-cache memory grows linearly with sequence length, number of layers, and batch size.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're keeping a notebook for every student in a class. Each student (batch **b**) has a notebook for each layer (**L**), and each notebook has **n_kv_heads** pages, each page holding **d_head** numbers for keys and another set for values (**× 2**). As the sequence grows longer (**N**), you need more pages. So the total notebook space **M_kv** is everything multiplied together: layers × heads × dimensions × sequence length × batch size. This is why long sequences with big batches eat up GPU memory — the notebook grows linearly with every axis.
 
 ## Code Implementation
 

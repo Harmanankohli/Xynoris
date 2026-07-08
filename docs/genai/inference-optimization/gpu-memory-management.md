@@ -53,6 +53,9 @@ $$\text{KV cache per token} = 2 \times L \times h_{kv} \times d_{head} \times \t
 
 The factor of 2 is for K and V. For MHA ($h_{kv} = h_q$), this equals $4 \times L \times d \times \text{bytes}$. For GQA models, $h_{kv} \ll h_q$ and the KV cache is much smaller.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a hotel where every guest (token) gets a filing cabinet in their room. Each cabinet has **L** drawers (layers), and each drawer stores two folders — one for keys **K** and one for values **V** — each **d_head** inches wide and **bytes** thick. The factor **2** accounts for both folders. Multiply it all out and you get the size of one guest's cabinet. For a 70B model with 80 layers, each cabinet is about 0.32 MB. Stack 32 guests (batch size 32) with 2048-length stays and you need 21 GB just for filing cabinets — often more than the hotel building itself (model weights).
+
 **Concrete example — Llama-3-70B (GQA: $h_q=64$, $h_{kv}=8$, $d_{head}=128$):**
 - $L = 80$ layers, $h_{kv} = 8$, $d_{head} = 128$, FP16
 - Per token: $2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$ bytes $\approx 0.32$ MB
@@ -119,6 +122,9 @@ graph LR
 The maximum batch size is constrained by:
 
 $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_{\text{KV per token}} \times S_{\max}}$$
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    Think of the GPU's memory as a fridge. The model weights take up a fixed shelf. Framework overhead is the door seal and lightbulb — small but always there. What remains is the empty shelf where you stack KV-cache trays (one tray per request). Each tray's size grows with the sequence length **S_max**. You divide the free space by one tray's footprint and that gives **B_max** — the maximum number of concurrent guests you can serve. Longer guests (longer sequences) mean fewer can fit.
 
 **Example — Llama-3-70B on A100-80GB (INT4 weights):**
 - GPU memory: 80 GB

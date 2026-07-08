@@ -148,19 +148,29 @@ Force the output to conform to a grammar or JSON schema:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a voting board where each candidate **v** has a score **z_v**. Raw scores can be wildly different — one candidate might have 10 points, another 2. Dividing all scores by **temperature T** changes how competitive the race is. At **T = 0.5**, scores are magnified and the winner dominates (confident, deterministic). At **T = 1.0**, it's the natural race. At **T = 2.0**, scores are compressed and longshots get a real chance (creative, random). Softmax then converts these scaled scores into vote percentages that sum to 1. The temperature knob lets you tune between "play it safe" and "take a risk."
+
 **Top-p nucleus selection**:
 
 $$V_p = \arg\min_{V'} \left| V' \right| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p, \quad V' = \{v : P(v) \geq P(v_{k})\}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a talent show where judges rank contestants by score. Top-p says: "keep adding contestants to the lineup until their combined scores reach **p**% of the total (say 90%), then cut everyone else." If one contestant dominates with 95%, only they make the cut (**V_p** is tiny). If scores are evenly spread, many contestants qualify. This adapts automatically — when the model is confident, the nucleus is small; when unsure, it's larger. Top-p = 0.9 means "I'll only consider tokens that together cover 90% of the probability."
 
 **Speculative decoding acceptance probability**:
 
 $$P(\text{accept token } x) = \min\left(1, \frac{P_{\text{target}}(x)}{P_{\text{draft}}(x)}\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A fast student (draft model) guesses answers on a quiz. The teacher (target model) checks each answer. If the teacher agrees — the draft gave **x** with probability **P_draft(x)** and the teacher would have too — the answer is accepted. If the teacher's confidence **P_target(x)** is lower than the draft's, we accept with probability **P_target/P_draft** (a coin flip weighted by agreement). If the teacher disagrees entirely, we reject and resample. This ensures the final answers follow the teacher's distribution exactly — the draft just speeds things up without changing quality.
+
 **Expected tokens per speculative step**:
 
 $$\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
 
-where $\alpha$ is the per-token acceptance rate and $\gamma$ is the speculation length.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Suppose you flip a biased coin **γ** times — heads means "accepted." The expected number of heads before the first tails follows a geometric series. Here **α** is the chance each token is accepted, and **γ** is how many tokens you guess ahead. If **α = 0.8** and **γ = 4**, on average you get about 3.4 accepted tokens per speculative step instead of 1. The formula **(1 - α^{γ+1}) / (1 - α)** sums the geometric series: each additional guess adds **α^k** expected tokens. Higher acceptance rates or longer speculation windows mean more free tokens per step.
 
 ## Comparison Table
 

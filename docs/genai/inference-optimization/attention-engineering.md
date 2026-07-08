@@ -53,6 +53,9 @@ $$P_{\text{new}} = \text{diag}(l_{\text{old}} / l_{\text{new}})^{-1} P_{\text{ol
 
 where $m$ is the running max and $l$ is the running sum of exponentials. This guarantees numerical stability and exact (up to floating-point) results.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a teacher grading papers one desk at a time instead of spreading all 500 papers across the floor. She keeps a running tally on a clipboard: the highest score **m** so far and the total of all adjusted scores **l**. When she picks up a new stack of papers, she adjusts her running totals using **m_new** and **l_new** so the final grade is exactly the same as if she had graded them all at once. That is what the online softmax trick does — it lets the GPU process attention in small blocks **B_r** and **B_c** without ever dumping the full N×N score matrix to slow memory. The result: the same math, but **40× fewer round-trips** to HBM.
+
 **HBM access reduction**:
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{FA-1: } O\left(\frac{N^2 d^2}{M}\right)$$
@@ -119,6 +122,9 @@ Full attention is $O(N^2)$. Sparse patterns reduce this by only computing a subs
 Each token attends to a fixed window of $w$ neighbors:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w]}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine reading a very long sentence but only looking at the five words to your left and five to your right. You skip everything else. That is **sliding window attention** — each word **q_i** only looks at keys **K** within a window of width **w**, not the whole sentence. The cost drops from quadratic **O(N²)** to linear **O(N·w)**. With 32 transformer layers and a window **w = 4096**, the model effectively sees 131K tokens because information hops layer by layer, like a message passed along a chain of people.
 
 - **Complexity**: $O(N \cdot w)$ — linear in $N$ for fixed $w$.
 - **Effective context**: Information propagates across layers. With 32 layers and $w = 4096$, effective context is $32 \times 4096 = 131K$ tokens.
@@ -202,6 +208,9 @@ graph LR
 ```
 
 **Memory per GPU**: $O(N/P)$ — linear scaling. For $N = 1M$ and $P = 8$, each GPU holds $125K$ tokens worth of KV-cache.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a relay race where eight runners each carry a portion of a giant story. Each runner **GPU_i** writes its own chapter **Q_i**, then passes its reference notes **K_i, V_i** to the next runner in the circle. Every time a runner receives new notes, they compare them to their own chapter and update the story summary. By the time the notes circle back, each runner has seen every chapter — but no single runner had to hold the entire story. With **P = 8** GPUs, each one stores only **N/P** tokens, letting you serve sequences of a million tokens or more.
 
 **Used by**: Gemini 1.5 Pro (1M context), internal Google infrastructure.
 
