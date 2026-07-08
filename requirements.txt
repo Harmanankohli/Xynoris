@@ -1,0 +1,5 @@
+mkdocs-material[imaging]>=9.5
+mkdocs-awesome-pages-plugin
+mkdocs-minify-plugin
+mkdocs-glightbox
+pymdown-extensions
