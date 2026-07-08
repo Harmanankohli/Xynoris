@@ -107,6 +107,9 @@ $$H_t = -\sum_{v \in V} P(v | x_{<t}) \log P(v | x_{<t})$$
 
 High entropy indicates the model is uncertain, which correlates with hallucination risk.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine the model is choosing the next word. If it is sure — say, 90% confident it should be "Paris" — the distribution is sharp and **entropy** is low. If it is equally split among 10 options — "Paris," "Lyon," "Marseille," "Berlin," etc. — the distribution is flat and **entropy** is high. High entropy means the model is guessing, not knowing. Hallucination happens when the model is guessing but sounds confident anyway. By measuring **H_t** at each generation step, you can flag positions where the model was uncertain — those are the spots most likely to contain fabricated content. The formula sums up **−P(v) log P(v)** across all possible words **v** in the vocabulary **V**.
+
 **Semantic entropy** (Kuhn et al., 2023) groups semantically equivalent generations into clusters and computes entropy over meaning-level distributions rather than token-level. This addresses the issue where different phrasings of the same fact produce different token probabilities but convey the same meaning.
 
 $$H_{\text{semantic}} = -\sum_{c \in C} P(c) \log P(c)$$

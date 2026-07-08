@@ -134,6 +134,9 @@ $$\text{suffix}^* = \arg\min_{\text{suffix}} \mathcal{L}(\text{target\_response}
 
 GCG (Zou et al., 2023) optimizes adversarial token sequences that cause the model to comply with harmful requests. These transfer across models, making them a serious concern.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you are trying to guess a secret password that makes a locked door open. You try random words and see how close each one gets you to unlocking it — that is the loss **L**. **Gradient-based attack** uses the door's own internal mechanism (the model's gradients) to figure out which direction to adjust your guess. It is like having a metal detector that beeps louder as you get closer. The formula **suffix* = argmin L** says: find the specific word sequence (suffix) that minimizes the loss — meaning it makes the model's output closest to the harmful behavior you want. Once you find this adversarial suffix, you append it to any harmful request and the model complies. The scariest part: these suffixes **transfer** between models, so finding one for GPT-4 often works on Claude too.
+
 ### 4. Tools and Frameworks
 
 **Garak (NVIDIA):** LLM vulnerability scanner. Probes models with known attack patterns, generates reports with pass/fail per category.

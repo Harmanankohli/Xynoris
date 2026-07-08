@@ -106,6 +106,9 @@ Substituting into the Bradley-Terry preference model, the partition function $Z(
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right) \right]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you are a chef who learned from a recipe book (the **reference policy π_ref**). A food critic shows you two dishes — one customers loved (**y_w**, chosen) and one they hated (**y_l**, rejected). **DPO** says: make the chef cook the liked dish more often compared to the recipe book, and cook the disliked dish less often compared to the recipe book. The two log-ratio terms measure how much the chef's cooking deviates from the recipe book for each dish. The **β** controls how tightly the chef must stick to the recipe book. The sigmoid **σ** ensures the loss is small when the chef already prefers the right dish and large when it does not. No separate reward model needed — the preferences directly teach the policy.
+
 **Advantages over RLHF:**
 - No reward model to train (simpler pipeline)
 - No RL algorithm needed (more stable training)

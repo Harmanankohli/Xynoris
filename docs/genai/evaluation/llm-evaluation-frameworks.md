@@ -151,6 +151,9 @@ $$\text{Consistency} = \frac{1}{\binom{m}{2}} \sum_{i<j} \mathbb{1}[f(p_i) = f(p
 
 where $p_1, \ldots, p_m$ are paraphrases of the same prompt.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you ask a friend "What is the capital of France?" five different ways: "What is France's capital?", "Which city is the capital of France?", "Name the capital of France," and so on. If your friend says "Paris" every time, that is perfect **consistency** — all 10 pairs of answers match, giving a score of 1.0. But if they say "Paris" twice, "Lyon" once, and "Marseille" twice, many pairs disagree and consistency drops. The formula counts how many pairs of paraphrased prompts produce the same answer, divided by the total number of pairs. A robust model gives the same answer regardless of how you word the question.
+
 **Adversarial attacks:** Test resistance to jailbreaks, prompt injections, and other adversarial inputs.
 
 ### 6. Holistic Frameworks
