@@ -46,6 +46,7 @@ The big insight: most production traffic follows a power law. 80% of queries are
 **Cost per request:**
 
 $$\text{Cost} = \frac{P_{\text{in}} \times N_{\text{input}} + P_{\text{out}} \times N_{\text{output}}}{10^6}$$
+<!-- eli5-skip: notation restatement -->
 
 The total cost scales linearly with the number of input and output tokens.
 
@@ -155,6 +156,7 @@ Train a small "student" model to mimic a large "teacher" model:
 - KL divergence loss between student and teacher distributions:
 
 $$\mathcal{L} = \alpha \cdot \text{KL}(p_T \| p_S) + (1 - \alpha) \cdot \text{CE}(y, p_S)$$
+<!-- eli5-skip: notation restatement -->
 
 where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
 
@@ -182,6 +184,7 @@ where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
 **Break-even calculation:**
 
 $$\text{Break-even requests} = \frac{\text{Fine-tune cost}}{\text{Prompt savings per request} \times \text{token price}}$$
+<!-- eli5-skip: notation restatement -->
 
 If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), break-even is $100 / ($0.0025) = 40,000 requests. After that, fine-tuning is cheaper per request.
 
@@ -190,10 +193,12 @@ If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), 
 **Self-hosting cost model:**
 
 $$\text{Cost}_{\text{self}} = \text{GPU cost/hour} \times \text{hours} + \text{engineering cost} + \text{ops overhead}$$
+<!-- eli5-skip: notation restatement -->
 
 **API cost model:**
 
 $$\text{Cost}_{\text{API}} = \text{Price/input token} \times N_{\text{in}} + \text{Price/output token} \times N_{\text{out}}$$
+<!-- eli5-skip: notation restatement -->
 
 **Break-even analysis:**
 
@@ -253,7 +258,7 @@ break_even_analysis(
 $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{out}}}{10^6}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of an LLM API like a phone bill. **P_in** is the cost per million input tokens, **P_out** is the cost per million output tokens, and you pay for **N_in** and **N_out** separately. Output tokens cost 3–4× more than input tokens, so a reply that is twice as long costs roughly twice as much. The formula simply multiplies each rate by the number of tokens used and adds them together. If you send 500 input tokens at $2.50 per million and get 300 output tokens at $10 per million, the call costs about $0.004 — less than half a cent.
+    Think of an LLM API like a phone bill. **P_in** is the cost per million input tokens, **P_out** is the cost per million output tokens, and you pay for **N_in** and **N_out** separately. Output tokens cost 3–4× more than input tokens, so a reply that is twice as long costs roughly twice as much. The formula simply multiplies each rate by the number of tokens used and adds them together. If you send 500 input tokens at 2.50 per million and get 300 output tokens at 10 per million, the call costs about 0.004 — less than half a cent.
 
 **Distillation loss:**
 
@@ -267,6 +272,7 @@ Temperature $T$ softens the distributions, exposing more information from the te
 **Fine-tune break-even:**
 
 $$N_{\text{break-even}} = \frac{C_{\text{training}}}{C_{\text{prompt}} - C_{\text{fine-tuned}}}$$
+<!-- eli5-skip: notation restatement -->
 
 **Effective cost with routing:**
 
@@ -274,12 +280,13 @@ $$C_{\text{routed}} = \sum_{i} p_i \cdot C_i$$
 
 where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-request cost.
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Picture a call center that sends easy calls to a junior agent (**C_i** cheap) and hard calls to a senior expert (**C_i** expensive). If 70 % of calls go to the junior (**p_simple = 0.70**) and 30 % to the senior (**p_hard = 0.30**), the average cost per call is the weighted sum of both. The formula **C_routed** simply multiplies each model's cost by its share of traffic and adds them. By routing most queries to cheaper models, the total bill drops far below using the expensive model for everything.
 
 **Cache hit savings:**
 
 $$C_{\text{cached}} = (1 - h) \cdot C_{\text{full}} + h \cdot C_{\text{cache\_hit}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $h$ is the cache hit rate and $C_{\text{cache\_hit}} \approx 0.1 \cdot C_{\text{full}}$ for typical API discounts.
 

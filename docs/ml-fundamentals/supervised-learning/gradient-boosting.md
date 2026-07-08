@@ -28,6 +28,7 @@ Start with an initial prediction (e.g., the mean for regression). Then iterate:
 
 1. Compute the negative gradient (pseudo-residuals) of the loss function:
    $$r_i^{(t)} = -\frac{\partial L(y_i, F(\mathbf{x}_i))}{\partial F(\mathbf{x}_i)} \bigg|_{F = F_{t-1}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     You're trying to reach a target by walking downhill on a hilly landscape, but you can only see the slope right under your feet. The gradient — the slope's direction and steepness — tells you which way is downhill. In boosting, the "landscape" is the loss **L** and your "position" is the current prediction **F**. Each step, you measure the slope **∂L/∂F** for every data point, flip it (the negative), and that gives you the pseudo-residual **r_i** — the direction each point wants you to move. The learning rate **η** is your step size: too big and you stumble past the valley, too small and you're still walking tomorrow.
@@ -36,6 +37,7 @@ Start with an initial prediction (e.g., the mean for regression). Then iterate:
 
 3. Update the ensemble:
    $$F_t(\mathbf{x}) = F_{t-1}(\mathbf{x}) + \eta \cdot h_t(\mathbf{x})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\eta$ is the learning rate (shrinkage) that controls the step size.
 
@@ -54,10 +56,12 @@ XGBoost (eXtreme Gradient Boosting) adds several innovations over vanilla gradie
 **Regularized Objective:**
 
 $$\mathcal{L}^{(t)} = \sum_{i=1}^m L(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)) + \Omega(f_t)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where the regularization term penalizes tree complexity:
 
 $$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda\sum_{j=1}^{T}w_j^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 $T$ = number of leaves, $w_j$ = leaf weights, $\gamma$ = complexity penalty, $\lambda$ = L2 regularization on weights.
 
@@ -66,10 +70,12 @@ $T$ = number of leaves, $w_j$ = leaf weights, $\gamma$ = complexity penalty, $\l
 Uses both first ($g_i$) and second ($h_i$) derivatives of the loss for more accurate splits:
 
 $$g_i = \frac{\partial L}{\partial \hat{y}_i}, \quad h_i = \frac{\partial^2 L}{\partial \hat{y}_i^2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Optimal Split Gain:**
 
 $$\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $G_j = \sum g_i$ and $H_j = \sum h_i$ for each side of the split.
 

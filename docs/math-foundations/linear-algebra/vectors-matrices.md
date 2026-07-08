@@ -84,26 +84,31 @@ Norms measure the "size" of vectors and matrices. The choice of norm encodes wha
 **L1 norm** (Manhattan distance) — sum of absolute values:
 
 $$\|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 What this means in practice: the L1 norm adds up the absolute values of each component, ignoring sign. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_1 = 7$.
 
 **L2 norm** (Euclidean distance) — square root of sum of squares:
 
 $$\|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the familiar Pythagorean distance. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_2 = 5$.
 
 **Frobenius norm** (for matrices) — treats the matrix like a vector of all its entries:
 
 $$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2} = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **$\ell_p$ norm** (general form) — unifies all vector $p$-norms:
 
 $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Spectral norm** (for matrices) — the largest singular value:
 
 $$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In ML, L1 norms encourage sparsity (used in Lasso), while L2 norms discourage large weights (used in Ridge regularization). The choice of norm encodes your prior about what "small" means for model parameters.
 

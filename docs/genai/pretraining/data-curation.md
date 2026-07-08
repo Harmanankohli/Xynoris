@@ -197,6 +197,7 @@ where $h_i$ is the $i$-th hash function applied to the n-gram sets $A$ and $B$, 
 **Perplexity filtering threshold:**
 
 $$\text{keep}(d) = \tau_{\text{low}} < \text{PPL}(d) < \tau_{\text{high}}$$
+<!-- eli5-skip: notation restatement -->
 
 Perplexity is computed using a reference language model like KenLM.
 

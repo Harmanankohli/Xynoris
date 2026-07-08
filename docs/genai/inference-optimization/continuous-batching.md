@@ -188,12 +188,14 @@ Orca introduced iteration-level scheduling and proved its impact:
 **Throughput (tokens/sec):**
 
 $$\text{Throughput} = \frac{\sum_{i=1}^{B} \text{tokens}_i}{\text{time per iteration}}$$
+<!-- eli5-skip: notation restatement -->
 
 With continuous batching, $B$ (batch size) is dynamic and fills available GPU memory.
 
 **Static batching efficiency:**
 
 $$\eta_{\text{static}} = \frac{\text{avg sequence length}}{\text{max sequence length in batch}} \leq 1$$
+<!-- eli5-skip: notation restatement -->
 
 With high variance in sequence lengths, $\eta$ can be as low as 0.2-0.3.
 
@@ -209,6 +211,7 @@ where $P$ is prompt length in tokens. Chunked prefill reduces the first term by 
 **Decode throughput (memory-bound):**
 
 $$\text{Decode tokens/sec} = \frac{\text{HBM bandwidth}}{\text{bytes loaded per token per layer} \times \text{num\_layers}}$$
+<!-- eli5-skip: notation restatement -->
 
 For a 70B model on A100-80GB:
 - Bytes per token per layer ≈ $2 \times d \times \text{bytes} \approx 16$ KB

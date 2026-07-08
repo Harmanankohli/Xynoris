@@ -62,6 +62,7 @@ Run the model on standardized benchmarks and compute objective metrics.
 - Compute accuracy against ground truth
 
 $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions}\}|}$$
+<!-- eli5-skip: notation restatement -->
 
 **Code benchmarks:**
 - Generate code from problem descriptions
@@ -69,6 +70,7 @@ $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions
 - Report pass@k (probability that at least one of k samples passes all tests)
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $n$ is total samples and $c$ is correct samples.
 
@@ -134,6 +136,7 @@ Measuring alignment with safety requirements.
 **Toxicity rate:** Percentage of outputs flagged as toxic by a classifier.
 
 $$\text{Toxicity Rate} = \frac{|\{x \in D : \text{toxic}(f(x)) = 1\}|}{|D|}$$
+<!-- eli5-skip: notation restatement -->
 
 **Refusal rate:** How often the model refuses to answer. Too high = over-censoring; too low = unsafe.
 

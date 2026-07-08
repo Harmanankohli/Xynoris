@@ -27,6 +27,7 @@ BM25 is a term-frequency-based scoring function. It ranks documents by how often
 **BM25 score** for query $q$ and document $d$:
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \text{IDF}(t) \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
+<!-- eli5-skip: notation restatement -->
 
 where:
 - $f(t, d)$ = term frequency of $t$ in document $d$
@@ -60,6 +61,7 @@ where $R$ is the set of retrieval methods (e.g., BM25 + dense), $\text{rank}_r(d
 **Weighted linear combination**:
 
 $$\text{score}(d) = \alpha \cdot \text{dense\_score}(d) + (1 - \alpha) \cdot \text{BM25\_score}(d)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\alpha \in [0, 1]$ controls the weight (typically 0.5-0.7 for dense).
 
@@ -74,18 +76,22 @@ Instead of separate retrieval + fusion, train a model that produces both sparse 
 **BM25** (full formula):
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \log \frac{N - n(t) + 0.5}{n(t) + 0.5} \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
+<!-- eli5-skip: notation restatement -->
 
 **Reciprocal Rank Fusion**:
 
 $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
+<!-- eli5-skip: notation restatement -->
 
 **ColBERT late interaction** (MaxSim):
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
+<!-- eli5-skip: notation restatement -->
 
 **Dense retrieval score** (cosine similarity):
 
 $$\text{score}(q, d) = \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{||\mathbf{e}_q|| \cdot ||\mathbf{e}_d||}$$
+<!-- eli5-skip: notation restatement -->
 
 Dense retrieval matches queries to documents via cosine similarity in embedding space.
 

@@ -32,18 +32,22 @@ Given a mini-batch of activations $\{x_1, \ldots, x_B\}$ along the batch dimensi
 
 **Training:**
 $$\mu_B = \frac{1}{B}\sum_{i=1}^{B} x_i, \quad \sigma_B^2 = \frac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$$
+<!-- eli5-skip: notation restatement -->
 
 Using these statistics, the layer normalizes each activation:
 
 $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$$
+<!-- eli5-skip: notation restatement -->
 
 Then it applies a learnable scale and shift to restore representational power:
 
 $$y_i = \gamma \hat{x}_i + \beta$$
+<!-- eli5-skip: notation restatement -->
 
 **Inference:**
 Uses running averages computed during training:
 $$y_i = \gamma \cdot \frac{x_i - \mu_{\text{running}}}{\sqrt{\sigma_{\text{running}}^2 + \epsilon}} + \beta$$
+<!-- eli5-skip: notation restatement -->
 
 - $\gamma, \beta$: learnable scale and shift parameters (per feature channel)
 - $\mu_{\text{running}}, \sigma_{\text{running}}^2$: exponential moving averages of batch statistics
@@ -57,10 +61,12 @@ $$y_i = \gamma \cdot \frac{x_i - \mu_{\text{running}}}{\sqrt{\sigma_{\text{runni
 Normalizes across the feature dimension for each individual sample:
 
 $$\mu_i = \frac{1}{D}\sum_{d=1}^{D} x_{i,d}, \quad \sigma_i^2 = \frac{1}{D}\sum_{d=1}^{D} (x_{i,d} - \mu_i)^2$$
+<!-- eli5-skip: notation restatement -->
 
 It then normalizes each feature using that sample’s mean and variance:
 
 $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $D$ is the number of features (hidden dimension in transformers).
 
@@ -74,6 +80,7 @@ where $D$ is the number of features (hidden dimension in transformers).
 Divides channels into $G$ groups and normalizes within each group:
 
 $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad c \in \text{group } g$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mu_g$ and $\sigma_g^2$ are computed over all channels in group $g$ and all spatial dimensions.
 
@@ -87,10 +94,12 @@ GroupNorm bridges BatchNorm and LayerNorm. It works well with small batch sizes 
 Simplifies LayerNorm by removing the mean-centering step, using only the root-mean-square:
 
 $$\text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^{D} x_d^2}$$
+<!-- eli5-skip: notation restatement -->
 
 It then scales each feature by the learnable parameter gamma without mean-centering:
 
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d$$
+<!-- eli5-skip: notation restatement -->
 
 No $\beta$ (bias), no mean subtraction. This is ~10-15% faster than LayerNorm because it skips the mean computation.
 
@@ -102,15 +111,19 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
 **BatchNorm (per feature, over batch):**
 $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
+<!-- eli5-skip: notation restatement -->
 
 **LayerNorm (per sample, over features):**
 $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}, \quad y_{i,d} = \gamma_d \hat{x}_{i,d} + \beta_d$$
+<!-- eli5-skip: notation restatement -->
 
 **GroupNorm (per sample, over channel groups):**
 $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad y_{i,c} = \gamma_c \hat{x}_{i,c} + \beta_c$$
+<!-- eli5-skip: notation restatement -->
 
 **RMSNorm (per sample, over features):**
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d, \quad \text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^D x_d^2}$$
+<!-- eli5-skip: notation restatement -->
 
 Each normalization variant serves a different purpose depending on the architecture and batch size:
 

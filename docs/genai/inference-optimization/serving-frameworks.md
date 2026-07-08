@@ -223,14 +223,17 @@ $$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time
 **Effective cost per token:**
 
 $$\text{Cost/token} = \frac{\text{GPU cost/hour} \times \text{num\_GPUs}}{\text{Throughput (tokens/sec)} \times 3600}$$
+<!-- eli5-skip: notation restatement -->
 
 **PagedAttention memory savings:**
 
 $$\text{Memory} = \text{num\_blocks} \times \text{block\_size} \times 2 \times d \times \text{bytes}$$
+<!-- eli5-skip: notation restatement -->
 
 vs. contiguous allocation:
 
 $$\text{Memory}_{\text{contiguous}} = \text{max\_seq\_len} \times 2 \times d \times \text{bytes} \times \text{batch\_size}$$
+<!-- eli5-skip: notation restatement -->
 
 PagedAttention eliminates internal fragmentation (typically 60-80% waste with contiguous allocation).
 

@@ -501,6 +501,7 @@ Computing the loss in both directions (query→doc and doc→query) and averagin
 Temperature divides the logits before softmax:
 
 $$p_j = \frac{\exp(S_{ij}/\tau)}{\sum_k \exp(S_{ik}/\tau)}$$
+<!-- eli5-skip: notation restatement of temperature-softmax equation; covered by ELI5 in earlier section -->
 
 - Small $\tau$: softmax is peaky, loss focuses on the hardest negatives (those with highest similarity)
 - Large $\tau$: softmax is smooth, all negatives contribute more equally

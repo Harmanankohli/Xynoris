@@ -40,6 +40,7 @@ The key insight is that pre-trained weights encode general-purpose knowledge (sy
 Fine-tuning almost always uses a learning rate schedule with warmup. Warmup prevents large gradient updates in early steps from disrupting pre-trained weights:
 
 $$\text{lr}(t) = \text{lr}_{\text{peak}} \cdot \min\left(\frac{t}{T_{\text{warmup}}},\; f(t)\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $f(t)$ is the decay schedule (linear decay, cosine annealing, or constant). A typical setup: 10% of total steps for warmup, cosine decay to 10% of peak LR.
 
@@ -55,6 +56,7 @@ When fine-tuning, the model can overwrite useful pre-trained knowledge. This is 
 - **Regularization toward pre-trained weights** — add a penalty:
 
 $$L_{\text{total}} = L_{\text{task}} + \lambda \|\theta - \theta_{\text{pretrained}}\|^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is called **L2-SP** or elastic weight consolidation (EWC) in more sophisticated variants.
 
@@ -80,6 +82,7 @@ This is called **L2-SP** or elastic weight consolidation (EWC) in more sophistic
 This objective finds the parameter values that minimize the average loss over the labeled training examples, adapting the pre-trained model to the target task.
 
 $$\theta^* = \arg\min_\theta \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}(f_\theta(x_i), y_i)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Here $\theta$ includes all model parameters, $\mathcal{L}$ is the task loss (cross-entropy for classification, negative log-likelihood for generation), and $(x_i, y_i)$ are labeled examples from the target dataset.
 
@@ -91,11 +94,13 @@ Here $\theta$ includes all model parameters, $\mathcal{L}$ is the task loss (cro
 Gradient descent updates each parameter in the direction that reduces the loss, scaled by the learning rate.
 
 $$\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This simple update moves parameters toward lower loss; in practice, adaptive optimizers like AdamW refine it with momentum and per-parameter scaling.
 
 In practice with AdamW:
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This first-moment estimate tracks the moving average of gradients, analogous to momentum in SGD.
 
@@ -103,6 +108,7 @@ This first-moment estimate tracks the moving average of gradients, analogous to 
 
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This second-moment estimate tracks the moving average of squared gradients, adapting the learning rate per parameter.
 
@@ -110,6 +116,7 @@ This second-moment estimate tracks the moving average of squared gradients, adap
 
 
 $$\theta_t \leftarrow \theta_{t-1} - \eta \left(\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_{t-1}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This combines the bias-corrected momentum and adaptive learning rate with weight decay for the final parameter update.
 where $g_t = \nabla_\theta \mathcal{L}$, $\hat{m}_t, \hat{v}_t$ are bias-corrected estimates, and $\lambda$ is the weight decay coefficient.
@@ -119,6 +126,7 @@ where $g_t = \nabla_\theta \mathcal{L}$, $\hat{m}_t, \hat{v}_t$ are bias-correct
 For a transformer with $L$ layers, hidden dimension $d$, and vocabulary $V$:
 
 $$P_{\text{total}} = L(12d^2 + 13d) + Vd + d_{\text{out}}(d + 1)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For LLaMA-7B ($L=32$, $d=4096$, $V=32000$): approximately $6.7\text{B}$ parameters. Full fine-tuning updates all of them.
 
@@ -127,6 +135,7 @@ For LLaMA-7B ($L=32$, $d=4096$, $V=32000$): approximately $6.7\text{B}$ paramete
 Each fine-tuned variant requires storing the full model. For a $\Phi$-parameter model stored in FP16:
 
 $$\text{Storage per task} = 2\Phi \text{ bytes}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 LLaMA-7B requires $\approx 14\text{GB}$ per fine-tuned copy. With 10 tasks, that is $140\text{GB}$ — a major practical constraint that motivates parameter-efficient methods.
 

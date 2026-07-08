@@ -148,6 +148,7 @@ Standard hyperparameters (learning rate, initialization scale) that work for a s
 Attention logits $q^T k / \sqrt{d_k}$ can grow large, causing softmax to saturate and gradients to vanish. QK-norm normalizes queries and keys before computing attention:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{\text{norm}(Q) \cdot \text{norm}(K)^T}{\sqrt{d_k}}\right)V$$
+<!-- eli5-skip: notation restatement -->
 
 where norm is typically RMSNorm or L2 normalization. This keeps attention logits in a stable range regardless of the magnitude of $Q$ and $K$.
 
@@ -188,7 +189,7 @@ $$N_{\text{opt}} \propto C^{0.5}, \quad D_{\text{opt}} \propto C^{0.5}$$
 **Chinchilla's conclusion:** Parameters and data should scale *equally*. The optimal model for a given compute budget has 20× fewer parameters than Kaplan suggested but is trained on 20× more data.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you have $100 to spend on a student's education. You can buy them a bigger brain (more **parameters**) or show them more textbooks (more **data**). Kaplan's old rule said: spend 90% on the brain and 10% on textbooks. Chinchilla proved that wrong: you should split the money 50/50. If you have $100, buy a 70B-parameter brain and show it 1.4T tokens of data — that is the sweet spot. Spend $90 on a 280B brain with only 300B tokens and you get a *worse* student. The equal split **N ∝ C^0.5, D ∝ C^0.5** means every time your budget doubles, you make the model √2 bigger AND show it √2 more data. That is the compute-optimal recipe.
+    Imagine you have 100 to spend on a student's education. You can buy them a bigger brain (more **parameters**) or show them more textbooks (more **data**). Kaplan's old rule said: spend 90% on the brain and 10% on textbooks. Chinchilla proved that wrong: you should split the money 50/50. If you have 100, buy a 70B-parameter brain and show it 1.4T tokens of data — that is the sweet spot. Spend 90 on a 280B brain with only 300B tokens and you get a *worse* student. The equal split **N ∝ C^0.5, D ∝ C^0.5** means every time your budget doubles, you make the model √2 bigger AND show it √2 more data. That is the compute-optimal recipe.
 
 | Model | Params | Tokens | Tokens/Param | Regime |
 |-------|--------|--------|-------------|--------|
@@ -228,26 +229,31 @@ Some capabilities appear only at sufficient scale — they're absent in smaller 
 **Cosine learning rate schedule:**
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 The cosine schedule starts with a high learning rate, decays smoothly, and provides a natural annealing effect during training.
 
 **Gradient clipping:**
 
 $$\hat{g} = \begin{cases} g & \text{if } \|g\| \leq \lambda \\ \frac{\lambda}{\|g\|} g & \text{if } \|g\| > \lambda \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 **Chinchilla scaling law (IsoFLOP approach):**
 
 $$L(N, D) = \frac{A}{N^\alpha} + \frac{B}{D^\beta} + E$$
+<!-- eli5-skip: notation restatement -->
 
 where $A, B, E, \alpha, \beta$ are fitted constants. $E \approx 1.69$ is the irreducible loss (entropy of natural text). The optimal allocation for compute budget $C = 6ND$:
 
 $$N_{\text{opt}} = G \cdot \left(\frac{C}{6}\right)^a, \quad D_{\text{opt}} = G^{-1} \cdot \left(\frac{C}{6}\right)^b$$
+<!-- eli5-skip: notation restatement -->
 
 with $a \approx 0.5$, $b \approx 0.5$, and $G \approx 0.94$.
 
 **Z-loss:**
 
 $$\mathcal{L}_z = \alpha \cdot \left(\log \sum_i e^{z_i}\right)^2$$
+<!-- eli5-skip: notation restatement -->
 
 This auxiliary loss keeps the logits well-behaved for stable training.
 

@@ -41,12 +41,14 @@ The choice of which examples to include is the single most impactful decision in
 **Similarity-based selection**: Choose examples most similar to the query using embedding distance. Compute embeddings for all candidate examples, then select the $k$ nearest neighbors to the query:
 
 $$\text{selected} = \text{top-}k_{x_i \in D} \left[ \cos(\mathbf{e}_{x_i}, \mathbf{e}_{x_{k+1}}) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 This is the most common production strategy. Tools like `sentence-transformers` make embedding computation cheap.
 
 **Diversity-based selection**: Choose examples that cover the input space. Use Maximal Marginal Relevance (MMR) to balance similarity and diversity:
 
 $$\text{MMR}(x_i) = \lambda \cdot \text{sim}(x_i, x_{\text{query}}) - (1 - \lambda) \cdot \max_{x_j \in S} \text{sim}(x_i, x_j)$$
+<!-- eli5-skip: notation restatement -->
 
 where $S$ is the set of already-selected examples and $\lambda \in [0, 1]$ controls the similarity-diversity trade-off.
 
@@ -85,6 +87,7 @@ Best practices:
 Few-shot prompting performs **in-context learning** (ICL). The model computes the conditional probability.
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1}) = \prod_{t=1}^{|y_{k+1}|} P(y_{k+1,t} \mid \text{context}, y_{k+1,<t})$$
+<!-- eli5-skip: notation restatement -->
 
 where the context includes all demonstration pairs. The model generates each output token autoregressively.
 
@@ -93,10 +96,12 @@ The effective "learning" happens through attention. The query tokens attend to d
 For similarity-based example selection, the embedding model computes:
 
 $$\mathbf{e}_x = f_{\text{enc}}(x) \in \mathbb{R}^d$$
+<!-- eli5-skip: notation restatement -->
 
 and example relevance is measured by cosine similarity:
 
 $$\text{sim}(x_i, x_j) = \frac{\mathbf{e}_{x_i} \cdot \mathbf{e}_{x_j}}{||\mathbf{e}_{x_i}|| \cdot ||\mathbf{e}_{x_j}||}$$
+<!-- eli5-skip: notation restatement -->
 
 Example relevance is determined by cosine similarity between embeddings.
 

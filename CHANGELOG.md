@@ -4,6 +4,13 @@ All notable changes to Xynoris will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-07-08
+
+### Added
+
+- **ELI5 Math Explainers**: ~650 display equations across 214 pages now have collapsible "Explain Like I'm 5" blocks with zero-math-notation kid-friendly explanations. Includes custom admonition styling, linter enforcement (`--eli5` flag promoted to default), contributing guidelines, and exemplar pages.
+- Linter bug fix: ELI5 skip comments after multi-line equations now correctly associated with their equation (was using closing `$$` line instead of opening line)
+
 ## [1.0.0] - 2026-07-01
 
 ### Added

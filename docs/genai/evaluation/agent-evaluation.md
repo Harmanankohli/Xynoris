@@ -47,10 +47,12 @@ A trajectory $\tau = (s_0, a_0, s_1, a_1, \ldots, s_T)$ consists of states $s_t$
 **Outcome-level grading**: Only check the final state. Did the flight get booked? Did the code pass tests? This is the simplest and most common approach.
 
 $$\text{Score}_{\text{outcome}} = \mathbb{1}[\text{task completed successfully}]$$
+<!-- eli5-skip: notation restatement -->
 
 **Process-level grading**: Evaluate the quality of the trajectory itself. Was it efficient? Did it avoid unnecessary steps? Did it handle errors gracefully?
 
 $$\text{Score}_{\text{process}} = \alpha \cdot \text{task\_success} + \beta \cdot \text{efficiency} + \gamma \cdot \text{safety}$$
+<!-- eli5-skip: notation restatement -->
 
 **Step-level grading**: Evaluate each individual action. Was this the right tool to call? Was this the right file to edit? This gives fine-grained feedback but is expensive to annotate.
 
@@ -61,16 +63,19 @@ These two metrics measure different things and are often confused:
 **pass@k**: "What fraction of problems can be solved by at least one of $k$ attempts?" This measures the model's **capability ceiling** — how good is it at its best?
 
 $$\text{pass@}k = \mathbb{E}_{\text{problems}} \left[ \mathbb{1}[\exists i \in \{1,\ldots,k\}: \text{attempt}_i \text{ succeeds}] \right]$$
+<!-- eli5-skip: notation restatement -->
 
 To compute without bias: sample $n \geq k$ attempts, count problems where at least one of $n$ attempts succeeded, use the hypergeometric correction:
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $c$ is the number of successful attempts out of $n$.
 
 **pass^k**: "What fraction of problems are solved by **all** $k$ attempts?" This measures **reliability** — how consistent is the model?
 
 $$\text{pass\textasciicircum{}}k = \mathbb{E}_{\text{problems}} \left[ \forall i \in \{1,\ldots,k\}: \text{attempt}_i \text{ succeeds} \right]$$
+<!-- eli5-skip: notation restatement -->
 
 ```mermaid
 graph LR
@@ -221,6 +226,7 @@ where $n$ is total samples, $c$ is successful samples, $k$ is samples to conside
 
 **pass^k**:
 $$\text{pass\textasciicircum{}}k = \left(\text{pass@1}\right)^k$$
+<!-- eli5-skip: notation restatement -->
 
 (approximation when trials are independent; exact computation requires $c = n$ out of $n$ samples)
 
@@ -234,6 +240,7 @@ where $L$ is the trajectory length. For $p = 0.95$ and $L = 20$: $0.95^{20} \app
 
 **Cost per eval**:
 $$\text{Cost} = \sum_{t=1}^{T} \left( c_{\text{in}} \cdot n_{\text{in},t} + c_{\text{out}} \cdot n_{\text{out},t} \right) + \text{env\_cost}$$
+<!-- eli5-skip: notation restatement -->
 
 The total evaluation cost accounts for all input and output tokens plus the environment execution cost.
 

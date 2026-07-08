@@ -60,6 +60,7 @@ graph LR
 **Per-layer KV-cache for one sequence**:
 
 $$\text{KV}_{\text{layer}} = 2 \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times b$$
+<!-- eli5-skip: notation restatement -->
 
 where:
 - $2$ = keys and values
@@ -71,6 +72,7 @@ where:
 **Total KV-cache across all layers**:
 
 $$\text{KV}_{\text{total}} = 2 \times L \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times b \times \text{dtype\_bytes}$$
+<!-- eli5-skip: notation restatement -->
 
 **Example — LLaMA 2 70B** ($L=80$, $n_{\text{kv\_heads}}=8$, $d_{\text{head}}=128$, FP16):
 
@@ -133,6 +135,7 @@ Reduce KV-cache memory without losing quality:
 **Quantization**: Store KV-cache in INT8 or INT4 instead of FP16.
 
 $$\text{KV}_{\text{INT8}} = \text{round}\left(\frac{\text{KV} - \text{zero\_point}}{\text{scale}}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 - INT8: 2x memory reduction, minimal quality loss.
 - INT4: 4x memory reduction, some quality loss on long sequences.

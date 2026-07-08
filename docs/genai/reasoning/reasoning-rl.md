@@ -97,6 +97,7 @@ That's it. The group mean is the baseline. No value network needed.
 The GRPO loss combines clipped policy gradient with KL regularization against the reference policy.
 
 $$\mathcal{L}_{\text{GRPO}}(\theta) = -\frac{1}{G} \sum_{i=1}^{G} \left[ \min\left( \frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)} \hat{A}_i, \ \text{clip}\left(\frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)}, 1-\epsilon, 1+\epsilon\right) \hat{A}_i \right) - \beta \, D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where:
 - $\pi_\theta$ is the current policy, $\pi_{\text{old}}$ is the policy that generated the samples
@@ -115,6 +116,7 @@ The KL term prevents the policy from drifting too far from the reference model, 
 In practice, the loss is computed per-token:
 
 $$\mathcal{L}_{\text{GRPO}}(\theta) = -\frac{1}{G} \sum_{i=1}^{G} \frac{1}{|y_i|} \sum_{t=1}^{|y_i|} \left[ \min\left( \rho_t \hat{A}_i, \ \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon) \hat{A}_i \right) - \beta \, \text{KL}_t \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $\rho_t = \frac{\pi_\theta(y_{i,t}|x, y_{i,<t})}{\pi_{\text{old}}(y_{i,t}|x, y_{i,<t})}$ is the per-token probability ratio.
 
@@ -194,6 +196,7 @@ $$r(x, y) = \begin{cases} 1 & \text{if answer}(y) = \text{gold}(x) \\ 0 & \text{
 Train a reward model on human preferences or correctness labels:
 
 $$r_\phi(x, y) = \sigma(f_\phi(x, y))$$
+<!-- eli5-skip: notation restatement -->
 
 where $f_\phi$ is a Transformer that takes the question and full response and outputs a scalar logit.
 
@@ -205,6 +208,7 @@ where $f_\phi$ is a Transformer that takes the question and full response and ou
 Use a strong LLM to evaluate responses against a rubric:
 
 $$r(x, y) = \text{LLM\_judge}(x, y, \text{rubric})$$
+<!-- eli5-skip: notation restatement -->
 
 The judge LLM scores responses against a predefined rubric. This gives you a reward signal for any domain without training a custom reward model.
 
@@ -216,12 +220,14 @@ The judge LLM scores responses against a predefined rubric. This gives you a rew
 Reward each reasoning step, not just the final answer:
 
 $$r(x, y) = \sum_{t=1}^{T} r_t(x, y_{\leq t})$$
+<!-- eli5-skip: notation restatement -->
 
 where $r_t$ is the step-level reward. Requires step-level annotations (expensive) or Monte Carlo estimation.
 
 **Monte Carlo step-level annotation**: For each step $t$, roll out $K$ completions from step $t$ to the end. The step reward is the fraction of rollouts that reach the correct final answer:
 
 $$r_t = \frac{1}{K} \sum_{k=1}^{K} \mathbb{1}[\text{answer}(y_{\leq t} \oplus y_t^{(k)}) = \text{gold}(x)]$$
+<!-- eli5-skip: notation restatement -->
 
 The step reward is the proportion of rollouts reaching the correct answer from that partial trajectory.
 

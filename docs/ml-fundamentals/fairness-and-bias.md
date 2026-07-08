@@ -70,7 +70,7 @@ The model approves the same fraction of each group. Simple but ignores actual qu
 
 $$P(\hat{Y}=1|A=0, Y=y) = P(\hat{Y}=1|A=1, Y=y) \quad \forall y \in \{0,1\}$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Picture two school districts running identical exams. **Demographic parity** says the pass rate must be the same for every group **A**, regardless of who is actually ready. **Equalized odds** goes further — among students who truly know the material **Y=1**, the pass rate should be the same, and among those who do not **Y=0**, the false-pass rate should also match. Demographic parity is easier to measure; equalized odds is harder to satisfy when groups start from different places.
 
 Both true positive rate and false positive rate are equal across groups. The model is equally accurate for each group.
@@ -85,7 +85,7 @@ Only requires equal true positive rates — the model correctly identifies quali
 
 $$P(Y=1|\hat{Y}=p, A=0) = P(Y=1|\hat{Y}=p, A=1) \quad \forall p$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     When a doctor says "80 % chance of disease," that number should mean the same thing for every patient. Calibration demands that a predicted probability **p** corresponds to the same actual rate across groups **A**. Equal opportunity focuses only on catching true positives fairly; calibration ensures the entire probability scale is honest for everyone. Satisfying both at once is only possible when base rates are equal.
 
 Among examples the model scores as $p$ probability of positive, the actual positive rate is the same across groups.
@@ -132,7 +132,7 @@ This means fairness is a **choice**, not a property you can optimize for free. Y
 - **Fairness regularization:** Add a fairness penalty to the loss:
   $$\mathcal{L}_{\text{fair}} = \mathcal{L}_{\text{task}} + \lambda \cdot \text{FairnessPenalty}$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     **Constrained optimization** is like a chef told "make the dish taste great, but the salt level must be within epsilon of two spoons." The optimizer minimizes error **L(θ)** while promising the gap in approval rates **|DP₀ − DP₁|** never exceeds **ε**. **Fairness regularization** takes a softer route — it adds a penalty **λ · FairnessPenalty** on top of the normal loss, so the model pays a price every time it treats groups differently. Higher **λ** pushes harder toward parity, even if accuracy dips.
 
 **Post-processing (adjust outputs):**

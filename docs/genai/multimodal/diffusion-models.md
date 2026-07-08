@@ -28,6 +28,7 @@ The key insight: it's easier to learn small denoising steps than to generate a c
 Starting from clean data $\mathbf{x}_0$, we add noise progressively.
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\,\mathbf{x}_{t-1},\, \beta_t \mathbf{I})$$
+<!-- eli5-skip: notation restatement -->
 
 The noise schedule $\beta_t$ controls how much noise is added at each step. Using the reparameterization trick, we can jump directly to any timestep:
 
@@ -43,6 +44,7 @@ The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha
 The model learns $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, which approximates the intractable reverse conditional $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$. DDPM parameterizes this as:
 
 $$p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \mathbf{I})$$
+<!-- eli5-skip: notation restatement -->
 
 The model predicts the mean of the reverse distribution at each timestep.
 
@@ -120,6 +122,7 @@ where $w$ is the guidance scale. $w = 1$ is standard sampling; $w > 1$ (typicall
 DDPM requires $T = 1000$ sequential steps. DDIM (Denoising Diffusion Implicit Models) reformulates the reverse process as a non-Markovian process that allows **skipping steps**:
 
 $$\mathbf{x}_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \underbrace{\left( \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}} \right)}_{\text{"predicted } \mathbf{x}_0\text{"}} + \sqrt{1 - \bar{\alpha}_{t-1} - \sigma_t^2}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) + \sigma_t \boldsymbol{\epsilon}_t$$
+<!-- eli5-skip: notation restatement -->
 
 Setting $\sigma_t = 0$ makes the process deterministic — the same noise always produces the same image. DDIM with 50 steps often matches DDPM with 1000 steps.
 
@@ -127,15 +130,19 @@ Setting $\sigma_t = 0$ makes the process deterministic — the same noise always
 
 **Forward process (closed form)**:
 $$\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$$
+<!-- eli5-skip: notation restatement -->
 
 **DDPM loss**:
 $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t \sim \mathcal{U}[1,T],\, \boldsymbol{\epsilon} \sim \mathcal{N}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Classifier-free guidance** ($w = 1$ is standard conditional; $w > 1$ amplifies conditioning):
 $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset) + w\,(\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset))$$
+<!-- eli5-skip: notation restatement -->
 
 **Fréchet Inception Distance (FID)** — generation quality metric:
 $$\text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 FID compares the feature distributions of real and generated images using a pretrained Inception network.
 

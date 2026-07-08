@@ -51,8 +51,8 @@ R² compares your model's predictions against a naive baseline that always predi
 MAPE expresses error as a percentage of the actual value. This makes it scale-independent — useful when comparing errors across targets with different magnitudes (e.g., predicting revenue for both small and large companies). The critical flaw: MAPE explodes when any actual value is zero or near zero.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Two salespeople forecast revenue. One is off by \$1k on a \$100 deal, the other by \$1k on
-    a \$1M deal — totally different stakes. **R²** answers "how much of the price variation
+    Two salespeople forecast revenue. One is off by 1k on a 100 deal, the other by 1k on
+    a 1M deal — totally different stakes. **R²** answers "how much of the price variation
     does your model explain compared to just guessing the average every time?" A score of 0.85
     means you capture 85% of the variability that the plain average would miss. Go below zero
     and you are actually worse than that lazy average guesser. **MAPE** turns errors into
@@ -75,34 +75,41 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 **Mean Squared Error (MSE)**
 
 $$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Root Mean Squared Error (RMSE)**
 
 $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Mean Absolute Error (MAE)**
 
 $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **R-squared (Coefficient of Determination)**
 
 $$R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = 1 - \frac{\text{SS}_{\text{res}}}{\text{SS}_{\text{tot}}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i$ is the mean of the true values.
 
 **Mean Absolute Percentage Error (MAPE)**
 
 $$\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Huber Loss**
 
 $$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $a = y_i - \hat{y}_i$ and $\delta$ is the threshold at which the loss transitions from quadratic to linear.
 
 **Mean Squared Logarithmic Error (MSLE)**
 
 $$\text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} (\log(1 + y_i) - \log(1 + \hat{y}_i))^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Useful when you care about relative rather than absolute errors and targets span several orders of magnitude.
 

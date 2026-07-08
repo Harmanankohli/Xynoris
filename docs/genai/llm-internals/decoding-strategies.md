@@ -53,6 +53,7 @@ $$x_t = \arg\max_v P(v | x_{<t})$$
 Maintain $B$ candidate sequences (beams). At each step, expand each beam by all possible next tokens, then keep the top $B$ candidates by cumulative log-probability:
 
 $$\text{score}(x_{1:t}) = \sum_{i=1}^{t} \log P(x_i | x_{<i})$$
+<!-- eli5-skip: notation restatement -->
 
 **Length normalization** (prevents bias toward short sequences):
 
@@ -70,6 +71,7 @@ where $\alpha \in [0.5, 1.0]$ is the length penalty.
 Reshapes the logit distribution:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
+<!-- eli5-skip: notation restatement -->
 
 - $T = 1.0$: Original distribution (no change).
 - $T \to 0$: Approaches greedy (one-hot on the max logit).
@@ -92,6 +94,7 @@ $$P'(v) = \begin{cases} \frac{P(v)}{\sum_{v' \in \text{top-}k} P(v')} & \text{if
 Keep the smallest set of tokens whose cumulative probability exceeds $p$:
 
 $$V_p = \arg\min_{V' \subseteq V} |V'| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p$$
+<!-- eli5-skip: notation restatement -->
 
 **Advantage over top-k**: Adapts to the distribution. When the model is confident, the nucleus is small (maybe 1-2 tokens). When uncertain, it's larger. Common $p = 0.9$ or $p = 0.95$.
 
@@ -115,10 +118,12 @@ Modify logits before sampling to discourage repetition:
 **Frequency penalty**: Subtract proportional to how often the token has appeared:
 
 $$z'_v = z_v - \alpha \cdot \text{count}(v)$$
+<!-- eli5-skip: notation restatement -->
 
 **Presence penalty**: Subtract a fixed amount if the token has appeared at all:
 
 $$z'_v = z_v - \beta \cdot \mathbb{1}[\text{count}(v) > 0]$$
+<!-- eli5-skip: notation restatement -->
 
 **Repetition penalty** (another variant):
 

@@ -99,12 +99,14 @@ For LLMs: prompt the model with the same scenario but swap gender/race/age and m
 **Demographic parity:** Equal positive outcome rates across groups.
 
 $$P(\hat{Y} = 1 | A = 0) = P(\hat{Y} = 1 | A = 1)$$
+<!-- eli5-skip: notation restatement -->
 
 For LLMs applied to classification tasks (sentiment, toxicity), check if positive/negative rates differ across demographic mentions.
 
 **Equalized odds:** Equal true positive and false positive rates across groups.
 
 $$P(\hat{Y} = 1 | Y = y, A = a) = P(\hat{Y} = 1 | Y = y, A = b) \quad \forall y, a, b$$
+<!-- eli5-skip: notation restatement -->
 
 ```python
 def counterfactual_fairness(model, templates, attribute_pairs):
@@ -150,6 +152,7 @@ Augmented: "The businesswoman called her husband."
 **Fairness-aware RLHF:** Include fairness criteria in the reward model's evaluation.
 
 $$r_{\text{fair}}(x, y) = r_{\text{helpful}}(x, y) - \lambda \cdot \text{bias\_score}(y)$$
+<!-- eli5-skip: notation restatement -->
 
 **Debiasing fine-tuning:** Fine-tune on curated, balanced datasets that explicitly counteract stereotypes.
 

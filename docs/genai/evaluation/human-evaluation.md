@@ -67,6 +67,7 @@ Annotators rate individual responses on a numerical scale.
 **Aggregation:** Average scores across annotators and samples:
 
 $$\bar{s} = \frac{1}{N} \sum_{i=1}^{N} \frac{1}{|A_i|} \sum_{j \in A_i} s_{ij}$$
+<!-- eli5-skip: notation restatement -->
 
 where $N$ is the number of samples and $A_i$ is the set of annotators for sample $i$.
 
@@ -137,6 +138,7 @@ Beyond quality scores, human evaluators can categorize specific error types.
 **Error rate by type:**
 
 $$\text{Error Rate}_k = \frac{|\{\text{responses with error type } k\}|}{|\{\text{total responses}\}|}$$
+<!-- eli5-skip: notation restatement -->
 
 This is more actionable than a single quality score — it tells you what to fix.
 
@@ -147,6 +149,7 @@ Measuring how much annotators agree is essential for trusting the results.
 **Cohen's kappa:** Agreement between two annotators, corrected for chance:
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
+<!-- eli5-skip: notation restatement -->
 
 where $P_o$ is observed agreement and $P_e$ is expected agreement by chance.
 

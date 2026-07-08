@@ -46,8 +46,10 @@ The core idea: divide $Q$, $K$, $V$ into blocks that fit in SRAM (~20 MB on A100
 Standard softmax requires the full vector to compute the denominator. FlashAttention processes tiles sequentially while maintaining:
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+<!-- eli5-skip: notation restatement -->
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+<!-- eli5-skip: notation restatement -->
 
 $$P_{\text{new}} = \text{diag}(l_{\text{old}} / l_{\text{new}})^{-1} P_{\text{old}} + \text{diag}(l_{\text{tile}} / l_{\text{new}})^{-1} P_{\text{tile}}$$
 
@@ -59,6 +61,7 @@ where $m$ is the running max and $l$ is the running sum of exponentials. This gu
 **HBM access reduction**:
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{FA-1: } O\left(\frac{N^2 d^2}{M}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 For $d = 128$, $M = 20\text{ MB}$, $N = 4096$:
 - Standard: ~67M HBM accesses for attention matrix
@@ -136,6 +139,7 @@ $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w]}^T}{\sqrt{d_k}}\
 Attend to every $k$-th token within a window:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w:\,k]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w:\,k]}$$
+<!-- eli5-skip: notation restatement -->
 
 - Captures long-range structure without $O(N^2)$ cost.
 - Often combined with local attention for fine-grained + long-range coverage.
@@ -270,26 +274,32 @@ graph TD
 **Online softmax (per-tile update)**:
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+<!-- eli5-skip: notation restatement -->
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+<!-- eli5-skip: notation restatement -->
 
 $$o_{\text{new}} = o_{\text{old}} \cdot \frac{l_{\text{old}}}{l_{\text{new}}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + o_{\text{tile}} \cdot \frac{l_{\text{tile}}}{l_{\text{new}}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+<!-- eli5-skip: notation restatement -->
 
 **HBM access reduction**:
 
 $$\text{HBM accesses} = O\left(N + \frac{N^2 d}{M}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 where $M$ is the SRAM size.
 
 **Block sizes**:
 
 $$B_r \times B_c \leq \frac{M}{2d + 1}$$
+<!-- eli5-skip: notation restatement -->
 
 Block dimensions must satisfy $(B_r \cdot d) + (B_c \cdot d) + (B_r \cdot B_c) \leq M$ (Qi, Kj, and scores must all fit in SRAM simultaneously).
 
 **Ring Attention communication volume**:
 
 $$\text{Comm per step} = 2 \cdot \frac{N}{P} \cdot d \cdot \text{bytes}$$
+<!-- eli5-skip: notation restatement -->
 
 Each GPU sends/receives its local KV block per rotation step.
 

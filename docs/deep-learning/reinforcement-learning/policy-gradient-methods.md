@@ -46,7 +46,7 @@ $$\nabla_\theta \pi_\theta(a \mid s) = \pi_\theta(a \mid s) \nabla_\theta \log \
 
 This is just the chain rule: $\nabla \log f = \frac{\nabla f}{f}$, rearranged.
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Here's the magic trick that makes policy gradients work. You want to compute **∇_θ π_θ(a|s)** — how the probability of action **a** changes with parameters **θ**. But you can only sample from **π**, not differentiate through the environment. The trick: **∇_θ π = π · ∇_θ log π**. It's just the chain rule for logarithms. The **π** factor means "this only matters for actions you actually sampled" — you're multiplying the gradient by the probability of the action that occurred. So instead of differentiating through the environment, you just need the gradient of the log-probability of the action you took, weighted by how good the outcome was. That's estimable from samples — no environment gradients needed.
 
 Starting from $\nabla_\theta J(\theta) = \nabla_\theta \mathbb{E}_{\pi_\theta}[G]$:
@@ -61,7 +61,7 @@ Since $P(\tau \mid \theta) = \prod_t P(s_{t+1} \mid s_t, a_t) \pi_\theta(a_t \mi
 
 $$\nabla_\theta \log P(\tau \mid \theta) = \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     A trajectory **τ** is a sequence of state-action-reward tuples. Its probability **P(τ|θ)** is the product of the policy's action probabilities and the environment's transition probabilities. When you take the log, the product becomes a sum: **log P(τ|θ) = Σ log π_θ(aₜ|sₜ) + Σ log P(sₜ₊₁|sₜ, aₜ)**. The environment transitions **P(s'|s,a)** don't depend on **θ** — the maze doesn't care about the robot's brain. So when you differentiate, only the policy terms survive: **∇_θ log P(τ|θ) = Σ ∇_θ log π_θ(aₜ|sₜ)**. This is why the policy gradient works: you only need the gradient of your own action probabilities, not the environment's dynamics.
 
 ```mermaid
@@ -138,7 +138,7 @@ $$\hat{A}_t^{\text{GAE}(\gamma, \lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)
 
 where $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ and $\lambda \in [0, 1]$.
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Imagine predicting a hiker's total remaining journey. One-step TD (**λ = 0**) just looks one step ahead: "you walked 1 mile, and from there the estimated remaining distance is 5 miles — so total is 6." Quick but rough. Monte Carlo (**λ = 1**) waits until the hiker finishes and measures the actual total — accurate but you have to wait for the whole trip. GAE with **λ = 0.95** blends both: you look a few steps ahead, then use the value estimate. It's like checking in every few miles and adjusting your prediction. The **γλ** factor exponentially decays the weight of far-future steps — recent observations matter more because they're less uncertain. This gives you a smooth knob between bias and variance.
 
 - $\lambda = 0$: $\hat{A}_t = \delta_t$ — low variance, high bias (pure TD)
@@ -181,7 +181,7 @@ $$L^{\text{KL}}(\theta) = \mathbb{E}_t\left[r_t(\theta) \hat{A}_t - \beta \, D_{
 
 PPO uses clipping instead because it's simpler and doesn't require tuning $\beta$.
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Instead of a hard volume cap, you could fine your concert venue a fee every time the volume changes too much from the original. That's what the KL penalty **β · D_KL(π_{θ_old} || π_θ)** does — it measures how different the new policy is from the old one using KL divergence, and adds a cost proportional to **β**. The bigger the change, the bigger the penalty. But now you have to tune **β**: too high and the policy can't improve; too low and it changes too recklessly. PPO's clipping avoids this entirely — no extra hyperparameter, just a simple cap. That's why clipping became the default: same safety benefit, less tuning.
 
 ### From PPO on Games to PPO on Tokens

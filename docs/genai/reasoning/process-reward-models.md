@@ -66,6 +66,7 @@ where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
 - **Backpropagation**: Update $Q(n)$ along the path to the root (typically with a discount factor $\gamma$):
 
 $$Q_{\text{new}}(n) = \max\left(Q_{\text{old}}(n), R_{\text{PRM}}(\text{child})\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **Advantage**: Balances exploration vs. exploitation. The tree is built adaptively — more compute goes to promising regions.
 
@@ -170,10 +171,12 @@ The difficulty classifier can be a lightweight model (e.g., a logistic regressio
 **PRM-guided beam search**: At step $t$, beam $B_t$ contains $k$ partial solutions. Each is extended to $m$ candidates:
 
 $$B_{t+1} = \text{top-}k\left(\bigcup_{s \in B_t} \bigcup_{j=1}^m \text{PRM-score}(s \oplus \text{step}_j)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **MCTS UCT with PRM value**:
 
 $$\text{UCT}(n) = \frac{W(n)}{N(n)} + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visit count.
 

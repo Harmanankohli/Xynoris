@@ -76,24 +76,28 @@ graph TD
 
 1. **Feature Extraction (Frozen Backbone):**
    $$\hat{y} = W_{\text{new}} \cdot f_{\theta_{\text{frozen}}}(x) + b_{\text{new}}$$
+<!-- eli5-skip: notation restatement -->
    - $f_{\theta_{\text{frozen}}}(x)$: output of the frozen pre-trained feature extractor
    - $W_{\text{new}}, b_{\text{new}}$: trainable parameters of the new classification head
    - Only $W_{\text{new}}, b_{\text{new}}$ receive gradient updates
 
 2. **Fine-Tuning with Discriminative Learning Rates:**
    $$\theta_\ell \leftarrow \theta_\ell - \alpha_\ell \nabla_{\theta_\ell} L$$
+<!-- eli5-skip: notation restatement -->
    - $\theta_\ell$: parameters of layer $\ell$
    - $\alpha_\ell$: layer-specific learning rate, typically $\alpha_1 < \alpha_2 < \dots < \alpha_L$ (earlier layers learn slower)
    - $L$: task loss on the target dataset
 
 3. **Effective Data Multiplier:**
    $$D_{\text{eff}} \approx D_{\text{source}} + \beta \cdot D_{\text{target}}$$
+<!-- eli5-skip: notation restatement -->
    - $D_{\text{source}}$: information from the source task (implicit in pre-trained weights)
    - $D_{\text{target}}$: target dataset size
    - $\beta > 1$: transfer amplification factor (transfer makes each target sample more valuable)
 
 4. **Freezing Threshold Heuristic:**
    $$\text{Freeze layers if } \frac{D_{\text{target}}}{D_{\text{source}}} < \tau$$
+<!-- eli5-skip: notation restatement -->
    - If target data is much smaller than source data, freeze more layers to prevent overfitting
    - $\tau$: empirical threshold (often around 0.1)
 

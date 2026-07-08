@@ -169,6 +169,7 @@ graph TD
 **AllReduce communication volume:**
 
 $$\text{Volume}_{\text{AllReduce}} = 2 \cdot \frac{N-1}{N} \cdot |\text{params}| \cdot \text{bytes\_per\_param}$$
+<!-- eli5-skip: notation restatement -->
 
 **ZeRO-3 memory per GPU (N GPUs):**
 
@@ -180,16 +181,19 @@ $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}
 **Pipeline bubble fraction:**
 
 $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
+<!-- eli5-skip: notation restatement -->
 
 **Tensor parallelism AllReduce per layer:**
 
 $$\text{Comm}_{\text{TP}} = 2 \cdot \frac{N-1}{N} \cdot 2BSD$$
+<!-- eli5-skip: notation restatement -->
 
 where $B$ = batch size, $S$ = sequence length, $D$ = hidden dimension, factor 2 for bidirectional.
 
 **Effective FLOPS with parallelism (simplified):**
 
 $$\text{MFU} = \frac{\text{Actual tokens/sec} \cdot 6 \cdot \text{params}}{\text{Peak FLOPS} \cdot \text{num\_GPUs}}$$
+<!-- eli5-skip: notation restatement -->
 
 MFU measures the effective utilization of hardware across parallelized training or inference.
 

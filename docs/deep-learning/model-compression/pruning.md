@@ -53,6 +53,10 @@ $$\text{mask}_{ij} = \begin{cases} 1 & \text{if } |W_{ij}| > \theta \\ 0 & \text
 
 where $\theta$ is the threshold chosen to achieve the target sparsity ratio.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a bookshelf where you want to toss out the least interesting books to make room. You check every book's thickness and keep a ruler marked at your cutoff line. Any book thinner than that line goes away (gets a 0), and any book thicker stays (gets a 1). That's magnitude pruning — you decide a minimum weight size, and everything smaller gets dropped. The ruler position controls how many books survive — a stricter cutoff means more books get tossed.
+
+
 ### Structured Pruning
 
 Structured pruning removes entire channels, attention heads, or layers — producing a genuinely smaller model.

@@ -172,18 +172,21 @@ flowchart LR
 **Routing cost optimization** — the router minimizes expected cost subject to a quality constraint:
 
 $$\min_{r} \sum_{i} P(r(q_i) = m) \cdot \text{cost}(m) \quad \text{s.t.} \quad \mathbb{E}[\text{quality}(r(q), q)] \geq \tau$$
+<!-- eli5-skip: notation restatement -->
 
 where $r(q)$ is the routing function, $m$ is a model, and $\tau$ is the minimum quality threshold.
 
 **Classifier accuracy impact** — if the router has accuracy $a$ on the "needs-expensive-model" class:
 
 $$\text{Cost savings} = (1 - a) \cdot C_{\text{cheap}} + a \cdot C_{\text{expensive}} - C_{\text{always-expensive}}$$
+<!-- eli5-skip: notation restatement -->
 
 With 80% simple queries, 90% router accuracy, and a 10x cost ratio: savings ≈ 68%.
 
 **Latency budget** — the router's inference time must fit within the latency budget:
 
 $$t_{\text{router}} + t_{\text{cheap}} \leq t_{\text{expensive}}$$
+<!-- eli5-skip: notation restatement -->
 
 Otherwise routing adds latency without benefit.
 

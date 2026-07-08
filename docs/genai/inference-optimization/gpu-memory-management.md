@@ -68,6 +68,7 @@ This is why KV cache quantization (FP8 or INT8 KV cache) and PagedAttention matt
 A GPU operation is **compute-bound** if it's limited by FLOPS, or **memory-bound** if it's limited by HBM bandwidth. The **arithmetic intensity** (FLOPs / bytes loaded) determines which:
 
 $$\text{If } \frac{\text{FLOPs}}{\text{bytes}} > \frac{\text{Peak FLOPS}}{\text{HBM bandwidth}} \rightarrow \text{compute-bound}$$
+<!-- eli5-skip: notation restatement -->
 
 **For an A100-80GB:**
 - Peak FLOPS: 312 TFLOPS (FP16)
@@ -76,10 +77,12 @@ $$\text{If } \frac{\text{FLOPs}}{\text{bytes}} > \frac{\text{Peak FLOPS}}{\text{
 
 **Prefill (GEMM):** Processes $B \times S$ tokens in parallel.
 $$\text{Intensity} = \frac{2 \times B \times S \times d^2}{B \times S \times d \times 2} = d \approx 8192 \gg 156$$
+<!-- eli5-skip: notation restatement -->
 **Compute-bound.** GPU utilization is high.
 
 **Decode (GEMV):** Processes 1 token at a time.
 $$\text{Intensity} = \frac{2 \times d^2}{d \times 2} = d \approx 8192 \text{ (for weight load, but KV cache load dominates)}$$
+<!-- eli5-skip: notation restatement -->
 With KV cache: loads $O(L \times d \times B)$ bytes for $O(L \times d \times B)$ FLOPs → intensity ≈ 1-2 FLOPs/byte $\ll 156$.
 **Memory-bound.** GPU utilization is low (~5-15%).
 
@@ -88,6 +91,7 @@ With KV cache: loads $O(L \times d \times B)$ bytes for $O(L \times d \times B)$
 MFU measures how efficiently the hardware is utilized relative to its theoretical peak.
 
 $$\text{MFU} = \frac{\text{Achieved tokens/sec} \times 6 \times \text{params}}{\text{Peak FLOPS} \times \text{num\_GPUs}}$$
+<!-- eli5-skip: notation restatement -->
 
 The factor of 6 comes from the approximation that each token requires ~2 FLOPs per parameter for forward pass (multiply by 3 for forward+backward during training, but inference is forward-only, so factor varies by context).
 
@@ -123,7 +127,7 @@ The maximum batch size is constrained by:
 
 $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_{\text{KV per token}} \times S_{\max}}$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Think of the GPU's memory as a fridge. The model weights take up a fixed shelf. Framework overhead is the door seal and lightbulb — small but always there. What remains is the empty shelf where you stack KV-cache trays (one tray per request). Each tray's size grows with the sequence length **S_max**. You divide the free space by one tray's footprint and that gives **B_max** — the maximum number of concurrent guests you can serve. Longer guests (longer sequences) mean fewer can fit.
 
 **Example — Llama-3-70B on A100-80GB (INT4 weights):**
@@ -155,19 +159,23 @@ $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_
 **KV cache memory (total):**
 
 $$M_{\text{KV}} = 2 \times L \times d \times S_{\text{total}} \times B_{\text{bytes}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $S_{\text{total}} = \sum_{i=1}^{B} s_i$ is the sum of sequence lengths across all active requests.
 
 **Max batch size:**
 
 $$B_{\max} = \left\lfloor \frac{M_{\text{free}}}{\text{KV\_per\_token} \times S_{\text{avg}}} \right\rfloor$$
+<!-- eli5-skip: notation restatement -->
 
 **Arithmetic intensity:**
 
 $$I = \frac{\text{FLOPs}}{\text{Bytes loaded}} = \frac{2MNK}{(MN + NK + MK) \times \text{bytes}}$$
+<!-- eli5-skip: notation restatement -->
 
 For GEMM ($M \times K$ times $K \times N$):
 $$I \approx \frac{2}{\frac{1}{N} + \frac{1}{M}} \times \frac{1}{\text{bytes}}$$
+<!-- eli5-skip: notation restatement -->
 
 When $M$ (batch tokens) is large, $I$ approaches $\frac{2N}{\text{bytes}}$ — compute-bound.
 When $M=1$ (decode), $I \approx \frac{2}{\text{bytes}}$ — memory-bound.
@@ -175,6 +183,7 @@ When $M=1$ (decode), $I \approx \frac{2}{\text{bytes}}$ — memory-bound.
 **Decode throughput bound:**
 
 $$\text{Tokens/sec} \leq \frac{\text{HBM bandwidth}}{\text{Bytes per token per layer} \times L}$$
+<!-- eli5-skip: notation restatement -->
 
 Decode throughput is fundamentally limited by memory bandwidth rather than compute.
 

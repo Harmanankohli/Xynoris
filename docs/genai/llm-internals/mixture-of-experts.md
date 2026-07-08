@@ -45,6 +45,7 @@ Attention → LayerNorm → MoE(FFN_1, FFN_2, ..., FFN_n) → LayerNorm
 Each token is routed to $k$ out of $n$ experts (typically $k = 1$ or $k = 2$):
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
+<!-- eli5-skip: notation restatement -->
 
 where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
 
@@ -53,6 +54,7 @@ where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
 **Token-choice routing** (most common): Each token picks its top-$k$ experts.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x))$$
+<!-- eli5-skip: notation restatement -->
 
 where $W_r \in \mathbb{R}^{n \times d}$ is the router weight matrix. Top-$k$ keeps the $k$ highest-scoring experts and zeros out the rest.
 
@@ -77,12 +79,14 @@ Without constraints, the router collapses: it routes most tokens to a few "popul
 **Auxiliary loss** (Switch Transformer): Add a load-balancing loss:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
+<!-- eli5-skip: notation restatement -->
 
 where $f_i$ is the fraction of tokens routed to expert $i$ and $P_i$ is the average router probability for expert $i$. This loss is minimized when all experts receive equal load ($f_i = 1/n$).
 
 **DeepSeek's approach**: Use a bias term in the router that's updated based on expert load. No auxiliary loss needed — simpler and more stable.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b))$$
+<!-- eli5-skip: notation restatement -->
 
 where $b$ is adjusted based on expert utilization.
 

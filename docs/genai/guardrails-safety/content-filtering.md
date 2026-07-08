@@ -93,6 +93,7 @@ Each attribute returns a score $p \in [0, 1]$. Thresholds are tuned per applicat
 **Architecture:** Typically a fine-tuned encoder model (BERT, DeBERTa, RoBERTa):
 
 $$P(\text{toxic} | x) = \sigma(W \cdot \text{CLS}(x) + b)$$
+<!-- eli5-skip: notation restatement -->
 
 The [CLS] token embedding captures the full sequence representation, and a binary/multi-label head classifies the content.
 

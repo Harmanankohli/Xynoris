@@ -33,6 +33,11 @@ For a 2D vector $[x_1, x_2]$ at position $m$, RoPE applies:
 
 $$R_m \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a tiny arrow pinned to a board at position **m**. Normally the arrow points in some direction (that's your vector **x**). RoPE spins the arrow by an angle **m·θ** — the further along the sequence you are, the more it spins. The rotation matrix **R_m** is a standard "spinner": the top row uses **cos** and **−sin** to compute the new horizontal coordinate, and the bottom row uses **sin** and **cos** for the new vertical coordinate.
+
+    By rotating every dimension pair by a different angle (see next section), RoPE gives each position a unique "spin fingerprint" without changing the vector's length. When two tokens later compare their rotated vectors via dot product, only the *difference* in their spins matters — which is exactly the relative distance between them.
+
 The rotation matrix pairs dimensions and rotates them by $m\theta$.
 
 ### Extending to d dimensions
@@ -40,6 +45,7 @@ The rotation matrix pairs dimensions and rotates them by $m\theta$.
 For a vector of dimension $d$, we split it into $d/2$ pairs and rotate each pair independently with a different frequency $\theta_i$:
 
 $$\theta_i = 10000^{-2i/d}, \quad i = 0, 1, \ldots, d/2 - 1$$
+<!-- eli5-skip: notation restatement of frequency formula; concept explained in preceding paragraph -->
 
 Each dimension pair rotates at a different frequency, giving a unique rotation pattern per position.
 
@@ -48,6 +54,7 @@ Each dimension pair rotates at a different frequency, giving a unique rotation p
 The dot product of rotated queries and keys:
 
 $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
+<!-- eli5-skip: notation restatement of the relative position property; concept explained in preceding text and covered by ELI5 in Key Equations -->
 
 The result depends only on the relative position $n - m$, not on $m$ or $n$ individually.
 
@@ -56,10 +63,12 @@ The result depends only on the relative position $n - m$, not on $m$ or $n$ indi
 **Frequency base:**
 
 $$\theta_i = \text{base}^{-2i/d}, \quad \text{base} = 10000$$
+<!-- eli5-skip: notation restatement of frequency-base equation; covered by preceding ELI5 -->
 
 **Rotation matrix (block diagonal):**
 
 $$R_m = \begin{bmatrix} \cos(m\theta_0) & -\sin(m\theta_0) & & \\ \sin(m\theta_0) & \cos(m\theta_0) & & \\ & & \cos(m\theta_1) & -\sin(m\theta_1) \\ & & \sin(m\theta_1) & \cos(m\theta_1) \\ & & & & \ddots \end{bmatrix}$$
+<!-- eli5-skip: notation restatement of block-diagonal rotation matrix; concept explained in preceding subsections -->
 
 **Complex number formulation** (equivalent but more efficient):
 
@@ -280,6 +289,7 @@ Each pair of dimensions $(x_{2i}, x_{2i+1})$ is treated as a 2D vector and rotat
 When we compute $q^T k$ after RoPE, the rotation matrices cancel except for the relative rotation:
 
 $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
+<!-- eli5-skip: notation restatement of relative position property; already covered in earlier sections -->
 
 This means the attention score naturally encodes relative distance without any explicit position bias.
 
@@ -299,6 +309,12 @@ $$\text{Re}(z') = x_{2i}\cos(m\theta_i) - x_{2i+1}\sin(m\theta_i)$$
 The imaginary part follows the same structure with swapped signs:
 
 $$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of writing the rotation as a 2×2 matrix on every pair, you can treat each pair **(x_{2i}, x_{2i+1})** as a single complex number **z**. Multiplying by **e^{imθ_i}** — which is just **cos + j·sin** — rotates the complex number by angle **m·θ_i** in one step.
+
+    The expanded form shows exactly what happens inside that multiplication. The real part **Re(z')** matches the top row of the 2×2 rotation matrix: **x_{2i}·cos − x_{2i+1}·sin**. The imaginary part **Im(z')** matches the bottom row: **x_{2i}·sin + x_{2i+1}·cos**. Same rotation, same result — just written in more compact complex notation.
+
 This matches the matrix rotation exactly.
 
 ## Position Interpolation
@@ -306,6 +322,7 @@ This matches the matrix rotation exactly.
 When extending to longer sequences than training, we can interpolate positions:
 
 $$\theta_i' = \theta_i \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+<!-- eli5-skip: notation restatement of position interpolation formula; concept explained in following prose -->
 
 This "squeezes" the position encoding into the range the model was trained on. For example, a model trained on 4K context can be extended to 16K by scaling frequencies by 4x.
 

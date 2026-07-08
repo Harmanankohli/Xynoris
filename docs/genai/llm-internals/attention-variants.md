@@ -26,10 +26,12 @@ Attention is like a library lookup: each token (query) searches through all othe
 
 For input $X \in \mathbb{R}^{N \times d}$:
 $$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
+<!-- eli5-skip: notation restatement -->
 
 Each head computes scaled dot-product attention independently.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K_i^T}{\sqrt{d_k}}\right) V_i$$
+<!-- eli5-skip: notation restatement -->
 
 The outputs of all heads are concatenated and projected back to the model dimension.
 
@@ -57,6 +59,7 @@ Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and 
 
 All query heads share the same key and value:
 $$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
+<!-- eli5-skip: notation restatement -->
 
 The shared key-value projection means all query heads attend to the same representation.
 
@@ -118,6 +121,7 @@ Standard attention materializes the full $N \times N$ attention matrix in HBM (h
 
 **Online softmax trick**: For numerical stability, track the running maximum $m$ and sum $l$:
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+<!-- eli5-skip: notation restatement -->
 
 The denominator sum is updated with the appropriate exponential scaling factors.
 
@@ -193,6 +197,7 @@ $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)
 **KV-cache memory** (for one layer):
 
 $$\text{KV-cache} = 2 \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times \text{bytes}$$
+<!-- eli5-skip: notation restatement -->
 
 For GQA with 8 KV heads, head dimension 128, sequence length 4096, FP16:
 

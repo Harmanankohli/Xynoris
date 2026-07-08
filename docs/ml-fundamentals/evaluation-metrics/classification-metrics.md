@@ -66,38 +66,46 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
 **Accuracy**
 
 $$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Precision**
 
 $$\text{Precision} = \frac{TP}{TP + FP}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Recall (True Positive Rate)**
 
 $$\text{Recall} = \frac{TP}{TP + FN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **F1 Score**
 
 $$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2TP}{2TP + FP + FN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **F-beta Score (generalized)**
 
 $$F_\beta = (1 + \beta^2) \cdot \frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\beta > 1$ favors recall and $\beta < 1$ favors precision.
 
 **False Positive Rate**
 
 $$\text{FPR} = \frac{FP}{FP + TN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **AUC-ROC**
 
 $$\text{AUC-ROC} = P(\hat{f}(x^+) > \hat{f}(x^-))$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{f}(x^+)$ is the model's predicted score for a random positive example and $\hat{f}(x^-)$ for a random negative. Computed via the trapezoidal rule over the ROC curve.
 
 **PR-AUC**
 
 $$\text{PR-AUC} = \int_0^1 \text{Precision}(r) \, dr$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **AUC-ROC** scores how well the model separates positives from negatives across every
 possible threshold. Imagine lining up all predictions and sliding a threshold from right

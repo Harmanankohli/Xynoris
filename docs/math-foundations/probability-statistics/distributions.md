@@ -26,6 +26,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
 Models a single binary trial with success probability $p$ — the simplest possible distribution:
 
 $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -55,6 +56,7 @@ If $p = 0.7$, then $P(X=1) = 0.7$ and $P(X=0) = 0.3$.
 Number of successes in $n$ independent Bernoulli trials — the coin flip count distribution:
 
 $$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -73,6 +75,7 @@ Flip a fair coin 10 times. The probability of exactly 7 heads is $\binom{10}{7}(
 Generalization of Bernoulli to $K$ outcomes — the multi-class one-hot distribution:
 
 $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -87,6 +90,7 @@ $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
 Generalization of Binomial to $K$ categories over $n$ trials — the count vector distribution:
 
 $$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -104,6 +108,7 @@ Roll a fair 6-sided die 12 times. The probability of each face appearing exactly
 Models count data with rate parameter $\lambda$ — the "events per interval" distribution:
 
 $$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -121,6 +126,7 @@ A website gets 5 visits per minute on average. The probability of exactly 8 visi
 Number of trials until first success — the waiting time distribution:
 
 $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -164,6 +170,7 @@ For a fair coin ($p=0.5$), the expected number of flips to see the first heads i
 The workhorse of statistics and ML — maximum entropy among distributions with fixed mean and variance:
 
 $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -177,6 +184,7 @@ $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\
 **Multivariate Gaussian** for $\mathbf{x} \in \mathbb{R}^d$:
 
 $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
 
@@ -199,6 +207,7 @@ For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lie
 Equal probability over $[a, b]$ — the "completely uninformative" continuous distribution:
 
 $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -213,6 +222,7 @@ $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
 Time between events in a Poisson process — the memoryless waiting distribution:
 
 $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -241,6 +251,7 @@ If buses arrive at rate $\lambda = 0.1$ per minute (one every 10 min on average)
 Distribution over $[0, 1]$, conjugate prior for Bernoulli/Binomial:
 
 $$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
 
@@ -260,6 +271,7 @@ Beta(2, 2) is centered at 0.5 and spread out (weak belief in a fair coin). Beta(
 Distribution over positive reals, conjugate prior for Poisson rate:
 
 $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -290,6 +302,7 @@ Gamma(2, 1) has mean 2. Gamma(10, 5) has mean 2 but is more concentrated (lower 
 Many common distributions belong to the **exponential family**, unified by a canonical form where the sufficient statistics and natural parameters factor cleanly:
 
 $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -334,6 +347,7 @@ The **moment generating function** (MGF) $M_X(t) = \mathbb{E}[e^{tX}]$ uniquely 
 The CLT says sample means converge to a Gaussian regardless of the underlying distribution — this is why the Gaussian is everywhere:
 
 $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
 

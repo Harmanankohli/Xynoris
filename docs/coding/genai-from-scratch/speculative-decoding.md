@@ -391,6 +391,7 @@ The speculative decoding loop:
 For drafted token $x_i$:
 
 $$\text{Accept if } u < \min\left(1, \frac{p(x_i)}{q(x_i)}\right)$$
+<!-- eli5-skip: notation restatement of the acceptance rule; covered by ELI5 in earlier section -->
 
 where $u \sim \text{Uniform}(0,1)$. If $q(x_i) \geq p(x_i)$, the token is always accepted (draft is conservative). If $q(x_i) < p(x_i)$, acceptance is proportional to the ratio.
 
@@ -399,6 +400,7 @@ where $u \sim \text{Uniform}(0,1)$. If $q(x_i) \geq p(x_i)$, the token is always
 When a token is rejected, resample from:
 
 $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_x \max(0, p(x) - q(x))}$$
+<!-- eli5-skip: notation restatement of the resampling distribution; covered by ELI5 in earlier section -->
 
 This is the "leftover" probability mass after accounting for the draft's proposals. It ensures the final distribution is exactly $p$.
 
@@ -408,13 +410,17 @@ The proof: the probability of generating token $x$ is:
 
 $$P(x) = q(x) \cdot \min\left(1, \frac{p(x)}{q(x)}\right) + \left(1 - \sum_{x'} q(x') \min\left(1, \frac{p(x')}{q(x')}\right)\right) \cdot p'(x)$$
 
-This simplifies to exactly $p(x)$. The first term handles accepted tokens, the second handles resampled ones.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you and a friend are guessing the next word. Your friend (**q**) blurts out suggestions, and you (**p**) check each one. The probability **P(x)** that the final chosen word equals **x** has two parts. First: your friend says **x** and you accept it — that's **q(x) × min(1, p(x)/q(x))**. Second: your friend says something else, you reject it, and you draw from the leftover bucket — that's the probability of rejection times the leftover chance **p'(x)**.
+
+    The beautiful result: when you add both paths together, the math simplifies to exactly **p(x)** — as if you'd consulted the expert directly. The draft model's influence cancels out completely, leaving only the target model's distribution. That's the proof that speculative decoding is exact, not approximate.
 
 ### 5. Speedup Analysis
 
 The expected number of tokens per speculative step is:
 
 $$E[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
+<!-- eli5-skip: speedup formula explained in the following prose with concrete example -->
 
 where $\alpha$ is the per-token acceptance rate. For $\alpha = 0.8$ and $\gamma = 5$, this gives ~3.7 tokens per step — a 3.7x speedup over autoregressive decoding.
 

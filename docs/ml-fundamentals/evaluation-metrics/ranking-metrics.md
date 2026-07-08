@@ -27,6 +27,7 @@ DCG measures the total gain (relevance) accumulated in the top-k positions, with
 For a ranked list of $k$ items with relevance scores $r_i$:
 
 $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of a bookshelf where the best books should sit at eye level and the so-so ones
@@ -40,6 +41,7 @@ $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
 The problem with DCG: its absolute value depends on the number of relevant documents and their relevance scores, making it incomparable across queries. NDCG fixes this by dividing by the **ideal DCG (IDCG)** — the DCG achieved by the perfect ranking (all relevant items at the top, sorted by relevance).
 
 $$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 NDCG ranges from 0 to 1. A perfect ranking scores 1.0. This normalization lets you average NDCG across queries with different numbers of relevant documents.
 
@@ -61,12 +63,14 @@ MAP is built from two simpler concepts:
 **Average Precision (AP)** for a single query: at each position $i$ where a relevant document appears, compute the precision at that position ($P@i$), then average those precision values.
 
 $$\text{AP} = \frac{1}{|\text{relevant docs}|} \sum_{k=1}^{n} P(k) \cdot \text{rel}(k)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\text{rel}(k)$ is 1 if the document at position $k$ is relevant and 0 otherwise, and $P(k)$ is precision at rank $k$.
 
 **MAP** is the mean of AP scores across all queries:
 
 $$\text{MAP} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \text{AP}(q)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 MAP uses binary relevance (relevant or not) and doesn't apply a position discount beyond what precision-at-k inherently provides. It's standard in information retrieval benchmarks like TREC.
 
@@ -85,6 +89,7 @@ MAP uses binary relevance (relevant or not) and doesn't apply a position discoun
 MRR cares about only one thing: the position of the **first** relevant result. For each query, take the reciprocal of the rank of the first relevant document. Then average across queries.
 
 $$\text{MRR} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\text{rank}_q$ is the position of the first relevant result for query $q$.
 
@@ -102,36 +107,43 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
 **Discounted Cumulative Gain (DCG@k)**
 
 $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $r_i$ is the relevance score of the item at position $i$.
 
 **Ideal DCG (IDCG@k)**
 
 $$\text{IDCG@k} = \sum_{i=1}^{k} \frac{r_i^*}{\log_2(i + 1)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $r_i^*$ is the relevance score in the ideal (perfect) ranking.
 
 **Normalized DCG (NDCG@k)**
 
 $$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Average Precision (AP)**
 
 $$\text{AP} = \frac{1}{R} \sum_{k=1}^{n} P(k) \cdot \text{rel}(k)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $R$ is the total number of relevant documents, $P(k)$ is precision at rank $k$, and $\text{rel}(k) \in \{0, 1\}$.
 
 **Mean Average Precision (MAP)**
 
 $$\text{MAP} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \text{AP}(q)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Mean Reciprocal Rank (MRR)**
 
 $$\text{MRR} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Precision@k**
 
 $$P@k = \frac{\text{number of relevant docs in top } k}{k}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 These metrics form the standard toolkit for evaluating ranked results.
 

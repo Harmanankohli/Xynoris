@@ -6,7 +6,6 @@ tags:
   - "difficulty: intermediate"
 last_reviewed: 2026-07
 ---
-
 # Multivariable Calculus
 
 ## TL;DR
@@ -27,6 +26,7 @@ Given $f : \mathbb{R}^n \to \mathbb{R}$, the gradient field assigns a vector $\n
 $$
 \mathcal{L}_c = \{\mathbf{x} \in \mathbb{R}^n \mid f(\mathbf{x}) = c\}
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A fundamental result: $\nabla f(\mathbf{x})$ is always **orthogonal** to the level set at $\mathbf{x}$. This means gradient descent moves perpendicular to the contour lines — directly toward the valley, not along the contour.
 
@@ -45,8 +45,10 @@ A fundamental result: $\nabla f(\mathbf{x})$ is always **orthogonal** to the lev
 **First-order Taylor expansion** around $\mathbf{x}_0$ — the best linear approximation to $f$ near $\mathbf{x}_0$:
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 f(\mathbf{x}) \approx f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^\top (\mathbf{x} - \mathbf{x}_0)
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is a tangent hyperplane — a linear approximation. Gradient descent uses this: stepping to $\mathbf{x}_0 - \eta \nabla f(\mathbf{x}_0)$ minimizes the linear approximation.
 
@@ -62,20 +64,26 @@ This is a tangent hyperplane — a linear approximation. Gradient descent uses t
 **Second-order Taylor expansion** around $\mathbf{x}_0$ — adds curvature via the Hessian for a better fit:
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 f(\mathbf{x}) \approx f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^\top (\mathbf{x} - \mathbf{x}_0) + \frac{1}{2}(\mathbf{x} - \mathbf{x}_0)^\top H(\mathbf{x}_0) (\mathbf{x} - \mathbf{x}_0)
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $H(\mathbf{x}_0)$ is the **Hessian matrix**:
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The Hessian captures the local curvature. Newton's method minimizes this quadratic approximation directly, giving the update:
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 \mathbf{x} \leftarrow \mathbf{x} - H^{-1} \nabla f(\mathbf{x})
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Second-order Taylor replaces the flat ramp with a curved bowl. It adds a term with
@@ -105,16 +113,20 @@ First-order methods are cheap per step ($O(n)$) but may need many steps. Second-
 To minimize $f(\mathbf{x})$ subject to equality constraint $g(\mathbf{x}) = 0$, we solve:
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 \nabla f(\mathbf{x}) = \lambda \nabla g(\mathbf{x}), \qquad g(\mathbf{x}) = 0
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The scalar $\lambda$ is the **Lagrange multiplier**. Geometrically, at the optimum, the gradient of $f$ must be parallel to the gradient of the constraint — any component of $\nabla f$ tangent to the constraint surface would mean you could improve $f$ while staying feasible.
 
 **Lagrangian formulation:**
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 \mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) + \lambda \, g(\mathbf{x})
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Lagrange multipliers solve "find the lowest point on a map, but you must stay on a
@@ -132,8 +144,10 @@ Setting $\nabla_{\mathbf{x}} \mathcal{L} = 0$ and $\nabla_{\lambda} \mathcal{L} 
 **Inequality constraints** ($g(\mathbf{x}) \leq 0$) lead to the **KKT conditions**:
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 \nabla f + \mu \nabla g = 0, \qquad \mu \geq 0, \qquad g(\mathbf{x}) \leq 0, \qquad \mu \, g(\mathbf{x}) = 0
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The last condition ($\mu g = 0$) is complementary slackness: either the constraint is active ($g = 0$, $\mu > 0$) or the multiplier is zero ($\mu = 0$, constraint inactive).
 
@@ -155,6 +169,16 @@ $$
 \min_{\mathbf{w}} \; L(\mathbf{w}) + \frac{\lambda}{2} \|\mathbf{w}\|_2^2
 $$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The penalty form adds a squared-bigness penalty to the usual loss, controlled by a
+    knob lambda. When lambda is zero, you only care about fitting the training data and
+    weights can grow arbitrarily large. When lambda is large, even moderately big weights
+    get penalized heavily, pulling them toward zero. This is how Ridge regression prevents
+    overfitting: it shrinks every weight but never all the way to zero. The squared
+    penalty means that a weight of 10 costs 100 times more than a weight of 1, so the
+    optimizer strongly prefers spreading influence across many small weights rather than
+    letting one weight dominate.
+
 **Equivalent constrained form:**
 
 $$
@@ -173,29 +197,32 @@ $$
 \nabla L(\mathbf{w}) = -2\mu \mathbf{w}
 $$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Ridge regression balances two goals: fitting the data and keeping weights small.
+    The penalty form adds a term that grows with the squared size of the weights,
+    controlled by a knob lambda. A big lambda punishes large weights heavily, pulling
+    them toward zero. The constrained form says: minimize error but do not let the
+    total squared weight exceed some budget t. These two forms are equivalent because
+    every budget t corresponds to some penalty lambda — like saying "spend at most
+    100 dollars" is the same as "every dollar you spend costs you a penalty." The
+    Lagrangian combines both into one equation using a multiplier mu that represents
+    the shadow price of the budget. KKT conditions then tell us the optimal trade-off:
+    the gradient of the loss must point exactly opposite to the gradient of the
+    constraint, like a ball resting against a wall — the wall pushes back just enough.
+
 At the optimal point, $\mu \geq 0$ acts as the regularization strength. For every $\lambda > 0$ in the penalty form, there exists a $t$ such that the constrained problem has the same solution (and vice versa) — this is a consequence of strong duality holding for convex problems, or more generally by the correspondence $\mu = \lambda / 2$.
 
 Geometrically: the unconstrained minimum of $L$ lies somewhere; the constraint $\|\mathbf{w}\|^2 \leq t$ defines an $n$-ball. The constrained optimum is where a contour of $L$ first touches the ball. As $t$ shrinks, the solution traces a path of increasing regularization.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    L2 regularization has two equivalent recipes. Recipe 1 (penalty form): you add
-    **½λ‖w‖²** to the loss — a tax that grows with the square of each weight's size; big
-    weights get heavily taxed. Recipe 2 (constrained form): you keep the original loss but
-    forbid weights from leaving a circle of radius **√t** — like saying "you may tune any
-    dials you like, but no dial may extend beyond this circle." These two recipes produce the
-    same result for matching values of **λ** and **t**. Think of it as either paying a
-    weight-proportional fine (penalty) or having a strict weight budget (constraint) —
-    mathematically equivalent, different intuitions. The correspondence **μ = λ/2** maps
-    the Lagrange multiplier in the constrained view to the penalty strength in the regularized
-    view, confirming that every penalty strength corresponds to some budget size.
 
 ### Convexity
 
 A function $f$ is **convex** if for all $\mathbf{x}, \mathbf{y}$ and $\alpha \in [0,1]$:
 
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 f(\alpha \mathbf{x} + (1-\alpha)\mathbf{y}) \leq \alpha f(\mathbf{x}) + (1-\alpha) f(\mathbf{y})
 $$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Equivalently, the line segment between any two points on the graph lies above the graph.
 

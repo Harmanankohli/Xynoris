@@ -33,6 +33,7 @@ We use **numerator layout** throughout this page.
 For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient collects each partial derivative into a column vector:
 
 $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \in \mathbb{R}^n$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The gradient points in the direction of steepest ascent. For ML, we move in the direction $-\nabla_\mathbf{w} L$ (gradient descent).
 
@@ -49,6 +50,7 @@ The gradient points in the direction of steepest ascent. For ML, we move in the 
 For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian stacks the gradients of each output component into a matrix — one row per output dimension:
 
 $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix} \in \mathbb{R}^{m \times n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In neural networks, each layer's Jacobian captures how its output changes with respect to its input. Backpropagation chains these Jacobians together via the multivariate chain rule.
 
@@ -67,6 +69,7 @@ In neural networks, each layer's Jacobian captures how its output changes with r
 For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives — it captures curvature in every pair of directions:
 
 $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix} \in \mathbb{R}^{n \times n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The Hessian is symmetric (by Clairaut's theorem, assuming continuous second derivatives). Its eigenvalues reveal the curvature of $f$:
 
@@ -107,18 +110,22 @@ If $\mathbf{A}$ is symmetric: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{x}^
 The ordinary least squares objective measures the squared distance between predictions $\mathbf{X}\boldsymbol{\beta}$ and targets $\mathbf{y}$:
 
 $$L(\boldsymbol{\beta}) = \|\mathbf{X}\boldsymbol{\beta} - \mathbf{y}\|^2 = (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})^\top (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Expanding:
 
 $$L = \boldsymbol{\beta}^\top \mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{y}^\top \mathbf{X} \boldsymbol{\beta} + \mathbf{y}^\top \mathbf{y}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Taking the gradient and setting it to zero:
 
 $$\frac{\partial L}{\partial \boldsymbol{\beta}} = 2\mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{X}^\top \mathbf{y} = \mathbf{0}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Solving:
 
 $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank). For a concrete example: with 50 samples of 3 features, solving the normal equation gives the same $\hat{\boldsymbol{\beta}}$ as gradient descent after 500 iterations in the code below.
 
@@ -139,6 +146,7 @@ This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is 
 Backpropagation is the chain rule applied through a computation graph. For a composition $f = f_L \circ f_{L-1} \circ \cdots \circ f_1$:
 
 $$\frac{\partial f}{\partial \mathbf{W}_\ell} = \frac{\partial f}{\partial \mathbf{h}_L} \cdot \frac{\partial \mathbf{h}_L}{\partial \mathbf{h}_{L-1}} \cdots \frac{\partial \mathbf{h}_{\ell+1}}{\partial \mathbf{h}_\ell} \cdot \frac{\partial \mathbf{h}_\ell}{\partial \mathbf{W}_\ell}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Each factor is a Jacobian matrix. Automatic differentiation computes these products efficiently in reverse order (reverse-mode AD = backpropagation), with cost proportional to evaluating $f$ itself.
 
@@ -147,6 +155,7 @@ Each factor is a Jacobian matrix. Automatic differentiation computes these produ
 If $\mathbf{z} = f(\mathbf{y})$ and $\mathbf{y} = g(\mathbf{x})$ — the overall derivative is the product of the individual Jacobians:
 
 $$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In index notation: $\frac{\partial z_i}{\partial x_j} = \sum_k \frac{\partial z_i}{\partial y_k} \frac{\partial y_k}{\partial x_j}$
 

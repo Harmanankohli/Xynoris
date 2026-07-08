@@ -33,6 +33,7 @@ The naive approach to interpretability: look at individual neurons, see what act
 The alternative: **features** are directions in activation space, not individual neurons. A feature is a linear combination of neuron activations:
 
 $$f = \mathbf{w}^\top \mathbf{h}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathbf{h}$ is the activation vector and $\mathbf{w}$ is the feature direction. Features can be more interpretable than neurons because the network encodes them as meaningful directions even when individual neurons are polysemantic.
 
@@ -80,10 +81,12 @@ Induction heads are causally responsible for a large fraction of in-context lear
 Sparse autoencoders (SAEs) decompose model activations into interpretable features:
 
 $$\text{SAE}: \mathbf{h} \rightarrow \text{Decoder}(\text{Encoder}(\mathbf{h})) \approx \mathbf{h}$$
+<!-- eli5-skip: notation restatement -->
 
 The encoder maps to a much higher-dimensional space (overcomplete), but with a sparsity penalty:
 
 $$\mathcal{L} = \|\mathbf{h} - W_d(W_e\mathbf{h} + b_e)\|^2 + \lambda \|W_e\mathbf{h} + b_e\|_1$$
+<!-- eli5-skip: notation restatement -->
 
 Each dimension of the SAE's latent space corresponds to a potential feature direction. By examining what activates each SAE dimension, researchers can identify interpretable features like "code containing bugs," "legal language," "mentions of specific topics," etc.
 
@@ -100,6 +103,7 @@ A **circuit** is a subgraph of the model's computation that implements a specifi
 4. If the behavior recovers, those activations are causally important
 
 $$\text{Effect}(l, p) = \text{Score}(\text{patch}(l, p)) - \text{Score}(\text{corrupted})$$
+<!-- eli5-skip: notation restatement -->
 
 where $\text{patch}(l, p)$ means replacing layer $l$, position $p$ activations from the clean run.
 

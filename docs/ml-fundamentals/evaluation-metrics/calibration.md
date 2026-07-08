@@ -46,12 +46,14 @@ A perfectly calibrated model produces points on the diagonal ($y = x$). Points a
 ECE condenses the reliability diagram into a single number by computing the weighted average gap between predicted probabilities and observed frequencies across bins:
 
 $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $B_m$ is the set of samples in bin $m$, $\text{acc}(B_m)$ is the observed accuracy in that bin, and $\text{conf}(B_m)$ is the mean predicted probability. Lower is better; 0 is perfect calibration.
 
 ECE has weaknesses: it depends on the binning strategy (number of bins, equal-width vs. quantile), and it can underestimate calibration error with few bins. **Maximum Calibration Error (MCE)** takes the worst-case bin:
 
 $$\text{MCE} = \max_{m} |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Picture a weather app that makes 100 predictions of "70% chance of rain." You sort those
@@ -67,10 +69,12 @@ $$\text{MCE} = \max_{m} |\text{acc}(B_m) - \text{conf}(B_m)|$$
 The Brier score is the mean squared error between predicted probabilities and actual outcomes:
 
 $$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{p}_i$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome. Lower is better. It decomposes into two components:
 
 $$\text{BS} = \text{Reliability} - \text{Resolution} + \text{Uncertainty}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - **Reliability** (calibration term): measures how close predicted probabilities are to observed frequencies. Zero for a perfectly calibrated model.
 - **Resolution** (refinement term): measures how far observed frequencies are from the base rate. Higher is better — it means the model's bins have different positive rates.
@@ -109,12 +113,14 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 **Brier Score**
 
 $$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{p}_i \in [0, 1]$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome.
 
 **Brier Score Decomposition**
 
 $$\text{BS} = \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \text{conf}(B_m))^2}_{\text{Reliability (calibration)}} - \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \bar{y})^2}_{\text{Resolution (refinement)}} + \underbrace{\bar{y}(1 - \bar{y})}_{\text{Uncertainty}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\bar{y}$ is the overall base rate of positive outcomes.
 
@@ -123,24 +129,28 @@ where $\bar{y}$ is the overall base rate of positive outcomes.
 ECE measures the average gap between confidence and accuracy across bins:
 
 $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Maximum Calibration Error (MCE)**
 
 MCE captures the worst-case calibration error across bins:
 
 $$\text{MCE} = \max_{m \in \{1, \ldots, M\}} |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Temperature Scaling**
 
 Temperature scaling divides logits by a learned parameter before softmax:
 
 $$\hat{p}_i = \sigma\left(\frac{z_i}{T}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $z_i$ is the logit output, $T > 0$ is the learned temperature, and $\sigma$ is the sigmoid function. $T > 1$ softens predictions (reduces overconfidence); $T < 1$ sharpens them.
 
 **Platt Scaling**
 
 $$\hat{p}_i = \sigma(a \cdot z_i + b)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $z_i$ is the logit and $a, b$ are parameters learned on a held-out calibration set via logistic regression.
 

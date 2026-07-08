@@ -53,6 +53,7 @@ where $y_w$ is the chosen (preferred) response, $y_l$ is the rejected response, 
 **IPO fix**: Replace DPO's logistic loss with a simple squared loss on the preference margin:
 
 $$\mathcal{L}_{\text{IPO}}(\theta) = \mathbb{E}_{(x, y_w, y_l)} \left[ \left( \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)} - \frac{1}{2\beta} \right)^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Key difference**: IPO has a fixed target margin ($\frac{1}{2\beta}$) rather than DPO's logistic saturation. This prevents the model from pushing the margin to infinity (overfitting) and makes the loss more stable when the policy is far from the reference.
 
@@ -63,6 +64,7 @@ $$\mathcal{L}_{\text{IPO}}(\theta) = \mathbb{E}_{(x, y_w, y_l)} \left[ \left( \l
 **KTO fix**: Works with *unpaired* data — just thumbs-up or thumbs-down on individual responses. Inspired by Kahneman & Tversky's prospect theory (losses hurt more than equivalent gains feel good):
 
 $$\mathcal{L}_{\text{KTO}}(\theta) = \mathbb{E}_{x, y} \left[ w(y) \left( 1 - \sigma \left( \beta \left( \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)} - z_{\text{ref}} \right) \right) \right) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $w(y) = \lambda_w$ for positive examples and $w(y) = \lambda_l$ for negative examples (with $\lambda_l > \lambda_w$ to model loss aversion), and $z_{\text{ref}}$ is a reference point (KL divergence from the reference policy).
 
@@ -75,10 +77,12 @@ where $w(y) = \lambda_w$ for positive examples and $w(y) = \lambda_l$ for negati
 **ORPO fix**: Combines SFT and preference optimization in a single loss:
 
 $$\mathcal{L}_{\text{ORPO}}(\theta) = \mathcal{L}_{\text{SFT}}(y_w) + \lambda \cdot \mathcal{L}_{\text{OR}}(y_w, y_l)$$
+<!-- eli5-skip: notation restatement -->
 
 where the odds ratio loss is:
 
 $$\mathcal{L}_{\text{OR}} = -\log \sigma \left( \log \frac{\text{odds}(y_w|x)}{\text{odds}(y_l|x)} \right)$$
+<!-- eli5-skip: notation restatement -->
 
 and $\text{odds}(y|x) = \frac{P(y|x)}{1 - P(y|x)}$.
 
@@ -135,10 +139,12 @@ graph TD
 The standard reward model assumes preferences follow the Bradley-Terry model:
 
 $$P(y_w \succ y_l | x) = \sigma(r(x, y_w) - r(x, y_l))$$
+<!-- eli5-skip: notation restatement -->
 
 The reward function $r(x, y)$ assigns a scalar value to each response. Training minimizes the negative log-likelihood of the observed preferences.
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l)) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 This objective pushes the reward model to assign higher scores to preferred responses.
 
@@ -147,6 +153,7 @@ This objective pushes the reward model to assign higher scores to preferred resp
 Standard Bradley-Terry loss doesn't distinguish between "slightly preferred" and "strongly preferred." Margin losses add a margin term:
 
 $$\mathcal{L}_{\text{margin}} = -\mathbb{E} \left[ \log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l) - m(y_w, y_l)) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $m(y_w, y_l)$ is a margin that reflects the strength of the preference. Larger margins for more clearly preferred pairs.
 

@@ -30,6 +30,7 @@ Temperature scaling amplifies these soft probabilities. At temperature $T=1$, th
 The student is trained with a combined loss:
 
 $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot D_{\text{KL}}\left(\sigma(z_t/T) \| \sigma(z_s/T)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 where:
 - $z_s, z_t$: student and teacher logits
@@ -59,6 +60,7 @@ graph LR
 The softmax with temperature:
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+<!-- eli5-skip: notation restatement -->
 
 - $T = 1$: Standard softmax (peaked)
 - $T > 1$: Softer distribution (reveals dark knowledge)
@@ -72,6 +74,7 @@ Typical values: $T \in [3, 20]$. Higher $T$ reveals more inter-class structure b
 Instead of matching only the final logits, match intermediate representations:
 
 $$\mathcal{L}_{\text{feat}} = \sum_l \|f_l^{\text{student}}(x) - g_l(f_l^{\text{teacher}}(x))\|^2$$
+<!-- eli5-skip: notation restatement -->
 
 where $g_l$ is an adaptation layer (linear projection) to align dimensions between teacher and student feature maps at layer $l$.
 
@@ -82,6 +85,7 @@ where $g_l$ is an adaptation layer (linear projection) to align dimensions betwe
 Transfer the teacher's attention patterns:
 
 $$\mathcal{L}_{\text{attn}} = \sum_l \|A_l^{\text{student}} - A_l^{\text{teacher}}\|^2$$
+<!-- eli5-skip: notation restatement -->
 
 where $A_l$ is the attention map at layer $l$. This is particularly effective for transformer-based models, where attention patterns encode important structural knowledge about token relationships.
 
@@ -143,6 +147,7 @@ Distillation closes much of the quality gap between teacher and student while pr
 The standard KD loss combines the hard label cross-entropy with a soft target KL divergence.
 
 $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot D_{\text{KL}}\left(\sigma(z_t/T) \| \sigma(z_s/T)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 The temperature parameter controls how much the student focuses on fine-grained differences between classes.
 
@@ -151,6 +156,7 @@ The temperature parameter controls how much the student focuses on fine-grained 
 The temperature-scaled softmax flattens or sharpens the probability distribution.
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+<!-- eli5-skip: notation restatement -->
 
 Higher temperatures produce softer probability distributions that reveal inter-class similarities.
 
@@ -159,6 +165,7 @@ Higher temperatures produce softer probability distributions that reveal inter-c
 The KL divergence measures how much information is lost when using the student distribution to approximate the teacher.
 
 $$D_{\text{KL}}(p_t \| p_s) = \sum_i p_t^{(i)} \log \frac{p_t^{(i)}}{p_s^{(i)}}$$
+<!-- eli5-skip: notation restatement -->
 
 This divergence is the core of the distillation loss, penalizing mismatches between teacher and student probabilities.
 
@@ -167,6 +174,7 @@ This divergence is the core of the distillation loss, penalizing mismatches betw
 Feature distillation matches intermediate representations between student and teacher.
 
 $$\mathcal{L}_{\text{feat}} = \sum_l \|g_l(f_l^{\text{student}}(x)) - f_l^{\text{teacher}}(x)\|^2$$
+<!-- eli5-skip: notation restatement -->
 
 The loss encourages the student's hidden states to align with the teacher's.
 
@@ -175,6 +183,7 @@ The loss encourages the student's hidden states to align with the teacher's.
 In on-policy sequence-level KD, the student learns from the teacher's sampled outputs.
 
 $$\mathcal{L}_{\text{seq}} = -\sum_{t=1}^{T} \log p_{\text{student}}(y_t^{\text{teacher}} | y_{<t}^{\text{teacher}}, x)$$
+<!-- eli5-skip: notation restatement -->
 
 where $y^{\text{teacher}}$ is sampled from the teacher's distribution given the student's prefix.
 

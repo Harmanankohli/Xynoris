@@ -166,19 +166,25 @@ Domains like design, writing, or physical tasks lack most of these properties, w
 ## Key Equations
 
 **Agent iteration model** (probability of success after $k$ attempts):
-$$P(\text{success by step } k) = 1 - (1 - p)^k$$
+$$P(	ext{success by step } k) = 1 - (1 - p)^k$$
 
 where $p$ is the per-iteration success probability (depends on test feedback quality).
 
-**Token budget**:
-$$\text{Cost} = \sum_{i=1}^{N} (c_{\text{input}} \cdot n_{\text{input},i} + c_{\text{output}} \cdot n_{\text{output},i})$$
+???+ eli5 "🧸 Explain Like I'm 5"
+    You are trying to unlock a bike lock with a combination you do not know. Every time you spin the dials and pull, you have a small chance of getting it right. The more times you try, the better your overall odds become. The formula adds up those tiny chances across many attempts to tell you how likely you are to have opened the lock by now. A coding agent works the same way: each time it edits the code and runs the tests, it has one more shot at a correct fix, so giving it more tries makes success almost certain.
 
-where $N$ is the number of LLM calls, and $n_{\text{input}}, n_{\text{output}}$ are token counts per call.
+**Token budget**:
+$$	ext{Cost} = \sum_{i=1}^{N} (c_{	ext{input}} \cdot n_{	ext{input},i} + c_{	ext{output}} \cdot n_{	ext{output},i})$$
+
+where $N$ is the number of LLM calls, and $n_{	ext{input}}, n_{	ext{output}}$ are token counts per call.
 
 **Context utilization**:
-$$\text{Utilization} = \frac{\text{relevant tokens in context}}{\text{total tokens in context}}$$
+$$	ext{Utilization} = rac{	ext{relevant tokens in context}}{	ext{total tokens in context}}$$
 
 Higher utilization → better decisions per token → fewer iterations needed.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you run a snack bar. Each customer asks a question, and you toss them a handful of ingredients before handing over the finished snack. The ingredients you use to hear them out are like input tokens, and the snack you pass back is like output tokens. The first equation adds up every ingredient you used all day to find your total cost. The second equation checks whether most of what you put into the bar was actually eaten or just thrown away. If customers chatter about the weather before ordering, that wasted chatter is like irrelevant tokens lowering your utilization.
 
 ## Code Implementation
 

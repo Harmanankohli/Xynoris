@@ -224,7 +224,7 @@ $$
 $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two vending machines. Machine A costs **$0.20** per soda and gets your order right **95%** of the time. Machine B costs **$0.02** but only gets it right **80%** of the time. **cost per correct answer** divides what you pay per attempt (**average cost per query**) by how often it succeeds (**accuracy**). Machine A gives **$0.20 / 0.95 ≈ $0.21** per correctly delivered soda, while Machine B gives **$0.02 / 0.80 ≈ $0.025** — but you waste a lot of spilled sodas. The formula helps you decide which machine is actually cheaper when mistakes have consequences.
+    Imagine two vending machines. Machine A costs **0.20** per soda and gets your order right **95%** of the time. Machine B costs **0.02** but only gets it right **80%** of the time. **cost per correct answer** divides what you pay per attempt (**average cost per query**) by how often it succeeds (**accuracy**). Machine A gives **0.20 / 0.95 ≈ 0.21** per correctly delivered soda, while Machine B gives **0.02 / 0.80 ≈ 0.025** — but you waste a lot of spilled sodas. The formula helps you decide which machine is actually cheaper when mistakes have consequences.
 
 For high-stakes domains (healthcare, finance), paying 10x more for 15% higher accuracy is easily justified. For a chatbot answering HR FAQs, it's not.
 

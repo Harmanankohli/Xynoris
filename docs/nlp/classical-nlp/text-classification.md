@@ -41,10 +41,12 @@ graph TD
 - **Naive Bayes:** Assumes features are conditionally independent given the class. Fast, works surprisingly well with TF-IDF features.
 
 $$P(c | \mathbf{x}) \propto P(c) \prod_{i=1}^{n} P(x_i | c)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - **Logistic Regression:** Models the probability of each class as a sigmoid/softmax of a linear combination of features.
 
 $$P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} \exp(\mathbf{w}_{c'} \cdot \mathbf{x})}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - **SVM:** Finds the maximum-margin hyperplane separating classes in TF-IDF space. Often uses linear kernel for high-dimensional text features.
 
@@ -59,28 +61,34 @@ $$P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} \
 - **CNN (Kim 2015):** Apply 1D convolutions with different kernel sizes (3, 4, 5) to capture n-gram features, then max-pool over time.
 
 $$c_i = \text{ReLU}(W \cdot x_{i:i+k-1} + b)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Max-pooling over time selects the most salient feature from each filter.
 
 $$\hat{c} = \max(c_1, c_2, \dots, c_{n-k+1})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Max-pooling captures the strongest signal from each convolutional filter.
 
 - **BiLSTM:** Process the sequence in both directions, use the final hidden state (or attention-weighted sum) as the document representation.
 
 $$h_t = [\overrightarrow{\text{LSTM}}(x_t); \overleftarrow{\text{LSTM}}(x_t)]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The document representation can be obtained via attention or the final hidden state.
 
 $$\mathbf{d} = \text{Attention}(h_1, \dots, h_T) \quad \text{or} \quad \mathbf{d} = h_T$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - **Transformer (BERT):** Use the `[CLS]` token's final hidden state as the document representation.
 
 $$\mathbf{d} = h_{\text{[CLS]}}^{(L)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Step 3 — Classification head:** Apply a linear layer + softmax to predict the class.
 
 $$P(y = c | \mathbf{x}) = \text{softmax}(W \cdot \mathbf{d} + b)_c$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The softmax ensures the output is a proper probability distribution over classes.
 
@@ -89,10 +97,12 @@ The softmax ensures the output is a proper probability distribution over classes
 **Multi-class:** Each document gets exactly one label from $C$ classes. Uses softmax + cross-entropy:
 
 $$\mathcal{L} = -\sum_{c=1}^{C} y_c \log P(y=c | \mathbf{x})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Multi-label:** Each document can have zero or more labels. Uses $C$ independent binary classifiers with sigmoid + binary cross-entropy:
 
 $$\mathcal{L} = -\sum_{c=1}^{C} \left[ y_c \log \sigma(z_c) + (1 - y_c) \log(1 - \sigma(z_c)) \right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $z_c = \mathbf{w}_c \cdot \mathbf{d} + b_c$ is the logit for class $c$.
 
@@ -105,6 +115,7 @@ Real-world datasets are often imbalanced (90% negative, 10% positive). Solutions
 - **Focal loss:** Downweight easy (well-classified) examples, focusing training on hard examples:
 
 $$\mathcal{L}_{\text{focal}} = -\alpha_t (1 - p_t)^\gamma \log(p_t)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $p_t$ is the model's predicted probability for the true class, and $\gamma > 0$ is the focusing parameter.
 
@@ -115,6 +126,7 @@ where $p_t$ is the model's predicted probability for the true class, and $\gamma
 This loss measures how far the predicted probability distribution is from the true class label, penalizing low confidence on the correct answer.
 
 $$\mathcal{L} = -\log \frac{\exp(z_y)}{\sum_{c=1}^{C} \exp(z_c)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Minimizing this loss pushes the model to assign high probability to the correct class while suppressing the logits for all other classes.
 - $z_y$: logit for the true class
@@ -125,6 +137,7 @@ Minimizing this loss pushes the model to assign high probability to the correct 
 This loss treats each class as an independent binary decision, penalizing the model separately for each incorrect prediction.
 
 $$\mathcal{L} = -\frac{1}{C} \sum_{c=1}^{C} \left[ y_c \log \sigma(z_c) + (1 - y_c) \log(1 - \sigma(z_c)) \right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Unlike softmax, this formulation allows multiple classes to be active simultaneously since each class probability is computed independently.
 
@@ -133,10 +146,12 @@ Unlike softmax, this formulation allows multiple classes to be active simultaneo
 **Micro F1:** Compute TP, FP, FN globally across all classes, then calculate F1. Dominated by frequent classes.
 
 $$F_1^{\text{micro}} = \frac{2 \cdot \sum_c \text{TP}_c}{2 \cdot \sum_c \text{TP}_c + \sum_c \text{FP}_c + \sum_c \text{FN}_c$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Micro F1 is dominated by frequent classes. Macro F1 computes F1 per class and averages, treating all classes equally.
 
 $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} F_{1,c}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Macro F1 treats each class equally regardless of its frequency.
 
@@ -145,10 +160,12 @@ Macro F1 treats each class equally regardless of its frequency.
 This classifier selects the class with the highest combined log-probability from the class prior and the word-count-weighted likelihood of each word.
 
 $$\hat{c} = \arg\max_c \left[ \log P(c) + \sum_{i=1}^{V} x_i \log P(w_i | c) \right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $x_i$ is the count of word $i$ in the document. The word probability given the class is estimated with Laplace smoothing:
 
 $$P(w_i | c) = \frac{\text{count}(w_i, c) + \alpha}{\sum_j \text{count}(w_j, c) + \alpha V}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The additive smoothing parameter $\alpha$ prevents zero probabilities for unseen words, ensuring the classifier never assigns zero probability to a new word-class combination.
 

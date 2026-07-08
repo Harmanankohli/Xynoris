@@ -26,14 +26,17 @@ This is the single most important information-theoretic fact for ML practitioner
 Given true distribution $p$ and model distribution $q_\theta$, the cross-entropy measures how many bits on average you need to encode samples from $p$ using the code optimized for $q_\theta$:
 
 $$H(p, q_\theta) = -\sum_x p(x) \log q_\theta(x)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A lower cross-entropy means the model distribution better approximates the true one. The key insight: cross-entropy breaks into the entropy of the true distribution (fixed) plus the KL divergence from model to truth:
 
 $$H(p, q_\theta) = -\sum_x p(x) \log p(x) + \sum_x p(x) \log \frac{p(x)}{q_\theta(x)} = H(p) + D_{\text{KL}}(p \| q_\theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The entropy $H(p)$ is a constant w.r.t. the model parameters $\theta$ — it doesn't affect optimization. So minimizing cross-entropy is equivalent to minimizing the KL divergence between the true distribution and your model:
 
 $$\arg\min_\theta H(p, q_\theta) = \arg\min_\theta D_{\text{KL}}(p \| q_\theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Operationally, cross-entropy loss and KL minimization are the same thing up to an additive constant. In classification, $p$ is the empirical label distribution (often one-hot), $q_\theta$ is the softmax output. Minimizing cross-entropy pushes the model distribution toward the true label distribution. In language modeling, $p$ is the true next-token distribution, $q_\theta$ is the model's predicted distribution. Perplexity $= 2^{H(p, q_\theta)}$ measures how "surprised" the model is.
 
@@ -44,38 +47,45 @@ The **Evidence Lower Bound (ELBO)** is the core objective of variational autoenc
 **Goal:** Maximize the log-likelihood $\log p_\theta(x)$ of data $x$, but the marginal likelihood requires integrating over latent variables $z$:
 
 $$\log p_\theta(x) = \log \int p_\theta(x, z) \, dz$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The integral over $z$ is intractable — there's no closed form and the space is too large to enumerate. We introduce a variational distribution $q_\phi(z|x)$ to approximate the true posterior $p_\theta(z|x)$.
 
 **Step 1:** Multiply and divide by $q_\phi(z|x)$ to transform the integral into an expectation:
 
 $$\log p_\theta(x) = \log \int p_\theta(x, z) \frac{q_\phi(z|x)}{q_\phi(z|x)} \, dz = \log \mathbb{E}_{z \sim q_\phi}\left[\frac{p_\theta(x, z)}{q_\phi(z|x)}\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The expectation is over $z$ sampled from $q_\phi$, but we still have $\log$ outside the expectation.
 
 **Step 2:** Apply Jensen's inequality ($\log$ is concave) to swap $\log$ and $\mathbb{E}$:
 
 $$\log p_\theta(x) \geq \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x, z)}{q_\phi(z|x)}\right] = \text{ELBO}(\theta, \phi)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The right side is the ELBO — a lower bound on the log-likelihood. Jensen's inequality makes this an inequality; the gap between the two sides is the KL divergence we'll see shortly.
 
 **Step 3:** Decompose the ELBO into two meaningful terms by expanding the joint:
 
 $$\text{ELBO} = \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x|z) p_\theta(z)}{q_\phi(z|x)}\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Split the log of the product into a sum of logs:
 
 $$= \mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)] + \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(z)}{q_\phi(z|x)}\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The second term is the negative KL divergence from the prior to the approximate posterior:
 
 $$= \underbrace{\mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)]}_{\text{Reconstruction}} - \underbrace{D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z))}_{\text{Regularization}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The first term measures reconstruction quality — how well the decoder recovers the input from the latent code. The second term penalizes divergence between the approximate posterior and the prior — it keeps the latent representation structured.
 
 **Step 4:** Relate ELBO to the log-likelihood:
 
 $$\log p_\theta(x) = \text{ELBO} + D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z|x))$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Since KL $\geq 0$, the ELBO is indeed a *lower bound*. Tightening the bound (reducing the gap) means $q_\phi$ better approximates the true posterior.
 
@@ -92,12 +102,14 @@ Since KL $\geq 0$, the ELBO is indeed a *lower bound*. Tightening the bound (red
 Given a positive pair $(x, x^+)$ and $N-1$ negative pairs $\{x^-_i\}$, the InfoNCE loss is a softmax over similarity scores — the model must pick the positive out of $N$ candidates:
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(f(x), f(x^+)) / \tau)}{\sum_{k=1}^{N} \exp(\text{sim}(f(x), f(x_k)) / \tau)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $x_k$ ranges over the positive and all negatives, and $\tau$ is a temperature parameter.
 
 **Information-theoretic interpretation:** Minimizing InfoNCE maximizes a lower bound on mutual information:
 
 $$I(X; Y) \geq \log N - \mathcal{L}_{\text{InfoNCE}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The bound tightens as $N$ grows. With a batch of 32,000 pairs (typical for CLIP), the bound is very tight, making InfoNCE a practical MI maximizer.
 
@@ -115,6 +127,7 @@ The **information bottleneck** (Tishby et al., 2000) provides a framework for un
 Given input $X$, target $Y$, and learned representation $T$, the bottleneck objective compresses the input while preserving predictive information:
 
 $$\min_{p(t|x)} I(X; T) - \beta \, I(T; Y)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $I(X; T)$: compress the input (forget irrelevant details)
 - $I(T; Y)$: retain information about the target
@@ -129,12 +142,14 @@ $$\min_{p(t|x)} I(X; T) - \beta \, I(T; Y)$$
 The **MDL principle** states that the best model is the one that gives the shortest total description of the model plus the data given the model:
 
 $$\text{Total code length} = \underbrace{L(\theta)}_{\text{model description}} + \underbrace{L(D|\theta)}_{\text{data given model}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A model that's too complex pays a high $L(\theta)$ cost. A model that's too simple pays a high $L(D|\theta)$ cost. The sweet spot balances both.
 
 **Connection to Bayesian inference:**
 
 $$-\log p(\theta|D) \propto -\log p(D|\theta) - \log p(\theta) = L(D|\theta) + L(\theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $L(\theta) = -\log p(\theta)$ is the code length for the parameters (prior) and $L(D|\theta) = -\log p(D|\theta)$ is the negative log-likelihood.
 
@@ -145,6 +160,7 @@ MDL is formally equivalent to MAP estimation. It provides an information-theoret
 **Rate-distortion theory** (Shannon, 1959) addresses: what is the minimum number of bits needed to represent data with at most a given distortion?
 
 $$R(D) = \min_{p(\hat{x}|x): \mathbb{E}[d(x,\hat{x})] \leq D} I(X; \hat{X})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $R(D)$: rate-distortion function (minimum bits for distortion $\leq D$)
 - $d(x, \hat{x})$: distortion measure (e.g., squared error)

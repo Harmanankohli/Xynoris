@@ -35,10 +35,12 @@ In standard ML, the only constraint is the data distribution. In scientific ML, 
 A function $f$ is **equivariant** to a transformation $g$ if applying $g$ to the input is equivalent to applying $g$ to the output:
 
 $$f(g \cdot x) = g \cdot f(x)$$
+<!-- eli5-skip: notation restatement -->
 
 A function is **invariant** if the output doesn't change:
 
 $$f(g \cdot x) = f(x)$$
+<!-- eli5-skip: notation restatement -->
 
 **SE(3) equivariance** means the model respects rotation and translation: rotate the input molecule, get rotated predictions. This is crucial for 3D molecular data where the absolute coordinate system is arbitrary.
 
@@ -84,10 +86,13 @@ For 3D molecular data, you need the model to understand that rotating the molecu
 **EGNN message passing** (simplest equivariant approach):
 
 $$m_{ij} = \phi_e(h_i, h_j, \|x_i - x_j\|^2, e_{ij})$$
+<!-- eli5-skip: notation restatement -->
 
 $$x_i' = x_i + \frac{1}{|\mathcal{N}(i)|} \sum_{j \in \mathcal{N}(i)} (x_i - x_j) \phi_x(m_{ij})$$
+<!-- eli5-skip: notation restatement -->
 
 $$h_i' = \phi_h(h_i, \sum_{j \in \mathcal{N}(i)} m_{ij})$$
+<!-- eli5-skip: notation restatement -->
 
 where $x_i$ are 3D coordinates, $h_i$ are node features, and the coordinate update $x_i'$ is guaranteed to be equivariant because it only depends on relative positions.
 

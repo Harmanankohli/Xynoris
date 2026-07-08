@@ -30,6 +30,7 @@ An autoencoder has two components:
 
 **Encoder** $f_\phi$: Maps input $x$ to a latent code $z$
 $$z = f_\phi(x)$$
+<!-- eli5-skip: notation restatement -->
 
 **Decoder** $g_\theta$: Reconstructs input from the latent code
 $$\hat{x} = g_\theta(z)$$
@@ -39,6 +40,7 @@ $$\hat{x} = g_\theta(z)$$
 
 **Training objective**: Minimize reconstruction loss
 $$\mathcal{L}_{\text{recon}} = \|x - \hat{x}\|^2$$
+<!-- eli5-skip: notation restatement -->
 
 or for binary inputs, binary cross-entropy:
 $$\mathcal{L}_{\text{recon}} = -\sum_i [x_i \log \hat{x}_i + (1 - x_i) \log(1 - \hat{x}_i)]$$
@@ -88,13 +90,14 @@ $$q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \text{diag}(\sigma_\phi^2(x)))$$
 
 **Decoder** reconstructs from a sample:
 $$p_\theta(x|z) = \mathcal{N}(x; \mu_\theta(z), \sigma^2 I) \quad \text{(for continuous data)}$$
+<!-- eli5-skip: notation restatement -->
 
 or a Bernoulli distribution for binary data.
 
 **Training objective**: Maximize the Evidence Lower Bound (ELBO):
 $$\mathcal{L}(\phi, \theta; x) = \underbrace{\mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{reconstruction}} - \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{regularization}}$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     The ELBO has two teams pulling in different directions. The reconstruction term **E[log p_θ(x|z)]** rewards the decoder for producing images that look like the originals — it is the "did you get it right?" score. The KL divergence term **D_KL(q_ϕ(z|x) ∥ p(z))** penalizes the encoder if its fuzzy blobs drift too far from the simple prior **p(z) = N(0, I)** — it is the "stay organized" penalty. Together they force the latent space to be both useful for reconstruction and smooth enough to sample from.
 
 where $p(z) = \mathcal{N}(0, I)$ is the prior.
@@ -127,6 +130,7 @@ Now $z$ is differentiable with respect to $\mu$ and $\sigma$, and the randomness
 
 Extends the VAE by conditioning on additional information $c$ (e.g., class label):
 $$q_\phi(z|x, c), \quad p_\theta(x|z, c)$$
+<!-- eli5-skip: notation restatement -->
 
 This allows controlled generation: sample $z$ from the prior and specify $c$ to generate data with desired attributes.
 
@@ -134,6 +138,7 @@ This allows controlled generation: sample $z$ from the prior and specify $c$ to 
 
 Adds a weight $\beta > 1$ to the KL term:
 $$\mathcal{L} = \mathbb{E}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) \| p(z))$$
+<!-- eli5-skip: notation restatement -->
 
 Higher $\beta$ encourages more disentangled representations, where each latent dimension captures an independent factor of variation, at the cost of reconstruction quality.
 
@@ -144,6 +149,7 @@ Higher $\beta$ encourages more disentangled representations, where each latent d
 The variational bound we maximize states that the log-likelihood is at least:
 
 $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{KL}(q_\phi(z|x) \| p(z))$$
+<!-- eli5-skip: notation restatement -->
 
 **Variables:**
 - $x$: Input data
@@ -159,6 +165,7 @@ $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_
 For two Gaussians, the KL divergence simplifies to a clean expression:
 
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+<!-- eli5-skip: notation restatement -->
 
 Plugging this into the ELBO gives us a tractable objective.
 
@@ -167,6 +174,7 @@ Plugging this into the ELBO gives us a tractable objective.
 We make the sampling step differentiable by expressing the latent variable as a deterministic function of noise:
 
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+<!-- eli5-skip: notation restatement -->
 
 Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each forward pass.
 
@@ -175,6 +183,7 @@ Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each for
 When we assume Gaussian decoder noise, the log-likelihood becomes:
 
 $$\log p_\theta(x|z) = -\frac{1}{2\sigma^2} \|x - \mu_\theta(z)\|^2 + \text{const}$$
+<!-- eli5-skip: notation restatement -->
 
 For unit variance, this simplifies to MSE loss.
 

@@ -574,6 +574,7 @@ Iterates from $t=T$ to $t=1$, removing a little noise at each step. Compute the 
 DDIM rewrites the reverse process as:
 
 $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1-\bar{\alpha}_{t-1}} \cdot \hat{\epsilon}$$
+<!-- eli5-skip: notation restatement of DDIM equation; covered by ELI5 in Key Equations section -->
 
 This is deterministic when $\eta=0$, meaning you can use the same noise to get the same sample. More importantly, you can skip timesteps — use every 20th timestep instead of all 1000.
 

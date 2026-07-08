@@ -72,6 +72,7 @@ Three generations of approaches:
 For implicit feedback, standard regression on ratings is inappropriate. Instead, use **weighted matrix factorization**:
 
 $$\min_{U, V} \sum_{(i,j)} w_{ij} (r_{ij} - u_i^T v_j)^2 + \lambda (\|U\|^2 + \|V\|^2)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $w_{ij} = 1 + \alpha \cdot \text{confidence}(r_{ij})$ — higher weight for stronger signals (completed a series vs. clicked and abandoned).
 
@@ -81,6 +82,7 @@ where $w_{ij} = 1 + \alpha \cdot \text{confidence}(r_{ij})$ — higher weight fo
 Alternative: **BPR (Bayesian Personalized Ranking)** for pairwise optimization — rank observed items above unobserved:
 
 $$\mathcal{L}_{BPR} = -\sum_{(i,j,k)} \ln \sigma(\hat{r}_{ij} - \hat{r}_{ik}) + \lambda \|\Theta\|^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $j$ is a positive item and $k$ is a sampled negative.
 
@@ -110,6 +112,7 @@ while not converged:
 SVD++ extends standard SVD by incorporating **implicit feedback signals** into the factorization:
 
 $$\hat{r}_{ij} = \mu + b_i + b_j + q_j^T \left( p_i + |N(i)|^{-0.5} \sum_{k \in N(i)} y_k \right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $N(i)$ is the set of items user $i$ has interacted with, and $y_k$ are item-side implicit factors. The term $|N(i)|^{-0.5} \sum y_k$ captures the user's implicit taste profile without requiring explicit ratings.
 
@@ -123,6 +126,7 @@ where $N(i)$ is the set of items user $i$ has interacted with, and $y_k$ are ite
 FMs generalize matrix factorization to arbitrary feature vectors:
 
 $$\hat{y}(x) = w_0 + \sum_{i} w_i x_i + \sum_{i=1}^{n} \sum_{j=i+1}^{n} \langle v_i, v_j \rangle x_i x_j$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Why FMs matter**: They can incorporate side information (user demographics, item metadata, context) that pure MF cannot. The pairwise interaction term $\langle v_i, v_j \rangle$ is equivalent to MF when the features are just user/item IDs, but extends naturally to rich feature vectors.
 

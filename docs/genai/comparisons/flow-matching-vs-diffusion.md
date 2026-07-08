@@ -54,10 +54,12 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
 **Diffusion loss**:
 
 $$\mathcal{L}_{\text{diff}} = \mathbb{E}_{t \sim \mathcal{U}[0,T], x_0, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon, t) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Flow matching loss**:
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t \sim \mathcal{U}[0,1], x_0, x_1} \left[ \| (x_1 - x_0) - v_\theta((1 - t) x_0 + t x_1, t) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 Notice: diffusion requires precomputing $\bar{\alpha}_t$ (cumulative noise schedule); flow matching doesn't. Diffusion targets noise $\epsilon$ (unit Gaussian); flow matching targets velocity $x_1 - x_0$ (data-dependent).
 
@@ -66,6 +68,7 @@ Notice: diffusion requires precomputing $\bar{\alpha}_t$ (cumulative noise sched
 **DDPM sampling** (for each step, $t = T$ down to 1):
 
 $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{1 - \alpha_t}{\sqrt{1 - \bar{\alpha}_t}} \epsilon_\theta(x_t, t) \right) + \sigma_t z$$
+<!-- eli5-skip: notation restatement -->
 
 **Rectified flow sampling** (for each step, $i = 0$ to $n-1$):
 

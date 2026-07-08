@@ -74,6 +74,11 @@ $$h = (W_0 + \frac{\alpha}{r} BA) x$$
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The forward pass **h = (W₀ + α/r · BA) x** says: take the original weight **W₀**, glue the tiny LoRA patch **α/r · BA** onto it, then multiply by the input **x**. During training the patch is separate, so only the small **A** and **B** matrices are updated while **W₀** stays frozen. After training you can fold the patch permanently into **W₀** — the merged weight **W_merged** is a single matrix as big as the original, so inference runs at full speed with zero extra cost.
+
+    The parameter count shows why this matters: a full **d × k** matrix might have 16 million parameters, but LoRA stores only **r × (d + k)** — about 65 thousand for rank 8 — a 256× reduction. Most of the model stays frozen, and only the tiny patch adapts to the new task.
+
 This adds zero inference latency — the LoRA matrices are folded into the base weights.
 
 ## Code Implementation
@@ -360,6 +365,7 @@ The $\alpha / r$ scaling controls how large the LoRA update can be. With $\alpha
 After training, $BA$ can be added directly to $W_0$:
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
+<!-- eli5-skip: same merge equation already covered in Key Equations section above -->
 
 This eliminates any extra computation during inference — the model runs at the same speed as the original.
 

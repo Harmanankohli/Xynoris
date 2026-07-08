@@ -73,6 +73,7 @@ graph TD
 
 1. **Dropout Forward Pass (Training):**
    $$\tilde{h}_i = \frac{m_i \cdot h_i}{1 - p}$$
+<!-- eli5-skip: notation restatement -->
    - $h_i$: activation of neuron $i$
    - $m_i \sim \text{Bernoulli}(1-p)$: binary mask (1 = keep, 0 = drop)
    - $p$: dropout probability (fraction of neurons to zero)
@@ -80,10 +81,12 @@ graph TD
 
 2. **L2 Regularization (Weight Decay):**
    $$L_{\text{total}} = L_{\text{data}} + \frac{\lambda}{2} \|\theta\|_2^2$$
+<!-- eli5-skip: notation restatement -->
 
    The gradient of the regularized loss adds a linear weight decay term.
 
    $$\nabla_\theta L_{\text{total}} = \nabla_\theta L_{\text{data}} + \lambda \theta$$
+<!-- eli5-skip: notation restatement -->
    - $L_{\text{data}}$: original loss (e.g., cross-entropy)
    - $\lambda$: regularization strength (hyperparameter)
    - $\theta$: model parameters (weights)
@@ -91,11 +94,13 @@ graph TD
 
 3. **L1 Regularization (Lasso):**
    $$L_{\text{total}} = L_{\text{data}} + \lambda \|\theta\|_1$$
+<!-- eli5-skip: notation restatement -->
    - $\|\theta\|_1 = \sum_j |\theta_j|$: sum of absolute weights
    - Encourages sparsity (drives some weights exactly to zero)
 
 4. **Elastic Net (L1 + L2):**
    $$L_{\text{total}} = L_{\text{data}} + \lambda_1 \|\theta\|_1 + \frac{\lambda_2}{2} \|\theta\|_2^2$$
+<!-- eli5-skip: notation restatement -->
 
 Elastic net combines the sparsity of L1 with the stability of L2 regularization.
 

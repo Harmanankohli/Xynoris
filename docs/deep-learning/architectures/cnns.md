@@ -119,7 +119,7 @@ Each convolutional layer adds a specific number of trainable parameters based on
 
 $$\text{Params} = C_{out} \times (C_{in} \times k_h \times k_w + 1)$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Every filter has **C_in × k_h × k_w** weight numbers — one for each color channel and each pixel in the window — plus **1** bias. That gives one filter's worth of parameters. Multiply by **C_out** because you have that many filters, each looking for a different pattern. That is the total price in learnable numbers for the layer. Even though the filter slides over thousands of positions, the same weights are reused everywhere — that is weight sharing, and it is what makes CNNs efficient.
 
 The receptive field then grows with each additional layer:

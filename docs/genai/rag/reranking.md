@@ -53,6 +53,7 @@ A cross-encoder concatenates query and document into a single input: `[CLS] quer
 ColBERT uses **late interaction** instead of full cross-attention. It encodes query and document tokens independently, then computes similarity as a sum of max-similarity scores:
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
+<!-- eli5-skip: notation restatement -->
 
 This is faster than a cross-encoder (document tokens can be pre-computed) but slower than a bi-encoder (still requires per-query interaction). It's a middle ground that's increasingly popular.
 
@@ -65,6 +66,7 @@ LLMs tend to pay more attention to information at the beginning and end of the c
 **Cross-encoder relevance score**:
 
 $$\text{score}(q, d) = \sigma(\mathbf{W} \cdot \text{Transformer}(\text{[CLS] } q \text{ [SEP] } d \text{ [SEP]}) + b)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\sigma$ is sigmoid and $\mathbf{W}$ is a learned projection head.
 
@@ -78,12 +80,14 @@ $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mat
 **Reranking effectiveness** — measured by comparing Recall@k before and after reranking:
 
 $$\Delta\text{Recall@}k = \text{Recall@}k_{\text{after}} - \text{Recall@}k_{\text{before}}$$
+<!-- eli5-skip: notation restatement -->
 
 Typical improvement: +5-15% Recall@5 when reranking top-20 → top-5.
 
 **Latency cost** of reranking $n$ candidates with a cross-encoder:
 
 $$T_{\text{rerank}} = n \cdot T_{\text{single\_pair}}$$
+<!-- eli5-skip: notation restatement -->
 
 For $n = 20$ at 5ms/pair = 100ms total. Manageable within most latency budgets.
 

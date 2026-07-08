@@ -41,6 +41,7 @@ Greedy search picks the best token at each step but can miss globally optimal se
 Without normalization, shorter sequences always score higher (log-probabilities are negative and accumulate). Length normalization fixes this:
 
 $$\text{score}(y) = \frac{\log P(y)}{|y|^\alpha}$$
+<!-- eli5-skip: notation restatement of length-normalized score; concept explained in preceding paragraph -->
 
 where $\alpha \in [0, 1]$ controls how much to penalize length. $\alpha = 0$ is no normalization; $\alpha = 1$ is pure per-token average.
 

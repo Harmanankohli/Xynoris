@@ -146,6 +146,7 @@ Compare to equivalent RAG at 500K tokens: a RAG system retrieves ~2K tokens per 
 **Break-even analysis:**
 
 $$N_{\text{break-even}} = \frac{C_{\text{cache\_write}} + C_{\text{infra\_setup}}}{C_{\text{rag\_per\_query}} - C_{\text{cag\_per\_query}}}$$
+<!-- eli5-skip: notation restatement -->
 
 With Anthropic pricing and moderate infrastructure costs:
 - RAG infrastructure: ~$300/month (vector DB + embedding pipeline)

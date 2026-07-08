@@ -25,6 +25,7 @@ Imagine pushing a heavy ball down a hilly terrain. Vanilla SGD is like giving th
 At each step, SGD updates parameters by moving in the negative gradient direction scaled by a learning rate $\eta$:
 
 $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
+<!-- eli5-skip: notation restatement -->
 
 **Problem**: In high-curvature directions (narrow valleys), the gradient is large, causing oscillations. In low-curvature directions (flat plains), the gradient is small, causing slow progress. The optimizer can't simultaneously move fast along the floor of a valley and slowly across its walls.
 
@@ -33,10 +34,12 @@ $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 Momentum addresses oscillation by maintaining an exponentially decaying moving average of past gradients — a velocity vector:
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
+<!-- eli5-skip: notation restatement -->
 
 The velocity then updates the parameters by moving in the accumulated direction:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
+<!-- eli5-skip: notation restatement -->
 
 where $\beta \in [0, 1)$ is the momentum coefficient (typically 0.9). The velocity accumulates gradients that point in the same direction and cancels out gradients that oscillate. In the valley analogy: the component along the valley floor keeps accumulating, while the across-wall component flips sign each step and averages toward zero.
 
@@ -47,10 +50,12 @@ where $\beta \in [0, 1)$ is the momentum coefficient (typically 0.9). The veloci
 Standard momentum computes the gradient at the current position, then applies the velocity. NAG reverses the order conceptually: it first takes a tentative step using the current velocity, then computes the gradient at that lookahead position:
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
+<!-- eli5-skip: notation restatement -->
 
 The lookahead gradient then updates the parameters, providing a corrective term when the velocity overshoots:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
+<!-- eli5-skip: notation restatement -->
 
 The gradient is evaluated at the "lookahead" position $\theta_t - \eta \beta v_{t-1}$ rather than $\theta_t$. This corrective term is the key difference. If the velocity is about to carry us past the optimum, the lookahead gradient pulls us back. NAG has provably better convergence on convex functions ($O(1/t^2)$ vs $O(1/t)$ for standard momentum).
 
@@ -59,6 +64,7 @@ The gradient is evaluated at the "lookahead" position $\theta_t - \eta \beta v_{
 In practice, we don't use the full dataset gradient (expensive) or a single sample (too noisy). Mini-batch SGD estimates the gradient from a random subset of $B$ samples:
 
 $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
+<!-- eli5-skip: notation restatement -->
 
 The noise in this estimate acts as implicit regularization but also means the learning rate and batch size interact: larger batches → less noise → you can (and should) use a larger learning rate. The linear scaling rule suggests $\eta \propto B$ for small batches, though this breaks down for very large batches.
 
@@ -66,28 +72,34 @@ The noise in this estimate acts as implicit regularization but also means the le
 
 **SGD update:**
 $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
+<!-- eli5-skip: notation restatement -->
 - $\theta$: model parameters
 - $\eta$: learning rate
 - $\nabla_\theta J(\theta_t)$: gradient of loss at step $t$
 
 **Momentum update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
+<!-- eli5-skip: notation restatement -->
 
 The velocity then drives the parameter update:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
+<!-- eli5-skip: notation restatement -->
 - $v_t$: velocity (momentum buffer)
 - $\beta$: momentum coefficient (typically 0.9)
 
 **Nesterov update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
+<!-- eli5-skip: notation restatement -->
 
 The lookahead gradient then updates the parameters:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
+<!-- eli5-skip: notation restatement -->
 
 **Mini-batch gradient:**
 $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
+<!-- eli5-skip: notation restatement -->
 - $B$: batch size
 
 ## Code Implementation

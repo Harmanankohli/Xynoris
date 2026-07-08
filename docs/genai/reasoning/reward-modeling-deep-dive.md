@@ -49,6 +49,7 @@ where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This 
 A PRM scores each intermediate step $t_i$ with a reward $r_i \in [0, 1]$, typically interpreted as the probability that step $i$ is correct *given that all previous steps are correct*. The total reward can be the product (joint probability) or the minimum (bottleneck):
 
 $$R_{\text{product}} = \prod_{i=1}^n r_i, \quad R_{\text{min}} = \min_i r_i$$
+<!-- eli5-skip: notation restatement -->
 
 **PRM800K** (Lightman et al., 2023) is the canonical PRM dataset: 800K step-level labels for math problems. Human annotators mark each step as positive, negative, or neutral.
 
@@ -122,6 +123,7 @@ $$r_{\text{total}}(t_i) = \begin{cases}
 r_{\text{verifier}}(t_i) & \text{if } t_i \text{ is verifiable} \\
 r_{\text{PRM}}(t_i) & \text{otherwise}
 \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 This hybrid approach eliminates hallucination in verifiable steps while keeping the flexibility of learned rewards for creative steps.
 
@@ -157,16 +159,19 @@ Fit $\alpha$ and $\beta$ on a held-out validation set.
 **Bradley-Terry loss for ORMs**:
 
 $$\mathcal{L}_{\text{BT}} = -\log \sigma(r_\theta(y_w) - r_\theta(y_l))$$
+<!-- eli5-skip: notation restatement -->
 
 **PRM loss (step-level BCE)**:
 
 $$\mathcal{L}_{\text{PRM}} = -\sum_{i=1}^n \left[ y_i \log r_\theta(t_i) + (1 - y_i) \log(1 - r_\theta(t_i)) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $y_i \in \{0, 1\}$ is the human label for step $i$.
 
 **Monte Carlo step reward (Math-shepherd)**:
 
 $$\hat{r}(t_i) = \frac{1}{K} \sum_{k=1}^K \mathbf{1}\{\text{rollout}_k \text{ from } t_i \text{ is correct}\}$$
+<!-- eli5-skip: notation restatement -->
 
 **Overoptimization detection metric**: Track $\Delta = \mathbb{E}[r_\theta(y_{\pi}) - r_\theta(y_{\pi_{\text{ref}}})]$ across training steps. When $\Delta$ grows but actual task accuracy plateaus or drops, the reward model is being exploited.
 

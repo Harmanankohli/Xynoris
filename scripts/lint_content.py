@@ -422,7 +422,7 @@ def check_eli5(filepath: Path, text: str) -> list[Issue]:
                     skip_match = _ELI5_SKIP_RE.match(lines[eq_close + 1])
                     if skip_match:
                         reason = skip_match.group(1).strip()
-                        skip_comments.append((eq_close, reason))
+                        skip_comments.append((eq_line, reason))
                         i = eq_close + 1  # skip the comment line
                 equations.append((eq_line, current_section))
                 i = eq_close
@@ -560,6 +560,8 @@ def main() -> int:
                         help="Run style checks (banned phrases, TL;DR length, equation prose)")
     parser.add_argument("--eli5", nargs="*", default=None,
                         help="Run ELI5 checks on specified files (or all files if none given)")
+    parser.add_argument("--no-eli5", action="store_true",
+                        help="Skip ELI5 checks (opt out)")
     args, _ = parser.parse_known_args()
 
     if args.eli5 is not None:
@@ -587,7 +589,7 @@ def main() -> int:
             ("style-equation-prose", check_equation_prose),
         ]
 
-    if args.eli5 is not None:
+    if not args.no_eli5:
         active_checks.append(("eli5", check_eli5))
 
     for filepath in files:

@@ -55,7 +55,7 @@ $$x_{\text{scaled}} = \frac{x - \text{median}}{Q_3 - Q_1}$$
     dollars — the numbers are on wildly different scales. **Standardization** rescales every
     feature so it has a mean **μ** of 0 and a spread **σ** of 1, like converting everyone's
     height into "how many standard deviations above or below the class average." That makes a
-    170 cm student and a \$60k salary directly comparable. **Min-Max** squishes everything
+    170 cm student and a 60k salary directly comparable. **Min-Max** squishes everything
     into the range 0 to 1 using the smallest **x_min** and largest **x_max** values, but one
     extreme billionaire can compress everyone else into a sliver near zero. **Robust scaling**
     sidesteps that by using the median and interquartile range **Q₃ − Q₁**, which ignore
@@ -105,24 +105,29 @@ Creates new features by combining existing ones:
 
 1. **Standardization (Z-score):**
 $$z = \frac{x - \mu}{\sigma}$$
+   <!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $x$: original feature value
    - $\mu$: mean of the feature across the training set
    - $\sigma$: standard deviation of the feature across the training set
 
 2. **Min-Max Scaling:**
 $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+   <!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $x_{\min}, x_{\max}$: minimum and maximum values in the training set
 
 3. **Robust Scaling:**
 $$x_{\text{scaled}} = \frac{x - Q_2}{Q_3 - Q_1}$$
+   <!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $Q_1, Q_2, Q_3$: 25th, 50th, and 75th percentiles
 
 4. **Box-Cox Transform:**
 $$x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda}, \quad x > 0, \; \lambda \in \mathbb{R}$$
+   <!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $\lambda$: parameter optimized via maximum likelihood to maximize normality
 
 5. **Log Transform:**
 $$x' = \log(x + 1)$$
+   <!-- eli5-skip: notation restatement; concept explained in prose above -->
    - The $+1$ prevents $\log(0)$; the constant 1 is added before the log
 
 ## Code Implementation

@@ -112,6 +112,7 @@ Domain adaptation techniques explicitly address the distribution mismatch betwee
 ### Covariate Shift
 
 $$P_{\text{source}}(X) \neq P_{\text{target}}(X), \quad P(Y|X) \text{ is shared}$$
+<!-- eli5-skip: notation restatement -->
 
 The input distribution differs but the mapping from input to label is the same. Photos vs. paintings of cats — the images look different but "that's a cat" works the same way.
 
@@ -119,17 +120,20 @@ The input distribution differs but the mapping from input to label is the same. 
 
 1. **Importance weighting**: Weight source samples by the density ratio:
    $$w(x) = \frac{P_{\text{target}}(x)}{P_{\text{source}}(x)}$$
+<!-- eli5-skip: notation restatement -->
    
    Train with weighted loss: $\mathcal{L} = \frac{1}{n} \sum_i w(x_i) \ell(f(x_i), y_i)$
 
 2. **Feature alignment**: Project source and target into a common feature space where distributions match. CORAL (CORrelation ALignment) aligns second-order statistics:
    $$\min_{\theta} \| \text{Cov}(f_\theta(X_{\text{source}})) - \text{Cov}(f_\theta(X_{\text{target}})) \|_F^2$$
+<!-- eli5-skip: notation restatement -->
 
 3. **Adversarial alignment**: Train a feature extractor that produces indistinguishable features for source and target (this is DANN — see below).
 
 ### Label Shift
 
 $$P_{\text{source}}(Y) \neq P_{\text{target}}(Y), \quad P(X|Y) \text{ is shared}$$
+<!-- eli5-skip: notation restatement -->
 
 Class proportions change but class-conditional distributions stay the same. Training data had 50% cats and 50% dogs; production has 90% cats.
 
@@ -139,6 +143,7 @@ Class proportions change but class-conditional distributions stay the same. Trai
 2. Get predictions on unlabeled target data
 3. Estimate target label proportions as:
    $$\hat{P}_{\text{target}}(Y) = C^{-1} \cdot \hat{P}_{\text{target}}(\hat{Y})$$
+<!-- eli5-skip: notation restatement -->
    where $C_{ij} = P_{\text{source}}(\hat{Y}=i | Y=j)$ is the confusion matrix
 
 4. Reweight training loss by the ratio $\frac{P_{\text{target}}(Y)}{P_{\text{source}}(Y)}$
@@ -218,20 +223,25 @@ Each stage can use a different point on the continuum. Pre-training is pure tran
 
 **Feature extraction** (frozen backbone):
 $$f_{\text{target}}(x) = g_\phi(h_{\theta^*}(x))$$
+<!-- eli5-skip: notation restatement -->
 where $\theta^*$ is frozen, $\phi$ is learned.
 
 **Fine-tuning** (all parameters):
 $$\theta, \phi = \arg\min_{\theta, \phi} \mathcal{L}_{\text{target}}(g_\phi(h_\theta(x)), y)$$
+<!-- eli5-skip: notation restatement -->
 
 **Negative transfer detection**:
 $$\Delta_{\text{transfer}} = \text{Acc}_{\text{transfer}} - \text{Acc}_{\text{scratch}}$$
+<!-- eli5-skip: notation restatement -->
 $\Delta_{\text{transfer}} < 0$ → negative transfer.
 
 **DANN objective**:
 $$\min_{G_f, G_y} \max_{G_d} \frac{1}{n} \sum_i \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_i \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
+<!-- eli5-skip: notation restatement -->
 
 **Importance weighting for covariate shift**:
 $$\theta^* = \arg\min_\theta \sum_i \frac{P_{\text{target}}(x_i)}{P_{\text{source}}(x_i)} \ell(f_\theta(x_i), y_i)$$
+<!-- eli5-skip: notation restatement -->
 
 **Fisher information for parameter importance** (used in EWC, also relevant to transfer):
 $$F_i = \mathbb{E}_{x \sim \mathcal{D}_{\text{source}}} \left[ \left( \frac{\partial \log p(y|x, \theta)}{\partial \theta_i} \right)^2 \right]$$

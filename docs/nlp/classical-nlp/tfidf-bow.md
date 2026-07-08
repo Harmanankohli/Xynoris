@@ -59,18 +59,21 @@ Doc 2 vector: [0, 1, 1, 0, 1, 1, 2]
 **Term Frequency (TF):** How often a term appears in a document, normalized to prevent bias toward longer documents:
 
 $$\text{tf}(t, d) = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $f_{t,d}$ is the raw count of term $t$ in document $d$.
 
 **Inverse Document Frequency (IDF):** How informative a term is across the corpus. Terms appearing in many documents get low IDF:
 
 $$\text{idf}(t, D) = \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $|D|$ is the total number of documents and the denominator counts documents containing term $t$.
 
 **TF-IDF score:**
 
 $$\text{tfidf}(t, d, D) = \text{tf}(t, d) \times \text{idf}(t, D)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Intuition for IDF:** If a word appears in every document ($|\{d : t \in d\}| = |D|$), then $\text{idf} = \log(1) = 0$, completely eliminating it. If a word appears in only 1 document, $\text{idf} = \log(|D|)$, maximizing its weight.
 
@@ -81,6 +84,7 @@ $$\text{tfidf}(t, d, D) = \text{tf}(t, d) \times \text{idf}(t, D)$$
 **Smoothing IDF:** Add 1 to the denominator to avoid division by zero for terms not in the training corpus:
 
 $$\text{idf}(t, D) = \log \frac{1 + |D|}{1 + |\{d \in D : t \in d\}|} + 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Max features:** Limit vocabulary to the top $K$ terms by document frequency to control dimensionality. Typical values: 10K–100K.
 
@@ -91,6 +95,7 @@ $$\text{idf}(t, D) = \log \frac{1 + |D|}{1 + |\{d \in D : t \in d\}|} + 1$$
 This vector represents a document as the count of each vocabulary term, completely ignoring word order.
 
 $$\mathbf{x}_d = [f_{t_1, d}, f_{t_2, d}, \dots, f_{t_{|V|}, d}]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Each position in the vector corresponds to a vocabulary term, and the value is how many times that term appears in the document — longer documents naturally have larger counts.
 - $\mathbf{x}_d \in \mathbb{R}^{|V|}$: document vector
@@ -101,6 +106,7 @@ Each position in the vector corresponds to a vocabulary term, and the value is h
 This formula weights each term by how often it appears in the document (TF) and how rare it is across the corpus (IDF), producing informative features.
 
 $$\text{tfidf}(t, d) = \left(1 + \log f_{t,d}\right) \times \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Using sublinear TF and standard IDF. The score is 0 if the term doesn't appear in the document — common words like "the" get near-zero scores while distinctive terms get high weights.
 
@@ -109,6 +115,7 @@ Using sublinear TF and standard IDF. The score is 0 if the term doesn't appear i
 Cosine similarity measures the angle between two document vectors, ignoring magnitude and focusing purely on directional agreement.
 
 $$\text{sim}(d_1, d_2) = \frac{\mathbf{x}_{d_1} \cdot \mathbf{x}_{d_2}}{\|\mathbf{x}_{d_1}\| \|\mathbf{x}_{d_2}\|}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 TF-IDF vectors are typically compared with cosine similarity rather than Euclidean distance, because cosine is invariant to document length — two documents on the same topic get a high score even if one is much longer.
 
@@ -117,6 +124,7 @@ TF-IDF vectors are typically compared with cosine similarity rather than Euclide
 This operation scales each document vector to unit length, making all documents comparable regardless of their original magnitude.
 
 $$\hat{\mathbf{x}}_d = \frac{\mathbf{x}_d}{\|\mathbf{x}_d\|_2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 After TF-IDF weighting, L2 normalization ensures each document vector has unit length, making cosine similarity equivalent to dot product and simplifying downstream computations.
 

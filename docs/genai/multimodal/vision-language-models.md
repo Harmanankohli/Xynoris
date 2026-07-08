@@ -50,6 +50,7 @@ flowchart LR
 CLIP uses softmax over the batch for normalization — this requires large batches (32K+) and global all-gather communication across GPUs. SigLIP replaces the InfoNCE loss with a **sigmoid loss** that treats each image-text pair independently:
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{i,j} \log \sigma\left(y_{ij} \cdot (\mathbf{v}_i \cdot \mathbf{t}_j / \tau - b)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 where $y_{ij} = 1$ for matched pairs and $-1$ for unmatched, $\tau$ is temperature, $b$ is bias. This removes the need for global batch normalization, enabling better scaling to larger batch sizes and models.
 
@@ -98,6 +99,7 @@ where $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^T \mathbf{b}$ (since embe
 **Zero-shot classification probability**:
 
 $$P(y = c \mid \mathbf{v}) = \frac{\exp(\text{sim}(\mathbf{v}, \mathbf{t}_c) / \tau)}{\sum_{k=1}^{C} \exp(\text{sim}(\mathbf{v}, \mathbf{t}_k) / \tau)}$$
+<!-- eli5-skip: notation restatement -->
 
 Zero-shot classification selects the class whose text description best matches the image embedding.
 

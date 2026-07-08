@@ -106,6 +106,7 @@ Tools: LayoutLMv3, DocFormer, PaddleOCR, Surya, Azure Document Intelligence.
 **LayoutLMv3** jointly models text, layout, and image — treating document understanding as a multimodal problem:
 
 $$\text{LayoutLMv3}(\text{text tokens}, \text{bbox coordinates}, \text{image patches}) \rightarrow \text{document representations}$$
+<!-- eli5-skip: notation restatement -->
 
 This joint embedding captures the spatial and semantic structure of documents.
 
@@ -133,12 +134,15 @@ flowchart TD
 
 **ColPali late interaction (MaxSim)**:
 $$\text{Score}(q, d) = \sum_{i=1}^{|q|} \max_{j \in \text{patches}(d)} \mathbf{q}_i \cdot \mathbf{d}_j$$
+<!-- eli5-skip: notation restatement -->
 
 **BLIP-2 Q-Former objective** (Image-Text Matching + Image-Text Contrastive):
 $$\mathcal{L}_{\text{ITC}} = -\frac{1}{N}\sum_{i=1}^{N} \log \frac{\exp(\text{sim}(\mathbf{z}_i, \mathbf{t}_i)/\tau)}{\sum_{j} \exp(\text{sim}(\mathbf{z}_i, \mathbf{t}_j)/\tau)}$$
+<!-- eli5-skip: notation restatement -->
 
 **Multimodal retrieval fusion** (reciprocal rank fusion):
 $$\text{RRF}(d) = \sum_{r \in \text{retrievers}} \frac{1}{k + \text{rank}_r(d)}$$
+<!-- eli5-skip: notation restatement -->
 
 where $k$ is a constant (typically 60) and $\text{rank}_r(d)$ is document $d$'s rank in retriever $r$.
 

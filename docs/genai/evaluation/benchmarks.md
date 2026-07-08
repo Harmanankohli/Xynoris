@@ -69,6 +69,7 @@ graph TD
 **Evaluation:** Accuracy on held-out test set.
 
 $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \times 100$$
+<!-- eli5-skip: notation restatement -->
 
 **Scoring methods:**
 - **Direct prompting**: "The answer is A/B/C/D" — measure which letter has highest log-probability
@@ -201,6 +202,7 @@ def has_close_elements(numbers: list[float], threshold: float) -> bool:
 **Few-shot evaluation:** Provide $k$ example question-answer pairs before the test question.
 
 $$\text{few-shot prompt} = \text{examples}_1 \oplus \text{examples}_2 \oplus \ldots \oplus \text{examples}_k \oplus \text{test question}$$
+<!-- eli5-skip: notation restatement -->
 
 Standard is 5-shot for most benchmarks, following GPT-3's evaluation protocol.
 

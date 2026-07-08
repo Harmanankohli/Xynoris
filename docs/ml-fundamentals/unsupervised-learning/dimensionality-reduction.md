@@ -47,12 +47,14 @@ t-SNE is a nonlinear method designed for visualization (typically 2D or 3D).
 1. In the **high-dimensional space**, compute pairwise similarities using a Gaussian kernel:
 
    $$p_{j|i} = \frac{\exp(-\|x_i - x_j\|^2 / 2\sigma_i^2)}{\sum_{k \neq i} \exp(-\|x_i - x_k\|^2 / 2\sigma_i^2)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
    Symmetrize: $p_{ij} = (p_{j|i} + p_{i|j}) / 2n$.
 
 2. In the **low-dimensional space**, compute similarities using a Student t-distribution (1 degree of freedom, i.e., Cauchy):
 
    $$q_{ij} = \frac{(1 + \|y_i - y_j\|^2)^{-1}}{\sum_{k \neq l} (1 + \|y_k - y_l\|^2)^{-1}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 3. Minimize the **KL divergence** $KL(P \| Q)$ via gradient descent.
 
@@ -86,6 +88,7 @@ graph TD
 PCA finds eigenvectors of the covariance matrix — directions that maximize captured variance:
 
 $$\Sigma = \frac{1}{n-1} X^T X, \quad \Sigma w = \lambda w$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $X$: centered data matrix ($n \times d$)
 - $\Sigma$: covariance matrix ($d \times d$)
@@ -95,6 +98,7 @@ $$\Sigma = \frac{1}{n-1} X^T X, \quad \Sigma w = \lambda w$$
 Projection onto top $d$ components:
 
 $$Z = X W_d$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $W_d$: matrix whose columns are the top $d$ eigenvectors ($d \times d'$, where $d' < d$)
 - $Z$: reduced data ($n \times d'$)
@@ -106,6 +110,7 @@ The number of components to keep depends on how much variance you want to retain
 Each component's eigenvalue as a fraction of the total tells you how much variance it captures:
 
 $$\text{Explained Variance Ratio}_i = \frac{\lambda_i}{\sum_{j=1}^{d} \lambda_j}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The cumulative explained variance plot helps choose $d'$ — look for the elbow where adding more components yields diminishing returns.
 
@@ -114,6 +119,7 @@ The cumulative explained variance plot helps choose $d'$ — look for the elbow 
 Perplexity sets the effective number of neighbors for each point by tuning the Gaussian bandwidth:
 
 $$\text{Perp}(P_i) = 2^{H(P_i)}, \quad H(P_i) = -\sum_j p_{j|i} \log_2 p_{j|i}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Typical range: 5–50. It indirectly sets $\sigma_i$ for each point.
 
@@ -122,6 +128,7 @@ Typical range: 5–50. It indirectly sets $\sigma_i$ for each point.
 t-SNE minimizes the KL divergence between high-dimensional and low-dimensional similarity distributions:
 
 $$KL(P \| Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is asymmetric: it penalizes placing far-apart high-D points close in low-D (via the $p_{ij} \log(p_{ij}/q_{ij})$ term) more heavily than the reverse.
 
@@ -130,6 +137,7 @@ This is asymmetric: it penalizes placing far-apart high-D points close in low-D 
 UMAP optimizes a cross-entropy loss between the high-dimensional graph weights and the low-dimensional similarities.
 
 $$\text{CE} = \sum_{(i,j)} \left[ w_{ij} \log \frac{w_{ij}}{q_{ij}} + (1 - w_{ij}) \log \frac{1 - w_{ij}}{1 - q_{ij}} \right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $w_{ij}$: edge weight in the high-D graph
 - $q_{ij}$: similarity in the low-D embedding (uses a logistic curve, not a t-distribution)

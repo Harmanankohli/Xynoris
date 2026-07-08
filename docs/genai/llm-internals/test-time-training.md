@@ -44,6 +44,7 @@ Standard inference: $y = f_\theta(x)$ — frozen weights, one forward pass.
 Test-time training updates the parameters before the final prediction:
 
 $$y = f_{\theta'}(x), \quad \theta' = \theta - \eta \nabla \mathcal{L}_\text{self}(\hat{x}; \theta)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{L}_\text{self}$ is a self-supervised loss computed on the test input itself. The model generates a learning signal from the input without requiring labels.
 
@@ -149,6 +150,7 @@ There's a surprising connection: TTT with a specific choice of inner model and l
 Given an inner linear model $W$, the update rule $W \leftarrow W - \eta \nabla \|x_t - W k_t\|^2$ produces outputs that are a linear function of the inputs. The "key" $k_t$ and "query" $q_t$ emerge naturally from the gradient update structure. In the limit where the learning rate goes to zero (continuous-time gradient flow), TTT-Linear produces exactly the same output as linear attention:
 
 $$y = \frac{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T v_t}{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\phi$ is the feature map of linear attention. This means TTT layers aren't just *like* linear attention — they *are* linear attention with a specific feature map, seen through the lens of gradient descent.
 

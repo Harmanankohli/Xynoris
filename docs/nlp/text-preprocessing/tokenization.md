@@ -86,6 +86,10 @@ $$\text{coverage}(V) = \frac{\sum_{t \in \text{vocab}(V)} \text{count}(t)}{\sum_
 
 Coverage follows a Zipfian distribution — a small vocabulary covers most text, but diminishing returns set in quickly.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're learning a new language and decide to memorize the most common words first. You pick the top **V** most frequent words from a dictionary, then count how many sentences you can understand with just those words. The coverage fraction tells you the percentage of text you can read. With just a couple hundred words you can understand a lot, but every new word you add helps less and less — that's the Zipfian trick.
+
+
 ### Sequence Length Trade-off
 
 The average token length depends on vocabulary size — larger vocabularies produce longer tokens and therefore shorter sequences.
@@ -96,6 +100,10 @@ $$\bar{l} \approx \frac{\text{total characters}}{\text{total tokens}}$$
 
 Larger $V$ → shorter sequences (more word-level), smaller $V$ → longer sequences (more character-level). The optimal $V$ balances sequence length against vocabulary memory.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a recipe written in two styles: one uses full words ("tablespoon", "teaspoon") and another uses short codes ("tbsp", "tsp"). The short-code recipe uses fewer symbols to say the same thing, so each "token" covers more meaning. The average token length tells you how many characters each token eats up — bigger vocabulary means tokens are closer to whole words, so your sentence takes fewer tokens to write.
+
+
 ### Byte Pair Encoding Merge Score
 
 BPE selects the most frequent adjacent token pair at each step, greedily growing the vocabulary from characters upward.
@@ -104,7 +112,9 @@ $$\text{merge}^* = \arg\max_{(a,b) \in \text{pairs}} \text{freq}(a, b)$$
 
 The frequency-based criterion is simple but effective — the most common pairs tend to be linguistically meaningful subword units.
 
-where $\text{freq}(a, b)$ counts how many times tokens $a$ and $b$ appear adjacent in the corpus.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're building a puzzle where you start with single letter pieces ("a", "b", "c") and you're allowed to glue any two neighboring pieces together. Each round you look at the whole puzzle and find the pair of neighboring pieces that appear together the most often — that pair becomes your new combined piece. The merge formula just says: find the pair whose count is higher than every other pair and glue them. Repeat until your puzzle looks right.
+
 
 ## Code Implementation
 

@@ -46,6 +46,10 @@ $$\mathcal{L}_{\text{NAS}} = \mathcal{L}_{\text{CE}} + \lambda \cdot \text{Laten
 
 The latency is measured (or predicted by a lookup table) on the actual target hardware, not estimated from FLOPs.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're shopping for a toy and you want the one that's both the most fun AND the fastest to build. You can't just look at fun — a tricky build isn't worth it if it takes a whole day. So you give each toy a combined score: fun minus a time penalty. If the penalty is big (you're in a hurry), you'll pass on fancy toys even if they're more fun. Computers do the same when picking a model design: they balance accuracy against how slow the model runs on your phone.
+
+
 ### Efficient Architecture Design Principles
 
 Hand-designed efficient architectures encode lessons from NAS into manual design rules. **MobileNet** uses depthwise separable convolutions — factorizing standard convolutions into depthwise + pointwise operations for ~8–9× fewer FLOPs. **EfficientNet** applies compound scaling, balancing depth, width, and resolution together rather than scaling one dimension independently. **TinyBERT/DistilBERT** reduce transformer layers (12 → 4–6) and hidden dimensions (768 → 312–512) combined with knowledge distillation during pretraining.

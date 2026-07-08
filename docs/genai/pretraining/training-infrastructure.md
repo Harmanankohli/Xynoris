@@ -226,7 +226,7 @@ $$\text{Cost} = \frac{6 \times N \times D}{\text{FLOPS}_{\text{GPU}} \times T_{\
 where $N$ is parameters, $D$ is tokens, $T_{\text{util}}$ is MFU (typically 30-50%), and the factor of 6 accounts for forward + backward + parameter update.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine renting a fleet of delivery trucks to move a mountain of packages. The mountain size is **6 × N × D** — the total work needed, where **N** is how many items are in each box (model parameters), **D** is how many boxes you need to move (training tokens), and **6** accounts for the fact that you make three trips per box (forward pass, backward pass, parameter update). Each truck can move **FLOPS_GPU** items per hour, but it only works at **T_util** efficiency (say 40% — the rest is idle time, communication delays, and bathroom breaks). With **N_GPU** trucks working in parallel, you divide the total work by their combined throughput. Multiply by the hourly rental price and you get the total cost. This is why training a 405B model costs $60–100M — the mountain is enormous.
+    Imagine renting a fleet of delivery trucks to move a mountain of packages. The mountain size is **6 × N × D** — the total work needed, where **N** is how many items are in each box (model parameters), **D** is how many boxes you need to move (training tokens), and **6** accounts for the fact that you make three trips per box (forward pass, backward pass, parameter update). Each truck can move **FLOPS_GPU** items per hour, but it only works at **T_util** efficiency (say 40% — the rest is idle time, communication delays, and bathroom breaks). With **N_GPU** trucks working in parallel, you divide the total work by their combined throughput. Multiply by the hourly rental price and you get the total cost. This is why training a 405B model costs 60–100M — the mountain is enormous.
 
 ## Key Equations
 
@@ -242,6 +242,7 @@ where $N$ is parameters, $D$ is tokens processed in time $T$, and the factor 6 c
 **Communication volume for all-reduce (DP):**
 
 $$V_{\text{all-reduce}} = 2 \cdot \frac{N-1}{N} \cdot |G|$$
+<!-- eli5-skip: notation restatement -->
 
 where $|G|$ is the gradient size in bytes and $N$ is the number of GPUs. The factor 2 accounts for reduce-scatter + all-gather phases.
 

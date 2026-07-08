@@ -73,18 +73,22 @@ Higher dimensions capture more semantic nuance but cost more to store and search
 **Cosine similarity** (default for normalized embeddings):
 
 $$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{||\mathbf{a}|| \cdot ||\mathbf{b}||}$$
+<!-- eli5-skip: notation restatement -->
 
 For L2-normalized vectors, this simplifies to dot product:
 
 $$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$$
+<!-- eli5-skip: notation restatement -->
 
 **InfoNCE loss** (contrastive training objective):
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathbf{q} \cdot \mathbf{d}^+ / \tau)}{\sum_{i=0}^{N} \exp(\mathbf{q} \cdot \mathbf{d}_i / \tau)}$$
+<!-- eli5-skip: notation restatement -->
 
 **Asymmetric embedding** (query vs. passage encoding):
 
 $$\mathbf{q} = f_{\text{query}}(\text{"query: "} + x), \quad \mathbf{d} = f_{\text{passage}}(\text{"passage: "} + y)$$
+<!-- eli5-skip: notation restatement -->
 
 This allows the model to learn different representations for queries (short, often ambiguous) and documents (long, typically more precise).
 

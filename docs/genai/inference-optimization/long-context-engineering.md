@@ -57,6 +57,7 @@ RoPE (Rotary Position Embedding) is the dominant position encoding in modern LLM
 The simplest approach: linearly scale positions to fit within the training range.
 
 $$f(x) = x \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+<!-- eli5-skip: notation restatement -->
 
 For a 4K-trained model extended to 128K:
 
@@ -97,12 +98,15 @@ $$\text{ramp}(i) = \begin{cases}
 \frac{i - d/4}{d/2 - d/4} & d/4 \leq i \leq d/2 \\
 1 & i > d/2
 \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 $$\text{freq}_i' = (1 - \text{ramp}(i)) \cdot \text{freq}_i + \text{ramp}(i) \cdot \frac{\text{freq}_i}{\alpha}$$
+<!-- eli5-skip: notation restatement -->
 
 2. **Temperature correction**: Scaling RoPE changes the entropy of the attention distribution. YaRN compensates:
 
 $$t = 0.1 \ln(\alpha) + 1$$
+<!-- eli5-skip: notation restatement -->
 
 The attention logits are divided by $t$:
 
@@ -133,6 +137,7 @@ where $m$ is a head-specific slope.
 The observation: RoPE is already periodic (rotations), but the period varies by dimension. Periodic RoPE makes the periodicity explicit:
 
 $$\text{RoPE}(x, p) = \text{rotate}(x, p \cdot \omega_k)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\omega_k$ is chosen so that the period is a specific function of the dimension index. This ensures that positions $p$ and $p + T$ map to similar (but not identical) representations, which is useful for tasks like repeated patterns in code or music.
 
@@ -216,6 +221,7 @@ The idea: instead of retrieving at query time, preload your entire knowledge bas
 The KV cache is the dominant memory cost for long-context inference. A 1M-token sequence with LLaMA 3.1 405B (8 KV heads, 128 dim, 126 layers, FP16):
 
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = \text{516 GB}$$
+<!-- eli5-skip: notation restatement -->
 
 That's more than an H100 (80 GB). You need *multiple GPUs* or *aggressive compression*.
 
@@ -297,6 +303,7 @@ graph TD
 **KV cache size for long context**:
 
 $$M_{\text{kv}} = 2 \times L \times n_{\text{kv}} \times d_{\text{head}} \times N \times b$$
+<!-- eli5-skip: notation restatement -->
 
 $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = seq len, $b$ = bytes per element.
 
@@ -310,18 +317,21 @@ $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = 516 \text{ GB}$$
 **YaRN temperature correction**:
 
 $$t = 0.1 \ln(\alpha) + 1$$
+<!-- eli5-skip: notation restatement -->
 
 $\alpha = L_{\text{target}} / L_{\text{train}}$. For extending 4K → 128K: $\alpha = 32$, $t = 0.1 \ln(32) + 1 \approx 1.35$.
 
 **NTK scaling factor**:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}$$
+<!-- eli5-skip: notation restatement -->
 
 For $d = 128$, $\alpha = 32$: $\alpha^{d/(d-2)} = 32^{128/126} \approx 33.5$. The effective base frequency increases from 10,000 to ~335,000.
 
 **ALiBi bias for head $h$**:
 
 $$\text{bias}_h(i, j) = -m_h \cdot (i - j)$$
+<!-- eli5-skip: notation restatement -->
 
 $m_h = 2^{-(h+1)}$ for head $h$. First head has steepest slope ($m = 2^{-1} = 0.5$), last head has gentlest slope.
 

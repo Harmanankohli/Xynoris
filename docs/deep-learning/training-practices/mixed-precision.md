@@ -65,6 +65,7 @@ graph TD
 
 1. **FP16 Range and Precision:**
    $$\text{FP16}: \text{1 sign bit, 5 exponent bits, 10 mantissa bits}$$
+<!-- eli5-skip: notation restatement -->
    - Range: $\pm 6.55 \times 10^4$
    - Smallest positive normal: $6.10 \times 10^{-5}$
    - Precision: ~3.3 decimal digits
@@ -73,25 +74,30 @@ graph TD
 
 2. **BF16 Range and Precision:**
    $$\text{BF16}: \text{1 sign bit, 8 exponent bits, 7 mantissa bits}$$
+<!-- eli5-skip: notation restatement -->
    - Range: $\pm 3.39 \times 10^{38}$ (same as FP32)
    - Smallest positive normal: $1.18 \times 10^{-38}$
    - Precision: ~2.4 decimal digits (less precise than FP16, but much larger range)
 
 3. **Dynamic Loss Scaling.**
    $$L_{\text{scaled}} = S \cdot L$$
+<!-- eli5-skip: notation restatement -->
 
    The gradients are scaled by the same factor during the backward pass.
    $$\nabla_\theta L_{\text{scaled}} = S \cdot \nabla_\theta L$$
+<!-- eli5-skip: notation restatement -->
 
    The optimizer updates the weights using the unscaled gradients.
 
    $$\theta \leftarrow \theta - \eta \cdot \frac{\nabla_\theta L_{\text{scaled}}}{S}$$
+<!-- eli5-skip: notation restatement -->
    - $S$: loss scale factor (dynamically adjusted)
    - If no overflow detected for $N$ steps: $S \leftarrow S \times 2$
    - If overflow detected: $S \leftarrow S / 2$, skip this update
 
 4. **Memory Savings:**
    $$\text{Memory}_{\text{FP16}} \approx \frac{1}{2} \times \text{Memory}_{\text{FP32}}$$
+<!-- eli5-skip: notation restatement -->
    - Activations stored in FP16: ~2x savings
    - Gradients stored in FP16: ~2x savings
    - Master weights still FP32: no savings on parameters

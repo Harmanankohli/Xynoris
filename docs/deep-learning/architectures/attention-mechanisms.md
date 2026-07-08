@@ -86,7 +86,7 @@ We normalize these scores across all encoder positions with a softmax to get the
 
 $$\alpha_{ij} = \frac{\exp(e_{ij})}{\sum_k \exp(e_{ik})}$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Instead of a simple handshake, think of a judge scoring a talent show. The decoder holds a question **s_{i-1}** about what it needs. Each encoder position holds a candidate answer **h_j**. The judge runs both through a small neural network — that is **W_a** and **U_a** — and squashes the result with **tanh** to get a raw score **e_{ij}**. Then **softmax** turns those scores into percentages that add up to 1, giving you **α_{ij}**, the attention weight. The bigger the weight, the more the decoder borrows from that encoder position.
 
 **Variables:**

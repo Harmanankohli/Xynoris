@@ -71,7 +71,7 @@ This models the control outcome. The uplift estimate is the difference:
 
 $$\hat{\tau}(x) = \hat{\mu}_1(x) - \hat{\mu}_0(x)$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     You run two parallel experiments on the same type of student. In one room everyone gets a tutor; in the other nobody does. Model **μ̂₁(x)** predicts the score with a tutor, and **μ̂₀(x)** predicts the score without one. The uplift **τ̂(x)** is simply the gap between the two predictions. Because each model focuses on its own group, neither has to juggle a treatment flag — making this more robust than the S-learner.
 
 Each model fits its own outcome function. The difference is the estimated uplift.
@@ -114,7 +114,7 @@ Standard accuracy metrics don't work for uplift models because the ground truth 
 
 $$\text{Qini}(q) = \left(\sum_{i \in \text{treated, top } q} Y_i - \frac{\sum_{i \in \text{control, top } q} Y_i}{n_c(q)} \cdot n_t(q)\right)$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Imagine lining up customers from "most likely to benefit" to "least likely." As you move down the list targeting the top **q** fraction, the Qini curve tallies how many extra conversions you got from treated customers compared to a matched set of control customers **n_t(q)/n_c(q)**. A steep climb at the start means the model ranks persuadables first; a flat line means targeting is no better than random.
 
 A perfect model targets all persuadables first (steep initial slope). A random model shows a straight line.

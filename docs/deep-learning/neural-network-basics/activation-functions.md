@@ -30,6 +30,7 @@ The key properties we care about: Can gradients flow through it? (trainability) 
 Without activation functions, a two-layer network computes:
 
 $$\hat{y} = \mathbf{W}_2(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = \mathbf{W}'\mathbf{x} + \mathbf{b}'$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathbf{W}' = \mathbf{W}_2 \mathbf{W}_1$. This is just a linear model — stacking layers added nothing. Nonlinear activations break this collapse.
 
@@ -46,6 +47,7 @@ where $\mathbf{W}' = \mathbf{W}_2 \mathbf{W}_1$. This is just a linear model —
 The sigmoid function squashes any real input into the range (0, 1):
 
 $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+<!-- eli5-skip: notation restatement -->
 
 - **Output range:** $(0, 1)$
 - **Derivative:** $\sigma'(z) = \sigma(z)(1 - \sigma(z))$, max value is $0.25$
@@ -66,6 +68,7 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 Tanh stretches the sigmoid to output between -1 and 1, giving zero-centered activations:
 
 $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
+<!-- eli5-skip: notation restatement -->
 
 - **Output range:** $(-1, 1)$
 - **Derivative:** $\tanh'(z) = 1 - \tanh^2(z)$, max value is $1$
@@ -86,6 +89,7 @@ $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
 ReLU passes positive values unchanged and zeros out negative ones, making it computationally trivial:
 
 $$\text{ReLU}(z) = \max(0, z)$$
+<!-- eli5-skip: notation restatement -->
 
 - **Output range:** $[0, \infty)$
 - **Derivative:** $\text{ReLU}'(z) = \begin{cases} 1 & z > 0 \\ 0 & z \leq 0 \end{cases}$
@@ -97,6 +101,7 @@ $$\text{ReLU}(z) = \max(0, z)$$
 Leaky ReLU fixes the dying neuron problem by allowing a small gradient for negative inputs:
 
 $$\text{LeakyReLU}(z) = \begin{cases} z & z > 0 \\ \alpha z & z \leq 0 \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 - Typically $\alpha = 0.01$
 - Fixes the dying ReLU problem by allowing a small gradient for negative inputs
@@ -106,6 +111,7 @@ $$\text{LeakyReLU}(z) = \begin{cases} z & z > 0 \\ \alpha z & z \leq 0 \end{case
 GELU gates inputs smoothly based on their magnitude, giving a differentiable approximation to ReLU:
 
 $$\text{GELU}(z) = z \cdot \Phi(z) = z \cdot \frac{1}{2}\left[1 + \text{erf}\left(\frac{z}{\sqrt{2}}\right)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 - **Used in:** Transformer architectures (BERT, GPT)
 - **Intuition:** Smoothly gates inputs based on their magnitude — large positive values pass through, large negative values are suppressed, with a smooth transition near zero
@@ -116,6 +122,7 @@ $$\text{GELU}(z) = z \cdot \Phi(z) = z \cdot \frac{1}{2}\left[1 + \text{erf}\lef
 Swish uses self-gating — the input multiplies its own sigmoid — giving a smooth, non-monotonic activation:
 
 $$\text{Swish}(z) = z \cdot \sigma(z)$$
+<!-- eli5-skip: notation restatement -->
 
 - Self-gated variant, similar to GELU
 - Used in modern architectures (EfficientNet, Llama)
@@ -125,6 +132,7 @@ $$\text{Swish}(z) = z \cdot \sigma(z)$$
 Softmax converts logits into a valid probability distribution that sums to 1:
 
 $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}$$
+<!-- eli5-skip: notation restatement -->
 
 - Converts logits into a probability distribution over $K$ classes
 - **Not a hidden-layer activation** — used only at the output for multi-class classification

@@ -131,12 +131,14 @@ This guarantees: valid JSON, schema compliance, correct types, enum constraints 
 **Constrained decoding probability** — at each step $t$, the model computes logits $\mathbf{z}_t$ over vocabulary $V$. The grammar defines a set of valid tokens $V_t^{\text{valid}} \subseteq V$:
 
 $$P(w_t \mid w_{<t}, \text{schema}) = \frac{\exp(z_{w_t})}{\sum_{w \in V_t^{\text{valid}}} \exp(z_w)} \quad \text{for } w_t \in V_t^{\text{valid}}$$
+<!-- eli5-skip: notation restatement -->
 
 Tokens outside $V_t^{\text{valid}}$ get probability 0. This is a **conditional distribution** — the model's preferences are preserved among valid tokens only.
 
 **Retry probability** — without constrained decoding, the probability of valid output after $n$ retries:
 
 $$P(\text{valid after } n) = 1 - (1 - p)^n$$
+<!-- eli5-skip: notation restatement -->
 
 where $p$ is the single-shot validity rate. If $p = 0.7$, you need 3 retries for 97% success.
 

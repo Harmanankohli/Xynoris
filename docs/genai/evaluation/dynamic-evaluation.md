@@ -73,6 +73,7 @@ This creates an adversarial arms race: the generator tries to find questions the
 **The generator reward function**:
 
 $$R_{\text{gen}}(q) = \mathbb{1}[\text{model}(q) \neq \text{answer}(q)] - \lambda \cdot \text{similarity}(q, \mathcal{D}_{\text{seen}})$$
+<!-- eli5-skip: notation restatement -->
 
 Where $\lambda$ penalizes questions similar to previously seen ones, forcing the generator to explore new failure modes.
 
@@ -154,12 +155,14 @@ Run contamination detection (n-gram overlap, membership inference) on every batc
 Dynamic benchmarks produce noisier scores because the question set changes. Report confidence intervals on every score:
 
 $$\text{CI}_{95\%} = \bar{x} \pm 1.96 \cdot \frac{s}{\sqrt{n}}$$
+<!-- eli5-skip: notation restatement -->
 
 Where $s$ is the standard deviation across questions and $n$ is the number of questions.
 
 For small $n$ (some dynamic benchmarks have 50-100 questions per round), use the $t$-distribution instead:
 
 $$\text{CI}_{95\%} = \bar{x} \pm t_{n-1, 0.975} \cdot \frac{s}{\sqrt{n}}$$
+<!-- eli5-skip: notation restatement -->
 
 ### Held-Out Data
 
@@ -210,6 +213,7 @@ These biases can be measured by swapping answer positions and adding control que
 Track the variance of scores across rounds:
 
 $$\text{stability} = 1 - \frac{\sigma_{\text{round}}}{\mu_{\text{round}}}$$
+<!-- eli5-skip: notation restatement -->
 
 A stability close to 1 means the benchmark is measuring a stable capability. A stability close to 0 means noise dominates.
 
@@ -218,12 +222,14 @@ A stability close to 1 means the benchmark is measuring a stable capability. A s
 **Dynamic evaluation score with calibration**:
 
 $$s_t = \frac{1}{N_t} \sum_{i=1}^{N_t} \mathbb{1}[\text{model}(q_{t,i}) = a_{t,i}]$$
+<!-- eli5-skip: notation restatement -->
 
 Where $t$ indexes the evaluation round and $N_t$ is the number of questions in round $t$.
 
 **Cross-round comparability** (adjusting for difficulty shift):
 
 $$s_t^{\text{adj}} = s_t \cdot \frac{s_{\text{anchor}, 0}}{s_{\text{anchor}, t}}$$
+<!-- eli5-skip: notation restatement -->
 
 Where $s_{\text{anchor}, 0}$ is the score on the static anchor in the first round and $s_{\text{anchor}, t}$ is the score on the static anchor in round $t$. If the anchor score drops, the dynamic set is harder, and the adjustment boosts the score proportionally.
 

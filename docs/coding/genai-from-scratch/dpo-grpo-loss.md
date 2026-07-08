@@ -512,6 +512,7 @@ if __name__ == "__main__":
 The DPO loss is binary cross-entropy on the implicit reward margin. The key quantity is:
 
 $$\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)$$
+<!-- eli5-skip: notation restatement of DPO log-ratio; covered by ELI5 in earlier section -->
 
 This is positive when the policy prefers the chosen response more than the reference does (relative to rejected). `logsigmoid` is numerically stable — it avoids computing `log(sigmoid(x))` which underflows for large negative x.
 
@@ -531,6 +532,7 @@ For autoregressive models, the log-probability of a sequence is the sum of per-t
 GRPO's key innovation: no critic network. Instead of learning a value function $V(x)$, sample $G$ responses per prompt and normalize:
 
 $$\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}$$
+<!-- eli5-skip: notation restatement of GRPO advantage; covered by ELI5 in earlier section -->
 
 This makes advantages zero-mean and unit-variance within each group, which stabilizes training without a learned baseline.
 
@@ -539,6 +541,7 @@ This makes advantages zero-mean and unit-variance within each group, which stabi
 Identical to PPO's clipped surrogate:
 
 $$L = \min\left(\rho \hat{A}, \text{clip}(\rho, 1-\epsilon, 1+\epsilon) \hat{A}\right)$$
+<!-- eli5-skip: notation restatement of PPO clipped surrogate; explained in following prose -->
 
 where $\rho = \pi_\theta / \pi_{\text{old}}$ is the importance sampling ratio. The clip prevents the policy from changing too much in one update.
 

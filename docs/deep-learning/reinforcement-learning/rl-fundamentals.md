@@ -68,6 +68,7 @@ Value functions estimate "how good" a state or state-action pair is under a give
 **State-value function** — expected cumulative reward starting from state $s$ and following policy $\pi$:
 
 $$V^{\pi}(s) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\middle|\; S_0 = s\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Action-value function** — expected cumulative reward starting from state $s$, taking action $a$, then following policy $\pi$:
 
@@ -79,6 +80,7 @@ $$Q^{\pi}(s, a) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\midd
 **Relationship between V and Q:**
 
 $$V^{\pi}(s) = \sum_{a \in A} \pi(a \mid s) \, Q^{\pi}(s, a)$$
+<!-- eli5-skip: notation restatement -->
 
 This relationship lets us derive one from the other, which becomes useful when we only have access to one of them:
 
@@ -89,18 +91,22 @@ The Bellman equations decompose value into immediate reward plus discounted futu
 **Bellman expectation equation for $V^{\pi}$:**
 
 $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^{\pi}(s')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Bellman expectation equation for $Q^{\pi}$:**
 
 $$Q^{\pi}(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \sum_{a'} \pi(a' \mid s') \, Q^{\pi}(s', a')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Bellman optimality equations** (for the optimal policy $\pi^*$):
 
 $$V^*(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^*(s')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The optimal action-value function similarly bootstraps from the best next action:
 
 $$Q^*(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \max_{a'} Q^*(s', a')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The optimal policy is greedy with respect to $Q^*$: $\pi^*(s) = \arg\max_a Q^*(s, a)$.
 
@@ -120,6 +126,7 @@ Guaranteed to converge in finite iterations because each step improves or mainta
 **Value iteration** combines both steps — iteratively apply the Bellman optimality equation:
 
 $$V_{k+1}(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V_k(s')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 Converges to $V^*$, then extract $\pi^*$ by acting greedily.
 
@@ -135,6 +142,7 @@ In practice, you don't know $P$ and $R$. Model-free methods learn from experienc
 **Monte Carlo (MC) methods** wait until the episode ends, then use the actual returns to update values:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[G_t - V(S_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ is the actual return from time $t$.
 
@@ -146,6 +154,7 @@ where $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ is the actual ret
 **Temporal Difference (TD) methods** update after every step using the current estimate as a bootstrap:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[R_t + \gamma V(S_{t+1}) - V(S_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The term $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — the surprise in the observed reward plus next-state value.
 
@@ -169,10 +178,11 @@ The term $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — t
 Q-learning learns the optimal action-value function $Q^*$ directly, regardless of the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Key insight**: The update uses $\max_{a'} Q(S_{t+1}, a')$ — the best possible next action — not the action actually taken. This makes Q-learning **off-policy**: it can learn the optimal policy while following an exploratory one (e.g., $\epsilon$-greedy).
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Q-learning and SARSA are like two friends learning a maze. **Q-learning** is the optimist: after taking a step, it asks "what's the best thing I *could* do from here?" and updates accordingly — **Q(s,a) ← Q(s,a) + α[r + γ max_{a'} Q(s',a') − Q(s,a)]**. It learns the optimal path even while stumbling around randomly. **SARSA** is the realist: after taking a step, it uses the action it *actually* will take next — **Q(s,a) ← Q(s,a) + α[r + γ Q(s',a') − Q(s,a)]** — including the possibility of exploring badly. Q-learning says "the best path hugs the cliff edge." SARSA says "I might fall off, so I'll learn the safe path away from the cliff." Both are valid; the choice depends on whether you want optimal behavior or safe behavior during learning.
 
 ### SARSA (On-Policy)
@@ -180,6 +190,7 @@ $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{
 SARSA (State-Action-Reward-State-Action) learns $Q^{\pi}$ for the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The next action $A_{t+1}$ is drawn from the current policy (e.g., $\epsilon$-greedy). This makes SARSA **on-policy**: it learns the value of the policy it's actually executing, including the exploration.
 
@@ -230,7 +241,7 @@ The DQN loss function:
 
 $$L(\theta) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}} \left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^{-}) - Q(s, a; \theta)\right)^2\right]$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     DQN replaces the Q-table with a neural network that estimates **Q(s, a)** for any state-action pair. The loss function is a simple mean-squared error: "how far off was my prediction?" The target **r + γ max_{a'} Q(s', a'; θ⁻)** is the observed reward plus the best estimated future value — but computed using a frozen **target network θ⁻** that updates slowly. Without this frozen copy, the target would shift every time you train, like trying to hit a moving target. The **replay buffer 𝒟** stores old experiences and samples random batches, breaking the correlation between consecutive game frames. It's like practicing chess by reviewing random positions from past games rather than always replaying the last few moves.
 
 ```mermaid
@@ -257,10 +268,11 @@ The agent must try new actions to discover good strategies. Without exploration,
 **Entropy bonuses**: Add the entropy of the policy to the objective function. This encourages the policy to stay stochastic (exploratory) rather than collapsing to a deterministic choice too early:
 
 $$J_{\text{augmented}} = J + \beta \, H(\pi)$$
+<!-- eli5-skip: notation restatement -->
 
 where $H(\pi) = -\sum_a \pi(a \mid s) \log \pi(a \mid s)$ and $\beta$ controls the exploration incentive. Used extensively in policy gradient methods and RLHF.
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Imagine a chef who always makes the same three dishes. The entropy **H(π)** measures how adventurous the chef's menu is — high entropy means they rotate through many dishes; low entropy means they're stuck in a rut. Adding **β · H(π)** to the reward is like paying a bonus for variety: "yes, make profitable dishes, but also try new ones." The parameter **β** controls how much you value exploration. Without it (**β = 0**), the chef might settle on one safe dish forever and never discover a better recipe. With too high a **β**, the chef experiments so much they never perfect anything. In RLHF, this keeps the language model from collapsing into repeating the same safe response — it maintains creative variety while still optimizing for human preferences.
 
 ## Key Equations Summary

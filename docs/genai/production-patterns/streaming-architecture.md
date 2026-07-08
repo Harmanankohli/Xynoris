@@ -118,22 +118,26 @@ flowchart TD
 **Time to first token (TTFT)** — the latency the user perceives before seeing any output:
 
 $$\text{TTFT} = t_{\text{network}} + t_{\text{queue}} + t_{\text{prefill}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $t_{\text{prefill}}$ is the time to process the prompt through the model. Streaming doesn't change TTFT for the *first* token — it changes how quickly subsequent tokens arrive.
 
 **Perceived latency** — without streaming, the user waits for the full response:
 
 $$\text{Perceived}_{\text{batch}} = \text{TTFT} + n \cdot t_{\text{token}}$$
+<!-- eli5-skip: notation restatement -->
 
 With streaming, perceived latency is approximately:
 
 $$\text{Perceived}_{\text{stream}} = \text{TTFT} + k \cdot t_{\text{token}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $k \ll n$ — the user starts reading after the first few tokens arrive, even while the rest stream in.
 
 **Backpressure threshold** — when the producer (LLM) outpaces the consumer (client):
 
 $$\text{buffer\_size} > B_{\max} \implies \text{pause producer or drop tokens}$$
+<!-- eli5-skip: notation restatement -->
 
 ---
 

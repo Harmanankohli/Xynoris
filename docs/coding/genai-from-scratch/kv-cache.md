@@ -32,6 +32,7 @@ When generating text one token at a time, each new token needs to attend to all 
 Process the entire prompt in one forward pass. Store all key and value tensors:
 
 $$K_{\text{cache}} = K_{\text{prompt}}, \quad V_{\text{cache}} = V_{\text{prompt}}$$
+<!-- eli5-skip: notation restatement of prefill; concept explained in preceding paragraph -->
 
 The cache starts with the full prompt's keys and values, so decoding can begin with context.
 
@@ -48,6 +49,7 @@ $$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
 Append the new value in the same way:
 
 $$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
+<!-- eli5-skip: notation restatement of the concat operation; same pattern as K_cache above -->
 
 Then compute the attention output using the full cached context:
 
@@ -79,6 +81,13 @@ where $P$ is the prompt length and $T$ is the number of generated tokens.
 $$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq\_len} \times \text{precision\_bytes}$$
 
 The factor of 2 is for both K and V.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine doing a group project where everyone keeps redoing their own work from scratch every time a new person joins. That's what happens **without** a cache: every new token forces the model to recompute all previous keys and values — **O(T²·d)** total work. With the cache, you compute everything once up front (**O(P²·d)** for the prompt) and each new token just piggybacks on the saved results (**O(T·P·d)** for generation).
+
+    The memory cost is easy to picture: for each attention head you store **K** and **V** arrays that grow with sequence length. Multiply by 2 (one for K, one for V), by the number of heads, by the dimension per head, by the sequence length, and by the bytes each number takes in memory. That's why very long conversations can fill up your GPU — the cache keeps growing until the sequence ends.
+
+    In short: the cache trades a growing pile of memory for a huge speed win, turning quadratic re-computation into a one-time prefill plus fast lookups.
 
 ## Code Implementation
 

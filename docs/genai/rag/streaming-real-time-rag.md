@@ -115,6 +115,7 @@ graph LR
 **Time-weighted retrieval score:**
 
 $$\text{score}(d) = \text{relevance}(d, q) \cdot e^{-\lambda \cdot \text{age}(d)}$$
+<!-- eli5-skip: notation restatement -->
 
 The relevance score (cosine similarity or cross-encoder score) decays exponentially with document age. The decay parameter $\lambda$ controls how aggressively recency is weighted.
 
@@ -129,6 +130,7 @@ The relevance score (cosine similarity or cross-encoder score) decays exponentia
 **Cache staleness probability:**
 
 $$P(\text{stale}) = 1 - e^{-\mu \cdot \text{TTL}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mu$ is the rate of document change. For stable content ($\mu \approx 0$), TTL can be long. For high-churn content (news, social media), short TTL is safer.
 

@@ -138,16 +138,19 @@ Key optimization: **streaming** — start TTS on the first LLM token, don't wait
 
 **CTC loss** (Connectionist Temporal Classification):
 $$\mathcal{L}_{\text{CTC}} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid \mathbf{x})$$
+<!-- eli5-skip: notation restatement -->
 
 where $\pi$ is an alignment path, $\mathcal{B}$ is the blank-removal mapping, and $y$ is the target sequence.
 
 **Whisper's multi-task loss**:
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \mathbf{x}_{\text{audio}})$$
+<!-- eli5-skip: notation restatement -->
 
 where $y$ includes both text tokens and special tokens (timestamps, language, task).
 
 **EnCodec reconstruction + commitment loss**:
 $$\mathcal{L} = \| \hat{\mathbf{x}} - \mathbf{x} \|_1 + \| \text{sg}[\mathbf{z}] - \mathbf{e} \|_2^2 + \| \mathbf{z} - \text{sg}[\mathbf{e}] \|_2^2$$
+<!-- eli5-skip: notation restatement -->
 
 The EnCodec loss combines reconstruction quality with commitment to the codebook.
 

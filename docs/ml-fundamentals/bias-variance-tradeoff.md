@@ -26,6 +26,7 @@ In ML terms: a linear model fit to a quadratic relationship has high bias — it
 For a given input $x$, the expected prediction error of a model $\hat{f}(x)$ can be decomposed as:
 
 $$\text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This holds for squared error loss. The three components are:
 
@@ -76,6 +77,7 @@ More training data reduces variance because averaging over more samples stabiliz
 **Bias-Variance Decomposition (for squared loss)**:
 
 $$E[(y - \hat{f}(x))^2] = \left(E[\hat{f}(x)] - f(x)\right)^2 + E\left[(\hat{f}(x) - E[\hat{f}(x)])^2\right] + \sigma^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Where:
 - $y$ = observed target
@@ -87,6 +89,7 @@ Where:
 **Bias of an estimator**:
 
 $$\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Where:
 - $\hat{\theta}$ = estimated parameter

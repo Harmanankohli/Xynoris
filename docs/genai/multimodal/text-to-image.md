@@ -94,6 +94,7 @@ This lets the model combine text guidance ("a painting of a cat") with visual st
 **CLIP Score**: Measures cosine similarity between the generated image's CLIP embedding and the text prompt's CLIP embedding. Higher means better text alignment. Doesn't measure image quality.
 
 $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text{img}}(x_i), \text{CLIP}_{\text{txt}}(y_i)))$$
+<!-- eli5-skip: notation restatement -->
 
 **Human evaluation** remains the gold standard — ELO ratings from head-to-head comparisons (as in Chatbot Arena but for images).
 
@@ -101,11 +102,13 @@ $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text
 
 **ControlNet zero convolution output**:
 $$\mathbf{y} = \mathcal{F}(\mathbf{x}; \Theta) + \mathcal{Z}(\mathcal{F}(\mathbf{x} + \mathcal{C}(\mathbf{c}); \Theta_c))$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{Z}$ is zero convolution (initialized so $\mathcal{Z}(\cdot) = 0$ at training start), $\mathcal{C}$ is the condition encoder, and $\Theta_c$ are trainable ControlNet parameters.
 
 **LoRA weight update**:
 $$\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \frac{\alpha}{r} \mathbf{B}\mathbf{A}\mathbf{x}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\alpha$ is a scaling factor, $r$ is the rank, and $\frac{\alpha}{r}$ controls adaptation strength.
 

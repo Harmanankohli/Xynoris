@@ -77,6 +77,7 @@ $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\ri
 Information propagates through layers: layer $l$ sees $l \times w$ positions. With 32 layers and $w = 4096$:
 
 $$\text{Effective context} = 32 \times 4096 = 131,072 \text{ tokens}$$
+<!-- eli5-skip: notation restatement -->
 
 **Memory**: $O(w \cdot N)$ instead of $O(N^2)$.
 

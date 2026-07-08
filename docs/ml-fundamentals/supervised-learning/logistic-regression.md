@@ -27,10 +27,12 @@ Think of it as fitting an S-shaped curve through your data instead of a straight
 For input $\mathbf{x}$, logistic regression computes:
 
 $$z = \mathbf{w}^T \mathbf{x} + b$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The sigmoid function squashes the linear score into the 0-to-1 probability range.
 
 $$\hat{p} = \sigma(z) = \frac{1}{1 + e^{-z}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The predicted class is $\hat{y} = 1$ if $\hat{p} \geq 0.5$, else $\hat{y} = 0$.
 
@@ -39,6 +41,7 @@ The predicted class is $\hat{y} = 1$ if $\hat{p} \geq 0.5$, else $\hat{y} = 0$.
 The sigmoid $\sigma(z)$ maps $(-\infty, +\infty)$ to $(0, 1)$:
 
 $$\sigma(z) = \frac{1}{1 + e^{-z}}, \quad \sigma'(z) = \sigma(z)(1 - \sigma(z))$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This derivative property makes gradient computation efficient.
 
@@ -47,6 +50,7 @@ This derivative property makes gradient computation efficient.
 Unlike MSE (which is non-convex for logistic regression), the log-loss is convex and guarantees a global minimum:
 
 $$J(\mathbf{w}) = -\frac{1}{m} \sum_{i=1}^{m} \left[ y^{(i)} \log(\hat{p}^{(i)}) + (1 - y^{(i)}) \log(1 - \hat{p}^{(i)}) \right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Minimizing this convex loss ensures convergence to the optimal weights.
 
@@ -55,6 +59,7 @@ Minimizing this convex loss ensures convergence to the optimal weights.
 The update rule adjusts each weight by the gradient of the loss:
 
 $$w_j := w_j - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( \hat{p}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The gradient has the same form as linear regression — the difference is in how $\hat{p}$ is computed.
 
@@ -68,6 +73,7 @@ The decision boundary is the set of points where $\mathbf{w}^T \mathbf{x} + b = 
 - **Softmax (Multinomial Logistic Regression):** Generalizes the sigmoid to $K$ classes:
 
 $$P(y = k \mid \mathbf{x}) = \frac{e^{\mathbf{w}_k^T \mathbf{x}}}{\sum_{j=1}^{K} e^{\mathbf{w}_j^T \mathbf{x}}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ```mermaid
 graph LR

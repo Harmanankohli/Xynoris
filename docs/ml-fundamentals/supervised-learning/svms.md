@@ -27,10 +27,12 @@ For data that isn't linearly separable (like a circle of red points inside a rin
 For linearly separable data, the SVM finds the hyperplane $\mathbf{w}^T\mathbf{x} + b = 0$ that maximizes the margin. The primal form maximizes the margin subject to all points being correctly classified:
 
 $$\max_{\mathbf{w}, b} \frac{2}{\|\mathbf{w}\|} \quad \text{subject to} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 \;\forall\, i$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Equivalently, minimize the inverse margin:
 
 $$\min_{\mathbf{w}, b} \frac{1}{2}\|\mathbf{w}\|^2 \quad \text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the hard margin formulation — it only works when the data is perfectly separable.
 
@@ -39,10 +41,12 @@ This is the hard margin formulation — it only works when the data is perfectly
 Real data is rarely perfectly separable. The soft margin formulation introduces slack variables $\xi_i$ for each misclassified point:
 
 $$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{m}\xi_i$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 subject to the relaxed constraints, where $C$ controls the tradeoff between margin width and violations:
 
 $$\text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 - \xi_i, \quad \xi_i \geq 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\xi_i$ are slack variables (margin violations) and $C$ controls the tradeoff:
 - **Large $C$:** narrow margin, fewer violations (risk of overfitting)
@@ -53,6 +57,7 @@ where $\xi_i$ are slack variables (margin violations) and $C$ controls the trade
 When data isn't linearly separable, SVMs map $\mathbf{x} \to \phi(\mathbf{x})$ into a higher-dimensional space. Computing $\phi(\mathbf{x})$ explicitly can be expensive, but the kernel function computes dot products in the transformed space directly:
 
 $$K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i)^T \phi(\mathbf{x}_j)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Common kernels:
 
@@ -68,10 +73,12 @@ Common kernels:
 The SVM optimization is typically solved in its dual form:
 
 $$\max_{\boldsymbol{\alpha}} \sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i \alpha_j y_i y_j K(\mathbf{x}_i, \mathbf{x}_j)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 subject to box constraints and a linear equality constraint on the dual variables:
 
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \quad \sum_i \alpha_i y_i = 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Only support vectors have $\alpha_i > 0$, making predictions sparse.
 

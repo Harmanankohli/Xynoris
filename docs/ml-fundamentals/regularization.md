@@ -31,7 +31,7 @@ Regularization adds a penalty term $\Omega(w)$:
 
 $$\min_w L(w) + \lambda \Omega(w)$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Training a model is like packing a suitcase — you want to fit everything useful **L(w)** but the airline charges extra for weight **λΩ(w)**. The penalty **Ω(w)** measures how heavy the suitcase is (how large the weights are), and **λ** sets the fee per kilogram. A high **λ** forces you to leave junk behind (simpler model); a low **λ** lets you stuff everything in (risk of overfitting). Finding the right **λ** is the whole game of regularization.
 
 The hyperparameter $\lambda$ controls the strength of the penalty. Higher $\lambda$ means more regularization (simpler model). $\lambda = 0$ recovers standard unregularized training.
@@ -46,7 +46,7 @@ For linear regression, the Ridge objective is:
 
 $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Ridge regression fits a line to data **‖Xw − y‖²** while also keeping every weight small **λ‖w‖²**. The squared penalty **wⱼ²** gently squeezes each weight toward zero but never kills it — like a soft rubber band on every dial. The closed-form solution **w = (XᵀX + λI)⁻¹Xᵀy** is just ordinary least squares with a safety cushion **λI** added, so even perfectly correlated features do not blow up the math.
 
 **Closed-form solution**: $w = (X^TX + \lambda I)^{-1}X^Ty$
@@ -67,7 +67,7 @@ For linear regression, the Lasso objective is:
 
 $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_1$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Lasso is the strict cousin of Ridge. Instead of squaring the weights, it penalizes their absolute size **λ‖w‖₁** — every dial pays a flat tax **|wⱼ|** per unit of magnitude. Dials that barely help get taxed down to exactly zero, while truly useful dials survive. This makes Lasso a built-in feature selector: it not only shrinks weights, it amputates the useless ones entirely, producing a sparse model.
 
 **Key properties:**
@@ -83,7 +83,7 @@ Combines L1 and L2:
 
 $$\Omega(w) = \alpha \|w\|_1 + (1 - \alpha) \|w\|_2^2$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Elastic Net mixes the flat tax of Lasso **α‖w‖₁** with the rubber-band squeeze of Ridge **(1−α)‖w‖₂²**. The knob **α** controls the recipe: at **α=1** you get pure Lasso (sparse); at **α=0** pure Ridge (no sparsity). In between, the L2 part keeps correlated features from fighting each other — they shrink together — while the L1 part still zeros out the truly irrelevant ones.
 
 Where $\alpha \in [0, 1]$ controls the mix. $\alpha = 1$ is pure Lasso, $\alpha = 0$ is pure Ridge.
@@ -125,7 +125,7 @@ Where:
 
 $$\frac{\partial}{\partial w_j} L = 0 \implies w_j = \text{sign}(\hat{w}_j^{\text{OLS}}) \max(|\hat{w}_j^{\text{OLS}}| - \lambda, 0)$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Picture each weight as a bucket of water. The OLS estimate **ŵⱼᴼᴸˢ** says how full the bucket should be. Lasso first looks at the bucket's sign, then subtracts a flat fee **λ** from its absolute level. If the fee exceeds the water level, the bucket is emptied to exactly zero **max(|ŵⱼᴼᴸˢ|−λ, 0)**. If some water remains, it keeps what is left with the same sign. This soft-thresholding is why Lasso produces sparse solutions — tiny, unhelpful weights are drained completely.
 
 This is the soft-thresholding operator — weights below $\lambda$ in magnitude are shrunk to exactly zero.

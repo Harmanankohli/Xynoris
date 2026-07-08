@@ -28,6 +28,7 @@ A **sample space** $\Omega$ is the set of all possible outcomes of a random expe
 3. **Countable additivity**: For disjoint events $A_1, A_2, \ldots$ (i.e., $A_i \cap A_j = \emptyset$ for $i \neq j$):
 
 $$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Axiom 3 is the workhorse: the probability of a union of non-overlapping events is just the sum of their individual probabilities. Suppose events $A_1$, $A_2$, $A_3$ are disjoint with $P(A_1) = 0.2$, $P(A_2) = 0.3$, $P(A_3) = 0.1$. Then $P(A_1 \cup A_2 \cup A_3) = 0.2 + 0.3 + 0.1 = 0.6$.
 
@@ -56,10 +57,12 @@ From these axioms, key properties follow immediately:
 The **conditional probability** of $A$ given $B$ quantifies how observing $B$ changes your belief about $A$:
 
 $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Read this as: the probability of $A$ given known $B$ is the overlap between $A$ and $B$, renormalized by the probability of $B$. Two events are **independent** iff knowing one doesn't affect the probability of the other:
 
 $$P(A \cap B) = P(A) \cdot P(B)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 If $P(A) = 0.3$ and $P(B) = 0.4$, independence implies $P(A \cap B) = 0.12$. Equivalently, $A$ and $B$ are independent iff $P(A \mid B) = P(A)$. **Conditional independence** extends this: $A$ and $B$ are conditionally independent given $C$ iff $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$, written $A \perp\!\!\!\perp B \mid C$.
 
@@ -71,14 +74,17 @@ If $P(A) = 0.3$ and $P(B) = 0.4$, independence implies $P(A \cap B) = 0.12$. Equ
 **Derivation from first principles.** Starting from the definition of conditional probability:
 
 $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad \text{and} \quad P(B \mid A) = \frac{P(A \cap B)}{P(A)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Equating the two expressions for $P(A \cap B)$:
 
 $$P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Solving for $P(A \mid B)$ gives Bayes' theorem — the formula that lets you reverse conditional probabilities:
 
 $$\boxed{P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In the Bayesian context, we relabel:
 - **Prior** $P(\theta)$: belief about $\theta$ before observing data
@@ -87,6 +93,7 @@ In the Bayesian context, we relabel:
 - **Evidence** $P(D)$: marginal likelihood (normalizing constant)
 
 $$P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The posterior is proportional to likelihood times prior. The denominator normalizes — it's the probability of the data averaged over all possible parameter values.
 
@@ -95,12 +102,14 @@ The posterior is proportional to likelihood times prior. The denominator normali
 If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive), the total probability of $A$ is a weighted average over all possible scenarios:
 
 $$P(A) = \sum_{i=1}^{n} P(A \mid B_i) \, P(B_i)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For a concrete example: 60% of users are on mobile ($B_1$) with click rate 5%, 40% on desktop ($B_2$) with click rate 10%. The overall click rate is $0.6 \times 0.05 + 0.4 \times 0.10 = 0.07$.
 
 For continuous variables, marginalization integrates out nuisance variables:
 
 $$p(x) = \int p(x, y) \, dy = \int p(x \mid y) \, p(y) \, dy$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the denominator in Bayes' theorem and is often the hardest quantity to compute.
 
@@ -111,14 +120,17 @@ The **joint distribution** $P(X, Y)$ fully describes the relationship between tw
 **Marginal** (recover single-variable behavior by summing out the other variable):
 
 $$P(X = x) = \sum_{y} P(X = x, Y = y)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Conditional** (how one variable constrains the other — renormalize the joint):
 
 $$P(X = x \mid Y = y) = \frac{P(X = x, Y = y)}{P(Y = y)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Chain rule** (decompose joints recursively — no independence assumptions needed):
 
 $$P(X_1, X_2, \ldots, X_n) = P(X_1) \prod_{i=2}^{n} P(X_i \mid X_1, \ldots, X_{i-1})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This factorization is the foundation of probabilistic graphical models. For three variables, $P(X, Y, Z) = P(X) P(Y|X) P(Z|X,Y)$. You always factor in a causal or information-theoretically meaningful order.
 

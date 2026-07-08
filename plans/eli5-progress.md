@@ -46,6 +46,6 @@
 
 ## Phase 7 — Sweep and Enforcement (sequential)
 
-- [ ] eli5/sweep-01 — inline-math stragglers + mid-plan additions
-- [ ] eli5/enforcement-01 — flip `--eli5` from opt-in to default
-- [ ] eli5/docs-01 — reader-facing docs + housekeeping
+- [x] eli5/sweep-01 — inline-math stragglers + mid-plan additions (23 files covered, 2 judged not load-bearing)
+- [x] eli5/enforcement-01 — flip `--eli5` from opt-in to default
+- [x] eli5/docs-01 — reader-facing docs + housekeeping

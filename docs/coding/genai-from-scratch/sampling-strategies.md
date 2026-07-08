@@ -79,6 +79,11 @@ $$z_i' = z_i \cdot \mathbb{1}[i \notin H] + \frac{z_i}{\theta} \cdot \mathbb{1}[
 
 where $H$ is the set of previously generated token IDs.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    These three formulas are a quick-reference for the three knobs. **Temperature** scales the raw scores before they become probabilities: divide by **T**, and a small gap between scores becomes huge (deterministic) or tiny (random). **Top-p** picks the smallest bucket of tokens whose combined probability reaches **p** — adaptive, so the model naturally tightens or loosens the bucket based on its confidence. **Repetition penalty** nudges down every token that's already appeared by dividing its raw score by **θ**, making repeats less likely without outright banning them.
+
+    Together these three knobs give fine-grained control: set temperature for overall randomness, top-p as a safety net against long-tail tokens, and repetition penalty to break loops — all before the final softmax.
+
 ## Code Implementation
 
 ```python

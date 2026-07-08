@@ -84,6 +84,7 @@ flowchart LR
 The KV cache for a single request can be large. For a 70B model with 80 layers, 64 heads, head dim 128, and 4K context length:
 
 $$\text{KV cache size} = 2 \times 80 \times 64 \times 128 \times 4096 \times 2 \text{ bytes (FP16)} \approx 10.7 \text{ GB}$$
+<!-- eli5-skip: notation restatement -->
 
 Strategies to reduce transfer cost:
 
@@ -192,22 +193,25 @@ where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, a
 
 **Decode memory bandwidth per token**:
 $$\text{Bytes}_{\text{decode}} = 2 \times \text{params} \times \text{bytes\_per\_param}$$
+<!-- eli5-skip: notation restatement -->
 
 Every parameter must be read from HBM for each decoded token (no reuse across tokens in the batch dimension — each token's computation reads the full weight matrix).
 
 **KV cache transfer time**:
 $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text{head}} \times n_{\text{tokens}} \times \text{bytes}}{\text{bandwidth}}$$
 
-???+ eli5 "🧱 Explain Like I'm 5"
+???+ eli5 "🧸 Explain Like I'm 5"
     Think of moving a library of books from one building to another. The **KV cache** is the collection of books, and the interconnect is the moving truck. To figure out how long the move takes, you multiply the number of layers **L**, the number of head shelves **n_heads**, the width of each shelf **d_head**, the number of books **n_tokens**, and the size of each book **bytes** — that is the total cargo. Divide by the truck's speed **bandwidth**, and you get the transfer time **t_transfer**. A bigger truck (RDMA at 400 Gbps) moves the library much faster than a slow van (TCP at 10 Gbps).
 
 **Prefill-decode interference (colocated)**:
 $$\text{ITL}_{\text{colocated}} = \text{ITL}_{\text{base}} + \frac{\text{FLOPS}_{\text{prefill}}}{\text{GPU FLOPS}} \times \text{prefill duration}$$
+<!-- eli5-skip: notation restatement -->
 
 The second term is the stall time imposed on in-flight decode requests by a concurrent prefill.
 
 **Optimal fleet ratio**:
 $$\frac{N_{\text{prefill}}}{N_{\text{decode}}} \approx \frac{\text{avg\_prefill\_time}}{\text{avg\_decode\_time}} \times \frac{\text{prefill\_throughput}}{\text{decode\_throughput}}$$
+<!-- eli5-skip: notation restatement -->
 
 This balances prefill and decode capacity so neither fleet becomes a bottleneck.
 

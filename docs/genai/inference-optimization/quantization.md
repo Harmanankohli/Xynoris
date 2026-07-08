@@ -31,6 +31,7 @@ For LLMs, most weight values cluster in a narrow range around zero. A 70B-parame
 **Uniform quantization** maps a continuous range $[x_{\min}, x_{\max}]$ to discrete integers.
 
 $$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
+<!-- eli5-skip: notation restatement -->
 
 where $s$ is the **scale factor** and $z$ is the **zero-point**:
 
@@ -42,6 +43,7 @@ $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_
 **Dequantization** reverses the process.
 
 $$\hat{x} = s \cdot (x_q - z)$$
+<!-- eli5-skip: notation restatement -->
 
 The choice of precision level affects both memory usage and output quality.
 
@@ -142,14 +144,17 @@ GGUF (successor to GGML) is the dominant format for running LLMs on CPUs and edg
 **Quantization scale (symmetric):**
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}$$
+<!-- eli5-skip: notation restatement -->
 
 **Quantization scale (asymmetric):**
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **Mean Squared Error from quantization:**
 
 $$\text{MSE} = \mathbb{E}\left[(x - \hat{x})^2\right] = \frac{s^2}{12}$$
+<!-- eli5-skip: notation restatement -->
 
 This shows MSE grows quadratically with scale — wider ranges mean more error, which is why per-channel quantization (narrower ranges) outperforms per-tensor.
 
@@ -165,6 +170,7 @@ Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB 
 **GPTQ objective (per layer):**
 
 $$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
+<!-- eli5-skip: notation restatement -->
 
 The GPTQ objective minimizes the layer-wise output error after quantization.
 

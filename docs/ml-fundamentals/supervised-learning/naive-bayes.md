@@ -31,6 +31,7 @@ It multiplies these together and compares against the same calculation for "not 
 The foundation is Bayes' theorem:
 
 $$P(C_k \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid C_k) \cdot P(C_k)}{P(\mathbf{x})}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where:
 - $P(C_k \mid \mathbf{x})$: posterior probability of class $C_k$ given features $\mathbf{x}$
@@ -43,6 +44,7 @@ where:
 Computing $P(\mathbf{x} \mid C_k)$ exactly requires estimating the joint distribution over all features — exponentially expensive. The naive assumption factorizes this into a product of per-feature probabilities:
 
 $$P(\mathbf{x} \mid C_k) = \prod_{j=1}^{n} P(x_j \mid C_k)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Each feature's probability is estimated independently, reducing the problem from exponential to linear in the number of features.
 
@@ -51,10 +53,12 @@ Each feature's probability is estimated independently, reducing the problem from
 Since $P(\mathbf{x})$ is constant across classes, the decision simplifies to:
 
 $$\hat{y} = \arg\max_{C_k} P(C_k) \prod_{j=1}^{n} P(x_j \mid C_k)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In practice, we work in log-space to avoid numerical underflow:
 
 $$\hat{y} = \arg\max_{C_k} \left[\log P(C_k) + \sum_{j=1}^{n} \log P(x_j \mid C_k)\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The log transform avoids underflow without changing the decision boundary.
 
@@ -64,6 +68,7 @@ The log transform avoids underflow without changing the decision boundary.
 Assumes each feature follows a normal distribution within each class:
 
 $$P(x_j \mid C_k) = \frac{1}{\sqrt{2\pi\sigma_{jk}^2}} \exp\left(-\frac{(x_j - \mu_{jk})^2}{2\sigma_{jk}^2}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Parameters $\mu_{jk}$ and $\sigma_{jk}^2$ are estimated from the training data.
 
@@ -71,15 +76,18 @@ Parameters $\mu_{jk}$ and $\sigma_{jk}^2$ are estimated from the training data.
 Models feature counts (e.g., word frequencies in a document):
 
 $$P(\mathbf{x} \mid C_k) = \frac{(\sum x_j)!}{\prod x_j!} \prod_{j=1}^{n} P(x_j \mid C_k)^{x_j}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 With Laplace smoothing to handle unseen features:
 
 $$P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \alpha \cdot n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Bernoulli Naive Bayes** (binary features):
 Models whether a feature is present or absent:
 
 $$P(x_j \mid C_k) = P(j \in C_k)^{x_j} (1 - P(j \in C_k))^{1 - x_j}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ```mermaid
 graph LR

@@ -52,6 +52,7 @@ This means the straight line between two fine-tuned models in weight space doesn
 The simplest approach: average the weights of multiple models.
 
 $$\theta_{\text{merged}} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
+<!-- eli5-skip: notation restatement -->
 
 **Uniform soup**: Equal weights for all models. Simple but ignores quality differences.
 
@@ -60,6 +61,7 @@ $$\theta_{\text{merged}} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
 **Learned soup**: Learn the mixing coefficients $\alpha_i$ on a validation set:
 
 $$\theta_{\text{merged}} = \sum_{i=1}^{N} \alpha_i \theta_i, \quad \alpha_i \geq 0, \quad \sum_i \alpha_i = 1$$
+<!-- eli5-skip: notation restatement -->
 
 The learned coefficients determine each model's contribution to the final merged weights.
 
@@ -86,6 +88,7 @@ where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
 **Task negation**: Remove a capability by subtracting its task vector:
 
 $$\theta_{\text{debiased}} = \theta_0 - \alpha \cdot \tau_{\text{bias}}$$
+<!-- eli5-skip: notation restatement -->
 
 This can remove unwanted behaviors (e.g., bias, toxicity) without retraining.
 
@@ -94,6 +97,7 @@ This can remove unwanted behaviors (e.g., bias, toxicity) without retraining.
 Instead of linear interpolation in Euclidean space, interpolate on the **unit hypersphere**:
 
 $$\theta_{\text{merged}} = \frac{\sin((1-\alpha)\omega)}{\sin \omega} \theta_1 + \frac{\sin(\alpha \omega)}{\sin \omega} \theta_2$$
+<!-- eli5-skip: notation restatement -->
 
 where $\omega = \arccos\left(\frac{\theta_1 \cdot \theta_2}{\|\theta_1\| \|\theta_2\|}\right)$ is the angle between the weight vectors.
 
@@ -108,6 +112,7 @@ where $\omega = \arccos\left(\frac{\theta_1 \cdot \theta_2}{\|\theta_1\| \|\thet
 3. **Resolve**: For conflicting parameters, keep only the values that agree with the elected sign.
 
 $$\tau_{\text{TIES}} = \text{Resolve}(\text{Elect}(\text{Trim}(\tau_1, \ldots, \tau_N)))$$
+<!-- eli5-skip: notation restatement -->
 
 **When to use**: When merging 3+ models with potential conflicts. TIES removes the noise and resolves conflicts before merging.
 
@@ -152,6 +157,7 @@ Instead of running 3 models at inference time (expensive), merge them into 1 mod
 LoRA adapters are small, task-specific weight deltas. You can merge multiple LoRA adapters into the base model:
 
 $$\theta_{\text{merged}} = \theta_0 + \sum_{i=1}^{N} \alpha_i \cdot \text{LoRA}_i$$
+<!-- eli5-skip: notation restatement -->
 
 This is particularly useful for:
 - **Multi-task serving**: One base model + multiple LoRA adapters, merged on-demand per request.
