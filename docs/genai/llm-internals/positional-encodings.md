@@ -27,9 +27,13 @@ Imagine reading a sentence with all word positions scrambled — you'd lose mean
 Each position $p$ gets a $d$-dimensional vector where each dimension uses a sine or cosine at a different frequency. The even indices use sine and odd indices use cosine.
 $$PE_{(p, 2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a row of clocks, each ticking at a different speed. Position **p** is like the time elapsed. Each dimension **i** uses a different frequency — low dimensions tick fast (like a stopwatch), high dimensions tick slowly (like a calendar). The sine wave **sin(p / 10000^{2i/d})** gives each position a unique "time signature." Two positions that are **k** apart always produce the same relative pattern, so the model can learn "these tokens are 3 apart" without memorizing absolute positions. It's elegant and parameter-free, but not as powerful as learned or rotary encodings.
+
 The odd-indexed dimensions are encoded with the cosine function.
 
 $$PE_{(p, 2i+1)} = \cos\left(\frac{p}{10000^{2i/d}}\right)$$
+
 where $i$ is the dimension index and $d$ is the model dimension. The key property: $PE_{p+k}$ can be expressed as a linear function of $PE_p$, so the model can learn to attend to relative positions.
 
 **Pros**: No parameters, generalizes to unseen lengths (in theory), simple.
@@ -41,6 +45,9 @@ where $i$ is the dimension index and $d$ is the model dimension. The key propert
 A trainable embedding matrix $E_{pos} \in \mathbb{R}^{L \times d}$ where $L$ is the max sequence length. Each position $p$ gets its embedding from row $p$:
 
 $$h_p = E_{token}[x_p] + E_{pos}[p]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine every word has two ID cards. One card **E_token[x_p]** says what the word is ("cat," "dog," etc.). The other card **E_pos[p]** says where it sits in the sentence (position 0, position 1, ...). The model simply adds both cards together to get **h_p** — a representation that knows both the word and its position. It's like labeling a photo with both "who" and "where." The problem: **E_pos** is a fixed table with **L** rows. If the sentence is longer than **L**, there's no row for position **L+1** — the model literally doesn't have a label for it.
 
 **Used by**: BERT, GPT-2, OPT.
 

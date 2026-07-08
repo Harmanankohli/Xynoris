@@ -88,6 +88,9 @@ Self-Attentive Sequential Recommendation — applies Transformer self-attention 
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d}}\right) V$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture browsing a store and picking up items in order: running shoes, then shorts, then a GPS watch. SASRec uses self-attention to look back at your whole basket and decide which item matters most for predicting what you'll grab next. The formula **softmax(QK^T / √d) · V** works like this: each item asks a question **Q** ("what in my history is relevant?"), every other item holds a key **K** ("here's what I offer"), and a value **V** ("here's my information to pass along"). The dot product **QK^T** measures how well each question matches each key — the shoes might strongly match the watch prediction. The √d scaling keeps scores from blowing up. The softmax turns these match scores into weights, and multiplying by **V** pulls in the relevant information. Unlike an RNN that forgets early items, attention can reach back to anything in the session.
+
 **Architecture**:
 - Input: Sequence of item embeddings with positional encoding.
 - Stack of Transformer blocks (self-attention + feed-forward).
@@ -151,6 +154,9 @@ graph LR
 ```
 
 **Gating mechanism**: A learned gate $g = \sigma(W[s_{session}; s_{profile}] + b)$ controls how much each signal contributes. Early in a session (few interactions), the gate leans on long-term profile. As the session progresses, short-term signal dominates.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You walk into a bookstore. At first, the clerk recommends based on your usual favorites — you like sci-fi, so start there. But as you browse and pick up a cookbook, the clerk adapts: "Oh, you're cooking today!" The gate **g = σ(W · [session; profile] + b)** is that clerk. It looks at both your long-term favorites (**profile**) and what you're doing right now (**session**), then decides the blend. Early on, the gate leans toward your profile since there's little session data. As your session grows, the gate shifts weight toward session signals, letting your current mood override your usual tastes. The sigmoid **σ** keeps the gate output between 0 and 1, smoothly interpolating between the two.
 
 **Alternative**: Simply concatenate both embeddings and let the downstream scoring layers learn the combination. Simpler, often nearly as effective.
 

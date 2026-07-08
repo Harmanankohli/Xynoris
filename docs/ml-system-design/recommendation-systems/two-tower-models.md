@@ -106,6 +106,9 @@ This constrains all embeddings to the unit hypersphere, making dot product equiv
 - Prevents embedding magnitude from dominating the similarity signal.
 - ANN indexes (FAISS with inner product) work correctly on normalized vectors.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each user and item gets mapped to a point on a giant sphere (the unit hypersphere). The similarity between a user **u** and an item **v** is just the angle between their points — cosine similarity. By normalizing both vectors (**u/‖u‖₂** and **v/‖v‖₂**), the dot product gives exactly **cos(θ)**. Why does this matter? Without normalization, a popular item with a long vector could score high with everyone just because it's "big," not because it's relevant. Normalizing forces every item to compete on direction (which features match) rather than magnitude (how popular it is). This also lets you pre-compute all 100M item embeddings offline, stuff them into an ANN index, and at request time just compute the user's point and find the closest items — sub-millisecond.
+
 ## Training
 
 ### Loss Function: Temperature-Scaled Softmax
