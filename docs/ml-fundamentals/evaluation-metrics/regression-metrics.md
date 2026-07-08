@@ -32,6 +32,16 @@ RMSE is just the square root of MSE. It's in the same units as the target variab
 
 MAE averages the absolute differences. It treats every error linearly — being off by 10 is exactly twice as bad as being off by 5. This makes MAE robust to outliers: a few extreme misses don't dominate the metric. However, MAE is not differentiable at zero, which complicates gradient-based optimization.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You are guessing how many jelly beans are in a jar. If your guesses are off by 2, 5, and
+    50, **MSE** squares each miss — 4, 25, 2500 — so that one wildly wrong guess of 50
+    utterly dominates the average. That makes MSE great at punishing big blunders, which is
+    why training losses love it. **RMSE** just takes the square root at the end so the number
+    is back in jelly-bean units instead of jelly-bean-squared units. **MAE**, on the other
+    hand, keeps every miss proportional: 2, 5, and 50 are treated linearly, so one bad guess
+    hurts but doesn't take over the whole score. Pick MSE when one big miss is unacceptable;
+    pick MAE when you want a fairer picture with outliers in the mix.
+
 ### R-squared (Coefficient of Determination)
 
 R² compares your model's predictions against a naive baseline that always predicts the target mean. R² = 1 means perfect predictions; R² = 0 means your model is no better than the mean; R² < 0 means the mean would actually be more accurate. R² is unitless, making it useful for comparing models across different datasets or targets.
@@ -39,6 +49,17 @@ R² compares your model's predictions against a naive baseline that always predi
 ### MAPE (Mean Absolute Percentage Error)
 
 MAPE expresses error as a percentage of the actual value. This makes it scale-independent — useful when comparing errors across targets with different magnitudes (e.g., predicting revenue for both small and large companies). The critical flaw: MAPE explodes when any actual value is zero or near zero.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two salespeople forecast revenue. One is off by \$1k on a \$100 deal, the other by \$1k on
+    a \$1M deal — totally different stakes. **R²** answers "how much of the price variation
+    does your model explain compared to just guessing the average every time?" A score of 0.85
+    means you capture 85% of the variability that the plain average would miss. Go below zero
+    and you are actually worse than that lazy average guesser. **MAPE** turns errors into
+    percentages — a 5% miss on a small item and a 5% miss on a big item look the same — but
+    it blows up when the true value is zero. **Huber** loss is a hybrid: it squares small
+    errors like MSE for smooth gradients, then switches to a flat linear penalty for big
+    errors like MAE so outliers stop wrecking your training.
 
 ### When to Use What
 

@@ -53,7 +53,14 @@ ECE has weaknesses: it depends on the binning strategy (number of bins, equal-wi
 
 $$\text{MCE} = \max_{m} |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
-Calibration metrics reveal how well predicted probabilities match reality.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a weather app that makes 100 predictions of "70% chance of rain." You sort those
+    predictions into buckets and check each one: in the bucket labeled "70%," did it actually
+    rain about 70% of the time? The Expected Calibration Error **ECE** measures the average
+    gap between what the app *says* and what *actually happens* across all buckets, weighted
+    by how many predictions fall in each one. The Maximum Calibration Error **MCE** just
+    picks the single worst bucket and reports that gap. Both start at 0 for a perfectly
+    calibrated model and grow as the app's confidence drifts away from reality.
 
 ### Brier Score
 
@@ -68,6 +75,16 @@ $$\text{BS} = \text{Reliability} - \text{Resolution} + \text{Uncertainty}$$
 - **Reliability** (calibration term): measures how close predicted probabilities are to observed frequencies. Zero for a perfectly calibrated model.
 - **Resolution** (refinement term): measures how far observed frequencies are from the base rate. Higher is better — it means the model's bins have different positive rates.
 - **Uncertainty**: inherent randomness in the outcome (not controllable by the model).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a dartboard where the bullseye is the true outcome — either 1 (rain) or 0 (no rain).
+    The Brier score **BS** measures how close your predicted probability **p̂** lands to the
+    actual outcome **y** on every throw, then averages the squared distance across all throws.
+    It breaks into three pieces: **Reliability** (how far your averages drift from the truth),
+    **Resolution** (how well your predictions separate rainy days from dry ones), and
+    **Uncertainty** (the weather's natural randomness you can never control). A great forecaster
+    shrinks reliability to near zero, pushes resolution as high as possible, and accepts that
+    uncertainty is out of its hands.
 
 A good model minimizes reliability and maximizes resolution.
 

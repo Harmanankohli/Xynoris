@@ -48,6 +48,16 @@ $$\hat{x}_i = \frac{\sum_{j \in \mathcal{C}} y_j + \alpha \cdot \bar{y}}{|\mathc
 - **Risk:** Overfitting. A category with only 2 samples gets a very noisy mean. Smoothing (the $\alpha$ parameter) mitigates this.
 - **Critical:** Compute target encoding *inside* cross-validation using only the training fold's target statistics. Computing on the full dataset is severe data leakage.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A toy store has 500 different products and you want to turn the product name into a number
+    for a model. One-hot encoding would create 500 columns — mostly zeros — and the model
+    might memorize the noise. **Target encoding** replaces each product name with the average
+    sales of that product, blended toward the global average by a smoothing knob **α**. A
+    category with plenty of data keeps its own average; a rare one with just two sales gets
+    pulled toward the overall mean so a couple of lucky purchases don't fool the model.
+    Always compute these averages inside cross-validation so the target values from the test
+    fold never leak into the features.
+
 ### Frequency Encoding
 
 Replaces each category with its count or frequency:
@@ -55,6 +65,15 @@ Replaces each category with its count or frequency:
 $$\hat{x}_i = \frac{\text{count}(c_i)}{n}$$
 
 - Simple, no target leakage. Useful when frequency correlates with the target (e.g., popular items behave differently than rare items).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You count how often each zip code shows up in the dataset and replace the name with that
+    count divided by the total number of rows — that is **frequency encoding**. A zip code
+    appearing in 20% of rows becomes 0.20. The model now sees popularity as a number without
+    exploding the feature space. For very high cardinality — millions of users or products —
+    **embedding encoding** learns a short dense vector **d** for each category during training,
+    letting the model discover that similar categories should live near each other in vector
+    space.
 
 ### Binary Encoding
 

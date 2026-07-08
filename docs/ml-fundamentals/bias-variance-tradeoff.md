@@ -33,6 +33,17 @@ This holds for squared error loss. The three components are:
 - **Variance**: $E[(\hat{f}(x) - E[\hat{f}(x)])^2]$. How much the prediction fluctuates across different training sets. Captures sensitivity to the specific data you happened to draw.
 - **Irreducible noise**: $\sigma^2$. The variance of the true data-generating process around the true function. No model can eliminate this.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A baseball batter steps up to the plate thousands of times across a season. **Bias** measures
+    whether the average of all those swings lands on the sweet spot or keeps drifting to one
+    side — a systematic miss. **Variance** measures how wildly each individual swing scatters
+    around that average. A batter who always taps the same spot off-center has high bias, low
+    variance; a batter who whiffs wildly in every direction has low bias, high variance. Total
+    error is bias² plus variance plus **irreducible noise** — the wind, the pitch spin, and
+    other things no batter can control. The art of machine learning is choosing a model
+    complex enough to chase the sweet spot (low bias) without flailing at every pitch's quirks
+    (low variance).
+
 ### Model Complexity Spectrum
 
 As model complexity increases:
