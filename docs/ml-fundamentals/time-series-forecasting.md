@@ -30,6 +30,9 @@ A time series is **stationary** if its statistical properties (mean, variance, a
 
 $$y_t = T_t + S_t + R_t$$
 
+???+ eli5 "Touchable Like I'm 5"
+    An ice-cream shop's daily sales **yₜ** can be broken into three layers: a slow upward drift **Tₜ** (the business is growing), a repeating summer bump **Sₜ** (seasonality), and a random blip **Rₜ** (a street fair one day). The additive decomposition **yₜ = Tₜ + Sₜ + Rₜ** stacks those layers so you can model each separately and recombine them into a forecast.
+
 where $T_t$ is trend, $S_t$ is seasonal, and $R_t$ is residual (irregular).
 
 **Additive vs multiplicative**: Additive decomposition works when seasonal fluctuations are constant in magnitude. Multiplicative ($y_t = T_t \times S_t \times R_t$) works when seasonal fluctuations scale with the level.
@@ -55,6 +58,9 @@ graph TD
 **ARIMA(p, d, q)** combines three components:
 
 $$\underbrace{\Phi(B)}_{\text{AR}(p)} (1-B)^d y_t = \underbrace{\Theta(B)}_{\text{MA}(q)} \epsilon_t$$
+
+???+ eli5 "Touchable Like I'm 5"
+    ARIMA speaks three languages. The **AR(p)** part says "today's value **yₜ** is a weighted mix of the last **p** days." The **I(d)** part says "differencing **d** times strips away the trend, making the series flat enough to model." The **MA(q)** part says "today's surprise **εₜ** is mixed with the last **q** surprises." The whole equation **Φ(B)(1−B)ᵈyₜ = Θ(B)εₜ** packs those three ideas into one compact line.
 
 - **AR(p)**: $y_t = c + \phi_1 y_{t-1} + \ldots + \phi_p y_{t-p} + \epsilon_t$ — regression on past values
 - **I(d)**: Differencing $d$ times to achieve stationarity
@@ -193,6 +199,9 @@ For quantile forecasts, pinball loss measures the cost of over- and under-predic
 
 $$\rho_\tau(u) = \begin{cases} \tau \cdot u & \text{if } u \geq 0 \\ (\tau - 1) \cdot u & \text{if } u < 0 \end{cases}$$
 
+???+ eli5 "Touchable Like I'm 5"
+    You are forecasting electricity demand for the 90th percentile **τ=0.90** — you want to be right 90 % of the time. If you over-forecast **u ≥ 0**, the penalty is only **0.90 · u** (a small slap). If you under-forecast **u < 0**, the penalty is **−0.10 · u** — ten times harsher, because missing peak demand is costly. The asymmetry of **ρτ(u)** lets you tune how much the model fears over-shooting versus under-shooting.
+
 This loss function is used to train and evaluate models that output prediction intervals rather than single point forecasts.
 
 ## Key Equations
@@ -211,6 +220,9 @@ Mean Absolute Percentage Error measures forecast accuracy as a percentage:
 
 $$\text{MAPE} = \frac{100}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$$
 
+???+ eli5 "Touchable Like I'm 5"
+    You predict 90 umbrellas and sell 100 — that is a 10 % miss **|yᵢ−ŷᵢ|/yᵢ**. MAPE averages those percentage misses across all days and multiplies by 100. It feels natural, but if the actual count **yᵢ** is zero the formula blows up (you cannot divide by zero), and it punishes under-forecasts more harshly than over-forecasts of the same size. That is why MASE is often preferred.
+
 MAPE is intuitive — percentage error — but fails when actual values are near zero.
 
 ### Pinball Loss
@@ -226,6 +238,9 @@ The cost differs depending on whether the prediction over- or under-shoots the a
 Mean Absolute Scaled Error compares your model's MAE against a naive forecast's MAE:
 
 $$\text{MASE} = \frac{\frac{1}{n}\sum|y_i - \hat{y}_i|}{\frac{1}{n-1}\sum_{i=2}^{n}|y_i - y_{i-1}|}$$
+
+???+ eli5 "Touchable Like I'm 5"
+    Suppose a naive forecast that just repeats yesterday's value would have an average error of 5 umbrellas. Your fancy model averages 3 umbrellas of error. MASE is simply **3/5 = 0.6** — your model is 40 % better than the naïve baseline. Because the denominator **Σ|yᵢ−yᵢ₋₁|/(n−1)** captures the natural scale of the series, MASE is scale-free: a MASE of 0.6 means the same thing whether you are selling umbrellas or aeroplanes.
 
 A value below 1 means your model beats the naive forecast. This makes MASE comparable across series with different scales.
 
