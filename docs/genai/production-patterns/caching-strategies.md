@@ -211,6 +211,9 @@ class CacheInvalidator:
 
 $$\text{Savings} = h \cdot C \cdot N$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a coffee shop loyalty card. If **40%** of your customers (**h = 0.4**) get a free refill because they ordered the same drink yesterday (**cache hit**), and each coffee costs you **$0.01** to brew (**C**), you save that **$0.01** every time. Multiply by **N = 1,000,000** orders, and you save **$4,000**. **h** is how often the answer is already cached, **C** is the cost of one LLM call you get to skip, and **N** is total requests. Bigger hit rate or cheaper model means more savings.
+
 where $N$ is total requests. With $h = 0.4$ and $C = \$0.01$: $4,000 saved per 1M requests.
 
 **Semantic cache false positive rate** — if the similarity threshold is $\tau$ and the embedding space has a false positive distribution:

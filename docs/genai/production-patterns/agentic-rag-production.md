@@ -196,6 +196,9 @@ $$
 \text{utilization} = \frac{\text{docs cited}}{\text{docs retrieved}}
 $$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a librarian who pulls **5** books off the shelf to answer your question, but only reads from **2** of them. That's a utilization of **2/5 = 40%** — they wasted effort hauling **3** unused books. **utilization** is the ratio of **docs cited** (books actually quoted in the answer) to **docs retrieved** (books pulled from the shelf). A high number means the librarian picked well; a low number means they're grabbing too many books and mostly ignoring them.
+
 ### Retrieval Decision Quality
 
 **Did the agent correctly decide when to retrieve?**
@@ -219,6 +222,9 @@ The most important business metric. If your agentic RAG system costs $0.20 per q
 $$
 \text{cost per correct answer} = \frac{\text{average cost per query}}{\text{accuracy}}
 $$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine two vending machines. Machine A costs **$0.20** per soda and gets your order right **95%** of the time. Machine B costs **$0.02** but only gets it right **80%** of the time. **cost per correct answer** divides what you pay per attempt (**average cost per query**) by how often it succeeds (**accuracy**). Machine A gives **$0.20 / 0.95 ≈ $0.21** per correctly delivered soda, while Machine B gives **$0.02 / 0.80 ≈ $0.025** — but you waste a lot of spilled sodas. The formula helps you decide which machine is actually cheaper when mistakes have consequences.
 
 For high-stakes domains (healthcare, finance), paying 10x more for 15% higher accuracy is easily justified. For a chatbot answering HR FAQs, it's not.
 
