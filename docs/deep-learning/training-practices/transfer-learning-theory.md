@@ -168,6 +168,9 @@ The full objective:
 
 $$\mathcal{L} = \frac{1}{n} \sum_{i=1}^n \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_{i=1}^n \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture two spies and a lie detector. **G_f** is the spy who translates messages between two countries. **G_y** checks if the translation is correct for the task at hand. **G_d** is the lie detector trying to figure out which country the message came from. The gradient reversal layer flips the spy's incentives — instead of hiding from the lie detector, **G_f** is forced to make the messages look identical regardless of which country they came from. The minus sign in front of the **domain loss** is the key trick: it tells **G_f** to *maximize* the lie detector's error while *minimizing* the translation error. Over many rounds, **G_f** learns features that carry task information but hide where the data came from. The parameter **λ** controls how hard the spy tries to fool the detector — too low and domains remain distinguishable, too high and the spy sacrifices useful task features just to blend in.
+
 The gradient reversal makes $G_f$ *maximize* the domain loss — it learns features that fool $G_d$. Result: the feature space becomes domain-invariant. Features that distinguish cats from dogs are preserved; features that distinguish photos from paintings are removed.
 
 **When to use DANN**: You have labeled source data and unlabeled target data (unsupervised domain adaptation). Works best when the domain shift is moderate — the feature extractor can learn invariance without destroying task-relevant information.
@@ -232,6 +235,9 @@ $$\theta^* = \arg\min_\theta \sum_i \frac{P_{\text{target}}(x_i)}{P_{\text{sourc
 
 **Fisher information for parameter importance** (used in EWC, also relevant to transfer):
 $$F_i = \mathbb{E}_{x \sim \mathcal{D}_{\text{source}}} \left[ \left( \frac{\partial \log p(y|x, \theta)}{\partial \theta_i} \right)^2 \right]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you are renovating a house you bought. Some walls are load-bearing — remove them and the whole house collapses. Others are just dividers — knock them out with no consequence. **Fisher information** **F_i** is the measuring tool that tells you which walls (parameters **θ_i**) are load-bearing. It works by asking: "if I nudge this parameter just a tiny bit, how much does the model's prediction change?" Parameters whose small changes cause big prediction swings have high **F_i** — they matter a lot. When you transfer learning to a new task, you want to protect those critical parameters (freeze them or use tiny learning rates) and let the non-critical ones adapt freely. The expectation **E** over the source data **D_source** means you measure this importance using data the model was originally trained on, not the new target data. This is the idea behind Elastic Weight Consolidation (EWC): penalize changes to important parameters so the model retains what it learned before.
 
 ## Code Implementation
 

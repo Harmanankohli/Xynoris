@@ -33,6 +33,14 @@ $$\hat{y} = \mathbf{W}_2(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 
 
 where $\mathbf{W}' = \mathbf{W}_2 \mathbf{W}_1$. This is just a linear model — stacking layers added nothing. Nonlinear activations break this collapse.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two paint-mixing stations in a row sound fancy, but mixing red into blue and then blue into
+    yellow is the same as mixing red, blue, and yellow all at once — you end up with one flat
+    recipe. Without a nonlinear **activation**, stacking layers is like chaining linear
+    mixtures: the whole network collapses into one giant linear blend. A nonlinear function
+    acts like a filter that reshapes the signal at each station, bending straight lines into
+    curves so the network can learn zigzag boundaries instead of just straight ones.
+
 ### Sigmoid
 
 The sigmoid function squashes any real input into the range (0, 1):
@@ -44,6 +52,15 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 - **Use case:** Binary classification output layer, gates in LSTMs
 - **Problem:** Vanishing gradients for large $|z|$ (derivative approaches 0). Outputs are not zero-centered, causing zig-zag gradient dynamics.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a thermostat dial that never hits a hard stop. **σ(z)** squeezes any number onto
+    a 0-to-1 scale: big positive inputs land near 1 ("definitely on"), big negative inputs
+    land near 0 ("definitely off"), and inputs near zero land right in the middle. The
+    derivative **σ′(z) = σ(z)(1 − σ(z))** peaks at 0.25 — so even at its best, the gradient
+    is only a quarter of what went in. Push the input far from zero and the derivative
+    shrinks to almost nothing, which is why training stalls: the signal barely moves through
+    the network.
+
 ### Tanh
 
 Tanh stretches the sigmoid to output between -1 and 1, giving zero-centered activations:
@@ -54,6 +71,15 @@ $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
 - **Derivative:** $\tanh'(z) = 1 - \tanh^2(z)$, max value is $1$
 - **Advantage over sigmoid:** Zero-centered outputs
 - **Problem:** Still suffers from vanishing gradients at saturation
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **tanh** stretches the sigmoid so outputs run from −1 to +1 instead of 0 to 1. Think of a
+    compass needle: positive signals point north (up to +1), negative signals point south
+    (down to −1), and zero stays in the middle. Being zero-centered means the average output
+    is around zero, which helps gradients flow more evenly in every direction — no zigzag
+    bias toward always-positive. The downside is the same squeeze near the extremes: at
+    −1 or +1 the derivative **tanh′(z) = 1 − tanh²(z)** drops to zero, so deep networks
+    still struggle with vanishing gradients when inputs get pushed too far out.
 
 ### ReLU (Rectified Linear Unit)
 

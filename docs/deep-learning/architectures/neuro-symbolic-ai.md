@@ -115,6 +115,9 @@ $$\mathcal{T}(\neg\phi) = 1 - \mathcal{T}(\phi)$$
 
 where $\mathcal{T}(\phi) \in [0, 1]$ is the "truth degree" of formula $\phi$ — a continuous relaxation of Boolean logic that supports gradient-based learning.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a light switch that's either on or off — that's regular logic. Now imagine a dimmer switch that can be anywhere between 0 and 100%. Differentiable logic turns every logical statement into that dimmer switch. If **T(φ₁)** is "it's raining" at 0.7 and **T(φ₂)** is "it's cold" at 0.5, then AND multiplies them: 0.7 × 0.5 = 0.35 — it's "rainy and cold" at 35%. OR adds them minus the overlap: 0.7 + 0.5 − 0.35 = 0.85. NOT just flips: 1 − 0.7 = 0.3. These smooth numbers let a neural network adjust its reasoning with gradient descent, just like tuning any other layer. The formulas **T(φ₁ ∧ φ₂) = T(φ₁) · T(φ₂)** and **T(¬φ) = 1 − T(φ)** are the exact rules for that dimmer switch. This matters because real-world rules — like medical guidelines or legal constraints — need to work with fuzzy, uncertain facts, and this gives you both logical structure and learnability in one package.
+
 ### Neural Theorem Proving
 
 Backward chaining with differentiable unification. Given a query $q$ and a set of clauses $C$, the proof score for a clause $c = (h \leftarrow b_1, \ldots, b_n)$ is:

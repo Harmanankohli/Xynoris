@@ -34,6 +34,9 @@ $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_
 
 **Dequantization** reverses the process: $\hat{x} = s \cdot (x_q - z)$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a ruler that only has marks every centimeter — you cannot measure 3.7 cm exactly, so you round to the nearest mark. **Quantization** does the same to neural network weights. A weight **x** might be 0.3719, but an 8-bit integer can only hold whole numbers. The **scale factor** **s** decides how many real-world units each integer step represents, like deciding whether each centimeter on your ruler means 1 mm or 1 cm. The **zero-point** **z** lines up the integer grid so that zero maps exactly to zero — important because some values (like padding in images) are literally zero and must stay exact. To get back the original-ish value, you multiply the integer **x_q** by **s** and subtract the zero-point offset: **x̂** = **s** · (**x_q** − **z**). The round-trip is not perfect — you lose the digits you chopped off — but if **s** is chosen well, the lost information is tiny compared to the size of the weights.
+
 **Symmetric quantization** assumes the range is centered at zero (no zero-point):
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}, \quad x_q = \text{round}\left(\frac{x}{s}\right)$$
@@ -79,6 +82,9 @@ graph TD
 - **Per-group**: Separate scale per $g$ consecutive weights (e.g., $g=128$) — finer granularity at the cost of more scales
 
 The SQNR improves ~6 dB per bit: $\text{SQNR} \approx 6.02b + 1.76$ dB. Per-channel quantization narrows the range per group, reducing MSE from $s^2/12$ proportionally.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine recording a song. An 8-bit recording sounds grainy; a 16-bit recording sounds smooth. Each extra bit of **precision** **b** gives you roughly 6 dB of cleaner sound — that is what **SQNR** ≈ 6.02**b** + 1.76 says about quantized weights. Every bit you add cuts the quantization noise power in half. **Per-channel** quantization improves this further by giving each output channel its own **scale** **s**, so a channel whose weights range from −0.01 to 0.01 does not share a ruler with one ranging from −5 to 5. The narrower the range per group, the smaller the **step size** **s**, and the less you lose when rounding. The quantization noise for uniform quantization is approximately **s**²/12, so halving the range halves **s** and quarters the noise power.
 
 ### Mixed-Precision Quantization
 
