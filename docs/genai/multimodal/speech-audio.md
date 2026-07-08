@@ -62,6 +62,9 @@ $$\text{Mel}(f) = 2595 \cdot \log_{10}\left(1 + \frac{f}{700}\right)$$
 
 Typical dimensions: 80 Mel bins × ~100 frames per second of audio.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Your ear doesn't hear all pitches equally — you're great at telling a low rumble from a mid-range voice but terrible at distinguishing two very high whistles. The **Mel scale** stretches the frequency axis to match how humans actually hear: low frequencies get lots of bins, high frequencies get fewer. By converting raw sound waves into a Mel spectrogram, we give the model a picture that emphasizes the parts of sound people care about, making speech recognition much easier.
+
 ### TTS: Text-to-Speech
 
 **VITS (Variational Inference with adversarial learning for end-to-end TTS)**:

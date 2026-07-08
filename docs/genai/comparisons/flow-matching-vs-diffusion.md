@@ -73,6 +73,9 @@ $$x_{t_{i+1}} = x_{t_i} + \Delta t \cdot v_\theta(x_{t_i}, t_i)$$
 
 The diffusion update has three terms (denoise, correct, add noise). The flow matching update is a single Euler step.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of two GPS systems. **Diffusion** is an old GPS that recalculates at every intersection, sometimes sending you on a slight detour before correcting — you need hundreds of recalculations to reach your destination. **Flow matching** is a modern GPS that plotted the whole route in advance: one straight road from noise to image. The car just drives forward without turning. That single straight step is why flow matching needs only 1-4 steps instead of 50-1000.
+
 ## When to Use Each
 
 ### Use Diffusion When

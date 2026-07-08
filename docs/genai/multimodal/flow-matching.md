@@ -44,6 +44,9 @@ $$\frac{dx}{dt} = v_t(x)$$
 
 The model learns the velocity field $v_t(x)$ that generates the probability path. There's no stochasticity — the transformation is deterministic.
 
+???+ eli5 "🧘 Explain Like I'm 5"
+    Imagine a field of wind arrows on a map — each arrow tells you which way and how fast to move at that spot. That's the **velocity field v_t(x)**. If you start at a random noisy point and follow the wind arrows, you drift smoothly toward a clean image. Unlike diffusion, which jiggles randomly at each step, flow matching gives you a straight, predictable route from noise to data.
+
 The connection: both can be expressed as **probability flow ODEs**. The score function from diffusion can be converted to a velocity field: $v_t(x) = f(x, t) - \frac{1}{2} g(t)^2 \nabla_x \log p_t(x)$. But flow matching skips the SDE entirely and directly learns the velocity field.
 
 #### Training Objective
@@ -59,6 +62,9 @@ $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, x_0, x_1} \left[ \| v_\theta(x_t, t) 
 where $x_t = (1 - t) x_0 + t x_1$ is a linear interpolation between noise $x_0$ and data $x_1$, and the target velocity is simply $x_1 - x_0$ — the direction from noise to data.
 
 The elegance: the target velocity is known in closed form for the linear interpolation path. No ODE simulation needed during training.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of drawing a straight line between a dot of random noise **x_0** and a dot representing a real photo **x_1**. At any point **t** along that line, you are partway between noise and image. The model just learns to predict "which direction should I move?" — and the answer is always simply **x_1 minus x_0**, the straight-line direction. Because the answer is so clean, training is fast and the path is short.
 
 ### Rectified Flow
 
@@ -91,6 +97,9 @@ At inference, we start from $x_0 \sim \mathcal{N}(0, I)$ and integrate:
 $$x_1 = x_0 + \int_0^1 v_\theta(x_t, t) dt$$
 
 With rectified (straight) paths, this integral can be approximated with just 1-4 Euler steps.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Training is like teaching someone to follow a recipe: "start here, walk in that direction, arrive at the photo." The **loss** is simply the difference between where the model *says* to go and the actual straight-line direction. At generation time, you start from random noise, take one big step in the learned direction, and arrive at a clean image. Because the path is nearly straight, even a single large step gets you 90% of the way there.
 
 #### Why Straight Paths Enable Fewer Steps
 

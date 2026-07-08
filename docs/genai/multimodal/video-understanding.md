@@ -129,6 +129,9 @@ $$\text{Attn}(\mathbf{Q}_t, \mathbf{K}_{1:T}, \mathbf{V}_{1:T}) = \text{Softmax}
 
 where $\mathbf{Q}_t$ is the query from frame $t$ attending to all frames' keys and values.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of watching a movie clip and asking "what happened after the ball bounced?" To answer, your eyes need to check *every frame* in the clip to track the ball. **Temporal attention** does the same thing — each frame sends a question to all other frames saying "show me what you have," and the frames with the ball's trajectory answer loudest. The model ends up connecting the bounce frame to the wall-hit frame, answering your question even though no single frame has the full story.
+
 **VideoMAE reconstruction loss** (on masked patches only):
 $$\mathcal{L} = \frac{1}{|\mathcal{M}|} \sum_{i \in \mathcal{M}} \| \hat{\mathbf{x}}_i - \mathbf{x}_i \|_2^2$$
 

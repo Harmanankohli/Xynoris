@@ -92,6 +92,9 @@ $$\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \log \frac{\exp(\text{sim}(\mathbf{v
 
 where $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^T \mathbf{b}$ (since embeddings are L2-normalized, dot product equals cosine similarity) and $\tau$ is a learned temperature parameter.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a big room where every photo and every sentence is drawn as a dot. **CLIP** learns to put matching photo-sentence pairs close together and push non-matches far apart — like sorting party guests so everyone stands near the person they came with. The **InfoNCE loss** is the rule that says "pull this photo closer to its caption and push it away from every other caption." After training, the room is organized by meaning, so you can find a photo of a dog by looking near the sentence "a photo of a dog."
+
 **Zero-shot classification probability**:
 
 $$P(y = c \mid \mathbf{v}) = \frac{\exp(\text{sim}(\mathbf{v}, \mathbf{t}_c) / \tau)}{\sum_{k=1}^{C} \exp(\text{sim}(\mathbf{v}, \mathbf{t}_k) / \tau)}$$

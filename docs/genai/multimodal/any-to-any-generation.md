@@ -60,6 +60,9 @@ NExT-OMNI (2024, Sun et al.) was one of the first systems to demonstrate any-to-
    - **Audio**: A codec decoder (e.g., EnCodec, HiFi-GAN) that generates audio tokens or waveforms.
    - **Video**: A spatiotemporal diffusion decoder that generates video frames conditioned on the LLM hidden states and previously generated frames.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a single smart friend who can speak, draw, sing, and make videos — all from one brain. You tell them "draw me a cat" (text to image), or show them a photo and ask "what's in this?" (image to text). The friend uses the same understanding in their head but switches between "drawing mode," "writing mode," and "singing mode" depending on what you ask. This is what an any-to-any model does: one shared brain, many output hands.
+
 **Key innovation**: The LLM serves as a *unified reasoning hub*. It doesn't need to generate every pixel or audio sample — it produces a compact latent representation that each decoder specializes in. This modularity within a unified system avoids the "one generation head for all modalities" bottleneck.
 
 **Limitations**: The decoders are still separate networks trained independently. If the LLM's hidden states encode information differently than what a decoder expects, quality suffers. Aligning the shared representation space across all decoders is the hard alignment problem.
@@ -91,6 +94,9 @@ $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_
 - **Pros**: Unifies text and image generation under the same objective. Simple architecture — no need for a separate model or training procedure.
 - **Cons**: VQ-VAE compression loses detail. Images look "tokenized" — fine textures, sharp edges, and small details are degraded.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of an image as a grid of tiny colored tiles, each tile picked from a box of 4,096 possible colors (**VQ-VAE codebook**). The model draws the image tile by tile, just like it writes words one by one. This keeps things simple because the model uses the same trick for text and images. But since each tile can only be one of a fixed set of colors, fine details like hair strands or small text get blurry — the model literally runs out of color options.
+
 **Diffusion/flow-matching approach (NExT-OMNI-style)**:
 
 The LLM's hidden states condition a diffusion model that iteratively denoises Gaussian noise into pixels.
@@ -99,6 +105,9 @@ $$x_0 = \text{Diffusion}_{\text{decode}}(x_T, \text{cond}) \quad \text{where } x
 
 - **Pros**: Much higher quality images. Diffusion can generate photorealistic details that VQ-VAE struggles with.
 - **Cons**: Requires a separate (often large) decoder network. Multiple denoising steps (25-50) means slower generation. The LLM's hidden states must be aligned to the diffusion model's conditioning — a non-trivial training challenge.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of placing tiles, imagine starting with a TV showing pure static and asking the model to "clean it up" over and over, each time removing a bit of fuzz. After 25-50 rounds of cleaning, a sharp photograph appears. The **diffusion decoder** starts from random noise **x_T** and, guided by the brain's understanding of the request, gradually reveals the image. It takes longer than tiling, but the result looks photorealistic because it isn't limited to a fixed set of colors.
 
 **Winner (for now)**: Diffusion for quality-critical applications; discrete tokens for latency-critical or unified-vocabulary applications.
 

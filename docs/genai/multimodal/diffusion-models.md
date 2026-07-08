@@ -35,6 +35,9 @@ $$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alph
 
 The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha_t = 1 - \beta_t$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise. This closed-form forward process lets us train without simulating every step.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a photograph slowly being covered by TV static — one grain at a time. By step **T** the photo is pure fuzz. The clever part is you can compute *exactly* how noisy the image is at any step **t** without re-doing every prior step. You just mix the original photo with the right amount of noise, controlled by **α_t**. This means during training you can jump to any point along the corruption process in one shot.
+
 ### Reverse Process (Denoising)
 
 The model learns $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, which approximates the intractable reverse conditional $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$. DDPM parameterizes this as:
@@ -50,6 +53,9 @@ Instead of predicting $\mathbf{x}_{t-1}$ directly, the model predicts the **nois
 $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
 
 This is equivalent to learning a weighted combination of all denoising terms.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Now imagine playing the static-covered photo in reverse: each step removes a little more fuzz. The model's job is to guess *what noise was added* at each step — not to recreate the whole photo at once. During training, it sees a noisy image **x_t**, guesses the noise **ε**, and we compare that guess to the real noise that was added. The more accurate the guesses, the better it can un-static any image starting from pure fuzz.
 
 ```mermaid
 flowchart LR
@@ -105,6 +111,9 @@ During training, the model randomly drops the conditioning (text) with some prob
 $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset) + w \cdot (\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset))$$
 
 where $w$ is the guidance scale. $w = 1$ is standard sampling; $w > 1$ (typically 7-12) amplifies the conditioning signal at the cost of diversity. $w < 1$ gives more diverse but less prompt-faithful images.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine two artists: one paints whatever comes to mind (unconditional), and one paints exactly what you described (conditional). **Classifier-free guidance** takes the unconditional artist's guess and the conditional artist's guess, then steps *extra far* in the direction of the conditional one. The **guidance scale w** is like a volume knob — turn it up and the model follows your prompt more closely but produces less variety; turn it down and images are more creative but drift from your description.
 
 ### DDIM: Faster Sampling
 
