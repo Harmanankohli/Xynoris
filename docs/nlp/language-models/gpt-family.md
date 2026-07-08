@@ -120,6 +120,9 @@ $$P(\text{output} \mid \text{few-shot examples}, \text{query})$$
 
 No gradient updates. The examples in the prompt effectively "program" the model. This emerged at scale — smaller models don't exhibit this capability reliably.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're standing in a bakery and someone hands you a card that reads: "cat → chat, chien → dog, poisson → ?" You'd probably guess "fish" even though nobody taught you French — you picked up the pattern from three examples. GPT-3 does the same thing. The probability **P(output | few-shot examples, query)** asks: "given these example pairs I've already seen in the prompt, what's the most likely completion for this new input?" The examples live in the model's context window, and the attention mechanism lets every new token peek at all of them. At 175 billion parameters, this pattern-matching gets good enough that the model can learn entirely new tasks on the fly — no gradient updates, no retraining, just a handful of examples wired straight into the prompt.
+
 **GPT-3.5 / ChatGPT** (2022): Added instruction tuning (supervised fine-tuning on human-written instruction-response pairs) and RLHF (reinforcement learning from human feedback) to align the model with human intent. This turned a powerful text completer into a useful assistant.
 
 **GPT-4** (2023): Multimodal (accepts images + text). Reportedly uses a mixture-of-experts architecture with ~8 experts at ~220B parameters each (unconfirmed). Demonstrates significantly improved reasoning, coding, and safety over GPT-3.5.

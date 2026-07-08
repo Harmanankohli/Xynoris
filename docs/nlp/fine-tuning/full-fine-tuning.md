@@ -43,6 +43,9 @@ $$\text{lr}(t) = \text{lr}_{\text{peak}} \cdot \min\left(\frac{t}{T_{\text{warmu
 
 where $f(t)$ is the decay schedule (linear decay, cosine annealing, or constant). A typical setup: 10% of total steps for warmup, cosine decay to 10% of peak LR.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a race car warming up its tires before the starting light. At the beginning of training the learning rate **lr(t)** starts near zero and climbs slowly to **lr_peak** over **T_warmup** steps — that's the warmup, preventing the model from making wild jumps while its optimizer statistics are still inaccurate. After warmup, the decay function **f(t)** gradually brings the learning rate back down (often with a cosine curve), letting the model settle into a good solution. The formula says the actual learning rate is always the smaller of the warmup ramp or the decay curve, so it never overshoots.
+
 ### Catastrophic Forgetting
 
 When fine-tuning, the model can overwrite useful pre-trained knowledge. This is catastrophic forgetting — performance on the original task or general capabilities degrades. Mitigations include:
@@ -54,6 +57,9 @@ When fine-tuning, the model can overwrite useful pre-trained knowledge. This is 
 $$L_{\text{total}} = L_{\text{task}} + \lambda \|\theta - \theta_{\text{pretrained}}\|^2$$
 
 This is called **L2-SP** or elastic weight consolidation (EWC) in more sophisticated variants.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're a chef learning a new cuisine but you don't want to forget your old recipes. The loss **L_total** has two parts: **L_task** rewards you for nailing the new dishes, while the penalty **λ‖θ − θ_pretrained‖²** tugs your hand back toward the motions you already know. The hyperparameter **λ** controls how strong that tug is — set it high and you barely deviate from your original skills; set it low and you freely explore new flavors. This two-part loss keeps the model adaptive without erasing the general knowledge baked into its pre-trained weights.
 
 - **Replay data** — mix in some pre-training data during fine-tuning
 
@@ -76,6 +82,9 @@ This objective finds the parameter values that minimize the average loss over th
 $$\theta^* = \arg\min_\theta \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}(f_\theta(x_i), y_i)$$
 
 Here $\theta$ includes all model parameters, $\mathcal{L}$ is the task loss (cross-entropy for classification, negative log-likelihood for generation), and $(x_i, y_i)$ are labeled examples from the target dataset.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture every labeled example as a vote pointing toward the best set of weights **θ***. The loss **L(f_θ(xᵢ), yᵢ)** measures how badly the model messes up on one example, and the average over all **N** examples tells you the overall mistake level. The goal is simply: "find the **θ** that makes the average mistake as small as possible." That's what **argmin** does — it searches through every possible weight configuration and picks the one where the average loss hits rock bottom. In practice you never search the whole space; gradient descent (next section) does the climbing for you, one step at a time.
 
 ### Gradient Update
 

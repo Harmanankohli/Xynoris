@@ -45,6 +45,9 @@ $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \text{instruction}, \text{i
 
 The model learns to maximize the probability of each output token given the instruction, input, and all previously generated output tokens — this is standard autoregressive language modeling conditioned on the full prompt.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a cooking show where the host reads a recipe card aloud (the instruction), shows the ingredients (the input), then demonstrates the dish (the output). The model only gets graded on how well it describes the dish — never on how well it reads the recipe card. The loss **L** adds up a penalty for every wrong word in the output **y**, but the instruction and input tokens are left out of the grade (their labels are set to −100). This forces the model to spend its learning budget on generating correct responses, not memorizing how to repeat instructions.
+
 ### Prompt Template Format
 
 Instructions are formatted into a consistent template. The template format matters -- models learn to associate specific delimiters with instruction/response boundaries. Common formats include Alpaca style (with `### Instruction:` / `### Response:` markers), ChatML style (with special tokens like `<im_start>` and `<im_end>`), and Llama-2 chat format (with `[INST]` and `[/INST]` tags).
@@ -116,6 +119,9 @@ This bound formalizes why diverse instruction tuning generalizes: the error on u
 $$\text{Error}_{\text{unseen task}} \leq \text{Error}_{\text{seen tasks}} + \text{divergence}(\text{seen}, \text{unseen}) + \mathcal{O}\left(\sqrt{\frac{\log N}{n}}\right)$$
 
 The generalization gap to unseen tasks decreases as the diversity of seen tasks increases — more varied training tasks reduce the divergence term and improve zero-shot transfer. This formalizes why multi-task instruction tuning outperforms single-task fine-tuning.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a student who practiced thousands of different quiz types — fill-in-the-blank, multiple choice, essay, translation. The bound says their score on a brand-new quiz type depends on two things: how well they did on the practice quizzes (**Error_seen**) and how similar the new quiz is to the ones they practiced (**divergence**). The more varied the practice, the smaller that divergence term becomes, and the better the student does on unfamiliar tests. The final piece, **O(√(log N / n))**, shrinks as the number of practice types **N** grows and the examples per type **n** increases — essentially, broader and deeper practice beats narrow drilling every time.
 
 ### Loss Masking Detail
 

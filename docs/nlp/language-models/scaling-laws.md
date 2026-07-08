@@ -49,6 +49,9 @@ graph LR
 
 **Kaplan's recommendation:** For a fixed compute budget, allocate most of it to larger models (more parameters), even if it means training on less data. They found that larger models are more sample-efficient — they learn more per token.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture filling a bucket with water. **L(N)** says: the bigger the bucket (more parameters **N**), the less water spills over the rim (lower loss). **L(D)** says: the cleaner the water supply (more data **D**), the less mud ends up in the bucket. **L(C)** says: the longer you keep the tap running (more compute **C**), the fuller the bucket gets. Each relationship is a power law — a straight line if you plot it on graph paper with both axes logarithmic. The exponents **α_N ≈ 0.076**, **α_D ≈ 0.095**, and **α_C ≈ 0.050** tell you how steep those lines are: data helps a bit faster than parameters, and parameters help a bit faster than raw compute. The big surprise was that these neat rules held steady across seven orders of magnitude — from tiny experiments to planet-scale training runs.
+
 ### Chinchilla (Hoffmann et al., 2022): The Correction
 
 DeepMind's Chinchilla paper revisited Kaplan's analysis with a crucial methodological improvement: Kaplan used a fixed number of training steps for all model sizes, which meant larger models were undertrained. Chinchilla varied both $N$ and $D$ together, finding the true compute-optimal frontier.
@@ -58,6 +61,9 @@ DeepMind's Chinchilla paper revisited Kaplan's analysis with a crucial methodolo
 $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
 
 Parameters and data should scale **equally**. For every 10x increase in compute, you should increase both model size and data by ~3.16x ($\sqrt{10}$).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you have a fixed amount of money to spend on two things for a study group: textbooks (**N** parameters) and students (**D** data). If you buy a mountain of textbooks but only two students show up, the books gather dust. If you pack the room with students but only hand out one pamphlet, they have nothing to read. Chinchilla's rule says: spend your money equally on both. **N_opt ∝ C^0.50** and **D_opt ∝ C^0.50** mean the ideal model size and data size grow at the same pace. Double your compute? Buy about 1.4× more textbooks *and* 1.4× more student seats. This overturned Kaplan's earlier advice to "buy more shelves than books," and it's why modern models like Chinchilla (70B params, 1.4T tokens) beat GPT-3 (175B params, 300B tokens) despite being less than half the size.
 
 ```mermaid
 graph TD

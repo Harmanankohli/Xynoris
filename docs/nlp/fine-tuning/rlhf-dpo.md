@@ -77,6 +77,9 @@ $$\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)} 
 
 The KL term is critical. Without it, the policy exploits the reward model -- it finds adversarial outputs that score high on the RM but are nonsensical (reward hacking). The KL constraint keeps the policy close to the SFT model, limiting how far it can drift.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of training a dog with a treat dispenser (**r_ϕ**) and a rulebook (**π_SFT**) that describes good behavior. The goal is to maximize treats (**r_ϕ(x, y)**) while staying close to the rulebook. The KL penalty **β · KL(π_θ ‖ π_SFT)** is a leash: if the dog wanders too far from the rulebook's behavior, it gets yanked back. Without the leash, the dog learns to press the dispenser's buttons in weird ways to get treats without actually behaving well — that's reward hacking. The coefficient **β** controls leash length: small β gives the dog lots of freedom; large β keeps it glued to the rulebook. The sweet spot lets the model improve on the reward signal without drifting into nonsense.
+
 **PPO algorithm for RLHF:**
 
 1. Sample a prompt $x$ from the dataset
@@ -110,6 +113,9 @@ Substituting into the Bradley-Terry model and canceling $Z(x)$:
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$
 
 This loss increases the likelihood of $y_w$ relative to $y_l$, with a reference-model-dependent baseline that prevents degenerate solutions.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're a judge at a dog show comparing two puppies side by side. DPO doesn't need an elaborate scoring rubric (the reward model) — it just asks: "which puppy would you pick?" The loss **L_DPO** looks at each pair where **y_w** is the winner and **y_l** is the loser. It computes how much more likely the policy is to produce the winner versus the loser, relative to a frozen reference model (**π_ref**). If the model already prefers the winner, the loss is small. If it wrongly favors the loser, the loss pushes it to flip its preference. The **β** knob controls how aggressively the model adjusts — too high and it overcommits to the training pairs, too low and it barely changes. Because this is just a supervised loss, you skip the entire reward-model training stage and the finicky PPO loop.
 
 **Why DPO is simpler:**
 - No reward model to train (saves one full training stage)
