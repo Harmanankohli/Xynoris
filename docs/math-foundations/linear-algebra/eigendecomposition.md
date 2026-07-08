@@ -51,7 +51,7 @@ This is the **characteristic polynomial**, an $n$-th degree polynomial in $\lamb
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     To find eigenvectors you must first find the eigenvalues — the stretch factors. The
-    trick: rearrange **Av = λv** to **(A − λI)v = 0** (subtract λ times the identity
+    trick: rearrange **Av = λv** to **(A − λI)v = 0** (subtract **λ** times the identity
     matrix from **A**). For this to have a non-zero solution **v**, the rearranged matrix
     must be "flat" in some direction — its determinant must be zero. The determinant
     **det(A − λI)** expands into a long polynomial whose roots (the values that make it

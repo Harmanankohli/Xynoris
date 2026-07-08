@@ -44,6 +44,20 @@ $$p = P(T(X) \geq t_{\text{obs}} \mid H_0)$$
 
 Read this as the tail area of the null distribution beyond your observed statistic. We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\alpha = 0.05$).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a claw machine at an arcade. The null hypothesis says the machine
+    works fairly — you have a normal chance to grab a prize. You pull the lever
+    and the claw drops, picks up nothing, and opens early — a disappointing
+    result. The **p-value** asks: "If the machine were truly fair, how often would
+    I get a dud this bad or worse?" If the p-value is 0.03, that means a fair
+    machine would produce this lousy outcome only 3 times out of 100 — very
+    unlikely. The formula **p = P(T ≥ t_obs | H₀)** reads: "probability that the
+    test statistic **T** is at least as extreme as what we saw, assuming the null
+    is true." When that probability is tiny (below 0.05, the usual cutoff), you
+    conclude the machine is probably rigged — you reject the null. Crucially,
+    the p-value does not say "the machine is rigged with 97% certainty," only
+    that fair machines almost never produce such bad results.
+
 **Correct interpretation**: "If $H_0$ were true, there is a $p$ chance of seeing data this extreme or more extreme."
 
 **Wrong interpretations** (very common):
@@ -62,6 +76,20 @@ The randomness comes from the data, not from $\theta$ — the parameter is fixed
 $$\bar{x} \pm z_{1-\alpha/2} \cdot \frac{\sigma}{\sqrt{n}}$$
 
 where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$. Concretely, if your sample mean is 10, $\sigma = 2$, and $n = 100$, your 95% CI is $10 \pm 1.96 \cdot 0.2 = [9.608, 10.392]$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a fisherman casting a net to catch a fish whose exact position you
+    don't know. The confidence interval is the net: it stretches from a lower
+    bound **L(X)** to an upper bound **U(X)**, both calculated from your data.
+    The formula **P(θ ∈ [L, U]) = 1 − α** says: if you repeated the fishing trip
+    many times, recalculating the net each time from fresh data, 95 out of 100
+    nets would contain the fish. For a concrete net, **x̄ ± 1.96 · σ/√n**, the
+    centre of the net is the sample average **x̄**, and the half-width
+    **1.96 · σ/√n** depends on how wobbly your data is **(σ)** and how many
+    measurements you took **(n)**. The number 1.96 comes from the bell curve: 95%
+    of the curve's area lies within 1.96 standard deviations of centre. Once you
+    have computed the actual numbers — say [9.6, 10.4] — the fish is either in
+    the net or not; the 95% is about the *method*, not this one catch.
 
 **Correct interpretation**: "If we repeated this experiment many times, 95% of the computed intervals would contain the true $\theta$."
 
@@ -84,6 +112,18 @@ $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
 
 The minimum detectable effect $\delta = \mu_1 - \mu_2$ determines the sample size. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Power analysis answers: "how many people must I test before I can trust my
+    results?" The formula for **n** says you need a bigger group when the effect
+    you are looking for is tiny (small **δ**), when the data is noisy (large
+    **σ²**), when you demand high confidence (small **α** means bigger **z**), or
+    when you want to be almost sure you will spot the effect (high power means
+    bigger **z**). The numbers **z_{1−α/2}** and **z_{1−β}** are bell-curve
+    thresholds: they mark where the tails of the curve start, and bigger
+    confidence pushes them further out. The formula doubles **2σ²** because you
+    are comparing two groups, each with its own scatter. Doubling the effect size
+    **δ** cuts the needed sample by four — big effects are much easier to spot.
+
 ### A/B Testing Math
 
 #### Sample Size Calculation
@@ -100,6 +140,20 @@ $$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
 
 The sample size grows quadratically as the effect size shrinks.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Running an A/B test is like checking whether a new fishing lure catches more
+    fish than the old one. The sample size formulas tell you how many casts you
+    need with each lure before you can trust the comparison. For click rates
+    (proportions), the formula uses the baseline catch rate **p₁**, the hoped-for
+    rate **p₂**, the same bell-curve confidence numbers **z**, and desired power.
+    For average values (like dollars spent), the formula uses the variance **σ²**
+    of the spending instead. Both formulas share the same structure: the gap
+    between the two groups **(p₁ − p₂)²** or **(μ₁ − μ₂)²** sits in the
+    denominator, so a smaller gap demands far more data — quadruple the precision
+    needs sixteen times the sample. The **z** numbers in the numerator encode
+    your strictness: more confidence or higher power pushes them apart, raising
+    the required sample.
+
 #### Sequential Testing
 
 Standard fixed-horizon tests inflate Type I error if you "peek" at results. **Sequential testing** methods control error under continuous monitoring:
@@ -115,6 +169,19 @@ The key constraint: at each look, the cumulative Type I error must stay $\leq \a
 Testing $m$ hypotheses inflates the family-wise error rate (FWER) — the probability of at least one false rejection grows with $m$:
 
 $$P(\text{at least one false rejection}) = 1 - (1-\alpha)^m \approx m\alpha \text{ for small } \alpha$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you have **m** jars, each with a 5% chance of containing a fake coin.
+    If you check just one jar, the risk of a false find is 5%. But if you check
+    ten jars, the chance that *at least one* jar holds a fake coin jumps to about
+    40% — that is the formula **1 − (1 − α)^m** at work. Each jar you check adds
+    risk without the simple addition you might expect (not 10 × 5% = 50%, but
+    close). When **α** is small, the formula simplifies to roughly **mα**, which
+    is why testing 20 hypotheses at α = 0.05 gives roughly a 100% chance of at
+    least one false alarm. Bonferroni fights this by dividing the threshold by
+    **m**, making each test much stricter. Benjamini-Hochberg takes a gentler
+    approach by controlling the fraction of false discoveries rather than any
+    single one.
 
 With $m = 10$ tests at $\alpha = 0.05$, the chance of at least one false positive is $1 - 0.95^{10} \approx 40\%$, not 5%.
 
@@ -140,6 +207,19 @@ Formally, the permutation $p$-value counts how many randomized statistics exceed
 
 $$p = \frac{1}{B}\sum_{i=1}^B \mathbf{1}[|t_i| \geq |t_{\text{obs}}|]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A permutation test is like repeatedly shuffling two decks of cards to see
+    whether the original split was special. You label the cards by which group
+    they came from but shuffle the labels randomly many times, each time
+    computing the difference between shuffled groups. The formula
+    **p = (1/B) Σ 1[|tᵢ| ≥ |t_obs|]** counts how many shuffled differences are
+    as extreme as your original difference **t_obs**. If almost none are, the
+    original grouping was special — the groups are genuinely different. The
+    **1[·]** is a counter: it adds 1 when the condition inside is true and 0
+    otherwise. Dividing by **B** (the number of shuffles) turns the count into
+    a proportion — the p-value. Because it makes no assumptions about bell
+    curves or distributions, it works for tiny samples and weird data shapes.
+
 With $B = 10,000$ permutations, if only 23 exceed the observed statistic, the $p$-value is $23/10000 = 0.0023$.
 
 **Advantages**: Exact, no distributional assumptions, valid for small samples.
@@ -155,6 +235,19 @@ Resample *with replacement* from the observed data to estimate sampling distribu
 **Bootstrap confidence interval** (percentile method): Take the $\alpha/2$ and $1-\alpha/2$ quantiles of the bootstrap distribution:
 
 $$\text{CI}_{1-\alpha} = [\hat{\theta}^*_{(\alpha/2)}, \hat{\theta}^*_{(1-\alpha/2)}]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Bootstrapping is like having only one jar of jellybeans and pretending you
+    have many by reaching in, grabbing a handful, noting the colour mix, putting
+    them back, and repeating. Each grab is a bootstrap sample, drawn *with
+    replacement* from the original jar. For each sample you compute your
+    statistic — say the average colour darkness. After many grabs you have a
+    whole collection of averages. The bootstrap confidence interval
+    **[θ̂*_(α/2), θ̂*_(1−α/2)]** just takes the middle chunk: chop off the
+    lowest 2.5% and highest 2.5% of these averages, and the remaining 95% range
+    is your interval. The stars on **θ̂*** mean "these are bootstrap estimates,
+    not the original one." No fancy formulas needed — just many random handfuls
+    and a pair of scissors.
 
 If the bootstrap distribution of the mean is approximately Normal with center at $\bar{x}$, the percentile CI captures the sampling uncertainty without parametric assumptions.
 

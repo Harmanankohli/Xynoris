@@ -51,7 +51,7 @@ $$
 This is a tangent hyperplane — a linear approximation. Gradient descent uses this: stepping to $\mathbf{x}_0 - \eta \nabla f(\mathbf{x}_0)$ minimizes the linear approximation.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **First-order Taylor** is like standing on a hilly terrain and looking at the ground under
+    First-order Taylor is like standing on a hilly terrain and looking at the ground under
     your feet. You approximate the entire landscape as a flat ramp that goes in whatever
     direction the ground slopes right where you are. **f(x₀)** is your current height,
     **∇f(x₀)** is the slope arrow, and **(x − x₀)** is how far you step. The approximation
@@ -78,7 +78,7 @@ $$
 $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **Second-order Taylor** replaces the flat ramp with a curved bowl. It adds a term with
+    Second-order Taylor replaces the flat ramp with a curved bowl. It adds a term with
     the Hessian **H** — a table of numbers that captures how the slope itself changes as you
     step. If the ground is getting steeper as you go downhill (positive curvature), the bowl
     curves upward; if it is getting flatter, the bowl curves less. Newton's method uses this
