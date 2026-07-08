@@ -33,6 +33,8 @@ $$\text{Regret}(T) = T \cdot \mu^* - \sum_{t=1}^{T} \mu_{A_t}$$
 
 where $\mu^* = \max_i \mu_i$ is the optimal arm's mean reward and $\mu_{A_t}$ is the mean of the arm you pulled.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Bandits are a guessing game with a scoreboard that counts your wasted coins. You have **K** slot machines, each paying at a hidden rate, and **T** coins to spend. **Regret(T)** measures the money you left on the table: the earnings from always pulling the best machine (**T · μ\***, where **μ\*** is the best arm's average payout) minus what you actually earned from the arms **μ_{Aₜ}** you pulled. A perfect player has zero regret. The catch is you can't know the best machine without trying, so even the smartest strategy must spend at least O(log T) regret — a small but unavoidable cost of learning.
 Lower regret = better strategy. The theoretical lower bound (Lai-Robbins) is $O(\log T)$ regret for any consistent strategy.
 
 ```mermaid
@@ -67,6 +69,8 @@ where $\hat{\mu}_i$ is the observed mean reward of arm $i$ and $N_i(t)$ is the n
 
 **Why it works**: The confidence bound $\sqrt{\frac{2 \ln t}{N_i(t)}}$ is large for arms that haven't been tried much (high uncertainty) and small for well-tried arms. UCB automatically explores uncertain arms — if an arm hasn't been tried, its bound is high, so it gets pulled. Once it's been tried enough, the bound shrinks and the true mean dominates.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Be optimistic about what you haven't tried yet. **μ̂ᵢ** is how good you remember restaurant **i** being, but one lucky meal isn't proof, so UCB adds an uncertainty bonus **√(2 ln t / Nᵢ(t))**. That bonus is huge when you've visited few times (**Nᵢ(t)** small) and shrinks once you know the place well. The arm it actually pulls is **argmaxᵢ** of the combined score, so a never-tried spot gets a big bonus while your hundred-visit favorite gets almost none. As data piles up the bonus fades and the true average takes over, naturally steering you to genuinely good arms and yielding **O(log T)** regret.
 **Regret**: $O(\log T)$ — matches the Lai-Robbins lower bound.
 
 ```mermaid
@@ -136,6 +140,8 @@ $$A_t = \arg\max_i \left[x_t^T \hat{\theta}_i + \alpha \sqrt{x_t^T A_i^{-1} x_t}
 
 where $A_i = X_i^T X_i + I$ is the regularized design matrix for arm $i$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Contextual bandits know the customer before taking the order. The **context xₜ** (age, mood, time) describes who's in front of you, every dish is an **arm**, and **θ̂ᵢ** stores what you've learned about who likes dish **i**. So **xₜᵀ θ̂ᵢ** estimates how much this customer will enjoy it. For a customer type you've rarely seen, that estimate is shaky, so LinUCB adds a safety margin **α √(xₜᵀ Aᵢ⁻¹ xₜ)** that's large when **Aᵢ** (past customer-feature data for dish **i**) is small. The full score **xₜᵀ θ̂ᵢ + α √(xₜᵀ Aᵢ⁻¹ xₜ)** balances 'probably good' against 'might be a new discovery' — exactly how recommender systems work.
 This is what powers contextual recommendation: the "context" is user features, the "arms" are items to recommend, and the model learns which items work best for which user types.
 
 ### Where Bandits Appear in Industry

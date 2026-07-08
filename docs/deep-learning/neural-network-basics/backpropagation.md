@@ -36,6 +36,16 @@ The activation applies a non-linear function to the pre-activation.
 $$a^{(l)} = \sigma(z^{(l)})$$
 where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because we'll need them for the backward pass.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A neural network is an assembly line. Station **l** takes the plate left by the previous
+    station — **a^(l−1)**, the previous layer's output (or the raw input **x** at the first
+    station) — blends it using recipe weights **W^(l)**, adds a fixed seasoning **b^(l)** (the
+    bias), and the resulting mixture is **z^(l)**, the "pre-activation." A final squeeze through
+    a flavour filter **σ** (the activation) turns that into **a^(l)**, the finished dish sent
+    onward. Each station jots down both **z^(l)** and **a^(l)** on a notepad, because later, when
+    a dish comes out wrong, you need every station's exact notes to figure out who contributed
+    what to the mistake.
+
 ### Step 2: Compute Loss
 
 The loss function measures the error between the network output and the target.
@@ -43,6 +53,16 @@ The loss function measures the error between the network output and the target.
 $$\mathcal{L} = \text{loss}(a^{(L)}, y)$$
 
 For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **a^(L)** is the dish the last station served — the network's final prediction, with **L**
+    marking the very last layer — and **y** is what the customer actually ordered. The loss
+    **ℒ** is a single disappointment score: zero means a perfect match, bigger means worse. For
+    MSE it is **ℒ = ½(a^(L) − y)²** — the gap between guess and truth, squared. Squaring is the
+    key trick: a small miss of 0.1 becomes 0.005 disappointment, but a big miss of 3 becomes
+    4.5, so gross errors are punished far harder than tiny ones. That one number is the *only*
+    feedback the whole network gets; everything in backpropagation is the detective work of
+    tracing it back to its causes.
 
 ### Step 3: Backward Pass (the core of backprop)
 
@@ -56,10 +76,31 @@ $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
 **Parameter gradients.**
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Backpropagation walks the line backwards, handing blame from the final dish back to each
+    station. At the last station the error signal **δ^(L)** is "how wrong was the output"
+    (**∂ℒ/∂a^(L)**) scaled by "how twitchy was this station's filter there" (**σ′(z^(L))**); the
+    **⊙** just pairs each number with its matching partner. For a hidden station **l**, the
+    blame **δ^(l)** flows in from the station ahead: take its signal **δ^(l+1)**, multiply by
+    **(W^(l+1))ᵀ** — the transpose flips the forward wires so blame runs backward — then scale
+    again by this station's own twitchiness **σ′(z^(l))**. Once a station knows its signal, the
+    weight blame **∂ℒ/∂W^(l) = δ^(l)(a^(l−1))ᵀ** simply pairs that signal with whatever
+    ingredient **a^(l−1)** arrived, crediting each weight with exactly the error it caused.
+
 The bias gradient equals the error signal at each layer.
 
 $$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
 The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every station has two dials: the weight matrix **W^(l)**, which decides how much each
+    incoming ingredient counts, and the bias **b^(l)**, a fixed seasoning added no matter what
+    arrived. Because the bias ignores the incoming ingredients entirely, no upstream path feeds
+    into it — so its gradient is just the station's error signal **δ^(l)**, with no extra
+    multiplication. Picture the bias as a background hum making every dish a little off by the
+    same amount; to fix it you simply turn the hum down by exactly **δ^(l)**, the size of its
+    contribution to the complaint. Nothing from the previous station is involved, which is why
+    the formula has no other term.
 
 ### Step 4: Update Weights
 
@@ -68,6 +109,17 @@ Each parameter is updated in the direction that reduces the loss.
 $$W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$$
 
 where $\alpha$ is the learning rate.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Once each weight knows its blame, you take a small step that shrinks the loss. The learning
+    rate **α** is how big that step is — typically a cautious number like 0.01. Too big a step
+    overcorrects, like dumping salt in soup to fix blandness and making it undrinkable; too
+    small a step is safe but crawl-slow. The minus sign is the whole point: you step *against*
+    the gradient, downhill on the loss landscape, because you want errors to shrink. The rule
+    **W^(l) ← W^(l) − α · ∂ℒ/∂W^(l)** means: take today's weights, subtract a small slice of
+    their blame, and that's the improved recipe. Feed in another batch, re-measure the
+    disappointment, nudge again — and after thousands of these cycles the network predicts
+    accurately.
 
 ### Step-by-Step Numerical Example
 
@@ -83,68 +135,96 @@ Let's work through a tiny network: 1 input, 1 hidden neuron (sigmoid), 1 output 
 
 **Forward pass:**
 $$z_1 = 0.8 \times 0.5 + 0.1 = 0.5$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden neuron's activation applies the sigmoid to this pre-activation.
 $$a_1 = \sigma(0.5) = \frac{1}{1 + e^{-0.5}} = 0.6225$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output pre-activation combines the hidden activation with the output weights.
 $$z_2 = 0.5 \times 0.6225 + (-0.2) = 0.1112$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output activation gives the network's prediction.
 
 $$\hat{y} = \sigma(0.1112) = 0.5278$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The MSE loss measures the squared difference from the target.
 
 $$\mathcal{L} = \frac{1}{2}(0.5278 - 1)^2 = 0.1115$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 **Backward pass:**
 
 The sigmoid derivative is $\sigma'(z) = \sigma(z)(1-\sigma(z))$.
 $$\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.5278 - 1 = -0.4722$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The sigmoid derivative at the output is needed to compute the error signal.
 $$\sigma'(z_2) = 0.5278 \times (1 - 0.5278) = 0.2493$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output error signal combines the loss gradient and sigmoid derivative.
 $$\delta_2 = (-0.4722) \times 0.2493 = -0.1177$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The weight gradient is the error signal times the hidden activation.
 $$\frac{\partial \mathcal{L}}{\partial w_2} = \delta_2 \cdot a_1 = -0.1177 \times 0.6225 = -0.0733$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The bias gradient equals the error signal directly.
 
 $$\frac{\partial \mathcal{L}}{\partial b_2} = \delta_2 = -0.1177$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 Now propagate to hidden layer.
 
 $$\delta_1 = w_2 \cdot \delta_2 \cdot \sigma'(z_1) = 0.5 \times (-0.1177) \times (0.6225 \times 0.3775)$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 Simplifying the computation gives the hidden error signal.
 $$= 0.5 \times (-0.1177) \times 0.2350 = -0.01384$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden weight gradient uses this error signal and the original input.
 $$\frac{\partial \mathcal{L}}{\partial w_1} = \delta_1 \cdot x = -0.01384 \times 0.5 = -0.00692$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden bias gradient equals the hidden error signal.
 
 $$\frac{\partial \mathcal{L}}{\partial b_1} = \delta_1 = -0.01384$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 **Update with $\alpha = 0.5$:**
 
 $$w_1 \leftarrow 0.8 - 0.5 \times (-0.00692) = 0.8035$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The hidden bias is updated with the same learning rate.
 
 $$b_1 \leftarrow 0.1 - 0.5 \times (-0.01384) = 0.1069$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output weight is adjusted based on its gradient.
 
 $$w_2 \leftarrow 0.5 - 0.5 \times (-0.0733) = 0.5367$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 The output bias follows the same update rule.
 
 $$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
+<!-- eli5-skip: concrete arithmetic in step-by-step worked example -->
 
 After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $w_1$ increased slightly. Running this for many iterations converges toward the target.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The arithmetic above is one full cycle for a tiny two-layer network. It guessed **ŷ = 0.528**
+    when the truth was **y = 1**, a disappointment of **ℒ = 0.111**. Walking the blame back, the
+    output weight **w₂** got **∂ℒ/∂w₂ = −0.073** — negative meaning "you were holding back, so
+    grow" — while the hidden weight **w₁** got only **∂ℒ/∂w₁ = −0.007**, because blame shrinks
+    as it passes back through the sigmoid's sensitivity **σ′**. With learning rate **α = 0.5**,
+    each weight moves half a step the helpful way: **w₂** rises 0.5 → 0.537, **w₁** 0.8 → 0.804.
+    A single update barely dents the prediction, but run this same cycle thousands of times on
+    thousands of examples and the network settles into near-perfect predictions.
 
 ## Key Equations
 

@@ -53,6 +53,8 @@ $$\text{mask}_{ij} = \begin{cases} 1 & \text{if } |W_{ij}| > \theta \\ 0 & \text
 
 where $\theta$ is the threshold chosen to achieve the target sparsity ratio.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Pruning is a clean sweep: keep only weights loud enough to earn their place, drop the rest. Each entry **W_ij** is judged by its magnitude **|W_ij|** — how strongly that one connection speaks. A threshold **θ** is your cutoff ruler: a weight clearing **θ** survives with **mask_ij = 1**, while any weight falling short is zeroed out with **mask_ij = 0**. Raise **θ** and only the heavy hitters remain; lower it and almost everything stays. Because the whole test is just the absolute size of **W_ij**, this is 'magnitude pruning' — the simplest possible 'is this weight worth keeping?' question, answered one number at a time.
 ### Structured Pruning
 
 Structured pruning removes entire channels, attention heads, or layers — producing a genuinely smaller model.

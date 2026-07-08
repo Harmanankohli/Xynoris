@@ -26,12 +26,16 @@ In ML terms: a linear model fit to a quadratic relationship has high bias — it
 For a given input $x$, the expected prediction error of a model $\hat{f}(x)$ can be decomposed as:
 
 $$\text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This holds for squared error loss. The three components are:
 
 - **Bias**: $E[\hat{f}(x)] - f(x)$. The difference between the average prediction across all possible training sets and the true function. Captures systematic errors from wrong model assumptions.
 - **Variance**: $E[(\hat{f}(x) - E[\hat{f}(x)])^2]$. How much the prediction fluctuates across different training sets. Captures sensitivity to the specific data you happened to draw.
 - **Irreducible noise**: $\sigma^2$. The variance of the true data-generating process around the true function. No model can eliminate this.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The big idea is that every mistake has three separate sources. **Bias** is the systematic miss: if a batter's average swing always drifts to one side, that's a consistent error baked into the approach. **Variance** is how wildly each individual swing scatters around that average — flailing unpredictably. **Irreducible noise** is the rest: the wind, the pitch spin, everything no batter can control. Total error is bias² plus variance plus that noise, so the art of ML is picking a model complex enough to find the sweet spot (low bias) without flailing at every quirk (low variance).
 
 ### Model Complexity Spectrum
 
@@ -65,6 +69,7 @@ More training data reduces variance because averaging over more samples stabiliz
 **Bias-Variance Decomposition (for squared loss)**:
 
 $$E[(y - \hat{f}(x))^2] = \left(E[\hat{f}(x)] - f(x)\right)^2 + E\left[(\hat{f}(x) - E[\hat{f}(x)])^2\right] + \sigma^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Where:
 - $y$ = observed target
@@ -76,6 +81,7 @@ Where:
 **Bias of an estimator**:
 
 $$\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Where:
 - $\hat{\theta}$ = estimated parameter

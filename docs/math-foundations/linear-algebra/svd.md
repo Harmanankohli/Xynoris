@@ -26,11 +26,22 @@ SVD works for **any** matrix — rectangular, singular, non-symmetric — unlike
 For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$, the SVD factors it into three matrices that reveal its geometric action:
 
 $$\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where:
 - $\mathbf{U} \in \mathbb{R}^{m \times m}$ is orthogonal ($\mathbf{U}^\top \mathbf{U} = \mathbf{I}_m$). Columns are **left singular vectors**.
 - $\boldsymbol{\Sigma} \in \mathbb{R}^{m \times n}$ is diagonal with $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0$ and $\sigma_{r+1} = \cdots = 0$. The $\sigma_i$ are **singular values**.
 - $\mathbf{V} \in \mathbb{R}^{n \times n}$ is orthogonal ($\mathbf{V}^\top \mathbf{V} = \mathbf{I}_n$). Columns are **right singular vectors**.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    SVD breaks *any* matrix into three simple building blocks. **U** holds the output
+    directions — the natural axes of where the matrix sends things. **Vᵀ** holds the input
+    directions — the natural axes of where things come in. **Σ** (Sigma) is a diagonal list
+    of stretch factors, the singular values, saying how much each input direction gets
+    amplified on the way through. Read it as a three-step recipe: rotate the input onto its
+    natural axes (**Vᵀ**), stretch each axis by its factor (**Σ**), then rotate into the
+    output space (**U**). Because it works for rectangular or singular matrices too, SVD is
+    the most universally useful factorization in linear algebra.
 
 ### Geometric Interpretation
 
@@ -44,16 +55,29 @@ The matrix $\mathbf{A}$ maps the unit sphere in $\mathbb{R}^n$ to a hyperellipse
 The **best rank-$k$ approximation** to $\mathbf{A}$ (in both Frobenius and spectral norms) keeps only the top $k$ singular triplets:
 
 $$\mathbf{A}_k = \sum_{i=1}^{k} \sigma_i \mathbf{u}_i \mathbf{v}_i^\top = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The approximation error is:
 
 $$\|\mathbf{A} - \mathbf{A}_k\|_F = \sqrt{\sigma_{k+1}^2 + \sigma_{k+2}^2 + \cdots + \sigma_r^2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In the spectral norm, the error is just the first dropped singular value:
 
 $$\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation. For a $4 \times 3$ matrix with singular values $[25.46, 1.72, 0]$, a rank-1 approximation captures most of the information, and the approximation error in Frobenius norm is exactly $\sqrt{1.72^2 + 0^2} = 1.72$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Low-rank approximation says: if some singular values are tiny, tossing them away loses
+    almost nothing. **A_k = Σ σᵢ uᵢ vᵢᵀ** rebuilds the matrix from just the top **k** singular
+    triplets. The error formulas tell you precisely what's lost: in the Frobenius norm (all
+    entries squared), the error is the square root of the sum of squares of the dropped
+    singular values — the total "mass" of discarded information; in the spectral norm
+    (worst-case direction), it's simply the first dropped singular value, the biggest stretch
+    you threw away. The theorem guarantees no other rank-**k** approximation can beat SVD for
+    compression, which is why image compression, recommender systems, and PCA all lean on it.
 
 ### Relationship to Eigendecomposition
 
@@ -69,6 +93,7 @@ For a symmetric PSD matrix $\mathbf{A}$, SVD and eigendecomposition coincide: $\
 For $\mathbf{A} \in \mathbb{R}^{m \times n}$ with $m > n$, the **thin (compact) SVD** computes only the $n$ relevant singular vectors:
 
 $$\mathbf{A} = \mathbf{U}_n \boldsymbol{\Sigma}_n \mathbf{V}^\top$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{U}_n \in \mathbb{R}^{m \times n}$ and $\boldsymbol{\Sigma}_n \in \mathbb{R}^{n \times n}$. This is more efficient than the full SVD when $m \gg n$, which is common in ML (many samples, moderate features).
 

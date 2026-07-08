@@ -40,6 +40,9 @@ where:
 - $\alpha$ is a scaling hyperparameter
 - $r$ is the rank (typically 4-64)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Fine-tuning normally means adjusting a gigantic weight matrix **W_0**, but LoRA leaves it frozen and adds a tiny trainable side path instead. The input first flows through **A**, which compresses it down to only **r** channels — like funneling water through a narrow pipe — and then **B** expands it back to the full output size. The side path's contribution is the product **BA**, scaled by **α / r** to keep its influence proportional. Because **B** starts at zero, the side path initially does nothing and the system behaves exactly like the original **W_0**. As training proceeds, the knobs turn and the side path gradually reshapes the output for the new task — all while storing just **r × (d + k)** parameters instead of a million.
+
 ### Initialization
 
 - $A$: initialized with Kaiming uniform (or Gaussian)
@@ -66,6 +69,9 @@ $$h = (W_0 + \frac{\alpha}{r} BA) x$$
 **Merge for inference:**
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The forward pass **h = (W_0 + α/r · BA) x** means: take the original weight **W_0**, glue the tiny LoRA patch **α/r · BA** onto it, then multiply by the input **x**. During training the patch stays separate, so only the small **A** and **B** matrices update while **W_0** stays frozen. After training you can fold the patch permanently into **W_0** — the merged weight **W_merged** is one matrix as large as the original, so inference runs at full speed with no extra cost. The parameter count shows why this pays off: a full **d × k** matrix might hold 16 million parameters, but LoRA stores only **r × (d + k)** — about 65 thousand for rank 8, a 256× reduction — while most of the model stays frozen.
 
 This adds zero inference latency — the LoRA matrices are folded into the base weights.
 
@@ -353,6 +359,7 @@ The $\alpha / r$ scaling controls how large the LoRA update can be. With $\alpha
 After training, $BA$ can be added directly to $W_0$:
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
+<!-- eli5-skip: same merge equation already covered in Key Equations section above -->
 
 This eliminates any extra computation during inference — the model runs at the same speed as the original.
 

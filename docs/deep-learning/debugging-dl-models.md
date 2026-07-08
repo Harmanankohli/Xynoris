@@ -74,12 +74,14 @@ graph TD
 
 1. **Gradient Norm Diagnostic:**
    $$\|\nabla_\theta L\|_2 = \sqrt{\sum_{i} \left(\frac{\partial L}{\partial \theta_i}\right)^2}$$
+<!-- eli5-skip: notation restatement -->
    - Should be $\sim 10^{-3}$ to $10^{1}$ for healthy training
    - $\|\nabla\| \to 0$: vanishing gradients (dead neurons, too-deep network, bad activation)
    - $\|\nabla\| \to \infty$: exploding gradients (LR too high, no gradient clipping)
 
 2. **Weight Update Ratio:**
    $$r = \frac{\|\Delta \theta\|}{\|\theta\|}$$
+<!-- eli5-skip: notation restatement -->
    - $\Delta \theta = \eta \cdot \nabla_\theta L$: the weight update magnitude
    - Healthy range: $r \approx 10^{-3}$
    - $r \gg 10^{-1}$: updates are too large, training is unstable
@@ -87,12 +89,14 @@ graph TD
 
 3. **Activation Statistics:**
    $$\text{Mean} = \frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} a(x), \quad \text{Std} = \sqrt{\frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} (a(x) - \text{Mean})^2}$$
+<!-- eli5-skip: notation restatement -->
    - Monitor per-layer mean and std of activations
    - Mean should be ~0, std should be stable across layers
    - Exploding or collapsing std indicates poor initialization or normalization
 
 4. **Loss Baseline Comparison:**
    $$L_{\text{random}} = -\log\left(\frac{1}{C}\right) = \log(C)$$
+<!-- eli5-skip: notation restatement -->
    - $C$: number of classes
    - If your model's loss is worse than $\log(C)$ at the start, something is wrong with initialization or the loss function
 

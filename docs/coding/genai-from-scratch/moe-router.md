@@ -41,6 +41,9 @@ $$\text{output} = \sum_{i \in \text{top-k}} \hat{g}_i(x) \cdot E_i(x)$$
 
 Each expert computes its own output; the final result is a gated weighted sum of the top-k expert outputs.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    MoE gives each token access to a few specialists instead of one big generalist. Picture a hospital with **N** specialist doctors (**experts**); a token arrives and the receptionist — the **gate g(x)** — scores every doctor by relevance. Only the **top-k** best matches are consulted (a GP and a cardiologist, not the dermatologist), and each gives an opinion **E_i(x)**. The receptionist then blends those opinions using the renormalized gate scores **ĝ_i(x)** as weights — the more relevant the doctor, the louder the vote. The blended result is the **output**, so the model enjoys several specialists' combined wisdom while running only **k** of **N** exam rooms, keeping compute affordable.
+
 ### Load-Balancing Loss
 
 Encourages uniform expert utilization. For $N$ experts and $B$ tokens:
@@ -49,6 +52,9 @@ $$\mathcal{L}_{\text{balance}} = N \cdot \sum_{i=1}^N f_i \cdot P_i$$
 
 where $f_i$ is the fraction of tokens assigned to expert $i$ and $P_i$ is the mean gate probability for expert $i$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Without a balancing force, the router learns a bad habit: it keeps sending every token to the same popular doctors. Picture the hospital again — if the receptionist always routes patients to the same two doctors, those get overwhelmed while the rest sit idle. The **balance loss** penalizes exactly that unevenness. It tracks, for each doctor, **f_i** (the share of tokens it actually saw) and **P_i** (how often the gate *wanted* to send tokens there); when both are large for one doctor, popularity feeds on itself. The loss multiplies **N** by the sum of **f_i × P_i**, so a perfectly even split gives exactly **1**, and anything worse pushes it higher, nudging the router to spread tokens out.
+
 ### Capacity Factor
 
 Limits how many tokens each expert can process. With capacity factor $C$:
@@ -56,6 +62,9 @@ Limits how many tokens each expert can process. With capacity factor $C$:
 $$\text{max tokens per expert} = \lceil C \cdot \frac{B \cdot k}{N} \rceil$$
 
 Tokens that exceed capacity are "dropped" — passed through a residual connection instead.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each expert's exam room only has so many chairs, so we cap how many tokens it can serve. The **capacity factor** **C** sets the chair count — ideally just enough for the expected load. With **B** tokens each needing **k** of **N** experts, the expected load per room is **B × k / N**; multiply by **C** (say 1.25 for 25% slack) to get the chair count **⌈C · B · k / N⌉**. Any token arriving after every chair is full gets "dropped" — it skips the exam and passes through unchanged via a residual shortcut. Dropping isn't ideal, but it stops one overloaded room from blowing up memory; a larger **C** means fewer drops at the cost of more GPU memory.
 
 ## Code Implementation
 

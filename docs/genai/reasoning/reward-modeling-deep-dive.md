@@ -31,6 +31,9 @@ $$\mathcal{L}_{\text{BT}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left
 
 where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This pushes the reward of the preferred completion above the dispreferred one.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    To learn what people prefer, you only need to show a scorer two answers and say which is better. We give it a preferred answer **y_w** and a dispreferred one **y_l**, and ask it to score each as **r(x, y_w)** and **r(x, y_l)**. The Bradley-Terry loss compares that gap, runs it through the sigmoid **σ**, and rewards the model for ranking **y_w** above **y_l**. When the order is already right the loss is near zero; when it's flipped the loss grows and training fixes it. Enough pairs later, the scorer behaves like a human grader.
+
 **Advantages**:
 - Simple to implement and train
 - Cheap data labeling (just final answer correctness)
@@ -46,6 +49,7 @@ where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This 
 A PRM scores each intermediate step $t_i$ with a reward $r_i \in [0, 1]$, typically interpreted as the probability that step $i$ is correct *given that all previous steps are correct*. The total reward can be the product (joint probability) or the minimum (bottleneck):
 
 $$R_{\text{product}} = \prod_{i=1}^n r_i, \quad R_{\text{min}} = \min_i r_i$$
+<!-- eli5-skip: notation restatement -->
 
 **PRM800K** (Lightman et al., 2023) is the canonical PRM dataset: 800K step-level labels for math problems. Human annotators mark each step as positive, negative, or neutral.
 
@@ -82,6 +86,9 @@ The bottleneck for PRMs is label cost. Step-level human annotation is 10-100x mo
 
 $$r(t_i) = \frac{\#\{\text{rollouts from }t_i\text{ that reach correct answer}\}}{\#\{\text{total rollouts from }t_i\}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of paying a human to grade every step, let the model grade itself by finishing the work many times. Stand at a step and let the model complete the solution, say, 20 times; if 14 reach the right answer, that step scores **r(t_i) = 14/20 = 0.7**. Repeat for every step: steps where most rollouts succeed score high, those where most fail score low. That's Math-shepherd — the success rate across many rollouts becomes the label, giving step-by-step supervision with no human in the loop.
+
 **MCTS for PRM training**: Use Monte Carlo Tree Search to explore the solution space. Each node is a reasoning step. The value of a node is estimated from the win rate of rollouts through that node. The tree structure naturally generates step-level supervision — any node with low value is a "bad step."
 
 **CodePRM** (Shi et al., 2025): Train a PRM using code execution feedback. For math problems that can be converted to code, run the code after each step. If the code compiles/runs correctly, the step gets a positive reward. This is fully automated — no human labels at all.
@@ -100,6 +107,9 @@ $$N_{\text{gen}} \approx c \cdot k \ll c \cdot n = N_{\text{disc}}$$
 
 where $c$ is a constant (samples per concept). In practice, ThinkPRM achieves comparable step-level accuracy to discriminative PRMs with **10-50x fewer labels**.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The win is learning error categories instead of memorizing individual steps. A discriminative PRM is a stamp that marks each step 'right' or 'wrong,' so it needs an example of every single step type. A generative PRM instead writes out why a step fails — 'you divided by zero here' — then scores it, so it learns reusable concepts. The formula **N_gen ≈ c · k** says it all: instead of labeling every one of the **n** steps, the model only learns the **k** distinct error types (times a constant **c**), so far fewer labels cover the same ground. That is why generative PRMs can match discriminative ones with 10–50x less data.
+
 ### Verifiable Process Reward Models
 
 The frontier: combine learned rewards with symbolic verification. Instead of relying purely on a neural reward model, use a **verifier** (code executor, symbolic math checker, theorem prover) to check certain steps objectively.
@@ -113,6 +123,7 @@ $$r_{\text{total}}(t_i) = \begin{cases}
 r_{\text{verifier}}(t_i) & \text{if } t_i \text{ is verifiable} \\
 r_{\text{PRM}}(t_i) & \text{otherwise}
 \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 This hybrid approach eliminates hallucination in verifiable steps while keeping the flexibility of learned rewards for creative steps.
 
@@ -125,6 +136,9 @@ Building a reward model isn't a one-shot event. In production, it follows a life
 3. **Calibration**: The raw scores from a reward model are often miscalibrated (a score of 0.8 doesn't mean 80% correct). Use temperature scaling or Platt scaling:
 
 $$r_{\text{cal}}(x) = \frac{1}{1 + \exp(-\alpha r(x) + \beta)}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A reward model's raw scores are usually miscalibrated, so a '0.8' doesn't really mean 80% correct — the same way a thermometer that reads 5 degrees high is useless until fixed. Calibration rescales those scores so confidence matches reality: we look back at past cases and check, when the model said 80%, was it actually right 80% of the time? The formula **r_cal** applies a stretch-and-shift set by **α** and **β** so '80% confident' truly means 80%. Search and RL trust these scores, so a faulty thermometer leads the whole system astray.
 
 Fit $\alpha$ and $\beta$ on a held-out validation set.
 4. **Overoptimization detection**: As RL training progresses, the policy learns to exploit the reward model. Track the gap between the reward model's scores and actual correctness on a held-out evaluation set. When the gap widens, it's time to refresh.
@@ -145,16 +159,19 @@ Fit $\alpha$ and $\beta$ on a held-out validation set.
 **Bradley-Terry loss for ORMs**:
 
 $$\mathcal{L}_{\text{BT}} = -\log \sigma(r_\theta(y_w) - r_\theta(y_l))$$
+<!-- eli5-skip: notation restatement -->
 
 **PRM loss (step-level BCE)**:
 
 $$\mathcal{L}_{\text{PRM}} = -\sum_{i=1}^n \left[ y_i \log r_\theta(t_i) + (1 - y_i) \log(1 - r_\theta(t_i)) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $y_i \in \{0, 1\}$ is the human label for step $i$.
 
 **Monte Carlo step reward (Math-shepherd)**:
 
 $$\hat{r}(t_i) = \frac{1}{K} \sum_{k=1}^K \mathbf{1}\{\text{rollout}_k \text{ from } t_i \text{ is correct}\}$$
+<!-- eli5-skip: notation restatement -->
 
 **Overoptimization detection metric**: Track $\Delta = \mathbb{E}[r_\theta(y_{\pi}) - r_\theta(y_{\pi_{\text{ref}}})]$ across training steps. When $\Delta$ grows but actual task accuracy plateaus or drops, the reward model is being exploited.
 

@@ -71,12 +71,14 @@ Use an LLM to identify logical breakpoints and summarize each chunk. Expensive b
 **Overlap ratio**:
 
 $$\text{overlap\_ratio} = \frac{\text{overlap\_tokens}}{\text{chunk\_size\_tokens}}$$
+<!-- eli5-skip: notation restatement -->
 
 A ratio of 0.1-0.2 is standard.
 
 **Number of chunks for a document**:
 
 $$n = \left\lceil \frac{L - \text{chunk\_size}}{\text{chunk\_size} - \text{overlap}} \right\rceil + 1$$
+<!-- eli5-skip: notation restatement -->
 
 where $L$ is the document length in tokens.
 
@@ -86,9 +88,13 @@ $$\text{boundary}(s_i) = 1 - \cos(\mathbf{e}(s_i), \mathbf{e}(s_{i+1}))$$
 
 Split when $\text{boundary}(s_i) > \tau$ (threshold).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Chunking is choosing the right-sized piece of text to retrieve, like picking highlights for an open-book exam. Highlight whole chapters and you carry useless padding; highlight single sentences and you lose the context that gives them meaning. The **overlap** re-highlights the last line of one passage at the start of the next so a thought is never cut in half. **Semantic chunking** goes further: it measures the shift between neighboring sentences with cosine similarity **e(s_i), e(s_{i+1})** and cuts exactly where the topic changes past the threshold **τ**.
+
 **Context preservation metric** (for evaluating chunk quality):
 
 $$\text{CP} = \frac{|\{\text{chunks where the answer is fully contained}\}|}{|\{\text{chunks containing part of the answer}\}|}$$
+<!-- eli5-skip: notation restatement -->
 
 The context preservation metric measures how well chunks capture complete answers.
 

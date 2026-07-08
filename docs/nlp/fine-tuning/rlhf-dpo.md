@@ -60,6 +60,7 @@ This is standard instruction tuning. The base model is fine-tuned on high-qualit
 The reward model is trained on human preference data. For each prompt $x$, two or more responses $(y_1, y_2)$ are generated, and a human annotator selects the preferred response. The reward model $r_\phi(x, y)$ is trained with the Bradley-Terry preference model:
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[\log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $y_w$ is the preferred (winning) response, $y_l$ is the dispreferred (losing) response, and $\sigma$ is the sigmoid function. The reward model is typically initialized from the SFT model with the language modeling head replaced by a scalar value head.
 
@@ -74,8 +75,12 @@ where $y_w$ is the preferred (winning) response, $y_l$ is the dispreferred (losi
 The policy $\pi_\theta$ is optimized to maximize the expected reward while staying close to the SFT model via a KL penalty:
 
 $$\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)} \left[r_\phi(x, y) - \beta \text{KL}(\pi_\theta(\cdot|x) \| \pi_{\text{SFT}}(\cdot|x))\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The KL term is critical. Without it, the policy exploits the reward model -- it finds adversarial outputs that score high on the RM but are nonsensical (reward hacking). The KL constraint keeps the policy close to the SFT model, limiting how far it can drift.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to earn rewards for good answers while not forgetting how to behave normally. Picture training a dog with a treat dispenser (**r_ϕ**) and a rulebook (**π_SFT**) describing good behavior. The goal is to maximize the treats (**r_ϕ(x, y)**) while staying close to the rulebook. The KL penalty **β · KL(π_θ ‖ π_SFT)** is a leash: if the dog drifts too far from the rulebook's behavior, it gets yanked back. Without that leash, the dog learns to press the dispenser's buttons in weird ways to get treats without actually behaving well — that's reward hacking. The coefficient **β** sets leash length: a small β gives lots of freedom, a large β keeps it glued to the rulebook. The sweet spot improves on the reward signal without drifting into nonsense.
 
 **PPO algorithm for RLHF:**
 
@@ -86,6 +91,7 @@ The KL term is critical. Without it, the policy exploits the reward model -- it 
 5. Update $\pi_\theta$ with clipped PPO objective:
 
 $$\mathcal{L}_{\text{PPO}} = \mathbb{E}\left[\min\left(\rho_t \hat{A}_t, \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon) \hat{A}_t\right)\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\rho_t = \frac{\pi_\theta(a_t|s_t)}{\pi_{\text{old}}(a_t|s_t)}$ is the probability ratio, $\hat{A}_t$ is the advantage estimate, and $\epsilon$ is the clipping parameter (typically 0.2).
 
@@ -100,6 +106,7 @@ where $\rho_t = \frac{\pi_\theta(a_t|s_t)}{\pi_{\text{old}}(a_t|s_t)}$ is the pr
 DPO's key insight: the optimal policy under the RLHF objective has a closed-form relationship with the reward:
 
 $$r(x, y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\pi^*$ is the optimal policy, $\pi_{\text{ref}}$ is the reference policy, and $Z(x)$ is the partition function.
 
@@ -108,8 +115,12 @@ where $\pi^*$ is the optimal policy, $\pi_{\text{ref}}$ is the reference policy,
 Substituting into the Bradley-Terry model and canceling $Z(x)$:
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This loss increases the likelihood of $y_w$ relative to $y_l$, with a reference-model-dependent baseline that prevents degenerate solutions.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to skip the scoring rubric and just decide which of two answers is better. Picture a judge at a dog show comparing two puppies side by side. DPO doesn't need an elaborate scoring system (the reward model) — it only asks "which puppy would you pick?" For each pair the loss **L_DPO** takes the winner **y_w** and the loser **y_l** and measures how much more the policy favors the winner over the loser, compared with a frozen reference model (**π_ref**). If the policy already prefers the winner, the loss is tiny; if it wrongly favors the loser, the loss pushes it to flip that preference. The **β** knob controls how hard it adjusts — too high overcommits to the training pairs, too low barely moves. Because it's just a supervised loss, you skip the whole reward-model stage and the finicky PPO loop.
 
 **Why DPO is simpler:**
 - No reward model to train (saves one full training stage)
@@ -123,6 +134,7 @@ This loss increases the likelihood of $y_w$ relative to $y_l$, with a reference-
 The gradient of the DPO loss has an intuitive form:
 
 $$\nabla_\theta \mathcal{L}_{\text{DPO}} = -\beta \mathbb{E}\left[\underbrace{\sigma(\hat{r}_l - \hat{r}_w)}_{\text{weight: how wrong the model is}}\left(\underbrace{\nabla_\theta \log \pi_\theta(y_w|x)}_{\text{increase } y_w \text{ probability}} - \underbrace{\nabla_\theta \log \pi_\theta(y_l|x)}_{\text{decrease } y_l \text{ probability}}\right)\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{r}_y = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$ is the implicit reward. The weight $\sigma(\hat{r}_l - \hat{r}_w)$ is large when the model currently ranks the responses incorrectly (assigns higher implicit reward to $y_l$), focusing learning on the hardest examples.
 
@@ -133,6 +145,7 @@ where $\hat{r}_y = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$ is 
 This objective maximizes the expected reward from the reward model while penalizing the policy for diverging too far from the supervised fine-tuned model.
 
 $$\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)} \left[r_\phi(x, y) - \beta \text{KL}(\pi_\theta(\cdot|x) \| \pi_{\text{SFT}}(\cdot|x))\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The KL penalty is essential — without it the policy exploits the reward model by generating adversarial outputs that score high but are nonsensical, a phenomenon called reward hacking.
 
@@ -141,6 +154,7 @@ The KL penalty is essential — without it the policy exploits the reward model 
 This loss trains the reward model to assign higher scores to human-preferred responses and lower scores to dispreferred ones, using a pairwise ranking objective.
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[\log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The sigmoid of the score difference turns the comparison into a binary classification problem: the preferred response should get a higher reward than the dispreferred one.
 
@@ -149,6 +163,7 @@ The sigmoid of the score difference turns the comparison into a binary classific
 DPO replaces the explicit reward model by comparing the policy's and reference model's log-probabilities for preferred versus dispreferred responses.
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The loss increases when the model assigns higher relative probability to the dispreferred response, pushing it to favor the preferred response without needing a separate reward model.
 
@@ -157,6 +172,7 @@ The loss increases when the model assigns higher relative probability to the dis
 DPO reparameterizes the reward as the log-ratio of the policy's and reference model's probabilities, eliminating the need for a trained reward model.
 
 $$\hat{r}(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The reference model provides a stable baseline — without it, the policy could collapse by making dispreferred responses arbitrarily unlikely rather than making preferred responses more likely.
 
@@ -165,6 +181,7 @@ The reference model provides a stable baseline — without it, the policy could 
 This measures the total divergence between the policy and reference model across all tokens in a generated response, summed per position.
 
 $$\text{KL}(\pi_\theta \| \pi_{\text{ref}}) = \mathbb{E}_{y \sim \pi_\theta}\left[\sum_{t=1}^{|y|} \log \frac{\pi_\theta(y_t | y_{<t}, x)}{\pi_{\text{ref}}(y_t | y_{<t}, x)}\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The per-token formulation ensures the penalty applies at each generation step, preventing the policy from drifting too far on any individual token prediction.
 

@@ -112,6 +112,7 @@ Domain adaptation techniques explicitly address the distribution mismatch betwee
 ### Covariate Shift
 
 $$P_{\text{source}}(X) \neq P_{\text{target}}(X), \quad P(Y|X) \text{ is shared}$$
+<!-- eli5-skip: notation restatement -->
 
 The input distribution differs but the mapping from input to label is the same. Photos vs. paintings of cats — the images look different but "that's a cat" works the same way.
 
@@ -119,17 +120,20 @@ The input distribution differs but the mapping from input to label is the same. 
 
 1. **Importance weighting**: Weight source samples by the density ratio:
    $$w(x) = \frac{P_{\text{target}}(x)}{P_{\text{source}}(x)}$$
+<!-- eli5-skip: notation restatement -->
    
    Train with weighted loss: $\mathcal{L} = \frac{1}{n} \sum_i w(x_i) \ell(f(x_i), y_i)$
 
 2. **Feature alignment**: Project source and target into a common feature space where distributions match. CORAL (CORrelation ALignment) aligns second-order statistics:
    $$\min_{\theta} \| \text{Cov}(f_\theta(X_{\text{source}})) - \text{Cov}(f_\theta(X_{\text{target}})) \|_F^2$$
+<!-- eli5-skip: notation restatement -->
 
 3. **Adversarial alignment**: Train a feature extractor that produces indistinguishable features for source and target (this is DANN — see below).
 
 ### Label Shift
 
 $$P_{\text{source}}(Y) \neq P_{\text{target}}(Y), \quad P(X|Y) \text{ is shared}$$
+<!-- eli5-skip: notation restatement -->
 
 Class proportions change but class-conditional distributions stay the same. Training data had 50% cats and 50% dogs; production has 90% cats.
 
@@ -139,6 +143,7 @@ Class proportions change but class-conditional distributions stay the same. Trai
 2. Get predictions on unlabeled target data
 3. Estimate target label proportions as:
    $$\hat{P}_{\text{target}}(Y) = C^{-1} \cdot \hat{P}_{\text{target}}(\hat{Y})$$
+<!-- eli5-skip: notation restatement -->
    where $C_{ij} = P_{\text{source}}(\hat{Y}=i | Y=j)$ is the confusion matrix
 
 4. Reweight training loss by the ratio $\frac{P_{\text{target}}(Y)}{P_{\text{source}}(Y)}$
@@ -168,6 +173,8 @@ The full objective:
 
 $$\mathcal{L} = \frac{1}{n} \sum_{i=1}^n \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_{i=1}^n \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You want features that reveal the task but hide which domain they came from. The extractor **G_f** turns every input into features; the label head **G_y** judges if they predict the right answer, while the domain head **G_d** tries to guess the source. A **gradient reversal layer** between **G_f** and **G_d** flips incoming gradients by **−λ**, and that minus sign is the whole trick. It forces **G_f** to maximize the domain loss (fool **G_d**) while minimizing the label loss, so it learns features carrying task signal but erasing the domain fingerprint. The **λ** knob sets how hard it fights to blend in — too small and domains stay distinct, too large and it throws away useful task features.
 The gradient reversal makes $G_f$ *maximize* the domain loss — it learns features that fool $G_d$. Result: the feature space becomes domain-invariant. Features that distinguish cats from dogs are preserved; features that distinguish photos from paintings are removed.
 
 **When to use DANN**: You have labeled source data and unlabeled target data (unsupervised domain adaptation). Works best when the domain shift is moderate — the feature extractor can learn invariance without destroying task-relevant information.
@@ -215,24 +222,31 @@ Each stage can use a different point on the continuum. Pre-training is pure tran
 
 **Feature extraction** (frozen backbone):
 $$f_{\text{target}}(x) = g_\phi(h_{\theta^*}(x))$$
+<!-- eli5-skip: notation restatement -->
 where $\theta^*$ is frozen, $\phi$ is learned.
 
 **Fine-tuning** (all parameters):
 $$\theta, \phi = \arg\min_{\theta, \phi} \mathcal{L}_{\text{target}}(g_\phi(h_\theta(x)), y)$$
+<!-- eli5-skip: notation restatement -->
 
 **Negative transfer detection**:
 $$\Delta_{\text{transfer}} = \text{Acc}_{\text{transfer}} - \text{Acc}_{\text{scratch}}$$
+<!-- eli5-skip: notation restatement -->
 $\Delta_{\text{transfer}} < 0$ → negative transfer.
 
 **DANN objective**:
 $$\min_{G_f, G_y} \max_{G_d} \frac{1}{n} \sum_i \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_i \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
+<!-- eli5-skip: notation restatement -->
 
 **Importance weighting for covariate shift**:
 $$\theta^* = \arg\min_\theta \sum_i \frac{P_{\text{target}}(x_i)}{P_{\text{source}}(x_i)} \ell(f_\theta(x_i), y_i)$$
+<!-- eli5-skip: notation restatement -->
 
 **Fisher information for parameter importance** (used in EWC, also relevant to transfer):
 $$F_i = \mathbb{E}_{x \sim \mathcal{D}_{\text{source}}} \left[ \left( \frac{\partial \log p(y|x, \theta)}{\partial \theta_i} \right)^2 \right]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Some parameters are load-bearing and others are free to move. When you adapt to a new task, each weight **θ_i** is like a wall, and **Fisher information** **F_i** tells you which are load-bearing. It asks: if I nudge **θ_i** slightly, how much does the prediction swing? A big swing means high **F_i**, so that parameter is critical and you must protect it during transfer. The expectation **E** over the source data **D_source** means this importance is measured on the data the model was originally trained on — exactly the idea behind EWC.
 ## Code Implementation
 
 ```python

@@ -166,19 +166,25 @@ Domains like design, writing, or physical tasks lack most of these properties, w
 ## Key Equations
 
 **Agent iteration model** (probability of success after $k$ attempts):
-$$P(\text{success by step } k) = 1 - (1 - p)^k$$
+$$P(	ext{success by step } k) = 1 - (1 - p)^k$$
 
 where $p$ is the per-iteration success probability (depends on test feedback quality).
 
-**Token budget**:
-$$\text{Cost} = \sum_{i=1}^{N} (c_{\text{input}} \cdot n_{\text{input},i} + c_{\text{output}} \cdot n_{\text{output},i})$$
+???+ eli5 "🧸 Explain Like I'm 5"
+    Repeating an attempt eventually pays off, and the formula quantifies that. P is the chance you've succeeded by attempt k, built from the small per-try success chance p. Each new try is one more roll of the dice, so the probability of still failing keeps shrinking. Picture a coding agent working a bike lock it can't see: every edit-and-test run is one spin of the dials. Because it gets many rolls, P climbs toward 1, which is why giving an agent more iterations makes a correct fix almost certain.
 
-where $N$ is the number of LLM calls, and $n_{\text{input}}, n_{\text{output}}$ are token counts per call.
+**Token budget**:
+$$	ext{Cost} = \sum_{i=1}^{N} (c_{	ext{input}} \cdot n_{	ext{input},i} + c_{	ext{output}} \cdot n_{	ext{output},i})$$
+
+where $N$ is the number of LLM calls, and $n_{	ext{input}}, n_{	ext{output}}$ are token counts per call.
 
 **Context utilization**:
-$$\text{Utilization} = \frac{\text{relevant tokens in context}}{\text{total tokens in context}}$$
+$$	ext{Utilization} = rac{	ext{relevant tokens in context}}{	ext{total tokens in context}}$$
 
 Higher utilization → better decisions per token → fewer iterations needed.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine running a snack bar where every customer costs you ingredients and labor. The cost equation is the total bill: it sums across all N calls, charging the input tokens you listened to and the output tokens you served at their prices to get Cost. The utilization equation asks what fraction of everything you put into the bar was actually useful. If customers ramble about the weather before ordering, those wasted words are irrelevant tokens dragging utilization down. Higher utilization means smarter spending, so the agent needs fewer costly iterations.
 
 ## Code Implementation
 

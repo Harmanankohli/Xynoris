@@ -61,6 +61,15 @@ $$
 
 **Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Forward mode** answers one narrow question: "how does *this one* input nudge the output?"
+    Picture a secret recipe that turns ingredients into a single score. Forward mode tests
+    ingredients one at a time — add a pinch of flour, note how the score moves, reset, then test
+    the sugar, then the butter — and each test yields one sensitivity number. The catch is you
+    must re-run the whole recipe from scratch for every ingredient. A recipe with a million
+    ingredients (like a big neural network) would mean baking a million separate cakes just to
+    measure each one's effect, which is why forward mode is impractical for training.
+
 **When to use**: Forward mode is efficient when $n$ (inputs) is small and $m$ (outputs) is large — e.g., Jacobian computation for ODEs.
 
 ### Reverse Mode Autodiff (Backpropagation)
@@ -80,6 +89,15 @@ $$
 **Cost**: One backward pass gives $\frac{\partial L}{\partial x_i}$ for *all* $n$ input variables simultaneously. Total cost is $O(1)$ times the forward pass.
 
 **Why reverse mode is preferred for neural networks**: Neural networks have scalar loss ($m = 1$) but millions of parameters ($n \gg 1$). Reverse mode gives all $n$ gradients in one pass. Forward mode would need $n$ passes.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Reverse mode** flips the script: instead of testing each input separately, it starts from
+    the final score and asks "what made it this big?" Working backward, every operation reports
+    how much it contributed and passes that blame to the steps before it. One backward pass
+    delivers the sensitivity of *every* input at once — whether there are 10 dials or 10 million.
+    That single pass costs about the same time as one forward run, which is exactly why training
+    neural networks is feasible: you solve the whole "who's responsible" case in one evening
+    instead of re-investigating a million separate suspects.
 
 | Mode | Passes needed | Best when |
 |------|--------------|-----------|
@@ -131,6 +149,16 @@ $$
 $$
 
 All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The table above is one full pass for a tiny recipe with three dials: **x** (pedal effort),
+    **w** (gear ratio), and **b** (a flat bonus). The forward pass just computes the score from
+    the current settings; the backward pass then runs in reverse to assign blame. **∂L/∂b = 14**
+    says turning the bonus dial moves the score 14 units per turn; **∂L/∂w = 28** is bigger
+    because the gear ratio's effect passes through two steps; **∂L/∂x = 42** is biggest of all
+    because pedal effort flows through three multiplications. Those three numbers tell you
+    precisely which dial to turn and by how much — and a real network does this for millions of
+    dials simultaneously in a single backward pass.
 
 ### Complexity of Backpropagation
 

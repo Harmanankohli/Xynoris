@@ -26,24 +26,52 @@ Attention is like a library lookup: each token (query) searches through all othe
 
 For input $X \in \mathbb{R}^{N \times d}$:
 $$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
+<!-- eli5-skip: notation restatement -->
 
 Each head computes scaled dot-product attention independently.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K_i^T}{\sqrt{d_k}}\right) V_i$$
+<!-- eli5-skip: notation restatement -->
 
 The outputs of all heads are concatenated and projected back to the model dimension.
 
 $$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
 Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and $h = 32$, each head has $d_k = 128$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Attention lets every word in a sentence glance at every other word and decide what to borrow
+    from each. Picture a classroom: **X** is the whole class's notes, one row per student (token).
+    Each attention head **i** is a different study circle hunting a different relationship —
+    grammar, facts, tone. Inside a head, three learned filters turn each student's notes into a
+    *question* **Q_i** ("who's relevant to me?"), an *advertisement* **K_i** ("here's what I'm
+    about"), and a *message* **V_i** ("here's what I'd actually say"). The table **Q_i K_i^T**
+    scores every question against every advertisement — a big number means "highly relevant."
+    Dividing by **√d_k** (the square root of how many numbers describe a token) keeps those
+    scores from ballooning so softmax doesn't collapse to a single all-or-nothing pick; softmax
+    then turns the scores into percentages that sum to 100%, so each student knows exactly how
+    much to take from each classmate. Multiplying by **V_i** blends the weighted messages into
+    one summary, and **W^O** finally merges all circles' summaries into one updated note per
+    student — that's a full multi-head step.
+
 ### MQA (Multi-Query Attention)
 
 All query heads share the same key and value:
 $$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
+<!-- eli5-skip: notation restatement -->
 
 The shared key-value projection means all query heads attend to the same representation.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Multi-Query Attention is the lazy, cheaper cousin. All **h** study circles throw away their
+    own advertisement and message boards and share a single pair: one **W^K** makes one shared
+    **K**, one **W^V** makes one shared **V**, used by every head. Each head **i** still writes
+    its *own* questions **W_i^Q → Q_i**, so the circles can still hunt for different things — but
+    when they look up answers they all read the same textbook. The payoff is memory: the KV-cache
+    drops from **h** copies of **K** and **V** to just **1** — a 32× saving when **h = 32**. It
+    barely hurts quality because those shared answers turn out nearly identical across heads
+    anyway; the real diversity lives in the questions **Q**, not the answers.
 
 **KV-cache reduction**: From $2 \times h \times N \times d_k$ to $2 \times 1 \times N \times d_k$. For $h = 32$, that's a **32x reduction** in KV-cache size.
 
@@ -56,6 +84,16 @@ $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
 The middle ground: divide $h$ query heads into $g$ groups, each group sharing one KV head:
 
 $$Q_i = XW_i^Q, \quad K_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^K, \quad V_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^V$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Grouped-Query Attention is the compromise between wasteful MHA (every head owns its K and V)
+    and overly-frugal MQA (one K and V for all). You split the **h** query heads into **g**
+    groups; heads in the same group share one **K** and one **V** board, but separate groups get
+    separate boards. The bracketed term **⌊i · g / h⌋** is just integer division that says which
+    group query head **i** belongs to — heads 0 and 1 land in group 0, heads 2 and 3 in group 1,
+    and so on. With **h = 64** queries and **g = 8** KV heads (LLaMA 2 70B), the cache shrinks
+    8× yet each group keeps its own viewpoint — exactly why GQA became the default in nearly
+    every modern large model.
 
 **Common configurations**:
 
@@ -80,10 +118,24 @@ Standard attention materializes the full $N \times N$ attention matrix in HBM (h
 
 **Online softmax trick**: For numerical stability, track the running maximum $m$ and sum $l$:
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
+<!-- eli5-skip: notation restatement -->
 
 The denominator sum is updated with the appropriate exponential scaling factors.
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Softmax divides each score by the sum of *all* scores — but that sum is unknown until you've
+    seen every score, and holding them all at once overflows the slow GPU memory (HBM). The
+    online trick dodges this by handling scores in small **tiles** while keeping just two running
+    notes. **m** is the largest score seen so far (running max); **l** is the running total,
+    carefully re-weighted. When a new tile arrives, **m_new = max(m_old, m_tile)** asks "did
+    this tile beat the best so far?" Then **l_new** shrinks the old total by **e^(m_old − m_new)**
+    — a factor below 1 whenever a new max appears, re-anchoring old numbers to the new reference —
+    and adds the new tile's piece **l_tile · e^(m_tile − m_new)**. At the end you get the exact
+    softmax total without ever parking the full **N × N** table in slow memory, so far fewer
+    trips to HBM — the reason Flash Attention runs 2–4× faster in wall-clock time.
+
 **Complexity**: Same $O(N^2 d)$ FLOPs, but HBM accesses drop from $O(N^2 + Nd)$ to $O(N^2 d^2 / M)$ where $M$ is SRAM size.
 
 ### Flash Attention 2 & 3
@@ -115,6 +167,17 @@ Each token attends only to a fixed window of $w$ neighboring tokens:
 
 $$\text{Attention}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Full attention lets token **i** stare at every other token — fine for short text, brutal for
+    long. Sliding window restricts each token to just its **w** nearest neighbours. **q_i** is
+    token **i**'s question; **K_{[i−w:i]}** and **V_{[i−w:i]}** are the advertisement and message
+    boards of only the **w** tokens around **i**. The softmax and **√d_k** scaling are identical
+    to full attention, just over a smaller crowd. The clever part: distant information still
+    arrives, but hops layer by layer. At layer 1, **i** hears its **w** neighbours; at layer 2
+    those neighbours have already heard *their* **w** neighbours; so with 32 layers and **w =
+    4096**, token **i** has effectively heard from 32 × 4096 = 131,072 positions — all without
+    attending to everyone at once.
+
 Information propagates across layers: layer $l$ can access tokens within $l \times w$ positions. With 32 layers and $w = 4096$, effective context is $32 \times 4096 = 131072$ tokens.
 
 **Used by**: Mistral 7B ($w = 4096$), Gemma 2 (interleaved sliding + global).
@@ -124,20 +187,44 @@ Information propagates across layers: layer $l$ can access tokens within $l \tim
 **Standard attention**:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+<!-- eli5-skip: notation restatement of the per-head attention formula above -->
 
 **KV-cache memory** (for one layer):
 
 $$\text{KV-cache} = 2 \times n_{\text{kv\_heads}} \times N \times d_{\text{head}} \times \text{bytes}$$
+<!-- eli5-skip: notation restatement -->
 
 For GQA with 8 KV heads, head dimension 128, sequence length 4096, FP16:
 
 $$2 \times 8 \times 4096 \times 128 \times 2 \text{ bytes} = 16 \text{ MB per layer}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    This formula sizes up memory like counting shelves in a warehouse. The **2** is for two kinds
+    of shelves — one for keys **K** (advertisements) and one for values **V** (messages).
+    **n_kv_heads** is how many separate shelving units you need, and GQA's whole win is shrinking
+    this (8 instead of 64). **N** is how many words you've processed so far, so a longer
+    conversation needs more shelves; **d_head** is how many numbers sit on each shelf slot (more
+    detail per word = bigger). **bytes** is the memory cost per number (FP16 = 2; dropping to FP8
+    halves it). Multiply: 2 × 8 KV heads × 4,096 words × 128 numbers × 2 bytes = 16 MB per layer.
+    Across a 32-layer model that's 512 MB per conversation — which is why engineers read this
+    formula first when deciding how many chats a GPU can serve at once.
 
 For a 32-layer model: **512 MB total KV-cache per sequence**.
 
 **Flash Attention HBM accesses**:
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{Flash: } O\left(\frac{N^2 d^2}{M}\right)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **N** is the token count and **d** the per-token hidden size. Ordinary attention writes the
+    entire **N × N** score table out to slow GPU memory (HBM) and reads it back — **O(N²)**
+    write trips plus **O(Nd)** for the value result. At **N = 4096** that's 16 million numbers
+    shuffling to slow memory and back. Flash Attention never spills that table; it works in
+    small tiles that fit in fast on-chip SRAM (size **M**, about 20 MB on an A100). The bound
+    **O(N²d²/M)** says it plainly: a bigger SRAM (**M**) means fewer slow round-trips. The actual
+    number of multiplications — the real work — is unchanged (**O(N²d)** FLOPs); Flash is faster
+    simply because the data never travels far. Newer chips like the H100 gain even more, since
+    their larger SRAM makes **M** bigger and the bound smaller.
 
 where $M$ is SRAM size (~20 MB on A100).
 

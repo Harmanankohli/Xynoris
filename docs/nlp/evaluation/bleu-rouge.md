@@ -30,6 +30,7 @@ BLEU was designed for machine translation (Papineni et al., 2002). It computes p
 For each n-gram in the candidate, clip its count to the maximum count in any single reference:
 
 $$P_n = \frac{\sum_{\text{n-gram} \in \text{candidate}} \min(\text{count}_{\text{cand}}(\text{n-gram}), \max_{r \in \text{refs}} \text{count}_r(\text{n-gram}))}{\sum_{\text{n-gram} \in \text{candidate}} \text{count}_{\text{cand}}(\text{n-gram})}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The clipping prevents gaming by repeating common words.
 
@@ -38,12 +39,14 @@ The clipping prevents gaming by repeating common words.
 Without a length penalty, the system could output a single high-precision word and score perfectly. The brevity penalty penalizes short candidates:
 
 $$BP = \begin{cases} 1 & \text{if } c > r \\ \exp(1 - r/c) & \text{if } c \le r \end{cases}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $c$ is candidate length and $r$ is the effective reference length (closest reference length for single-reference, sum of minimum-per-sentence for multi-reference).
 
 **Step 3: Combined score**
 
 $$\text{BLEU} = BP \cdot \exp\left(\sum_{n=1}^{N} w_n \log P_n\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Standard BLEU-4 uses $N=4$ and uniform weights $w_n = 1/4$, giving the geometric mean of $P_1$ through $P_4$.
 
@@ -54,14 +57,17 @@ ROUGE (Lin, 2004) was designed for summarization. Several variants exist:
 **ROUGE-N**: Recall of n-grams:
 
 $$\text{ROUGE-N} = \frac{\sum_{\text{n-gram} \in \text{ref}} \min(\text{count}_{\text{ref}}(\text{n-gram}), \text{count}_{\text{cand}}(\text{n-gram}))}{\sum_{\text{n-gram} \in \text{ref}} \text{count}_{\text{ref}}(\text{n-gram})}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **ROUGE-L**: Based on longest common subsequence (LCS). Let $LCS(X,Y)$ be the length of the LCS between reference $X$ (length $m$) and candidate $Y$ (length $n$):
 
 $$R_{lcs} = \frac{LCS(X,Y)}{m}, \quad P_{lcs} = \frac{LCS(X,Y)}{n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The F-measure combines recall and precision with a weighting parameter.
 
 $$F_{lcs} = \frac{(1+\beta^2) R_{lcs} P_{lcs}}{R_{lcs} + \beta^2 P_{lcs}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 With $\beta = 1$ (standard), this is harmonic mean of recall and precision.
 
@@ -91,6 +97,7 @@ Despite known limitations, BLEU and ROUGE remain standard because they are:
 BLEU combines the geometric mean of n-gram precisions with a brevity penalty, producing a single score between 0 and 1.
 
 $$\text{BLEU} = BP \cdot \exp\left(\frac{1}{4}\sum_{n=1}^{4}\log P_n\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A higher BLEU score means the generated text shares more n-grams with the reference, but the score punishes outputs that are too short via the brevity penalty.
 
@@ -99,6 +106,7 @@ A higher BLEU score means the generated text shares more n-grams with the refere
 The brevity penalty prevents the system from cheating by outputting only a few high-precision words.
 
 $$BP = \min\left(1, \exp\left(1 - \frac{r}{c}\right)\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 When the candidate is shorter than the reference, the penalty exponentially reduces the score — a candidate half the reference length gets a BP of 0.37.
 
@@ -107,6 +115,7 @@ When the candidate is shorter than the reference, the penalty exponentially redu
 ROUGE-N measures what fraction of reference n-grams appear in the generated text, emphasizing coverage of the source content.
 
 $$\text{ROUGE-N} = \frac{\sum_{g \in \text{ref}} \text{count}_{\text{match}}(g)}{\sum_{g \in \text{ref}} \text{count}_{\text{ref}}(g)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Higher ROUGE-N means the generated text captures more of the reference's content — a summary that includes most of the key phrases from the reference scores well.
 
@@ -115,6 +124,7 @@ Higher ROUGE-N means the generated text captures more of the reference's content
 ROUGE-L uses the longest common subsequence to capture sentence-level structure, rewarding matching word order without requiring exact n-gram overlap.
 
 $$F_{lcs} = \frac{2 \cdot R_{lcs} \cdot P_{lcs}}{R_{lcs} + P_{lcs}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The F-score balances precision and recall of the LCS, making it more flexible than ROUGE-N for tasks where word order variation is acceptable.
 

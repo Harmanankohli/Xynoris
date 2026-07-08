@@ -62,6 +62,9 @@ $$\text{Mel}(f) = 2595 \cdot \log_{10}\left(1 + \frac{f}{700}\right)$$
 
 Typical dimensions: 80 Mel bins × ~100 frames per second of audio.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Mel scale rescales frequency so it matches how humans actually hear. Your ear tells a low rumble from a mid voice easily, but mixes up two very high whistles — so low frequencies get many bins and high ones few. The formula **Mel(f) = 2595 · log10(1 + f/700)** captures this: it stretches small frequencies and compresses large ones around the breakpoint 700 Hz. Feeding raw waves through this warping gives the model a picture that highlights the sounds people care about, which makes speech recognition far easier.
+
 ### TTS: Text-to-Speech
 
 **VITS (Variational Inference with adversarial learning for end-to-end TTS)**:
@@ -135,16 +138,19 @@ Key optimization: **streaming** — start TTS on the first LLM token, don't wait
 
 **CTC loss** (Connectionist Temporal Classification):
 $$\mathcal{L}_{\text{CTC}} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid \mathbf{x})$$
+<!-- eli5-skip: notation restatement -->
 
 where $\pi$ is an alignment path, $\mathcal{B}$ is the blank-removal mapping, and $y$ is the target sequence.
 
 **Whisper's multi-task loss**:
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \mathbf{x}_{\text{audio}})$$
+<!-- eli5-skip: notation restatement -->
 
 where $y$ includes both text tokens and special tokens (timestamps, language, task).
 
 **EnCodec reconstruction + commitment loss**:
 $$\mathcal{L} = \| \hat{\mathbf{x}} - \mathbf{x} \|_1 + \| \text{sg}[\mathbf{z}] - \mathbf{e} \|_2^2 + \| \mathbf{z} - \text{sg}[\mathbf{e}] \|_2^2$$
+<!-- eli5-skip: notation restatement -->
 
 The EnCodec loss combines reconstruction quality with commitment to the codebook.
 

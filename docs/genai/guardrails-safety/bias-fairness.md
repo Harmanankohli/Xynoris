@@ -93,15 +93,20 @@ $$\text{CF}(x) = |P(y | x, \text{group}=A) - P(y | x, \text{group}=B)|$$
 
 For LLMs: prompt the model with the same scenario but swap gender/race/age and measure output divergence.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The core question is whether the model treats identical people differently based only on who they are. Picture a loan officer weighing two identical applications — same income, same credit, same history — except one is from 'John Smith' and the other from 'Jamal Williams'. A fair officer decides the same way both times. Counterfactual fairness formalizes this: swap the demographic attribute and measure whether the output changes, as in CF(x) = |P(y|x, group=A) − P(y|x, group=B)|. A high CF score — approving John but rejecting Jamal — signals bias. The ideal is 0: the decision is unchanged when you swap race, gender, or age. This catches hidden bias that plain output statistics can miss.
+
 **Demographic parity:** Equal positive outcome rates across groups.
 
 $$P(\hat{Y} = 1 | A = 0) = P(\hat{Y} = 1 | A = 1)$$
+<!-- eli5-skip: notation restatement -->
 
 For LLMs applied to classification tasks (sentiment, toxicity), check if positive/negative rates differ across demographic mentions.
 
 **Equalized odds:** Equal true positive and false positive rates across groups.
 
 $$P(\hat{Y} = 1 | Y = y, A = a) = P(\hat{Y} = 1 | Y = y, A = b) \quad \forall y, a, b$$
+<!-- eli5-skip: notation restatement -->
 
 ```python
 def counterfactual_fairness(model, templates, attribute_pairs):
@@ -147,6 +152,7 @@ Augmented: "The businesswoman called her husband."
 **Fairness-aware RLHF:** Include fairness criteria in the reward model's evaluation.
 
 $$r_{\text{fair}}(x, y) = r_{\text{helpful}}(x, y) - \lambda \cdot \text{bias\_score}(y)$$
+<!-- eli5-skip: notation restatement -->
 
 **Debiasing fine-tuning:** Fine-tune on curated, balanced datasets that explicitly counteract stereotypes.
 

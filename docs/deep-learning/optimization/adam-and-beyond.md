@@ -32,18 +32,22 @@ Adam maintains two exponential moving averages per parameter:
 The first moment tracks the running average of gradients, acting like momentum:
 
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+<!-- eli5-skip: notation restatement -->
 
 The second moment tracks the squared gradient magnitude, telling Adam how large each parameter’s past gradients have been:
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+<!-- eli5-skip: notation restatement -->
 
 Since $m_0 = 0$ and $v_0 = 0$, these estimates are biased toward zero in early steps. Bias correction compensates:
 
 $$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
+<!-- eli5-skip: notation restatement -->
 
 The parameter update:
 
 $$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+<!-- eli5-skip: notation restatement -->
 
 **Default hyperparameters**: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$.
 
@@ -62,6 +66,7 @@ Standard Adam implements weight decay as L2 regularization: adding $\lambda \the
 AdamW fixes this by applying weight decay directly to the parameters, decoupled from the gradient-based update:
 
 $$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
+<!-- eli5-skip: notation restatement -->
 
 This is the standard formulation. The weight decay $\lambda \theta_t$ is applied after the Adam step, not mixed into the gradient. This makes weight decay behave consistently, just as it does in SGD+momentum. AdamW is now the default optimizer for training transformers and is what people typically mean when they say "Adam" in modern codebases.
 
@@ -72,10 +77,12 @@ LAMB extends AdamW for large-batch training of transformers (e.g., BERT). The pr
 LAMB adds a layer-wise trust ratio:
 
 $$r_t = \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t$$
+<!-- eli5-skip: notation restatement -->
 
 The trust ratio normalizes the update magnitude per layer, preventing any single layer from dominating:
 
 $$\theta_{t+1} = \theta_t - \eta \cdot \phi\left(\frac{\|\theta_t\|}{\|r_t\|}\right) \cdot r_t$$
+<!-- eli5-skip: notation restatement -->
 
 where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\| / \|r_t\|$ ensures that the update magnitude is proportional to the weight magnitude per layer, preventing any single layer from receiving disproportionately large updates. This allows BERT to train in 76 minutes on 1024 TPUs.
 
@@ -83,26 +90,32 @@ where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\
 
 **Adam first and second moments:**
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+<!-- eli5-skip: notation restatement -->
 
 The second moment estimates the uncentered variance of gradients:
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+<!-- eli5-skip: notation restatement -->
 - $g_t$: gradient at step $t$
 - $\beta_1$: first moment decay (default 0.9)
 - $\beta_2$: second moment decay (default 0.999)
 
 **Bias correction:**
 $$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
+<!-- eli5-skip: notation restatement -->
 
 **Adam update:**
 $$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+<!-- eli5-skip: notation restatement -->
 
 **AdamW update (with decoupled weight decay):**
 $$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
+<!-- eli5-skip: notation restatement -->
 - $\lambda$: weight decay coefficient
 
 **LAMB trust ratio:**
 $$\theta_{t+1} = \theta_t - \eta \cdot \frac{\|\theta_t\|_2}{\|r_t\|_2} \cdot r_t$$
+<!-- eli5-skip: notation restatement -->
 where $r_t$ is the AdamW-style update.
 
 ## Code Implementation

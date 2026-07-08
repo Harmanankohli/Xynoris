@@ -320,9 +320,15 @@ if __name__ == "__main__":
 
 PCA finds directions of maximum variance. If the data isn't centered, the "variance" includes the squared mean, which shifts the principal directions toward the origin rather than capturing the true spread. Always subtract the mean computed from the training set; apply the same mean during transform.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    PCA hunts for the directions where your data spreads out the most, and it must first move the data so its average sits at the origin. If you skip that, the spread gets contaminated by how far the whole dataset happened to be from zero to begin with. Subtracting the mean **μ** recenters every point around the data's true middle. Now each measurement describes real variation — how far a point strays from the center — instead of where the data happened to be located. Skipping this step is the single most common PCA bug.
+
 ### 2. Eigendecomposition Method
 
 The covariance matrix $\text{Cov} = \frac{1}{n-1} X^T X$ is symmetric positive semi-definite. Its eigenvectors are the principal directions, and its eigenvalues are the variances along those directions. `np.linalg.eigh` exploits symmetry for numerical stability and returns eigenvalues in ascending order — we reverse to get the largest first.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A covariance matrix **Cov** is a compact summary of how your data stretches along every pair of directions. Its **eigenvectors** are the special directions where that stretch is pure — the data only spreads, never shears diagonally. The matching **eigenvalues** tell you how much spread happens along each such direction. The largest eigenvalue therefore flags the axis of maximum variance, which becomes the first principal component. Sorting the eigenvalues from biggest to smallest and keeping the top **k** gives you the compressed representation.
 
 ### 3. SVD Method
 
@@ -331,6 +337,9 @@ The SVD of the centered data $X = U \Sigma V^T$ gives us:
 - Singular values $\sigma_i$ relate to eigenvalues: $\lambda_i = \sigma_i^2 / (n-1)$
 
 SVD avoids forming the $d \times d$ covariance matrix explicitly, which matters when $d$ is large.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **SVD** skips building the big covariance matrix and breaks the centered data **X** straight into three pieces: **U** (how samples relate to components), **Σ** (how important each component is), and **V^T** (the component directions). The singular values in **Σ** connect to eigenvalues through **λ_i = σ_i² / (n−1)**. Working on **X** directly avoids forming **X^T X**, which would square the matrix's numerical fragility and amplify rounding errors. For large or high-dimensional data that difference is why SVD is the safer, faster choice.
 
 ### 4. Why SVD Over Eigendecomposition
 
@@ -350,6 +359,9 @@ The explained variance ratio tells you how much of the total variance each compo
 $$\text{ratio}_i = \frac{\lambda_i}{\sum_j \lambda_j}$$
 
 This guides the choice of $k$: pick enough components to capture 95% or 99% of variance.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The **explained variance ratio** **ratio_i** answers one question: what fraction of the total spread lives along component *i*? You get it by dividing that component's eigenvalue **λ_i** by the sum of all eigenvalues **Σ λ_j**. Adding the ratios from the top down until they reach 95% or 99% tells you how many components **k** to keep. It is your compression dial: keep fewer and the data shrinks, but some signal is lost.
 
 ### 6. Whitening
 

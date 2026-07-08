@@ -69,6 +69,7 @@ graph TD
 **Evaluation:** Accuracy on held-out test set.
 
 $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \times 100$$
+<!-- eli5-skip: notation restatement -->
 
 **Scoring methods:**
 - **Direct prompting**: "The answer is A/B/C/D" — measure which letter has highest log-probability
@@ -93,6 +94,9 @@ $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \tim
 $$\text{pass@}k = \mathbb{E}_{\text{problems}} \left[ 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \right]$$
 
 where $n$ is total generated samples per problem and $c$ is correct samples.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    pass@k measures whether at least one of several tries works. Imagine asking a coding student to write a function 20 times and getting 12 correct. You then pick any 3 of those 20 attempts and ask: what are the odds at least one works? The formula first finds the chance all 3 are failures — choosing 3 from the 8 that failed out of 20 total — then subtracts that from 1. Because pass@k counts a win if any one of the k samples passes, the score rises as k grows: more submissions means a better chance of catching at least one good attempt.
 
 **Example problem:**
 ```python
@@ -198,6 +202,7 @@ def has_close_elements(numbers: list[float], threshold: float) -> bool:
 **Few-shot evaluation:** Provide $k$ example question-answer pairs before the test question.
 
 $$\text{few-shot prompt} = \text{examples}_1 \oplus \text{examples}_2 \oplus \ldots \oplus \text{examples}_k \oplus \text{test question}$$
+<!-- eli5-skip: notation restatement -->
 
 Standard is 5-shot for most benchmarks, following GPT-3's evaluation protocol.
 

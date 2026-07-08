@@ -98,6 +98,9 @@ $$\text{RRF}(d) = \sum_{i=1}^{m} \frac{1}{k + r_i(d)}$$
 
 Where $r_i(d)$ is the rank of document $d$ in the $i$-th result list and $k$ is a smoothing constant (typically 60).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    RAG Fusion runs the query several ways and merges the results, trusting where they agree. Picture three friends each ranking the best pizza places; **RRF** scores a place by adding a small reward from every list it appears on — ranked #2 earns more than #5, and a list that omits it earns zero. The rank **r_i(d)** and smoothing constant **k** (default 60) turn those ranks into points. A place several friends like, even at different positions, beats one only a single friend ranked top.
+
 | Symbol | Meaning |
 |---|---|
 | $r_i(d)$ | rank of document $d$ in result list $i$ |

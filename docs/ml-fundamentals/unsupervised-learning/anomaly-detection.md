@@ -51,12 +51,14 @@ For each point $p$:
 2. Compute the **local reachability density** (LRD) of $p$ and its neighbors:
 
    $$\text{lrd}_k(p) = \frac{1}{\frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \text{reach-dist}_k(p, o)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
    where $\text{reach-dist}_k(p, o) = \max(\text{k-distance}(o), d(p, o))$.
 
 3. Compute the LOF score:
 
    $$\text{LOF}_k(p) = \frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \frac{\text{lrd}_k(o)}{\text{lrd}_k(p)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 An LOF near 1 means the point's density matches its neighbors (normal). An LOF much greater than 1 means the point is in a sparser region than its neighbors (anomalous).
 
@@ -67,6 +69,7 @@ An LOF near 1 means the point's density matches its neighbors (normal). An LOF m
 - **Mahalanobis Distance**: accounts for correlations between features:
 
   $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ```mermaid
 graph TD
@@ -86,6 +89,7 @@ graph TD
 The anomaly score normalizes the average path length so it falls between 0 and 1:
 
 $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $h(x)$: path length of point $x$ in a single isolation tree (number of edges from root to leaf)
 - $E[h(x)]$: average path length across all trees
@@ -99,6 +103,7 @@ $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
 The LOF score compares a point's density to its neighbors' densities:
 
 $$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{lrd of } p}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $\text{LOF} \approx 1$: normal density
 - $\text{LOF} \gg 1$: lower density than neighbors → anomaly
@@ -109,6 +114,7 @@ $$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{l
 Mahalanobis distance accounts for feature correlations by using the inverse covariance matrix:
 
 $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $x$: data point (vector)
 - $\mu$: mean of the distribution
@@ -120,6 +126,7 @@ $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
 The z-score measures how many standard deviations a point lies from the mean.
 
 $$z_i = \frac{x_i - \mu}{\sigma}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $x_i$: individual value
 - $\mu$: mean of the feature

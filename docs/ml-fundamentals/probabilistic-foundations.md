@@ -6,7 +6,6 @@ tags:
   - "difficulty: intermediate"
 last_reviewed: 2026-07
 ---
-
 # Probabilistic Foundations
 
 ## TL;DR
@@ -26,10 +25,15 @@ MLE says: "What disease would make this X-ray most likely?" It ignores priors an
 The cornerstone of probabilistic inference:
 
 $$P(A|B) = \frac{P(B|A) \cdot P(A)}{P(B)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In ML context, we typically write this as:
 
 $$P(\theta | D) = \frac{P(D | \theta) \cdot P(\theta)}{P(D)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The core idea is that you start with a hunch and let new evidence sharpen it. The hunch is the **prior P(θ)** — what you believed before any data, like "flu is more likely than malaria." The evidence is the **likelihood P(D|θ)** — how plausible this test result would be *if* your hunch were true. Bayes' theorem **P(θ|D) = P(D|θ)·P(θ)/P(D)** blends those two into the **posterior**, your updated belief after seeing the test. Because the denominator only rescales everything to add up to one, the posterior always lands between your hunch and the data, never contradicting either.
 
 Where:
 - $P(\theta | D)$ = **posterior**: probability of parameters $\theta$ given observed data $D$
@@ -40,6 +44,10 @@ Where:
 **Key insight**: The posterior is proportional to likelihood times prior:
 
 $$P(\theta | D) \propto P(D | \theta) \cdot P(\theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You don't need the exact denominator to pick the best explanation. The numerator **P(D|θ)·P(θ)** already ranks every candidate: how well the data fits (**P(D|θ)**) times how believable it was to begin with (**P(θ)**). Since **P(D)** is the same fixed number for every candidate, it just rescales all scores equally. So whichever **θ** maximizes the product also maximizes the true **posterior** — proportionality is all you need, which is why we can optimize on a log scale and skip the messy normalizer.
 
 This is why we often don't compute $P(D)$ — it's a constant with respect to $\theta$.
 
@@ -48,10 +56,15 @@ This is why we often don't compute $P(D)$ — it's a constant with respect to $\
 MLE finds the parameter values that maximize the likelihood of the observed data:
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta P(D | \theta) = \arg\max_\theta \prod_{i=1}^{n} P(x_i | \theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In practice, we maximize the **log-likelihood** (products become sums, easier to optimize):
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \sum_{i=1}^{n} \log P(x_i | \theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    MLE is the "trust the evidence, ignore the hunch" way of guessing. It asks which parameter **θ** makes the observed clues **x₁ … xₙ** look most probable, scoring each suspect by the product of per-clue likelihoods **P(xᵢ|θ)**. We take logs and turn that product into a sum **Σ log P(xᵢ|θ)** purely for convenience — sums are far easier to maximize than products. The suspect with the highest total score wins. Because no prior is allowed, the data alone decides, which is great with lots of data but risky when evidence is thin.
 
 **Examples of MLE:**
 - **Gaussian**: $\hat{\mu} = \bar{x}$, $\hat{\sigma}^2 = \frac{1}{n}\sum(x_i - \bar{x})^2$ (the biased variance estimator)
@@ -68,10 +81,15 @@ $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \sum_{i=1}^{n} \log P(x_i | \theta
 MAP incorporates a prior distribution over parameters:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta P(\theta | D) = \arg\max_\theta P(D | \theta) \cdot P(\theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Equivalently:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \left[\sum_{i=1}^{n} \log P(x_i | \theta) + \log P(\theta)\right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    MAP is MLE with a dollop of common sense added. Like MLE it rewards how well the clues fit, but it also weights each suspect **θ** by how plausible it was beforehand through **log P(θ)**. A suspect with an alibi gets a head start, while a total stranger is penalized before the evidence even speaks. Since fit and prior compete, MAP resists the wild, over-confident explanations MLE might chase. Feed it enough clues and the prior fades away, so MAP smoothly converges to MLE.
 
 **The regularization connection:**
 - With a Gaussian prior $P(\theta) \propto \exp(-\frac{\lambda}{2}\|\theta\|^2)$, MAP = Ridge regression (L2 regularization)
@@ -87,6 +105,10 @@ $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \left[\sum_{i=1}^{n} \log P(x_i | 
 A direct application of Bayes' theorem to classification. For class $c$ and features $x_1, \ldots, x_d$:
 
 $$P(c | x) \propto P(c) \prod_{j=1}^{d} P(x_j | c)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to score each category by multiplying up the evidence for it. A spam filter reads each word **xⱼ** and asks how often spam **c** contains that word — that odd is **P(xⱼ|c)**. It multiplies all those word-odds together and tacks on how common spam is overall, **P(c)**. Whichever class gives the biggest product wins the prediction. The independence shortcut is rough, yet the math stays simple, fast, and accurate enough to sort email remarkably well.
 
 The "naive" assumption: features are conditionally independent given the class. Despite this being almost always wrong, Naive Bayes works surprisingly well in practice (text classification, spam filtering) because:
 - It only needs the correct ranking of probabilities, not exact values.
@@ -105,6 +127,7 @@ Generative models can generate new data samples and handle missing data naturall
 **Bayes' Theorem**:
 
 $$P(\theta | D) = \frac{P(D | \theta) P(\theta)}{P(D)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Where:
 - $\theta$ = parameters (or hypotheses)
@@ -114,18 +137,27 @@ Where:
 **MLE for Gaussian parameters**:
 
 $$\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^{n} x_i, \quad \hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^{n}(x_i - \hat{\mu})^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Estimating a coin's fairness is just averaging. From **n** flips, MLE counts total heads **Σxᵢ** and divides by **n** to get the mean **μ̂**, then measures spread by averaging each flip's squared gap from that mean, **(xᵢ − μ̂)²**, to get **σ̂²**. Dividing by **n** rather than **n−1** makes the variance estimate slightly too small on small samples — a known quirk of trusting the data exactly, not a real mistake. With more flips the gap shrinks and the estimate becomes trustworthy.
 
 Note: MLE gives the biased variance estimator (divides by $n$, not $n-1$).
 
 **MAP with Gaussian prior (Ridge)**:
 
 $$\hat{w}_{\text{MAP}} = \arg\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The intuition is fitting a line while gently insisting it stay simple. The term **‖Xw − y‖²** measures how badly the line misses the data, and **λ‖w‖²** penalizes large, wild slopes. The knob **λ** sets the tug-of-war: crank it up and every weight is pulled toward zero (a strong prior that slopes stay small); turn it down and the data gets its way. This is exactly Ridge regression — a MAP estimate under a Gaussian prior on the weights — which is why Ridge stays well-behaved even on correlated features.
 
 This is equivalent to MLE with prior $w \sim \mathcal{N}(0, \frac{1}{\lambda}I)$.
 
 **Naive Bayes decision rule**:
 
 $$\hat{y} = \arg\max_c P(c) \prod_{j=1}^{d} P(x_j | c)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Where:
 - $P(c)$ = prior probability of class $c$

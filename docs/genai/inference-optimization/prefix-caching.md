@@ -287,9 +287,13 @@ $$\text{Cost per request} = \frac{C_\text{prefill}}{N_\text{sharing}} \times \fr
 
 Where $N_\text{sharing}$ is the number of requests sharing the prefix. As $N_\text{sharing} \to \infty$, the prefill cost per request approaches zero (only decode cost remains).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that many requests share an identical opening, so you compute it once and split the cost. Think of a restaurant serving the same appetizer to every table: instead of cooking a new plate each time, the chef prepares **one big platter** and serves everyone from it. As the number sharing (**N_sharing**) rises, the prefill cost per request falls toward zero — you only pay the per-person **C_decode** for the main course each diner orders.
+
 **Cache hit rate requirement for benefit:**
 
 $$R_\text{hit} \times \text{TTFT}_\text{cached} + (1 - R_\text{hit}) \times \text{TTFT}_\text{miss} < \text{TTFT}_\text{no cache}$$
+<!-- eli5-skip: notation restatement -->
 
 For prefix caching to break even on latency, the hit rate must exceed:
 
@@ -297,9 +301,13 @@ $$R_\text{hit} > \frac{\text{TTFT}_\text{no cache} - \text{TTFT}_\text{cached}}{
 
 If TTFT_no_cache = 10s, TTFT_cached = 0.1s, TTFT_miss = 10.1s, the breakeven is $R > 0.98$ — meaning simpler approaches (which miss on small prefix changes) can actually hurt latency.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The point is that caching only helps if hits are so common that rare misses don't drown the savings. Imagine a librarian who fetches your book in **0.1s** when it's on the right shelf, but **10s** from scratch when it isn't. If it's on the shelf only **98%** of the time, those rare slow misses cost more than the shelf system saves — so the cache needs a **very high hit rate R_hit** (here above **0.98**) to actually speed things up.
+
 **Radix tree storage efficiency:**
 
 $$\eta = \frac{\sum_{i} s_i}{\sum_{n \in \text{nodes}} \text{len}(n)}$$
+<!-- eli5-skip: notation restatement -->
 
 Where $s_i$ is the full prefix length of request $i$ and $\text{len}(n)$ is the token length stored at node $n$. For $k$ requests with a shared prefix $p$, $\eta = \frac{k \cdot p + \sum s_\text{suffix}}{p + \sum s_\text{suffix}} \approx k$ for long shared prefixes.
 

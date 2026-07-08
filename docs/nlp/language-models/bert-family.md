@@ -61,10 +61,14 @@ graph TD
 Randomly mask 15% of input tokens. Of those masked tokens: 80% replaced with `[MASK]`, 10% with a random token, 10% kept unchanged. The model predicts the original token at each masked position:
 
 $$P(x_i \mid \mathbf{x}_{\backslash i}) = \text{softmax}(\mathbf{h}_i W_{\text{vocab}} + b)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{h}_i$ is the encoder output at position $i$ and $\mathbf{x}_{\backslash i}$ denotes all tokens except position $i$.
 
 The 80/10/10 split prevents the model from learning that `[MASK]` is the only signal — it must build robust representations regardless of the input corruption.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to guess the covered words using everything around them. Picture a fill-in-the-blank worksheet where someone erased a few words from a passage. BERT gets the worksheet with those blanks and must guess each missing word. The probability **P(xᵢ | x₍∖ᵢ₎)** is BERT's confidence for one blank — given every other word it can see, how likely is this particular word. Its hidden state **hᵢ** is the model's mental picture of the sentence around that blank, and the softmax turns that picture into probabilities over all possible words. The loss **L_MLM** just says: whenever BERT guesses a blank wrong, nudge it to guess better next time. That single signal — hundreds of millions of blank-filling puzzles — is what teaches BERT how words relate to each other.
 
 **2. Next Sentence Prediction (NSP)**
 
@@ -96,16 +100,24 @@ RoBERTa showed BERT was severely undertrained. Changes: (1) remove NSP — it hu
 Instead of predicting masked tokens, ELECTRA trains a small *generator* to fill in masked tokens, then trains a *discriminator* to classify whether each token is "real" or "replaced" by the generator. The discriminator sees **every** token (not just the 15% masked ones), making it ~4x more sample-efficient than MLM:
 
 $$\mathcal{L}_{\text{disc}} = -\sum_{i=1}^{n} \left[ y_i \log D(\mathbf{x}, i) + (1-y_i) \log(1 - D(\mathbf{x}, i)) \right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $y_i = 1$ if token $i$ is original and $y_i = 0$ if replaced.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to tell real words from fakes instead of filling in blanks. Imagine a teacher who gives you a paragraph with a few words swapped out by a sneaky assistant. Your job is to spot which words are the originals and which are the fakes. ELECTRA's discriminator **D(x, i)** does exactly that for every single word in the sentence — not just the 15% that were masked. The loss **L_disc** is a simple right-or-wrong scorecard: for each word, if it's original the model should say "real" (push **D** toward 1), and if it's replaced it should say "fake" (push **D** toward 0). Because every word is a training example, ELECTRA learns roughly four times faster than BERT's approach of only practicing on the masked slots.
 
 ### DeBERTa: Disentangled Attention
 
 DeBERTa separates content and position into two vectors and computes attention using disentangled attention matrices:
 
 $$A_{ij} = \underbrace{\mathbf{H}_i \mathbf{H}_j^T}_{\text{content-to-content}} + \underbrace{\mathbf{H}_i \mathbf{P}_{i|j}^T}_{\text{content-to-position}} + \underbrace{\mathbf{P}_{j|i} \mathbf{H}_j^T}_{\text{position-to-content}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{P}_{i|j}$ is the relative position embedding from position $i$ to $j$. This prevents the model from conflating "where a word is" with "what a word means," which is critical for tasks where position carries semantic weight (e.g., negation scope).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to keep a word's meaning separate from its position. Think of reading a sentence on a long scroll. Ordinary attention tangles "this word means X" together with "this word is at position 5." DeBERTa stores those two facts in separate pockets. **Hᵢ** is the word's meaning and **P_{i|j}** is the distance between word positions. The attention score **A_{ij}** then adds three mini-scores: meaning versus meaning (**Hᵢ Hⱼᵀ**), meaning versus position (**Hᵢ P_{i|j}ᵀ**), and position versus meaning (**P_{j|i} Hⱼᵀ**). Keeping meaning and location in separate channels lets DeBERTa understand that "not" at the start of a sentence flips everything after it — a piece of reasoning that gets muddled when the two are tangled.
 
 ## Key Equations
 
@@ -121,6 +133,7 @@ where $\mathbf{P}_{i|j}$ is the relative position embedding from position $i$ to
 4. **DeBERTa Disentangled Attention Score:**
    This attention score separates content and position into three distinct interaction terms, preventing the model from conflating what a word means with where it appears.
    $$A_{ij} = \mathbf{H}_i \mathbf{H}_j^T + \mathbf{H}_i \mathbf{P}_{i|j}^T + \mathbf{P}_{j|i} \mathbf{H}_j^T$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The content-to-content, content-to-position, and position-to-content terms let the model independently reason about word identity and word position, which matters for tasks like negation scope detection.
 
 ## Code Implementation

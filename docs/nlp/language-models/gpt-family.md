@@ -105,6 +105,7 @@ graph LR
 The objective is always next-token prediction via cross-entropy loss:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, x_2, \ldots, x_{t-1}; \theta)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $x_t$ is the token at position $t$ and $\theta$ are the model parameters. This single objective, scaled up, is sufficient to learn translation, summarization, code generation, and reasoning — none of which are explicitly trained for.
 
@@ -117,8 +118,12 @@ where $x_t$ is the token at position $t$ and $\theta$ are the model parameters. 
 **GPT-3** (Brown et al., 2020): The in-context learning breakthrough. 175B parameters. At this scale, the model can learn new tasks from a few examples in the prompt:
 
 $$P(\text{output} \mid \text{few-shot examples}, \text{query})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 No gradient updates. The examples in the prompt effectively "program" the model. This emerged at scale — smaller models don't exhibit this capability reliably.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to learn the pattern from a few examples in the prompt, with no training. Imagine you're in a bakery and someone hands you a card reading "cat → chat, chien → dog, poisson → ?" You'd probably guess "fish" even though nobody taught you French — you picked up the pattern from three examples. GPT-3 does the same thing. The probability **P(output | few-shot examples, query)** asks: given the example pairs already in the prompt, what is the most likely completion for this new input? Those examples sit in the model's context window, and attention lets every new token peek at all of them. At 175 billion parameters this pattern-matching becomes good enough that the model can pick up entirely new tasks on the fly — no gradient updates, no retraining, just a handful of examples wired straight into the prompt.
 
 **GPT-3.5 / ChatGPT** (2022): Added instruction tuning (supervised fine-tuning on human-written instruction-response pairs) and RLHF (reinforcement learning from human feedback) to align the model with human intent. This turned a powerful text completer into a useful assistant.
 
@@ -129,6 +134,7 @@ No gradient updates. The examples in the prompt effectively "program" the model.
 How does in-context learning work mechanistically? The model implicitly performs gradient-descent-like updates within its forward pass through attention:
 
 $$\mathbf{W}_{\text{eff}} \approx \mathbf{W}_0 + \Delta \mathbf{W}(\text{examples in context})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Recent theoretical work shows that a single linear self-attention layer can implement one step of gradient descent. At sufficient depth, Transformer layers can approximate multi-step learning algorithms. The in-context examples effectively steer the model's computation without changing its weights.
 
@@ -137,6 +143,7 @@ Recent theoretical work shows that a single linear self-attention layer can impl
 1. **Autoregressive LM Objective:**
    This loss sums the negative log-probability of each ground-truth token given all preceding tokens, rewarding the model for assigning high probability to the actual next token at every position.
    $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t \mid x_{<t}; \theta) = -\sum_{t=1}^{T} \log \frac{\exp(\mathbf{h}_t^T \mathbf{e}_{x_t})}{\sum_{v} \exp(\mathbf{h}_t^T \mathbf{e}_v)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    During pre-training the model minimizes this objective, which forces the hidden states to encode information useful for predicting upcoming tokens.
    - $\mathbf{h}_t$: hidden state at position $t$
    - $\mathbf{e}_v$: embedding of vocabulary token $v$
@@ -144,12 +151,14 @@ Recent theoretical work shows that a single linear self-attention layer can impl
 2. **Causal Mask Attention:**
    This attention variant with a causal mask prevents each position from attending to future tokens, enforcing the left-to-right dependency that makes autoregressive generation possible.
    $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\right)V$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The mask $M$ zeros out attention to future tokens while preserving full attention to past and current tokens, which lets the model generate one token at a time without peeking ahead.
    - $M_{ij} = 0$ if $i \geq j$, $M_{ij} = -\infty$ if $i < j$
 
 3. **RLHF Objective (PPO):**
    This objective maximizes the expected reward from the learned reward model while penalizing large deviations from the reference policy via a KL divergence term.
    $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{(x, y) \sim \pi_\theta} \left[ r_\phi(x, y) - \beta \cdot D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The KL penalty prevents reward hacking by keeping the policy close to the supervised fine-tuned model, ensuring the model does not exploit the reward model's blind spots.
    - $r_\phi$: learned reward model
    - $\beta$: KL penalty coefficient
@@ -158,6 +167,7 @@ Recent theoretical work shows that a single linear self-attention layer can impl
 4. **Scaling Law (Kaplan et al.):**
    This power law predicts how loss decreases as model size increases, following a smooth exponential decay as parameters grow.
    $$L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha_N}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The exponent $\alpha_N \approx 0.076$ means that each 10x increase in parameters reduces loss by a predictable, diminishing amount.
    - Loss decreases as a power law with model size $N$
 

@@ -20,6 +20,7 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
 If $\mathbf{A}$ transforms $\mathbf{v}$ by only scaling it:
 
 $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 then $\mathbf{v}$ is an **eigenvector** and $\lambda$ is the corresponding **eigenvalue**.
 
@@ -30,26 +31,59 @@ then $\mathbf{v}$ is an **eigenvector** and $\lambda$ is the corresponding **eig
 For a square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$, we seek scalars $\lambda$ and nonzero vectors $\mathbf{v}$ that satisfy the fundamental relationship — the matrix times the vector equals a scaled version of the same vector:
 
 $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Read this as: when $\mathbf{A}$ acts on $\mathbf{v}$, the direction stays the same; only the length changes by factor $\lambda$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Most arrows get rotated when a matrix acts on them, but an **eigenvector** is a rare arrow
+    that only gets stretched or squished — never turned. Here **A** is the transformation
+    machine, **v** is that special arrow, and **λ** (lambda) is the eigenvalue, its stretch
+    factor. The equation **Av = λv** says: push **v** through the machine and what pops out is
+    the same direction, just **λ** times the size. **λ = 2** doubles it, **λ = 0.5** halves it,
+    **λ = −1** flips it completely around. Finding eigenvectors is like uncovering a
+    transformation's "natural axes" — the directions that stay untangled.
 
 Rearranging: $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}$. For a nontrivial solution, we need:
 
 $$\det(\mathbf{A} - \lambda \mathbf{I}) = 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the **characteristic polynomial**, an $n$-th degree polynomial in $\lambda$ whose roots are the eigenvalues.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    To find eigenvectors you first need the eigenvalues — the stretch factors. The move is to
+    rearrange **Av = λv** into **(A − λI)v = 0** by subtracting **λ** times the identity
+    matrix from **A**. For this to have a non-zero solution **v**, the rearranged matrix must
+    be "flat" along some direction, which is exactly what a zero determinant means. The
+    determinant **det(A − λI)** expands into a polynomial whose roots — the values that make
+    it vanish — are the eigenvalues. For a 2×2 that's a quadratic you can solve by hand; for a
+    1000×1000, a computer hunts the roots iteratively.
 
 ### Eigendecomposition
 
 If $\mathbf{A}$ has $n$ linearly independent eigenvectors, we can pack them into a matrix and express $\mathbf{A}$ as a product of three factors:
 
 $$\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^{-1}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where:
 - $\mathbf{Q} = [\mathbf{v}_1 \mid \mathbf{v}_2 \mid \cdots \mid \mathbf{v}_n]$ is the matrix of eigenvectors (columns)
 - $\boldsymbol{\Lambda} = \text{diag}(\lambda_1, \lambda_2, \dots, \lambda_n)$ is the diagonal matrix of eigenvalues
 
 This decomposition exists when $\mathbf{A}$ is diagonalizable (which is almost always the case for real matrices with distinct eigenvalues).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Once you have every eigenvector and eigenvalue, you can pack them into one tidy description
+    of the whole matrix. **Q** is the matrix whose columns are the eigenvectors, lined up side
+    by side; **Λ** (capital lambda) is a diagonal matrix holding the eigenvalues on its
+    diagonal and zeros elsewhere — a neat table of stretch factors. The decomposition
+    **A = QΛQ⁻¹** reads: rebuild **A** by taking its eigenvectors, stretching each by its
+    eigenvalue, then undoing the eigenvector arrangement. It's like summarizing a rubber
+    sheet by listing its natural stretch directions and how far each one pulls. For symmetric
+    matrices (such as covariance matrices) the spectral theorem adds a gift: the eigenvectors
+    are guaranteed perpendicular, so **Q⁻¹** simplifies to **Qᵀ** — cleaner and more stable,
+    which is exactly why PCA always lands on axes at right angles.
 
 ### The Spectral Theorem
 
@@ -66,6 +100,7 @@ This is the foundation of PCA: the covariance matrix is symmetric PSD, so its ei
 Once decomposed, matrix powers become trivial:
 
 $$\mathbf{A}^k = \mathbf{Q} \boldsymbol{\Lambda}^k \mathbf{Q}^{-1}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Since $\boldsymbol{\Lambda}^k = \text{diag}(\lambda_1^k, \dots, \lambda_n^k)$, computing $\mathbf{A}^{100}$ reduces to raising scalars to the 100th power. This is the key insight behind PageRank.
 
@@ -74,6 +109,7 @@ Since $\boldsymbol{\Lambda}^k = \text{diag}(\lambda_1^k, \dots, \lambda_n^k)$, c
 Given data matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ (centered), the sample covariance matrix is:
 
 $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The eigenvectors of $\mathbf{C}$ are the **principal components** — orthogonal directions of maximum variance. The eigenvalues $\lambda_i$ equal the variance along each principal component. To reduce dimensionality to $k$ dimensions, project onto the top-$k$ eigenvectors.
 

@@ -86,8 +86,45 @@ Block math:
 $$
 \hat{\theta} = (X^TX)^{-1}X^Ty
 $$
+<!-- eli5-skip: authoring example -->
 
 This is the ordinary least squares solution for linear regression.
+
+### ELI5 Math Explainers
+
+Every display equation (`$$`) on the site must be followed by a collapsible ELI5 (Explain
+Like I'm 5) admonition block or a reasoned skip comment. The block translates the equation
+into everyday language for readers who find the math intimidating.
+
+**Format:**
+
+```markdown
+???+ eli5 "🧸 Explain Like I'm 5"
+    Concrete kid-friendly scene that maps to what the formula does. 2–5 sentences,
+    zero LaTeX, zero jargon. Indent body 4 spaces.
+```
+
+**Rules:**
+
+1. Marker must be `???+ eli5` (collapsible, open by default).
+2. Title always `"🧸 Explain Like I'm 5"` — never change it.
+3. 2–5 sentences, ≤ 90 words, no `$…$` or Greek letters or jargon.
+4. Start with a concrete scene (toys, cookies, hills, guessing games, sorting socks, etc.);
+   map it to the formula; end with why it matters.
+5. Never reuse the same analogy family twice on the same page.
+6. **Exempt from the usual Chip Huyen voice** — simpler words and shorter sentences
+   are expected inside ELI5 blocks. Everything outside keeps the established voice.
+
+**Placement:** One block per `$$` equation, placed after the equation's prose explanation
+and numeric example. Up to 3 related equations in the same subsection may share one block.
+To skip an equation (pure notation restatement), add on the line after `$$`:
+
+```markdown
+<!-- eli5-skip: notation restatement of previous equation -->
+```
+
+See `_templates/STYLE.md` (ELI5 section) for the full contract and `_templates/STYLE-RUBRIC.md`
+(items 17–20) for the quality checklist.
 
 ### Mermaid Diagrams
 

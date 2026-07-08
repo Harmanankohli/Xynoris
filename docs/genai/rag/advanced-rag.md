@@ -36,6 +36,9 @@ Before retrieval, transform the user's query to improve retrieval quality:
 
 **Why it works**: A hypothetical answer is closer in embedding space to real documents than a short query is. The query "What causes Parkinson's disease?" is vague; a hypothetical answer "Parkinson's disease is caused by the loss of dopamine-producing neurons in the substantia nigra..." is much closer to real medical documents.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    HyDE makes retrieval easier by first imagining what a good answer looks like. Picture searching a library for "something about dogs" — a vague title finds nothing, so you first write a fake detailed review describing the book, then search with that review instead. The detailed review sits much closer to real book descriptions than the vague title did. **HyDE** does exactly this: the LLM writes a made-up answer first, then we embed that answer and use it as the search query, so it matches real documents far better.
+
 ### Query Decomposition
 
 Break complex multi-part questions into simpler sub-questions:
@@ -85,28 +88,35 @@ Build a knowledge graph from documents, then retrieve entities and relationships
 **HyDE pipeline**: Let $g$ be the LLM generator, $f$ be the embedding model, and $\mathcal{D}$ be the corpus.
 
 $$\hat{d} = g(q) \quad \text{(hypothetical document)}$$
+<!-- eli5-skip: notation restatement -->
 
 The hypothetical document is embedded using the same encoder as the corpus.
 
 $$\mathbf{e} = f(\hat{d}) \quad \text{(embed the hypothetical)}$$
+<!-- eli5-skip: notation restatement -->
 
 The embedded hypothetical is then matched against the corpus via similarity search.
 
 $$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
+<!-- eli5-skip: notation restatement -->
 
 **RAPTOR tree**: At level $\ell$, cluster summaries $S^{(\ell)}$ into groups $C_1^{(\ell)}, \ldots, C_m^{(\ell)}$, then:
 
 $$S_j^{(\ell+1)} = \text{LLM}(\text{summarize}(C_j^{(\ell)}))$$
+<!-- eli5-skip: notation restatement -->
 
 **Multi-hop retrieval** — at hop $t$:
 $$q_t = \text{LLM}(\text{generate\_next\_query}(q, d_1, \ldots, d_{t-1}))$$
+<!-- eli5-skip: notation restatement -->
 
 The generated query is used to retrieve the next relevant document.
 
 $$d_t = \text{Retrieve}(q_t, \mathcal{D})$$
+<!-- eli5-skip: notation restatement -->
 **Graph RAG relevance** — entity relevance score:
 
 $$\text{rel}(e, q) = \text{sim}(\mathbf{e}_{\text{entity}}, \mathbf{e}_{\text{query}}) + \lambda \cdot \text{degree}(e)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\lambda$ weights graph centrality (hub entities score higher).
 

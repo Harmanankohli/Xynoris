@@ -57,12 +57,16 @@ RoPE (Rotary Position Embedding) is the dominant position encoding in modern LLM
 The simplest approach: linearly scale positions to fit within the training range.
 
 $$f(x) = x \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
+<!-- eli5-skip: notation restatement -->
 
 For a 4K-trained model extended to 128K:
 
 $$\alpha = \frac{128000}{4096} = 31.25$$
 
 Positions 0-128K map to 0-4K. The model never sees a position beyond its training range.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to shrink the long input positions down to fit inside the range the model trained on. Imagine a ruler that only goes to 4 inches, but you must measure a 128-inch hallway. **Position Interpolation** scales everything down by **α = L_target / L_train** (here 31.25) so the whole hallway maps onto the 4-inch ruler. The downside: two floor tiles an inch apart now land on the same tiny mark, so the model struggles to tell nearby positions apart.
 
 **Problem**: Uniform compression degrades high-frequency (local) information. If two adjacent tokens at position $i$ and $i+1$ are mapped to the same or nearly-same position, the model loses local resolution. PI requires ~1000 steps of fine-tuning to recover.
 
@@ -80,6 +84,9 @@ where $\alpha = L_{\text{target}} / L_{\text{train}}$.
 
 **Advantage**: Can be applied without fine-tuning (though fine-tuning helps). Many LLaMA-3 extensions use NTK scaling as the starting point.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to keep fine local detail intact while stretching the range that captures global position. Think of RoPE as gears spinning at different speeds. **High-frequency** gears spin fast and track whether two words sit side by side; **low-frequency** gears spin slowly and tell you roughly where you are in the book. **NTK scaling** leaves the fast gears alone but stretches the slow ones by raising the base **θ' = θ · α^(d/(d-2))**, so you cover a much longer book without the gears jamming.
+
 #### YaRN (Yet another RoPE extensioN)
 
 YaRN is currently the most effective RoPE extension method. It combines three ideas:
@@ -91,16 +98,22 @@ $$\text{ramp}(i) = \begin{cases}
 \frac{i - d/4}{d/2 - d/4} & d/4 \leq i \leq d/2 \\
 1 & i > d/2
 \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 $$\text{freq}_i' = (1 - \text{ramp}(i)) \cdot \text{freq}_i + \text{ramp}(i) \cdot \frac{\text{freq}_i}{\alpha}$$
+<!-- eli5-skip: notation restatement -->
 
 2. **Temperature correction**: Scaling RoPE changes the entropy of the attention distribution. YaRN compensates:
 
 $$t = 0.1 \ln(\alpha) + 1$$
+<!-- eli5-skip: notation restatement -->
 
 The attention logits are divided by $t$:
 
 $$\text{Attn} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The point is that stretching position encoding flattens the attention distribution, and a temperature knob restores its sharpness. Picture stretching a rubber band: it gets stiffer and harder to pull, just as stretched encodings spread attention scores out and make the model unsure which positions matter. The **temperature t = 0.1·ln(α) + 1** loosens that band again by dividing the logits **QK^T / (√d_k · t)**, rescaling attention back to its natural focus so the model stays clear even across a much longer context.
 
 3. **Minimal fine-tuning**: YaRN achieves good results with as few as 400 steps of fine-tuning. The frequency blending preserves most of the model's existing behavior.
 
@@ -112,6 +125,9 @@ $$\text{Attn}(q_i, K) = \text{softmax}\left(\frac{q_i K^T}{\sqrt{d_k}} - m \cdot
 
 where $m$ is a head-specific slope.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to penalize attention by raw distance instead of injecting position embeddings. Picture standing in a long hallway: the closer someone is, the louder they sound. **ALiBi** adds a penalty to each attention score that grows with distance — like sound fading along a fixed slope **m** that differs per head. One head listens only to nearby people, another hears across the whole hall. Because the bias depends only on distance, it keeps working no matter how long the hallway grows.
+
 **Key property**: ALiBi naturally extends to any context length — it's an *extrapolation* method, not an *interpolation* method. The bias is a function of *distance*, not *absolute position*. A model trained at 2K can handle 128K without any modification.
 
 **Why not everyone uses it**: ALiBi slightly degrades performance at short contexts compared to RoPE. The inductive bias — "distant tokens are less relevant" — is useful for extrapolation but may miss long-range dependencies. Most frontier models use RoPE + extension methods rather than ALiBi.
@@ -121,6 +137,7 @@ where $m$ is a head-specific slope.
 The observation: RoPE is already periodic (rotations), but the period varies by dimension. Periodic RoPE makes the periodicity explicit:
 
 $$\text{RoPE}(x, p) = \text{rotate}(x, p \cdot \omega_k)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\omega_k$ is chosen so that the period is a specific function of the dimension index. This ensures that positions $p$ and $p + T$ map to similar (but not identical) representations, which is useful for tasks like repeated patterns in code or music.
 
@@ -204,6 +221,7 @@ The idea: instead of retrieving at query time, preload your entire knowledge bas
 The KV cache is the dominant memory cost for long-context inference. A 1M-token sequence with LLaMA 3.1 405B (8 KV heads, 128 dim, 126 layers, FP16):
 
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = \text{516 GB}$$
+<!-- eli5-skip: notation restatement -->
 
 That's more than an H100 (80 GB). You need *multiple GPUs* or *aggressive compression*.
 
@@ -285,6 +303,7 @@ graph TD
 **KV cache size for long context**:
 
 $$M_{\text{kv}} = 2 \times L \times n_{\text{kv}} \times d_{\text{head}} \times N \times b$$
+<!-- eli5-skip: notation restatement -->
 
 $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = seq len, $b$ = bytes per element.
 
@@ -292,21 +311,27 @@ $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = se
 
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = 516 \text{ GB}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The basic idea is that every token kept in context stores a sticky note, and a million tokens of notes is enormous. Picture a library where every word you read leaves a sticky note on a shelf. For a 1-million-word book on LLaMA 3.1 405B, those notes total **M_kv = 2 × 126 × 8 × 128 × 10⁶ × 2 ≈ 516 GB** — heavier than a whole rack of GPU memory. That is why you cannot just hand a massive document to one GPU; you need compression or many GPUs to hold all the notes.
+
 **YaRN temperature correction**:
 
 $$t = 0.1 \ln(\alpha) + 1$$
+<!-- eli5-skip: notation restatement -->
 
 $\alpha = L_{\text{target}} / L_{\text{train}}$. For extending 4K → 128K: $\alpha = 32$, $t = 0.1 \ln(32) + 1 \approx 1.35$.
 
 **NTK scaling factor**:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}$$
+<!-- eli5-skip: notation restatement -->
 
 For $d = 128$, $\alpha = 32$: $\alpha^{d/(d-2)} = 32^{128/126} \approx 33.5$. The effective base frequency increases from 10,000 to ~335,000.
 
 **ALiBi bias for head $h$**:
 
 $$\text{bias}_h(i, j) = -m_h \cdot (i - j)$$
+<!-- eli5-skip: notation restatement -->
 
 $m_h = 2^{-(h+1)}$ for head $h$. First head has steepest slope ($m = 2^{-1} = 0.5$), last head has gentlest slope.
 

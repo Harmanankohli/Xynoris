@@ -45,6 +45,7 @@ Attention → LayerNorm → MoE(FFN_1, FFN_2, ..., FFN_n) → LayerNorm
 Each token is routed to $k$ out of $n$ experts (typically $k = 1$ or $k = 2$):
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
+<!-- eli5-skip: notation restatement -->
 
 where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
 
@@ -53,6 +54,7 @@ where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
 **Token-choice routing** (most common): Each token picks its top-$k$ experts.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x))$$
+<!-- eli5-skip: notation restatement -->
 
 where $W_r \in \mathbb{R}^{n \times d}$ is the router weight matrix. Top-$k$ keeps the $k$ highest-scoring experts and zeros out the rest.
 
@@ -77,12 +79,14 @@ Without constraints, the router collapses: it routes most tokens to a few "popul
 **Auxiliary loss** (Switch Transformer): Add a load-balancing loss:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
+<!-- eli5-skip: notation restatement -->
 
 where $f_i$ is the fraction of tokens routed to expert $i$ and $P_i$ is the average router probability for expert $i$. This loss is minimized when all experts receive equal load ($f_i = 1/n$).
 
 **DeepSeek's approach**: Use a bias term in the router that's updated based on expert load. No auxiliary loss needed — simpler and more stable.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b))$$
+<!-- eli5-skip: notation restatement -->
 
 where $b$ is adjusted based on expert utilization.
 
@@ -150,27 +154,36 @@ graph TD
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that only a few specialists handle each token, blended by a gate. Imagine a panel of **n** chefs, each expert in a different cuisine. An order **x** arrives and the router picks which chefs cook — maybe one (top-1) or a couple (top-2). Each chosen chef **E_i** cooks their version, and the gating weight **g_i(x)** sets how much of each ends up on the plate. The output **y** is a weighted blend of only the active chefs. Most chefs idle for any given order, but stand ready when their specialty shows up.
+
 **Router gating (top-k)**:
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The router is a reception desk that scores each expert for the incoming token. The input **x** walks in, and the router's weight matrix **W_r** (plus optional bias **b**) scores how well each specialist matches. Softmax turns those scores into percentages summing to 1; Top-K keeps only the **k** highest and zeros the rest. The survivors process the token and are weighted by their softmax scores. The bias **b** (DeepSeek's trick) nudges underused experts to get more traffic, stopping one expert from hogging all the work.
 
 **Load-balancing loss**:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 
-where $f_i = \frac{1}{T} \sum_{t=1}^{T} \mathbb{1}[\text{token } t \text{ routed to expert } i]$ and $P_i = \frac{1}{T} \sum_{t=1}^{T} g_i(x_t)$.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The problem is that left alone, the router funnels most tokens to a few popular experts. The load-balancing loss **L_aux** penalizes this collapse. For each expert **i**, **f_i** is the fraction of tokens it actually received and **P_i** is the average router probability it was given. When both are high for the same expert (everyone goes there and the router likes it), the loss spikes. The ideal is every expert getting **1/n** of the tokens, which minimizes the loss; **α** sets how hard we enforce balance. This keeps the system from collapsing into a one-expert model.
 
 **FLOPs per token** (MoE layer):
 
 $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_{\text{router}}$$
 
-where $k$ is top-$k$ and $\text{FLOPs}_{\text{FFN}}$ is the cost of one expert FFN.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The efficiency win is that each token touches only a few experts, not the whole network. Each token visits **k** experts (say 2 of 8), so compute is roughly **k** times one expert FFN, while the router itself is just a cheap matrix multiply. Compared with a dense model where every token uses the full FFN, an 8-expert top-2 layer spends only 25% of that compute per token yet can draw on 8 experts' knowledge. Same or better quality at a fraction of the FLOPs per token.
 
 **Efficiency ratio**:
 
 $$\text{Efficiency} = \frac{\text{Quality}_{\text{MoE}}}{\text{Quality}_{\text{dense}}} \quad \text{at same FLOPs per token}$$
 
-Typically > 1.0 — MoE outperforms dense models at the same compute budget.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The ratio answers 'for equal compute per token, who scores higher?' If the MoE model hits 70 on a benchmark while the dense model scores 60 at the same budget, the efficiency ratio is **70/60 ≈ 1.17** — anything above 1.0 means MoE wins. The reason is capacity: the MoE model holds many more total parameters (knowledge) even though each token uses only a few. It is like a library with 8 specialized sections versus one general shelf — same reading time, but the specialist library has far more to draw from.
 
 ## Code Implementation
 

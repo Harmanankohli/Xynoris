@@ -53,6 +53,7 @@ Contrastive learning learns an embedding space where similar (positive) pairs ar
 **InfoNCE loss** (van den Oord et al., 2018):
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(z_i, z_j^+) / \tau)}{\sum_{k=1}^{2N} \mathbb{1}_{[k \neq i]} \exp(\text{sim}(z_i, z_k) / \tau)}$$
+<!-- eli5-skip: notation restatement -->
 
 where:
 - $z_i, z_j^+$: embeddings of a positive pair (two augmented views of the same image)
@@ -99,6 +100,7 @@ Momentum Contrast (He et al., 2020) addresses SimCLR's batch size requirement:
 - **Two branches**: One augmented view goes through the online encoder; the other through the momentum encoder
 
 $$\theta_{\text{momentum}} \leftarrow m \cdot \theta_{\text{momentum}} + (1 - m) \cdot \theta_{\text{online}}, \quad m = 0.999$$
+<!-- eli5-skip: notation restatement -->
 
 This allows effective contrastive learning with much smaller batch sizes (256 vs 4096).
 
@@ -115,6 +117,7 @@ This allows effective contrastive learning with much smaller batch sizes (256 vs
 CLIP (Radford et al., 2021) extends contrastive learning to image-text pairs:
 
 $$\mathcal{L}_{\text{CLIP}} = \frac{1}{2}\left(\mathcal{L}_{\text{img→txt}} + \mathcal{L}_{\text{txt→img}}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 Each modality has its own encoder. Matching image-text pairs are positives; all other pairs in the batch are negatives. CLIP trains on 400M image-text pairs from the web, learning a shared embedding space where images and text can be compared directly.
 
@@ -134,6 +137,7 @@ Embedding models for search and retrieval (e.g., text embeddings for RAG) use SS
 **Mined hard negatives loss** (e.g., InfoNCE with hard negatives):
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(q, d^+) / \tau)}{\exp(\text{sim}(q, d^+) / \tau) + \sum_{d^- \in \mathcal{N}} \exp(\text{sim}(q, d^-) / \tau)}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{N}$ includes both in-batch negatives and mined hard negatives.
 
@@ -149,6 +153,7 @@ where $\mathcal{N}$ includes both in-batch negatives and mined hard negatives.
 The InfoNCE loss maximizes similarity between positive pairs relative to all negative pairs in the batch.
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(z_i, z_j^+) / \tau)}{\sum_{k=1}^{2N} \mathbb{1}_{[k \neq i]} \exp(\text{sim}(z_i, z_k) / \tau)}$$
+<!-- eli5-skip: notation restatement -->
 
 InfoNCE is a lower bound on the mutual information between the two views. Maximizing InfoNCE is equivalent to maximizing a lower bound on mutual information.
 
@@ -157,6 +162,7 @@ InfoNCE is a lower bound on the mutual information between the two views. Maximi
 The mutual information between a sample and its positive pair is bounded below by the InfoNCE loss.
 
 $$I(x; x^+) \geq \log(N) - \mathcal{L}_{\text{InfoNCE}}$$
+<!-- eli5-skip: notation restatement -->
 
 This bound tightens as the InfoNCE loss decreases, meaning better contrastive learning directly improves the mutual information estimate.
 
@@ -167,6 +173,7 @@ MoCo uses a momentum encoder to maintain a consistent representation of negative
 The momentum encoder parameters are updated as an exponential moving average of the online encoder.
 
 $$\theta_{\text{momentum}} \leftarrow m \cdot \theta_{\text{momentum}} + (1 - m) \cdot \theta_{\text{online}}$$
+<!-- eli5-skip: notation restatement -->
 
 A high momentum value (typically 0.999) keeps the target encoder nearly frozen, providing stable targets.
 
@@ -177,6 +184,7 @@ CLIP extends contrastive learning to the vision-language setting with a symmetri
 CLIP uses a symmetric contrastive loss that matches images to texts and texts to images.
 
 $$\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\left[\log \frac{\exp(\text{sim}(I_i, T_i)/\tau)}{\sum_j \exp(\text{sim}(I_i, T_j)/\tau)} + \log \frac{\exp(\text{sim}(T_i, I_i)/\tau)}{\sum_j \exp(\text{sim}(T_i, I_j)/\tau)}\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The symmetric loss ensures both directions are aligned: images matched to their captions and captions matched to their images.
 

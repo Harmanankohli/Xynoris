@@ -32,6 +32,9 @@ RMSE is just the square root of MSE. It's in the same units as the target variab
 
 MAE averages the absolute differences. It treats every error linearly — being off by 10 is exactly twice as bad as being off by 5. This makes MAE robust to outliers: a few extreme misses don't dominate the metric. However, MAE is not differentiable at zero, which complicates gradient-based optimization.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The goal is to choose a metric that matches how much big errors should hurt. Guess how many jelly beans are in a jar and miss by 2, 5, and 50. **MSE** squares each miss — 4, 25, 2500 — so that one wildly wrong guess of 50 utterly dominates the average, which is why training losses love it. **RMSE** just takes the square root at the end so the number returns to jelly-bean units. **MAE** instead keeps every miss proportional: 2, 5, and 50 are treated linearly, so one bad guess hurts but can't hijack the whole score. Use MSE when a single big miss is unacceptable; use MAE for a fairer picture with outliers around.
+
 ### R-squared (Coefficient of Determination)
 
 R² compares your model's predictions against a naive baseline that always predicts the target mean. R² = 1 means perfect predictions; R² = 0 means your model is no better than the mean; R² < 0 means the mean would actually be more accurate. R² is unitless, making it useful for comparing models across different datasets or targets.
@@ -39,6 +42,9 @@ R² compares your model's predictions against a naive baseline that always predi
 ### MAPE (Mean Absolute Percentage Error)
 
 MAPE expresses error as a percentage of the actual value. This makes it scale-independent — useful when comparing errors across targets with different magnitudes (e.g., predicting revenue for both small and large companies). The critical flaw: MAPE explodes when any actual value is zero or near zero.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The aim is to judge errors in context, not in isolation. Two salespeople forecast revenue; a 1k miss on a 100 deal and a 1k miss on a 1M deal are totally different stakes. **R²** answers 'how much of the variation does my model explain versus just guessing the average every time?' A score of 0.85 means you capture 85% of the variability the plain average would miss, and below zero you're worse than that lazy guesser. **MAPE** turns errors into percentages so a 5% miss looks the same at any scale, but it blows up when the true value is zero. **Huber** loss is the hybrid: it squares small errors like MSE for smooth gradients, then switches to a flat linear penalty for big errors like MAE so outliers stop wrecking training.
 
 ### When to Use What
 
@@ -54,34 +60,41 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 **Mean Squared Error (MSE)**
 
 $$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Root Mean Squared Error (RMSE)**
 
 $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Mean Absolute Error (MAE)**
 
 $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **R-squared (Coefficient of Determination)**
 
 $$R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = 1 - \frac{\text{SS}_{\text{res}}}{\text{SS}_{\text{tot}}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i$ is the mean of the true values.
 
 **Mean Absolute Percentage Error (MAPE)**
 
 $$\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Huber Loss**
 
 $$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $a = y_i - \hat{y}_i$ and $\delta$ is the threshold at which the loss transitions from quadratic to linear.
 
 **Mean Squared Logarithmic Error (MSLE)**
 
 $$\text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} (\log(1 + y_i) - \log(1 + \hat{y}_i))^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Useful when you care about relative rather than absolute errors and targets span several orders of magnitude.
 

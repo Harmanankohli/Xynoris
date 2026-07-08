@@ -42,6 +42,9 @@ where $p_i(b)$ is the probability of byte value $b$ in the window centered at po
 
 A high-entropy regions means the bytes are diverse (low predictability). Low entropy means bytes are repetitive (high predictability).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Entropy measures how unpredictable the bytes are in a small window around each position. If a window is all the same byte — say "AAAAA" — there is nothing to be surprised by, so the **entropy H(i)** sits near zero. A window mixing many different bytes has high entropy instead. Now slide that window along the text; wherever **H(i)** jumps from calm to chaotic you get a **Δ H(i)** spike, the natural place to cut, like slicing a rope at a knot. The rule is to keep predictable stretches intact and split only where the byte pattern shifts. Those variable-length patches still need fixed-size inputs, so you average the learned per-byte vectors (**pool**) and feed them through a small **MLP** to produce one fixed **embedding** of size **d**.
+
 ### Entropy Change Signal
 
 The patch boundary detector looks for large changes in entropy:
@@ -50,6 +53,9 @@ $$\Delta H(i) = |H(i) - H(i-1)|$$
 
 When $\Delta H(i)$ exceeds a threshold $\tau$, we place a patch boundary. This signals a transition between different byte distributions — exactly where BPE would place a token boundary.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The boundary detector fires wherever unpredictability changes sharply. If the entropy stays steady through a stretch of text — low **Δ H(i)** — nothing happens, but the moment it jumps you mark a section break. It is like crossing from one kind of material into another: you have moved from a region of one byte distribution, such as HTML tags, into a different one, such as plain text. Drawing the cut there mirrors where BPE would also place a boundary, and the threshold **τ** decides how large a jump counts.
+
 ### Variable-Length to Fixed Embedding
 
 Each patch is a sequence of bytes of variable length $l$. We need to encode it to a fixed-dimension $d$:
@@ -57,6 +63,9 @@ Each patch is a sequence of bytes of variable length $l$. We need to encode it t
 $$\text{embedding} = \text{MLP}(\text{pool}(\text{byte\_embedding}(p_1), \ldots, \text{byte\_embedding}(p_l)))$$
 
 where $\text{pool}$ is mean pooling over byte positions, and the MLP projects to dimension $d$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The job is to turn patches of any length into one same-size vector. Start with the per-byte vectors of the patch and squash them into a single vector by averaging across positions (**mean pooling**), so a short patch and a long one both collapse to the same summary. That summary then runs through the **MLP**, which projects it to exactly **d** dimensions. No matter how many bytes the patch held, it exits as one fixed-width **embedding** ready for the next stage.
 
 ## Code Implementation
 

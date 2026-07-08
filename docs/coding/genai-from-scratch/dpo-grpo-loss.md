@@ -42,6 +42,9 @@ $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log 
 
 where $y_w$ is the preferred (chosen) response and $y_l$ is the rejected response.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    DPO teaches a model which of two answers people prefer, without ever building a separate reward model. The model we're training is **π_θ**, the frozen reference it must not drift too far from is **π_ref**, and the two answers are the liked one **y_w** and the rejected one **y_l**. The gap **log π_θ(y_w|x) − log π_ref(y_w|x)** says how much more the model likes the winner than the baseline did, and we subtract the same gap for the loser to get a single preference score. Multiplying by **β** sets how hard we push that preference — a big **β** is stubborn, a small one is gentle. Passing the result through the sigmoid **σ** turns it into a yes/no question: "is the chosen answer better?" The loss then trains the model to answer "yes" confidently, and because the reward is baked into that classification, no reward model is needed.
+
 ### How GRPO Differs
 
 GRPO samples $G$ responses per prompt, scores each with a reward, and computes advantages by normalizing within the group:
@@ -49,6 +52,9 @@ GRPO samples $G$ responses per prompt, scores each with a reward, and computes a
 $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, ..., r_G\})}{\text{std}(\{r_1, ..., r_G\})}$$
 
 Then applies a clipped policy gradient (like PPO but with group-normalized advantages).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    GRPO scores several answers to the same question and compares them to each other instead of to a learned critic. For each prompt it samples **G** responses and gives each a **reward** **r_i** from a scorer. The **advantage** **Â_i** then measures how much better response *i* did than the group average — above-average answers get a positive nudge, below-average ones a negative one. Dividing by **std** rescales those nudges so they mean the same thing whether the scorer was strict or generous. That single group-normalization trick replaces PPO's expensive critic, since the group itself supplies the baseline. Finally, GRPO updates the policy using those advantages but clips the step size so the model can't lurch in one wild update.
 
 ## Code Implementation
 
@@ -498,6 +504,7 @@ if __name__ == "__main__":
 The DPO loss is binary cross-entropy on the implicit reward margin. The key quantity is:
 
 $$\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)$$
+<!-- eli5-skip: notation restatement of DPO log-ratio; covered by ELI5 in earlier section -->
 
 This is positive when the policy prefers the chosen response more than the reference does (relative to rejected). `logsigmoid` is numerically stable — it avoids computing `log(sigmoid(x))` which underflows for large negative x.
 
@@ -517,6 +524,7 @@ For autoregressive models, the log-probability of a sequence is the sum of per-t
 GRPO's key innovation: no critic network. Instead of learning a value function $V(x)$, sample $G$ responses per prompt and normalize:
 
 $$\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}$$
+<!-- eli5-skip: notation restatement of GRPO advantage; covered by ELI5 in earlier section -->
 
 This makes advantages zero-mean and unit-variance within each group, which stabilizes training without a learned baseline.
 
@@ -525,6 +533,7 @@ This makes advantages zero-mean and unit-variance within each group, which stabi
 Identical to PPO's clipped surrogate:
 
 $$L = \min\left(\rho \hat{A}, \text{clip}(\rho, 1-\epsilon, 1+\epsilon) \hat{A}\right)$$
+<!-- eli5-skip: notation restatement of PPO clipped surrogate; explained in following prose -->
 
 where $\rho = \pi_\theta / \pi_{\text{old}}$ is the importance sampling ratio. The clip prevents the policy from changing too much in one update.
 

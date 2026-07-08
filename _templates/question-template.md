@@ -39,6 +39,14 @@ Key points to cover:
 - **Cold start is a data problem, not a model problem** — you can't learn what you haven't seen. Content-based methods bridge the gap.
 - **Hybrid beats pure** — no single approach dominates across user segments. The trade-off is operational complexity vs. coverage.
 
+> **Template note — If this question uses a display equation (`$$`), add an ELI5 block after**
+> **it following the same pattern as concept-template.md:**
+>
+> ```markdown
+> ???+ eli5 "🧸 Explain Like I'm 5"
+>     Brief kid-friendly explanation of the equation in 2–5 sentences, zero math notation.
+> ```
+
 ### Code
 
 ```python

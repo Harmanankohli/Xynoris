@@ -84,6 +84,7 @@ flowchart LR
 The KV cache for a single request can be large. For a 70B model with 80 layers, 64 heads, head dim 128, and 4K context length:
 
 $$\text{KV cache size} = 2 \times 80 \times 64 \times 128 \times 4096 \times 2 \text{ bytes (FP16)} \approx 10.7 \text{ GB}$$
+<!-- eli5-skip: notation restatement -->
 
 Strategies to reduce transfer cost:
 
@@ -187,21 +188,30 @@ $$\text{FLOPS}_{\text{prefill}} \approx 2 \times n \times d_{\text{model}}^2 \ti
 
 where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, and the factor of 3 accounts for QKV projections, attention, and FFN.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that prefill does one big parallel crunch over the whole prompt, so it is limited by raw math speed. Imagine a restaurant kitchen preparing every dish at once. For a prompt of **n** tokens, each of the **L** layers multiplies every token's embedding (width **d_model**) through three big matrices — QKV projection, attention, FFN. Each multiply-add is 2 FLOPs, giving roughly **2 × n × d² × L × 3** total. A 4K-token prompt on a 70B model needs trillions of operations — which is why prefill saturates the GPU's arithmetic units and is compute-bound.
+
 **Decode memory bandwidth per token**:
 $$\text{Bytes}_{\text{decode}} = 2 \times \text{params} \times \text{bytes\_per\_param}$$
+<!-- eli5-skip: notation restatement -->
 
 Every parameter must be read from HBM for each decoded token (no reuse across tokens in the batch dimension — each token's computation reads the full weight matrix).
 
 **KV cache transfer time**:
 $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text{head}} \times n_{\text{tokens}} \times \text{bytes}}{\text{bandwidth}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The point is that shipping the KV cache between machines takes time proportional to its raw size divided by link speed. Think of moving a library between buildings: the **KV cache** is the books and the interconnect is the truck. Total cargo is the layers **L** × head shelves **n_heads** × shelf width **d_head** × number of books **n_tokens** × book size **bytes**. Divide that by the truck's speed **bandwidth** and you get the transfer time **t_transfer**. A fat pipe (RDMA at 400 Gbps) moves the library far faster than a slow van (TCP at 10 Gbps).
+
 **Prefill-decode interference (colocated)**:
 $$\text{ITL}_{\text{colocated}} = \text{ITL}_{\text{base}} + \frac{\text{FLOPS}_{\text{prefill}}}{\text{GPU FLOPS}} \times \text{prefill duration}$$
+<!-- eli5-skip: notation restatement -->
 
 The second term is the stall time imposed on in-flight decode requests by a concurrent prefill.
 
 **Optimal fleet ratio**:
 $$\frac{N_{\text{prefill}}}{N_{\text{decode}}} \approx \frac{\text{avg\_prefill\_time}}{\text{avg\_decode\_time}} \times \frac{\text{prefill\_throughput}}{\text{decode\_throughput}}$$
+<!-- eli5-skip: notation restatement -->
 
 This balances prefill and decode capacity so neither fleet becomes a bottleneck.
 

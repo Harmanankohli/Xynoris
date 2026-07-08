@@ -35,6 +35,9 @@ For a batch of $B$ positive pairs $(q_i, d_i)$, compute the similarity matrix $S
 
 $$\mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B} \log \frac{\exp(S_{ii})}{\sum_{j=1}^{B} \exp(S_{ij})}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    InfoNCE trains embeddings so each query sits closest to its own positive document. Picture a classroom where every student (**query** **q_i**) must find their matching backpack (**document** **d_i**) among a row of **B** backpacks; you score each student against every backpack to get the similarity matrix **S_ij**, divided by **τ**. The loss **L** is just a cross-entropy quiz: each student guesses which backpack is theirs, and wrong guesses are punished. The correct pair always sits on the diagonal of **S**. Because all students take the quiz together, every other backpack becomes a free **negative** example — a batch of **B** pairs yields **B²** comparisons for the price of one forward pass.
+
 Symmetrically, you can also compute the loss from the document side and average.
 
 ### Temperature Scaling
@@ -43,6 +46,9 @@ The temperature $\tau$ controls how sharp the similarity distribution is:
 - **Small τ** (e.g., 0.01): very sharp, model focuses on hardest negatives
 - **Large τ** (e.g., 1.0): smooth, all negatives contribute equally
 - **Typical range**: 0.02–0.1 for text embeddings
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The temperature **τ** is the focus knob on the whole similarity distribution. Turn **τ** way down (e.g., 0.01) and the model zooms in tight, staring only at the trickiest negatives — the ones almost mistaken for positives. Turn **τ** up (e.g., 1.0) and everything looks equally blurry, so the model spreads its attention across all negatives. In practice, text-embedding systems use a small **τ** around 0.05 so the model spends its learning energy distinguishing hard-to-tell-apart pairs. A larger **τ** makes training gentler but slower to converge on the subtle distinctions that matter.
 
 ## Code Implementation
 
@@ -491,6 +497,7 @@ Computing the loss in both directions (query→doc and doc→query) and averagin
 Temperature divides the logits before softmax:
 
 $$p_j = \frac{\exp(S_{ij}/\tau)}{\sum_k \exp(S_{ik}/\tau)}$$
+<!-- eli5-skip: notation restatement of temperature-softmax equation; covered by ELI5 in earlier section -->
 
 - Small $\tau$: softmax is peaky, loss focuses on the hardest negatives (those with highest similarity)
 - Large $\tau$: softmax is smooth, all negatives contribute more equally

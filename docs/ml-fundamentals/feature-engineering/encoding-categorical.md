@@ -43,18 +43,26 @@ Creates a binary column per category. A sample with color "blue" becomes $[0, 1,
 Replaces each category with the mean of the target variable for that category:
 
 $$\hat{x}_i = \frac{\sum_{j \in \mathcal{C}} y_j + \alpha \cdot \bar{y}}{|\mathcal{C}| + \alpha}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - **When to use:** High-cardinality categorical features (zip codes, user IDs, product SKUs). Produces a single numeric column regardless of cardinality.
 - **Risk:** Overfitting. A category with only 2 samples gets a very noisy mean. Smoothing (the $\alpha$ parameter) mitigates this.
 - **Critical:** Compute target encoding *inside* cross-validation using only the training fold's target statistics. Computing on the full dataset is severe data leakage.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The aim is to turn a category like 'product name' into a single useful number without exploding the feature count. One-hot encoding 500 products would create 500 mostly-zero columns the model could memorize as noise. **Target encoding** instead replaces each name with that product's average sales, blended toward the global average by a smoothing knob **α**. A well-populated category keeps its own average, while a rare one with two sales gets pulled toward the overall mean so a couple of lucky purchases can't fool the model. These averages must be computed inside cross-validation so test-fold targets never leak into the features.
 
 ### Frequency Encoding
 
 Replaces each category with its count or frequency:
 
 $$\hat{x}_i = \frac{\text{count}(c_i)}{n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - Simple, no target leakage. Useful when frequency correlates with the target (e.g., popular items behave differently than rare items).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Frequency encoding converts a category's popularity into a single number. You count how often each zip code appears and divide by the total rows — a code in 20% of rows simply becomes 0.20. The model now sees popularity directly, with no explosion of feature columns. For extremely high cardinality — millions of users or products — **embedding encoding** learns a short dense vector **d** per category during training, letting the model discover that similar categories should sit near each other in vector space.
 
 ### Binary Encoding
 
@@ -74,6 +82,7 @@ Learns a dense vector representation for each category via a neural network. The
 Like label encoding but with explicit ordering specified by the user:
 
 $$\{\text{low}, \text{medium}, \text{high}\} \to \{0, 1, 2\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - Use when there's a natural order. The spacing can be uniform or custom.
 
@@ -92,12 +101,14 @@ $$\{\text{low}, \text{medium}, \text{high}\} \to \{0, 1, 2\}$$
 
 1. **One-Hot Encoding:**
 $$\mathbf{e}(c_i) = [0, 0, \ldots, 1, \ldots, 0] \in \{0,1\}^k$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $c_i$: category value for sample $i$
    - $k$: number of unique categories
    - The 1 is at position corresponding to $c_i$
 
 2. **Target Encoding with Smoothing:**
 $$\hat{x}_c = \frac{n_c \cdot \bar{y}_c + \alpha \cdot \bar{y}_{\text{global}}}{n_c + \alpha}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $n_c$: number of samples in category $c$
    - $\bar{y}_c$: mean target for category $c$
    - $\bar{y}_{\text{global}}$: global mean of the target
@@ -105,11 +116,13 @@ $$\hat{x}_c = \frac{n_c \cdot \bar{y}_c + \alpha \cdot \bar{y}_{\text{global}}}{
 
 3. **Frequency Encoding:**
 $$\hat{x}_c = \frac{n_c}{N}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $n_c$: count of category $c$
    - $N$: total number of samples
 
 4. **Embedding Lookup:**
 $$\mathbf{e}_c = \mathbf{W}[c, :]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    - $\mathbf{W} \in \mathbb{R}^{k \times d}$: learned embedding matrix
    - $c$: integer index of the category
    - $d$: embedding dimension (hyperparameter)

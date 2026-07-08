@@ -44,6 +44,7 @@ Standard inference: $y = f_\theta(x)$ — frozen weights, one forward pass.
 Test-time training updates the parameters before the final prediction:
 
 $$y = f_{\theta'}(x), \quad \theta' = \theta - \eta \nabla \mathcal{L}_\text{self}(\hat{x}; \theta)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{L}_\text{self}$ is a self-supervised loss computed on the test input itself. The model generates a learning signal from the input without requiring labels.
 
@@ -149,6 +150,7 @@ There's a surprising connection: TTT with a specific choice of inner model and l
 Given an inner linear model $W$, the update rule $W \leftarrow W - \eta \nabla \|x_t - W k_t\|^2$ produces outputs that are a linear function of the inputs. The "key" $k_t$ and "query" $q_t$ emerge naturally from the gradient update structure. In the limit where the learning rate goes to zero (continuous-time gradient flow), TTT-Linear produces exactly the same output as linear attention:
 
 $$y = \frac{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T v_t}{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\phi$ is the feature map of linear attention. This means TTT layers aren't just *like* linear attention — they *are* linear attention with a specific feature map, seen through the lens of gradient descent.
 
@@ -173,6 +175,9 @@ The trade-off is clear: attention is better at *verbatim recall* (finding the ex
 
 $$\theta_{t+1} = \theta_t - \eta \nabla_{\theta_t} \mathcal{L}_\text{self}(x_t; \theta_t)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that the model updates a small state as it reads, absorbing the sequence. You are a student taking notes during a lecture. Each new slide **x_t** appears; you check how well your current notes **θ_t** explain it via the self-supervised loss **L_self**. The gradient **∇** points the direction to adjust, and a small step **η** (learning rate) nudges your notes to **θ_{t+1}**. After all slides, your notes hold the lecture's content, so later questions are answered from the notes without re-reading every slide — that is the efficiency win.
+
 The model processes input $x_t$, computes a self-supervised loss, and takes a gradient step. The updated parameters $\theta_{t+1}$ incorporate information from $x_t$.
 
 | Symbol | Meaning |
@@ -188,13 +193,17 @@ The model processes input $x_t$, computes a self-supervised loss, and takes a gr
 
 $$W_{t+1} = W_t - \eta \nabla_{W_t} \|x_t - W_t x_t\|^2$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The inner model is a linear layer **W** that learns to reconstruct the input. It maps **x_t** through **W** and back to **W x_t**; the reconstruction loss **‖x_t − W_t x_t‖²** measures the miss. The gradient says how to tweak **W** so the next reconstruction is closer, and each update **W_{t+1} = W_t − η∇** folds one more token into the weights. After the whole sequence, **W** is a compressed, constant-size summary of all tokens — unlike a KV cache that grows with length, **W** stays fixed in size.
+
 For the linear variant, the loss is simply the reconstruction error of the input through the inner linear layer.
 
 **Connection to linear attention:**
 
 $$\text{LinearAttn}(Q, K, V) \approx \phi(Q)(\phi(K)^T V)$$
 
-TTT-Linear with gradient flow recovers the same functional form, where the inner weights $W$ act as the accumulated $\phi(K)^T V$ and normalization comes from the gradient structure.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The surprising twist is that TTT-Linear is linear attention wearing a learning costume. Linear attention computes **φ(Q)(φ(K)ᵀ V)** — it folds transformed keys and values into a summary, then reads from it with queries. TTT-Linear's inner weights **W** accumulate the same key-value outer product, but via gradient descent. As the learning rate approaches zero (continuous updates), the two give identical outputs. The difference is framing: linear attention sees matrix multiplication, TTT sees learning from data. So TTT layers are not merely inspired by attention — they are a gradient-descent-flavored version of it.
 
 ## Code Implementation
 

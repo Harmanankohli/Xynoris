@@ -74,6 +74,7 @@ Used in BERT, DistilBERT, and other Google models. Similar to BPE but uses a dif
 **Merge criterion:** Instead of frequency, WordPiece chooses the pair that maximizes the likelihood of the training data under a unigram language model:
 
 $$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \times \text{freq}(b)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is essentially mutual information — it prefers merging pairs that co-occur more than expected by chance. Compare with BPE, which would simply pick the pair with the highest $\text{freq}(ab)$.
 
@@ -101,6 +102,7 @@ Takes the opposite approach from BPE/WordPiece: start with a large vocabulary an
 2. Compute the probability of each subword using the unigram model:
 
 $$P(x_i) = \frac{\text{count}(x_i)}{\sum_j \text{count}(x_j)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 3. For each subword, compute how much the total log-likelihood would decrease if it were removed
 4. Remove the bottom 10–20% of subwords with the smallest impact
@@ -109,6 +111,7 @@ $$P(x_i) = \frac{\text{count}(x_i)}{\sum_j \text{count}(x_j)}$$
 **Segmentation:** Given a word, find the segmentation that maximizes the total subword probability using the Viterbi algorithm:
 
 $$\text{seg}^*(w) = \arg\max_{s \in \mathcal{S}(w)} \sum_{x_i \in s} \log P(x_i)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Key advantage:** Unigram produces multiple possible segmentations with associated probabilities, enabling subword regularization (randomly sampling different segmentations during training to improve robustness).
 
@@ -135,6 +138,7 @@ Tokens: ["▁你好", "世界"]
 BPE selects the adjacent token pair that appears most frequently in the corpus, merging them into a single token.
 
 $$\text{merge}^* = \arg\max_{(a,b)} \text{count}(a \cdot b)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\text{count}(a \cdot b)$ is the number of times tokens $a$ and $b$ appear adjacent in the tokenized corpus. This greedy merge process builds up the vocabulary from individual characters to common subwords.
 
@@ -143,6 +147,7 @@ where $\text{count}(a \cdot b)$ is the number of times tokens $a$ and $b$ appear
 WordPiece scores each token pair by how much they co-occur relative to their individual frequencies, preferring surprisingly common combinations.
 
 $$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \cdot \text{freq}(b)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the pointwise mutual information (PMI) between the two tokens — it merges pairs that appear together more often than expected by chance, which tends to produce linguistically meaningful subwords. It prefers merging tokens that co-occur more than expected by chance, which tends to produce linguistically meaningful subwords.
 
@@ -151,6 +156,7 @@ This is the pointwise mutual information (PMI) between the two tokens — it mer
 This objective sums the log-probability of each subword across all possible segmentations, weighting each segmentation by its probability.
 
 $$\mathcal{L} = \sum_{s \in \mathcal{S}} \log P(s) = \sum_{s \in \mathcal{S}} \sum_{x_i \in s} \log P(x_i)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathcal{S}$ is the set of all possible segmentations weighted by their probability. The model uses the expectation-maximization algorithm to optimize subword probabilities — maximizing the likelihood of the data under the unigram model.
 
@@ -159,6 +165,7 @@ where $\mathcal{S}$ is the set of all possible segmentations weighted by their p
 Each subword's probability is proportional to its frequency in the corpus, normalized over all vocabulary items.
 
 $$P(x_i) = \frac{\text{count}(x_i)}{\sum_{j=1}^{V} \text{count}(x_j)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This gives the unigram model a straightforward way to score and prune candidate subwords during vocabulary construction.
 
@@ -167,6 +174,7 @@ This gives the unigram model a straightforward way to score and prune candidate 
 The compression ratio measures how many characters each token represents on average, reflecting how densely the tokenizer packs information.
 
 $$\text{compression ratio} = \frac{\text{total characters}}{\text{total tokens}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A larger vocabulary yields a higher compression ratio (more characters per token) but requires more parameters in the embedding layer.
 

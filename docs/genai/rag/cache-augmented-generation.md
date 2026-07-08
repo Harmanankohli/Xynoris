@@ -87,6 +87,9 @@ CAG shines in specific scenarios:
 | LLM generation | 1.5s | 1.5s (with cached prefix) |
 | **Total** | **~1.7s** | **~1.5s** |
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    CAG is the difference between memorizing and looking things up. Picture the exam where **CAG** has already memorized the whole textbook, so when a question comes, the answer is already in its head — no page-flipping. **RAG** instead brings the book and looks up the right page for every question, which takes a moment but works no matter how big the book is. CAG is faster because it skips the search, but it only works when the textbook is small enough to hold in memory. Once the book gets huge, you fall back to RAG and its page-flipping.
+
 CAG saves ~200ms on average. Not game-changing for a single query, but at scale it eliminates an entire infrastructure layer — no vector DB to maintain, no embedding pipeline to monitor, no chunking strategy to tune.
 
 ## When RAG Wins
@@ -143,6 +146,7 @@ Compare to equivalent RAG at 500K tokens: a RAG system retrieves ~2K tokens per 
 **Break-even analysis:**
 
 $$N_{\text{break-even}} = \frac{C_{\text{cache\_write}} + C_{\text{infra\_setup}}}{C_{\text{rag\_per\_query}} - C_{\text{cag\_per\_query}}}$$
+<!-- eli5-skip: notation restatement -->
 
 With Anthropic pricing and moderate infrastructure costs:
 - RAG infrastructure: ~$300/month (vector DB + embedding pipeline)

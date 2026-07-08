@@ -61,6 +61,7 @@ Answer based only on the context above.
 **Cosine similarity** (most common retrieval metric):
 
 $$\text{sim}(\mathbf{q}, \mathbf{d}) = \frac{\mathbf{q} \cdot \mathbf{d}}{||\mathbf{q}|| \cdot ||\mathbf{d}||}$$
+<!-- eli5-skip: notation restatement -->
 
 **Retrieval-augmented generation objective** — the model maximizes:
 
@@ -68,9 +69,13 @@ $$P(y \mid x, \mathcal{D}) = \sum_{d \in \text{top-}k} P(d \mid x) \cdot P(y \mi
 
 where $x$ is the query, $\mathcal{D}$ is the corpus, $d$ is a retrieved document, and $y$ is the generated answer. In practice we approximate this by conditioning on the top-$k$ documents.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    RAG is answering a question using books you first choose to open. Picture a trivia question and a stack of reference books: first you **pick the best k books** (retrieval), then you **read them and write your answer** (generation). The formula says the answer quality depends on both steps — how well you picked the books, written **P(d|x)**, and how well you used them, written **P(y|x,d)**. Pick the wrong books and even a great writer fails; pick the right ones but misread them and you still fail. Good RAG must get both the choosing and the using right.
+
 **Chunk relevance score** (used to evaluate retrieval):
 
 $$\text{Precision@}k = \frac{|\{\text{relevant docs in top-}k\}|}{k}$$
+<!-- eli5-skip: notation restatement -->
 
 Precision at k measures the fraction of retrieved documents that are relevant.
 

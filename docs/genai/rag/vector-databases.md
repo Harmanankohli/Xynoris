@@ -70,12 +70,14 @@ Most vector databases support **metadata filtering** — combine vector similari
 **HNSW search complexity**:
 
 $$O(\log N) \text{ per query (average case)}$$
+<!-- eli5-skip: notation restatement -->
 
 with an edge factor $M$ (number of connections per node, typically 16-64).
 
 **IVF search complexity**:
 
 $$O\left(\frac{N}{k} \cdot D + k \cdot D\right)$$
+<!-- eli5-skip: notation restatement -->
 
 where $k$ is the number of clusters searched (nprobe), $N$ is total vectors, $D$ is dimensionality.
 
@@ -83,9 +85,13 @@ where $k$ is the number of clusters searched (nprobe), $N$ is total vectors, $D$
 
 $$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A vector database finds near-neighbors fast instead of checking every item. Picture a library of a million books where you need the 10 most relevant; scanning all of them is far too slow, so **ANN** uses clever indexing like **HNSW** — a multi-layer map that jumps to nearby books in milliseconds. **Recall@k** then checks how many of the ANN's top picks match a perfect exhaustive search: out of k answers, if 9 of 10 agree, recall is 0.9. It's a thousand times faster and close enough for nearly every real use.
+
 **PQ compression ratio**: If each sub-vector is quantized to 8 bits and there are $M$ sub-vectors:
 
 $$\text{compressed size} = M \text{ bytes per vector (vs. } 4D \text{ bytes for float32)}$$
+<!-- eli5-skip: notation restatement -->
 
 Product quantization compresses vectors by encoding sub-vector residuals into compact codes.
 

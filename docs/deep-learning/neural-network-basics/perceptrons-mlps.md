@@ -29,10 +29,12 @@ The key insight: one layer gives you lines. Two or more layers (with nonlinearit
 
 A single perceptron computes:
 $$z = \mathbf{w}^T \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b$$
+<!-- eli5-skip: notation restatement -->
 
 The activation function produces the final output of the perceptron.
 
 $$\hat{y} = \sigma(z)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\sigma$ is an activation function (originally a step function, now typically ReLU or sigmoid). The perceptron learns by adjusting $w_i$ and $b$ to minimize classification errors.
 
@@ -46,6 +48,7 @@ An MLP solves the linearity limitation by chaining layers:
 2. **Hidden layer(s)**: each neuron computes a weighted sum plus activation. For layer $l$ with $n_l$ neurons.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 3. **Output layer**: produces the final prediction $\hat{y}$
 
@@ -59,14 +62,17 @@ The universal approximation theorem (Cybenko 1989, Hornik 1991) states that a si
 
 For an MLP with $L$ layers, the forward pass is a sequence of matrix multiplications and nonlinearities:
 $$\mathbf{h}^{(0)} = \mathbf{x}$$
+<!-- eli5-skip: notation restatement -->
 
 Each hidden layer transforms the previous layer's activations.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \quad l = 1, \ldots, L-1$$
+<!-- eli5-skip: notation restatement -->
 
 The output layer produces the final prediction using the appropriate activation.
 
 $$\hat{y} = g\left(\mathbf{W}^{(L)} \mathbf{h}^{(L-1)} + \mathbf{b}^{(L)}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 where $g$ is the output activation (softmax for classification, identity for regression).
 

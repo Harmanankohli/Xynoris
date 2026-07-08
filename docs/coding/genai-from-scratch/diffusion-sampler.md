@@ -37,6 +37,9 @@ $$q(x_t | x_0) = \mathcal{N}(x_t; \sqrt{\bar{\alpha}_t} x_0, (1 - \bar{\alpha}_t
 
 where $\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$ and $\alpha_s = 1 - \beta_s$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The forward process can add any chosen amount of noise to an image in a single leap. Drop a clean photo into murkier and murkier water: at step **t = 0** the water is clear and the photo is untouched. Each step stirs in more noise controlled by **ᾱ_t**, so after **t** steps the result is a blend — the original scaled by **√ᾱ_t** and pure noise scaled by **√(1 − ᾱ_t)**. When **ᾱ_t** reaches zero, only noise remains. Because the formula gives the noisy image at any **t** directly, you can jump straight there without simulating every step in between. During training you pick a random **t**, mix the image and noise that way, and ask the model to recover the noise you added.
+
 ### Cosine Schedule
 
 The cosine schedule controls how noise accumulates over time. Define $\bar{\alpha}_t$ as:
@@ -53,6 +56,9 @@ $$\mathcal{L} = \mathbb{E}_{t, x_0, \epsilon}\left[\|\epsilon - \epsilon_\theta(
 
 This is a simple denoising objective — predict the noise, not the clean image.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Training simply teaches the model to guess what noise was added. You feed it a noisy picture **x_t** and the timestep **t**, and it predicts the noise **ε_θ(x_t, t)**. You then compare that guess to the real noise **ε** you stirred in, square the gap, and average over many examples — that average is the loss **L**, a plain mean-squared error on the noise. Predicting the noise rather than the clean image is mathematically equivalent but more numerically stable, so the model learns to see through the murk at every level of noisiness.
+
 ### DDPM Sampling
 
 DDPM reverses the noising process step by step. At each step, remove a small amount of predicted noise:
@@ -61,6 +67,9 @@ $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar{
 
 Each step removes predicted noise, then re-adds a small amount of randomness for variety.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Sampling reverses the noising: start from pure noise and clean it one step at a time. Each step **x_{t-1}** peels away a thin layer of grime predicted by **ε_θ(x_t, t)**, scaled by how murky things are at time **t** through **α_t** and **ᾱ_t**. After peeling you toss in a tiny pinch of fresh randomness **σ_t · z** so different runs don't all look identical. You repeat this from **t = T** down to **t = 1**, where **σ_1 = 0** so no randomness is added and the result is fixed. Bit by bit, a coherent image emerges from static.
+
 ### DDIM Sampling
 
 DDIM reformulates the reverse step as a deterministic mapping, enabling timestep skipping:
@@ -68,6 +77,9 @@ DDIM reformulates the reverse step as a deterministic mapping, enabling timestep
 $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{t-1}} \cdot \epsilon_\theta(x_t, t)$$
 
 where $\hat{x}_0 = \frac{x_t - \sqrt{1-\bar{\alpha}_t} \cdot \epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    DDIM skips most of those cleaning steps and still yields a good image. Instead of peeling one layer at a time, it estimates the fully clean image **x̂_0** in a single guess, then blends it with just the right amount of noise for the next step. The formula mixes a share **√ᾱ_{t-1}** of that clean estimate with a share **√(1 − ᾱ_{t-1})** of the predicted noise. With no randomness injected (set **η = 0**) the same starting noise always gives the same image — fully deterministic. You can also jump from **t = 1000** to **t = 950** to **t = 900**, skipping steps to make generation 10–20× faster while keeping quality.
 
 ## Code Implementation
 
@@ -554,6 +566,7 @@ Iterates from $t=T$ to $t=1$, removing a little noise at each step. Compute the 
 DDIM rewrites the reverse process as:
 
 $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1-\bar{\alpha}_{t-1}} \cdot \hat{\epsilon}$$
+<!-- eli5-skip: notation restatement of DDIM equation; covered by ELI5 in Key Equations section -->
 
 This is deterministic when $\eta=0$, meaning you can use the same noise to get the same sample. More importantly, you can skip timesteps — use every 20th timestep instead of all 1000.
 

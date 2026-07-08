@@ -36,25 +36,31 @@ $$P(x_t | x_{<t}) = \text{softmax}(z_t / T)$$
 
 where $z_t$ are the raw logits and $T$ is the temperature. The next token is selected from this distribution.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that the model first turns its raw scores into a probability distribution, then samples from it. Each time it writes a word, it reviews everything so far (**x_<t**) and computes a score **z_t** for every candidate next word. Dividing by temperature **T** and applying softmax converts those scores into probabilities — at **T = 1** you use them as-is, crank **T** up and every word gets a fair shot, dial it down and the safest choice dominates. The model then rolls a weighted die for the next word. That single formula is the engine behind every sampling strategy; everything else just reshapes the distribution before the roll.
+
 ### Greedy Decoding
 
 Always pick the token with highest probability:
 
 $$x_t = \arg\max_v P(v | x_{<t})$$
 
-**Pros**: Deterministic, fast, reproducible.
-
-**Cons**: Gets stuck in repetition loops. Misses high-quality but lower-probability continuations.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Greedy decoding is the 'always pick the tallest stack' strategy. You look at the probability of every possible next word **v** given everything so far (**x_<t**), and grab whichever **v** has the highest **P(v | x_<t)**. No randomness, no exploration — just the best-looking option every time. It is fast and deterministic, but predictable: the model keeps choosing the same 'safe' continuation, so you often get repetitive text. It is like a student who always gives the textbook answer — correct but boring.
 
 ### Beam Search
 
 Maintain $B$ candidate sequences (beams). At each step, expand each beam by all possible next tokens, then keep the top $B$ candidates by cumulative log-probability:
 
 $$\text{score}(x_{1:t}) = \sum_{i=1}^{t} \log P(x_i | x_{<i})$$
+<!-- eli5-skip: notation restatement -->
 
 **Length normalization** (prevents bias toward short sequences):
 
 $$\text{score}_{\text{normalized}} = \frac{\sum_{i=1}^{t} \log P(x_i | x_{<i})}{t^\alpha}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to track several promising sentences at once instead of committing to one. Picture beam search keeping **B** parallel paths (beams) through a maze. At each step every beam spawns all possible next-word children, and you keep only the top **B** by total log-probability **score = Σ log P(x_i | x_<i)**. But multiplying many small probabilities penalizes long sequences, so length normalization divides the score by **t^α** (length **t**, **α** between 0.5 and 1.0) to give them a fairer shot. Otherwise the model always picks the shortest, safest sentence.
 
 where $\alpha \in [0.5, 1.0]$ is the length penalty.
 
@@ -65,6 +71,7 @@ where $\alpha \in [0.5, 1.0]$ is the length penalty.
 Reshapes the logit distribution:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
+<!-- eli5-skip: notation restatement -->
 
 - $T = 1.0$: Original distribution (no change).
 - $T \to 0$: Approaches greedy (one-hot on the max logit).
@@ -77,6 +84,9 @@ Keep only the $k$ most probable tokens, renormalize:
 
 $$P'(v) = \begin{cases} \frac{P(v)}{\sum_{v' \in \text{top-}k} P(v')} & \text{if } v \in \text{top-}k \\ 0 & \text{otherwise} \end{cases}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to keep only the most likely candidates and throw the rest away. Picture a leaderboard of the top 1,000 next words by probability. Top-k says: ignore everyone below rank **k** and redistribute their chance equally among the survivors — if **k = 50**, you keep the top 50 and give the rest zero. The problem is that **k** is fixed: when the model is 95% sure, you still lug around 49 near-zero longshots; when it is uncertain, 50 words may not be enough. Renormalization makes the survivors still sum to 1 after cutting the field.
+
 **Problem**: Fixed $k$ doesn't adapt to the distribution's shape. When the model is confident (one token has 95% probability), $k=50$ includes 49 junk tokens. When uncertain, $k=50$ might cut off reasonable options.
 
 ### Top-p (Nucleus) Sampling
@@ -84,6 +94,7 @@ $$P'(v) = \begin{cases} \frac{P(v)}{\sum_{v' \in \text{top-}k} P(v')} & \text{if
 Keep the smallest set of tokens whose cumulative probability exceeds $p$:
 
 $$V_p = \arg\min_{V' \subseteq V} |V'| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p$$
+<!-- eli5-skip: notation restatement -->
 
 **Advantage over top-k**: Adapts to the distribution. When the model is confident, the nucleus is small (maybe 1-2 tokens). When uncertain, it's larger. Common $p = 0.9$ or $p = 0.95$.
 
@@ -92,6 +103,9 @@ $$V_p = \arg\min_{V' \subseteq V} |V'| \quad \text{s.t.} \quad \sum_{v \in V'} P
 Filter tokens by a threshold relative to the top token's probability:
 
 $$V_{\text{min-p}} = \{v : P(v) \geq p_{\text{min}} \times P(v_{\text{top}})\}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to set a cutoff relative to the strongest candidate, not a fixed size. Min-p is like a height requirement that moves with the tallest kid in line. The top token has probability **P(v_top)**, and you draw the bar at **p_min × P(v_top)**; any word below it is out. If the leader has 50% and **p_min = 0.1**, the cutoff is 5%; if the leader only has 10%, the cutoff drops to 1%, keeping more options. So confident models prune aggressively and uncertain ones keep more — more intuitive than top-p because the threshold is a fraction of the leader, not an arbitrary count.
 
 If $P(v_{\text{top}}) = 0.5$ and $p_{\text{min}} = 0.1$, only tokens with $P(v) \geq 0.05$ are considered.
 
@@ -104,14 +118,19 @@ Modify logits before sampling to discourage repetition:
 **Frequency penalty**: Subtract proportional to how often the token has appeared:
 
 $$z'_v = z_v - \alpha \cdot \text{count}(v)$$
+<!-- eli5-skip: notation restatement -->
 
 **Presence penalty**: Subtract a fixed amount if the token has appeared at all:
 
 $$z'_v = z_v - \beta \cdot \mathbb{1}[\text{count}(v) > 0]$$
+<!-- eli5-skip: notation restatement -->
 
 **Repetition penalty** (another variant):
 
 $$z'_v = \begin{cases} z_v / \theta & \text{if } v \in \text{generated and } z_v > 0 \\ z_v \times \theta & \text{if } v \in \text{generated and } z_v < 0 \end{cases}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    These three are anti-repetition rules, each reshaping scores differently. The **frequency penalty** is a progressive tax: each time a word **v** appears, its score **z_v** drops by **α × count(v)** — use 'the' five times and it costs five times as much. The **presence penalty** is a flat fee: once a word has appeared at all, **z_v** drops by a fixed **β**. The **repetition penalty** instead divides already-used positive scores by **θ** (shrinking them) and multiplies negative ones by **θ** (amplifying them). All three curb repetition, but by punishing frequency, existence, or the score shape respectively.
 
 where $\theta > 1$ penalizes previously generated tokens.
 
@@ -129,6 +148,9 @@ Use a small, fast **draft model** to propose $\gamma$ tokens, then verify them w
 **Expected acceptance rate** $\alpha$ depends on draft-target agreement. Speedup:
 
 $$\text{speedup} = \frac{\gamma \cdot \alpha + 1}{\gamma / \gamma_{\text{draft}} + 1}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The formula estimates tokens gained per step versus time spent. The numerator **γ · α + 1** is the expected tokens you get: **γ** draft guesses times the acceptance rate **α**, plus one bonus from the target when all guesses pass. The denominator **γ / γ_draft + 1** is the time cost relative to normal — the draft runs **γ** tokens but is **γ_draft** times faster, so each guess costs about **1/γ_draft**. If the draft agrees 80% of the time (**α = 0.8**) and guesses 4 ahead (**γ = 4**), you net ~3.4 tokens per step for ~1.25× the cost of one — roughly a **2.7×** speedup.
 
 In practice, 2-3x speedup with $\gamma = 4-5$.
 
@@ -148,19 +170,29 @@ Force the output to conform to a grammar or JSON schema:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The core idea is that dividing scores by **T** controls how sharply the model commits. Think of a voting board where each candidate **v** has a score **z_v**. At **T = 0.5** the scores are magnified and the winner dominates (confident, deterministic); at **T = 1.0** it is the natural race; at **T = 2.0** scores compress and longshots get a real chance (creative, random). Softmax then turns these scaled scores into vote shares that sum to 1. The temperature knob tunes the spectrum from 'play it safe' to 'take a risk.'
+
 **Top-p nucleus selection**:
 
 $$V_p = \arg\min_{V'} \left| V' \right| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p, \quad V' = \{v : P(v) \geq P(v_{k})\}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to keep only the smallest set of top words whose combined probability reaches a target. Imagine a talent show where judges rank contestants by score. Top-p says: keep adding contestants until their combined scores hit **p**% of the total (say 90%), then cut the rest. If one contestant already has 95%, only they make the cut; if scores are spread, many qualify. So the nucleus shrinks when the model is confident and grows when it is unsure — top-p = 0.9 means 'consider only tokens covering 90% of the probability.'
 
 **Speculative decoding acceptance probability**:
 
 $$P(\text{accept token } x) = \min\left(1, \frac{P_{\text{target}}(x)}{P_{\text{draft}}(x)}\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that a fast draft model proposes answers a slower teacher verifies, and verification keeps the teacher's distribution exact. Picture a fast student (draft) guessing quiz answers while the teacher (target) checks each. If the teacher would also have given **x** — with probability **P_draft(x)** and **P_target(x)** — the answer is accepted; if the teacher is less confident, you accept with probability **P_target/P_draft**; if they disagree, you reject and resample. This guarantees the final answers follow the teacher's distribution exactly — the draft only speeds things up, never changes quality.
+
 **Expected tokens per speculative step**:
 
 $$\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
 
-where $\alpha$ is the per-token acceptance rate and $\gamma$ is the speculation length.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The math is just a geometric series of accept-or-reject coin flips. Suppose you guess **γ** tokens ahead and each is accepted with probability **α** — like flipping a biased coin **γ** times and counting heads before the first tail. With **α = 0.8** and **γ = 4** you average about 3.4 accepted tokens per step instead of 1. The formula **(1 − α^{γ+1}) / (1 − α)** sums that series: each extra guess adds **α^k** expected tokens, so higher acceptance or longer windows yield more free tokens per step.
 
 ## Comparison Table
 

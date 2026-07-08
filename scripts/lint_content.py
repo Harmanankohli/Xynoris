@@ -340,6 +340,212 @@ def check_equation_prose(filepath: Path, text: str) -> list[Issue]:
     return issues
 
 
+# ══════════════════════════════════════════════
+# ELI5 checks (opt-in via --eli5)
+# ══════════════════════════════════════════════
+
+# Regex for display math opening/closing lines
+_DISPLAY_MATH_OPEN_RE = re.compile(r"^\s*\$\$")
+_DISPLAY_MATH_CLOSE_RE = re.compile(r"\$\$\s*$")
+
+# Regex for eli5 admonition marker
+_ELI5_MARKER_RE = re.compile(r"^\s*\?\?\?\+\s+eli5\s+\"(.*)\"\s*$")
+# Regex for eli5-skip HTML comment
+_ELI5_SKIP_RE = re.compile(r"^\s*<!--\s*eli5-skip\s*:\s*(.*?)\s*-->\s*$")
+# Regex for headings (## or ###)
+_HEADING_RE = re.compile(r"^(#{2,3})\s+")
+# Regex for LaTeX commands inside block content
+_LATEX_CMD_RE = re.compile(r"\\[a-zA-Z]+")
+
+
+def check_eli5(filepath: Path, text: str) -> list[Issue]:
+    """Check ELI5 coverage and block format."""
+    issues: list[Issue] = []
+    rel = filepath.relative_to(DOCS_DIR)
+
+    _, body = parse_frontmatter(text)
+    lines = body.split("\n")
+
+    # ── Phase 1: Find all equation positions, section boundaries,
+    #    eli5 blocks, and skip comments ──────────────────────────
+
+    # Each entry: (line_index, section_name)
+    equations: list[tuple[int, str]] = []
+    # Each entry: line_index where ???+ eli5 marker was found
+    eli5_blocks: list[int] = []
+    # Each entry: (line_index of closing $$, reason)
+    skip_comments: list[tuple[int, str]] = []
+
+    current_section = ""
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+
+        # Track headings
+        heading_match = _HEADING_RE.match(line)
+        if heading_match:
+            current_section = line.strip()
+
+        # Skip code blocks
+        if line.strip().startswith("```"):
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                i += 1
+            i += 1
+            continue
+
+        # Find display equations
+        if _DISPLAY_MATH_OPEN_RE.search(line) and "$$" in line:
+            stripped = line.strip()
+            if stripped.count("$$") == 2 and stripped.startswith("$$"):
+                # Single-line equation $$...$$
+                eq_line = i
+                # Check for eli5-skip on the next line
+                if i + 1 < len(lines):
+                    skip_match = _ELI5_SKIP_RE.match(lines[i + 1])
+                    if skip_match:
+                        reason = skip_match.group(1).strip()
+                        skip_comments.append((eq_line, reason))
+                        i += 1  # skip the comment line
+                equations.append((eq_line, current_section))
+            else:
+                # Multi-line: find closing $$
+                eq_line = i
+                eq_close = i
+                for j in range(i + 1, min(i + 50, len(lines))):
+                    if "$$" in lines[j]:
+                        eq_close = j
+                        break
+                # Check for eli5-skip after the closing $$
+                if eq_close + 1 < len(lines):
+                    skip_match = _ELI5_SKIP_RE.match(lines[eq_close + 1])
+                    if skip_match:
+                        reason = skip_match.group(1).strip()
+                        skip_comments.append((eq_line, reason))
+                        i = eq_close + 1  # skip the comment line
+                equations.append((eq_line, current_section))
+                i = eq_close
+            i += 1
+            continue
+
+        # Find ELI5 markers
+        eli5_match = _ELI5_MARKER_RE.match(line)
+        if eli5_match:
+            eli5_blocks.append(i)
+            # Validate title
+            title = eli5_match.group(1).strip()
+            if title != "\U0001f9f8 Explain Like I'm 5":
+                    issues.append(Issue(str(rel), "eli5",
+                                        f"Line {i + 1}: ELI5 block has wrong title: '{title}' "
+                                        f"(expected '\"\\U0001f9f8 Explain Like I\\'m 5\"')"))
+
+            # Check body: must have 4-space-indented content
+            block_body_lines = []
+            k = i + 1
+            while k < len(lines) and (lines[k].startswith("    ") or lines[k].strip() == ""):
+                block_body_lines.append(lines[k])
+                k += 1
+
+            if not block_body_lines or all(l.strip() == "" for l in block_body_lines):
+                issues.append(Issue(str(rel), "eli5",
+                                    f"Line {i + 1}: ELI5 block has no indented body content"))
+            else:
+                body_text = "\n".join(l for l in block_body_lines if l.strip())
+                # Check for math/jargon in body
+                body_clean = "\n".join(block_body_lines)
+                if "$" in body_clean:
+                    issues.append(Issue(str(rel), "eli5",
+                                        f"Line {i + 1}: ELI5 block contains '$' (math notation not allowed)"))
+                if r"\\(" in body_clean:
+                    issues.append(Issue(str(rel), "eli5",
+                                        f"Line {i + 1}: ELI5 block contains '\\(' (inline math not allowed)"))
+                if _LATEX_CMD_RE.search(body_clean):
+                    issues.append(Issue(str(rel), "eli5",
+                                        f"Line {i + 1}: ELI5 block contains backslash-LaTeX commands"))
+
+                # Count words
+                wc = len(body_text.split())
+                if wc > 250:
+                    issues.append(Issue(str(rel), "eli5",
+                                        f"Line {i + 1}: ELI5 block has {wc} words (max 250)"))
+
+                # Count sentences
+                sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body_text) if s.strip()]
+                if len(sentences) > 12:
+                    issues.append(Issue(str(rel), "eli5",
+                                        f"Line {i + 1}: ELI5 block has {len(sentences)} sentences (max 12)"))
+
+            i = k
+            continue
+
+        i += 1
+
+    # ── Phase 2: Validate skip comments have non-empty reason ──
+    for eq_line, reason in skip_comments:
+        if not reason:
+            issues.append(Issue(str(rel), "eli5",
+                                f"Line {eq_line + 1}: eli5-skip comment has empty reason"))
+
+    # ── Phase 3: Check coverage ─────────────────────────────────
+    # Walk through sections. Within the current section, track uncovered equations
+    # and match them to ELI5 blocks or skip comments.
+
+    # Build a map: eq_index -> whether it's covered by a skip comment
+    eq_has_skip = {eq_line: False for (eq_line, _) in equations}
+    for eq_line, _ in skip_comments:
+        eq_has_skip[eq_line] = True
+
+    # For coverage, we need to match ELI5 blocks to equations within the same section
+    # Build a list of all "events" sorted by line: equations, eli5 blocks, section changes
+    class Event:
+        def __init__(self, line: int, kind: str, section: str, data=None):
+            self.line = line
+            self.kind = kind  # "eq", "eli5", "section"
+            self.section = section
+            self.data = data
+
+    events: list[Event] = []
+    for eq_line, section in equations:
+        events.append(Event(eq_line, "eq", section))
+    for eli5_line in eli5_blocks:
+        events.append(Event(eli5_line, "eli5", ""))
+    events.sort(key=lambda e: e.line)
+
+    # Track uncovered equations in the current section
+    uncovered_eqs: list[int] = []  # line numbers of uncovered equations
+    last_section = ""
+
+    for event in events:
+        if event.kind == "section":
+            last_section = event.section
+
+        if event.kind == "eq":
+            eq_line = event.line
+            if not eq_has_skip.get(eq_line, False):
+                uncovered_eqs.append(eq_line)
+
+        if event.kind == "eli5":
+            # This ELI5 block covers up to 3 most recent uncovered equations
+            if len(uncovered_eqs) > 3:
+                # Only the 3 most recent are covered by this block
+                for eq_line in uncovered_eqs[:-3]:
+                    issues.append(Issue(str(rel), "eli5",
+                                        f"Line {eq_line + 1}: display equation not covered by any ELI5 block "
+                                        f"or eli5-skip comment"))
+                uncovered_eqs = uncovered_eqs[-3:]
+            # Clear covered equations
+            uncovered_eqs = []
+
+    # Any remaining uncovered equations
+    for eq_line in uncovered_eqs:
+        issues.append(Issue(str(rel), "eli5",
+                            f"Line {eq_line + 1}: display equation not covered by any ELI5 block "
+                            f"or eli5-skip comment"))
+
+    return issues
+
+
 # ──────────────────────────────────────────────
 # Main
 # ──────────────────────────────────────────────
@@ -352,9 +558,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Xynoris content linter.")
     parser.add_argument("--style", action="store_true",
                         help="Run style checks (banned phrases, TL;DR length, equation prose)")
+    parser.add_argument("--eli5", nargs="*", default=None,
+                        help="Run ELI5 checks on specified files (or all files if none given)")
+    parser.add_argument("--no-eli5", action="store_true",
+                        help="Skip ELI5 checks (opt out)")
     args, _ = parser.parse_known_args()
 
-    files = collect_markdown_files(DOCS_DIR)
+    if args.eli5 is not None:
+        # Specific files or all files
+        if args.eli5:
+            files = [Path(f).resolve() for f in args.eli5]
+        else:
+            files = collect_markdown_files(DOCS_DIR)
+    else:
+        files = collect_markdown_files(DOCS_DIR)
+
     all_issues: list[Issue] = []
 
     active_checks: list[tuple[str, Any]] = [
@@ -370,6 +588,9 @@ def main() -> int:
             ("style-tldr-length", check_tldr_length),
             ("style-equation-prose", check_equation_prose),
         ]
+
+    if not args.no_eli5:
+        active_checks.append(("eli5", check_eli5))
 
     for filepath in files:
         text = filepath.read_text(encoding="utf-8")

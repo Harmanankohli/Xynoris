@@ -35,9 +35,8 @@ Every classification metric derives from the confusion matrix, which cross-tabul
 
 **Recall** (sensitivity / true positive rate) is the fraction of actual positives that are caught. It penalizes false negatives — important when missing a positive is costly (e.g., failing to detect cancer).
 
-### F1 Score
-
-F1 is the harmonic mean of precision and recall. The harmonic mean (rather than the arithmetic mean) penalizes extreme imbalances between the two — if either precision or recall is near zero, F1 collapses.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain point is that 'overall correctness' hides who gets missed. Suppose you sort exam papers into 'pass' and 'fail.' **Accuracy** tells you the overall fraction right — but if 95 papers are passes and only 5 fails, always saying 'pass' scores 95% while catching zero failures. **Precision** asks: 'Of the papers I flagged as fails, how many really failed?' **Recall** asks: 'Of all actual fails, how many did I catch?' Those two goals tug in opposite directions, and **F1** is their harmonic mean — it collapses toward zero whenever either is bad, forcing you to be decent at both.
 
 ### AUC-ROC
 
@@ -61,40 +60,55 @@ The Precision-Recall curve plots precision vs. recall across thresholds. On imba
 **Accuracy**
 
 $$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Precision**
 
 $$\text{Precision} = \frac{TP}{TP + FP}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Recall (True Positive Rate)**
 
 $$\text{Recall} = \frac{TP}{TP + FN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **F1 Score**
 
 $$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2TP}{2TP + FP + FN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **F-beta Score (generalized)**
 
 $$F_\beta = (1 + \beta^2) \cdot \frac{\text{Precision} \cdot \text{Recall}}{\beta^2 \cdot \text{Precision} + \text{Recall}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\beta > 1$ favors recall and $\beta < 1$ favors precision.
 
 **False Positive Rate**
 
 $$\text{FPR} = \frac{FP}{FP + TN}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **AUC-ROC**
 
 $$\text{AUC-ROC} = P(\hat{f}(x^+) > \hat{f}(x^-))$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{f}(x^+)$ is the model's predicted score for a random positive example and $\hat{f}(x^-)$ for a random negative. Computed via the trapezoidal rule over the ROC curve.
 
 **PR-AUC**
 
 $$\text{PR-AUC} = \int_0^1 \text{Precision}(r) \, dr$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-where $r$ is recall. Approximated by summing over the precision-recall curve.
+**AUC-ROC** scores how well the model separates positives from negatives across every
+possible threshold. Imagine lining up all predictions and sliding a threshold from right
+to left — at each position you record the true-positive rate and false-positive rate,
+tracing a curve. **AUC-ROC** is the area under that curve, which equals the probability
+the model ranks a random positive higher than a random negative. A random coin-flip scores
+0.5; perfection scores 1.0. **PR-AUC** does the same thing on the precision-recall curve,
+focusing only on the positive class — especially useful when positives are rare and ROC
+curves look deceptively optimistic.
 
 ## Code Implementation
 

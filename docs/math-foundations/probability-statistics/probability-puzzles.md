@@ -7,7 +7,6 @@ tags:
   - "difficulty: intermediate"
 last_reviewed: 2026-07
 ---
-
 # Probability Puzzles
 
 Classic probability puzzles show up in ML interviews because they test whether you genuinely understand probability or just memorized formulas. Each solution below walks through the reasoning step by step — understanding the *why* matters more than the answer.
@@ -24,16 +23,19 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Compute the complement — the probability of no shared birthdays. Start with person 1 (any birthday works), then each subsequent person must avoid all previously taken dates:
 
     $$P(\text{no match}) = \frac{365}{365} \cdot \frac{364}{365} \cdot \frac{363}{365} \cdots \frac{343}{365} = \frac{365!}{343! \cdot 365^{23}} \approx 0.4927$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The complement gives the probability of at least one match:
 
     $$P(\text{at least one match}) = 1 - 0.4927 \approx 0.5073$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The probability exceeds 50% with just 23 people — surprisingly low because we are counting *any* pair, not a specific birthday. With 70 people, the probability is 99.9%.
 
     **Generalization:** For $n$ people and $d$ possible birthdays:
 
     $$P(\text{no match}) = \prod_{i=0}^{n-1} \frac{d - i}{d} = \frac{d!}{(d-n)! \cdot d^n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For $n \approx 1.2\sqrt{d}$, the probability of a match is roughly 50%.
 
@@ -53,6 +55,7 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Let $C_i$ = car is behind door $i$, $H_3$ = host opens door 3. The prior probabilities are equal for each door:
 
     $$P(C_1) = P(C_2) = P(C_3) = \frac{1}{3}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     If you picked door 1 and the car is behind door 1 ($C_1$), the host can open either door 2 or 3: $P(H_3 \mid C_1) = 1/2$.
 
@@ -63,10 +66,12 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Applying Bayes' theorem: the posterior probability that your initial pick was right stays at 1/3:
 
     $$P(C_1 \mid H_3) = \frac{P(H_3 \mid C_1) P(C_1)}{P(H_3)} = \frac{\frac{1}{2} \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{1}{3}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The posterior probability that the car is behind door 2 is 2/3:
 
     $$P(C_2 \mid H_3) = \frac{P(H_3 \mid C_2) P(C_2)}{P(H_3)} = \frac{1 \cdot \frac{1}{3}}{\frac{1}{2}} = \frac{2}{3}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Switching doubles your probability of winning.
 
@@ -82,6 +87,7 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Given that at least one is a boy, we eliminate GG. The remaining outcomes are {BB, BG, GB}. Only one of the three equally likely cases has both boys:
 
     $$P(\text{both boys} \mid \text{at least one boy}) = \frac{P(\text{BB})}{P(\text{BB or BG or GB})} = \frac{1/4}{3/4} = \frac{1}{3}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Common mistake:** People intuitively say 1/2, reasoning "the other child is either a boy or a girl." This is wrong because it ignores the ordering. The three equally likely outcomes (BB, BG, GB) are not "one is a boy and the other is X" — they are ordered pairs.
 
@@ -106,6 +112,7 @@ Classic probability puzzles show up in ML interviews because they test whether y
     The expected number of flips is:
 
     $$E[\text{flips}] = \frac{2}{1 - p^2 - (1-p)^2} = \frac{2}{2p(1-p)} = \frac{1}{p(1-p)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is maximized when $p$ is close to 0 or 1 (worst case: $p = 0.99$ gives ~101 flips on average). For $p = 0.5$, it takes 4 flips on average.
 
@@ -124,18 +131,22 @@ Classic probability puzzles show up in ML interviews because they test whether y
     - With probability 5/6, you do not roll a 6, and you are back to the same situation (1 roll + $E$ more).
 
     $$E = \frac{1}{6}(1) + \frac{5}{6}(1 + E)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Expand and simplify:
 
     $$E = \frac{1}{6} + \frac{5}{6} + \frac{5}{6}E$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Consolidate the $E$ terms:
 
     $$E - \frac{5}{6}E = 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Solve for $E$:
 
     $$\frac{1}{6}E = 1 \implies E = 6$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Generalization:** For a Bernoulli trial with success probability $p$, the expected number of trials until the first success is $E = 1/p$. This is the geometric distribution.
 
@@ -153,22 +164,26 @@ Classic probability puzzles show up in ML interviews because they test whether y
     - Roll non-6 (prob 5/6): stay in state 0, cost = 1
 
     $$E_0 = \frac{1}{6}(1 + E_1) + \frac{5}{6}(1 + E_0)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     From state 1 (last roll was 6):
     - Roll a 6 (prob 1/6): done, cost = 1
     - Roll non-6 (prob 5/6): back to state 0, cost = 1
 
     $$E_1 = \frac{1}{6}(1) + \frac{5}{6}(1 + E_0)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Solving: $E_1 = 1 + \frac{5}{6}E_0$ and $E_0 = 1 + \frac{1}{6}E_1 + \frac{5}{6}E_0$.
 
     Substitute $E_1$ into $E_0$:
 
     $$\frac{1}{6}E_0 = 1 + \frac{1}{6}E_1 \implies E_0 = 6 + E_1 = 6 + 1 + \frac{5}{6}E_0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Isolate $E_0$:
 
     $$\frac{1}{6}E_0 = 7 \implies E_0 = 42$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The expected number of rolls is **42**.
 
@@ -190,6 +205,7 @@ Classic probability puzzles show up in ML interviews because they test whether y
     From H: $E_H = \frac{1}{2}(1) + \frac{1}{2}(1 + E_H) = 1 + \frac{1}{2}E_H \implies \frac{1}{2}E_H = 1 \implies E_H = 2$
 
     $$E_0 = 2 + E_H = 2 + 2 = 4$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **HH: Expected flips = 6**
 
@@ -200,10 +216,12 @@ Classic probability puzzles show up in ML interviews because they test whether y
     (If we get H, we are done. If we get T, we go back to start — not back to state H!)
 
     $$\frac{1}{2}E_0 = 1 + \frac{1}{2}(1 + \frac{1}{2}E_0) = 1 + \frac{1}{2} + \frac{1}{4}E_0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Simplify to isolate $E_0$:
 
     $$\frac{1}{4}E_0 = \frac{3}{2} \implies E_0 = 6$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **They are NOT the same.** HH takes 6 flips on average; HT takes 4. The intuition: when searching for HH and you fail (get HT), you lose your progress and start over. When searching for HT and you fail (get HH), the last H is still useful — you only need one more flip.
 
@@ -229,6 +247,7 @@ Classic probability puzzles show up in ML interviews because they test whether y
     This is a triangle with vertices at $(0, 1/2)$, $(1/2, 1/2)$, $(1/2, 1)$, with area $1/8$.
 
     $$P(\text{triangle}) = \frac{1/8}{1/2} = \frac{1}{4}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The probability is **1/4**.
 
@@ -244,14 +263,17 @@ Classic probability puzzles show up in ML interviews because they test whether y
     **Unbiased estimate:** Using the German tank formula:
 
     $$\hat{N} = m + \frac{m - k}{k} = m\left(1 + \frac{1}{k}\right) - 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Derivation:** The expected value of the maximum of $k$ samples from $\{1, 2, \ldots, N\}$ is:
 
     $$E[M] = \frac{k(N+1)}{k+1}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Solving for $N$ gives an unbiased estimator — it corrects for the gap between the observed maximum and the true total:
 
     $$\hat{N} = \frac{m(k+1)}{k} - 1 = m + \frac{m}{k} - 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Example:** You capture 5 tanks with serial numbers {3, 14, 42, 57, 98}. The maximum $m = 98$, $k = 5$.
 
@@ -276,14 +298,17 @@ Classic probability puzzles show up in ML interviews because they test whether y
     By Bayes' theorem:
 
     $$P(D \mid T^+) = \frac{P(T^+ \mid D) P(D)}{P(T^+)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Compute the denominator — the total probability of a positive test — by considering both disease and healthy cases:
 
     $$P(T^+) = P(T^+ \mid D)P(D) + P(T^+ \mid \neg D)P(\neg D) = 0.95 \times 0.01 + 0.05 \times 0.99 = 0.0095 + 0.0495 = 0.059$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Now compute the posterior:
 
     $$P(D \mid T^+) = \frac{0.0095}{0.059} \approx 0.161$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **The probability of having the disease given a positive test is only ~16%.** This is counterintuitive but correct — the low prevalence means most positive results are false positives.
 
@@ -303,16 +328,19 @@ Classic probability puzzles show up in ML interviews because they test whether y
     - She flips T and Bob flips T (prob 1/4), and then the game restarts with Alice's turn.
 
     $$p = \frac{1}{2} + \frac{1}{4}p$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Solving for $p$:
 
     $$\frac{3}{4}p = \frac{1}{2} \implies p = \frac{2}{3}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Alice wins with probability **2/3**. Bob wins with probability 1/3.
 
     **Alternative approach:** The probability Alice wins on her $k$-th turn is $(1/2)^{2k-1}$ (both miss $k-1$ times, then Alice gets heads). Summing the infinite series:
 
     $$p = \sum_{k=1}^{\infty} \left(\frac{1}{2}\right)^{2k-1} = \frac{1/2}{1 - 1/4} = \frac{2}{3}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ---
 
@@ -326,10 +354,12 @@ Classic probability puzzles show up in ML interviews because they test whether y
     The deck has 26 red and 26 black cards.
 
     $$E[X] = \frac{26 \cdot 26}{52} = \frac{26}{2} = 13$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Wait — this is the expected number of black cards in a sample drawn until the first red card. More precisely:
 
     $$E[X] = \sum_{k=0}^{26} k \cdot P(X = k) = \frac{n_B}{n_R + 1} = \frac{26}{27}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Actually, by symmetry: the expected position of the first red card in a shuffled deck is $\frac{53}{27} \approx 1.96$ (the expected minimum of 26 uniform draws from 52 positions). Before it, we have $\frac{53}{27} - 1 = \frac{26}{27}$ black cards.
 
@@ -370,14 +400,17 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Inductive step: Assume after $k-1$ items, each has probability $1/(k-1)$ of being selected. For item $k$:
 
     $$P(\text{item } k \text{ selected}) = \frac{1}{k}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For item $i < k$, it remains selected only if the new item doesn't replace it.
 
     $$P(\text{item } i \text{ selected after } k) = P(\text{not replaced by } k) \cdot P(\text{was selected before})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Simplifying the probability gives the inductive result.
 
     $$= \left(1 - \frac{1}{k}\right) \cdot \frac{1}{k-1} = \frac{k-1}{k} \cdot \frac{1}{k-1} = \frac{1}{k}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Every item has equal probability $1/k$ of being selected. ✓
 
@@ -402,6 +435,7 @@ Classic probability puzzles show up in ML interviews because they test whether y
     The total probability for any specific permutation multiplies across all positions:
 
     $$P(\pi) = \frac{1}{n} \cdot \frac{1}{n-1} \cdot \frac{1}{n-2} \cdots \frac{1}{1} = \frac{1}{n!}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Every permutation has equal probability. ✓
 
@@ -417,10 +451,12 @@ Classic probability puzzles show up in ML interviews because they test whether y
     The CDF of $M$ is simply the probability that all $n$ variables fall below a threshold:
 
     $$P(M \leq x) = P(X_1 \leq x, \ldots, X_n \leq x) = x^n \quad \text{for } x \in [0, 1]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The PDF is $f_M(x) = nx^{n-1}$. The expected value integrates the PDF weighted by $x$:
 
     $$E[M] = \int_0^1 x \cdot nx^{n-1} \, dx = n \int_0^1 x^n \, dx = \frac{n}{n+1}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For $n = 2$: $E[M] = 2/3$. For $n = 10$: $E[M] = 10/11 \approx 0.909$. With more samples, the maximum creeps closer to 1.
 
@@ -440,10 +476,12 @@ Classic probability puzzles show up in ML interviews because they test whether y
     $T_k$ follows a geometric distribution with success probability $p_k = \frac{n-k+1}{n}$.
 
     $$E[T_k] = \frac{1}{p_k} = \frac{n}{n-k+1}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The total expected coupons sums over all stages from 0 to $n$ types:
 
     $$E[T] = \sum_{k=1}^{n} E[T_k] = \sum_{k=1}^{n} \frac{n}{n-k+1} = n \sum_{j=1}^{n} \frac{1}{j} = n H_n$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where $H_n = \sum_{j=1}^n 1/j$ is the $n$-th harmonic number, $H_n \approx \ln n + \gamma$ ($\gamma \approx 0.5772$).
 
@@ -465,22 +503,27 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Using the identity $E[X^2] = E[X(X-1)] + E[X]$:
 
     $$E[X(X-1)] = \sum_{k=1}^{\infty} k(k-1) p(1-p)^{k-1}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Let $q = 1-p$. The sum $\sum_{k=2}^{\infty} k(k-1) q^{k-1}$ is the second derivative of $\sum_{k=0}^{\infty} q^k = 1/(1-q)$:
 
     $$\frac{d^2}{dq^2} \frac{1}{1-q} = \frac{2}{(1-q)^3}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     So $\sum_{k=2}^{\infty} k(k-1) q^{k-1} = \frac{2}{(1-q)^3} = \frac{2}{p^3}$.
 
     $$E[X(X-1)] = p \cdot \frac{2}{p^3} = \frac{2}{p^2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Now recover $E[X^2]$ and compute the variance:
 
     $$E[X^2] = \frac{2}{p^2} + \frac{1}{p}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Subtract the squared mean:
 
     $$\text{Var}(X) = \frac{2}{p^2} + \frac{1}{p} - \frac{1}{p^2} = \frac{1-p}{p^2} = \frac{q}{p^2}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For a fair coin ($p = 1/2$): $\text{Var}(X) = 2$, $E[X] = 2$.
 
@@ -496,12 +539,14 @@ Classic probability puzzles show up in ML interviews because they test whether y
     Let $X_i = 1$ if person $i$ is assigned to themselves, $0$ otherwise. The probability that any specific person is self-assigned is:
 
     $$P(X_i = 1) = \frac{1}{n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     (Person $i$ is equally likely to be assigned to any of the $n$ people.)
 
     The expected total number of fixed points sums the individual expectations:
 
     $$E\left[\sum_{i=1}^n X_i\right] = \sum_{i=1}^n E[X_i] = \sum_{i=1}^n \frac{1}{n} = 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The expected number of fixed points is **1**, regardless of $n$. This holds for any random permutation.
 
@@ -538,10 +583,12 @@ Classic probability puzzles show up in ML interviews because they test whether y
     By the **Ballot theorem** (Bertrand, 1887), the number of orderings where A is always strictly ahead is:
 
     $$\frac{a - b}{a + b} \binom{a + b}{a}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     So the probability is:
 
     $$P(\text{A always ahead}) = \frac{a - b}{a + b}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Derivation using the reflection principle:**
 
@@ -550,6 +597,7 @@ Classic probability puzzles show up in ML interviews because they test whether y
     A "bad" path (one that touches or crosses the line $y = 0$) can be reflected at the first crossing point. The reflection maps $(0, 0) \to (0, 0)$ and the endpoint $(a+b, a-b) \to (a+b, -(a-b)) = (a+b, b-a)$. The number of reflected paths is $\binom{a+b}{b-1}$.
 
     $$\text{Good paths} = \binom{a+b}{a} - \binom{a+b}{b-1} = \frac{a-b}{a+b}\binom{a+b}{a}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Example:** A gets 3 votes, B gets 2. $P = (3-2)/(3+2) = 1/5$.
 

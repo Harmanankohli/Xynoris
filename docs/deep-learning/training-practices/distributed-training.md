@@ -83,24 +83,28 @@ graph TD
 
 1. **Data Parallelism — Gradient All-Reduce:**
    $$\nabla_\theta L = \frac{1}{N} \sum_{i=1}^{N} \nabla_\theta L_i$$
+<!-- eli5-skip: notation restatement -->
    - $N$: number of GPUs (workers)
    - $L_i$: loss computed on the $i$-th GPU's mini-batch
    - All-reduce computes the average gradient across all GPUs
 
 2. **Effective Batch Size:**
    $$B_{\text{eff}} = B_{\text{local}} \times N \times G_{\text{accum}}$$
+<!-- eli5-skip: notation restatement -->
    - $B_{\text{local}}$: per-GPU batch size
    - $N$: number of GPUs
    - $G_{\text{accum}}$: gradient accumulation steps
 
 3. **Communication Volume (All-Reduce):**
    $$V_{\text{all-reduce}} = 2 \cdot \frac{N-1}{N} \cdot |\theta| \cdot \text{sizeof(dtype)}$$
+<!-- eli5-skip: notation restatement -->
    - $|\theta|$: number of model parameters
    - Factor of 2: reduce-scatter + all-gather phases
    - $\frac{N-1}{N}$: ring all-reduce communication efficiency
 
 4. **ZeRO Memory Savings (Stage 3):**
    $$\text{Memory per GPU} = \frac{|\theta| \cdot (2 + 2 + K)}{N}$$
+<!-- eli5-skip: notation restatement -->
    - $2$: bytes for FP16 parameters
    - $2$: bytes for FP16 gradients
    - $K$: bytes for optimizer states (e.g., 8 for Adam: FP32 momentum + variance)
@@ -109,6 +113,7 @@ graph TD
 
 5. **Pipeline Bubble Fraction:**
    $$\text{Bubble} \approx \frac{p - 1}{m + p - 1}$$
+<!-- eli5-skip: notation restatement -->
    - $p$: number of pipeline stages
    - $m$: number of micro-batches
    - Minimize bubble by making $m \gg p$

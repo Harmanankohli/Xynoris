@@ -89,11 +89,15 @@ $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, \ldots, r_G\})}{\text{std}(\{r_1, \
 
 That's it. The group mean is the baseline. No value network needed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The trick is to grade an answer by its siblings, not in isolation. For each prompt we sample **G** completions from the current policy and give each a reward **r_i**. The advantage then subtracts the group's mean from **r_i** and divides by the group's spread, so a 9 among siblings averaging 5 gets a strong positive nudge while a 3 gets pushed down. Because the baseline is just the group itself, there's no value network to train — cheaper, more stable, and it adapts to how hard each prompt is.
+
 ### The Full GRPO Loss
 
 The GRPO loss combines clipped policy gradient with KL regularization against the reference policy.
 
 $$\mathcal{L}_{\text{GRPO}}(\theta) = -\frac{1}{G} \sum_{i=1}^{G} \left[ \min\left( \frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)} \hat{A}_i, \ \text{clip}\left(\frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)}, 1-\epsilon, 1+\epsilon\right) \hat{A}_i \right) - \beta \, D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where:
 - $\pi_\theta$ is the current policy, $\pi_{\text{old}}$ is the policy that generated the samples
@@ -104,11 +108,15 @@ where:
 
 The KL term prevents the policy from drifting too far from the reference model, maintaining language quality and preventing collapse.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This loss lets the model improve while holding on to two guardrails. The clipping term caps how far the new policy can stray from the old one on any single token, so one bad step can't wreck everything. The **KL** penalty pulls the whole policy back toward a frozen reference **π_ref**, keeping it from drifting into gibberish. Layered on top, the group-relative advantage from before decides which tweaks survive: a change that beats the group average is kept, one that does worse is discouraged. Together the guardrails let the model explore safely instead of lurching into nonsense.
+
 ### Token-Level Decomposition
 
 In practice, the loss is computed per-token:
 
 $$\mathcal{L}_{\text{GRPO}}(\theta) = -\frac{1}{G} \sum_{i=1}^{G} \frac{1}{|y_i|} \sum_{t=1}^{|y_i|} \left[ \min\left( \rho_t \hat{A}_i, \ \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon) \hat{A}_i \right) - \beta \, \text{KL}_t \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $\rho_t = \frac{\pi_\theta(y_{i,t}|x, y_{i,<t})}{\pi_{\text{old}}(y_{i,t}|x, y_{i,<t})}$ is the per-token probability ratio.
 
@@ -177,6 +185,9 @@ The simplest and most effective for math/code:
 
 $$r(x, y) = \begin{cases} 1 & \text{if answer}(y) = \text{gold}(x) \\ 0 & \text{otherwise} \end{cases}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Pay only for a fully correct final answer — nothing else counts. If the model's output matches the gold, say it writes '42' and the key says '42', it gets **r = 1**; anything else gets **r = 0**. That's the binary verifiable reward: harsh but unarguable, with no subjective grading and no way to game the judge. The catch is that nine correct steps with one wrong final move still score zero, so it only works where answers are objectively checkable.
+
 **Pros**: No reward model training, no reward hacking (hard to game a binary signal), perfectly consistent.
 **Cons**: Only works for domains with objective answers. No credit for "almost correct" reasoning.
 
@@ -185,6 +196,7 @@ $$r(x, y) = \begin{cases} 1 & \text{if answer}(y) = \text{gold}(x) \\ 0 & \text{
 Train a reward model on human preferences or correctness labels:
 
 $$r_\phi(x, y) = \sigma(f_\phi(x, y))$$
+<!-- eli5-skip: notation restatement -->
 
 where $f_\phi$ is a Transformer that takes the question and full response and outputs a scalar logit.
 
@@ -196,6 +208,7 @@ where $f_\phi$ is a Transformer that takes the question and full response and ou
 Use a strong LLM to evaluate responses against a rubric:
 
 $$r(x, y) = \text{LLM\_judge}(x, y, \text{rubric})$$
+<!-- eli5-skip: notation restatement -->
 
 The judge LLM scores responses against a predefined rubric. This gives you a reward signal for any domain without training a custom reward model.
 
@@ -207,12 +220,14 @@ The judge LLM scores responses against a predefined rubric. This gives you a rew
 Reward each reasoning step, not just the final answer:
 
 $$r(x, y) = \sum_{t=1}^{T} r_t(x, y_{\leq t})$$
+<!-- eli5-skip: notation restatement -->
 
 where $r_t$ is the step-level reward. Requires step-level annotations (expensive) or Monte Carlo estimation.
 
 **Monte Carlo step-level annotation**: For each step $t$, roll out $K$ completions from step $t$ to the end. The step reward is the fraction of rollouts that reach the correct final answer:
 
 $$r_t = \frac{1}{K} \sum_{k=1}^{K} \mathbb{1}[\text{answer}(y_{\leq t} \oplus y_t^{(k)}) = \text{gold}(x)]$$
+<!-- eli5-skip: notation restatement -->
 
 The step reward is the proportion of rollouts reaching the correct answer from that partial trajectory.
 

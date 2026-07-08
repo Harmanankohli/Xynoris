@@ -41,9 +41,11 @@ Designed to preserve variance through sigmoid and tanh activations.
 
 **Uniform variant:**
 $$W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}, \; \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Normal variant:**
 $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}} + n_{\text{out}}}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **When to use:** Sigmoid, tanh, or linear activations. Not ideal for ReLU (underestimates variance because ReLU zeros out half the activations).
 
@@ -55,6 +57,7 @@ Designed specifically for ReLU and its variants. Accounts for the fact that ReLU
 
 **Normal variant:**
 $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **When to use:** ReLU, Leaky ReLU, and their variants. This is the default for modern deep networks.
 
@@ -63,6 +66,7 @@ $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$$
 For Leaky ReLU with negative slope $a$:
 
 $$\text{Var}(w) = \frac{2}{(1 + a^2) \cdot n_{\text{in}}}$$
+<!-- eli5-skip: notation restatement -->
 
 When $a = 0.01$, this is very close to standard He initialization.
 

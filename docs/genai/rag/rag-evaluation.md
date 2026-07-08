@@ -51,6 +51,9 @@ Evaluating a RAG system is like judging a chef who works with an assistant who p
 
 $$\text{Faithfulness} = \frac{\text{\# supported claims}}{\text{\# total claims}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Faithfulness checks whether every claim in the answer is actually backed by the retrieved notes. Picture a student writing an open-book essay: for each sentence they write, you ask 'is this really in the notes?' If 8 of 10 sentences trace back to the source, the **faithfulness** score is 0.8. The other 2 sentences are made up — that is **hallucination**. An NLI model acts as a strict teacher, checking each claim against the documents one by one, so unsupported statements get caught before they reach the user.
+
 **Answer relevance:** Does the answer actually address the query? Score with LLM-as-judge: "On a scale of 1-5, how relevant is this answer to the query?" Relevance can be high even with hallucinations (a correct-sounding answer that's not grounded).
 
 **Completeness:** Define a checklist of required information. For a query like "What are the symptoms and treatments of migraine?", the checklist is: {symptoms mentioned, treatments mentioned, at least 2 symptoms, at least 2 treatments}. Score is fraction of checklist items covered.

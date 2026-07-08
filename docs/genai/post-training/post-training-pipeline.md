@@ -179,6 +179,9 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{post-training}} + \lambda \sum
 
 where $F_i$ is the Fisher information (importance) of weight $i$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The fix for forgetting is to protect the weights that matter most while letting the rest move freely. Elastic Weight Consolidation (EWC) measures each weight **θ_i**'s importance for pre-training knowledge using the Fisher information **F_i**, then adds a penalty whenever that weight drifts from its original value **θ_i^pre**. A critical weight triggers a large penalty proportional to **F_i (θ_i − θ_i^pre)²**, holding it in place, while unimportant weights shift freely. That's how the model learns new tricks without erasing what it already knew.
+
 4. **LoRA / adapters**: Instead of updating all weights, only update a small set of adapter parameters. The base model weights are frozen, preventing forgetting. Trade-off: less expressive, but much safer.
 
 5. **Conservative learning rates**: Use lower learning rates for post-training (1e-5 to 5e-6) to limit weight drift.

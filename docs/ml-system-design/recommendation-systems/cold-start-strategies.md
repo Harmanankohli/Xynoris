@@ -120,6 +120,9 @@ graph TB
 
 Sample from each Beta distribution and recommend from the category with the highest sample. This naturally explores uncertain categories and exploits known preferences.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cold-start learning finds a new user's taste by trying categories and watching the response, with uncertainty driving exploration. You're introducing someone to content categories — comedy, sports, cooking — and don't yet know their taste. Each category is like a coin with unknown fairness: comedy may land heads 70% of the time for them, sports 30%. Thompson Sampling tracks each coin's **Beta(α_c, β_c)** from past clicks (**α_c** counts wins, **β_c** counts skips). Before recommending, you flip each coin once — the one landing highest heads gets picked. A category you're unsure about has a wide, flat distribution that sometimes samples very high, so it gets explored. As data accumulates, the distributions narrow and you naturally lean on known preferences, with no fixed exploration rate to tune.
+
 **UCB (Upper Confidence Bound)**: Choose the category/arm that maximizes $\bar{x}_c + \sqrt{\frac{2 \ln N}{n_c}}$ where $\bar{x}_c$ is the average reward, $N$ is total interactions, and $n_c$ is interactions with category $c$. The exploration bonus $\sqrt{2\ln N / n_c}$ is large for under-explored categories.
 
 ### Transition to Personalized Model
@@ -152,6 +155,9 @@ New items have no engagement signals but may have rich metadata:
 $$\hat{r}_{new} = \frac{\sum_{j \in \text{KNN}} \text{sim}(new, j) \cdot r_j}{\sum_{j \in \text{KNN}} \text{sim}(new, j)}$$
 
 This weighted average borrows engagement signals from the most similar known items.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A new item has no track record, so we borrow the track record of its closest neighbors. A brand-new pizza restaurant opens with no reviews. You can't judge it from zero data, so you look at the five nearest similar restaurants — same neighborhood, similar price, Italian cuisine — and treat their average rating as your starting guess. The formula **r̂_new = Σ sim(new, j) · r_j / Σ sim(new, j)** does exactly this: it takes each neighbor **j**'s rating **r_j**, multiplies by how similar **sim(new, j)** the new place is to it, and averages. Closer neighbors (higher similarity) pull the prediction harder. That way the new item gets a reasonable initial score without waiting for its own reviews to pile up.
 
 ### Explore/Exploit for New Items
 

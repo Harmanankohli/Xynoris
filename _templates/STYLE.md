@@ -289,6 +289,71 @@ sentence between each step ("Substituting the prior:", "Collecting the exponents
 
 ---
 
+### 16. ELI5 blocks — "Explain Like I'm 5" for every equation
+
+Every display equation on the site gets a dedicated, visually distinct **ELI5 block** — a
+collapsible admonition that explains the equation in terms a smart five-year-old could understand.
+This complements (does not replace) the practitioner-level intuition sentences required by rules
+10–11.
+
+#### Exact format
+
+Immediately **after** the plain-terms sentence that follows a display equation (and after the
+worked numeric example, if present), insert:
+
+```markdown
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're walking up a bumpy hill wearing a blindfold. You slide your foot around
+    in a little circle to feel which way the ground rises fastest — that direction is the
+    gradient. The steeper the ground feels, the bigger the gradient. Computers do the same
+    foot-sliding trick with math so they know which way to walk to get better at their job.
+```
+
+#### Content rules
+
+1. **Marker:** `???+ eli5` — collapsible, **open by default**. Title is always exactly
+   `"🧸 Explain Like I'm 5"`. Never `!!!` (not dismissible) and never `???` (hidden by default).
+2. **Length:** 4–12 sentences. Hard cap: 250 words.
+3. **Zero notation:** no LaTeX, no `$…$`, no Greek letters, no variable names, no jargon (not
+   even "vector," "probability," or "log" — say "arrow," "chance," "how many times you double").
+   This also keeps the frozen-content verifier strict: ELI5 blocks add **no** math spans, so
+   `check_frozen_content.py` still guarantees zero equation changes.
+4. **Structure:** concrete scene first (toys, cookies, hills, guessing games, sorting socks…),
+   then map the scene onto what the formula does, then one sentence on why anyone bothers.
+5. **Vary the imagery.** Never reuse the same analogy family (e.g. "hill") more than once per
+   page. No stock openers — do not begin every block with "Imagine…".
+6. **Register carve-out:** ELI5 blocks are deliberately *below* the site's Chip Huyen voice —
+   simpler words, shorter sentences, second person throughout. This block type is **exempt**
+   from the voice and tone rules (1–4) and the explanation-technique rules (5–9). Everything
+   *outside* the block stays in the established voice.
+7. **Indentation:** body indented 4 spaces under the marker, per `pymdownx.details`.
+
+#### Placement and clustering
+
+- **Default:** one ELI5 block per display (`$$`) equation, placed after the equation's
+  operational-meaning sentence and numeric example, before the next heading.
+- **Clusters:** up to **3 consecutive, closely related** equations in the same `###` subsection
+  (e.g. a definition and its expanded/vectorized form) may share **one** block placed after the
+  last equation in the cluster. The block must touch every equation it covers.
+- **Opt-out:** an equation that is pure notation restatement may be skipped with an HTML comment
+  on the line directly after its closing `$$`:
+  `<!-- eli5-skip: notation restatement of previous equation -->`. Use sparingly; the reason is
+  mandatory.
+- **Inline-math-only sections:** pages/sections with no `$$` but with a load-bearing inline
+  formula get **one block per concept section**.
+- Never place a block inside a table, list item, code fence, or another admonition.
+- Never modify, move, or reorder anything else — equations, prose, code, quizzes, links,
+  frontmatter (except `last_reviewed`, updated to the current month per repo convention).
+
+#### ELI5 worked examples
+
+These pages demonstrate the ELI5 pattern and serve as quality references:
+- [Derivatives & Gradients](../docs/math-foundations/calculus/derivatives-gradients.md)
+- [Backpropagation](../docs/deep-learning/neural-network-basics/backpropagation.md)
+- [Attention Variants](../docs/genai/llm-internals/attention-variants.md)
+
+---
+
 ## What Is NOT Prose (Never Rewrite)
 
 These content classes are **frozen**. Do not modify them during a style rewrite.

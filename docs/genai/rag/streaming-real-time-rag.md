@@ -61,6 +61,9 @@ $$\text{score}(d) = \text{relevance}(d, q) \cdot e^{-\lambda \cdot \text{age}(d)
 
 Documents with recent age get a high weight, while older ones are suppressed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Time-weighted retrieval keeps search results fresh without ignoring what's relevant. Picture two articles that both match your query, but one was posted 2 minutes ago and the other 2 days ago. **Time-weighted retrieval** multiplies each article's relevance by a decay factor based on the document's **age** — recent ones keep nearly full score, old ones get shrunk toward zero. The **decay rate λ** sets how fast old news fades: a high λ leaves only the freshest, a low λ lets older results still compete. It's a freshness filter that still respects relevance.
+
 ## Visual Explanation
 
 ```mermaid
@@ -112,6 +115,7 @@ graph LR
 **Time-weighted retrieval score:**
 
 $$\text{score}(d) = \text{relevance}(d, q) \cdot e^{-\lambda \cdot \text{age}(d)}$$
+<!-- eli5-skip: notation restatement -->
 
 The relevance score (cosine similarity or cross-encoder score) decays exponentially with document age. The decay parameter $\lambda$ controls how aggressively recency is weighted.
 
@@ -126,6 +130,7 @@ The relevance score (cosine similarity or cross-encoder score) decays exponentia
 **Cache staleness probability:**
 
 $$P(\text{stale}) = 1 - e^{-\mu \cdot \text{TTL}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mu$ is the rate of document change. For stable content ($\mu \approx 0$), TTL can be long. For high-churn content (news, social media), short TTL is safer.
 

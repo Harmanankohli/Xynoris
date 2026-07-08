@@ -91,6 +91,9 @@ For large search spaces, early stopping-based methods allocate resources efficie
 
 $$EI(x) = \begin{cases} (\mu(x) - f^+) \Phi(z) + \sigma(x) \phi(z) & \text{if } \sigma(x) > 0 \\ 0 & \text{if } \sigma(x) = 0 \end{cases}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Expected Improvement is about balancing 'exploit what looks best' with 'explore what's uncertain.' **μ(x)** is your guess of how good a recipe will taste, **σ(x)** is how unsure you are, and **f⁺** is the best taste so far. The score **EI(x)** rewards both: confidence when you expect to beat the record by **μ(x) − f⁺**, and curiosity when you're genuinely unsure, captured by **σ(x)**. The normal-curve terms **Φ(z)** and **φ(z)** blend those two motives into one number, so the search keeps trying promising-but-uncertain recipes instead of greedily locking in early.
+
 Where:
 - $z = \frac{\mu(x) - f^+}{\sigma(x)}$
 - $\mu(x)$ = predicted mean from the surrogate model

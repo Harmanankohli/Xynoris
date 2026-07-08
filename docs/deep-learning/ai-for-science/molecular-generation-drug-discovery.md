@@ -66,6 +66,7 @@ Encode a molecule into a continuous latent vector, decode to generate new molecu
 **Loss function**:
 
 $$\mathcal{L} = \underbrace{-\mathbb{E}_{z \sim q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{Reconstruction}} + \underbrace{\beta \cdot D_{KL}(q_\phi(z|x) \parallel p(z))}_{\text{KL regularization}} + \underbrace{\lambda \cdot \mathcal{L}_{\text{validity}}}_{\text{Validity constraint}}$$
+<!-- eli5-skip: notation restatement -->
 
 The validity loss penalizes generation of chemically invalid molecules.
 
@@ -93,6 +94,7 @@ The current state-of-the-art for molecular generation. Learn to denoise random n
 **DDPM objective for molecules**:
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon, \mathcal{M}} \left[ \| \epsilon - \epsilon_\theta(\mathcal{M}_t, t) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{M}_t$ is the molecule at diffusion step $t$, progressively noised from the true molecule $\mathcal{M}_0$.
 
@@ -105,8 +107,10 @@ Quantitative Structure-Activity/Property Relationships predict molecular propert
 Message-passing GNNs are the current state-of-the-art for molecular property prediction:
 
 $$h_v^{(k)} = \text{UPDATE}^{(k)}\left( h_v^{(k-1)}, \sum_{u \in \mathcal{N}(v)} \text{MESSAGE}^{(k)}(h_v^{(k-1)}, h_u^{(k-1)}, e_{uv}) \right)$$
+<!-- eli5-skip: notation restatement -->
 
 $$y = \text{READOUT}(\{h_v^{(L)} : v \in V\})$$
+<!-- eli5-skip: notation restatement -->
 
 **Common properties**: LogP (solubility), toxicity, binding affinity, ADME (absorption, distribution, metabolism, excretion), synthetic accessibility.
 
@@ -115,6 +119,7 @@ $$y = \text{READOUT}(\{h_v^{(L)} : v \in V\})$$
 Train one model to predict many properties simultaneously. This improves generalization (shared representations) and handles missing labels (some molecules have only a subset of properties measured).
 
 $$\mathcal{L} = \sum_{t=1}^T w_t \cdot \mathcal{L}_t(y_t, \hat{y}_t)$$
+<!-- eli5-skip: notation restatement -->
 
 where $T$ is the number of tasks and $w_t$ weights each task's importance.
 

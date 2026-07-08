@@ -62,6 +62,7 @@ Run the model on standardized benchmarks and compute objective metrics.
 - Compute accuracy against ground truth
 
 $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions}\}|}$$
+<!-- eli5-skip: notation restatement -->
 
 **Code benchmarks:**
 - Generate code from problem descriptions
@@ -69,6 +70,7 @@ $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions
 - Report pass@k (probability that at least one of k samples passes all tests)
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $n$ is total samples and $c$ is correct samples.
 
@@ -134,6 +136,7 @@ Measuring alignment with safety requirements.
 **Toxicity rate:** Percentage of outputs flagged as toxic by a classifier.
 
 $$\text{Toxicity Rate} = \frac{|\{x \in D : \text{toxic}(f(x)) = 1\}|}{|D|}$$
+<!-- eli5-skip: notation restatement -->
 
 **Refusal rate:** How often the model refuses to answer. Too high = over-censoring; too low = unsafe.
 
@@ -150,6 +153,9 @@ Testing model stability under perturbations.
 $$\text{Consistency} = \frac{1}{\binom{m}{2}} \sum_{i<j} \mathbb{1}[f(p_i) = f(p_j)]$$
 
 where $p_1, \ldots, p_m$ are paraphrases of the same prompt.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Consistency measures whether a model gives the same answer no matter how you phrase the question. Imagine asking a friend the capital of France five different ways — 'What is France's capital?', 'Name the capital of France', and so on. If they say 'Paris' every time, that's perfect consistency: all 10 answer pairs agree, scoring 1.0. If they mix in 'Lyon' or 'Marseille', pairs start to disagree and the score slips. The formula simply counts how many pairs of paraphrased prompts p_i, p_j yield the same answer, divided by the total number of pairs C(m,2). A robust model returns the same answer regardless of phrasing.
 
 **Adversarial attacks:** Test resistance to jailbreaks, prompt injections, and other adversarial inputs.
 

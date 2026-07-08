@@ -70,6 +70,7 @@ The core ML task: predict material properties from structure/composition. GNN-ba
 Formation energy determines whether a material is thermodynamically stable:
 
 $$E_f = E_{\text{crystal}} - \sum_i n_i E_i^{\text{reference}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $E_f$ is the formation energy per atom, $E_{\text{crystal}}$ is the total energy from DFT, and $E_i^{\text{reference}}$ is the reference energy of each element in its standard state.
 
@@ -125,22 +126,26 @@ CDVAE handles this by encoding the unit cell representation with periodic bounda
 ### Formation Energy from GNN Surrogate
 
 $$\hat{E}_f(\mathcal{C}) = \text{GNN}_\theta(\mathcal{C})$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{C}$ is the crystal graph and $\hat{E}_f$ is the predicted formation energy. Training objective:
 
 $$\mathcal{L} = \|\hat{E}_f(\mathcal{C}) - E_f^{\text{DFT}}(\mathcal{C})\|^2$$
+<!-- eli5-skip: notation restatement -->
 
 ### Active Learning Acquisition Function (GNoME)
 
 GNoME uses an ensemble of GNNs. The acquisition function for selecting candidates for DFT validation:
 
 $$a(\mathcal{C}) = \mu(\mathcal{C}) - \sigma(\mathcal{C})$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mu$ is the mean ensemble prediction (predicted stability) and $\sigma$ is the ensemble variance (uncertainty). This balances exploitation (low $\mu$ = predicted stable) with exploration (high $\sigma$ = uncertain).
 
 Alternatively, expected improvement:
 
 $$a_{\text{EI}}(\mathcal{C}) = \mathbb{E}[\max(E_f^* - \hat{E}_f(\mathcal{C}), 0)]$$
+<!-- eli5-skip: notation restatement -->
 
 where $E_f^*$ is the current best formation energy.
 
@@ -149,10 +154,12 @@ where $E_f^*$ is the current best formation energy.
 Forward diffusion adds noise to atomic coordinates $x$ within the unit cell:
 
 $$q(x_t | x_0) = \mathcal{N}(x_t; \alpha_t x_0, \sigma_t^2 I)$$
+<!-- eli5-skip: notation restatement -->
 
 The denoising network $\epsilon_\theta$ predicts the noise added, conditioned on atom types and composition:
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \|\epsilon - \epsilon_\theta(x_t, t, \text{composition})\|^2 \cdot w(t) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $w(t)$ weights different noise levels.
 

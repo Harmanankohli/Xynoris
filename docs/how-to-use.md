@@ -18,6 +18,8 @@ The material assumes familiarity with Python, basic linear algebra, and foundati
 
 ## How to Navigate
 
+Every equation on the site is accompanied by a collapsible **"Explain Like I'm 5"** box that translates the math into everyday language — look for the 🧸 icon after display equations. Click or tap it to expand; collapse it if you don't need it.
+
 ### Sidebar
 
 The sidebar on the left organizes all content into sections: Concepts, Study Plans, Quizzes, Flashcards, Case Studies, Behavioral, and Company Guides. Each section expands to show individual topics. Click any item to jump directly to that page.

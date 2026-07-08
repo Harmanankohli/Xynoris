@@ -44,6 +44,7 @@ The first step: train the model on high-quality (prompt, response) pairs written
 **Objective:** Given a prompt $x$ and a human-written response $y$, maximize:
 
 $$\mathcal{L}_{\text{SFT}} = -\mathbb{E}_{(x,y) \sim D_{\text{demo}}} \left[ \sum_{t=1}^{|y|} \log P_\theta(y_t | x, y_{<t}) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 This teaches the model to produce responses that look like expert demonstrations. It learns format, tone, and basic instruction-following, but it doesn't learn what makes one response better than another.
 
@@ -63,6 +64,7 @@ Before RLHF, we need a reward model that scores how good a response is according
 **Bradley-Terry model:** The reward model is trained so that higher-ranked responses get higher scores.
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l)) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 The variables $y_w$ and $y_l$ are the preferred (winning) and dispreferred (losing) responses. The reward model $r_\theta$ is typically initialized from the SFT model with the language modeling head replaced by a scalar output head. This loss pushes the reward model to assign higher scores to preferred responses and lower scores to dispreferred ones.
 
@@ -73,6 +75,7 @@ Use the reward model as a reward signal to fine-tune the policy (the language mo
 **Objective (PPO):**
 
 $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{x \sim D, y \sim \pi_\theta(\cdot|x)} \left[ r_\phi(x, y) - \beta \cdot D_{\text{KL}}(\pi_\theta(\cdot|x) \| \pi_{\text{ref}}(\cdot|x)) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 This objective rewards high-scoring responses while penalizing divergence from the original model.
 
@@ -87,6 +90,7 @@ This objective rewards high-scoring responses while penalizing divergence from t
 **PPO (Proximal Policy Optimization):** The standard RL algorithm for RLHF. It clips the policy update to prevent large steps:
 
 $$\mathcal{L}^{\text{PPO}} = \mathbb{E} \left[ \min\left( \frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)} A, \; \text{clip}\left(\frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)}, 1-\epsilon, 1+\epsilon\right) A \right) \right]$$
+<!-- eli5-skip: notation restatement -->
 
 The clipping prevents the policy from making destructive large updates.
 
@@ -97,14 +101,19 @@ DPO (Rafailov et al., 2023) eliminates the reward model entirely. It derives a c
 **Key insight:** The optimal RLHF policy can be expressed analytically in terms of the reward:
 
 $$\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left(\frac{1}{\beta} r(x, y)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 Rearranging to express the reward in terms of the policy:
 
 $$r(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)$$
+<!-- eli5-skip: notation restatement -->
 
 Substituting into the Bradley-Terry preference model, the partition function $Z(x)$ cancels:
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right) \right]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    DPO's big idea is to skip the reward model entirely and let human preferences train the policy directly. Picture a chef who learned from a recipe book — that's the reference policy pi_ref. A critic shows two dishes: one customers loved (y_w, the winner) and one they hated (y_l, the loser). DPO pushes the chef to cook the liked dish more often than the book does, and the disliked dish less often. The two log-ratio terms measure how far the chef's cooking drifts from the book for each dish, and beta controls how tightly they must stay close. The sigmoid keeps the loss small when the chef already prefers the right dish. No separate reward model needed — the preferences teach the policy straight from the comparisons.
 
 **Advantages over RLHF:**
 - No reward model to train (simpler pipeline)

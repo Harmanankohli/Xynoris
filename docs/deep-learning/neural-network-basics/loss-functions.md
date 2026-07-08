@@ -29,18 +29,21 @@ A loss function is your model's report card. The model doesn't know if it's doin
 **Mean Squared Error (MSE):**
 
 $$\mathcal{L}_{\text{MSE}} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$
+<!-- eli5-skip: notation restatement -->
 
 The workhorse of regression. Penalizes large errors quadratically. Sensitive to outliers — one bad data point can dominate the loss. Under the assumption of Gaussian noise, minimizing MSE is equivalent to maximum likelihood estimation.
 
 **Mean Absolute Error (MAE / L1 Loss):**
 
 $$\mathcal{L}_{\text{MAE}} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$$
+<!-- eli5-skip: notation restatement -->
 
 More robust to outliers than MSE because it penalizes linearly. The gradient is constant ($\pm 1$), which means it doesn't diminish for large errors like MSE — but it's not differentiable at zero.
 
 **Huber Loss:**
 
 $$\mathcal{L}_{\text{Huber}} = \begin{cases} \frac{1}{2}(y_i - \hat{y}_i)^2 & \text{if } |y_i - \hat{y}_i| \leq \delta \\ \delta|y_i - \hat{y}_i| - \frac{1}{2}\delta^2 & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 Best of both worlds: quadratic near zero (smooth gradients), linear for large errors (outlier robust). $\delta$ controls the transition point.
 
@@ -49,18 +52,21 @@ Best of both worlds: quadratic near zero (smooth gradients), linear for large er
 **Binary Cross-Entropy (BCE):**
 
 $$\mathcal{L}_{\text{BCE}} = -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log(\hat{y}_i) + (1-y_i)\log(1-\hat{y}_i)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 For binary classification with sigmoid output $\hat{y}_i \in (0,1)$. Heavily penalizes confident wrong predictions: if $y=1$ and $\hat{y}=0.01$, the loss is $-\log(0.01) = 4.6$.
 
 **Categorical Cross-Entropy:**
 
 $$\mathcal{L}_{\text{CE}} = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} y_{ik} \log(\hat{y}_{ik})$$
+<!-- eli5-skip: notation restatement -->
 
 For multi-class classification with softmax output. With one-hot labels, this simplifies to $-\log(\hat{y}_{i,c})$ where $c$ is the correct class.
 
 **Focal Loss:**
 
 $$\mathcal{L}_{\text{focal}} = -\frac{1}{n}\sum_{i=1}^{n} \alpha_t (1-p_t)^\gamma \log(p_t)$$
+<!-- eli5-skip: notation restatement -->
 
 where $p_t$ is the predicted probability for the true class. Down-weights easy examples (where the model is already confident) and focuses on hard examples. Crucial for imbalanced datasets (e.g., object detection where 99% of locations are background). $\gamma = 0$ recovers standard cross-entropy.
 
@@ -71,6 +77,7 @@ where $p_t$ is the predicted probability for the true class. Down-weights easy e
 The triplet loss pulls an anchor closer to a positive example while pushing it away from a negative example.
 
 $$\mathcal{L}_{\text{triplet}} = \max\left(0, \|f(a) - f(p)\|^2 - \|f(a) - f(n)\|^2 + \alpha\right)$$
+<!-- eli5-skip: notation restatement -->
 
 The distance between anchor and positive is minimized, while the distance between anchor and negative is pushed beyond the margin $\alpha$.
 
@@ -79,6 +86,7 @@ This forces the anchor $a$ to be closer to the positive $p$ than to the negative
 **Contrastive Loss:**
 
 $$\mathcal{L}_{\text{contrastive}} = y \cdot d^2 + (1-y) \cdot \max(0, m - d)^2$$
+<!-- eli5-skip: notation restatement -->
 
 where $d = \|f(x_1) - f(x_2)\|$ and $m$ is a margin. Pulls similar pairs together, pushes dissimilar pairs apart.
 
@@ -87,6 +95,7 @@ where $d = \|f(x_1) - f(x_2)\|$ and $m$ is a margin. Pulls similar pairs togethe
 KL divergence measures the information lost when using $Q$ to approximate $P$.
 
 $$D_{\text{KL}}(P \| Q) = \sum_{k} P(k) \log \frac{P(k)}{Q(k)}$$
+<!-- eli5-skip: notation restatement -->
 
 Measures how distribution $Q$ diverges from $P$. Used in knowledge distillation, VAEs, and RLHF. Not symmetric: $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$.
 

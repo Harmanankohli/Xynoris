@@ -77,11 +77,17 @@ $$\hat{\tau}_{\text{IPW}} = \frac{1}{N} \sum_{i=1}^{N} \left[\frac{T_i Y_i}{e(X_
 
 Treated units are weighted by $1/e(x)$ and control units by $1/(1 - e(x))$. Units with extreme propensity scores get very high weights, which can cause high variance. **Clipping** the propensity scores (e.g., to [0.01, 0.99]) stabilizes the estimate.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The danger is that a few unusual students get absurdly large influence. Suppose a charity tutors only a handful of kids; those rare cases receive an enormous weight **1/e(Xᵢ)** in the formula — as if one shy student's opinion counted as much as the whole choir — which makes the estimate jumpy. **Clipping** the propensity score to a narrow range stops any single student from shouting down everyone else, so the final estimate stays stable.
+
 #### Difference-in-Differences (DiD)
 
 DiD compares the change in outcomes over time between a treatment group and a control group:
 
 $$\hat{\tau}_{\text{DiD}} = (\bar{Y}_{\text{treat, post}} - \bar{Y}_{\text{treat, pre}}) - (\bar{Y}_{\text{control, post}} - \bar{Y}_{\text{control, pre}})$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The trick is to cancel out what would have happened anyway. Picture two neighborhoods whose house prices both climb 5% a year; one then gets a park and jumps 10%, so the extra 5% is the park's causal effect. The formula **(treated_post − treated_pre) − (control_post − control_pre)** subtracts the control's trend to strip out the shared background rise, leaving only the park's true impact. If the neighborhoods were already drifting apart, that subtraction is wrong — which is exactly why the parallel-trends assumption matters.
 
 **Key assumption**: parallel trends — in the absence of treatment, the treatment and control groups would have followed the same trend over time.
 
@@ -110,6 +116,9 @@ An **instrument** $Z$ is a variable that:
 
 $$\hat{\tau}_{\text{IV}} = \frac{\text{Cov}(Z, Y)}{\text{Cov}(Z, T)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to use a nudge that changes the cause but not the outcome directly. You want to know whether a taller basketball hoop causes more baskets, yet stronger players tend to pick taller hoops. Distance to the nearest gym is your **instrument Z**: it nudges which hoop height someone practices on through **Cov(Z, T)**, but doesn't affect shooting skill itself. Dividing the change in shooting **Cov(Z, Y)** by the change in hoop height **Cov(Z, T)** cancels the player-strength confound and isolates the pure causal effect.
+
 **Classic example**: Estimating the effect of education on earnings. Education is endogenous (motivated people get more education and earn more). An instrument: distance to college (affects education but doesn't directly affect earnings).
 
 **In ML**: If you want to estimate the effect of a recommendation on purchase, but the recommendation is endogenous (the model recommends items users are likely to buy), you can use a randomization seed or server-side randomness as an instrument.
@@ -119,6 +128,9 @@ $$\hat{\tau}_{\text{IV}} = \frac{\text{Cov}(Z, Y)}{\text{Cov}(Z, T)}$$
 When treatment is assigned based on a threshold on a continuous variable (a "running variable"), units just above and just below the threshold are similar — the only difference is treatment.
 
 $$\hat{\tau}_{\text{RD}} = \lim_{x \to c^+} \mathbb{E}[Y \mid X = x] - \lim_{x \to c^-} \mathbb{E}[Y \mid X = x]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The strategy is to compare nearly identical people who were treated differently by a hair. A school admits every student scoring at least 90; a child who scored 90 and one who scored 89 are essentially the same, yet only the 90-scorer got in. Regression discontinuity compares outcomes right around the cutoff **c**, because students just above and below are almost twins. The jump **E[Y|X=c⁺] − E[Y|X=c⁻]** is therefore close to the true causal effect of admission.
 
 **Examples**: Users with credit score $\geq 700$ get a loan offer. Students with test score $\geq 90$ get into a program. Compare outcomes just above vs. just below the cutoff.
 
@@ -157,6 +169,9 @@ graph TD
 If the backdoor criterion is satisfied, the causal effect is identifiable:
 
 $$P(Y \mid \text{do}(T)) = \sum_s P(Y \mid T, S = s) P(S = s)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The goal is to answer 'what if everyone took the medicine?' **do(T)** — despite sicker people being more likely to choose it, which is a confounder **S**. The backdoor formula averages over every level of **S**, comparing, for people with the same health status **s**, the difference between treated and untreated. By stripping out that confounding, what remains is the true causal effect rather than mere association.
 
 This formula adjusts for confounders by conditioning on the backdoor set $S$.
 

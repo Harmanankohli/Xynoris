@@ -33,24 +33,54 @@ We use **numerator layout** throughout this page.
 For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient collects each partial derivative into a column vector:
 
 $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \in \mathbb{R}^n$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The gradient points in the direction of steepest ascent. For ML, we move in the direction $-\nabla_\mathbf{w} L$ (gradient descent).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The gradient **∇ₓf** is just every partial derivative stacked into one arrow, one slot per
+    input dial. Each slot answers "how much does **f** change if I nudge this one dial?" Read
+    together, the arrow points where **f** grows fastest. When **f** is the loss (a mistake
+    score), we step the *other* way — down the gradient — because we want fewer mistakes. It's
+    like standing on a hill: the gradient points uphill, and gradient descent simply turns
+    around.
 
 ### Jacobian Matrix
 
 For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian stacks the gradients of each output component into a matrix — one row per output dimension:
 
 $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix} \in \mathbb{R}^{m \times n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In neural networks, each layer's Jacobian captures how its output changes with respect to its input. Backpropagation chains these Jacobians together via the multivariate chain rule.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    When **f** returns many outputs instead of one score, a single gradient won't do — you
+    need a full table of sensitivities, the Jacobian **J**. Each row is one output and each
+    column one input, so an entry **J_ij** says "wiggle input **j** a hair — how much does
+    output **i** budge?" A layer taking 1000 inputs to 1000 outputs has a 1000×1000 Jacobian.
+    Backpropagation strings these tables together, one per layer, to trace how the final loss
+    depends on every weight everywhere — the chain rule expressed in matrix form.
 
 ### Hessian Matrix
 
 For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives — it captures curvature in every pair of directions:
 
 $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix} \in \mathbb{R}^{n \times n}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The Hessian is symmetric (by Clairaut's theorem, assuming continuous second derivatives). Its eigenvalues reveal the curvature of $f$:
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Hessian **H** is a symmetric table recording how the slope itself changes — the
+    derivative of the derivative. The diagonal entries **∂²f/∂xᵢ²** say how each direction
+    curves on its own, while the off-diagonal entries capture how two directions team up, like
+    turning salt and pepper together changing the taste differently than turning either alone.
+    The eigenvalues boil the whole shape down: all positive means a trustworthy bowl (local
+    minimum), all negative a dome (maximum), mixed a saddle — downhill one way, uphill another.
+    Deep-learning landscapes are mostly saddles, which is why optimizers can usually slip past
+    them.
+
 - All positive → local minimum
 - All negative → local maximum
 - Mixed → saddle point
@@ -76,26 +106,42 @@ If $\mathbf{A}$ is symmetric: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{x}^
 The ordinary least squares objective measures the squared distance between predictions $\mathbf{X}\boldsymbol{\beta}$ and targets $\mathbf{y}$:
 
 $$L(\boldsymbol{\beta}) = \|\mathbf{X}\boldsymbol{\beta} - \mathbf{y}\|^2 = (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})^\top (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Expanding:
 
 $$L = \boldsymbol{\beta}^\top \mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{y}^\top \mathbf{X} \boldsymbol{\beta} + \mathbf{y}^\top \mathbf{y}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Taking the gradient and setting it to zero:
 
 $$\frac{\partial L}{\partial \boldsymbol{\beta}} = 2\mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{X}^\top \mathbf{y} = \mathbf{0}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Solving:
 
 $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank). For a concrete example: with 50 samples of 3 features, solving the normal equation gives the same $\hat{\boldsymbol{\beta}}$ as gradient descent after 500 iterations in the code below.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Ordinary least squares wants the weight recipe **β** that makes the prediction **Xβ**
+    hug the true answers **y** as closely as possible. The loss **L** is the squared gap
+    between them, summed over all examples — and because it's squared, a gap of 2 stings 4×
+    as much as a gap of 1. The expansion **βᵀXᵀXβ − 2yᵀXβ + yᵀy** just rewrites that gap in
+    matrix shorthand. Setting the derivative to zero (**2XᵀXβ − 2Xᵀy = 0**) means "the best
+    recipe is where nudging **β** any way fails to shrink the error." Solving yields the
+    normal equation **β̂ = (XᵀX)⁻¹Xᵀy** — one direct formula for the optimal weights, no
+    training loop required. It only works when **XᵀX** is invertible, i.e. no feature is a
+    redundant copy of another.
 
 ### Connection to Backpropagation
 
 Backpropagation is the chain rule applied through a computation graph. For a composition $f = f_L \circ f_{L-1} \circ \cdots \circ f_1$:
 
 $$\frac{\partial f}{\partial \mathbf{W}_\ell} = \frac{\partial f}{\partial \mathbf{h}_L} \cdot \frac{\partial \mathbf{h}_L}{\partial \mathbf{h}_{L-1}} \cdots \frac{\partial \mathbf{h}_{\ell+1}}{\partial \mathbf{h}_\ell} \cdot \frac{\partial \mathbf{h}_\ell}{\partial \mathbf{W}_\ell}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Each factor is a Jacobian matrix. Automatic differentiation computes these products efficiently in reverse order (reverse-mode AD = backpropagation), with cost proportional to evaluating $f$ itself.
 
@@ -104,10 +150,20 @@ Each factor is a Jacobian matrix. Automatic differentiation computes these produ
 If $\mathbf{z} = f(\mathbf{y})$ and $\mathbf{y} = g(\mathbf{x})$ — the overall derivative is the product of the individual Jacobians:
 
 $$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In index notation: $\frac{\partial z_i}{\partial x_j} = \sum_k \frac{\partial z_i}{\partial y_k} \frac{\partial y_k}{\partial x_j}$
 
-This is matrix multiplication of Jacobians — the foundation of backpropagation.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Backpropagation is the chain rule run through a tall stack of layers. For a composition
+    **f = f_L ∘ f_{L-1} ∘ … ∘ f_1** (the **L** layers of a network), the loss's sensitivity to
+    a weight in layer **ℓ** is a product of Jacobians: the output gradient, times the Jacobian
+    of every layer after **ℓ**, times the Jacobian of layer **ℓ** itself. Each Jacobian
+    **∂h_{i+1}/∂h_i** is a table answering "how does each output of layer **i** move with each
+    of its inputs?" Multiplying these tables in reverse order piles up the sensitivity from the
+    output all the way back to the weights. The general rule **∂z/∂x = ∂z/∂y · ∂y/∂x** says it
+    plainly: to get from **x** to **z** via a detour **y**, multiply the two Jacobians — and it
+    scales to any number of steps or dimensions.
 
 ## Visual Explanation
 

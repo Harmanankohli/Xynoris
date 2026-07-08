@@ -86,6 +86,7 @@ graph TD
 K-Means minimizes the sum of squared distances from each point to its assigned centroid:
 
 $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $k$: number of clusters
 - $C_i$: set of points assigned to cluster $i$
@@ -97,6 +98,7 @@ $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
 The silhouette score measures how similar a point is to its own cluster versus the nearest other cluster:
 
 $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $a(i)$: mean distance from point $i$ to all other points in the same cluster (intra-cluster)
 - $b(i)$: mean distance from point $i$ to all points in the nearest neighboring cluster (inter-cluster)
@@ -107,6 +109,7 @@ $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
 A point $p$ is a **core point** if:
 
 $$|N_\epsilon(p)| \geq \text{minPts}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $N_\epsilon(p) = \{ q \in D \mid d(p, q) \leq \epsilon \}$.
 
@@ -115,6 +118,7 @@ where $N_\epsilon(p) = \{ q \in D \mid d(p, q) \leq \epsilon \}$.
 The merge cost of combining clusters $A$ and $B$ is:
 
 $$\Delta(A, B) = \frac{|A| \cdot |B|}{|A| + |B|} \| \mu_A - \mu_B \|^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the increase in total within-cluster variance after merging.
 

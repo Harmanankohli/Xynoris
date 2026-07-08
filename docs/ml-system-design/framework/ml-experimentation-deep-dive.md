@@ -49,6 +49,9 @@ $$\text{UCB}_k = \hat{\mu}_k + c \sqrt{\frac{\ln t}{n_k}}$$
 
 where $\hat{\mu}_k$ is the empirical mean reward, $n_k$ is the number of pulls, $t$ is the total number of pulls, and $c$ is an exploration constant. Arms with fewer pulls get higher uncertainty bonuses.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    UCB keeps untried options tempting until you've confirmed they're bad, so you don't accidentally miss a winner. Picture a row of slot machines, each paying out at an unknown rate; the formula scores each as its average payout **μ̂_k** plus a bonus **c · √(ln t / n_k)** that grows when the machine hasn't been tried much. That bonus is curiosity — the less you know about a machine, the louder it calls. Over time, as **n_k** grows, the bonus shrinks and you settle on the best machine. Thompson Sampling works similarly but probabilistically: each machine gets a bell curve of possible payoffs and you sample from each before choosing, so uncertain machines sometimes sample high and earn a chance to prove themselves.
+
 **Thompson Sampling:** Maintain a posterior distribution over each arm's reward. At each step, sample from each posterior and choose the arm with the highest sample. Naturally balances exploration and exploitation — arms with uncertain reward get sampled more often.
 
 **When to use bandits vs. A/B tests:**
@@ -97,6 +100,9 @@ graph LR
 3. The adjusted metric has lower variance: $\text{Var}(\hat{Y}^{\text{CUPED}}) = \text{Var}(Y)(1 - \rho^2)$ where $\rho$ is the correlation between $Y$ and $X$
 
 **Impact:** If pre-experiment metrics correlate 0.8 with in-experiment metrics, CUPED reduces variance by $1 - 0.64 = 36\%$. This means you need 36% fewer users to detect the same effect size — or you can detect 36% smaller effects with the same users.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    CUPED subtracts the part of the result you could already predict from past data, leaving a cleaner signal. Think of testing a new fertilizer: some plants are already bigger before you start, and those differences have nothing to do with the fertilizer. CUPED looks at each plant's pre-experiment height **X** and removes the predictable part. The adjustment **Ŷ_i = Y_i − θ · X_i** uses a factor **θ** that captures how much pre-experiment height predicts in-experiment height **Y**. Once that predictable variance is stripped away, the leftover signal is much clearer. With a strong pre-experiment correlation (**ρ = 0.8**), you cut noise by 36% — so you need 36% fewer plants (or users) to spot the same real effect.
 
 **Other variance reduction techniques:**
 

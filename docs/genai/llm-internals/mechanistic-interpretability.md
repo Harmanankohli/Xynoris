@@ -33,6 +33,7 @@ The naive approach to interpretability: look at individual neurons, see what act
 The alternative: **features** are directions in activation space, not individual neurons. A feature is a linear combination of neuron activations:
 
 $$f = \mathbf{w}^\top \mathbf{h}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathbf{h}$ is the activation vector and $\mathbf{w}$ is the feature direction. Features can be more interpretable than neurons because the network encodes them as meaningful directions even when individual neurons are polysemantic.
 
@@ -80,10 +81,12 @@ Induction heads are causally responsible for a large fraction of in-context lear
 Sparse autoencoders (SAEs) decompose model activations into interpretable features:
 
 $$\text{SAE}: \mathbf{h} \rightarrow \text{Decoder}(\text{Encoder}(\mathbf{h})) \approx \mathbf{h}$$
+<!-- eli5-skip: notation restatement -->
 
 The encoder maps to a much higher-dimensional space (overcomplete), but with a sparsity penalty:
 
 $$\mathcal{L} = \|\mathbf{h} - W_d(W_e\mathbf{h} + b_e)\|^2 + \lambda \|W_e\mathbf{h} + b_e\|_1$$
+<!-- eli5-skip: notation restatement -->
 
 Each dimension of the SAE's latent space corresponds to a potential feature direction. By examining what activates each SAE dimension, researchers can identify interpretable features like "code containing bugs," "legal language," "mentions of specific topics," etc.
 
@@ -100,6 +103,7 @@ A **circuit** is a subgraph of the model's computation that implements a specifi
 4. If the behavior recovers, those activations are causally important
 
 $$\text{Effect}(l, p) = \text{Score}(\text{patch}(l, p)) - \text{Score}(\text{corrupted})$$
+<!-- eli5-skip: notation restatement -->
 
 where $\text{patch}(l, p)$ means replacing layer $l$, position $p$ activations from the clean run.
 
@@ -152,6 +156,9 @@ $$f = \mathbf{w}^\top \mathbf{h}$$
 
 Features correspond to interpretable concepts that activate along specific directions.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that a feature is a direction in activation space, not a single neuron. Imagine a giant spreadsheet where each column is a neuron and each row is a different input. The activation vector **h** is one row — a snapshot of all neuron values. A feature direction **w** is a set of weights you overlay on that row like a colored filter. The dot product **wᵀ h** gives a single number **f**: how strongly that feature fires. If **w** points toward 'honesty', a high **f** means the model is being honest. Features are directions, so one neuron can encode several things at once.
+
 ### Sparse Autoencoder Objective
 
 Sparse autoencoders learn a sparse decomposition of the residual stream into interpretable features.
@@ -159,6 +166,9 @@ Sparse autoencoders learn a sparse decomposition of the residual stream into int
 $$\mathcal{L} = \|\mathbf{h} - W_d \cdot \text{ReLU}(W_e\mathbf{h} + b_e)\|^2 + \lambda \|\text{ReLU}(W_e\mathbf{h} + b_e)\|_1$$
 
 The reconstruction and sparsity terms balance fidelity against interpretability.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to compress activations into a few meaningful features that can rebuild the original. Think of a photo compressor: the encoder **W_e** squishes **h** into a small code, the decoder **W_d** tries to reconstruct it. The first term **‖h − W_d(ReLU(W_e h + b_e))‖²** measures reconstruction quality (lower is better); the second **λ ‖ReLU(W_e h + b_e)‖₁** penalizes using too many active features at once. Together they force a sparse set of interpretable features — each code dimension might mean 'code bugs' or 'legal language' — that faithfully reconstruct the input.
 
 ### Activation Patching
 
@@ -168,6 +178,9 @@ $$\text{Effect}(l, p) = \text{Score}(\text{corrupted with patch at } l, p) - \te
 
 Patching reveals which layers and positions are causally responsible for the model's outputs.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to find which component causally drives the output by swapping it in. Picture debugging a recipe that went wrong: you have a good batch (clean input) and a bad batch (corrupted). **Activation patching** swaps one ingredient from the good batch into the bad one. If the bad batch suddenly tastes right, you found the culprit. The **Effect** score measures how much behavior recovers when you patch activations at layer **l**, position **p**. A positive effect means that component genuinely causes the output, not merely correlates with it.
+
 ### Logit Attribution
 
 The final logit can be decomposed into additive contributions from each attention head and MLP layer.
@@ -175,6 +188,9 @@ The final logit can be decomposed into additive contributions from each attentio
 $$\text{logit}_{\text{final}} = \mathbf{W}_{\text{out}} \cdot \left(\sum_{l} \sum_{h} \text{head}_{l,h}(\mathbf{x})\right)$$
 
 Decomposing the final logit into contributions from each attention head and MLP layer reveals which components are responsible for each prediction.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is that the final logit is a sum of contributions from every part of the network. The final prediction score for a token is like a group-project grade: each attention head **head_{l,h}** and each MLP layer chips in a piece. The output weight matrix **W_out** combines all those contributions into one raw logit per candidate next token. By decomposing that sum you can trace exactly which head at which layer pushed the model toward 'cat' versus 'dog'. It is like reading the gradebook to see who contributed what to the final score.
 
 ## Code Implementation
 

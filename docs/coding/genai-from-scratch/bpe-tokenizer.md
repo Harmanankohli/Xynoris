@@ -59,6 +59,9 @@ $$|V| = 256 + M$$
 
 where $M$ is the number of merge operations performed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    BPE builds its vocabulary by repeatedly gluing the most common neighbor pairs. Start with one tile per byte, then scan the whole text for the adjacent duo that appears most often — the **best_pair**, found simply by taking the maximum **count(a, b)**. Glue that pair into a single new tile, drop it back in, and repeat until you have done **M** merges. The final vocabulary then has size **|V| = 256 + M**, the original 256 bytes plus every merged tile. To tokenize a new word later, you replay those same glues in learned order, so frequent words become one token while rare words break into familiar chunks.
+
 ## Code Implementation
 
 ```python

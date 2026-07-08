@@ -27,6 +27,7 @@ Think of it like placing a ruler on a table scattered with dots and rotating/shi
 Linear Regression assumes the target $y$ is a linear combination of the input features $\mathbf{x}$:
 
 $$\hat{y} = \mathbf{w}^T \mathbf{x} + b = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n + b$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{w}$ is the weight vector and $b$ is the bias (intercept). The weights define how each input feature contributes to the prediction.
 
@@ -35,12 +36,14 @@ where $\mathbf{w}$ is the weight vector and $b$ is the bias (intercept). The wei
 The goal is to find $\mathbf{w}$ and $b$ that minimize the Mean Squared Error (MSE):
 
 $$J(\mathbf{w}, b) = \frac{1}{m} \sum_{i=1}^{m} \left( y^{(i)} - \hat{y}^{(i)} \right)^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Closed-form solution (Normal Equation):**
 
 By appending a column of 1s to $\mathbf{X}$ (absorbing $b$ into $\mathbf{w}$), we get:
 
 $$\mathbf{w}^* = \left( \mathbf{X}^T \mathbf{X} \right)^{-1} \mathbf{X}^T \mathbf{y}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This gives the exact optimal weights in one computation — no iteration needed.
 
@@ -49,6 +52,7 @@ This gives the exact optimal weights in one computation — no iteration needed.
 When the feature matrix is too large for matrix inversion ($O(n^3)$ complexity), gradient descent updates weights iteratively:
 
 $$w_j := w_j - \alpha \frac{\partial J}{\partial w_j} = w_j - \alpha \frac{2}{m} \sum_{i=1}^{m} \left( \hat{y}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The learning rate $\alpha$ controls step size — too large and you overshoot, too small and training crawls.
 

@@ -115,6 +115,8 @@ $$\mathcal{T}(\neg\phi) = 1 - \mathcal{T}(\phi)$$
 
 where $\mathcal{T}(\phi) \in [0, 1]$ is the "truth degree" of formula $\phi$ — a continuous relaxation of Boolean logic that supports gradient-based learning.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Differentiable logic turns hard yes/no facts into dials you can tune. Ordinary logic is a light switch — strictly on or off — but a 'truth degree' **T(φ)** says how true a statement is on a smooth 0-to-1 scale. If it's raining at **T(φ₁) = 0.7** and cold at **T(φ₂) = 0.5**, AND multiplies them (0.35), OR adds and subtracts the overlap (0.85), and NOT just flips (1 − 0.7 = 0.3). Because every value is smooth, a neural net can nudge these truth dials with gradient descent — keeping logical structure while staying fully learnable.
 ### Neural Theorem Proving
 
 Backward chaining with differentiable unification. Given a query $q$ and a set of clauses $C$, the proof score for a clause $c = (h \leftarrow b_1, \ldots, b_n)$ is:
@@ -123,6 +125,8 @@ $$s(q, c) = \text{unify}(q, h) \cdot \prod_{i=1}^n \max_{c'} s(\text{sub}(b_i, \
 
 where $\text{unify}$ is a differentiable measure of how well the query matches the clause head, and $\text{sub}$ applies the substitution from unification.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Proving a clue is matching it against known facts and recursively checking its parts. You test how well your question **q** matches a known fact **h** — that's the **unify(q, h)** score. If they line up, you then chase each sub-clue **bᵢ**, see whether those also match, and combine their scores by multiplying with **∏**. At each step you keep the best sub-clue match (**max_{c'}**) to carry the chain forward. The final proof score **s(q, c)** says how confidently the whole reasoning chain connects your question to an answer: near 1 means the facts fit perfectly, near 0 means the chain breaks somewhere.
 ### LLM + Verification Loop
 
 At step $t$, the LLM generates a candidate $a_t$:
@@ -139,6 +143,8 @@ $$c_t = c_{t-1} + e_t$$
 
 Repeat until $v_t = 1$ or max iterations reached.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A student drafts an answer while a teacher grades and sends it back to improve. The student tries an attempt **a_t** and the teacher runs a checklist — grammar, facts, logic — producing a verdict **v_t = V(a_t)**, either pass (1) or fail (0). On a fail, the teacher returns specific feedback, like 'this fact contradicts that one' — that's the error signal **e_t**. The student folds that feedback into their notes (**c_t = c_{t-1} + e_t**) and tries again. Each loop enriches the notes and improves the answer until the teacher signs off or attempts run out.
 ## Code Implementation
 
 ### Neuro-Symbolic QA: LLM + Rule Engine

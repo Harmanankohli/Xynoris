@@ -60,6 +60,9 @@ NExT-OMNI (2024, Sun et al.) was one of the first systems to demonstrate any-to-
    - **Audio**: A codec decoder (e.g., EnCodec, HiFi-GAN) that generates audio tokens or waveforms.
    - **Video**: A spatiotemporal diffusion decoder that generates video frames conditioned on the LLM hidden states and previously generated frames.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An any-to-any model builds one shared understanding, then hands it to different output hands. Think of a single smart friend who can speak, draw, sing, and film — all from one brain. When you say 'draw me a cat' (text to image) or show a photo and ask 'what's in this?' (image to text), they reuse the same understanding but switch into drawing mode, writing mode, or singing mode. That is the core idea: one shared brain, many output types, no separate models stitched together.
+
 **Key innovation**: The LLM serves as a *unified reasoning hub*. It doesn't need to generate every pixel or audio sample — it produces a compact latent representation that each decoder specializes in. This modularity within a unified system avoids the "one generation head for all modalities" bottleneck.
 
 **Limitations**: The decoders are still separate networks trained independently. If the LLM's hidden states encode information differently than what a decoder expects, quality suffers. Aligning the shared representation space across all decoders is the hard alignment problem.
@@ -71,6 +74,7 @@ NExT-OMNI (2024, Sun et al.) was one of the first systems to demonstrate any-to-
 Text generation is the simplest case and serves as the foundation for all other modalities. The model predicts the next token from a fixed vocabulary, conditioned on the input (of any modality) and previously generated tokens.
 
 $$P(t_1, \ldots, t_n \mid \text{input}) = \prod_{i=1}^{n} P(t_i \mid t_{<i}, \text{input})$$
+<!-- eli5-skip: notation restatement -->
 
 **Why it works for text**: Language is inherently discrete and sequential. The next-token prediction objective aligns naturally with how text is structured.
 
@@ -85,11 +89,15 @@ Two competing approaches for image generation in any-to-any models:
 Images are encoded via a VQ-VAE into a grid of discrete tokens (e.g., 16×16 tokens from a 4K-64K codebook). These tokens sit in the same vocabulary as text tokens. The model generates image tokens autoregressively, same as text.
 
 $$x_{\text{image}} = \text{VQVAE}_{\text{encode}}(\text{pixels}) \in \{0, \ldots, V-1\}^{H \times W}$$
+<!-- eli5-skip: notation restatement -->
 
 $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_{<i}, \text{input})$$
 
 - **Pros**: Unifies text and image generation under the same objective. Simple architecture — no need for a separate model or training procedure.
 - **Cons**: VQ-VAE compression loses detail. Images look "tokenized" — fine textures, sharp edges, and small details are degraded.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The discrete-token approach turns a picture into a string of choices, just like words. Picture the image as a grid of tiny tiles, where each tile must be picked from a fixed box of colors — the **VQ-VAE codebook** of size **V**. The model fills the grid tile by tile, exactly as it writes words one at a time, so the same machinery handles text and images. The catch is that each tile is limited to those fixed colors, so fine details like hair strands or small text blur out — it literally runs out of options.
 
 **Diffusion/flow-matching approach (NExT-OMNI-style)**:
 
@@ -100,6 +108,9 @@ $$x_0 = \text{Diffusion}_{\text{decode}}(x_T, \text{cond}) \quad \text{where } x
 - **Pros**: Much higher quality images. Diffusion can generate photorealistic details that VQ-VAE struggles with.
 - **Cons**: Requires a separate (often large) decoder network. Multiple denoising steps (25-50) means slower generation. The LLM's hidden states must be aligned to the diffusion model's conditioning — a non-trivial training challenge.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The diffusion approach starts from pure static and cleans it into a photo. Instead of placing fixed tiles, it begins with a screen full of noise **x_T** and repeatedly 'removes a bit of fuzz' until a sharp image appears, guided by the brain's understanding of your request. The **diffusion decoder** takes more rounds (25-50) than tiling, but looks photorealistic because it is not limited to a fixed palette. That trade-off is why diffusion wins on quality while tokens win on speed.
+
 **Winner (for now)**: Diffusion for quality-critical applications; discrete tokens for latency-critical or unified-vocabulary applications.
 
 ### Audio: Codec-Based
@@ -107,6 +118,7 @@ $$x_0 = \text{Diffusion}_{\text{decode}}(x_T, \text{cond}) \quad \text{where } x
 Audio generation in any-to-any models uses neural audio codecs (EnCodec, SoundStream, DAC) to convert waveforms into discrete token streams:
 
 $$x_{\text{audio}} = \text{Codec}_{\text{encode}}(\text{waveform}) \in \{0, \ldots, V-1\}^{L \times K}$$
+<!-- eli5-skip: notation restatement -->
 
 where $L$ is the number of frames and $K$ is the number of residual quantization levels (typically 4-32 parallel streams).
 
@@ -140,6 +152,7 @@ A video diffusion model extends image diffusion with temporal attention layers. 
 2. Previously generated frames (temporal consistency).
 
 $$x^{(t)} = \text{VideoDiffusion}_{\text{decode}}(x^{(t)}_T, x^{(<t)}, \text{cond})$$
+<!-- eli5-skip: notation restatement -->
 
 **Key challenges**:
 - **Context length**: A 5-second video at 24fps = 120 frames. If each frame is 16×16 patches = 256 patches, that's 30,720 tokens — more than most context windows.

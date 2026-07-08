@@ -106,6 +106,9 @@ This constrains all embeddings to the unit hypersphere, making dot product equiv
 - Prevents embedding magnitude from dominating the similarity signal.
 - ANN indexes (FAISS with inner product) work correctly on normalized vectors.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Normalizing makes similarity mean "same direction," not "same size." Every user and item becomes a point on the unit hypersphere, and the similarity between **u** and **v** is just the angle between them — cosine similarity. By normalizing both vectors (**u/‖u‖₂** and **v/‖v‖₂**), the dot product equals exactly **cos(θ)**. Why does this matter? Without normalization, a popular item with a long vector could score high with everyone just because it's "big," not because it's relevant. Normalizing forces every item to compete on direction (which features match) rather than magnitude (how popular it is). It also lets you pre-compute all 100M item embeddings offline, stuff them into an ANN index, and at request time just compute the user's point and find the nearest items in under a millisecond.
+
 ## Training
 
 ### Loss Function: Temperature-Scaled Softmax
@@ -120,6 +123,9 @@ where $v^+$ is the positive item, $v_j^-$ are negatives, and $\tau$ is a tempera
 - **Low $\tau$** (0.01–0.05): Sharp distribution, model focuses on hard negatives. Better retrieval quality but harder to train (gradient instability).
 - **High $\tau$** (0.1–0.5): Smooth distribution, easier optimization but less discriminative.
 - **Production default**: Start with $\tau = 0.07$ (CLIP's value) and tune.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Training is a matching contest: push the correct item above all the wrong ones. Think of teaching someone to pick the right book from a massive library given a reader's taste. The loss **L = −log exp(sim(u, v⁺)/τ) / Σ exp(sim(u, vⱼ)/τ)** rewards ranking the correct item **v⁺** above the negatives **v_j⁻**. The temperature **τ** sets how picky that contest must be. A low **τ** (say 0.01) makes the softmax very sharp — the model must confidently rank the right item first or it's heavily penalized, forcing it to focus on hard negatives that are tricky to tell apart. A high **τ** (say 0.5) smooths things out: more forgiving, but less precise. Starting at **τ = 0.07** balances the two — demanding enough to learn fine distinctions without causing gradient blowups.
 
 ### In-Batch Negatives
 
@@ -221,6 +227,9 @@ graph TB
 $$\mathcal{L} = \frac{1}{2\sigma_1^2} \mathcal{L}_{click} + \frac{1}{2\sigma_2^2} \mathcal{L}_{purchase} + \frac{1}{2\sigma_3^2} \mathcal{L}_{watch} + \log \sigma_1 + \log \sigma_2 + \log \sigma_3$$
 
 The learnable $\sigma_i$ parameters automatically balance the task losses.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    One model must predict several outcomes that are noisy to different degrees. You're training it to forecast clicks, purchases, and watch time at once; clicks happen constantly and are easy to predict, while purchases are rare and noisy. The formula **L = Σ (1/2σ_i²) · L_i + Σ log σ_i** handles this automatically. Each task gets a learnable uncertainty **σ_i**. A noisy task (purchases) gets a large **σ**, which shrinks its weight **1/2σ²** so it doesn't drown out the cleaner signals. The **log σ_i** terms keep the model honest — without them it could just crank every **σ** to infinity and ignore all the losses. Together, the model discovers which tasks are noisy and shifts training attention accordingly.
 
 ## Real-World Systems
 

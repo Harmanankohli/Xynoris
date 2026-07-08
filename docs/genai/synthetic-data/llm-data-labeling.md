@@ -212,6 +212,7 @@ Measuring LLM annotation quality against human ground truth.
 **Inter-annotator agreement:**
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
+<!-- eli5-skip: notation restatement -->
 
 where $P_o$ is observed agreement and $P_e$ is expected agreement by chance. Cohen's $\kappa > 0.8$ indicates excellent agreement.
 

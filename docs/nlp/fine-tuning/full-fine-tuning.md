@@ -40,8 +40,12 @@ The key insight is that pre-trained weights encode general-purpose knowledge (sy
 Fine-tuning almost always uses a learning rate schedule with warmup. Warmup prevents large gradient updates in early steps from disrupting pre-trained weights:
 
 $$\text{lr}(t) = \text{lr}_{\text{peak}} \cdot \min\left(\frac{t}{T_{\text{warmup}}},\; f(t)\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $f(t)$ is the decay schedule (linear decay, cosine annealing, or constant). A typical setup: 10% of total steps for warmup, cosine decay to 10% of peak LR.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to keep the model from changing too fast before it has figured out the new task. The learning rate **lr(t)** is how big a step the model takes on each update, and at the very start it sits near zero, then climbs to **lr_peak** across **T_warmup** steps. That gentle ramp — the warmup — matters because early in training the optimizer's running statistics are still unreliable, so a big step would fling the weights around and damage the useful pre-trained knowledge. Once warmup ends, the decay function **f(t)** eases the rate back down (often along a cosine curve) so the model can settle into a precise solution. The formula simply takes the smaller of the warmup ramp and the decay curve, guaranteeing the rate never jumps past **lr_peak**.
 
 ### Catastrophic Forgetting
 
@@ -52,8 +56,12 @@ When fine-tuning, the model can overwrite useful pre-trained knowledge. This is 
 - **Regularization toward pre-trained weights** — add a penalty:
 
 $$L_{\text{total}} = L_{\text{task}} + \lambda \|\theta - \theta_{\text{pretrained}}\|^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is called **L2-SP** or elastic weight consolidation (EWC) in more sophisticated variants.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is to let the model learn the new task without erasing what it already knew. The total loss **L_total** adds two pressures: **L_task** rewards getting the new examples right, while the penalty **λ‖θ − θ_pretrained‖²** measures how far the current weights **θ** have drifted from their original values and pushes back. The knob **λ** sets how hard that pull is — turn it up and the model barely moves from its starting skills; turn it down and it is free to explore the new task. This two-part loss is why the model can adapt while still remembering the general knowledge baked into its pre-trained weights, protecting against catastrophic forgetting.
 
 - **Replay data** — mix in some pre-training data during fine-tuning
 
@@ -74,19 +82,25 @@ This is called **L2-SP** or elastic weight consolidation (EWC) in more sophistic
 This objective finds the parameter values that minimize the average loss over the labeled training examples, adapting the pre-trained model to the target task.
 
 $$\theta^* = \arg\min_\theta \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}(f_\theta(x_i), y_i)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Here $\theta$ includes all model parameters, $\mathcal{L}$ is the task loss (cross-entropy for classification, negative log-likelihood for generation), and $(x_i, y_i)$ are labeled examples from the target dataset.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a teacher grading a stack of practice problems and wanting the student whose average mistakes are lowest. Each example contributes a loss **L(f_θ(xᵢ), yᵢ)** — how wrong the model is on that one pair — and averaging over all **N** examples gives the overall error. The model's goal is to find the weights **θ*** that make that average as small as possible; that is exactly what **argmin** means — search the space of weight settings and keep the one where the average loss bottoms out. In real training you don't brute-force the whole space; gradient descent hunts for that minimum step by step (see the next equation).
 
 ### Gradient Update
 
 Gradient descent updates each parameter in the direction that reduces the loss, scaled by the learning rate.
 
 $$\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This simple update moves parameters toward lower loss; in practice, adaptive optimizers like AdamW refine it with momentum and per-parameter scaling.
 
 In practice with AdamW:
 $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This first-moment estimate tracks the moving average of gradients, analogous to momentum in SGD.
 
@@ -94,6 +108,7 @@ This first-moment estimate tracks the moving average of gradients, analogous to 
 
 
 $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This second-moment estimate tracks the moving average of squared gradients, adapting the learning rate per parameter.
 
@@ -101,6 +116,7 @@ This second-moment estimate tracks the moving average of squared gradients, adap
 
 
 $$\theta_t \leftarrow \theta_{t-1} - \eta \left(\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_{t-1}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This combines the bias-corrected momentum and adaptive learning rate with weight decay for the final parameter update.
 where $g_t = \nabla_\theta \mathcal{L}$, $\hat{m}_t, \hat{v}_t$ are bias-corrected estimates, and $\lambda$ is the weight decay coefficient.
@@ -110,6 +126,7 @@ where $g_t = \nabla_\theta \mathcal{L}$, $\hat{m}_t, \hat{v}_t$ are bias-correct
 For a transformer with $L$ layers, hidden dimension $d$, and vocabulary $V$:
 
 $$P_{\text{total}} = L(12d^2 + 13d) + Vd + d_{\text{out}}(d + 1)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For LLaMA-7B ($L=32$, $d=4096$, $V=32000$): approximately $6.7\text{B}$ parameters. Full fine-tuning updates all of them.
 
@@ -118,6 +135,7 @@ For LLaMA-7B ($L=32$, $d=4096$, $V=32000$): approximately $6.7\text{B}$ paramete
 Each fine-tuned variant requires storing the full model. For a $\Phi$-parameter model stored in FP16:
 
 $$\text{Storage per task} = 2\Phi \text{ bytes}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 LLaMA-7B requires $\approx 14\text{GB}$ per fine-tuned copy. With 10 tasks, that is $140\text{GB}$ — a major practical constraint that motivates parameter-efficient methods.
 

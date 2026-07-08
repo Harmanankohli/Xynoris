@@ -93,6 +93,9 @@ Where:
 
 As $k$ decreases, $\rho$ increases (more overlap between training sets), reducing the variance benefit. As $k$ increases toward $n$, the first term shrinks but $\rho$ approaches 1.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain goal is to estimate exam performance without ever peeking at the real test. You split the flashcards into **k** piles, study all but one, quiz on the held-out pile, then rotate until every pile has been the quiz once. Averaging the **k** quiz scores gives the cross-validation estimate, and it's honest because every card gets a turn in both the study set and the test set. Smaller **k** trains on less data (higher bias); larger **k** makes rounds nearly identical (less variance reduction, more compute), so **k** = 5 or 10 balances the two. When you also tune settings, nest a second loop: the outer loop measures performance while the inner loop picks hyperparameters, keeping the two jobs separate so the estimate stays unbiased.
+
 ## Code Implementation
 
 ### Scikit-learn

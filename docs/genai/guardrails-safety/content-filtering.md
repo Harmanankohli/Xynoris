@@ -93,6 +93,7 @@ Each attribute returns a score $p \in [0, 1]$. Thresholds are tuned per applicat
 **Architecture:** Typically a fine-tuned encoder model (BERT, DeBERTa, RoBERTa):
 
 $$P(\text{toxic} | x) = \sigma(W \cdot \text{CLS}(x) + b)$$
+<!-- eli5-skip: notation restatement -->
 
 The [CLS] token embedding captures the full sequence representation, and a binary/multi-label head classifies the content.
 
@@ -165,6 +166,9 @@ Each policy dimension is a separate binary classifier, and the filtering logic c
 $$\text{allow}(x) = \bigwedge_{i=1}^{K} P(\text{violation}_i | x) < \tau_i$$
 
 An output is allowed only when every policy classifier scores below its threshold. This gives you independent control over each content dimension.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to allow an output only if it clears every policy check. Picture a security checkpoint where your bag passes through several scanners — weapons, drugs, explosives — each with its own sensitivity τ_i. The bag is allowed only if every scanner reports 'no violation', which is what the AND symbol ∧ means: all K classifiers must agree the text is safe. If the toxicity scanner says 0.3 (under its 0.5 threshold) and the PII scanner says 0.1 (under 0.4), the output passes. But if even one scanner — say the bias classifier at 0.9 — crosses its threshold, the whole output is blocked. Checking each dimension independently gives you fine-grained control.
 
 ### 6. Cascade Architecture
 

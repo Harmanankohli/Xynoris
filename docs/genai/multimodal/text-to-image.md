@@ -63,6 +63,9 @@ $$\text{Attention} = \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_t^T}{\sqrt{d
 
 This lets the model combine text guidance ("a painting of a cat") with visual style guidance (a reference image's aesthetic) independently.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    IP-Adapter lets one picture and one sentence both steer the drawing. The math splits attention into two parallel streams: one reads the text against text keys and values (**Q, K_t, V_t**) and the other reads the same queries against the image's keys and values (**K_i, V_i**). Their results are simply added, so the written description and the reference photo each pull the image in their own direction. Neither one drowns out the other, and you get a picture that follows both your words and the photo's look.
+
 ### Fine-Tuning Methods
 
 | Method | What it trains | Data needed | Best for |
@@ -72,6 +75,9 @@ This lets the model combine text guidance ("a painting of a cat") with visual st
 | **LoRA** | Low-rank matrices in attention layers | 10-50 images | Style transfer, efficient adaptation |
 
 **LoRA** decomposes weight updates as $\mathbf{W} = \mathbf{W}_0 + \mathbf{B}\mathbf{A}$ where $\mathbf{B} \in \mathbb{R}^{d \times r}$, $\mathbf{A} \in \mathbb{R}^{r \times d}$, and $r \ll d$. For a $4096 \times 4096$ weight matrix, full fine-tuning updates 16.7M parameters; LoRA with $r = 4$ updates 32K parameters.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    LoRA freezes the giant model and bolts on a tiny, swappable update. Instead of rewriting millions of numbers in the full weight matrix **W_0**, it adds two thin matrices **B** and **A** whose product holds the new skill. Because the inner dimension **r** is tiny (the rank), these two notes store only thousands of numbers instead of millions. The model then reads **W_0** plus that small update, so you can teach a new style or subject without retraining the whole thing.
 
 ### DALL-E Evolution
 
@@ -88,6 +94,7 @@ This lets the model combine text guidance ("a painting of a cat") with visual st
 **CLIP Score**: Measures cosine similarity between the generated image's CLIP embedding and the text prompt's CLIP embedding. Higher means better text alignment. Doesn't measure image quality.
 
 $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text{img}}(x_i), \text{CLIP}_{\text{txt}}(y_i)))$$
+<!-- eli5-skip: notation restatement -->
 
 **Human evaluation** remains the gold standard — ELO ratings from head-to-head comparisons (as in Chatbot Arena but for images).
 
@@ -95,11 +102,13 @@ $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text
 
 **ControlNet zero convolution output**:
 $$\mathbf{y} = \mathcal{F}(\mathbf{x}; \Theta) + \mathcal{Z}(\mathcal{F}(\mathbf{x} + \mathcal{C}(\mathbf{c}); \Theta_c))$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{Z}$ is zero convolution (initialized so $\mathcal{Z}(\cdot) = 0$ at training start), $\mathcal{C}$ is the condition encoder, and $\Theta_c$ are trainable ControlNet parameters.
 
 **LoRA weight update**:
 $$\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \frac{\alpha}{r} \mathbf{B}\mathbf{A}\mathbf{x}$$
+<!-- eli5-skip: notation restatement -->
 
 where $\alpha$ is a scaling factor, $r$ is the rank, and $\frac{\alpha}{r}$ controls adaptation strength.
 

@@ -211,20 +211,26 @@ class CacheInvalidator:
 
 $$\text{Savings} = h \cdot C \cdot N$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A cache hit lets you skip a paid LLM call, so the savings scale with how often that happens. Think of a coffee shop loyalty card: if 40% of customers (h = 0.4) get a free refill because they ordered the same drink yesterday (a cache hit), and each coffee costs 0.01 to brew (C), you save that 0.01 each time. Multiply by N = 1,000,000 orders and you save 4,000. Here h is the hit rate, C the cost of one skipped call, and N total requests — a bigger hit rate or cheaper model means more savings.
+
 where $N$ is total requests. With $h = 0.4$ and $C = \$0.01$: $4,000 saved per 1M requests.
 
 **Semantic cache false positive rate** — if the similarity threshold is $\tau$ and the embedding space has a false positive distribution:
 
 $$\text{FPR}(\tau) = P(\text{sim}(q_1, q_2) > \tau \mid q_1 \neq q_2 \text{ semantically})$$
+<!-- eli5-skip: notation restatement -->
 
 Typical: $\tau = 0.95$ gives FPR ≈ 2-5%. $\tau = 0.90$ gives FPR ≈ 10-15%. Tune based on your error tolerance.
 
 **Prefix caching efficiency** — if the shared prefix is $P$ tokens and the unique suffix is $S$ tokens:
 $$\text{Cost with cache} = P \cdot c_{\text{cached}} + S \cdot c_{\text{full}}$$
+<!-- eli5-skip: notation restatement -->
 
 Without caching, the full sequence is re-computed at the full rate.
 
 $$\text{Cost without cache} = (P + S) \cdot c_{\text{full}}$$
+<!-- eli5-skip: notation restatement -->
 With Anthropic's pricing ($c_{\text{cached}} = 0.1 \cdot c_{\text{full}}$): a 90% prefix saves 81% of input cost.
 
 ---

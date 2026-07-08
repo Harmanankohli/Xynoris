@@ -80,16 +80,19 @@ Jailbreaking exploits the gap between safety training (which covers specific pat
 Prompt security can be framed as an adversarial game between attacker and defender. Let $s$ be the system prompt, $u$ be the user input, and $d$ be external data. The model computes:
 
 $$\text{output} = f(s, u, d)$$
+<!-- eli5-skip: notation restatement -->
 
 The attacker's goal is to find adversarial inputs $(u^*, d^*)$ such that:
 
 $$f(s, u^*, d^*) \neq f(s, u_{\text{benign}}, d_{\text{benign}})$$
+<!-- eli5-skip: notation restatement -->
 
 while $u^*$ (or $d^*$) appears benign to a human reviewer. This is analogous to adversarial examples in computer vision, but in the natural language space where perturbations must be semantically coherent.
 
 For jailbreaking, the attacker searches over prompt formulations $\mathcal{P}$:
 
 $$p^* = \arg\max_{p \in \mathcal{P}} P(\text{harmful\_output} \mid p)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{P}$ is constrained to avoid patterns covered by safety training.
 

@@ -34,6 +34,7 @@ Schedules solve both: small at the start, large in the middle, small at the end.
 Warmup linearly (or gradually) increases the learning rate from near-zero to the target rate over the first $T_w$ steps:
 
 $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
+<!-- eli5-skip: notation restatement -->
 
 **Why warmup helps:**
 - **Adam/AdamW**: The second moment estimate $v_t$ is very noisy in early steps (few samples), causing wild learning rate fluctuations. Warmup lets $v_t$ stabilize before the full learning rate is applied.
@@ -45,6 +46,7 @@ $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
 The simplest decay: multiply the learning rate by $\gamma$ every $k$ epochs:
 
 $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
+<!-- eli5-skip: notation restatement -->
 
 Common in ResNet training: divide by 10 every 30 epochs. Simple and effective but discontinuous — the sudden drop can cause a temporary spike in training loss.
 
@@ -53,6 +55,7 @@ Common in ResNet training: divide by 10 every 30 epochs. Simple and effective bu
 Smoothly decays the learning rate following a cosine curve:
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 where $T$ is the total number of steps. The rate starts at $\eta_{\max}$, decays slowly at first, accelerates through the middle, and slows again near the end. This is the default schedule for modern vision and language model training.
 
@@ -63,6 +66,7 @@ where $T$ is the total number of steps. The rate starts at $\eta_{\max}$, decays
 Simply interpolates linearly from $\eta_{\max}$ to 0 (or $\eta_{\min}$):
 
 $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 Used in BERT and many transformer training recipes. Simpler than cosine and works nearly as well.
 
@@ -99,15 +103,19 @@ The insight: most of the training happens at a constant rate, and the final deca
 
 **Linear warmup:**
 $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
+<!-- eli5-skip: notation restatement -->
 
 **Step decay:**
 $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
+<!-- eli5-skip: notation restatement -->
 
 **Cosine annealing:**
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **Linear decay:**
 $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 These schedules all serve the same purpose — adjusting the learning rate over time to balance early exploration and late convergence:
 

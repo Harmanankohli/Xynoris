@@ -41,6 +41,7 @@ Greedy search picks the best token at each step but can miss globally optimal se
 Without normalization, shorter sequences always score higher (log-probabilities are negative and accumulate). Length normalization fixes this:
 
 $$\text{score}(y) = \frac{\log P(y)}{|y|^\alpha}$$
+<!-- eli5-skip: notation restatement of length-normalized score; concept explained in preceding paragraph -->
 
 where $\alpha \in [0, 1]$ controls how much to penalize length. $\alpha = 0$ is no normalization; $\alpha = 1$ is pure per-token average.
 
@@ -63,6 +64,9 @@ $$\text{score}_{\text{norm}}(y_{1:t}) = \frac{1}{|y|^\alpha} \sum_{i=1}^{t} \log
 $$O(B \times V \times T)$$
 
 where $B$ = beam width, $V$ = vocab size, $T$ = max sequence length.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Beam search keeps a small leaderboard of the **B** most promising partial answers instead of committing to one or chasing all of them. At each step it extends every one of those **B** candidates by a single token, then keeps only the top **B** by combined score. The raw **score(y)** is the sum of the log-probabilities of each step, **Σ log P(y_i | y_{1:i-1})** — how plausible the whole path is so far. Shorter paths look unfairly good simply because they accumulate fewer negative numbers, so **length normalization** divides by the path length raised to a power **α** to even things out. With **α = 0** there is no correction; with **α = 1** you score pure average quality per step; systems often pick **α = 0.6** as a compromise.
 
 ## Code Implementation
 

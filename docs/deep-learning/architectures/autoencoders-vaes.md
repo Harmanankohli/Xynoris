@@ -30,16 +30,22 @@ An autoencoder has two components:
 
 **Encoder** $f_\phi$: Maps input $x$ to a latent code $z$
 $$z = f_\phi(x)$$
+<!-- eli5-skip: notation restatement -->
 
 **Decoder** $g_\theta$: Reconstructs input from the latent code
 $$\hat{x} = g_\theta(z)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An autoencoder compresses then reconstructs, like a game of telephone. You whisper a complex story **x** into someone's ear — that's the encoder **f_ϕ** — and they scribble a short note **z** capturing the gist. A second person reads the note and tries to retell the full story — the decoder **g_θ** — producing **x̂**. If the retelling sounds close to the original, the note **z** must have captured the important details. The encoder and decoder train together, each pushing the other to make **z** as informative as possible while staying short.
 **Training objective**: Minimize reconstruction loss
 $$\mathcal{L}_{\text{recon}} = \|x - \hat{x}\|^2$$
+<!-- eli5-skip: notation restatement -->
 
 or for binary inputs, binary cross-entropy:
 $$\mathcal{L}_{\text{recon}} = -\sum_i [x_i \log \hat{x}_i + (1 - x_i) \log(1 - \hat{x}_i)]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The loss is a report card on how well the reconstruction matches. For continuous data, mean squared error **‖x − x̂‖²** measures the average gap between the original and the reconstruction — small gaps mean a good note. For binary data like black-and-white images, binary cross-entropy does the same job, penalizing hard when the model says 'definitely yes' but the truth was 'definitely no,' and vice versa. Both objectives push the encoder to pack the most useful information into **z** so the decoder can rebuild **x**.
 The bottleneck dimension $d_z \ll d_x$ forces the network to learn a compressed representation. If $d_z \geq d_x$, the network can just learn the identity function (trivial solution).
 
 ### Types of Autoencoders
@@ -49,16 +55,22 @@ The bottleneck dimension $d_z \ll d_x$ forces the network to learn a compressed 
 **Sparse AE**: Adds a sparsity penalty on the latent activations:
 $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \sum_i |z_i|$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A sparse autoencoder forces the code to use only a few active features. Most of the bulbs in the note stay dark, so it tacks a penalty **λ Σ|zᵢ|** onto the usual reconstruction loss, charging you for every active neuron in the latent code **z**. The network thus learns to describe each input with only a handful of lit-up features, leaving the rest blank. It's like writing with a limited vocabulary — you choose the most expressive words and skip the rest, forcing the model to find the truly salient patterns in **z**.
 This encourages the network to use only a few active neurons for each input, even if $d_z$ is large.
 
 **Denoising AE (DAE)**: Trained to reconstruct clean input from corrupted input. The encoder learns to undo noise, capturing robust features:
 $$\mathcal{L} = \|x - g_\theta(f_\phi(\tilde{x}))\|^2$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Denoising autoencoders learn the clean signal underneath the noise. You smudge a photo with static — that is the corrupted input **x̃** — and hand it to the autoencoder. The encoder **f_ϕ** tries to see past the static, and the decoder **g_θ** attempts to recover the original clean image **x**. The loss **‖x − x̂‖²** measures how close the cleaned-up version is to the real thing. By training on millions of noisy examples, the network learns what the true image is supposed to look like, capturing features that are robust rather than superficial.
 where $\tilde{x}$ is a corrupted version of $x$ (e.g., with added Gaussian noise or masking).
 
 **Contractive AE**: Adds a penalty on the Jacobian of the encoder, encouraging the learned representation to be locally invariant:
 $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \left\|\frac{\partial f_\phi(x)}{\partial x}\right\|_F^2$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A contractive autoencoder keeps the encoder smooth so tiny input nudges don't explode. Imagine a rubber sheet stretched over the input. The Jacobian norm **‖∂f_ϕ(x)/∂x‖²_F** measures how much that sheet stretches when you poke it — a big stretch means a tiny input change causes a large jump in the latent code of the encoder **f_ϕ**. The contractive penalty squashes that stretch, forcing the encoder to be smooth: nearby inputs produce nearby codes. This makes the learned features robust and insensitive to small perturbations, exactly what you want for stable representations.
 This regularizer encourages the encoder to be locally smooth, so small changes in input don't cause large changes in the latent code.
 
 ### Variational Autoencoder (VAE)
@@ -68,14 +80,19 @@ The VAE replaces the deterministic encoder with a probabilistic one. Instead of 
 **Encoder** outputs parameters of a Gaussian:
 $$q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \text{diag}(\sigma_\phi^2(x)))$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A VAE doesn't write one fixed note; it writes a fuzzy region. Instead of a point, the encoder gives a fuzzy instruction: 'the note should be centered at **μ_ϕ(x)** with a spread of **σ_ϕ(x)**.' That fuzzy region is the Gaussian **q_ϕ(z|x)**. The decoder then picks a random point **z** from inside it and tries to reconstruct the image. Because the region is probabilistic, similar inputs produce overlapping fuzzy blobs in latent space — which is exactly what lets you generate new data by sampling from the space, not just reconstructing what you've seen.
 **Decoder** reconstructs from a sample:
 $$p_\theta(x|z) = \mathcal{N}(x; \mu_\theta(z), \sigma^2 I) \quad \text{(for continuous data)}$$
+<!-- eli5-skip: notation restatement -->
 
 or a Bernoulli distribution for binary data.
 
 **Training objective**: Maximize the Evidence Lower Bound (ELBO):
 $$\mathcal{L}(\phi, \theta; x) = \underbrace{\mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{reconstruction}} - \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{regularization}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The ELBO is two teams tugging in opposite directions. The reconstruction term **E[log p_θ(x|z)]** rewards the decoder for producing images that look like the originals — the 'did you get it right?' score. The KL term **D_KL(q_ϕ(z|x) ∥ p(z))** penalizes the encoder if its fuzzy blobs drift from the simple prior **p(z) = N(0, I)** — the 'stay organized' penalty. Together they force the latent space to be both useful for reconstruction and smooth enough to sample from.
 where $p(z) = \mathcal{N}(0, I)$ is the prior.
 
 **The two terms:**
@@ -85,6 +102,8 @@ where $p(z) = \mathcal{N}(0, I)$ is the prior.
 For a Gaussian encoder and standard normal prior, the KL divergence has a closed form:
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The KL term has a tidy closed form you can differentiate directly. It measures how far the encoder's fuzzy blob **q_ϕ(z|x)** has drifted from the standard bell curve **N(0, I)**. The formula **−½ Σ(1 + log σⱼ² − μⱼ² − σⱼ²)** boils down to a simple rule: if a dimension's mean **μⱼ** sits far from zero or its variance **σⱼ²** strays from one, the penalty grows. Because it's closed form, you compute and differentiate the regularization cheaply during training — no sampling needed, just arithmetic on **μⱼ** and **σⱼ**.
 This closed form makes the regularization term efficient to compute and differentiate through during training.
 
 ### The Reparameterization Trick
@@ -94,12 +113,15 @@ The problem: we need to backpropagate through a sampling step $z \sim \mathcal{N
 The solution: reparameterize $z$ as a deterministic function of a noise variable:
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    To inject randomness without breaking gradients, roll the die outside the network. You want to sample, but rolling is random and you can't push gradients through randomness. The trick is to draw **ε ~ N(0, I)** outside, then use **μ** and **σ** to shift and stretch the result into the right spot. The formula **z = μ + σ ⊙ ε** turns **z** into a deterministic, differentiable function of the encoder's parameters. Gradients flow cleanly through **μ** and **σ**, while the randomness lives in **ε**, resampled every time and never needing a gradient.
 Now $z$ is differentiable with respect to $\mu$ and $\sigma$, and the randomness is pushed to $\epsilon$, which doesn't need gradients.
 
 ### Conditional VAE (CVAE)
 
 Extends the VAE by conditioning on additional information $c$ (e.g., class label):
 $$q_\phi(z|x, c), \quad p_\theta(x|z, c)$$
+<!-- eli5-skip: notation restatement -->
 
 This allows controlled generation: sample $z$ from the prior and specify $c$ to generate data with desired attributes.
 
@@ -107,6 +129,7 @@ This allows controlled generation: sample $z$ from the prior and specify $c$ to 
 
 Adds a weight $\beta > 1$ to the KL term:
 $$\mathcal{L} = \mathbb{E}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) \| p(z))$$
+<!-- eli5-skip: notation restatement -->
 
 Higher $\beta$ encourages more disentangled representations, where each latent dimension captures an independent factor of variation, at the cost of reconstruction quality.
 
@@ -117,6 +140,7 @@ Higher $\beta$ encourages more disentangled representations, where each latent d
 The variational bound we maximize states that the log-likelihood is at least:
 
 $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{KL}(q_\phi(z|x) \| p(z))$$
+<!-- eli5-skip: notation restatement -->
 
 **Variables:**
 - $x$: Input data
@@ -132,6 +156,7 @@ $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_
 For two Gaussians, the KL divergence simplifies to a clean expression:
 
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+<!-- eli5-skip: notation restatement -->
 
 Plugging this into the ELBO gives us a tractable objective.
 
@@ -140,6 +165,7 @@ Plugging this into the ELBO gives us a tractable objective.
 We make the sampling step differentiable by expressing the latent variable as a deterministic function of noise:
 
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+<!-- eli5-skip: notation restatement -->
 
 Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each forward pass.
 
@@ -148,6 +174,7 @@ Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each for
 When we assume Gaussian decoder noise, the log-likelihood becomes:
 
 $$\log p_\theta(x|z) = -\frac{1}{2\sigma^2} \|x - \mu_\theta(z)\|^2 + \text{const}$$
+<!-- eli5-skip: notation restatement -->
 
 For unit variance, this simplifies to MSE loss.
 
@@ -157,6 +184,8 @@ Combining both terms gives the complete training objective:
 
 $$\mathcal{L} = \underbrace{\frac{1}{N}\sum_{i=1}^{N} \|x_i - \hat{x}_i\|^2}_{\text{MSE reconstruction}} + \underbrace{\frac{1}{N}\sum_{i=1}^{N} \left(-\frac{1}{2}\sum_{j=1}^{d_z}(1 + \log \sigma_{ij}^2 - \mu_{ij}^2 - \sigma_{ij}^2)\right)}_{\text{KL regularization}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The total loss is two bills added across the whole batch. The first — the MSE reconstruction — charges for every pixel the decoder got wrong across all **N** samples: **Σ‖xᵢ − x̂ᵢ‖²** (or binary cross-entropy for black-and-white data). The second — the KL regularization — charges for how far each sample's latent blob drifted from the standard bell curve, summed over every latent dimension **d_z** and every sample. The network learns to minimize both at once: reconstruct sharply while keeping the latent space tidy and centered.
 This loss balances reconstruction fidelity against latent space regularization during training.
 
 ## Code Implementation

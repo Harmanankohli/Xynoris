@@ -45,6 +45,16 @@ Equivalently, $H(X) = \mathbb{E}_{X \sim p}[-\log p(X)]$. The quantity $-\log p(
 - $H(X) \geq 0$ with equality iff $X$ is deterministic
 - $H(X) \leq \log|\mathcal{X}|$ with equality iff $X$ is uniform (maximum entropy principle)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Entropy is the average surprise of a stream of outcomes.
+    Imagine a daily news headline. If every headline reads "the sun rose," you learn nothing new and
+    your surprise is zero. If headlines are random and varied, each one surprises you. Shannon entropy
+    measures that average surprise: for each possible outcome it checks how surprising it is, then
+    averages those scores weighted by how likely the outcome is. A fair coin surprises you, on average,
+    by one full bit per flip; a coin that always lands heads never surprises you, giving zero entropy.
+    The more unpredictable the process, the higher the entropy — the idea behind data compression and
+    neural-network loss functions alike.
+
 ### Joint and Conditional Entropy
 
 For joint distribution $p(x, y)$:
@@ -61,6 +71,16 @@ $$H(X, Y) = H(X) + H(Y|X) = H(Y) + H(X|Y)$$
 
 The joint uncertainty equals the uncertainty of one variable plus the remaining uncertainty of the other given the first.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Joint entropy is the total bits needed to describe two things together.
+    Picture two containers of coloured beads. Joint entropy counts how many bits describe both
+    containers: more beads, more uncertainty. Conditional entropy asks: if I already know the first
+    container, how many extra bits do I still need for the second? If they share many colours, knowing
+    one tells you a lot about the other and the extra bits shrink. The chain rule says: total bits for both
+    equals bits for the first plus the extra bits for the second given the first. This is the backbone of how
+    information flows through sequences in language models, where each new word depends on all the
+    words before it.
+
 ### Cross-Entropy
 
 The **cross-entropy** between true distribution $p$ and approximating distribution $q$ is:
@@ -72,6 +92,15 @@ This measures the average number of bits needed to encode data drawn from $p$ wh
 $$H(p, q) = H(p) + D_{\text{KL}}(p \| q)$$
 
 **Why it's a loss function:** In classification, $p$ is the one-hot label and $q$ is the predicted softmax. Minimizing cross-entropy pushes $q$ toward $p$, and since $H(p)$ is constant, this is equivalent to minimizing KL divergence.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cross-entropy is the bits you waste by using the wrong codebook.
+    Imagine writing English sentences with a French codebook: common English letters get long French
+    codes, wasting bits. The formula averages the negative log of the predicted probability, weighted by
+    the true probability. The decomposition says wasted bits equal the unavoidable bits (true entropy)
+    plus the extra bits from using the wrong model (KL divergence). Since the true entropy never changes
+    during training, minimising cross-entropy is the same as minimising KL divergence. This is why nearly
+    every classifier uses cross-entropy as its loss.
 
 ### KL Divergence
 
@@ -89,6 +118,16 @@ $$D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P) \quad \text{(in general)}$$
 
 Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$. Then $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$ because the expectations are computed under different distributions.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    KL divergence measures how differently two distributions weigh the same outcomes.
+    The discrete formula sums over all outcomes: for each one, take the ratio of **P** to **Q**, log it,
+    multiply by **P**, and add them up. If **P** and **Q** are identical everywhere, the ratio is one, the log
+    is zero, and the total is zero. For continuous data, replace the sum with an integral over all values.
+    The key insight is asymmetry: swapping **P** and **Q** changes which distribution does the weighting,
+    so the result differs. Forward KL (weighted by truth) spreads **Q** to cover everything; reverse KL
+    (weighted by **Q**) collapses **Q** onto one mode. That asymmetry is not a bug — it encodes whether you
+    want to cover all possibilities or make one confident guess.
+
 **Non-negativity (Gibbs' inequality):** $D_{\text{KL}}(P \| Q) \geq 0$ with equality iff $P = Q$ a.e.
 
 *Proof sketch:* Apply Jensen's inequality to the concave function $\log$:
@@ -96,6 +135,14 @@ Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$
 $$-D_{\text{KL}}(P \| Q) = \mathbb{E}_{P}\left[\log \frac{Q(X)}{P(X)}\right] \leq \log \mathbb{E}_{P}\left[\frac{Q(X)}{P(X)}\right] = \log \sum_x Q(x) = \log 1 = 0$$
 
 The distinction between forward and reverse KL determines whether an approximation spreads out to cover all modes or collapses onto one — a key design choice in variational methods.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    KL divergence can never go below zero, which is what makes it a proper distance-like measure.
+    Gibbs' inequality proves this by writing negative KL as the expectation of log(Q/P) under **P**. Since
+    log is concave, the average of the log is at most the log of the average. Inside that average, **P** and
+    **Q** cancel over each outcome, leaving just the sum of **Q**, which is one. The log of one is zero, so
+    negative KL is at most zero, meaning KL is at least zero. You reach zero only when **P** equals **Q**
+    everywhere — you can never beat the true distribution.
 
 ### Forward vs Reverse KL
 
@@ -126,6 +173,15 @@ Equivalently: $I(X; Y) = \sum_{x,y} p(x,y) \log \frac{p(x,y)}{p(x)p(y)}$.
 - $I(X; Y) = 0$ iff $X$ and $Y$ are independent
 - $I(X; Y) \leq \min(H(X), H(Y))$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Mutual information is how much knowing one thing shrinks your uncertainty about another.
+    It equals the entropy of **X** minus the entropy of **X** after seeing **Y**. If **Y** tells you nothing
+    about **X**, the remaining uncertainty is unchanged and the difference is zero. If **Y** completely
+    determines **X**, the remaining uncertainty vanishes and the difference equals the full entropy of
+    **X**. Mutual information is also the KL divergence between the joint distribution and the product of
+    the marginals: it measures how far the true relationship is from independence. Two variables are
+    independent exactly when their mutual information is zero.
+
 ### Jensen-Shannon Divergence
 
 The **JS divergence** symmetrizes KL:
@@ -136,6 +192,16 @@ Properties:
 - $0 \leq D_{\text{JS}}(P \| Q) \leq \log 2$ (bounded, unlike KL)
 - Symmetric: $D_{\text{JS}}(P \| Q) = D_{\text{JS}}(Q \| P)$
 - Used in GANs (Jensen-Shannon GAN objective) and as a distance metric
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    JS divergence fixes the two worst habits of KL.
+    First, KL is asymmetric: swapping the two distributions gives a different number. JS averages KL in
+    both directions using the midpoint distribution as a reference, making it symmetric. Second, KL can
+    blow up to infinity when one distribution assigns zero probability where the other has mass. JS is
+    bounded between zero and log 2, so it never explodes. The formula takes the average of **P** and **Q**
+    as a middle ground, then measures how far both are from this midpoint. That bounded, symmetric
+    behaviour made JS popular in early GAN training, though modern methods often prefer the Wasserstein
+    distance.
 
 ## Visual Explanation
 

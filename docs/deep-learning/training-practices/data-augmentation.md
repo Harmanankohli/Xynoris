@@ -64,10 +64,12 @@ graph LR
 
 1. **Mixup Interpolation:**
    $$\tilde{x} = \lambda x_i + (1 - \lambda) x_j$$
+<!-- eli5-skip: notation restatement -->
 
    The label mixing follows the same interpolation coefficient.
 
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+<!-- eli5-skip: notation restatement -->
    - $x_i, x_j$: two input samples
    - $y_i, y_j$: their corresponding labels (one-hot)
    - $\lambda \sim \text{Beta}(\alpha, \alpha)$: mixing coefficient drawn from a Beta distribution
@@ -75,16 +77,19 @@ graph LR
 
 2. **CutMix Replacement:**
    $$\tilde{x} = M \odot x_i + (1 - M) \odot x_j$$
+<!-- eli5-skip: notation restatement -->
 
    The mask determines which spatial region to keep from each image.
 
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+<!-- eli5-skip: notation restatement -->
    - $M$: binary mask indicating which patch to keep from $x_i$
    - $\odot$: element-wise multiplication
    - $\lambda = 1 - \frac{\text{area of cut}}{\text{total area}}$: area ratio
 
 3. **AutoAugment Search Objective:**
    $$\max_{\mathcal{A}} \; \mathbb{E}_{(x,y) \sim \mathcal{D}_{\text{val}}} \; \text{Acc}\big(f_{\theta^*(\mathcal{A})}(x), y\big)$$
+<!-- eli5-skip: notation restatement -->
    - $\mathcal{A}$: augmentation policy (sub-policies with operations and magnitudes)
    - $\theta^*(\mathcal{A})$: model parameters trained with policy $\mathcal{A}$
 

@@ -32,6 +32,7 @@ When generating text one token at a time, each new token needs to attend to all 
 Process the entire prompt in one forward pass. Store all key and value tensors:
 
 $$K_{\text{cache}} = K_{\text{prompt}}, \quad V_{\text{cache}} = V_{\text{prompt}}$$
+<!-- eli5-skip: notation restatement of prefill; concept explained in preceding paragraph -->
 
 The cache starts with the full prompt's keys and values, so decoding can begin with context.
 
@@ -48,12 +49,16 @@ $$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
 Append the new value in the same way:
 
 $$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
+<!-- eli5-skip: notation restatement of the concat operation; same pattern as K_cache above -->
 
 Then compute the attention output using the full cached context:
 
 $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}}\right) V_{\text{cache}}$$
 
 The new query attends to all cached keys, producing a context-aware output vector.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each new token only needs to attend to what came before, so recomputing everything from scratch is wasteful. The **KV cache** stores the **key** and **value** tensors from every token already processed, so the next token computes just its own **query** and looks up the stored keys and values. Concretely, **K_cache** holds all previous keys and **V_cache** holds all previous values; the new query **q_t** multiplies against the full **K_cache** to get attention weights and then mixes the **V_cache** accordingly. Without the cache you would recompute all keys and values at every step — pointless repetition. The cache trades a chunk of GPU memory for a large speedup: each new token costs **O(t · d)** instead of rerunning the whole sequence.
 
 ## Key Equations
 
@@ -72,6 +77,9 @@ where $P$ is the prompt length and $T$ is the number of generated tokens.
 $$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq\_len} \times \text{precision\_bytes}$$
 
 The factor of 2 is for both K and V.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Without a cache, every new token forces the model to recompute all previous keys and values — **O(T²·d)** total work. With the cache you compute everything once up front (**O(P²·d)** for the prompt) and each new token just reuses the saved results (**O(T·P·d)** for generation). The memory cost is plain to tally: per attention head you store **K** and **V** arrays that grow with sequence length. Multiply by 2 (one for K, one for V), by the number of heads, by the dimension per head, by the sequence length, and by the bytes per number. That is why very long conversations fill the GPU — the cache grows until the sequence ends. In short, the cache trades a growing pile of memory for a huge speed win, turning quadratic recomputation into one prefill plus fast lookups.
 
 ## Code Implementation
 

@@ -86,6 +86,10 @@ $$\text{coverage}(V) = \frac{\sum_{t \in \text{vocab}(V)} \text{count}(t)}{\sum_
 
 Coverage follows a Zipfian distribution — a small vocabulary covers most text, but diminishing returns set in quickly.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is that a bigger vocabulary lets you read more of the text, but each extra word helps less than the last. Picture learning a new language by memorizing the most common words first. You pick the top **V** words from a dictionary and count how much of a sentence you can understand with just those. The coverage fraction is the percentage of text those vocabulary words cover. A couple hundred words already cover a lot, yet every word you add helps less than the previous one — that's the Zipfian trick.
+
+
 ### Sequence Length Trade-off
 
 The average token length depends on vocabulary size — larger vocabularies produce longer tokens and therefore shorter sequences.
@@ -96,6 +100,10 @@ $$\bar{l} \approx \frac{\text{total characters}}{\text{total tokens}}$$
 
 Larger $V$ → shorter sequences (more word-level), smaller $V$ → longer sequences (more character-level). The optimal $V$ balances sequence length against vocabulary memory.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that tokens carrying more meaning make for shorter sequences. Think of a recipe in two styles — one writes full words ("tablespoon", "teaspoon") and another uses short codes ("tbsp", "tsp"). The short-code version needs fewer symbols to say the same thing, so each token covers more meaning. The average token length is just total characters divided by total tokens: a bigger vocabulary means tokens sit closer to whole words, so the same sentence takes fewer tokens to write, while a smaller vocabulary pushes you toward long, character-style sequences.
+
+
 ### Byte Pair Encoding Merge Score
 
 BPE selects the most frequent adjacent token pair at each step, greedily growing the vocabulary from characters upward.
@@ -104,7 +112,9 @@ $$\text{merge}^* = \arg\max_{(a,b) \in \text{pairs}} \text{freq}(a, b)$$
 
 The frequency-based criterion is simple but effective — the most common pairs tend to be linguistically meaningful subword units.
 
-where $\text{freq}(a, b)$ counts how many times tokens $a$ and $b$ appear adjacent in the corpus.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to start from letters and repeatedly glue together the pair you see most. Imagine building a puzzle from single-letter pieces ("a", "b", "c") that you're allowed to glue into bigger pieces. Each round you scan the whole puzzle and find the neighboring pair that appears together most often — that pair becomes one new combined piece. The merge formula just says: pick the pair whose frequency is highest of all pairs and glue them. You repeat until the vocabulary looks right, and because the most frequent pairs tend to be meaningful chunks like "un" or "ing", the model ends up with useful subword units.
+
 
 ## Code Implementation
 

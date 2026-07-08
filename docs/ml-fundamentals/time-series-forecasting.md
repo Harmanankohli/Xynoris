@@ -30,6 +30,9 @@ A time series is **stationary** if its statistical properties (mean, variance, a
 
 $$y_t = T_t + S_t + R_t$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to pull a messy sales curve apart into manageable pieces. An ice-cream shop's daily sales **yₜ** split into three layers: a slow upward drift **Tₜ** as the business grows, a repeating summer bump **Sₜ** from seasonality, and a random blip **Rₜ** like a one-off street fair. The additive form **yₜ = Tₜ + Sₜ + Rₜ** stacks those layers so you can model each separately and then recombine them into a forecast. Because each piece has its own pattern, the model doesn't have to learn everything at once.
+
 where $T_t$ is trend, $S_t$ is seasonal, and $R_t$ is residual (irregular).
 
 **Additive vs multiplicative**: Additive decomposition works when seasonal fluctuations are constant in magnitude. Multiplicative ($y_t = T_t \times S_t \times R_t$) works when seasonal fluctuations scale with the level.
@@ -55,6 +58,9 @@ graph TD
 **ARIMA(p, d, q)** combines three components:
 
 $$\underbrace{\Phi(B)}_{\text{AR}(p)} (1-B)^d y_t = \underbrace{\Theta(B)}_{\text{MA}(q)} \epsilon_t$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    ARIMA is really three fixes bolted together. The **AR(p)** part says today's value **yₜ** is a weighted mix of the last **p** days. The **I(d)** part differences the series **d** times to strip away trend, leaving it flat enough to model. The **MA(q)** part says today's surprise **εₜ** is blended with the last **q** surprises. Packing all three into **Φ(B)(1−B)ᵈyₜ = Θ(B)εₜ** lets one compact line capture both yesterday's echo and today's shock.
 
 - **AR(p)**: $y_t = c + \phi_1 y_{t-1} + \ldots + \phi_p y_{t-p} + \epsilon_t$ — regression on past values
 - **I(d)**: Differencing $d$ times to achieve stationarity
@@ -193,6 +199,9 @@ For quantile forecasts, pinball loss measures the cost of over- and under-predic
 
 $$\rho_\tau(u) = \begin{cases} \tau \cdot u & \text{if } u \geq 0 \\ (\tau - 1) \cdot u & \text{if } u < 0 \end{cases}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The point is to punish under-forecasts harder than over-forecasts when overshooting is dangerous. If you forecast the 90th-percentile demand **τ=0.90**, an over-forecast **u ≥ 0** costs only **0.90 · u** — a small slap. An under-forecast **u < 0** costs **−0.10 · u**, ten times harsher, because missing peak demand is far costlier. This asymmetry in **ρτ(u)** lets you tune exactly how much the model should fear undershooting versus overshooting.
+
 This loss function is used to train and evaluate models that output prediction intervals rather than single point forecasts.
 
 ## Key Equations
@@ -211,6 +220,9 @@ Mean Absolute Percentage Error measures forecast accuracy as a percentage:
 
 $$\text{MAPE} = \frac{100}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    MAPE just averages how wrong you were, as a percentage of the true value. Predict 90 umbrellas, sell 100 — that's a 10 % miss, **|yᵢ−ŷᵢ|/yᵢ** — and MAPE averages those across all days, times 100. It feels natural, but if the actual count **yᵢ** is zero the formula blows up, and it unfairly punishes under-forecasts more than equal over-forecasts. That's why MASE is usually the safer choice.
+
 MAPE is intuitive — percentage error — but fails when actual values are near zero.
 
 ### Pinball Loss
@@ -226,6 +238,9 @@ The cost differs depending on whether the prediction over- or under-shoots the a
 Mean Absolute Scaled Error compares your model's MAE against a naive forecast's MAE:
 
 $$\text{MASE} = \frac{\frac{1}{n}\sum|y_i - \hat{y}_i|}{\frac{1}{n-1}\sum_{i=2}^{n}|y_i - y_{i-1}|}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    MASE answers the only fair question: how good am I versus doing nothing clever? A naive forecast that just repeats yesterday would average an error of 5 umbrellas; your model averages 3. MASE is simply **3/5 = 0.6** — you're 40 % better than the baseline. Because the denominator **Σ|yᵢ−yᵢ₋₁|/(n−1)** captures the series' natural scale, a MASE of 0.6 means the same thing whether you're selling umbrellas or aeroplanes.
 
 A value below 1 means your model beats the naive forecast. This makes MASE comparable across series with different scales.
 

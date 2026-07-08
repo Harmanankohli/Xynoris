@@ -31,6 +31,9 @@ $$y^* = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R_{\text{PRM}}(y_i)$$
 
 where $R_{\text{PRM}}$ is the aggregate score (product, min, or last-step score).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The simplest way to use a PRM is to write several complete answers and keep the one it likes best. We generate **N** full solutions **y_i**, score each whole solution with **R_PRM**, and pick the highest via argmax — that's best-of-N reranking. The catch is that the PRM only reads the finished product, so a mistake on step 2 stays hidden until the very end and the whole wrong solution still burns compute. Beam search avoids that waste by scoring step by step and dropping bad paths the moment they appear.
+
 **Tradeoff**: Simple, parallelizable (all $N$ solutions can be generated simultaneously), but wasteful — you generate full solutions that might fail early. Each wrong solution wastes compute on post-failure steps.
 
 #### 2. Beam Search with PRM
@@ -55,11 +58,15 @@ $$\text{UCT}(n) = Q(n) + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
 
 where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    At every fork in the reasoning tree you face the same tug-of-war: stick with the path you already trust, or gamble on one you've barely tried. UCT settles that fight. **Q(n)** is how good the current node looks — your PRM score for it — while the square-root term rewards less-visited forks, so the fewer times you've walked a branch **N(n)**, the stronger the pull to try it. The constant **c** sets how curious you are: a big **c** wanders more, a small **c** hugs the proven path. Over many rounds the search leans into promising branches yet still peeks at new ones.
+
 - **Expansion**: Generate $m$ candidate next steps from the selected node.
 - **Evaluation**: Score each new node with the PRM.
 - **Backpropagation**: Update $Q(n)$ along the path to the root (typically with a discount factor $\gamma$):
 
 $$Q_{\text{new}}(n) = \max\left(Q_{\text{old}}(n), R_{\text{PRM}}(\text{child})\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **Advantage**: Balances exploration vs. exploitation. The tree is built adaptively — more compute goes to promising regions.
 
@@ -107,6 +114,9 @@ Instead of scoring each step independently, a **conditional PRM** learns: *given
 $$P(\text{correct} \mid t_1, \ldots, t_i) = \prod_{j=1}^i P(\text{step } j \text{ correct} \mid \text{past steps})$$
 
 But conditional PRMs are trained differently: the label for step $i$ is the *eventual outcome* of the full solution, not a human judgment of step $i$'s correctness. This makes training cheaper (outcome-level labels), but the model must learn to credit individual steps implicitly.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Rather than grading each step, just guess at every midpoint whether the whole solution will end up correct. Given the partial solution up to step **i**, written **t₁ … tᵢ**, the model estimates the odds the final answer is right by chaining the chance each step **j** was correct given its past steps. You only need the final outcome label — did the ending work out — not a human grading every step, which makes training cheap. That quick gut check is exactly what MCTS wants: a read at each partial solution telling it to keep going or cut the path.
 
 **Linking process to outcome**: A conditional PRM is essentially a **value function** in RL terms — it predicts the expected return (final correctness) from the current state. This is exactly what MCTS needs as its evaluation function.
 
@@ -161,10 +171,12 @@ The difficulty classifier can be a lightweight model (e.g., a logistic regressio
 **PRM-guided beam search**: At step $t$, beam $B_t$ contains $k$ partial solutions. Each is extended to $m$ candidates:
 
 $$B_{t+1} = \text{top-}k\left(\bigcup_{s \in B_t} \bigcup_{j=1}^m \text{PRM-score}(s \oplus \text{step}_j)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 **MCTS UCT with PRM value**:
 
 $$\text{UCT}(n) = \frac{W(n)}{N(n)} + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visit count.
 
@@ -173,6 +185,9 @@ where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visi
 $$\mathcal{L}_{\text{cond}} = -\mathbb{E}_{(s, y)} \left[ y \log V_\theta(s) + (1 - y) \log(1 - V_\theta(s)) \right]$$
 
 where $s$ is a partial solution (state), $y \in \{0, 1\}$ is the eventual outcome, and $V_\theta(s)$ is the predicted value.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The model learns to be an honest weather forecaster for whether a solution will succeed. At any point it sees the partial state **s** and outputs **V(s)**, its guess for the odds the answer ends up correct. A correct solution (**y = 1**) that it rated 90% costs little, but a failed one (**y = 0**) it rated 90% costs a lot — that asymmetric sting is the cross-entropy loss nudging **V(s)** toward the truth. The conditional PRM leans on exactly this at every step to keep its predictions honest.
 
 ## Code Implementation
 

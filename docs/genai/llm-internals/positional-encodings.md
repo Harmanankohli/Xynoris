@@ -27,9 +27,14 @@ Imagine reading a sentence with all word positions scrambled — you'd lose mean
 Each position $p$ gets a $d$-dimensional vector where each dimension uses a sine or cosine at a different frequency. The even indices use sine and odd indices use cosine.
 $$PE_{(p, 2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that each position gets a unique blend of waves whose relative pattern depends only on distance. Think of a row of clocks, each ticking at a different speed. Position **p** is the elapsed time; each dimension **i** uses a different frequency — low ones tick fast (a stopwatch), high ones slow (a calendar). The sine wave **sin(p / 10000^{2i/d})** gives every position its own 'time signature.' Because two positions **k** apart always produce the same relative pattern, the model can learn 'these tokens are 3 apart' without memorizing absolute spots. It is elegant and parameter-free, though weaker than learned or rotary encodings.
+
 The odd-indexed dimensions are encoded with the cosine function.
 
 $$PE_{(p, 2i+1)} = \cos\left(\frac{p}{10000^{2i/d}}\right)$$
+<!-- eli5-skip: notation restatement -->
+
 where $i$ is the dimension index and $d$ is the model dimension. The key property: $PE_{p+k}$ can be expressed as a linear function of $PE_p$, so the model can learn to attend to relative positions.
 
 **Pros**: No parameters, generalizes to unseen lengths (in theory), simple.
@@ -41,6 +46,9 @@ where $i$ is the dimension index and $d$ is the model dimension. The key propert
 A trainable embedding matrix $E_{pos} \in \mathbb{R}^{L \times d}$ where $L$ is the max sequence length. Each position $p$ gets its embedding from row $p$:
 
 $$h_p = E_{token}[x_p] + E_{pos}[p]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The core idea is to stamp each token with both its identity and its seat number. Imagine every word carries two ID cards: one **E_token[x_p]** saying what the word is ('cat', 'dog'), the other **E_pos[p]** saying where it sits (position 0, 1, ...). The model simply adds the two cards to form **h_p** — a vector that knows the word and its place, like labeling a photo with both 'who' and 'where.' The catch: **E_pos** is a fixed table of **L** rows, so a sentence longer than **L** has no card for position **L+1** — the model literally lacks a label for it.
 
 **Used by**: BERT, GPT-2, OPT.
 
@@ -54,6 +62,9 @@ For a 2D subspace $(q_{2i}, q_{2i+1})$:
 
 $$R(m, \theta_i) = \begin{pmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{pmatrix}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The intuition is that rotating a query and a key by their positions makes distance fall out for free. Take a point — like a clock hand tip — and spin it by angle **m × θ_i**. That is exactly what the rotation matrix does to the pair **(q_{2i}, q_{2i+1})**, with the angle set by position **m** and frequency **θ_i**. Low dimensions spin fast, high ones slow. When you later dot a rotated query against a rotated key, the absolute spins cancel and only the relative angle **(n − m) × θ_i** survives. So the model 'feels' 'these tokens are 5 apart' without ever storing absolute positions — like two clocks whose hands always show the same difference.
+
 where $\theta_i = 10000^{-2i/d}$. The full rotation is block-diagonal across all $d/2$ 2D subspaces.
 
 **Key property**: $\langle R(m)q, R(n)k \rangle = \langle q, R(n-m)k \rangle$ — the dot product depends only on relative distance $n - m$.
@@ -65,6 +76,9 @@ where $\theta_i = 10000^{-2i/d}$. The full rotation is block-diagonal across all
 Instead of modifying embeddings, ALiBi adds a **bias** to attention scores that is linear in the distance between query and key:
 
 $$\text{Attention}(q_i, k_j) = q_i^T k_j - m \cdot |i - j|$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to tax attention by distance instead of using fancy rotations. A query at position **i** looking at a key at **j** first computes the usual dot product **q_iᵀ k_j**, then subtracts a penalty **m × |i − j|** — a flat cost growing with separation. Each head has its own slope **m**, drawn from a geometric sequence, so some heads penalize distance steeply (nearby-only focus) while others barely penalize (global reach). No learned positional embeddings are needed; the penalty is baked into the formula. It is like a phone signal that fades linearly with distance: close tokens are loud, distant ones drop out.
 
 where $m$ is a head-specific slope (predefined as geometric sequence $2^{-8/n}, 2^{-16/n}, \ldots$ for $n$ heads). No positional embeddings at all — just a penalty for attending to distant tokens.
 
@@ -78,17 +92,26 @@ When you want to extend a RoPE model beyond its training length:
 
 $$\theta'_i = \frac{\theta_i}{\alpha}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The move is to slow every positional clock so the longer range fits the trained one. PI is the 'divide by 8' trick: if you trained on positions 0–4K but need 0–32K, you divide every frequency **θ_i** by **α = 8**, making all the clocks tick 8× slower. Now position 32K occupies the same angular space position 4K once did. The model's learned patterns still apply because relative structure is preserved — just denser. The downside is that neighboring positions once easy to tell apart are now squished together, degrading local precision.
+
 This "compresses" the position encoding so positions up to $L_{new}$ fit in the same angular range the model saw during training.
 
 **NTK-aware Scaling**: Adjust the base frequency instead:
 
 $$\theta'_i = \theta_i \cdot \alpha^{d/(d-2)}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The improvement over PI is to slow clocks non-uniformly, protecting local detail. NTK-aware scaling speeds the base frequency by **α^{d/(d-2)}**, which mostly affects high-frequency dimensions (local detail) while leaving low-frequency ones (long-range structure) nearly intact. The exponent **d/(d-2)** makes the adjustment dimension-aware — in a 128-dim head the scaling is almost exactly **α**. The result: local context stays sharp (you can still separate neighboring positions) while the effective range extends to the new, longer context. No fine-tuning needed, though a short adaptation helps.
+
 This preserves high-frequency detail (important for local context) while extending the effective range.
 
 **YaRN (Yet another RoPE extensioN)**: Combines NTK scaling with temperature adjustment on attention logits and a ramp function that blends scaled and unscaled frequencies:
 
 $$\theta'_i = \theta_i \cdot \left(1 - \gamma(r_i)\right) + \gamma(r_i) \cdot \theta_i / \alpha$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The best of both is to choose, per dimension, whether to scale. YaRN uses a ramp function **γ(r_i)** that decides dimension by dimension whether to apply full PI-style scaling (**θ_i / α**) or none (**θ_i**). Low-frequency dimensions (long-range) scale fully; high-frequency ones (local detail) stay untouched; middle ones get a smooth blend. On top, YaRN adds a temperature correction to the attention logits so the distribution stays calibrated after stretching. It is like a zoom lens that magnifies the background without blurring the foreground — extended range and preserved local detail at once.
 
 where $\gamma$ is a ramp function that applies full scaling to low-frequency dimensions and no scaling to high-frequency ones.
 
@@ -98,21 +121,29 @@ where $\gamma$ is a ramp function that applies full scaling to low-frequency dim
 
 $$\begin{pmatrix} q'_{2i} \\ q'_{2i+1} \end{pmatrix} = \begin{pmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{pmatrix} \begin{pmatrix} q_{2i} \\ q_{2i+1} \end{pmatrix}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The picture is a point on paper that you spin by an angle tied to its position. Picture the pair **(q_{2i}, q_{2i+1})** as a point on a flat sheet. RoPE rotates that point by **m × θ_i** around the origin, where **m** is the token's position and **θ_i** is a per-dimension frequency, via the standard 2D spin formula. The magic: when you later dot a query at **m** with a key at **n**, the rotation angles subtract, leaving only the relative distance **n − m**. So the model never needs absolute positions — it directly 'feels' how far apart two tokens are.
+
 **RoPE attention with relative position**:
 
 $$\text{Attention}(m, n) = \text{softmax}\left(\frac{q_m^T R(n-m) k_n}{\sqrt{d_k}}\right)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The mechanism is to pre-rotate the key by the relative angle before the dot product. Instead of using raw queries and keys, RoPE rotates the key **k_n** by **R(n−m)** first. It is like aligning two compasses — the query at **m** and key at **n** are oriented by their distance apart. Softmax and **√d_k** scaling work as in standard attention, but the scores now reflect positional distance: close tokens get high attention (small rotation difference), distant ones low attention (large difference) — with no explicit position bias.
 
 **ALiBi bias**:
 
 $$b_{ij} = -m_h \cdot |i - j|$$
 
-where $m_h = 2^{-8h/H}$ for head $h$ out of $H$ heads.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The shortcut is a distance penalty whose steepness varies per head. ALiBi subtracts **−m_h × |i − j|** from the score for token **i** attending to **j**, where **|i − j|** is their separation. Each head has its own slope **m_h** — some care a lot about distance (steep), others barely (gentle) — following a geometric sequence **2^{-8h/H}**, so head 1 penalizes heavily and head **H** softly. That gives different heads different 'attention spans': some local, some global.
 
 **Position Interpolation scaling**:
 
 $$\theta'_i = \frac{1}{10000^{2i/d} \cdot (L_{new}/L_{old})}$$
 
-Position interpolation extends the effective context window by scaling the frequency components.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The reminder is that each dimension **i** ticks at frequency **θ_i**, and interpolation slows all clocks by **L_new / L_old**. Extending 4K → 32K makes every clock run 8× slower, so the full 32K of positions fits the angular space the model trained on. It is like stretching a rubber band — the same marks now cover a longer distance. Learned patterns still work because relative structure is preserved; everything is just proportionally denser. The trade-off is slight blurring of local positional distinctions.
 
 ## Code Implementation
 

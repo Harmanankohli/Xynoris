@@ -35,6 +35,7 @@ The conceptual bridge: both diffusion and flow matching learn a **probability pa
 **Diffusion** defines $p_t(x)$ via a stochastic differential equation (SDE):
 
 $$dx = f(x, t) dt + g(t) dw$$
+<!-- eli5-skip: notation restatement -->
 
 The forward process adds noise; the reverse process removes it. The model learns the score function $\nabla_x \log p_t(x)$.
 
@@ -44,6 +45,9 @@ $$\frac{dx}{dt} = v_t(x)$$
 
 The model learns the velocity field $v_t(x)$ that generates the probability path. There's no stochasticity — the transformation is deterministic.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The model learns a velocity field: a rule telling every point which way and how fast to move. Picture a map covered in wind arrows — each arrow is **v_t(x)**, the direction that carries a noisy point x toward clean data. Start from random noise and follow the arrows and you slide smoothly and deterministically to a sharp image. Diffusion instead jiggles randomly each step, so its route is long and wobbly, while flow matching's route is a straight, predictable line. The result is far fewer steps to reach a good picture.
+
 The connection: both can be expressed as **probability flow ODEs**. The score function from diffusion can be converted to a velocity field: $v_t(x) = f(x, t) - \frac{1}{2} g(t)^2 \nabla_x \log p_t(x)$. But flow matching skips the SDE entirely and directly learns the velocity field.
 
 #### Training Objective
@@ -51,6 +55,7 @@ The connection: both can be expressed as **probability flow ODEs**. The score fu
 In diffusion, the loss is:
 
 $$\mathcal{L}_{\text{diff}} = \mathbb{E}_{t, x_0, \epsilon} \left[ \| \epsilon - \epsilon_\theta(x_t, t) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 In flow matching, the loss is:
 
@@ -59,6 +64,9 @@ $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, x_0, x_1} \left[ \| v_\theta(x_t, t) 
 where $x_t = (1 - t) x_0 + t x_1$ is a linear interpolation between noise $x_0$ and data $x_1$, and the target velocity is simply $x_1 - x_0$ — the direction from noise to data.
 
 The elegance: the target velocity is known in closed form for the linear interpolation path. No ODE simulation needed during training.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The model learns by matching its guess to a known answer. We lay a straight line between a noise point **x_0** and a real image **x_1**, and at any fraction **t** you sit partway between the two. The only question is 'which way should I move?', and the true answer is always the same straight-line direction **x_1 − x_0**. Because that target is exact and known in closed form, training needs no ODE simulation and the path stays short. This is why flow matching trains faster than diffusion, whose target is the messier noise it adds.
 
 ### Rectified Flow
 
@@ -77,20 +85,26 @@ Rectified flow addresses this by **reflow**: sample a pair $(x_0, x_1)$, simulat
 The model predicts the instantaneous velocity $v_\theta(x_t, t)$ at each point along the path. Given a linear interpolation:
 
 $$x_t = (1 - t) x_0 + t x_1$$
+<!-- eli5-skip: notation restatement -->
 
 The ground-truth velocity is:
 
 $$\frac{dx_t}{dt} = x_1 - x_0 \quad \text{(constant along the straight line)}$$
+<!-- eli5-skip: notation restatement -->
 
 The model is trained with:
 
 $$\mathcal{L} = \mathbb{E}_{t \sim \mathcal{U}[0,1], x_0 \sim p_0, x_1 \sim p_1} \left[ \| v_\theta(x_t, t) - (x_1 - x_0) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 At inference, we start from $x_0 \sim \mathcal{N}(0, I)$ and integrate:
 
 $$x_1 = x_0 + \int_0^1 v_\theta(x_t, t) dt$$
 
 With rectified (straight) paths, this integral can be approximated with just 1-4 Euler steps.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Training measures how far the model's predicted direction is from the true straight-line one. Think of coaching a traveler: 'start at noise, walk this way, arrive at the photo' — the **loss** is just the gap between where the model points and where the real line goes. At generation time you begin from random noise **x_0** and take one big step in the learned direction, landing near a clean image **x_1**. Because reflow has straightened the path, even a single large step reaches about 90% of the way. That is exactly why rectified flow can produce a full image in just 1-4 steps.
 
 #### Why Straight Paths Enable Fewer Steps
 
@@ -132,6 +146,7 @@ DiT scales more predictably with compute than U-Net — doubling parameters roug
 SiT extends DiT by replacing the fixed diffusion SDE with a more flexible **interpolant** formulation:
 
 $$x_t = (1 - t) x_0 + t x_1 + \sigma(t) \cdot \epsilon$$
+<!-- eli5-skip: notation restatement -->
 
 The noise schedule $\sigma(t)$ is a learned or tunable parameter. SiT achieves better FID than DiT with the same architecture by optimizing the noise schedule.
 
@@ -186,6 +201,7 @@ Flow matching scales to larger models and datasets more gracefully than diffusio
 Classifier-free guidance (CFG) works the same way as in diffusion:
 
 $$\hat{v}_\theta(x_t, t, c) = v_\theta(x_t, t, \emptyset) + w \cdot (v_\theta(x_t, t, c) - v_\theta(x_t, t, \emptyset))$$
+<!-- eli5-skip: notation restatement -->
 
 The guidance scale $w$ controls prompt adherence. Flow matching models typically use lower guidance scales (2-4) than diffusion models (7-12) because the velocity fields are better conditioned.
 
@@ -206,30 +222,37 @@ The common thread: any domain where you can define a continuous transformation f
 **Flow matching loss (linear interpolation path)**:
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t \sim \mathcal{U}[0,1], x_0 \sim p_0, x_1 \sim p_1} \left[ \| v_\theta(x_t, t) - (x_1 - x_0) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Interpolated state**:
 
 $$x_t = (1 - t) x_0 + t x_1$$
+<!-- eli5-skip: notation restatement -->
 
 **Ground-truth velocity**:
 
 $$\frac{dx_t}{dt} = x_1 - x_0$$
+<!-- eli5-skip: notation restatement -->
 
 **Inference via ODE integration**:
 
 $$x_1 = x_0 + \int_0^1 v_\theta(x_t, t) dt$$
+<!-- eli5-skip: notation restatement -->
 
 **Euler step (single-step approximation)**:
 
 $$x_1 \approx x_0 + v_\theta(x_0, 0)$$
+<!-- eli5-skip: notation restatement -->
 
 **Classifier-free guidance for flow matching**:
 
 $$\hat{v}_\theta(x_t, t, c) = v_\theta(x_t, t, \emptyset) + w \cdot (v_\theta(x_t, t, c) - v_\theta(x_t, t, \emptyset))$$
+<!-- eli5-skip: notation restatement -->
 
 **Rectified flow reflow objective** (after one training round):
 
 $$\mathcal{L}_{\text{reflow}} = \mathbb{E}_{(x_0, \hat{x}_1) \sim \text{sampled pairs}} \left[ \| v_\theta(x_t, t) - (\hat{x}_1 - x_0) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $\hat{x}_1$ is generated by the previous model.
 

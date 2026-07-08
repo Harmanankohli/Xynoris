@@ -32,6 +32,9 @@ $$\text{KV}_\text{layer} = 2 \times n_\text{kv heads} \times s \times d_\text{he
 
 Two matrices (keys + values) × number of KV heads × sequence length × head dimension × bytes per element.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that the KV cache is a fixed-size memory note per token, and its size is a simple product of a few knobs. Picture a school clinic where every student who visits leaves a folder with their notes (**keys**) and vital signs (**values**). The space used is: number of folder types (**n_kv heads**) × visits recorded (**s**, the sequence length) × page size (**d_head**) × paper weight (**dtype bytes**), times **2** for the two folders. That product is exactly how heavy the cabinet gets — and at scale it gets very heavy.
+
 **Worked example: Llama-3-70B at 8K sequence length**
 
 | Parameter | Value |
@@ -45,10 +48,12 @@ Two matrices (keys + values) × number of KV heads × sequence length × head di
 Per layer:
 
 $$2 \times 8 \times 8192 \times 128 \times 2 = 33,554,432 \text{ bytes} \approx 33.6 \text{ MB}$$
+<!-- eli5-skip: notation restatement -->
 
 All 80 layers:
 
 $$33.6 \text{ MB} \times 80 = 2,684 \text{ MB} \approx 2.7 \text{ GB per request}$$
+<!-- eli5-skip: notation restatement -->
 
 At batch size 64: **~172 GB** — that's 2-3x the HBM of an A100-80GB, just for KV cache. And that's before fragmentation waste.
 
@@ -205,6 +210,7 @@ What if you just... don't keep all the tokens?
 **Fully Dimensional Compression** (Park et al., 2024) compresses the KV cache along both the sequence dimension and the head dimension. The idea: KV vectors are highly redundant across adjacent tokens and heads. Compress them jointly with a learned projection matrix:
 
 $$\text{K}_{\text{compressed}} = W_k \cdot \text{K}_{\text{original}} \quad \text{where} \quad W_k \in \mathbb{R}^{d_c \times d}$$
+<!-- eli5-skip: notation restatement -->
 
 Typical compression ratios: 4-8x with <1% accuracy loss. The decompression is a simple linear projection during the attention computation.
 
@@ -251,12 +257,14 @@ LMCache (Gao et al., 2024) extends sharing across requests that don't share exac
 **Total KV cache memory for a batch:**
 
 $$\text{KV}_\text{total} = 2 \times L \times n_\text{kv} \times s \times d_\text{head} \times \text{dtype bytes} \times B$$
+<!-- eli5-skip: notation restatement -->
 
 For Llama-3-70B, batch 64, seq 8192, FP16: ~172 GB.
 
 **PagedAttention block efficiency:**
 
 $$\eta = \frac{\text{actual tokens}}{\text{allocated tokens}} = \frac{s}{B_s \times \lceil s / B_s \rceil} \to 1 \text{ as } s \gg B_s$$
+<!-- eli5-skip: notation restatement -->
 
 Where $B_s$ is the block size (typically 16 or 32 tokens). For $s = 8192, B_s = 16$: $\eta = 8192 / (16 \times 512) = 1.0$ (exact fit). For $s = 100, B_s = 16$: $\eta = 100 / (16 \times 7) \approx 0.89$ (11% internal fragmentation — far better than 60-80%).
 
@@ -266,11 +274,17 @@ $$\text{Speedup} = \frac{\text{fragmentation overhead}_\text{naive}}{\text{fragm
 
 Typical: $2 \times$ to $4 \times$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The core idea is that fixing the box size removes wasted reservation space, so far more requests fit. Think of a warehouse of moving boxes. **Naive** allocation reserves the biggest possible box for every shipment, so half the boxes sit half-empty. **PagedAttention** makes every box a small fixed size (**B_s**, usually 16 or 32 tokens) and grabs exactly as many as needed — the efficiency **η** approaches 1 as sequences grow long. Because almost nothing is wasted, the same warehouse holds **2–4×** more shipments, and every GPU truck stays fully loaded.
+
 **KV cache after quantization:**
 
 $$\text{KV}_\text{quant} = \text{KV}_\text{FP16} \times \frac{\text{bytes}_\text{quant}}{2}$$
 
 INT8: 2x reduction. FP8: 2x reduction. INT4: 4x reduction.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to shrink each stored value to use fewer bytes, trading a little fidelity for a lot of memory. Imagine a photo album in full colour — that is **FP16**, high quality but a big file. Now shrink each photo to a small thumbnail: **INT8** or **FP8** halves the size, and **INT4** squeezes to a quarter. The trick is choosing a **scale factor s** so rounding does not lose what matters — you keep track of which shelf each thumbnail came from so you can still place it correctly when needed.
 
 ## Code Implementation
 

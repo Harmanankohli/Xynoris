@@ -71,14 +71,19 @@ Flow matching has become the dominant training objective for video generation, r
 Instead of learning to reverse a discrete noise process, learn a **continuous velocity field** $\mathbf{v}_\theta(\mathbf{x}_t, t)$ that transports samples from noise $\mathbf{x}_0 \sim \mathcal{N}(0, I)$ to data $\mathbf{x}_1 \sim p_{\text{data}}$ along straight-line paths:
 
 $$\mathbf{x}_t = (1 - t)\,\mathbf{x}_0 + t\,\mathbf{x}_1$$
+<!-- eli5-skip: notation restatement -->
 
 The model learns to predict the velocity that moves from the noise distribution toward the data distribution.
 
 $$\mathbf{v}_\theta(\mathbf{x}_t, t) \approx \mathbf{x}_1 - \mathbf{x}_0$$
+<!-- eli5-skip: notation restatement -->
 
 The training objective is simply:
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, \mathbf{x}_0, \mathbf{x}_1} \left[ \| \mathbf{v}_\theta(\mathbf{x}_t, t) - (\mathbf{x}_1 - \mathbf{x}_0) \|^2 \right]$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Flow matching teaches a model a single fixed direction from noise to a real video. Picture a handful of TV static and a finished stack of movie frames: the model draws an invisible straight line between them and learns the **velocity v** that travels it — 'move from the noise **x_0** toward the video frame **x_1** as fast as possible.' Because that line is straight, a few big leaps reach the goal instead of hundreds of tiny steps. This is exactly why flow matching samples video far faster than DDPM-style noise prediction.
 
 **Why flow matching replaced DDPM for video**:
 - **Simpler objective**: Predict the velocity (data - noise), not the noise itself. No variance schedule to tune.
@@ -151,12 +156,15 @@ The "world model" framing implies the model learns an implicit physics engine �
 
 **Flow matching objective**:
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t \sim \mathcal{U}[0,1],\, \mathbf{x}_0 \sim \mathcal{N},\, \mathbf{x}_1 \sim p_{\text{data}}} \left[ \| \mathbf{v}_\theta((1-t)\mathbf{x}_0 + t\mathbf{x}_1, t) - (\mathbf{x}_1 - \mathbf{x}_0) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Flow matching inference (Euler ODE)**:
 $$\mathbf{x}_{t+\Delta t} = \mathbf{x}_t + \Delta t \cdot \mathbf{v}_\theta(\mathbf{x}_t, t)$$
+<!-- eli5-skip: notation restatement -->
 
 **FVD (Fréchet Video Distance)**:
 $$\text{FVD} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 Same as FID but computed on video feature embeddings (typically from a video classifier or I3D network).
 

@@ -40,6 +40,9 @@ $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes moved}}$$
 
 When intensity is low (decode: ~1-2 FLOP/byte), you're on the memory-bound slope. When high (prefill: >100 FLOP/byte), you approach the compute-bound plateau.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that performance is limited by whichever resource you run out of first — compute or memory bandwidth. Imagine a craftsman who does useful cuts (**FLOPs**) but must walk to the supply shelf for materials (**bytes moved**). **Arithmetic intensity** is how many cuts she makes per trip. One cut per trip means she is always walking — that is **memory-bound** (decode). Hundreds of cuts per trip means walking is negligible — that is **compute-bound** (prefill). The GPU's ridge point is the ratio where walking time equals cutting time; below it, a faster shelf (**more bandwidth**) helps more than a sharper saw (**more FLOPS**).
+
 ```mermaid
 graph TD
     subgraph Memory_Hierarchy
@@ -302,6 +305,7 @@ Batch size is the single most impactful knob. The key: finding the crossover whe
 At batch_size=1 (decode), arithmetic intensity is ~1-2 FLOP/byte — memory bound. As batch size increases, the same weights serve multiple tokens, increasing arithmetic intensity:
 
 $$\text{Arithmetic Intensity}(B) \approx \frac{2 \times d \times B}{d \times \text{bytes\_per\_param}} = \frac{2B}{\text{bytes\_per\_param}}$$
+<!-- eli5-skip: notation restatement -->
 
 For FP16 (2 bytes/param): $\text{Intensity} \approx B$
 

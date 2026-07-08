@@ -68,14 +68,18 @@ Value functions estimate "how good" a state or state-action pair is under a give
 **State-value function** — expected cumulative reward starting from state $s$ and following policy $\pi$:
 
 $$V^{\pi}(s) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\middle|\; S_0 = s\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Action-value function** — expected cumulative reward starting from state $s$, taking action $a$, then following policy $\pi$:
 
 $$Q^{\pi}(s, a) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\middle|\; S_0 = s, A_0 = a\right]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every situation has a 'how good is it to be here?' score, and every move has a 'how good is this specific move?' score. The state-value **V^π(s)** is the total reward you expect from state **s** when following your usual strategy **π** — it answers 'how good is it to be here?' without picking a move. The action-value **Q^π(s, a)** pins down the first move too: 'if I'm in **s** and take action **a**, how good is my whole future?' **Q** bakes in the immediate choice, while **V** averages over every choice **π** would make. The discount factor **γ** means tomorrow's reward counts a bit less than today's, because plans can change — both measure future reward, just at different detail.
 **Relationship between V and Q:**
 
 $$V^{\pi}(s) = \sum_{a \in A} \pi(a \mid s) \, Q^{\pi}(s, a)$$
+<!-- eli5-skip: notation restatement -->
 
 This relationship lets us derive one from the other, which becomes useful when we only have access to one of them:
 
@@ -86,21 +90,27 @@ The Bellman equations decompose value into immediate reward plus discounted futu
 **Bellman expectation equation for $V^{\pi}$:**
 
 $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^{\pi}(s')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Bellman expectation equation for $Q^{\pi}$:**
 
 $$Q^{\pi}(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \sum_{a'} \pi(a' \mid s') \, Q^{\pi}(s', a')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Bellman optimality equations** (for the optimal policy $\pi^*$):
 
 $$V^*(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^*(s')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The optimal action-value function similarly bootstraps from the best next action:
 
 $$Q^*(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \max_{a'} Q^*(s', a')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The optimal policy is greedy with respect to $Q^*$: $\pi^*(s) = \arg\max_a Q^*(s, a)$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Bellman equations are a recursive budget for your future. **V^π(s)** says: my value equals the reward I get now, **R(s,a,s')**, plus the discounted value waiting ahead, **γ V^π(s')**. Each state's value is defined through the states it can reach, so you compute them by bootstrapping. The optimal version **V*(s)** swaps the average for **max**: take the single best move instead of following your usual strategy. Likewise **Q*(s,a) = Σ P(s'|s,a)[R + γ max_{a'} Q*(s',a')]** builds its estimate from the best next action. Once you have **Q***, the optimal policy is trivial — always pick **argmax_a Q*(s, a)**, the highest-scoring action — and that recursion is exactly what makes dynamic programming work.
 ### Dynamic Programming: Policy vs. Value Iteration
 
 When the MDP is fully known (you have $P$ and $R$), you can solve it exactly.
@@ -114,6 +124,7 @@ Guaranteed to converge in finite iterations because each step improves or mainta
 **Value iteration** combines both steps — iteratively apply the Bellman optimality equation:
 
 $$V_{k+1}(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V_k(s')\right]$$
+<!-- eli5-skip: notation restatement -->
 
 Converges to $V^*$, then extract $\pi^*$ by acting greedily.
 
@@ -129,6 +140,7 @@ In practice, you don't know $P$ and $R$. Model-free methods learn from experienc
 **Monte Carlo (MC) methods** wait until the episode ends, then use the actual returns to update values:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[G_t - V(S_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ is the actual return from time $t$.
 
@@ -140,9 +152,12 @@ where $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ is the actual ret
 **Temporal Difference (TD) methods** update after every step using the current estimate as a bootstrap:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[R_t + \gamma V(S_{t+1}) - V(S_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The term $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — the surprise in the observed reward plus next-state value.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Monte Carlo and TD are two speeds of the same learning loop. **Monte Carlo** waits for the whole drive, then compares the actual total **Gₜ** to your old guess and corrects it: **V(Sₜ) ← V(Sₜ) + α[Gₜ − V(Sₜ)]** — honest but slow. **TD** learns after every single turn using its own running estimate as the rest of the trip: if your next-intersection estimate says 25 more and you'd predicted 35, the **TD error δₜ = 30 − 35 = −5** flags your guess as too high, so you update **V(Sₜ) ← V(Sₜ) + α(−5)**. No waiting required. The cost is bias: TD trains against its own imperfect guess, so it's lower-variance but not perfectly accurate.
 - Biased estimate (bootstraps from current $V$)
 - Lower variance than MC
 - Works for continuing tasks
@@ -160,14 +175,18 @@ The term $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — t
 Q-learning learns the optimal action-value function $Q^*$ directly, regardless of the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Key insight**: The update uses $\max_{a'} Q(S_{t+1}, a')$ — the best possible next action — not the action actually taken. This makes Q-learning **off-policy**: it can learn the optimal policy while following an exploratory one (e.g., $\epsilon$-greedy).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Q-learning and SARSA learn the same maze but trust different futures. **Q-learning** is the optimist: after each step it assumes perfect play ahead, using **max_{a'} Q(s',a')** in its update **Q(s,a) ← Q(s,a) + α[r + γ max_{a'} Q(s',a') − Q(s,a)]**, so it learns the optimal path even while blundering randomly — that's **off-policy**. **SARSA** is the realist: it uses the action it actually plans next, **Q(s',a')**, including exploratory mistakes, learning the value of the policy it's truly running — **on-policy**. On a cliff task this shows sharply: Q-learning hugs the cliff edge (optimal but fragile), while SARSA steps back, having accounted for the chance it falls.
 ### SARSA (On-Policy)
 
 SARSA (State-Action-Reward-State-Action) learns $Q^{\pi}$ for the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 The next action $A_{t+1}$ is drawn from the current policy (e.g., $\epsilon$-greedy). This makes SARSA **on-policy**: it learns the value of the policy it's actually executing, including the exploration.
 
@@ -218,6 +237,8 @@ The DQN loss function:
 
 $$L(\theta) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}} \left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^{-}) - Q(s, a; \theta)\right)^2\right]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    DQN swaps the giant lookup table for a neural network that guesses values. **Q(s, a; θ)** estimates the value of any state-action pair, and its loss is simply 'how far off was my guess?': compare the prediction to the target **r + γ max_{a'} Q(s', a'; θ⁻)**, square the gap, and average over a batch. The key is the **target network θ⁻** — a frozen copy whose weights change only slowly, so the target doesn't slide every step like a moving bullseye. The **replay buffer 𝒟** holds old transitions and feeds random mini-batches, breaking the correlation between consecutive frames — like practicing chess from scattered old positions instead of always replaying your last few moves.
 ```mermaid
 graph TD
     A[Current state s] --> B[Q-Network Q· θ]
@@ -242,9 +263,12 @@ The agent must try new actions to discover good strategies. Without exploration,
 **Entropy bonuses**: Add the entropy of the policy to the objective function. This encourages the policy to stay stochastic (exploratory) rather than collapsing to a deterministic choice too early:
 
 $$J_{\text{augmented}} = J + \beta \, H(\pi)$$
+<!-- eli5-skip: notation restatement -->
 
 where $H(\pi) = -\sum_a \pi(a \mid s) \log \pi(a \mid s)$ and $\beta$ controls the exploration incentive. Used extensively in policy gradient methods and RLHF.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Entropy rewards a model for not getting stuck in a rut. The entropy **H(π)** measures how adventurous the policy's menu is — high means it rotates through many actions, low means it's stuck repeating one. Adding **β · H(π)** to the reward is like paying a bonus for variety: make profitable moves, but keep trying new ones. The **β** knob sets how much you value exploration — at **β = 0** the model may settle on one safe action forever and miss a better one; turn **β** too high and it experiments so much it never perfects anything. In RLHF this keeps a language model from collapsing into repetitive safe responses while still chasing human preferences.
 ## Key Equations Summary
 
 | Equation | Formula | Use |

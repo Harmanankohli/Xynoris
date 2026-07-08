@@ -34,6 +34,8 @@ $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_
 
 **Dequantization** reverses the process: $\hat{x} = s \cdot (x_q - z)$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Quantization is rounding weights to whole numbers, like marking 3.7 on a ruler that only has whole ticks. A weight **x** such as 0.3719 must become an integer **x_q** in 8-bit, so you divide by the **scale factor** **s** (how much real value each integer step covers), round, then add the **zero-point** **z** to align the grid so true zero maps cleanly. The zero-point matters because values like image padding are exactly zero and must stay exact. To recover the value you multiply back: **x̂ = s · (x_q − z)**. The round-trip drops chopped-off digits, but with a well-chosen **s** that loss is tiny next to the weights' size.
 **Symmetric quantization** assumes the range is centered at zero (no zero-point):
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}, \quad x_q = \text{round}\left(\frac{x}{s}\right)$$
@@ -80,6 +82,8 @@ graph TD
 
 The SQNR improves ~6 dB per bit: $\text{SQNR} \approx 6.02b + 1.76$ dB. Per-channel quantization narrows the range per group, reducing MSE from $s^2/12$ proportionally.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    More bits buy you finer resolution, and that shows up as cleaner signal. Every extra bit of **precision** **b** roughly doubles how finely you can represent a number, and **SQNR ≈ 6.02b + 1.76** says each bit adds about 6 dB. **Per-channel** quantization pushes this further by giving every output channel its own **scale** **s**, so a channel spanning −0.01 to 0.01 doesn't share a ruler with one spanning −5 to 5. A narrower range means a smaller **step size** **s** and less rounding loss, since uniform quantization's noise is about **s²/12** — halving a channel's range quarters the noise power. Like recording music: more bits means less grain, and a per-channel ruler keeps the quiet parts clean too.
 ### Mixed-Precision Quantization
 
 Not all layers tolerate the same compression. **Sensitivity analysis** quantizes each layer independently and measures accuracy drop. Sensitive layers (attention output projections, first/last layers) get higher precision; redundant layers get lower precision. This can be automated with hardware-aware NAS or mixed-precision search.

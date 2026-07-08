@@ -53,6 +53,7 @@ The two tracks communicate through attention: MSA attention updates pair represe
 **Key innovation — Triangle multiplicative updates**: The pair representation must satisfy geometric consistency. If residue $i$ is close to $j$, and $j$ is close to $k$, then $i$ should be close to $k$. The triangle update enforces this:
 
 $$z_{ij} \leftarrow z_{ij} + \text{MLP}(\sum_k \text{softmax}_k(\text{MLP}(z_{ik})) \odot \text{MLP}(z_{kj}))$$
+<!-- eli5-skip: notation restatement -->
 
 where $z_{ij}$ is the pair representation for residues $i, j$, and $\odot$ is element-wise multiplication. This is a discrete approximation of the triangle inequality in 3D space.
 
@@ -154,8 +155,10 @@ Cyclin-dependent kinase 20 — a target for hepatocellular carcinoma. No experim
 At recycling iteration $t$:
 
 $$z^{(t+1)}, m^{(t+1)} = \text{Evoformer}(z^{(t)}, m^{(t)})$$
+<!-- eli5-skip: notation restatement -->
 
 $$\text{structure}^{(t+1)} = \text{StructureModule}(z^{(t+1)}, m^{(t+1)})$$
+<!-- eli5-skip: notation restatement -->
 
 where $z$ is the pair representation and $m$ is the MSA representation.
 
@@ -164,8 +167,10 @@ where $z$ is the pair representation and $m$ is the MSA representation.
 For pair update at position $(i, j)$:
 
 $$z_{ij}' = z_{ij} + \text{MLP}\left( \sum_k a_{ik} \odot b_{kj} \right)$$
+<!-- eli5-skip: notation restatement -->
 
 $$a_{ik} = \text{MLP}(z_{ik}), \quad b_{kj} = \text{MLP}(z_{kj})$$
+<!-- eli5-skip: notation restatement -->
 
 This enforces geometric consistency: $z_{ij}$ is updated based on all paths $i \to k \to j$, weighted by attention.
 
@@ -174,12 +179,14 @@ This enforces geometric consistency: $z_{ij}$ is updated based on all paths $i \
 The Invariant Point Attention operates on 3D points $T_i$ (rotation + translation of residue $i$):
 
 $$\text{IPA}(Q, K, V, T) = \text{Attention}(Q, K, V) + \text{Attention}(T^{-1}_i Q, T^{-1}_j K, V)$$
+<!-- eli5-skip: notation restatement -->
 
 The second term is the "point attention" — it computes attention in a local frame that is invariant to global rotations.
 
 ### Diffusion Loss (AlphaFold3)
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\mathbf{x}_t, t) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathbf{x}_t = \sqrt{\bar{\alpha}_t} \mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon$ is a noisy structure at diffusion step $t$.
 

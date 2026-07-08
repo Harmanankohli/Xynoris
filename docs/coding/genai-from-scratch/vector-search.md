@@ -49,6 +49,9 @@ $$\text{cosine}(a, b) = \frac{a \cdot b}{\|a\| \cdot \|b\|}$$
 
 A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cosine similarity cares about direction, not length. Imagine two arrows fired from the same point: it ignores how long each arrow is and only asks whether they point the same way. If they fly parallel the score is **1**; if perpendicular, **0**; if opposite, **−1**. You get it by taking the dot product **a · b** — how much they overlap — and dividing by the product of their lengths **‖a‖ · ‖b‖**, which cancels out magnitude. That is why it suits text embeddings: a short sentence about cats and a long paragraph about cats both point in the same "cat direction," so cosine calls them similar despite very different lengths.
+
 **L2 distance:**
 
 L2 distance measures the straight-line distance between two points in vector space.
@@ -57,6 +60,9 @@ $$\text{L2}(a, b) = \sqrt{\sum_i (a_i - b_i)^2}$$
 
 This is the Euclidean distance from geometry, generalized to d dimensions.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    L2 distance is the straight-line gap between two points. Drop two pins on a map and pull a tape measure between them — that is the **L2 distance**. Subtract each coordinate, square the difference, sum them all, and take the square root: **√Σ_i (a_i − b_i)²**. Unlike cosine, L2 cares about where the points physically sit, not only which way they face. Two embeddings far apart in space but pointing the same direction can have high L2 distance yet high cosine similarity, so the choice depends on whether your task cares about direction (meaning) or absolute position (clustering in space).
+
 **LSH hash function:**
 
 The hash function projects a vector onto a random hyperplane and records which side it lands on.
@@ -64,6 +70,9 @@ The hash function projects a vector onto a random hyperplane and records which s
 $$h(v) = \text{sign}(r \cdot v)$$
 
 where $r$ is a random hyperplane normal. Positive means one side of the hyperplane; negative means the other.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    LSH labels nearby vectors with the same code so you can skip comparing distant ones. Picture shining a flashlight straight down on a sheet of paper dotted with your vectors; the beam's edge is a **random hyperplane** **r**. Dots in the light get a **1**, dots in shadow get a **0**. Repeat with many flashlights at different angles and each dot earns a binary code — its **hash h(v) = sign(r · v)**. Close dots land on the same side of most beams, so they share a hash. At search time you only compare against dots in the matching bucket, slashing the work.
 
 **HNSW search:** Greedy beam search through layers, expanding neighbors at each layer.
 

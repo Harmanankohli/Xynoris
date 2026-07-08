@@ -35,6 +35,7 @@ Imagine a hospital system with clinics in three cities. No clinic can send patie
 **Differential privacy for embeddings:** Before indexing, add calibrated noise to each embedding vector. This prevents membership inference attacks — an attacker can't determine whether a specific document was in the training corpus by observing embedding similarity. The privacy budget $\epsilon$ controls the noise scale: smaller $\epsilon$ (more noise) gives stronger privacy but reduces retrieval quality.
 
 $$\mathbf{e}' = \mathbf{e} + \mathcal{N}(0, \sigma^2 \cdot I) \quad \text{where} \quad \sigma \propto \frac{1}{\epsilon}$$
+<!-- eli5-skip: notation restatement -->
 
 **PII redaction pipeline:** Before indexing, run NER to detect and redact personally identifiable information (names, SSNs, email addresses, phone numbers). Replace with placeholders: `[NAME]`, `[EMAIL]`, `[PHONE]`. At query time, if the user is authorized, the LLM can regenerate the original values from context. If not, the redacted version surfaces.
 
@@ -103,6 +104,9 @@ $$\mathbf{e}' = \mathbf{e} + \mathcal{N}(0, \sigma^2 \cdot I)$$
 
 Add isotropic Gaussian noise to the embedding vector before indexing. The privacy budget $\epsilon$ determines the noise scale.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Differential privacy for embeddings hides a document while still letting search find it. Picture writing your secret recipe and, before storing it, sprinkling a little confetti over each word — enough that a spy can't read the exact ingredients, but you can still tell what the recipe is. That is exactly what we do to the embedding vector **e**: add a small, carefully measured amount of random noise drawn from **N(0, σ²·I)**. The **privacy budget ε** sets how much confetti to add — less ε means stronger privacy but a fuzzier search.
+
 | Symbol | Meaning |
 |---|---|
 | $\mathbf{e}$ | original embedding vector |
@@ -114,6 +118,7 @@ Add isotropic Gaussian noise to the embedding vector before indexing. The privac
 **Privacy-accuracy trade-off:**
 
 $$\text{Recall@k}(\epsilon) = \text{Recall@k}(\infty) - \alpha \cdot \frac{1}{\epsilon}$$
+<!-- eli5-skip: notation restatement -->
 
 As the privacy budget $\epsilon$ decreases (more privacy), recall drops by a factor proportional to $1/\epsilon$. The constant $\alpha$ depends on the embedding dimension and data distribution. For most practical systems $\epsilon$ between 1 and 10 balances privacy and utility.
 

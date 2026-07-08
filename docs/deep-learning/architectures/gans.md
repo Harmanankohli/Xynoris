@@ -31,6 +31,8 @@ The GAN objective is a minimax game: the discriminator wants to maximize classif
 
 $$\min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A GAN is a counterfeiter and a detective locked in a duel. The detective **D** studies real photos and scores its own guesses — that's the **log D(x)** term for genuine images. The counterfeiter **G** turns random noise **z** into fakes, hoping they pass; the term **log(1 − D(G(z)))** rewards the detective whenever a fake is caught. So **D** tries to maximize its score while **G** tries to minimize it — the **min_G max_D** tug-of-war. When the counterfeiter improves until the detective can only flip a coin, the game settles at equilibrium and the fakes match the real data.
 Read this as: the discriminator maximizes its ability to tell real from fake; the generator minimizes the discriminator's accuracy (by making $D(G(z))$ close to 1). At the Nash equilibrium, the generator has matched the data distribution perfectly, and the discriminator can only guess at 50% accuracy.
 
 At the Nash equilibrium, $D^*(x) = \frac{1}{2}$ for all $x$ and $p_g = p_{\text{data}}$.
@@ -98,10 +100,12 @@ class DCGANGenerator(nn.Module):
 The Wasserstein GAN (WGAN) replaces the JS-divergence implicit in the original loss with the Earth Mover's (Wasserstein) distance, providing smoother gradients even when distributions don't overlap:
 
 $$\min_G \max_{D \in \mathcal{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}[D(x)] - \mathbb{E}_{z \sim p(z)}[D(G(z))]$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{D}$ is the set of 1-Lipschitz functions. The gradient penalty (WGAN-GP) enforces this constraint:
 
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
+<!-- eli5-skip: notation restatement -->
 
 where $\hat{x}$ is sampled uniformly along straight lines between real and fake data points.
 
@@ -144,6 +148,7 @@ GANs remain relevant in specific niches even as diffusion models dominate high-f
 The minimax objective pits the generator against the discriminator.
 
 $$V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
+<!-- eli5-skip: notation restatement -->
 
 In practice, the generator uses a modified loss that avoids saturation.
 
@@ -153,6 +158,8 @@ The generator loss uses the discriminator's confidence on generated samples.
 
 $$\mathcal{L}_G = -\mathbb{E}_{z \sim p(z)}[\log D(G(z))]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The generator's report card asks how often the detective was fooled. The loss **−E[log D(G(z))]** is large when the detective is taken in — **D(G(z))** near 1 — and small when the fakes are obvious. Flipping the sign rewards deception instead of punishing it. This version sidesteps the original's vanishing-gradient trap: early on, when the detective is strong, the original **log(1 − D(G(z)))** collapses toward zero, but this version keeps a strong, useful learning signal flowing to the generator.
 The original $\log(1 - D(G(z)))$ saturates when $D$ is strong. Replacing it with $-\log D(G(z))$ provides stronger gradients early in training.
 
 ### Wasserstein Distance (WGAN)
@@ -161,6 +168,8 @@ The Wasserstein distance measures the cost of transforming one distribution into
 
 $$W(p_{\text{data}}, p_g) = \sup_{\|f\|_L \leq 1} \left\{ \mathbb{E}_{x \sim p_{\text{data}}}[f(x)] - \mathbb{E}_{x \sim p_g}[f(x)] \right\}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Wasserstein distance measures the effort to reshape one pile into another. Imagine two piles of sand — one is the real data **p_data**, the other the generated data **p_g**. The distance **W** is the minimum effort to morph one pile into the other. A function **f** whose slope never exceeds 1 (1-Lipschitz) acts like a ruler scoring each pile; the gap **E[f(x)] − E[f(x)]** between those scores is how far apart the piles look through that ruler. The best ruler — the one maximizing the gap — gives the true **W**, and unlike other divergences this stays smooth and informative even when the piles barely overlap.
 To enforce the Lipschitz constraint, WGAN-GP adds a gradient penalty term. This constraint ensures the critic's gradients are well-behaved. The Wasserstein distance gives stable training but requires the critic to be 1-Lipschitz.
 
 ### Gradient Penalty (WGAN-GP)
@@ -169,6 +178,8 @@ The gradient penalty enforces the Lipschitz constraint by penalizing deviations 
 
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The critic's slope should stay gentle everywhere — no steeper than a 45-degree hill. The gradient penalty **λ E[(‖∇D(x̂)‖₂ − 1)²]** measures how much the slope at interpolated points **x̂** (blends of real and fake) drifts from exactly 1. Too steep gets penalized; too flat gets penalized too. The knob **λ** sets how hard the push is. This smoothly enforces the 1-Lipschitz rule, replacing the crude weight-clipping of the original WGAN with a clean, differentiable regularizer.
 FID is the standard metric for evaluating GAN output quality.
 
 ### Fréchet Inception Distance (FID)
@@ -177,6 +188,8 @@ FID compares the statistics of real and generated image distributions in feature
 
 $$\text{FID} = \|\mu_r - \mu_g\|^2 + \text{Tr}\left(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2}\right)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    FID judges fakes by comparing both their average look and their variety. To judge a forger, compare the average look of real versus fake photos — that's **‖μ_r − μ_g‖²**, the gap between their mean Inception features. But averages alone mislead; you also want the spread, captured by the covariance matrices **Σ_r** and **Σ_g**. The trace term **Tr(Σ_r + Σ_g − 2(Σ_r Σ_g)^½)** measures how different those spreads are. A low FID means the fakes match the real data in average style *and* in diversity — both central tendency and spread line up.
 Lower FID = closer to real distribution. Computed on Inception-v3 features.
 
 ## Code Implementation

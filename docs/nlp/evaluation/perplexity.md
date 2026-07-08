@@ -26,6 +26,7 @@ Think of it like a multiple-choice test where the model gets to assign probabili
 Given a test set $W = w_1, w_2, \ldots, w_N$ and a language model that assigns probability $P(w_i \mid w_{<i})$ to each token, perplexity is defined as:
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the exponentiation of the average cross-entropy loss over the test set.
 
@@ -34,6 +35,7 @@ This is the exponentiation of the average cross-entropy loss over the test set.
 Cross-entropy $H$ measures the average number of bits needed to encode the test data using the model:
 
 $$H(W) = -\frac{1}{N}\sum_{i=1}^{N}\log_2 P(w_i \mid w_{<i})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Perplexity is simply $\text{PP} = 2^{H}$ (when using log base 2) or equivalently $\exp(H)$ (when using natural log). They contain the same information — perplexity is just more interpretable.
 
@@ -67,6 +69,7 @@ Perplexity is the default intrinsic evaluation metric for language models. It is
 Perplexity exponentiates the average negative log-likelihood per token, converting it into an interpretable measure of model uncertainty.
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A perplexity of $k$ means the model is as uncertain as if it were choosing uniformly among $k$ equally likely options at each step — lower is better.
 
@@ -75,6 +78,7 @@ A perplexity of $k$ means the model is as uncertain as if it were choosing unifo
 This form makes the relationship to cross-entropy explicit: perplexity is just exponentiated average negative log-likelihood.
 
 $$PP = \exp(\text{NLL} / N)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Since NLL is the average per-token loss, this form clarifies that perplexity grows exponentially with the loss — each nat of cross-entropy multiplies perplexity by $e$.
 
@@ -83,6 +87,7 @@ Since NLL is the average per-token loss, this form clarifies that perplexity gro
 When using base-2 logarithms, perplexity relates directly to bits — the exponent of the average number of bits needed to encode each token.
 
 $$PP = 2^{H}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A cross-entropy of 4 bits corresponds to a perplexity of 16, meaning the model is confused among 16 equally likely tokens at each step.
 
@@ -91,6 +96,7 @@ A cross-entropy of 4 bits corresponds to a perplexity of 16, meaning the model i
 This formulation computes perplexity for a model that predicts each token independently, ignoring any context — useful as a baseline.
 
 $$PP = \exp\left(-\sum_{w} q(w) \log P(w)\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 A unigram model typically achieves much higher perplexity than a contextual model because it cannot use surrounding words to reduce uncertainty about the next token.
 

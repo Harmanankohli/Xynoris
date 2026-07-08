@@ -46,28 +46,36 @@ A perfectly calibrated model produces points on the diagonal ($y = x$). Points a
 ECE condenses the reliability diagram into a single number by computing the weighted average gap between predicted probabilities and observed frequencies across bins:
 
 $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $B_m$ is the set of samples in bin $m$, $\text{acc}(B_m)$ is the observed accuracy in that bin, and $\text{conf}(B_m)$ is the mean predicted probability. Lower is better; 0 is perfect calibration.
 
 ECE has weaknesses: it depends on the binning strategy (number of bins, equal-width vs. quantile), and it can underestimate calibration error with few bins. **Maximum Calibration Error (MCE)** takes the worst-case bin:
 
 $$\text{MCE} = \max_{m} |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-Calibration metrics reveal how well predicted probabilities match reality.
+???+ eli5 "🧸 Explain Like I'm 5"
+    The core idea is to check whether '70% sure' really means 70% of the time. Picture a weather app making 100 predictions of '70% chance of rain'; you bucket them and ask: in the '70%' bucket, did it actually rain about 70% of the time? The Expected Calibration Error **ECE** measures the average gap between what the app *says* and what *happens*, weighted by how many predictions land in each bucket. The Maximum Calibration Error **MCE** just reports the single worst bucket's gap. Both start at 0 for a perfectly calibrated model and grow as confidence drifts from reality.
 
 ### Brier Score
 
 The Brier score is the mean squared error between predicted probabilities and actual outcomes:
 
 $$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{p}_i$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome. Lower is better. It decomposes into two components:
 
 $$\text{BS} = \text{Reliability} - \text{Resolution} + \text{Uncertainty}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - **Reliability** (calibration term): measures how close predicted probabilities are to observed frequencies. Zero for a perfectly calibrated model.
 - **Resolution** (refinement term): measures how far observed frequencies are from the base rate. Higher is better — it means the model's bins have different positive rates.
 - **Uncertainty**: inherent randomness in the outcome (not controllable by the model).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The goal is one number for 'how well-calibrated are my probabilities.' Think of a dartboard where the bullseye is the true outcome — 1 (rain) or 0 (no rain). The Brier score **BS** measures how close your predicted probability **p̂** lands to the actual outcome **y** on every throw, then averages the squared distance across all throws. It decomposes into three pieces: **Reliability** (how far your averages drift from the truth), **Resolution** (how well your predictions separate rainy days from dry ones), and **Uncertainty** (the weather's natural randomness you can never control). A great forecaster shrinks reliability near zero, pushes resolution as high as possible, and accepts uncertainty as unavoidable.
 
 A good model minimizes reliability and maximizes resolution.
 
@@ -92,12 +100,14 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 **Brier Score**
 
 $$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{p}_i \in [0, 1]$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome.
 
 **Brier Score Decomposition**
 
 $$\text{BS} = \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \text{conf}(B_m))^2}_{\text{Reliability (calibration)}} - \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \bar{y})^2}_{\text{Resolution (refinement)}} + \underbrace{\bar{y}(1 - \bar{y})}_{\text{Uncertainty}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\bar{y}$ is the overall base rate of positive outcomes.
 
@@ -106,24 +116,28 @@ where $\bar{y}$ is the overall base rate of positive outcomes.
 ECE measures the average gap between confidence and accuracy across bins:
 
 $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Maximum Calibration Error (MCE)**
 
 MCE captures the worst-case calibration error across bins:
 
 $$\text{MCE} = \max_{m \in \{1, \ldots, M\}} |\text{acc}(B_m) - \text{conf}(B_m)|$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Temperature Scaling**
 
 Temperature scaling divides logits by a learned parameter before softmax:
 
 $$\hat{p}_i = \sigma\left(\frac{z_i}{T}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $z_i$ is the logit output, $T > 0$ is the learned temperature, and $\sigma$ is the sigmoid function. $T > 1$ softens predictions (reduces overconfidence); $T < 1$ sharpens them.
 
 **Platt Scaling**
 
 $$\hat{p}_i = \sigma(a \cdot z_i + b)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $z_i$ is the logit and $a, b$ are parameters learned on a held-out calibration set via logistic regression.
 

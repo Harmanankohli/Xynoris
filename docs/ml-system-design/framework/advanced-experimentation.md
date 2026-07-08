@@ -39,6 +39,9 @@ where $X$ is a pre-experiment covariate (e.g., the user's metric from the week b
 
 **Variance reduction factor**: $\text{Var}(\hat{Y}_{\text{CUPED}}) = (1 - \rho^2) \cdot \text{Var}(Y)$ where $\rho$ is the correlation between $Y$ and $X$. If $\rho = 0.8$, variance drops by 64% — you need 64% fewer users.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Some people naturally score higher, and that has nothing to do with your experiment; CUPED removes that predictable part so the real treatment effect can show through. Think of two runners: one always finishes near 12 minutes, the other near 15. If new shoes shave a minute off each, the slow runner at 14 still looks worse than the fast runner at 11 — the shoe benefit is buried by natural ability. CUPED uses each runner's past time **X** to estimate a predictable baseline **E[X]**, then subtracts it via **Ŷ = Y − θ(X − E[X])**. The factor **θ** says how strongly that past performance tracks the race result. What's left is only the part you couldn't predict — and that's exactly where a true treatment effect lives.
+
 **Implementation steps**:
 1. Collect pre-experiment covariates $X$ for all users (e.g., 7-day pre-period engagement).
 2. Compute $\theta = \text{Cov}(Y, X) / \text{Var}(X)$ on the control group (to avoid bias).
@@ -68,6 +71,9 @@ where $w_s = n_s / N$ is the stratum weight.
 **Common strata**: User tenure, device type, geography, activity level.
 
 **Example**: Suppose heavy users have higher engagement. If the treatment group accidentally has more heavy users (by chance), the naive comparison overstates the treatment effect. Stratification computes the effect within each activity level and averages, removing the compositional bias.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Stratification stops an unlucky mix of groups from distorting a comparison. Picture two classes compared on a test; if one happens to contain more star students, it looks better for reasons unrelated to teaching. Stratification fixes this by comparing within matched groups instead of across the whole school. We split students into strata **s** — say by grade level — measure the difference inside each group, then combine them with the weight **w_s = n_s / N**, where bigger groups count for more. Each stratum contributes its own clean comparison, so the final average isn't skewed by an unlucky mix of strong and weak students. It is apples-to-apples: within every group the only thing that differs is the method being tested.
 
 **Interaction with CUPED**: CUPED and stratification are complementary. CUPED removes within-stratum variance using continuous covariates; stratification removes between-stratum variance using categorical covariates. Use both.
 
@@ -137,6 +143,9 @@ where weights $w_j$ are chosen to minimize the pre-intervention difference betwe
 
 **Example**: A new feature launches in California. Use other states (weighted) to construct a synthetic California that matches California's pre-launch trends. The post-launch difference is the causal effect.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Synthetic control builds a fake version of what would have happened without your change, then compares it to reality. Suppose you launch a new feature only in California and want its true impact, but you can't run a real control group. You stitch one together from other states — blend Nevada, Oregon, and Arizona using weights **w_j** chosen so their pre-launch history matches California's almost exactly. That mix is your **synthetic control**, a stand-in twin of California. After launch, the real California is compared to this twin. The estimate **Ŷ_counterfactual = Σ w_j Y_j** is your best guess of what California would have done without the feature. If the real state pulls clearly ahead of its synthetic twin, the gap is the genuine effect.
+
 **Validation**: Check that the synthetic control matches the treated unit during the pre-intervention period. If it doesn't, the method is unreliable.
 
 **Inference**: Use placebo tests — pretend each control unit was treated and compute the "effect." If the real effect is large relative to the placebo distribution, it's significant.
@@ -160,6 +169,9 @@ $$P\left(\tau \in \hat{\tau}_t \pm z_{\alpha/2} \sqrt{\frac{2\sigma^2 \log(1/\al
 $$\Lambda_t = \int \frac{P(\text{data} \mid \tau)}{P(\text{data} \mid \tau = 0)} d\pi(\tau)$$
 
 When $\Lambda_t > 1/\alpha$, stop and reject $H_0$. This controls the type I error rate regardless of when you peek.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A p-value you peek at early lies to you — it is only honest if you promised in advance exactly when you'd stop. Picture flipping a coin 20 times and quitting the moment heads leads, then calling the coin biased; you will almost always catch a random streak and reach the wrong conclusion. That is the peeking problem, and it is why daily checks on an experiment can hit a 64% false-positive rate instead of 5%. Sequential testing widens the goalposts every time you peek, so the result stays trustworthy whenever you look. The mixture SPRT watches a **likelihood ratio Λ_t** — how much more likely the data is under a real effect versus pure chance — and you stop only when **Λ_t > 1/α**, meaning the evidence survives any peek; the false-positive rate stays pinned at 5%.
 
 ```mermaid
 graph TD

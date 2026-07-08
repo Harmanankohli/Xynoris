@@ -37,6 +37,9 @@ $$p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}$$
 - $T = 1$: unchanged distribution
 - $T > 1$: distribution flattens (more random)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Temperature controls how adventurous the sampler is when picking the next token. Picture a row of candy jars, each labeled with the model's raw score **z_i** for that token; **temperature** **T** decides how picky you are. With **T → 0** you always grab the highest-scoring jar — pure greed. With **T = 1** you sample in proportion to the scores exactly as they are. With **T > 1** you blur the gaps: a jar scored 10 looks almost as good as one scored 9, so you wander more randomly. Dividing by **T** before the **softmax** dampens the gaps for large **T** and sharpens them for small **T**, sliding the distribution from flat-and-random to spiky-and-focused.
+
 ### Top-k Sampling
 
 Keep only the $k$ tokens with highest logits, mask the rest to $-\infty$, then sample.
@@ -53,6 +56,9 @@ $$z_i' = \begin{cases} z_i / \theta & \text{if } i \in \text{generated tokens} \
 
 where $\theta > 1$ is the penalty factor.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The repetition penalty stops the model from looping the same token forever. It is like building a playlist and already having picked a song three times; a friend nudges you toward something new — that nudge is the factor **θ**. Every token already seen gets its score **z_i** divided by **θ** (which is greater than 1), pushing it down the list, while unused tokens keep their original scores. The penalty is applied to the raw logits before temperature and filtering. A larger **θ**, say 1.5, strongly discourages repeats, whereas **θ = 1** does nothing — a simple way to break degenerate loops like "the the the the."
+
 ## Key Equations
 
 **Temperature scaling:**
@@ -68,6 +74,9 @@ $$S = \min\left\{S' \subseteq V : \sum_{i \in S'} p_i \geq p\right\}$$
 $$z_i' = z_i \cdot \mathbb{1}[i \notin H] + \frac{z_i}{\theta} \cdot \mathbb{1}[i \in H]$$
 
 where $H$ is the set of previously generated token IDs.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The big picture is that these three formulas are three knobs that shape one probability distribution. **Temperature** scales the raw scores **z_i** before they become probabilities — divide by **T**, and a small gap between scores becomes huge (nearly deterministic) or tiny (nearly random). **Top-p** then picks the smallest set of tokens whose combined probability reaches **p**, so the model naturally tightens the set when confident and loosens it when unsure. **Repetition penalty** divides the score **z_i** of every already-seen token by **θ**, making repeats less likely without banning them outright. Used together — temperature for overall randomness, top-p as a safety net against rare tokens, repetition penalty to break loops — they give precise control, all applied before the final softmax.
 
 ## Code Implementation
 

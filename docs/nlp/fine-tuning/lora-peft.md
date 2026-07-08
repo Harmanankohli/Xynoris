@@ -31,6 +31,7 @@ The mathematical intuition: when fine-tuning a pre-trained model, the weight upd
 For a pre-trained weight matrix $W_0 \in \mathbb{R}^{d \times k}$, LoRA modifies the forward pass:
 
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where:
 - $W_0$ is frozen (pre-trained weights)
@@ -52,6 +53,7 @@ This is a critical interview topic. For a single weight matrix $W \in \mathbb{R}
 **Compression ratio:**
 
 $$\text{ratio} = \frac{r(d + k)}{d \times k} = \frac{r}{d} + \frac{r}{k}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Concrete example — LLaMA-7B attention ($d = k = 4096$):**
 
@@ -107,18 +109,21 @@ QLoRA combines 4-bit quantization of the base model with LoRA adapters, enabling
 **Prefix Tuning:** Prepend learnable continuous vectors to the key and value sequences at each layer. Adds no parameters to the model itself — the "prefix" is the learned representation.
 
 $$\text{head}_i = \text{Attention}([P_K; K], [P_V; V], Q)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $P_K, P_V \in \mathbb{R}^{l \times d}$ are learned prefix vectors of length $l$.
 
 **Prompt Tuning:** Learn a small set of continuous prompt embeddings prepended to the input. Even simpler than prefix tuning — only affects the input layer.
 
 $$\text{input} = [P_1, P_2, \dots, P_m, x_1, x_2, \dots, x_n]$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $P_i \in \mathbb{R}^{d}$ are learned soft prompts.
 
 **Adapters:** Insert small bottleneck layers between transformer layers:
 
 $$\text{Adapter}(x) = x + f(xW_{\text{down}})W_{\text{up}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $W_{\text{down}} \in \mathbb{R}^{d \times r}$, $W_{\text{up}} \in \mathbb{R}^{r \times d}$, and $f$ is a nonlinearity.
 
@@ -129,8 +134,13 @@ where $W_{\text{down}} \in \mathbb{R}^{d \times r}$, $W_{\text{up}} \in \mathbb{
 This modified forward pass adds a low-rank adaptation term to the frozen pre-trained weights, enabling fine-tuning with minimal parameters.
 
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices can be merged back into $W_0$ for zero additional compute overhead.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to teach a tiny add-on that corrects the model instead of retraining it. The frozen weight matrix **W₀** already works, so rather than rewriting it we lay a thin sticker **BA** on top. That sticker is two small sheets: **A** compresses the input down to just **r** features, and **B** expands it back to the original size. Because **r** is tiny (often 16), the sticker holds far fewer numbers than the full matrix, which is why training is cheap. We start with **B** all zeros, so the sticker does nothing at first and the model behaves exactly like the pre-trained version; as training proceeds it learns small corrections. At deployment you can even fold the sticker's numbers straight into **W₀**, so there's zero extra cost at runtime.
+
 - $W_0 \in \mathbb{R}^{d \times k}$: frozen pre-trained weights
 - $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$: trainable LoRA matrices
 - $\alpha$: scaling hyperparameter
@@ -141,18 +151,24 @@ The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices 
 For a target module with weight $W \in \mathbb{R}^{d \times k}$, LoRA adds only the parameters of the low-rank matrices $A$ and $B$:
 
 $$P_{\text{LoRA}} = r \cdot (d + k)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For a full model with $L$ layers, each having $n_{\text{target}}$ target modules of dimension $d$:
 
 $$P_{\text{total LoRA}} = L \cdot n_{\text{target}} \cdot r \cdot 2d$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The savings are dramatic — for a $4096 \times 4096$ matrix with rank 16, LoRA uses only $131,072$ parameters versus the original $16.8$ million, a $128$x reduction.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that you can rebuild a huge table cheaply from a short list of shared building blocks. A full weight matrix would need every combination of **d** inputs and **k** outputs — that's **d × k** numbers. LoRA instead uses only **r** "themes" (with **r** tiny, like 16): matrix **A** maps each input to those themes and **B** maps each theme back to an output, so the total count is **r × (d + k)**. With **d = k = 4096** and **r = 16** that drops from 16.8 million numbers to 131 thousand — a 128× squeeze. The bigger the model, the bigger this saving, which is exactly why LoRA makes billion-parameter fine-tuning practical.
 
 ### Rank Selection Heuristic
 
 This formula suggests that the minimum viable rank depends on task complexity, model dimensionality, and available compute.
 
 $$r_{\text{min}} = \frac{\text{task complexity} \times d}{\text{available compute}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In practice, this is rarely computed analytically — practitioners sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest rank where validation loss is within 1% of full fine-tuning. Use the empirical approach: sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest $r$ where validation loss is within 1% of full fine-tuning.
 
@@ -163,8 +179,12 @@ This formula estimates the GPU memory required for QLoRA, combining the quantize
 For a $\Phi$-parameter model:
 
 $$\text{Memory}_{\text{QLoRA}} \approx \frac{\Phi}{2} + P_{\text{LoRA}} \times 2 + \text{optimizer states}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The $\frac{\Phi}{2}$ term is the 4-bit quantized base (4 bits per parameter $\approx 0.5$ bytes), which is what enables fine-tuning a 65B model on a single 48GB GPU. The $P_{\text{LoRA}} \times 2$ term is the LoRA weights in FP16. Optimizer states (Adam) require $\approx 8$ bytes per trainable parameter.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The core goal is simple: shrink a 65B model until it fits on a single 48 GB GPU. The base model is the heavy item — in full precision it would need about 130 GB — but QLoRA shrinks it to 4-bit, which costs only about **Φ/2** bytes, roughly 32 GB. On top of that sit the LoRA stickers in higher precision (**P_LoRA × 2** bytes), and the optimizer keeps a small notebook of gradients (**≈ 8 bytes per trainable parameter**). Add those three pieces together and the whole kit lands inside 48 GB — the very card that couldn't even hold the uncompressed model. That is why QLoRA opens billion-parameter fine-tuning to consumer hardware.
 
 ## Code Implementation
 

@@ -26,6 +26,7 @@ Probability distributions are shape descriptions for uncertainty. Most ML models
 Models a single binary trial with success probability $p$ — the simplest possible distribution:
 
 $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -38,11 +39,21 @@ $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
 
 If $p = 0.7$, then $P(X=1) = 0.7$ and $P(X=0) = 0.3$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A single coin flip and a whole streak of flips are the same question asked once versus many times.
+    Bernoulli models one peek: there are only two outcomes, "on" (coded **1**) or "off" (coded **0**),
+    and the formula **p^x (1-p)^{1-x}** just picks the right piece — when **x** is 1 you get **p**,
+    when **x** is 0 you get **1-p**. Binomial asks the same thing for many peeks: flip that switch **n**
+    times and ask how many come up on. The extra **n-choose-k** piece counts the different orders in
+    which you could land exactly **k** "on" results. Together they cover everything from a single trial
+    to an A/B test with thousands of users.
+
 #### Binomial
 
 Number of successes in $n$ independent Bernoulli trials — the coin flip count distribution:
 
 $$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -61,6 +72,7 @@ Flip a fair coin 10 times. The probability of exactly 7 heads is $\binom{10}{7}(
 Generalization of Bernoulli to $K$ outcomes — the multi-class one-hot distribution:
 
 $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -75,6 +87,7 @@ $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
 Generalization of Binomial to $K$ categories over $n$ trials — the count vector distribution:
 
 $$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -92,6 +105,7 @@ Roll a fair 6-sided die 12 times. The probability of each face appearing exactly
 Models count data with rate parameter $\lambda$ — the "events per interval" distribution:
 
 $$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -109,6 +123,7 @@ A website gets 5 visits per minute on average. The probability of exactly 8 visi
 Number of trials until first success — the waiting time distribution:
 
 $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -121,6 +136,24 @@ $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
 
 For a fair coin ($p=0.5$), the expected number of flips to see the first heads is $1/0.5 = 2$. The variance is $(0.5)/(0.25) = 2$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Waiting for the first success is just a chain of failures ending in one win.
+    You spin a wheel that lands on gold with chance **p** and keep spinning until you hit gold.
+    The formula **(1-p)^{k-1} · p** chains **k-1** misses — each at chance **1-p** — and then
+    one success at chance **p**. The expected number of spins **1/p** is large when **p** is small,
+    because the chain of misses tends to be long. The key twist is the memoryless property: having
+    spun five times with no gold does not make gold more likely on spin 6, which is exactly why the
+    formula ignores how long you have already waited.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Counting events and waiting for the first one are the same process seen from two angles.
+    Poisson answers "how many shooting stars in an hour?" when the average rate is **λ**; its
+    formula **λ^k e^{-λ} / k!** gives the chance of exactly **k** stars. Geometric answers the
+    opposite: "how many hours until the first star?" — it counts from 1 and stops at the first
+    success, giving **(1-p)^{k-1} p**. Each hour without a star compounds the waiting chance, which is
+    why the Geometric formula multiplies the miss chance over and over. Poisson cares about how many
+    events fill a fixed window; Geometric cares about how many trials pass before one event lands.
+
 ### Continuous Distributions
 
 #### Gaussian (Normal)
@@ -128,6 +161,7 @@ For a fair coin ($p=0.5$), the expected number of flips to see the first heads i
 The workhorse of statistics and ML — maximum entropy among distributions with fixed mean and variance:
 
 $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -141,16 +175,28 @@ $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\
 **Multivariate Gaussian** for $\mathbf{x} \in \mathbb{R}^d$:
 
 $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
 
 For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lies within $[-1, 1]$, 95% within $[-2, 2]$, and 99.7% within $[-3, 3]$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Most real quantities cluster around a typical value and thin out toward the extremes — that bell
+    shape is the Gaussian. Picture a class graded on a curve: most scores sit near the middle, few at
+    the extremes. The formula has two dials: the centre **μ** (where the hump sits — the average)
+    and the spread **σ²** (how wide the bell is). A small **σ²** means scores are similar,
+    so the bell is tall and narrow; a large **σ²** means they are scattered, so it is short and
+    wide. The multivariate version extends this to several subjects at once: instead of a bell along one
+    number line, it is a bell over a whole space, and the spread dial becomes the matrix **Σ**
+    describing how each subject relates to the others.
 
 #### Uniform
 
 Equal probability over $[a, b]$ — the "completely uninformative" continuous distribution:
 
 $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -165,6 +211,7 @@ $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
 Time between events in a Poisson process — the memoryless waiting distribution:
 
 $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -177,11 +224,21 @@ $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
 
 If buses arrive at rate $\lambda = 0.1$ per minute (one every 10 min on average), the probability of waiting more than 15 minutes is $e^{-0.1 \cdot 15} \approx 0.223$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Not knowing when something will happen splits into two kinds of uncertainty.
+    Uniform says every moment in a fixed window is equally likely — like a toy where the fish could
+    bite at any second between start and end, with no moment more special than another. Exponential says
+    the event has no memory: if you have waited five minutes, the chance it happens in the next minute
+    equals the chance when you first started. That memoryless property is why the rate **λ** gives a
+    flat chance per unit time, and the waiting probability **e^{-λt}** simply counts how many of those
+    flat chances have passed without success.
+
 #### Beta
 
 Distribution over $[0, 1]$, conjugate prior for Bernoulli/Binomial:
 
 $$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
 
@@ -201,6 +258,7 @@ Beta(2, 2) is centered at 0.5 and spread out (weak belief in a fair coin). Beta(
 Distribution over positive reals, conjugate prior for Poisson rate:
 
 $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -214,11 +272,21 @@ $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\a
 
 Gamma(2, 1) has mean 2. Gamma(10, 5) has mean 2 but is more concentrated (lower variance).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Beta and Gamma are clay you shape on the positive side of the number line.
+    Beta lives on [0,1], so it is perfect for probabilities like a coin's head-chance. Two dials **α**
+    and **β** shape it: turning both up clump the clay tightly in the middle, while turning one higher
+    pulls it to a side. Gamma lives on (0,∞), so it fits waiting times and counts; its dials also
+    control shape and spread, with **α** steering how concentrated the hump is and **β** stretching
+    it along the line. Set **α = 1** and Gamma collapses to the Exponential — the simplest "how long
+    until the next event" shape.
+
 ### The Exponential Family
 
 Many common distributions belong to the **exponential family**, unified by a canonical form where the sufficient statistics and natural parameters factor cleanly:
 
 $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -234,6 +302,15 @@ $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x)
 | Poisson | $\log\lambda$ | $x$ | $e^\eta$ |
 
 **Why it matters**: Exponential family distributions have conjugate priors, admit natural sufficient statistics, and yield convex log-likelihoods — making estimation tractable.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The exponential family is one shared skeleton that many distributions plug into.
+    The general formula has three jobs: a base piece **h(x)** that stays fixed for a given family, a set
+    of dials **η** (the natural parameters) you tune to set the shape, and a normaliser **A(η)** that
+    keeps total probability from blowing up. Bernoulli, Gaussian, and Poisson all use this same skeleton
+    — just different dial settings. The payoff: once a distribution fits this frame, you get automatic
+    recipes for updating it with data, for the summary numbers **T(x)** that capture everything important,
+    and for a smooth, convex search over the dials.
 
 ### Moments
 
@@ -252,8 +329,19 @@ The **moment generating function** (MGF) $M_X(t) = \mathbb{E}[e^{tX}]$ uniquely 
 The CLT says sample means converge to a Gaussian regardless of the underlying distribution — this is why the Gaussian is everywhere:
 
 $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine mixing scoops from bags of very differently shaped sand.
+    One bag has mostly big grains, another mostly tiny, a third a weird mix — yet the average grain
+    size of each mixed scoop lands on a bell curve centred on the true overall average. The CLT says this
+    always happens: average enough independent scoops and the result looks Gaussian, no matter how strange
+    each original bag was. The formula standardises that average by subtracting the true mean **μ** and
+    dividing by **σ/√n**, so you can compare across scales. This is why bell curves appear
+    everywhere — test scores, measurement errors, and the averages inside machine-learning estimators
+    all smooth out into a Gaussian.
 
 **Implications for ML**:
 - Justifies Gaussian assumptions for averages and estimators

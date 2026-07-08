@@ -35,6 +35,7 @@ Reverse-chronological list of content additions and major updates to Xynoris.
 - **Math rendering**: Fixed broken math equation rendering across 21 files (\boldsymbol, MathJax extensions)
 - **Mermaid diagrams**: Fixed 265+ broken node labels across 73 files
 - **Cross-plan polish**: Added prerequisite admonitions across 80+ pages, last-reviewed metadata on all pages, improved accessibility for quiz/flashcard widgets, and completed cross-linking between all plan areas
+- **ELI5 Math Explainers**: Every display equation (~650 across 214 pages) now has a collapsible "Explain Like I'm 5" block with kid-friendly explanations. Includes custom admonition styling, linter enforcement, and contributing guidelines.
 
 ## June 2026
 

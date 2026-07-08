@@ -40,6 +40,9 @@ $$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau)}{\
 
 where $\mathbf{d}^+$ is a positive (relevant) document, $\mathbf{d}_j^-$ are negatives, and $\tau$ is a temperature parameter.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An embedding model learns where each text belongs by studying pairs it should and shouldn't match. Picture a gallery wall where paintings about dogs sit near each other and space paintings sit far away. **Contrastive learning** shows the model a matching pair — query **q** and a relevant document **d+** — and pulls them together, while pushing **q** away from wrong documents **d−**. The **temperature τ** controls how picky that curator is: low **τ** demands tight, strict clusters, high **τ** lets matches spread out. After training, every text has a wall position that reflects its meaning.
+
 Modern models (e.g., E5, GTE, BGE) use **instruction-tuned embeddings**: the input is prefixed with a task instruction like `"query: "` or `"passage: "` to improve task-specific performance.
 
 ### Key Model Families
@@ -70,18 +73,22 @@ Higher dimensions capture more semantic nuance but cost more to store and search
 **Cosine similarity** (default for normalized embeddings):
 
 $$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{||\mathbf{a}|| \cdot ||\mathbf{b}||}$$
+<!-- eli5-skip: notation restatement -->
 
 For L2-normalized vectors, this simplifies to dot product:
 
 $$\text{cos\_sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$$
+<!-- eli5-skip: notation restatement -->
 
 **InfoNCE loss** (contrastive training objective):
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathbf{q} \cdot \mathbf{d}^+ / \tau)}{\sum_{i=0}^{N} \exp(\mathbf{q} \cdot \mathbf{d}_i / \tau)}$$
+<!-- eli5-skip: notation restatement -->
 
 **Asymmetric embedding** (query vs. passage encoding):
 
 $$\mathbf{q} = f_{\text{query}}(\text{"query: "} + x), \quad \mathbf{d} = f_{\text{passage}}(\text{"passage: "} + y)$$
+<!-- eli5-skip: notation restatement -->
 
 This allows the model to learn different representations for queries (short, often ambiguous) and documents (long, typically more precise).
 

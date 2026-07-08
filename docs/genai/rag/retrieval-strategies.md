@@ -27,6 +27,7 @@ BM25 is a term-frequency-based scoring function. It ranks documents by how often
 **BM25 score** for query $q$ and document $d$:
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \text{IDF}(t) \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
+<!-- eli5-skip: notation restatement -->
 
 where:
 - $f(t, d)$ = term frequency of $t$ in document $d$
@@ -54,9 +55,13 @@ $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
 
 where $R$ is the set of retrieval methods (e.g., BM25 + dense), $\text{rank}_r(d)$ is the rank of document $d$ in method $r$, and $k = 60$ (standard constant).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    RRF merges several ranked lists into one better ranking by trusting agreement. Picture two librarians answering the same question — one uses keyword search (BM25), the other understands meaning (dense retrieval) — each returning a ranked list. **RRF** scores every document by the points its ranks earn: a high rank in either list gives many points, and the constant **k = 60** smooths the gaps so #1 and #2 aren't wildly different. A document that ranks well in *both* lists beats one top in just one, so combining perspectives beats either alone.
+
 **Weighted linear combination**:
 
 $$\text{score}(d) = \alpha \cdot \text{dense\_score}(d) + (1 - \alpha) \cdot \text{BM25\_score}(d)$$
+<!-- eli5-skip: notation restatement -->
 
 where $\alpha \in [0, 1]$ controls the weight (typically 0.5-0.7 for dense).
 
@@ -71,18 +76,22 @@ Instead of separate retrieval + fusion, train a model that produces both sparse 
 **BM25** (full formula):
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \log \frac{N - n(t) + 0.5}{n(t) + 0.5} \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
+<!-- eli5-skip: notation restatement -->
 
 **Reciprocal Rank Fusion**:
 
 $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
+<!-- eli5-skip: notation restatement -->
 
 **ColBERT late interaction** (MaxSim):
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
+<!-- eli5-skip: notation restatement -->
 
 **Dense retrieval score** (cosine similarity):
 
 $$\text{score}(q, d) = \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{||\mathbf{e}_q|| \cdot ||\mathbf{e}_d||}$$
+<!-- eli5-skip: notation restatement -->
 
 Dense retrieval matches queries to documents via cosine similarity in embedding space.
 

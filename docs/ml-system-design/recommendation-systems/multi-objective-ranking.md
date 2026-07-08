@@ -126,6 +126,9 @@ graph TB
 
 **Why MMoE works**: If click prediction and purchase prediction need different representations, their gate networks will learn to select different experts. If they share signal, they'll select the same experts. The model learns the task relationships automatically.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Different tasks need different expertise, so each task should pick the experts that help it most. Imagine a team of specialist consultants (the experts). When predicting clicks, the click-task gate picks consultants best at engagement signals; when predicting purchases, the purchase-task gate picks ones who understand buying intent. Each gate learns a softmax weight over the experts — **gate_i** chooses which consultants matter most for task **i**. If two tasks need similar expertise, their gates naturally overlap; if they need different knowledge, the gates diverge. This removes the failure mode where one task's training drags another down — each task gets exactly the expert blend it needs.
+
 **Google's deployment**: YouTube uses MMoE for their ranking model, optimizing for clicks, likes, shares, and watch time simultaneously. The key finding was that MMoE improved all tasks compared to shared-bottom, because it eliminated negative transfer.
 
 ### PLE (Progressive Layered Extraction)
@@ -174,6 +177,9 @@ The simplest approach: combine task scores into a single ranking score.
 $$\text{score} = \alpha_1 \cdot P(\text{click}) + \alpha_2 \cdot P(\text{like}) + \alpha_3 \cdot P(\text{share}) + \alpha_4 \cdot E[\text{watch\_time}] + \alpha_5 \cdot P(\text{purchase})$$
 
 **Choosing weights**: This is the hardest part. Methods include:
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The hard part is turning several predictions into one ranking number, and picking the trade-offs fairly. Picture a scorecard where every post earns points across categories. Clicks get **α₁** points each, likes get **α₂**, shares get **α₃**, expected watch time earns **α₄** minutes of points, and purchases get **α₅**. The final score is just the weighted total. The real trick is choosing the **α** values: weight clicks too heavily and clickbait wins; weight watch time too much and hour-long rambles rise; weight purchases and you get aggressive upselling. There is no single right answer — each weight choice lands at a different spot on the Pareto frontier, and A/B testing reveals which trade-off users actually prefer.
 
 | Method | How It Works | Trade-off |
 |--------|-------------|-----------|

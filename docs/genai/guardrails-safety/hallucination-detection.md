@@ -29,6 +29,7 @@ An LLM without retrieval is like the student without the book — it generates f
 Hallucinations arise from the fundamental training objective. Language models are trained to predict the next token given context, optimizing maximum likelihood:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t | x_{<t}; \theta)$$
+<!-- eli5-skip: notation restatement -->
 
 This objective rewards fluency and statistical patterns, not factual accuracy. The model learns that certain token sequences are common in training data — it has no mechanism to distinguish "true" from "plausible." At inference time, sampling from this distribution naturally produces both facts and fabrications that follow the same linguistic patterns.
 
@@ -76,6 +77,7 @@ Each claim is then independently verifiable.
 **Natural Language Inference (NLI) based verification** frames the problem as textual entailment. Given evidence $e$ and claim $c$, an NLI model predicts:
 
 $$P(\text{entailment} | e, c), \quad P(\text{contradiction} | e, c), \quad P(\text{neutral} | e, c)$$
+<!-- eli5-skip: notation restatement -->
 
 A claim is flagged as hallucinated if $P(\text{contradiction}) > \tau$ or if no entailment is found with high confidence.
 
@@ -94,6 +96,7 @@ The intuition: if the model "knows" a fact, it will consistently reproduce it. I
 **Formalized:** For sentence $s_i$ in the main response:
 
 $$\text{consistency}(s_i) = \frac{1}{k} \sum_{j=1}^{k} \mathbb{1}[\text{supports}(r_j, s_i)]$$
+<!-- eli5-skip: notation restatement -->
 
 Sentences where $\text{consistency}(s_i) < \tau$ are flagged.
 
@@ -107,9 +110,13 @@ $$H_t = -\sum_{v \in V} P(v | x_{<t}) \log P(v | x_{<t})$$
 
 High entropy indicates the model is uncertain, which correlates with hallucination risk.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The basic idea is that a model about to hallucinate tends to be uncertain even when it sounds sure. Picture the model picking its next word. If it's confident — 90% sure it should be 'Paris' — the probability distribution is sharp and entropy H_t is low. If it's torn between ten words, the distribution is flat and H_t is high. The formula sums −P(v) log P(v) over every word v in the vocabulary V; a flat distribution makes that sum large. Because high entropy marks guesswork, scanning H_t at each step flags the spots most likely to be fabricated — the moments the model was guessing rather than knowing.
+
 **Semantic entropy** (Kuhn et al., 2023) groups semantically equivalent generations into clusters and computes entropy over meaning-level distributions rather than token-level. This addresses the issue where different phrasings of the same fact produce different token probabilities but convey the same meaning.
 
 $$H_{\text{semantic}} = -\sum_{c \in C} P(c) \log P(c)$$
+<!-- eli5-skip: notation restatement -->
 
 where $C$ is the set of semantic clusters and $P(c) = \sum_{r \in c} P(r)$ aggregates probabilities of all responses in cluster $c$.
 

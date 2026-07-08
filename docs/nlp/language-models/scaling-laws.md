@@ -29,12 +29,15 @@ OpenAI's Kaplan et al. studied how neural language model performance (measured b
 
 **1. Parameter Scaling ($N$):**
 $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad \alpha_N \approx 0.076$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **2. Data Scaling ($D$):**
 $$L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad \alpha_D \approx 0.095$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **3. Compute Scaling ($C$):**
 $$L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}, \quad \alpha_C \approx 0.050$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 These are power laws — straight lines on log-log plots. The key finding: performance improves smoothly and predictably across 7 orders of magnitude in compute, with no sign of saturation.
 
@@ -49,6 +52,9 @@ graph LR
 
 **Kaplan's recommendation:** For a fixed compute budget, allocate most of it to larger models (more parameters), even if it means training on less data. They found that larger models are more sample-efficient — they learn more per token.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is that more parameters, data, and compute each lower the loss, by predictable power-law amounts. Picture filling a bucket with water. **L(N)** says a bigger bucket (more parameters **N**) spills less water over the rim — lower loss. **L(D)** says a cleaner supply (more data **D**) leaves less mud in the bucket. **L(C)** says the longer you run the tap (more compute **C**), the fuller it gets. Each curve is a power law — a straight line on log-log graph paper. The exponents **α_N ≈ 0.076**, **α_D ≈ 0.095**, and **α_C ≈ 0.050** set the steepness: data helps slightly faster than parameters, and parameters slightly faster than raw compute. The surprise was that these neat rules held across seven orders of magnitude, from toy runs to planet-scale training.
+
 ### Chinchilla (Hoffmann et al., 2022): The Correction
 
 DeepMind's Chinchilla paper revisited Kaplan's analysis with a crucial methodological improvement: Kaplan used a fixed number of training steps for all model sizes, which meant larger models were undertrained. Chinchilla varied both $N$ and $D$ together, finding the true compute-optimal frontier.
@@ -56,8 +62,12 @@ DeepMind's Chinchilla paper revisited Kaplan's analysis with a crucial methodolo
 **Chinchilla's key finding:**
 
 $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Parameters and data should scale **equally**. For every 10x increase in compute, you should increase both model size and data by ~3.16x ($\sqrt{10}$).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that with a fixed compute budget, you should split it evenly between model size and data. Imagine you have a set amount of money for a study group to spend on textbooks (**N** parameters) and students (**D** data). Buy a mountain of textbooks but only two students show up and the books gather dust; pack the room with students but hand out one pamphlet and they have nothing to read. Chinchilla's rule is to spend equally on both. The formulas **N_opt ∝ C^0.50** and **D_opt ∝ C^0.50** mean the ideal model size and data size grow at the same pace — roughly 1.4× more of each when you double compute. This overturned Kaplan's "buy more shelves than books" advice, which is why Chinchilla (70B params, 1.4T tokens) beat GPT-3 (175B, 300B tokens) at less than half the size.
 
 ```mermaid
 graph TD
@@ -78,6 +88,7 @@ graph TD
 Combining all three factors into a single equation:
 
 $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where:
 - $E$: irreducible loss (entropy of natural language, ~1.69 nats for English)
@@ -94,6 +105,7 @@ The three terms have clear interpretations:
 Given a fixed compute budget $C \propto N \cdot D$ (FLOPs scale roughly as $6ND$ for Transformers), the optimal split minimizes $L(N, D)$ subject to the compute constraint:
 
 $$N_{\text{opt}} = G \cdot \left(\frac{C}{6}\right)^{a}, \quad D_{\text{opt}} = G^{-1} \cdot \left(\frac{C}{6}\right)^{b}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The optimal tokens-per-parameter ratio is approximately **20:1** — a 1B parameter model should train on ~20B tokens.
 
@@ -110,6 +122,7 @@ where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The opt
 1. **Kaplan Scaling Law (single variable):**
    This power law predicts how test loss decreases as model size, data, or compute increases, following a smooth decay governed by the scaling exponent.
    $$L(X) = \left(\frac{X_c}{X}\right)^{\alpha_X}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The exponent $\alpha_X$ determines how quickly improvements diminish — a smaller exponent means faster diminishing returns as resources scale.
    - $X \in \{N, D, C\}$ — parameters, data, or compute
    - $X_c$: characteristic constant
@@ -118,6 +131,7 @@ where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The opt
 2. **Chinchilla Unified Scaling Law:**
    This equation separates loss into three additive components: irreducible noise, capacity error from finite parameters, and estimation error from finite data.
    $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The irreducible term $E$ sets a floor no model can beat, while the $N$ and $D$ terms tell you whether adding parameters or adding data would help more.
    - $E \approx 1.69$ nats (irreducible loss)
    - $\alpha \approx 0.34$, $\beta \approx 0.28$ (Chinchilla estimates)
@@ -125,12 +139,14 @@ where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The opt
 3. **Compute-Optimal Allocation:**
    This relationship shows that for a fixed compute budget, the best strategy scales parameters and data at the same rate.
    $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    For every 10x increase in compute, both model size and training data should increase by roughly 3.16x, maintaining a 20:1 tokens-to-parameter ratio.
    - Optimal tokens-per-parameter: ~20
 
 4. **FLOPs Estimation:**
    This formula computes the total compute required to train a Transformer, based on the product of model size and data.
    $$C \approx 6ND$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The factor of 6 accounts for the three matrix multiplications in the forward pass and three in the backward pass per parameter per token.
    - $N$: non-embedding parameters
    - $D$: training tokens

@@ -28,6 +28,7 @@ The key insight: it's easier to learn small denoising steps than to generate a c
 Starting from clean data $\mathbf{x}_0$, we add noise progressively.
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\,\mathbf{x}_{t-1},\, \beta_t \mathbf{I})$$
+<!-- eli5-skip: notation restatement -->
 
 The noise schedule $\beta_t$ controls how much noise is added at each step. Using the reparameterization trick, we can jump directly to any timestep:
 
@@ -35,11 +36,15 @@ $$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alph
 
 The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha_t = 1 - \beta_t$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise. This closed-form forward process lets us train without simulating every step.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Adding noise to an image is the easy, controllable part of diffusion. Picture a photo slowly buried under TV static, one grain at a time, until at step **T** it is pure fuzz. The clever trick is that you can compute exactly how noisy the image is at any step **t** without replaying every earlier step — just blend the clean photo with the right amount of noise using **α_t**. That means training can jump to any point along the corruption in a single shot. It is what makes diffusion cheap to train despite needing a thousand steps to generate.
+
 ### Reverse Process (Denoising)
 
 The model learns $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, which approximates the intractable reverse conditional $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$. DDPM parameterizes this as:
 
 $$p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \mathbf{I})$$
+<!-- eli5-skip: notation restatement -->
 
 The model predicts the mean of the reverse distribution at each timestep.
 
@@ -50,6 +55,9 @@ Instead of predicting $\mathbf{x}_{t-1}$ directly, the model predicts the **nois
 $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
 
 This is equivalent to learning a weighted combination of all denoising terms.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Generation is just removing the noise one layer at a time. At each step the model looks at a fuzzy image **x_t** and guesses what noise **ε** was added to make it — not the whole clean picture at once. We compare that guess to the real noise and nudge the model toward better guesses. Better guesses mean it can un-static any image starting from pure fuzz. This is why diffusion can start from random noise and still recover a real photo.
 
 ```mermaid
 flowchart LR
@@ -106,11 +114,15 @@ $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \empt
 
 where $w$ is the guidance scale. $w = 1$ is standard sampling; $w > 1$ (typically 7-12) amplifies the conditioning signal at the cost of diversity. $w < 1$ gives more diverse but less prompt-faithful images.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    To make the model obey your prompt, we blend two habits it learned. During training it sometimes paints freely (unconditional) and sometimes follows the text exactly (conditional), so at test time it can give both guesses. **Classifier-free guidance** starts from the free guess and then steps extra far toward the conditional one. The **guidance scale w** is a volume knob: turn it up for closer prompt-following but less variety, turn it down for more creativity but more drift. That trade-off is the whole point of the method.
+
 ### DDIM: Faster Sampling
 
 DDPM requires $T = 1000$ sequential steps. DDIM (Denoising Diffusion Implicit Models) reformulates the reverse process as a non-Markovian process that allows **skipping steps**:
 
 $$\mathbf{x}_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \underbrace{\left( \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}} \right)}_{\text{"predicted } \mathbf{x}_0\text{"}} + \sqrt{1 - \bar{\alpha}_{t-1} - \sigma_t^2}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) + \sigma_t \boldsymbol{\epsilon}_t$$
+<!-- eli5-skip: notation restatement -->
 
 Setting $\sigma_t = 0$ makes the process deterministic — the same noise always produces the same image. DDIM with 50 steps often matches DDPM with 1000 steps.
 
@@ -118,15 +130,19 @@ Setting $\sigma_t = 0$ makes the process deterministic — the same noise always
 
 **Forward process (closed form)**:
 $$\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$$
+<!-- eli5-skip: notation restatement -->
 
 **DDPM loss**:
 $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t \sim \mathcal{U}[1,T],\, \boldsymbol{\epsilon} \sim \mathcal{N}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
+<!-- eli5-skip: notation restatement -->
 
 **Classifier-free guidance** ($w = 1$ is standard conditional; $w > 1$ amplifies conditioning):
 $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset) + w\,(\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset))$$
+<!-- eli5-skip: notation restatement -->
 
 **Fréchet Inception Distance (FID)** — generation quality metric:
 $$\text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
+<!-- eli5-skip: notation restatement -->
 
 FID compares the feature distributions of real and generated images using a pretrained Inception network.
 

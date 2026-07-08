@@ -46,6 +46,7 @@ The big insight: most production traffic follows a power law. 80% of queries are
 **Cost per request:**
 
 $$\text{Cost} = \frac{P_{\text{in}} \times N_{\text{input}} + P_{\text{out}} \times N_{\text{output}}}{10^6}$$
+<!-- eli5-skip: notation restatement -->
 
 The total cost scales linearly with the number of input and output tokens.
 
@@ -155,6 +156,7 @@ Train a small "student" model to mimic a large "teacher" model:
 - KL divergence loss between student and teacher distributions:
 
 $$\mathcal{L} = \alpha \cdot \text{KL}(p_T \| p_S) + (1 - \alpha) \cdot \text{CE}(y, p_S)$$
+<!-- eli5-skip: notation restatement -->
 
 where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
 
@@ -182,6 +184,7 @@ where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
 **Break-even calculation:**
 
 $$\text{Break-even requests} = \frac{\text{Fine-tune cost}}{\text{Prompt savings per request} \times \text{token price}}$$
+<!-- eli5-skip: notation restatement -->
 
 If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), break-even is $100 / ($0.0025) = 40,000 requests. After that, fine-tuning is cheaper per request.
 
@@ -190,10 +193,12 @@ If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), 
 **Self-hosting cost model:**
 
 $$\text{Cost}_{\text{self}} = \text{GPU cost/hour} \times \text{hours} + \text{engineering cost} + \text{ops overhead}$$
+<!-- eli5-skip: notation restatement -->
 
 **API cost model:**
 
 $$\text{Cost}_{\text{API}} = \text{Price/input token} \times N_{\text{in}} + \text{Price/output token} \times N_{\text{out}}$$
+<!-- eli5-skip: notation restatement -->
 
 **Break-even analysis:**
 
@@ -252,15 +257,22 @@ break_even_analysis(
 
 $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{out}}}{10^6}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The basic idea is that you are billed separately for the words you send in and the words you get back. Think of an LLM API like a phone bill: **P_in** is the rate per million input tokens and **P_out** is the rate per million output tokens, so you pay for **N_in** and **N_out** independently. Output usually costs 3–4× more than input, so a reply twice as long roughly doubles the price. The formula just multiplies each rate by its token count and adds them. Send 500 input tokens at 2.50 per million and get 300 output at 10 per million and the call costs about 0.004 — under half a cent.
+
 **Distillation loss:**
 
 $$\mathcal{L} = \alpha T^2 \cdot \text{KL}\left(\text{softmax}\left(\frac{z_T}{T}\right) \| \text{softmax}\left(\frac{z_S}{T}\right)\right) + (1 - \alpha) \cdot \text{CE}(y, z_S)$$
 
 Temperature $T$ softens the distributions, exposing more information from the teacher.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that a softened teacher reveals *why* it prefers an answer, not just which one. Imagine a student studying a teacher's answer key. The teacher's probabilities **p_T** are spread across many choices; turning up the temperature knob **T** flattens them, showing the student that the teacher slightly favors B over C rather than just 'B is right.' The student **p_S** learns that nuance through the **KL** divergence term, while the **CE** term keeps it honest on the true label **y**. The weight **α** sets the balance between imitating the teacher and learning the correct answer directly.
+
 **Fine-tune break-even:**
 
 $$N_{\text{break-even}} = \frac{C_{\text{training}}}{C_{\text{prompt}} - C_{\text{fine-tuned}}}$$
+<!-- eli5-skip: notation restatement -->
 
 **Effective cost with routing:**
 
@@ -268,9 +280,13 @@ $$C_{\text{routed}} = \sum_{i} p_i \cdot C_i$$
 
 where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-request cost.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to send each query to the cheapest model that can handle it, then average. Picture a call center routing easy calls to a junior agent (**C_i** cheap) and hard calls to a senior expert (**C_i** expensive). If 70% of calls go to the junior (**p_simple = 0.70**) and 30% to the senior (**p_hard = 0.30**), the average cost is the weighted sum of both. The formula **C_routed** multiplies each model's cost by its traffic share **p_i** and adds them. Routing most queries to cheaper models drops the total bill far below using the expensive model for everything.
+
 **Cache hit savings:**
 
 $$C_{\text{cached}} = (1 - h) \cdot C_{\text{full}} + h \cdot C_{\text{cache\_hit}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $h$ is the cache hit rate and $C_{\text{cache\_hit}} \approx 0.1 \cdot C_{\text{full}}$ for typical API discounts.
 

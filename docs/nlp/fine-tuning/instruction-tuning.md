@@ -33,6 +33,7 @@ The key insight: pre-training optimizes $P(\text{next token} | \text{context})$.
 A pre-trained model is fine-tuned on a dataset of triples:
 
 $$(\text{instruction}, \text{input}, \text{output})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For example:
 - **Instruction:** "Translate the following English text to French."
@@ -42,8 +43,12 @@ For example:
 The model is trained with standard maximum likelihood on the output tokens, conditioned on the instruction and input. The loss is computed only on the output tokens, not the instruction or input:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \text{instruction}, \text{input})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The model learns to maximize the probability of each output token given the instruction, input, and all previously generated output tokens — this is standard autoregressive language modeling conditioned on the full prompt.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to grade the model only on its answer, not on the question. Picture a cooking show where the host reads a recipe card (the instruction), shows the ingredients (the input), then demonstrates the dish (the output). The model is only scored on how well it describes the dish — never on how it reads the card. The loss **L** adds a penalty for every wrong word in the output **y**, while the instruction and input tokens are deliberately excluded from the grade (their labels are set to −100). That forces the model to spend its learning budget on producing correct responses instead of memorizing how to repeat the instructions.
 
 ### Prompt Template Format
 
@@ -98,6 +103,7 @@ This is how Alpaca, Vicuna, and many open-source chat models were created. The c
 This loss computes the negative log-likelihood of each output token conditioned on the prompt and all previously generated output tokens.
 
 $$\mathcal{L}_{\text{SFT}} = -\sum_{t=1}^{|y|} \log P_\theta(y_t | y_{<t}, x_{\text{prompt}})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $x_{\text{prompt}}$ is the formatted instruction + input, $y$ is the target output, and $\theta$ are the model parameters. Note: loss is computed only on output tokens $y$, not on the prompt $x$ — this ensures the model learns to generate responses, not repeat instructions.
 
@@ -106,6 +112,7 @@ where $x_{\text{prompt}}$ is the formatted instruction + input, $y$ is the targe
 This autoregressive decomposition expresses the probability of the entire output sequence as the product of per-token probabilities, each conditioned on the prompt and prior tokens.
 
 $$P_\theta(y | x) = \prod_{t=1}^{|y|} P_\theta(y_t | y_{<t}, x)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is autoregressive decomposition. At inference, the model generates tokens one by one, conditioning on the instruction and all previously generated tokens — the chain rule of probability makes this factorization exact.
 
@@ -114,8 +121,12 @@ This is autoregressive decomposition. At inference, the model generates tokens o
 This bound formalizes why diverse instruction tuning generalizes: the error on unseen tasks is bounded by the error on seen tasks plus a task divergence term.
 
 $$\text{Error}_{\text{unseen task}} \leq \text{Error}_{\text{seen tasks}} + \text{divergence}(\text{seen}, \text{unseen}) + \mathcal{O}\left(\sqrt{\frac{\log N}{n}}\right)$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The generalization gap to unseen tasks decreases as the diversity of seen tasks increases — more varied training tasks reduce the divergence term and improve zero-shot transfer. This formalizes why multi-task instruction tuning outperforms single-task fine-tuning.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The heart of the story: practice many different quiz types and you'll handle a new one. The bound says a student's score on a brand-new quiz type rests on two things — how well they did on the practice quizzes (**Error_seen**) and how similar the new quiz is to what they practiced (**divergence**). The more varied the practice, the smaller that divergence term, so the better they perform on unfamiliar tests. The last term, **O(√(log N / n))**, shrinks as the number of practice types **N** grows and the examples per type **n** rises — meaning broader and deeper practice reliably beats narrow drilling.
 
 ### Loss Masking Detail
 
@@ -124,6 +135,7 @@ This shows exactly which token positions contribute to the loss: only the output
 For a sequence $s = [\text{instruction}; \text{input}; \text{output}]$ with lengths $l_i, l_x, l_y$:
 
 $$\mathcal{L} = -\frac{1}{l_y} \sum_{t=l_i + l_x + 1}^{l_i + l_x + l_y} \log P_\theta(s_t | s_{<t})$$
+<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The instruction and input tokens contribute to the forward pass (providing context) but do not contribute to the loss (we are not training the model to generate the instruction) — the summation index starts after both instruction and input.
 

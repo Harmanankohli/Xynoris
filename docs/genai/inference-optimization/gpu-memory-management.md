@@ -53,6 +53,9 @@ $$\text{KV cache per token} = 2 \times L \times h_{kv} \times d_{head} \times \t
 
 The factor of 2 is for K and V. For MHA ($h_{kv} = h_q$), this equals $4 \times L \times d \times \text{bytes}$. For GQA models, $h_{kv} \ll h_q$ and the KV cache is much smaller.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The key idea is that every token you keep in context needs a fixed, small amount of memory for its attention notes. Imagine a hotel where each guest (token) gets a filing cabinet. The cabinet has **L** drawers (layers), and each drawer holds two folders — keys **K** and values **V** — each **d_head** wide and **bytes** thick; the factor **2** is for both folders. Multiply it out and that is one guest's cabinet size. On a 70B model with 80 layers it is about 0.32 MB per token. Host 32 guests with 2048-token stays and you need 21 GB of cabinets — often more than the building's own structure (the model weights).
+
 **Concrete example — Llama-3-70B (GQA: $h_q=64$, $h_{kv}=8$, $d_{head}=128$):**
 - $L = 80$ layers, $h_{kv} = 8$, $d_{head} = 128$, FP16
 - Per token: $2 \times 80 \times 8 \times 128 \times 2 = 327{,}680$ bytes $\approx 0.32$ MB
@@ -65,6 +68,7 @@ This is why KV cache quantization (FP8 or INT8 KV cache) and PagedAttention matt
 A GPU operation is **compute-bound** if it's limited by FLOPS, or **memory-bound** if it's limited by HBM bandwidth. The **arithmetic intensity** (FLOPs / bytes loaded) determines which:
 
 $$\text{If } \frac{\text{FLOPs}}{\text{bytes}} > \frac{\text{Peak FLOPS}}{\text{HBM bandwidth}} \rightarrow \text{compute-bound}$$
+<!-- eli5-skip: notation restatement -->
 
 **For an A100-80GB:**
 - Peak FLOPS: 312 TFLOPS (FP16)
@@ -73,10 +77,12 @@ $$\text{If } \frac{\text{FLOPs}}{\text{bytes}} > \frac{\text{Peak FLOPS}}{\text{
 
 **Prefill (GEMM):** Processes $B \times S$ tokens in parallel.
 $$\text{Intensity} = \frac{2 \times B \times S \times d^2}{B \times S \times d \times 2} = d \approx 8192 \gg 156$$
+<!-- eli5-skip: notation restatement -->
 **Compute-bound.** GPU utilization is high.
 
 **Decode (GEMV):** Processes 1 token at a time.
 $$\text{Intensity} = \frac{2 \times d^2}{d \times 2} = d \approx 8192 \text{ (for weight load, but KV cache load dominates)}$$
+<!-- eli5-skip: notation restatement -->
 With KV cache: loads $O(L \times d \times B)$ bytes for $O(L \times d \times B)$ FLOPs → intensity ≈ 1-2 FLOPs/byte $\ll 156$.
 **Memory-bound.** GPU utilization is low (~5-15%).
 
@@ -85,6 +91,7 @@ With KV cache: loads $O(L \times d \times B)$ bytes for $O(L \times d \times B)$
 MFU measures how efficiently the hardware is utilized relative to its theoretical peak.
 
 $$\text{MFU} = \frac{\text{Achieved tokens/sec} \times 6 \times \text{params}}{\text{Peak FLOPS} \times \text{num\_GPUs}}$$
+<!-- eli5-skip: notation restatement -->
 
 The factor of 6 comes from the approximation that each token requires ~2 FLOPs per parameter for forward pass (multiply by 3 for forward+backward during training, but inference is forward-only, so factor varies by context).
 
@@ -120,6 +127,9 @@ The maximum batch size is constrained by:
 
 $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_{\text{KV per token}} \times S_{\max}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The constraint is simple: the GPU's memory is fixed, so once weights and overhead take their cut, the rest is shared by KV-cache trays. Think of the GPU's memory as a fridge. The model weights occupy a fixed shelf; framework overhead is the door seal and bulb — small but permanent. What is left is free shelf for KV-cache trays, one per request, each growing with sequence length **S_max**. Divide free space by one tray's footprint and you get **B_max** — the number of concurrent requests you can serve. Longer sequences mean bigger trays and fewer guests.
+
 **Example — Llama-3-70B on A100-80GB (INT4 weights):**
 - GPU memory: 80 GB
 - Weights: 35 GB
@@ -149,19 +159,23 @@ $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_
 **KV cache memory (total):**
 
 $$M_{\text{KV}} = 2 \times L \times d \times S_{\text{total}} \times B_{\text{bytes}}$$
+<!-- eli5-skip: notation restatement -->
 
 where $S_{\text{total}} = \sum_{i=1}^{B} s_i$ is the sum of sequence lengths across all active requests.
 
 **Max batch size:**
 
 $$B_{\max} = \left\lfloor \frac{M_{\text{free}}}{\text{KV\_per\_token} \times S_{\text{avg}}} \right\rfloor$$
+<!-- eli5-skip: notation restatement -->
 
 **Arithmetic intensity:**
 
 $$I = \frac{\text{FLOPs}}{\text{Bytes loaded}} = \frac{2MNK}{(MN + NK + MK) \times \text{bytes}}$$
+<!-- eli5-skip: notation restatement -->
 
 For GEMM ($M \times K$ times $K \times N$):
 $$I \approx \frac{2}{\frac{1}{N} + \frac{1}{M}} \times \frac{1}{\text{bytes}}$$
+<!-- eli5-skip: notation restatement -->
 
 When $M$ (batch tokens) is large, $I$ approaches $\frac{2N}{\text{bytes}}$ — compute-bound.
 When $M=1$ (decode), $I \approx \frac{2}{\text{bytes}}$ — memory-bound.
@@ -169,6 +183,7 @@ When $M=1$ (decode), $I \approx \frac{2}{\text{bytes}}$ — memory-bound.
 **Decode throughput bound:**
 
 $$\text{Tokens/sec} \leq \frac{\text{HBM bandwidth}}{\text{Bytes per token per layer} \times L}$$
+<!-- eli5-skip: notation restatement -->
 
 Decode throughput is fundamentally limited by memory bandwidth rather than compute.
 

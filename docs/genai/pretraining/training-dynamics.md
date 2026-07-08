@@ -84,6 +84,9 @@ $$\eta_t = \eta_{\text{min}} + \frac{1}{2}(\eta_{\text{max}} - \eta_{\text{min}}
 
 where $\eta_{\text{max}}$ is peak LR, $\eta_{\text{min}}$ is minimum LR (typically $\eta_{\text{max}}/10$), $T_w$ is warmup steps, and $T$ is total steps.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The idea is to learn fast early, then ease off gently instead of slamming the brakes. During warmup (the first ~2,000 steps) the learning rate climbs from zero up to its peak **η_max**, because early weights are random and gradients are noisy. After that, cosine decay glides it down on a smooth curve rather than dropping sharply, following **η_t**. The flat floor **η_min** keeps the model from fully stopping before training ends. Big steps early make the bulk of the progress; tiny steps near the end fine-tune without overshooting.
+
 **Why cosine over linear decay?** Cosine spends more time at higher LRs in the middle of training (where most learning happens) and decays faster near the end. Empirically matches the loss curve's shape better than linear decay.
 
 **Typical hyperparameters (70B model):**
@@ -101,6 +104,9 @@ Gradient clipping prevents individual large gradients from destabilizing trainin
 $$\hat{g} = g \cdot \frac{\text{max\_norm}}{\max(\|g\|, \text{max\_norm})}$$
 
 where $\|g\|$ is the global gradient norm (across all parameters and all GPUs). If $\|g\| \leq \text{max\_norm}$, gradients are unchanged. Otherwise, they're scaled down proportionally.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Gradient clipping is a safety limiter that stops one bad signal from blowing up the whole system. Picture an orchestra where each musician adjusts volume by feedback, and occasionally one hits a wrong note and cranks to maximum. The limiter kicks in: if the total volume exceeds **max_norm**, every musician's volume scales down proportionally so the whole stays safe. The formula **max_norm / max(‖g‖, max_norm)** is that knob — when the gradient is small it stays at 100%, when too large it shrinks everything. This keeps a single bad batch from destroying hours of training.
 
 **Typical threshold:** 1.0 (standard for most LLM training). Some models use 0.5 or 2.0.
 
@@ -142,6 +148,7 @@ Standard hyperparameters (learning rate, initialization scale) that work for a s
 Attention logits $q^T k / \sqrt{d_k}$ can grow large, causing softmax to saturate and gradients to vanish. QK-norm normalizes queries and keys before computing attention:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{\text{norm}(Q) \cdot \text{norm}(K)^T}{\sqrt{d_k}}\right)V$$
+<!-- eli5-skip: notation restatement -->
 
 where norm is typically RMSNorm or L2 normalization. This keeps attention logits in a stable range regardless of the magnitude of $Q$ and $K$.
 
@@ -155,6 +162,9 @@ $$\mathcal{L}_z = \alpha \cdot \log^2\left(\sum_i \exp(z_i)\right)$$
 
 where $z_i$ are the output logits and $\alpha$ is a small coefficient (typically $10^{-4}$). This encourages the model to keep logits small, preventing the softmax from saturating and the cross-entropy loss from becoming numerically unstable.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Z-loss caps the model's total 'loudness' so over-confident predictions don't destabilize training. Picture a group voting where everyone shouts at different volumes and the mic clips. Z-loss is a limiter on the model's raw predictions (the logits **z_i**): it penalizes the log-sum-exp of all logits, a measure of how extreme the loudest predictions are. If the model makes very confident predictions (huge logits), Z-loss adds a penalty, keeping the softmax smooth and stable. The coefficient **α = 10⁻⁴** is tiny — just enough to nudge without interfering with the main loss.
+
 **Used by:** PaLM, UL2. Adding Z-loss increased training stability significantly in PaLM's 540B training run.
 
 ### Scaling Laws
@@ -167,6 +177,9 @@ $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) = \left(\frac{D_c}{D}
 
 where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), and $\alpha_N \approx 0.076$, $\alpha_D \approx 0.095$, $\alpha_C \approx 0.050$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Scaling laws say bigger models, more data, and longer training all lower loss — but each with shrinking returns. Picture upgrading a student: a bigger brain (parameters **N**), more textbooks (data **D**), or longer study (compute **C**). The laws formalize this so each investment buys a predictable, ever-smaller improvement — doubling parameters drops loss by a fixed factor, for example. The formulas map exactly how much better the model gets per unit spent, letting researchers predict, before spending millions, whether to buy a bigger model, more data, or more time.
+
 **Kaplan's conclusion:** For a fixed compute budget, scale parameters more than data. A 10× compute increase should go mostly to bigger models.
 
 **Chinchilla (Hoffmann et al., 2022) — DeepMind's correction:**
@@ -174,6 +187,9 @@ where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), a
 $$N_{\text{opt}} \propto C^{0.5}, \quad D_{\text{opt}} \propto C^{0.5}$$
 
 **Chinchilla's conclusion:** Parameters and data should scale *equally*. The optimal model for a given compute budget has 20× fewer parameters than Kaplan suggested but is trained on 20× more data.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Chinchilla's correction is to split the compute budget equally between model size and data. Picture having 100 to spend on a student's education — a bigger brain (parameters) or more textbooks (data). Kaplan's old rule spent 90% on the brain and 10% on books; Chinchilla proved the 50/50 split works better. So with a given budget you train a 70B model on 1.4T tokens — the sweet spot. The equal split **N ∝ C^0.5**, **D ∝ C^0.5** means each budget doubling makes the model √2 bigger and shows it √2 more data.
 
 | Model | Params | Tokens | Tokens/Param | Regime |
 |-------|--------|--------|-------------|--------|
@@ -213,26 +229,31 @@ Some capabilities appear only at sufficient scale — they're absent in smaller 
 **Cosine learning rate schedule:**
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+<!-- eli5-skip: notation restatement -->
 
 The cosine schedule starts with a high learning rate, decays smoothly, and provides a natural annealing effect during training.
 
 **Gradient clipping:**
 
 $$\hat{g} = \begin{cases} g & \text{if } \|g\| \leq \lambda \\ \frac{\lambda}{\|g\|} g & \text{if } \|g\| > \lambda \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 **Chinchilla scaling law (IsoFLOP approach):**
 
 $$L(N, D) = \frac{A}{N^\alpha} + \frac{B}{D^\beta} + E$$
+<!-- eli5-skip: notation restatement -->
 
 where $A, B, E, \alpha, \beta$ are fitted constants. $E \approx 1.69$ is the irreducible loss (entropy of natural text). The optimal allocation for compute budget $C = 6ND$:
 
 $$N_{\text{opt}} = G \cdot \left(\frac{C}{6}\right)^a, \quad D_{\text{opt}} = G^{-1} \cdot \left(\frac{C}{6}\right)^b$$
+<!-- eli5-skip: notation restatement -->
 
 with $a \approx 0.5$, $b \approx 0.5$, and $G \approx 0.94$.
 
 **Z-loss:**
 
 $$\mathcal{L}_z = \alpha \cdot \left(\log \sum_i e^{z_i}\right)^2$$
+<!-- eli5-skip: notation restatement -->
 
 This auxiliary loss keeps the logits well-behaved for stable training.
 

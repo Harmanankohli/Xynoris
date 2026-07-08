@@ -30,36 +30,46 @@ The key properties we care about: Can gradients flow through it? (trainability) 
 Without activation functions, a two-layer network computes:
 
 $$\hat{y} = \mathbf{W}_2(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 = \mathbf{W}'\mathbf{x} + \mathbf{b}'$$
+<!-- eli5-skip: notation restatement -->
 
 where $\mathbf{W}' = \mathbf{W}_2 \mathbf{W}_1$. This is just a linear model — stacking layers added nothing. Nonlinear activations break this collapse.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A network's power comes from bending, not merely stacking. Add a nonlinear **activation** between two layers and they learn something new; skip it and they collapse into one. The equation says exactly that: **W₂(W₁x + b₁) + b₂ = W′x + b′**, which is just the single linear blend **W′x + b′** — no extra expressiveness. The **activation** is the piece that breaks this collapse: it curves each straight decision boundary, so stacking lets the network draw zigzag shapes instead of one flat divider. That's why depth only helps when every station bends the line.
 ### Sigmoid
 
 The sigmoid function squashes any real input into the range (0, 1):
 
 $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
+<!-- eli5-skip: notation restatement -->
 
 - **Output range:** $(0, 1)$
 - **Derivative:** $\sigma'(z) = \sigma(z)(1 - \sigma(z))$, max value is $0.25$
 - **Use case:** Binary classification output layer, gates in LSTMs
 - **Problem:** Vanishing gradients for large $|z|$ (derivative approaches 0). Outputs are not zero-centered, causing zig-zag gradient dynamics.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An **activation** that answers 'how on is this signal?' needs a smooth 0-to-1 dial, and **σ(z) = 1/(1+e^−z)** is exactly that. A big positive **z** lands near 1 (fully on); a big negative **z** lands near 0 (fully off); values near zero sit in the middle. The catch is the slope: because **σ′(z) = σ(z)(1 − σ(z))** peaks at just 0.25, even the strongest gradient passing through is only a quarter of what arrived. Push **z** far from zero and that slope fades toward nothing, so the signal barely trickles onward and training stalls.
 ### Tanh
 
 Tanh stretches the sigmoid to output between -1 and 1, giving zero-centered activations:
 
 $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
+<!-- eli5-skip: notation restatement -->
 
 - **Output range:** $(-1, 1)$
 - **Derivative:** $\tanh'(z) = 1 - \tanh^2(z)$, max value is $1$
 - **Advantage over sigmoid:** Zero-centered outputs
 - **Problem:** Still suffers from vanishing gradients at saturation
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    **tanh** is the same squeeze as sigmoid but re-centered to run from −1 to +1. Feed in a positive **z** and the needle points up toward +1; a negative **z** points down toward −1; zero sits dead center. Because its average output is around zero, gradients don't get a one-sided bias and flow more evenly in every direction. But the extremes are still a problem: **tanh′(z) = 1 − tanh²(z)** falls to zero once the output saturates at ±1, so very deep tanh networks still suffer vanishing gradients when signals are pushed far out.
 ### ReLU (Rectified Linear Unit)
 
 ReLU passes positive values unchanged and zeros out negative ones, making it computationally trivial:
 
 $$\text{ReLU}(z) = \max(0, z)$$
+<!-- eli5-skip: notation restatement -->
 
 - **Output range:** $[0, \infty)$
 - **Derivative:** $\text{ReLU}'(z) = \begin{cases} 1 & z > 0 \\ 0 & z \leq 0 \end{cases}$
@@ -71,6 +81,7 @@ $$\text{ReLU}(z) = \max(0, z)$$
 Leaky ReLU fixes the dying neuron problem by allowing a small gradient for negative inputs:
 
 $$\text{LeakyReLU}(z) = \begin{cases} z & z > 0 \\ \alpha z & z \leq 0 \end{cases}$$
+<!-- eli5-skip: notation restatement -->
 
 - Typically $\alpha = 0.01$
 - Fixes the dying ReLU problem by allowing a small gradient for negative inputs
@@ -80,6 +91,7 @@ $$\text{LeakyReLU}(z) = \begin{cases} z & z > 0 \\ \alpha z & z \leq 0 \end{case
 GELU gates inputs smoothly based on their magnitude, giving a differentiable approximation to ReLU:
 
 $$\text{GELU}(z) = z \cdot \Phi(z) = z \cdot \frac{1}{2}\left[1 + \text{erf}\left(\frac{z}{\sqrt{2}}\right)\right]$$
+<!-- eli5-skip: notation restatement -->
 
 - **Used in:** Transformer architectures (BERT, GPT)
 - **Intuition:** Smoothly gates inputs based on their magnitude — large positive values pass through, large negative values are suppressed, with a smooth transition near zero
@@ -90,6 +102,7 @@ $$\text{GELU}(z) = z \cdot \Phi(z) = z \cdot \frac{1}{2}\left[1 + \text{erf}\lef
 Swish uses self-gating — the input multiplies its own sigmoid — giving a smooth, non-monotonic activation:
 
 $$\text{Swish}(z) = z \cdot \sigma(z)$$
+<!-- eli5-skip: notation restatement -->
 
 - Self-gated variant, similar to GELU
 - Used in modern architectures (EfficientNet, Llama)
@@ -99,6 +112,7 @@ $$\text{Swish}(z) = z \cdot \sigma(z)$$
 Softmax converts logits into a valid probability distribution that sums to 1:
 
 $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}$$
+<!-- eli5-skip: notation restatement -->
 
 - Converts logits into a probability distribution over $K$ classes
 - **Not a hidden-layer activation** — used only at the output for multi-class classification

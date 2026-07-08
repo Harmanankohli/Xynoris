@@ -67,10 +67,12 @@ The backbone is typically a pretrained VLM (e.g., PaLI-X, PaLM-E, or a fine-tune
 Continuous actions are discretized into bins. For a 7-DoF robot arm with gripper:
 
 $$\text{action} = [\theta_1, \theta_2, \ldots, \theta_7, g] \in \mathbb{R}^8$$
+<!-- eli5-skip: notation restatement -->
 
 Each dimension is binned into $B$ bins (typically 256). The action sequence is tokenized as:
 
 $$\text{tokens} = [\text{bin}(\theta_1), \text{bin}(\theta_2), \ldots, \text{bin}(\theta_7), \text{bin}(g)]$$
+<!-- eli5-skip: notation restatement -->
 
 The model predicts these tokens autoregressively, just like language. RT-2 (Robotics Transformer 2) uses this approach, treating actions as "words" in the robot's vocabulary.
 
@@ -159,6 +161,7 @@ Robotics ML interviews differ from pure NLP/vision interviews:
 
 **Action tokenization — discretization**:
 $$\text{bin}(a_i) = \left\lfloor \frac{a_i - a_{\min}}{a_{\max} - a_{\min}} \times B \right\rfloor$$
+<!-- eli5-skip: notation restatement -->
 
 where $B$ is the number of bins (typically 256) and $[a_{\min}, a_{\max}]$ is the action range.
 
@@ -167,8 +170,12 @@ $$\mathcal{L} = \mathbb{E}_{t, \boldsymbol{\epsilon}, \mathbf{a}_0} \left[ \| \b
 
 where $\mathbf{a}_t$ is the noisy action chunk, and the model is conditioned on observation and language.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A diffusion policy turns random twitching into a smooth motion. Think of the robot arm starting with pure jitter (noise) and, step by step, the model cleaning it into a clean reach-and-grab for the cup. It looks at what it sees and what you said, then predicts which **noise** to peel off at each step — the **loss** just compares that guess to the real added noise. Because diffusion keeps several possibilities alive, it can imagine multiple valid grasps and pick the best. That is why it handles tricky, multi-way actions better than a single fixed guess.
+
 **Cross-embodiment alignment**:
 $$\mathbf{a}_{\text{aligned}} = T_{\text{emb}}(\mathbf{a}_{\text{raw}})$$
+<!-- eli5-skip: notation restatement -->
 
 where $T_{\text{emb}}$ maps robot-specific actions to a shared representation (e.g., end-effector delta pose in a common frame).
 

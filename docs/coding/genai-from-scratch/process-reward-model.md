@@ -44,6 +44,9 @@ where $R_{\text{pred}}$ is the score for the full solution and $\text{correct}$ 
 
 **Limitation**: All intermediate steps are scored identically. A step with an error gets the same score as correct steps, as long as the final answer happens to be right. This means the ORM cannot provide targeted feedback.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An **Outcome Reward Model** (**ORM**) grades a whole solution by its final answer alone. Picture a student handing in 10 pages of math homework; the teacher flips to the last page, checks if the final answer is right, and stamps "correct" or "wrong" on the entire assignment. A mistake on page 3 doesn't matter — if the student recovered by page 10, the whole thing passes. That grade is the **BCE** loss: binary cross-entropy between the model's single score **R_pred** and the label **correct** (1 or 0). It is simple, but it says nothing about where the reasoning actually broke down.
+
 ### PRM (Process Reward Model)
 
 Train a classifier on each reasoning step:
@@ -53,6 +56,9 @@ $$\mathcal{L}_{\text{PRM}} = \frac{1}{S} \sum_{s=1}^{S} \text{BCE}(R_{\text{pred
 where $R_{\text{pred}}^{(s)}$ is the score for step $s$ and $\text{correct}^{(s)}$ is 1 if step $s$ is correct.
 
 **Advantage**: Each step gets an independent correctness score. We can trace exactly where the reasoning goes wrong.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A **Process Reward Model** (**PRM**) instead reads every page and stamps each one on its own: "Page 1 — correct," "Page 2 — correct," "Page 3 — mistake!" The loss **L_PRM** averages a separate **BCE** over all **S** steps, so the model learns to catch errors exactly where they happen. This matters because when the final answer is wrong you can point to the exact step that went off the rails and fix just that step instead of starting over. And when the final answer is right but one step was shaky, the PRM still flags it — the ORM would have missed it entirely.
 
 ### PRM at Inference
 
