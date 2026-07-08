@@ -48,11 +48,17 @@ $$x^* = \argmax_{x \in U} H(p(y|x))$$
 
 where $H$ is the entropy of the predicted distribution. High entropy = high uncertainty.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a student guessing on a multiple-choice test. If she is evenly torn between all four options, she has no idea — that is high entropy, the model is truly lost. **H(p(y|x))** measures exactly that confusion. Active learning picks the questions where the student is most confused, because grading those teaches the model the most. The sample with the highest entropy **H** becomes the next one to label.
+
 For regression: Select samples with highest predictive variance.
 
 **Margin Sampling**: Select samples where the difference between the top-two predicted probabilities is smallest:
 
 $$x^* = \argmin_{x \in U} (p(y_1|x) - p(y_2|x))$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two runners are neck and neck in a race, and the photo finish is too close to call. Margin sampling picks exactly those tight races — where the model's top choice **p(y₁|x)** and runner-up **p(y₂|x)** are nearly tied. The smaller the gap, the harder the model finds the sample, and the more useful a human label becomes.
 
 These are the samples the model finds hardest to distinguish between its top choices.
 
@@ -64,11 +70,17 @@ or simply vote entropy:
 
 $$x^* = \argmax_{x \in U} -\sum_c \frac{V(c)}{C} \log \frac{V(c)}{C}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine five judges scoring a dance routine, and three say "great" while two say "terrible." That split vote reveals real disagreement. Query-by-Committee trains several models and picks samples where they argue most. The vote entropy formula counts how evenly **V(c)** the votes spread across classes **C** — a 50/50 split means maximum disagreement, so that sample is worth labeling next.
+
 where $V(c)$ is the number of committee members voting for class $c$.
 
 **Diversity Sampling**: Pure uncertainty sampling can select redundant samples (all from the same region of the input space). Adding a diversity constraint ensures selected samples cover different parts of the data distribution:
 
 $$x^* = \argmax_{x \in U} \alpha \cdot \text{uncertainty}(x) + (1 - \alpha) \cdot \text{diversity}(x)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you are picking ten puzzles to solve from a pile. You could grab ten hard puzzles from the same chapter — that is pure uncertainty sampling — but you would learn nothing about the other chapters. Diversity sampling blends two goals: how confusing **uncertainty(x)** each puzzle is, and how different **diversity(x)** it is from the ones you already picked. The knob **α** controls the mix: high **α** favors hard puzzles, low **α** favors variety.
 
 Diversity can be measured by farthest-first traversal in embedding space or clustering-based selection.
 
@@ -117,13 +129,17 @@ The label model learns the accuracies and correlations of the labeling functions
 
 $$P(\Lambda, y) = P(y) \prod_i P(\lambda_i | y, \text{deps}_i)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of three friends who each jot down a guess about whether a movie is good or bad. Some friends agree more often, and one might only speak up for comedies. The label model records how accurate each labeling function **λᵢ** tends to be and how they correlate through **depsᵢ**, then combines all their guesses into one smarter estimate. You never need to know the real answer — the model figures out who is trustworthy from patterns alone.
+
 where $\Lambda = (\lambda_1, \ldots, \lambda_m)$ are the LF outputs and $\text{deps}_i$ captures correlations between LFs.
 
 The label model estimates each LF's accuracy (probability of correct label when it doesn't abstain) and outputs probabilistic labels:
 
 $$\hat{P}(y = c | \Lambda) \propto P(y = c) \prod_i P(\lambda_i | y = c)$$
 
-These probabilistic labels are then used to train a downstream model.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture mixing paint. Each labeling function **λᵢ** squeezes out a tinted drop, and each drop is a little off-color. The formula above blends every drop together, weighting each by how often it has been right before. The result is a richer, more accurate color **P(y=c|Λ)** than any single drop could produce. Those blended colors become the probabilistic labels you train your final model on.
 
 ### Snorkel-Style Pipeline
 
@@ -197,6 +213,9 @@ Select samples where the model's predicted class distribution has the highest en
 
 $$x^* = \argmax_{x \in U} -\sum_c p(y=c|x) \log p(y=c|x)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A weather app is equally unsure whether tomorrow brings rain, snow, or sun — each at 33 %. That flat distribution has maximum entropy. The formula **-Σ p(y=c|x) log p(y=c|x)** rewards exactly that confusion: the more evenly spread the probabilities **p(y=c|x)** across classes **c**, the higher the score. Pick the sample with the highest score, label it, and the model learns the most from that single annotation.
+
 High entropy means the model is unsure — labeling these samples is most informative.
 
 ### Margin Sampling
@@ -204,6 +223,9 @@ High entropy means the model is unsure — labeling these samples is most inform
 Margin sampling looks at the gap between the top-two class probabilities:
 
 $$x^* = \argmin_{x \in U} (p(y_1|x) - p(y_2|x))$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two pizza toppings are nearly tied in popularity among your friends, and you cannot decide. Margin sampling picks exactly that agonizing choice — the gap **p(y₁|x) − p(y₂|x)** between the top two guesses is razor-thin. A small margin signals the model is genuinely unsure between its best guesses, making that sample the most valuable to send for human review.
 
 A small margin means the model can't distinguish between the top choices.
 
@@ -213,6 +235,9 @@ The label model combines sparse, noisy LF outputs into a single probabilistic la
 
 $$P(y | \Lambda) \propto P(y) \prod_{i: \lambda_i \neq -1} P(\lambda_i | y)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a jury where each juror votes guilty, not-guilty, or abstains. The Naive Bayes label model multiplies together the opinions of every juror who actually voted, weighting each by how accurate that juror tends to be **P(λᵢ|y)**. It also starts from a prior belief **P(y)** about how common guilt is. The product **P(y)∏ P(λᵢ|y)** produces a combined verdict that is more reliable than any single juror.
+
 Aggregating multiple noisy LFs yields a training label that's more reliable than any single one.
 
 ### Expected Model Change
@@ -220,6 +245,9 @@ Aggregating multiple noisy LFs yields a training label that's more reliable than
 Expected model change selects samples whose gradient magnitude is largest.
 
 $$x^* = \argmax_{x \in U} \left\|\nabla_\theta \mathcal{L}(\theta; x, \hat{y})\right\|$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a sculptor choosing which chunk of marble to carve next. The gradient **∇_θ 𝓛** points in the direction the model's weights **θ** would shift most if it trained on a particular sample. The formula picks the sample whose gradient has the biggest magnitude — the one that would yank the weights the hardest. Labeling that sample causes the largest model improvement per annotation.
 
 Select the sample that would change the model parameters the most.
 
