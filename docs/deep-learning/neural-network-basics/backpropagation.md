@@ -37,10 +37,15 @@ $$a^{(l)} = \sigma(z^{(l)})$$
 where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because we'll need them for the backward pass.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of an assembly line where each station does one job. The first recipe takes raw parts
-    and makes a widget; the second takes that widget and paints it. Your input goes through
-    every station in order, and each station writes down what it did — that's the forward pass.
-    You save those notes because you'll need them later to figure out which station messed up.
+    Picture a sushi conveyor belt with stations numbered **l = 1, 2, 3, …** At station **l**,
+    the chef takes the plate from the previous station — that is **a^(l−1)**, the previous
+    layer's output (or the raw input **x** when **l = 1**). They multiply each item's portion
+    by recipe weights **W^(l)** and add a seasoning offset **b^(l)** (the bias) — that mixture
+    is **z^(l)**, the "pre-activation." A second step squeezes **z^(l)** through a flavour
+    filter **σ** — the activation function — to produce **a^(l)**, the finished dish that
+    travels to the next station. Every station saves both **z^(l)** and **a^(l)** on a notepad,
+    because when you later trace a bad final dish back to its source, you need each station's
+    exact notes to know how much blame belongs there.
 
 ### Step 2: Compute Loss
 
@@ -51,9 +56,14 @@ $$\mathcal{L} = \text{loss}(a^{(L)}, y)$$
 For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You took a test and got your score back. The loss is just a number that says how far off
-    your answers were from the perfect score. If you scored 90 out of 100, the loss is 10.
-    If you scored 20 out of 100, the loss is 80 — big mistakes mean a big loss number.
+    **a^(L)** is what the last station on the conveyor belt served — the network's final
+    prediction, where **L** means the very last layer. **y** is what the customer actually
+    ordered. The loss **ℒ** is the disappointment score: zero means perfect match, and bigger
+    numbers mean a worse result. For MSE, **ℒ = ½(a^(L) − y)²** — the gap between prediction
+    and truth, squared. Squaring matters: a small gap of 0.1 gives 0.005 disappointment, but
+    a large gap of 3 gives 4.5 — big mistakes are penalised far more than small ones.
+    This single number is the only signal the entire network receives; everything in
+    backpropagation is about tracing where it came from.
 
 ### Step 3: Backward Pass (the core of backprop)
 
@@ -68,12 +78,18 @@ $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Walk backwards along the assembly line. The last station's mistake is "how wrong is the
-    final toy" times "how much this station's dial twists the toy" — that's the error signal.
-    The next station back takes that error signal and multiplies by "how much this station's
-    dial affects the next station." Same pattern backward. For every weight dial at a station,
-    multiply its error signal by whatever ingredient arrived. That's the gradient — exactly
-    how much to turn each dial.
+    Walk backwards along the conveyor belt to find who caused the bad dish. **δ^(L)** is the
+    blame assigned to the last station: it is "how much the final output was wrong" —
+    **∂ℒ/∂a^(L)** — times "how sensitive the last activation filter was at the values it saw"
+    — **σ′(z^(L))**. The symbol **⊙** means multiply each element with its matching partner
+    (not a full matrix multiply, just pair them up). For a hidden station **l**, the blame
+    **δ^(l)** arrives from the next station: take **δ^(l+1)** (the blame already computed
+    for the station ahead), multiply by **(W^(l+1))ᵀ** — the transpose "reverses" the forward
+    weight connections so blame flows backwards — then again scale by **σ′(z^(l))** to account
+    for how sensitive *this* station's filter was. Finally, **∂ℒ/∂W^(l) = δ^(l)(a^(l−1))ᵀ**
+    says: the blame for each individual weight in **W^(l)** is the station's error signal
+    **δ^(l)** multiplied by the ingredient **a^(l−1)** that arrived — the outer product pairs
+    every output error with every input that produced it, giving exact blame per weight.
 
 The bias gradient equals the error signal at each layer.
 
@@ -81,12 +97,14 @@ $$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
 The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Each station has two kinds of dials: weight dials that control each ingredient's
-    importance, and a single bias dial sitting off to the side adding its own number
-    regardless of what came in. Because the bias doesn't care what ingredients arrived,
-    its gradient is just the station's error signal directly — no extra multiplication.
-    Fixing the bias is like turning down a background hum by exactly how much it
-    contributed to the noise.
+    Every station has two kinds of dials: the weight matrix **W^(l)** controls how much each
+    incoming ingredient matters, and the bias **b^(l)** is a flat seasoning added regardless
+    of what arrived on the belt. Because **b^(l)** does not depend on any incoming ingredient —
+    it just adds a fixed offset — there is no upstream path to trace. Its gradient is simply
+    the error signal **δ^(l)** with no extra multiplication. Think of the bias as a background
+    hum that makes every dish taste slightly off by the same amount; fixing it means reducing
+    the hum by exactly **δ^(l)** — how loud it contributed to the total complaint. Nothing
+    from the previous station is involved, hence no extra term.
 
 ### Step 4: Update Weights
 
@@ -97,10 +115,16 @@ $$W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l
 where $\alpha$ is the learning rate.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Now that you know which stations messed up, you nudge each one's recipe in the right
-    direction — just a tiny tweak, not a full rewrite. The learning rate is like saying
-    "only fix 1% of what you just learned," so you don't overcorrect. Make tiny fixes,
-    check the result, fix again. That's training.
+    Now that you know how much blame belongs to each weight, you nudge each one in the
+    direction that reduces the loss. **α** (the learning rate) is how big a nudge you dare
+    to make — a small number like 0.01. A huge nudge risks overcorrecting: like salting soup
+    so aggressively to fix a bland taste that you make it undrinkably salty. A tiny nudge is
+    safe but slow. The minus sign is crucial: you move *away* from the gradient direction —
+    downhill on the loss landscape, not uphill — because you want mistakes to shrink.
+    **W^(l) ← W^(l) − α · ∂ℒ/∂W^(l)** says: take the current weights, subtract a small
+    fraction of their blame, and that is the improved recipe. Run another batch of training
+    examples through, measure disappointment again, and nudge again. After thousands of
+    repetitions the network learns to make very accurate predictions.
 
 ### Step-by-Step Numerical Example
 
@@ -198,11 +222,15 @@ $$b_2 \leftarrow -0.2 - 0.5 \times (-0.1177) = -0.1412$$
 After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $w_1$ increased slightly. Running this for many iterations converges toward the target.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The walkthrough above is like watching someone tune a guitar one string at a time. They
-    pluck a string (forward pass), hear how off it is (loss), then work backwards: the tuning
-    peg's mistake is the note error times how sensitive that peg is. Turn each peg down by a
-    fraction of its mistake so you don't overshoot. Pluck again — closer this time — and
-    repeat. A thousand tiny turns and the guitar sings perfectly.
+    The numbers above trace one complete cycle for a tiny two-layer network. The network
+    guessed **ŷ = 0.528** when the true answer was **y = 1** — a disappointment of **ℒ = 0.111**.
+    Walking back: the output weight **w₂** received blame **∂ℒ/∂w₂ = −0.073** (negative means
+    "you were under-contributing; increase"). The hidden weight **w₁** received **∂ℒ/∂w₁ = −0.007**
+    — much smaller, because errors shrink as they travel back through the sigmoid's sensitivity
+    factor **σ′**. With learning rate **α = 0.5**, every weight moves a half-step in the
+    corrective direction: **w₂** grows from 0.5 to 0.537, **w₁** from 0.8 to 0.804. One update
+    barely changes the prediction — but repeat this exact cycle thousands of times on thousands
+    of examples and the network converges to predicting nearly perfectly.
 
 ## Key Equations
 

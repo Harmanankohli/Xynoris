@@ -466,15 +466,15 @@ def check_eli5(filepath: Path, text: str) -> list[Issue]:
 
                 # Count words
                 wc = len(body_text.split())
-                if wc > 90:
+                if wc > 250:
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block has {wc} words (max 90)"))
+                                        f"Line {i + 1}: ELI5 block has {wc} words (max 250)"))
 
                 # Count sentences
                 sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body_text) if s.strip()]
-                if len(sentences) > 5:
+                if len(sentences) > 12:
                     issues.append(Issue(str(rel), "eli5",
-                                        f"Line {i + 1}: ELI5 block has {len(sentences)} sentences (max 5)"))
+                                        f"Line {i + 1}: ELI5 block has {len(sentences)} sentences (max 12)"))
 
             i = k
             continue

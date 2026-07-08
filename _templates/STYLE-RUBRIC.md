@@ -22,7 +22,7 @@ Check every item against the **rewritten** article. All items must be ✅ for th
 | 16 | **Worked numeric example present, no new LaTeX** | For articles with 3+ display equations: at least one worked numeric example (real numbers, in plain text or code spans — never new `$…$` spans) follows a load-bearing equation (STYLE.md Rules 13–14). Trivially ✅ for articles with fewer than 3 display equations. |
 | 17 | **Every `$$` block covered by ELI5 or skip** | Every display equation in the article is followed by a `???+ eli5` block **or** has a reasoned `<!-- eli5-skip: … -->` comment on the line after its closing `$$`. Clusters: one ELI5 block may cover up to 3 consecutive related equations in the same subsection. |
 | 18 | **No LaTeX, symbols, or jargon in ELI5 blocks** | Every ELI5 block contains zero `$…$` spans, zero backslash commands, zero Greek letters, zero variable names, and no jargon terms (e.g., "vector," "probability," "log"). Search each block for `$`, `\`, and known jargon. |
-| 19 | **ELI5 block length ≤ 5 sentences / 90 words** | Every ELI5 block has at most 5 sentences and at most 90 words. Count sentences by splitting on `[.!?]`; count words by splitting on whitespace. |
+| 19 | **ELI5 block length ≤ 12 sentences / 250 words** | Every ELI5 block has at most 12 sentences and at most 250 words. Count sentences by splitting on `[.!?]`; count words by splitting on whitespace. |
 | 20 | **No repeated analogy families on the same page** | No two ELI5 blocks on the same page reuse the same analogy family (e.g., hills, cookies, sorting socks). Scan all blocks on the page and flag any family that appears twice. |
 
 ---

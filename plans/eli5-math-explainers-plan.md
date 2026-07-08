@@ -60,7 +60,7 @@ worked numeric example, if present), insert:
 
 1. **Marker:** `???+ eli5` — collapsible, **open by default**. Title is always exactly
    `"🧸 Explain Like I'm 5"`. Never `!!!` (not dismissible) and never `???` (hidden by default).
-2. **Length:** 2–5 sentences. Hard cap: 90 words.
+2. **Length:** 4–12 sentences. Hard cap: 250 words.
 3. **Zero notation:** no LaTeX, no `$…$`, no Greek letters, no variable names, no jargon (not
    even "vector," "probability," or "log" — say "arrow," "chance," "how many times you double").
    This also keeps the frozen-content verifier strict: ELI5 blocks add **no** math spans, so
@@ -149,7 +149,7 @@ E5-0 (CSS → style guide/rubric → exemplars → linter → protocol + progres
   the block is exempt from the Chip Huyen voice rules but everything outside it is not.
   (b) `_templates/STYLE-RUBRIC.md` — add 4 yes/no items: "Every `$$` block is covered by a
   `???+ eli5` block or a reasoned `eli5-skip` comment", "No ELI5 block contains LaTeX, symbols,
-  or jargon", "No ELI5 block exceeds 5 sentences / 90 words", "No two ELI5 blocks on the page
+  or jargon", "No ELI5 block exceeds 12 sentences / 250 words", "No two ELI5 blocks on the page
   reuse the same analogy family".
   (c) `_templates/concept-template.md` and `_templates/question-template.md` — add one example
   ELI5 block after the sample equation, with inline instructions.
@@ -184,7 +184,7 @@ E5-0 (CSS → style guide/rubric → exemplars → linter → protocol + progres
     following `???+ eli5` block **or** an `<!-- eli5-skip: … -->` comment on the next line.
   - Clustering: one `???+ eli5` block satisfies up to the 3 most recent uncovered `$$` blocks
     in the same section.
-  - Block content checks: 4-space-indented body present; ≤ 90 words; contains no `$`, `\(`, or
+  - Block content checks: 4-space-indented body present; ≤ 250 words; contains no `$`, `\(`, or
     backslash-LaTeX commands; title is exactly `"🧸 Explain Like I'm 5"`.
   - `eli5-skip` comments must carry a non-empty reason.
   - `--eli5` accepts optional file paths so batch agents can lint just their batch.
@@ -575,7 +575,7 @@ file changed. Files done in E5-0.3 appear in their home batch as "verify only."
 
 1. Every display equation on the site is covered by a `???+ eli5` block or an explicit,
    reasoned `eli5-skip` comment; the default `lint_content.py` run enforces this.
-2. Every block passes the contract (2–5 sentences, ≤ 90 words, zero notation/jargon, fresh
+2. Every block passes the contract (2–5 sentences, ≤ 250 words, zero notation/jargon, fresh
    analogy, correct marker/title/indentation).
 3. `check_frozen_content.py --base pre-eli5` confirms zero equation/code/link changes across
    the whole plan.

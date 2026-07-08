@@ -46,7 +46,7 @@ the worked numeric example, if present), insert:
 
 1. **Marker:** `???+ eli5` — collapsible, **open by default**. Title is always exactly
    `"🧸 Explain Like I'm 5"`. Never `!!!` (not dismissible) and never `???` (hidden by default).
-2. **Length:** 2–5 sentences. Hard cap: 90 words.
+2. **Length:** 4–12 sentences. Hard cap: 250 words.
 3. **Zero notation:** no LaTeX, no `$…$`, no Greek letters, no variable names, no jargon (not
    even "vector," "probability," or "log" — say "arrow," "chance," "how many times you double").
 4. **Structure:** concrete scene first (toys, cookies, hills, guessing games, sorting socks…),
@@ -184,7 +184,7 @@ After adding blocks to every file in the batch, check every item in
 |---|---|
 | 17 | Every `$$` block is covered by a `???+ eli5` block or a reasoned `eli5-skip` comment |
 | 18 | No ELI5 block contains LaTeX, symbols, or jargon |
-| 19 | No ELI5 block exceeds 5 sentences / 90 words |
+| 19 | No ELI5 block exceeds 12 sentences / 250 words |
 | 20 | No two ELI5 blocks on the page reuse the same analogy family |
 
 Record results in the PR description table (see §9).

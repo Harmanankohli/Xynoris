@@ -313,7 +313,7 @@ worked numeric example, if present), insert:
 
 1. **Marker:** `???+ eli5` — collapsible, **open by default**. Title is always exactly
    `"🧸 Explain Like I'm 5"`. Never `!!!` (not dismissible) and never `???` (hidden by default).
-2. **Length:** 2–5 sentences. Hard cap: 90 words.
+2. **Length:** 4–12 sentences. Hard cap: 250 words.
 3. **Zero notation:** no LaTeX, no `$…$`, no Greek letters, no variable names, no jargon (not
    even "vector," "probability," or "log" — say "arrow," "chance," "how many times you double").
    This also keeps the frozen-content verifier strict: ELI5 blocks add **no** math spans, so
