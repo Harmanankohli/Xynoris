@@ -42,6 +42,9 @@ In practice, you model the position bias $P(\text{click} \mid \text{item}, \text
 
 $$P(\text{click} \mid \text{item}, \text{pos}) = P(\text{examine} \mid \text{pos}) \cdot P(\text{click} \mid \text{item})$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The first item on a search page gets clicks mostly because everyone looks at it first — not because it's the best result. That's position bias. The formula **P(click | item, pos) = P(examine | pos) · P(click | item)** splits each click into two parts: did the user even glance at that position (**P(examine | pos)**), and given they saw it, did they find it relevant (**P(click | item)**)? By separating these, you can compare items fairly instead of rewarding items that merely sat at the top. Without this correction, your ranking model learns to exploit position rather than true quality, locking in a feedback loop.
+
 ```mermaid
 graph LR
     A["Item quality"] --> C["Click?"]
@@ -71,6 +74,9 @@ $$\text{exploration rate}_i \propto \frac{1}{\sqrt{N_i + 1}}$$
 
 where $N_i$ is the number of impressions for item $i$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You have a budget of "show this item to people" slots each day. A brand-new restaurant on your app has zero reviews — you need to show it to a few people to learn if it's good. A pizza place with a million reviews? You already know it's solid, no need to waste slots. The formula **exploration rate_i ∝ 1/√(N_i + 1)** says: the fewer impressions **N_i** an item has had, the bigger slice of the exploration budget it gets. This way new items get a fair chance to prove themselves while proven items keep serving reliably.
+
 ### Off-Policy Evaluation (OPE)
 
 Before deploying a new exploration policy, you want to estimate its performance using historical data collected under the old policy. This is **off-policy evaluation**.
@@ -98,6 +104,9 @@ Biased but much lower variance than vanilla IPS. Often the practical choice.
 $$\hat{V}_{\text{DR}} = \frac{1}{N} \sum_{i=1}^{N} \left[\hat{r}(x_i, \pi_{\text{new}}(x_i)) + \frac{\pi_{\text{new}}(a_i \mid x_i)}{\pi_{\text{old}}(a_i \mid x_i)} (r_i - \hat{r}(x_i, a_i))\right]$$
 
 Pros: Consistent if *either* the reward model *or* the propensity model is correct (hence "doubly robust"). This is the standard in production.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Suppose you want to estimate how well a new recommendation policy would perform using old data from a different policy. The Direct Method **V_DM** just trains a reward model **r̂(x, a)** and predicts scores — fast but biased if the model is wrong. IPS **V_IPS** reweights old rewards by the ratio **π_new / π_old** — unbiased but wildly noisy when the policies disagree. The Doubly Robust **V_DR** blends both: it predicts rewards with the model, then corrects the prediction for actions that were actually taken using IPS weights. As long as at least one of the two (reward model or propensity scores) is accurate, the estimate stays honest. That safety net is why production teams prefer it.
 
 | Estimator | Bias | Variance | Requires |
 |-----------|------|----------|---------|

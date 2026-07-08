@@ -126,6 +126,9 @@ graph TB
 
 **Why MMoE works**: If click prediction and purchase prediction need different representations, their gate networks will learn to select different experts. If they share signal, they'll select the same experts. The model learns the task relationships automatically.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a team of specialist consultants (the experts). When predicting clicks, the click-task gate picks the consultants best suited for engagement signals. When predicting purchases, the purchase-task gate picks consultants who understand buying intent. Each gate learns a softmax weight over the experts — **gate_i** picks which consultants matter most for task **i**. If two tasks need similar expertise, their gates naturally overlap. If they need different knowledge, the gates diverge. This eliminates the problem where one task's training drags down another — each task gets exactly the expert blend it needs.
+
 **Google's deployment**: YouTube uses MMoE for their ranking model, optimizing for clicks, likes, shares, and watch time simultaneously. The key finding was that MMoE improved all tasks compared to shared-bottom, because it eliminated negative transfer.
 
 ### PLE (Progressive Layered Extraction)
@@ -174,6 +177,9 @@ The simplest approach: combine task scores into a single ranking score.
 $$\text{score} = \alpha_1 \cdot P(\text{click}) + \alpha_2 \cdot P(\text{like}) + \alpha_3 \cdot P(\text{share}) + \alpha_4 \cdot E[\text{watch\_time}] + \alpha_5 \cdot P(\text{purchase})$$
 
 **Choosing weights**: This is the hardest part. Methods include:
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a scorecard where every post earns points across multiple categories. Clicks get **α₁** points each, likes get **α₂**, shares get **α₃**, expected watch time earns **α₄** minutes worth of points, and purchases get **α₅** points. The final score is just the weighted total. The trick is choosing the **α** values: if you weight clicks too heavily, clickbait wins. Weight watch time too much and you promote hour-long rambling videos. Weight purchases and you get aggressive upselling. There's no single right answer — different weight choices map to different spots on the Pareto frontier, and A/B testing reveals which trade-off users actually prefer.
 
 | Method | How It Works | Trade-off |
 |--------|-------------|-----------|

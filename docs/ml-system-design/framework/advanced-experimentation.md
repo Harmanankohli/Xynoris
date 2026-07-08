@@ -39,6 +39,9 @@ where $X$ is a pre-experiment covariate (e.g., the user's metric from the week b
 
 **Variance reduction factor**: $\text{Var}(\hat{Y}_{\text{CUPED}}) = (1 - \rho^2) \cdot \text{Var}(Y)$ where $\rho$ is the correlation between $Y$ and $X$. If $\rho = 0.8$, variance drops by 64% — you need 64% fewer users.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a race where some runners are naturally faster than others. If you just compare finish times, you can't tell if the new shoes helped because the fast runners were already fast. CUPED fixes this by looking at each runner's practice time before the race. If runner **X** usually finishes in 12 minutes and now finishes in 11, that's a real 1-minute improvement. The formula **Ŷ = Y − θ(X − E[X])** subtracts each runner's predictable "baseline speed" from their race time. The adjustment factor **θ** measures how strongly practice speed correlates with race speed. The remaining variance — the part not explained by baseline — is where you spot the treatment effect. More simply: you peel away the noise you already understand, so the signal you're testing stands out clearly.
+
 **Implementation steps**:
 1. Collect pre-experiment covariates $X$ for all users (e.g., 7-day pre-period engagement).
 2. Compute $\theta = \text{Cov}(Y, X) / \text{Var}(X)$ on the control group (to avoid bias).
@@ -68,6 +71,9 @@ where $w_s = n_s / N$ is the stratum weight.
 **Common strata**: User tenure, device type, geography, activity level.
 
 **Example**: Suppose heavy users have higher engagement. If the treatment group accidentally has more heavy users (by chance), the naive comparison overstates the treatment effect. Stratification computes the effect within each activity level and averages, removing the compositional bias.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine grading two teaching methods by comparing test scores across a whole school. If the treatment school happened to get more advanced students by chance, you'd wrongly credit the method. Stratification fixes this by comparing within each grade level separately — how did 4th graders in Method A do vs. 4th graders in Method B? Then average those differences using the weight **w_s = n_s / N** (bigger groups count more). Each stratum **s** has its own comparison, so the overall result isn't skewed by an uneven mix of students.
 
 **Interaction with CUPED**: CUPED and stratification are complementary. CUPED removes within-stratum variance using continuous covariates; stratification removes between-stratum variance using categorical covariates. Use both.
 
@@ -137,6 +143,9 @@ where weights $w_j$ are chosen to minimize the pre-intervention difference betwe
 
 **Example**: A new feature launches in California. Use other states (weighted) to construct a synthetic California that matches California's pre-launch trends. The post-launch difference is the causal effect.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Suppose you launch a new feature only in California and want to know its impact. You can't randomize cities, so instead you build a "fake California" from other states — blend Nevada, Oregon, and Arizona with carefully chosen weights **w_j** so their combined pre-launch trends mirror California's real history. After the feature goes live, compare California's actual performance to this synthetic twin. The gap **Ŷ_counterfactual = Σ w_j Y_j** is your best guess of what would have happened without the feature. If the real California pulls far ahead of the fake one, the feature genuinely caused the lift.
+
 **Validation**: Check that the synthetic control matches the treated unit during the pre-intervention period. If it doesn't, the method is unreliable.
 
 **Inference**: Use placebo tests — pretend each control unit was treated and compute the "effect." If the real effect is large relative to the placebo distribution, it's significant.
@@ -160,6 +169,9 @@ $$P\left(\tau \in \hat{\tau}_t \pm z_{\alpha/2} \sqrt{\frac{2\sigma^2 \log(1/\al
 $$\Lambda_t = \int \frac{P(\text{data} \mid \tau)}{P(\text{data} \mid \tau = 0)} d\pi(\tau)$$
 
 When $\Lambda_t > 1/\alpha$, stop and reject $H_0$. This controls the type I error rate regardless of when you peek.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine flipping a coin 20 times and stopping whenever you see more heads than tails, declaring the coin biased. The more often you check, the more likely you are to catch a random streak and reach the wrong conclusion — that's the peeking problem. A standard p-value is only trustworthy if you planned to stop at exactly 20 flips. Sequential testing fixes this by widening the goalposts each time you peek. The mixture SPRT tracks a **likelihood ratio Λ_t** — how much more probable the data is under a real effect versus pure luck. You stop and declare victory only when **Λ_t > 1/α**, meaning the evidence is strong enough no matter when you looked. This keeps your false positive rate at 5% even if you peek every single day.
 
 ```mermaid
 graph TD

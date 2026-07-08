@@ -135,6 +135,9 @@ $$\text{score} = \alpha_1 P(\text{click}) + \alpha_2 P(\text{like}) + \alpha_3 P
 
 The negative terms ($P(\text{hide})$, $P(\text{report})$) penalize content that users actively dislike. This is the **integrity integration** — harmful content that gets clicks but also gets hidden gets a net negative score.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of your social media feed as a pageant where each post earns points. Clicks, likes, comments, and shares are gold stars — each weighted by importance (**α₁** through **α₄**). Watch time is a bonus: longer engagement means more value (**α₅ · E[watch_time]**). But negative reactions cost points: hides subtract **α₆ · P(hide)** and reports subtract **α₇ · P(report)**. A sensational headline might rack up clicks but also gets hidden and reported, tanking its net score. This balance is what keeps your feed from becoming a clickbait circus — the scoring formula bakes integrity right into the ranking instead of bolting it on afterward.
+
 ## Step 4: Content Integrity Integration
 
 ### Why Integrity Can't Be Post-Hoc
@@ -219,6 +222,9 @@ For each feed position (1-30):
 | Recency boost | +X% per hour of freshness | Tunable, but arbitrary |
 | Position-based freshness | Earlier positions prefer fresh content | Natural mixing |
 | Separate freshness model | Predict "would user want to see this now?" | Best quality, most complex |
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A post's relevance score doesn't stay fresh forever — a viral meme from last week is less worth showing today. The time-decay formula multiplies a post's score by **e^{−λ · age}**, where **age** is how many hours old the post is and **λ** controls how fast it fades. Breaking news gets a steep **λ** so it drops off in hours; evergreen recipes get a gentle **λ** so they stay visible for days. Without this, a post that went viral yesterday would still dominate your feed a week later, burying newer content you haven't seen yet.
 
 **Meta's approach**: They use a time-decay with different rates for different content types. Breaking news decays in hours; evergreen content decays in days.
 

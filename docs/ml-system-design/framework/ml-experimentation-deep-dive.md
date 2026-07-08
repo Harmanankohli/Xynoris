@@ -49,6 +49,9 @@ $$\text{UCB}_k = \hat{\mu}_k + c \sqrt{\frac{\ln t}{n_k}}$$
 
 where $\hat{\mu}_k$ is the empirical mean reward, $n_k$ is the number of pulls, $t$ is the total number of pulls, and $c$ is an exploration constant. Arms with fewer pulls get higher uncertainty bonuses.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a row of slot machines in a casino. Each one pays out at a different rate, but you don't know which is best. The UCB formula gives each machine a score: its average payout **μ̂_k** plus a bonus **c · √(ln t / n_k)** that grows when the machine hasn't been tried much. That bonus is like curiosity — the less you know about a machine, the more it calls to you. Over time, as **n_k** grows, the bonus shrinks and you settle on the best one. Thompson Sampling works similarly but uses probability: each machine gets a bell curve of possible payoffs, and you sample from each curve before choosing. Uncertain machines sometimes sample high and get picked, giving them a chance to prove themselves.
+
 **Thompson Sampling:** Maintain a posterior distribution over each arm's reward. At each step, sample from each posterior and choose the arm with the highest sample. Naturally balances exploration and exploitation — arms with uncertain reward get sampled more often.
 
 **When to use bandits vs. A/B tests:**
@@ -97,6 +100,9 @@ graph LR
 3. The adjusted metric has lower variance: $\text{Var}(\hat{Y}^{\text{CUPED}}) = \text{Var}(Y)(1 - \rho^2)$ where $\rho$ is the correlation between $Y$ and $X$
 
 **Impact:** If pre-experiment metrics correlate 0.8 with in-experiment metrics, CUPED reduces variance by $1 - 0.64 = 36\%$. This means you need 36% fewer users to detect the same effect size — or you can detect 36% smaller effects with the same users.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of measuring whether a new fertilizer helps plants grow. Some plants are already bigger before you start. CUPED looks at each plant's height before the experiment and subtracts the predictable part. If plant **X** was tall before and stays tall, that's just baseline — remove it. The adjustment **Ŷ_i = Y_i − θ · X_i** uses a factor **θ** that captures how much pre-experiment height **X** predicts in-experiment height **Y**. Once you strip away that predictable variance, the leftover signal is much clearer. With a strong pre-experiment correlation (**ρ = 0.8**), you cut noise by 36%, meaning you need 36% fewer plants (or users) to spot the same real effect.
 
 **Other variance reduction techniques:**
 
