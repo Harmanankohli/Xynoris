@@ -172,7 +172,7 @@ $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{
 
 **Key insight**: The update uses $\max_{a'} Q(S_{t+1}, a')$ — the best possible next action — not the action actually taken. This makes Q-learning **off-policy**: it can learn the optimal policy while following an exploratory one (e.g., $\epsilon$-greedy).
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Q-learning and SARSA are like two friends learning a maze. **Q-learning** is the optimist: after taking a step, it asks "what's the best thing I *could* do from here?" and updates accordingly — **Q(s,a) ← Q(s,a) + α[r + γ max_{a'} Q(s',a') − Q(s,a)]**. It learns the optimal path even while stumbling around randomly. **SARSA** is the realist: after taking a step, it uses the action it *actually* will take next — **Q(s,a) ← Q(s,a) + α[r + γ Q(s',a') − Q(s,a)]** — including the possibility of exploring badly. Q-learning says "the best path hugs the cliff edge." SARSA says "I might fall off, so I'll learn the safe path away from the cliff." Both are valid; the choice depends on whether you want optimal behavior or safe behavior during learning.
 
 ### SARSA (On-Policy)
@@ -230,7 +230,7 @@ The DQN loss function:
 
 $$L(\theta) = \mathbb{E}_{(s,a,r,s') \sim \mathcal{D}} \left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^{-}) - Q(s, a; \theta)\right)^2\right]$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     DQN replaces the Q-table with a neural network that estimates **Q(s, a)** for any state-action pair. The loss function is a simple mean-squared error: "how far off was my prediction?" The target **r + γ max_{a'} Q(s', a'; θ⁻)** is the observed reward plus the best estimated future value — but computed using a frozen **target network θ⁻** that updates slowly. Without this frozen copy, the target would shift every time you train, like trying to hit a moving target. The **replay buffer 𝒟** stores old experiences and samples random batches, breaking the correlation between consecutive game frames. It's like practicing chess by reviewing random positions from past games rather than always replaying the last few moves.
 
 ```mermaid
@@ -260,7 +260,7 @@ $$J_{\text{augmented}} = J + \beta \, H(\pi)$$
 
 where $H(\pi) = -\sum_a \pi(a \mid s) \log \pi(a \mid s)$ and $\beta$ controls the exploration incentive. Used extensively in policy gradient methods and RLHF.
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine a chef who always makes the same three dishes. The entropy **H(π)** measures how adventurous the chef's menu is — high entropy means they rotate through many dishes; low entropy means they're stuck in a rut. Adding **β · H(π)** to the reward is like paying a bonus for variety: "yes, make profitable dishes, but also try new ones." The parameter **β** controls how much you value exploration. Without it (**β = 0**), the chef might settle on one safe dish forever and never discover a better recipe. With too high a **β**, the chef experiments so much they never perfect anything. In RLHF, this keeps the language model from collapsing into repeating the same safe response — it maintains creative variety while still optimizing for human preferences.
 
 ## Key Equations Summary

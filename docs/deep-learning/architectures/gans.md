@@ -31,7 +31,7 @@ The GAN objective is a minimax game: the discriminator wants to maximize classif
 
 $$\min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Two rivals play a game. The detective **D** studies real photos and tries to spot fakes, earning points for every correct call — that is the **log D(x)** part for real images. The counterfeiter **G** takes random noise **z** and produces fake photos, hoping to fool the detective — the term **log(1 − D(G(z)))** punishes the detective when fakes slip through. The detective **maximizes** its score while the counterfeiter **minimizes** it — that is the **min_G max_D** game. When the counterfeiter gets so good that the detective can only guess, the game reaches equilibrium.
 
 Read this as: the discriminator maximizes its ability to tell real from fake; the generator minimizes the discriminator's accuracy (by making $D(G(z))$ close to 1). At the Nash equilibrium, the generator has matched the data distribution perfectly, and the discriminator can only guess at 50% accuracy.
@@ -167,7 +167,7 @@ The Wasserstein distance measures the cost of transforming one distribution into
 
 $$W(p_{\text{data}}, p_g) = \sup_{\|f\|_L \leq 1} \left\{ \mathbb{E}_{x \sim p_{\text{data}}}[f(x)] - \mathbb{E}_{x \sim p_g}[f(x)] \right\}$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine two piles of sand — one is real data **p_data**, the other is generated data **p_g**. The Wasserstein distance **W** measures the minimum effort needed to reshape one pile into the other. A function **f** with slope no steeper than 1 (1-Lipschitz) acts like a ruler that scores each pile. The difference **E[f(x)] − E[f(x)]** tells you how far apart the piles are from the ruler's perspective. The best ruler — the one that maximizes this gap — gives the true Wasserstein distance. Unlike other divergence measures, this distance stays smooth even when the two piles do not overlap at all.
 
 To enforce the Lipschitz constraint, WGAN-GP adds a gradient penalty term. This constraint ensures the critic's gradients are well-behaved. The Wasserstein distance gives stable training but requires the critic to be 1-Lipschitz.
@@ -189,7 +189,7 @@ FID compares the statistics of real and generated image distributions in feature
 
 $$\text{FID} = \|\mu_r - \mu_g\|^2 + \text{Tr}\left(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2}\right)$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     To judge a forger, you compare the average look of real photos versus fake ones — that is **‖μ_r − μ_g‖²**, the gap between their average Inception features. But averages are not enough: you also compare the variety — that is the covariance matrices **Σ_r** and **Σ_g**. The trace term **Tr(Σ_r + Σ_g − 2(Σ_r Σ_g)^½)** measures how different the spreads are. A low FID means the fakes are both close in average style and similar in diversity to the real thing.
 
 Lower FID = closer to real distribution. Computed on Inception-v3 features.

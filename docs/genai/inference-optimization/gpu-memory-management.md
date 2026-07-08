@@ -123,7 +123,7 @@ The maximum batch size is constrained by:
 
 $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_{\text{KV per token}} \times S_{\max}}$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Think of the GPU's memory as a fridge. The model weights take up a fixed shelf. Framework overhead is the door seal and lightbulb — small but always there. What remains is the empty shelf where you stack KV-cache trays (one tray per request). Each tray's size grows with the sequence length **S_max**. You divide the free space by one tray's footprint and that gives **B_max** — the maximum number of concurrent guests you can serve. Longer guests (longer sequences) mean fewer can fit.
 
 **Example — Llama-3-70B on A100-80GB (INT4 weights):**

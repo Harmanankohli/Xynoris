@@ -274,7 +274,7 @@ $$C_{\text{routed}} = \sum_{i} p_i \cdot C_i$$
 
 where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-request cost.
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Picture a call center that sends easy calls to a junior agent (**C_i** cheap) and hard calls to a senior expert (**C_i** expensive). If 70 % of calls go to the junior (**p_simple = 0.70**) and 30 % to the senior (**p_hard = 0.30**), the average cost per call is the weighted sum of both. The formula **C_routed** simply multiplies each model's cost by its share of traffic and adds them. By routing most queries to cheaper models, the total bill drops far below using the expensive model for everything.
 
 **Cache hit savings:**

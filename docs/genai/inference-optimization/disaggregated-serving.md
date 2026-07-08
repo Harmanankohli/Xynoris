@@ -198,7 +198,7 @@ Every parameter must be read from HBM for each decoded token (no reuse across to
 **KV cache transfer time**:
 $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text{head}} \times n_{\text{tokens}} \times \text{bytes}}{\text{bandwidth}}$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Think of moving a library of books from one building to another. The **KV cache** is the collection of books, and the interconnect is the moving truck. To figure out how long the move takes, you multiply the number of layers **L**, the number of head shelves **n_heads**, the width of each shelf **d_head**, the number of books **n_tokens**, and the size of each book **bytes** — that is the total cargo. Divide by the truck's speed **bandwidth**, and you get the transfer time **t_transfer**. A bigger truck (RDMA at 400 Gbps) moves the library much faster than a slow van (TCP at 10 Gbps).
 
 **Prefill-decode interference (colocated)**:

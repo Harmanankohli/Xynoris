@@ -44,7 +44,7 @@ $$\frac{dx}{dt} = v_t(x)$$
 
 The model learns the velocity field $v_t(x)$ that generates the probability path. There's no stochasticity — the transformation is deterministic.
 
-???+ eli5 "🧘 Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine a field of wind arrows on a map — each arrow tells you which way and how fast to move at that spot. That's the **velocity field v_t(x)**. If you start at a random noisy point and follow the wind arrows, you drift smoothly toward a clean image. Unlike diffusion, which jiggles randomly at each step, flow matching gives you a straight, predictable route from noise to data.
 
 The connection: both can be expressed as **probability flow ODEs**. The score function from diffusion can be converted to a velocity field: $v_t(x) = f(x, t) - \frac{1}{2} g(t)^2 \nabla_x \log p_t(x)$. But flow matching skips the SDE entirely and directly learns the velocity field.

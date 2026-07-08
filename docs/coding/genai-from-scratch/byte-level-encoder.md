@@ -68,7 +68,7 @@ $$\text{embedding} = \text{MLP}(\text{pool}(\text{byte\_embedding}(p_1), \ldots,
 
 where $\text{pool}$ is mean pooling over byte positions, and the MLP projects to dimension $d$.
 
-???+ eli5 " hexatrigesimal Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     You have a handful of colored marbles of different sizes — that's your variable-length patch. You melt them all down and take the average color (**mean pooling**), giving you one consistent "color" no matter how many marbles you started with. Then you run that color through a paint mixer (**MLP**) that outputs exactly **d** paint tubes. Every patch, short or long, ends up as the same number of tubes, ready for the next stage of the model.
 
 ## Code Implementation

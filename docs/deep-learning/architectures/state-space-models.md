@@ -39,13 +39,13 @@ The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ mem
 An SSM models the sequence as a continuous-time system: a hidden state $h(t)$ evolves over time, driven by the input $x(t)$, and the output $y(t)$ reads from the state. The evolution and output are both linear:
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Think of a thermostat keeping a room comfortable. The room temperature **h(t)** changes based on its current state and what the heater **x(t)** does. The matrix **A** describes how the temperature drifts on its own — insulation, heat loss. The matrix **B** describes how the heater pushes the temperature. The derivative **h′(t)** is the rate of change: current temperature times drift, plus input times push. This is a simple linear system: no gates, no attention, just smooth continuous evolution driven by the input.
 
 The state derivative depends linearly on the current state and input; the output then reads from the state.
 
 $$y(t) = \boldsymbol{C} h(t)$$
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     The state **h(t)** holds all the accumulated information — like the room's full thermal history. The readout matrix **C** decides which parts of that history matter for the current output. Maybe you care about the average temperature, not the exact fluctuations. **C** picks out the relevant dimensions. Together, **A**, **B**, and **C** form a complete recipe: evolve the state with **A** and **B**, read it with **C**.
 
 The state $h$ compresses the past, $\boldsymbol{A}$ controls how the state evolves on its own, $\boldsymbol{B}$ maps the input into the state, and $\boldsymbol{C}$ extracts the output.
@@ -53,13 +53,13 @@ The state $h$ compresses the past, $\boldsymbol{A}$ controls how the state evolv
 For discrete tokens, discretize with step size $\Delta$. The continuous update becomes a recurrence: the new state depends on the previous state and the current input:
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Real tokens come in discrete steps, not smooth time. The step size **Δ** controls how much each token influences the state. The discretized matrices **Ā** and **B̄** are computed from the continuous **A** and **B** using an exponential formula — essentially asking "how much does the state evolve over one step?" The recurrence **hₜ = Āh_{t-1} + B̄xₜ** is the digital version of the continuous system: a new state that blends the old state (scaled by **Ā**) with the current input (scaled by **B̄**).
 
 The discretized output equation mirrors the continuous form.
 
 $$y_t = \boldsymbol{C} h_t$$
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     The output at each step is just the readout **C** applied to the current state **hₜ**. The same matrix **C** is reused at every step — this is the linear time-invariant property. Because the system is linear and the parameters are shared across time, the entire sequence can be computed as a convolution, which is why SSMs can be trained in parallel like Transformers.
 
 where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$. This turns the continuous differential equation into a discrete-step update you can run on a sequence of tokens.
@@ -68,7 +68,7 @@ This is a linear recurrence — equivalent to a global convolution with kernel:
 
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots)$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Here is the clever part: because the recurrence is linear and the same matrices are used at every step, you can unroll the whole thing into one big convolution. The kernel **K̄** is a list of weights — **CB̄** for the first step, **CAB̄** for the second, **CA²B̄** for the third, and so on. This kernel can be applied to the entire input at once using FFT, giving O(n log n) training instead of O(n) sequential steps. That is the dual view: recurrent at inference time, convolutional at training time.
 
 This convolution kernel enables parallel training across the entire sequence.
@@ -99,7 +99,7 @@ Mamba (Gu & Dao, 2023) breaks the LTI constraint by making $\boldsymbol{B}$, $\b
 
 $$\boldsymbol{B}_t = \text{Linear}_B(x_t), \quad \boldsymbol{C}_t = \text{Linear}_C(x_t), \quad \Delta_t = \text{softplus}(\text{Linear}_\Delta(x_t))$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     In a standard SSM, the same recipe applies to every token — that is the linear time-invariant constraint. Mamba throws that out. Now the mixing matrices **Bₜ** and **Cₜ** and the step size **Δₜ** are all computed from the current token **xₜ** through learned linear layers. **softplus** keeps **Δₜ** positive. This means the model can choose to remember important tokens (large **Δ** absorbs new input) and forget unimportant ones (small **Δ** preserves the old state). The catch: the convolution kernel changes at every step, so the FFT trick no longer works — Mamba uses a parallel scan instead.
 
 This means:

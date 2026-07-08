@@ -30,7 +30,7 @@ At each time step $t$, the RNN takes the current input $x_t$ and the previous hi
 
 $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     An RNN is like a person reading a sentence one word at a time. At each word **xₜ**, they combine it with their running mental summary **h_{t-1}** — the previous hidden state — using two weight matrices: **W_{hh}** mixes the old summary, **W_{xh}** mixes the new word. The **tanh** squashes the result between −1 and 1 to keep things stable. The new summary **hₜ** now carries information from every word seen so far, though it gets harder to remember the early words as the sentence grows.
 
 The hidden state $h_t$ serves as the network's memory. To produce the output at each step, apply a linear transform to the hidden state:
@@ -61,7 +61,7 @@ $$o_t = \sigma(W_o [h_{t-1}, x_t] + b_o)$$
 **Hidden state**:
 $$h_t = o_t \odot \tanh(C_t)$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Think of a conveyor belt running through a factory — that is the cell state **Cₜ**. Three gates control it. The forget gate **fₜ** is a dial between 0 and 1 that decides what to toss off the belt: **fₜ ⊙ C_{t-1}** scales the old memory. The input gate **iₜ** decides what new information **C̃ₜ** to place on the belt. The cell state update **Cₜ = fₜ ⊙ C_{t-1} + iₜ ⊙ C̃ₜ** is the actual conveyor motion — old memory times forget, plus new memory times input. Finally, the output gate **oₜ** reads from the belt and produces the visible output **hₜ = oₜ ⊙ tanh(Cₜ)**. The additive update is why gradients flow cleanly across hundreds of steps.
 
 The cell state $C_t$ is the key innovation. The forget gate controls a multiplicative factor on $C_{t-1}$, so gradients flow through this path with minimal decay. When the forget gate is near 1, information persists indefinitely.
@@ -73,7 +73,7 @@ The GRU simplifies the LSTM by merging the cell state and hidden state, and usin
 **Reset gate** — how much past state to use for the candidate:
 $$r_t = \sigma(W_r [h_{t-1}, x_t] + b_r)$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     The GRU streamlines the LSTM into two dials. The reset gate **rₜ** decides how much of the old summary **h_{t-1}** to keep when forming the new candidate: multiply the old state by **rₜ** before mixing with the new word **xₜ**. If **rₜ** is near 0, the candidate ignores the past; if near 1, it remembers everything. The candidate **h̃ₜ** is then a fresh take on what the new word plus relevant history might mean.
 
 The reset gate produces a value between 0 and 1 for each hidden dimension.
@@ -89,7 +89,7 @@ $$\tilde{h}_t = \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h)$$
 **Hidden state update**:
 $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     The update gate **zₜ** is a smooth crossfader. The formula **hₜ = (1 − zₜ) ⊙ h_{t-1} + zₜ ⊙ h̃ₜ** blends the old summary with the new candidate. When **zₜ** is near 0, the old state passes through unchanged — like a skip connection. When **zₜ** is near 1, the new candidate takes over entirely. Most of the time **zₜ** lands somewhere in between, mixing old and new in proportions the network has learned work best.
 
 The update gate $z_t$ acts as an interpolation between the old state and the candidate. When $z_t \approx 0$, the old state passes through unchanged (analogous to the LSTM's forget gate being ~1).
@@ -120,7 +120,7 @@ The forward and backward hidden states are concatenated at each position.
 
 $$h_t = [\overrightarrow{h_t} ; \overleftarrow{h_t}]$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine reading a sentence left-to-right and right-to-left at the same time. The forward pass **→hₜ** builds a summary of everything before position **t**. The backward pass **←hₜ** builds a summary of everything after position **t**. Concatenating them — **hₜ = [→hₜ ; ←hₜ]** — gives the network both past and future context at every word. That is why bidirectional RNNs excel at tasks like named entity recognition where you need to know what comes before and after to decide if a word is a name.
 
 The final hidden state is the concatenation of both directions, giving the network access to both past and future context at every position.
@@ -133,14 +133,14 @@ The gradient of the hidden state with respect to its predecessor depends on the 
 
 $$\frac{\partial h_t}{\partial h_{t-1}} = \text{diag}(1 - h_t^2) \cdot W_{hh}$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     During backpropagation, the gradient must travel backward through every time step. The formula **∂hₜ/∂h_{t-1} = diag(1 − hₜ²) · W_{hh}** tells you how much the hidden state at step **t** changes when you nudge the previous step. The **diag(1 − hₜ²)** factor comes from the **tanh** derivative — it is at most 1 and usually much smaller. Multiply by **W_{hh}** and you get the step-to-step gradient. The problem: these step-to-step gradients are multiplied together across time.
 
 Through $k$ steps:
 
 $$\frac{\partial h_t}{\partial h_{t-k}} = \prod_{j=t-k+1}^{t} \text{diag}(1 - h_j^2) \cdot W_{hh}$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Now look at the full product across **k** steps. Each factor is at most 1 (from the **tanh** derivative) and scaled by **W_{hh}**. If the spectral radius of **W_{hh}** is below 1, multiplying many small numbers together makes the product shrink to nearly zero — that is the vanishing gradient. If it is above 1, the product grows without bound — exploding gradients. Either way, learning long-range dependencies becomes impossible with a vanilla RNN.
 
 When $\|W_{hh}\| < 1$, this product vanishes exponentially. When $\|W_{hh}\| > 1$, it explodes.
@@ -160,7 +160,7 @@ For hidden size $h$ and input size $d$:
 - **LSTM**: $4(h^2 + dh + h)$ (four sets — three gates + candidate)
 - **GRU**: $3(h^2 + dh + h)$ (three sets — two gates + candidate)
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     A vanilla RNN has one set of weights — **h² + dh + h** — mixing the hidden state and input. An LSTM multiplies that by 4 because it has four separate linear layers: forget gate, input gate, candidate, and output gate. A GRU sits in between at 3× because it merges the cell state into the hidden state and drops one gate. More parameters means more expressive power but also more memory and compute. The LSTM's extra capacity is why it handles long-range dependencies better than the GRU in many tasks.
 
 ## Code Implementation

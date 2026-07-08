@@ -57,7 +57,7 @@ where $J_{f^{-1}}$ is the Jacobian of the inverse transformation.
 
 The determinant term accounts for how the transformation warps volume. If $f$ stretches space in some directions, the density must shrink to conserve probability mass.
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Think of a rubber sheet with dots drawn on it. When you stretch the sheet, the dots spread apart — the area each dot covers grows. The Jacobian determinant **|det J|** measures exactly how much the stretching changes the area at each point. If the determinant is 2, the area doubled, so the density at that point halves (probability is conserved — it just spreads out). The challenge is that computing this determinant normally takes **O(D³)** time, which is way too slow for large inputs. That's why flow architectures cleverly design their transformations so the Jacobian is triangular or diagonal — making the determinant just a simple product of diagonal entries.
 
 The challenge: computing $\det J$ is $O(D^3)$ for a general $D \times D$ Jacobian. Flow architectures are designed so that $J$ has a tractable determinant (triangular, diagonal, or low-rank structure).
@@ -152,7 +152,7 @@ $$h(t + \Delta t) = h(t) + \Delta t \cdot f_\theta(h(t), t)$$
 
 Adaptive solvers (like DOPRI5) adjust step size to maintain accuracy, giving a controllable trade-off between speed and precision.
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine hiking along a trail where the direction changes at every step. Euler's method is like taking a step in the current direction, then stopping to check which way to go next. If the trail curves sharply, you need smaller steps to stay on track — that's what adaptive solvers do automatically. The step size **Δt** controls how far you go before rechecking. Bigger steps are faster but less accurate; smaller steps are precise but costly. The key insight is you don't need to implement the ODE solver yourself — just call **odeint(f_theta, h0, t_span)** and a library handles the stepping. The neural network **f_θ** only needs to output "which direction to go" at each point; the solver figures out the path.
 
 #### Adjoint Method: Memory-Efficient Backpropagation
@@ -171,7 +171,7 @@ The key insight: we integrate the adjoint ODE **backwards** in time, recomputing
 - Only $O(1)$ memory (no stored intermediates)
 - One additional call to the ODE solver (backward pass)
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine you're retracing your footprints in the snow — but backwards. Instead of storing every position you visited (which would eat tons of memory for a long hike), you walk the trail again in reverse. At each step, you recompute where you were and figure out how sensitive the final result was to changes at that point. That sensitivity is the **adjoint a(t) = ∂L/∂h(t)**. The formula **da(t)/dt = −a(t)ᵀ · ∂f_θ/∂h** tells you how that sensitivity changes as you walk backwards. When you reach the start, you know exactly how to adjust every parameter **θ** along the way: **dL/dθ = −∫ a(t)ᵀ · ∂f_θ/∂θ dt**. The cost: one extra walk through the trail (the backward ODE solve), but constant memory regardless of how long the trail was.
 
 The trade-off: we pay compute for the reverse solve, but memory is constant regardless of integration depth.
@@ -219,7 +219,7 @@ $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\th
 
 This gives us exact log-likelihoods for CNFs. The trace term is $O(D^2)$ for a naive computation, but can be approximated with Hutchinson's trace estimator (Hutchinson's trick): $\text{Tr}(A) \approx \mathbb{E}_{\epsilon \sim \mathcal{N}(0,I)}[\epsilon^\top A \epsilon]$, reducing it to $O(D)$ per evaluation.
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Picture a crowd of people flowing through a city. At each moment, the velocity field **v_θ(z(t), t)** tells everyone which direction to walk. The **divergence Tr(∂v_θ/∂z)** measures whether the crowd is bunching up (converging, density increases) or spreading out (diverging, density decreases) at each point. The instantaneous change-of-variables formula **∂ log p(z(t))/∂t = −Tr(∂v_θ/∂z)** says: if the crowd spreads out, probability density drops; if they converge, it rises. Integrating this from start to finish gives the exact log-likelihood **log p₁(z(1)) = log p₀(z(0)) − ∫ Tr(∂v_θ/∂z) dt**. The Hutchinson trick avoids computing the full **D × D** matrix trace by sampling random directions **ε** and computing **εᵀ A ε** instead — turning an **O(D²)** operation into **O(D)**.
 
 CNFs are the theoretical foundation of flow matching. Flow matching bypasses the need to integrate the ODE during training by directly regressing the velocity field — but the underlying model is still a CNF.

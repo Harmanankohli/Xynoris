@@ -78,7 +78,7 @@ The odd dimensions use the cosine function at the same frequency.
 
 $$PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Without position information, attention sees a bag of words with no order. Positional encodings fix this by assigning each position a unique pattern of sine and cosine waves. Low-index dimensions oscillate slowly — like the hour hand of a clock — while high-index dimensions oscillate rapidly — like the second hand. The position **pos** is the input to these waves, and the dimension index **i** picks the frequency. The result: each position gets a fingerprint made of many frequencies, and the model can learn to tell "first" from "last" by looking at the pattern.
 
 **Variables:**
@@ -99,7 +99,7 @@ This is the core mechanism. For input $X \in \mathbb{R}^{n \times d_{\text{model
 **Step 1 — Project to Q, K, V:**
 $$Q = XW^Q, \quad K = XW^K, \quad V = XW^V$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Every token starts as a vector **x** in the input. Three projection matrices — **W^Q**, **W^K**, **W^V** — each give the token a different identity: what it is looking for (**Q**), what it has to offer (**K**), and what it actually contains (**V**). Think of the same person wearing three different name tags at a conference — one says "looking for," one says "offering," and one says "content." The projections are learned so the model discovers the best way to match queries to keys.
 
 where $W^Q, W^K \in \mathbb{R}^{d_{\text{model}} \times d_k}$ and $W^V \in \mathbb{R}^{d_{\text{model}} \times d_v}$.
@@ -107,7 +107,7 @@ where $W^Q, W^K \in \mathbb{R}^{d_{\text{model}} \times d_k}$ and $W^V \in \math
 **Step 2 — Compute scaled dot-product attention:**
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Each query **Q** compares itself to every key **K** by dot product — that is **QKᵀ**, an n-by-n matrix of raw scores. Divide by **√dₖ** so the scores do not blow up in magnitude. **softmax** turns each row into percentages adding to 1, and those percentages weight the values **V** to produce the output. The whole thing is one giant soft lookup table built from the sequence itself.
 
 **Step 3 — Multi-head attention runs $h$ parallel attention operations:**
@@ -132,7 +132,7 @@ After attention, each position is independently processed by a two-layer MLP.
 
 $$\text{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Attention mixes information across positions. The feed-forward network then processes each position on its own — the same MLP applied independently to every token. The first layer **W₁** expands the dimension from **d_model** up to **d_ff** (usually 4× bigger), **ReLU** adds nonlinearity, and **W₂** squashes it back down. Think of it as a per-word refinement step: after the tokens have exchanged information, each one gets individually polished.
 
 Typically $W_1 \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ where $d_{\text{ff}} = 4 \cdot d_{\text{model}}$. This expands to a higher dimension, applies non-linearity, then projects back.
@@ -141,7 +141,7 @@ Modern variants use **SwiGLU** (LLaMA, PaLM) instead of ReLU:
 
 $$\text{SwiGLU}(x) = (\text{Swish}(xW_1) \odot xW_3)\, W_2$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     SwiGLU is a smarter version of the feed-forward layer. Instead of a hard on/off switch like **ReLU**, **Swish** applies a smooth curve that keeps a tiny signal even for negative inputs. The gate **⊙ xW₃** is a learned valve: for each dimension, it decides how much of the **Swish** output to let through. Then **W₂** projects back to the original size. The gating mechanism lets the network selectively amplify or suppress features, which is why modern LLMs prefer SwiGLU over plain ReLU.
 
 Modern LLMs favor gated variants like SwiGLU over the original ReLU activation.
@@ -152,7 +152,7 @@ Each sub-layer (attention, FFN) has a residual connection and layer normalizatio
 
 $$\text{output} = \text{LayerNorm}(x + \text{SubLayer}(x))$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     After each sub-layer (attention or feed-forward), the output is the original input **x** plus whatever the sub-layer produced — that is the residual connection **x + SubLayer(x)**. Then **LayerNorm** is applied to keep the values well-behaved. The residual is a highway: if the sub-layer has nothing useful to add, the signal passes through unchanged. LayerNorm prevents the values from drifting into unstable territory.
 
 **LayerNorm** normalizes across the feature dimension for each token independently:
@@ -173,7 +173,7 @@ In the decoder, each position can only attend to previous positions (and the enc
 
 $$\text{MaskedAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\right) V$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     A decoder generates text one word at a time and must never peek ahead. The mask **M** adds zero to allowed positions and negative infinity to future positions. After dividing by **√dₖ** and passing through **softmax**, those −∞ values become exactly 0 — those future words get zero attention. The formula **softmax((QKᵀ + M)/√dₖ)** is the same attention as before, but with the mask baked in. This ensures the model only uses information from words it has already generated.
 
 where $M_{ij} = 0$ if $i \geq j$ (allowed) and $M_{ij} = -\infty$ if $i < j$ (masked). The $-\infty$ values become 0 after softmax, preventing information leakage from future tokens.
@@ -222,7 +222,7 @@ The parameter count per layer includes attention, feed-forward, and normalizatio
 
 $$\text{Params} = \underbrace{4d^2}_{\text{attention (Q,K,V,O)}} + \underbrace{2 \cdot d \cdot d_{\text{ff}}}_{\text{FFN}} + \underbrace{4d}_{\text{LayerNorm (2 layers)}}$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     A single Transformer layer has three cost centers. The attention mechanism needs four matrices — **Q**, **K**, **V**, and output **O** — each **d × d**, totaling **4d²**. The feed-forward network has two matrices of size **d × d_ff**, giving **2 · d · d_ff**. Each of the two **LayerNorm** layers has a scale **γ** and shift **β**, totaling **4d**. For a typical model with **d = 512** and **d_ff = 2048**, that works out to roughly 3 million parameters per layer — and a 96-layer model balloons to about 300 million before embeddings.
 
 For $d = 512$, $d_{\text{ff}} = 2048$: approximately $4 \cdot 512^2 + 2 \cdot 512 \cdot 2048 + 4 \cdot 512 \approx 3.1\text{M}$ parameters per layer.

@@ -31,7 +31,7 @@ A mechanism $\mathcal{M}$ satisfies $(\varepsilon, \delta)$-differential privacy
 
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine a jar of red and blue marbles. An auditor peeks at the jar, adds one marble, peeks again — and cannot tell which marble was added. Differential privacy **(ε, δ)** guarantees that swapping one person's data **D ↔ D′** changes any output probability by at most a factor of **e^ε**, plus a tiny slip chance **δ**. Smaller **ε** means the peek results look almost identical whether your data is included or not.
 
 **Interpretation**:
@@ -67,13 +67,13 @@ DP-SGD (Abadi et al., 2016) is the standard method for training neural networks 
 1. **Per-sample gradient clipping**: Clip each sample's gradient to have norm at most $C$:
 $$\tilde{g}_i = g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right)$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Each data point whispers a gradient **gᵢ** to the model. Some whisper loudly — a rare outlier could dominate the update. Clipping caps every whisper at volume **C**: if **‖gᵢ‖** exceeds **C**, the formula scales it down so no single voice overwhelms the choir. Without this cap, adding noise proportional to the loudest whisper would drown out everyone else.
 
 2. **Gaussian noise addition**: Add noise to the average gradient:
 $$\tilde{g} = \frac{1}{B}\left(\sum_i \tilde{g}_i + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     After clipping every gradient to volume **C**, the algorithm averages them and sprinkles in Gaussian noise with standard deviation **σC**. The noise is tuned so that swapping one person's data barely changes the noisy average — the signal stays useful while individual contributions vanish into the static. The bigger **σ**, the more static, the stronger the privacy, but the fuzzier the learning.
 
 3. **Privacy accounting**: Track cumulative privacy loss using Rényi DP or the moments accountant. Each training step consumes some privacy budget.
@@ -160,7 +160,7 @@ This is the core definition — the probability of any output changes by at most
 
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     A census worker publishes a report about average income. If one household is removed from the raw data, the report should look almost the same. The formula **P[M(D) ∈ S] ≤ e^ε · P[M(D′) ∈ S] + δ** guarantees that the odds of any particular report change by no more than a factor of **e^ε** when a single record **D ↔ D′** is swapped, with a small failure chance **δ**. Your income is hidden in the crowd because the report barely moves.
 
 This ensures individual records have negligible influence on the output.
@@ -171,7 +171,7 @@ To achieve DP, add Gaussian noise calibrated to the function's sensitivity. The 
 
 $$\mathcal{M}(D) = f(D) + \mathcal{N}\left(0, \sigma^2 I\right), \quad \sigma = \frac{\Delta f \sqrt{2\ln(1.25/\delta)}}{\varepsilon}$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     You compute the exact average income **f(D)**, then add a bell-curve blip of noise **𝒩(0, σ²I)** to hide any one person's effect. The noise width **σ** is calculated from the function's maximum possible swing **Δf** when one person enters or leaves, the privacy level **ε**, and the allowed slip chance **δ**. Bigger **Δf** or tighter **ε** means louder noise — the census stays accurate on average, but no individual is pin-downable.
 
 where $\Delta f = \max_{D, D'} \|f(D) - f(D')\|_2$ is the L2 sensitivity.
@@ -182,7 +182,7 @@ The DP-SGD gradient clips each per-sample gradient, averages them, and adds Gaus
 
 $$\tilde{g} = \frac{1}{B}\left(\sum_i g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right) + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Imagine **B** hikers each reporting how far they walked — some exaggerate wildly. The algorithm first caps every distance at **C** (the clipping step **min(1, C/‖gᵢ‖)**), then averages the capped reports and adds a Gaussian blip **𝒩(0, σ²C²I)** whose volume is tuned to the cap. Because every hiker's influence is bounded by **C** before the noise is added, one extreme hiker cannot steer the group's direction.
 
 The clipping bounds each sample's influence, and the noise hides individual contributions in the aggregate. The privacy budget accumulates across training steps, tracked via a moments accountant.
@@ -193,7 +193,7 @@ FedAvg averages model updates from all devices, weighted by their data fractions
 
 $$w_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} w_t^k$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     Think of a group study where each student reviews a different chapter and writes summary notes **w_t^k**. The teacher blends all notes together, giving more weight **nₖ/n** to students who read longer chapters. The combined summary **w_{t+1}** is better than any single student's notes. In federated learning, each phone is a student — it trains locally and shares only its summary, never the raw textbook.
 
 where $w_t^k$ is device $k$'s model after local training and $n_k/n$ is its data fraction.

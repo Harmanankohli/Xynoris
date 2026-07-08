@@ -35,7 +35,7 @@ $$\text{Optimal} = \arg \max_\theta \left[ \frac{1}{T} \sum_{t=1}^T \text{Acc}_t
 
 where $\text{Acc}_t$ is accuracy on task $t$ after training on all $T$ tasks.
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     You're a student who needs to pass **T** different exams — math, history, science, art. The goal **Optimal = arg max_θ** is to find the best study strategy **θ** that maximizes your average grade across *all* exams, not just the latest one. If you cram only for art and forget math, your average drops. The formula averages **Accₜ(θ)** — your accuracy on each exam after studying everything. The challenge: neural networks update all their "memory" (weights) for each new subject, overwriting what they learned before. The whole field of continual learning is about finding study strategies that keep old knowledge alive while learning new material. Maximum plasticity → catastrophic forgetting (all weight changes, all old knowledge lost). Maximum stability → the model can't learn anything new. Every method picks a point on this curve.
 
 ## Continual Learning Strategies
@@ -88,7 +88,7 @@ $$\mathcal{L} = \mathcal{L}_B(\theta) + \lambda \cdot \mathcal{L}_A(\theta, \tex
 
 Buffer size is typically 200-500 examples per task. The selection strategy matters:
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     You're a chef learning to cook Thai food, but you don't want to forget Italian. The recipe **L = L_B(θ) + λ · L_A(θ, Buffer_A)** says: spend most of your time practicing Thai recipes (**L_B**), but occasionally cook from a small recipe book (**Buffer_A**) of your best Italian dishes. The buffer holds 200-500 old examples — enough to remember the flavors, small enough to fit in your kitchen. **Herding** selects the most representative dishes (the ones that best capture Italian cuisine). **Reservoir sampling** keeps a random mix over time. The **λ** balances new learning against old retention. Without the buffer, after enough Thai cooking, you'd forget how to make pasta entirely.
 - **Random sampling**: Simplest, works OK
 - **Herding**: Select examples closest to class means — better decision boundary preservation
@@ -228,7 +228,7 @@ $$\mathcal{L} = \mathcal{L}_{\text{new task}}(\theta) + \lambda \cdot \text{KL}\
 
 The KL term prevents the output distribution from drifting. Simple, effective, and widely used in RLHF pipelines (the KL penalty from the reference model is exactly this).
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     You're a singer learning a new genre but don't want to lose your original voice. The loss **L = L_new(θ) + λ · KL(p_old || p)** has two parts: **L_new** pushes you to learn the new style, while the **KL** term keeps your singing voice close to what it was before (**p_old**). It's like having a recording of your old performances and checking after each practice session: "am I still recognizable?" The KL divergence **KL(p_old || p)** measures how different your current output distribution is from the old one. If you're drifting too far, the penalty pulls you back. This is exactly what RLHF does — the reference model's KL penalty prevents the language model from becoming unrecognizable after fine-tuning.
 
 **Practical LLM Continual Learning Pipeline**:

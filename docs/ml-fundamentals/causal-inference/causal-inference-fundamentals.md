@@ -170,7 +170,7 @@ If the backdoor criterion is satisfied, the causal effect is identifiable:
 
 $$P(Y \mid \text{do}(T)) = \sum_s P(Y \mid T, S = s) P(S = s)$$
 
-???+ eli5 "Touchable Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     You want to know what happens if everyone takes a medicine **do(T)**, but some people chose it because they were sicker — a confounder **S**. The backdoor formula averages over every level of **S**, asking "among people with the same health status **s**, what is the difference between treated and untreated?" That strips out the confounding and gives the true causal effect.
 
 This formula adjusts for confounders by conditioning on the backdoor set $S$.

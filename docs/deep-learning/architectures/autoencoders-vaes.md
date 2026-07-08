@@ -94,7 +94,7 @@ or a Bernoulli distribution for binary data.
 **Training objective**: Maximize the Evidence Lower Bound (ELBO):
 $$\mathcal{L}(\phi, \theta; x) = \underbrace{\mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{reconstruction}} - \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{regularization}}$$
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     The ELBO has two teams pulling in different directions. The reconstruction term **E[log p_θ(x|z)]** rewards the decoder for producing images that look like the originals — it is the "did you get it right?" score. The KL divergence term **D_KL(q_ϕ(z|x) ∥ p(z))** penalizes the encoder if its fuzzy blobs drift too far from the simple prior **p(z) = N(0, I)** — it is the "stay organized" penalty. Together they force the latent space to be both useful for reconstruction and smooth enough to sample from.
 
 where $p(z) = \mathcal{N}(0, I)$ is the prior.

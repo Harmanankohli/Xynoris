@@ -31,7 +31,7 @@ $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes transferred}}$$
 
 **Training**: Large matmuls ($d_{model} \times N \times d_{ff}$) have high arithmetic intensity — each byte is re-used many times. You're on the "compute roof" (FLOPS-limited).
 
-???+ eli5 "Touchable Explain Like I'm 5"
+???+ eli5 "🧱 Explain Like I'm 5"
     The **roofline model** is like a speed limit sign for a factory. The flat roof is the maximum FLOPS the GPU can do; the sloped line is limited by how fast data moves through the memory bus. During **training**, huge batches mean each weight byte is reused thousands of times, so you hit the flat roof — compute-bound. During **inference decode**, a single token vector multiplies each weight exactly once, so you ride the slope — memory-bound. If your arithmetic intensity is 1 FLOP/byte but the roofline corner sits at 150, you are on the steep part of the ramp and the bus, not the math units, is your bottleneck.
 
 **Inference (decode)**: Weight matrix × single token vector — every byte of weight is used exactly once per token generation step. Arithmetic intensity is ~1 for the weight-loading matmul. You're on the "memory roof" (bandwidth-limited).
