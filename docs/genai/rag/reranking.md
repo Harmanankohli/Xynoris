@@ -72,6 +72,9 @@ where $\sigma$ is sigmoid and $\mathbf{W}$ is a learned projection head.
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine hiring for a job. The first round is a quick resume scan (bi-encoder) — fast but imprecise. The second round is a face-to-face interview (cross-encoder) where you compare each candidate against the job description in detail. You only interview the top 20 resumes, but the final ranking is much better because you noticed things the quick scan missed — like how one candidate's sentence *directly* answers a key requirement. **ColBERT** is a faster middle ground: it gives each word in the question its own best match from the document, then adds those up. It's not as thorough as the full interview but much faster.
+
 **Reranking effectiveness** — measured by comparing Recall@k before and after reranking:
 
 $$\Delta\text{Recall@}k = \text{Recall@}k_{\text{after}} - \text{Recall@}k_{\text{before}}$$

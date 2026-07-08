@@ -61,6 +61,9 @@ $$\text{score}(d) = \text{relevance}(d, q) \cdot e^{-\lambda \cdot \text{age}(d)
 
 Documents with recent age get a high weight, while older ones are suppressed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine searching for news about a breaking story. Two articles both match your query perfectly, but one was posted 2 minutes ago and the other was posted 2 days ago. **Time-weighted retrieval** multiplies each article's relevance score by a decay factor — the **age** of the document. Recent articles keep nearly their full score, while old ones get multiplied by a tiny number. The **decay rate λ** controls how fast old articles fade: a high λ means only the freshest results survive; a low λ lets older results compete. It's like a freshness filter that still respects relevance.
+
 ## Visual Explanation
 
 ```mermaid

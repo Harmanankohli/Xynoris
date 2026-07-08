@@ -87,6 +87,9 @@ CAG shines in specific scenarios:
 | LLM generation | 1.5s | 1.5s (with cached prefix) |
 | **Total** | **~1.7s** | **~1.5s** |
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    **CAG** is like memorizing an entire textbook before an exam. When the teacher asks a question, you don't need to flip pages — you already have everything in your head. **RAG** is like bringing the textbook to the exam and looking up answers as you go. CAG is faster because you skip the looking-up step, but it only works if the textbook is small enough to fit in your memory. If the textbook is too big, you're stuck with RAG and its page-flipping.
+
 CAG saves ~200ms on average. Not game-changing for a single query, but at scale it eliminates an entire infrastructure layer — no vector DB to maintain, no embedding pipeline to monitor, no chunking strategy to tune.
 
 ## When RAG Wins

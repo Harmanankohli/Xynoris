@@ -106,6 +106,9 @@ Where $u_i$ is user utterance at turn $i$, $a_i$ is assistant response. Pass $C_
 
 **Why $n$ matters**: Too small ( < 3 ) and you lose context for multi-turn references. Too large ( > 20 ) and you burn context window and tokens on irrelevant history. Sweet spot is 5-10 turns for most applications.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine joining a phone call late. Someone says "What about that company?" and you have no idea which company they mean. **Short-term memory** is like keeping a notebook of the last few things said — enough to understand follow-up questions like "What about Microsoft?" when the previous turn was about Google. Keep too few notes and you miss context; keep too many and your notebook is full of irrelevant chatter. The sweet spot is about 5-10 recent exchanges.
+
 ### Medium-Term Memory (Summarized History)
 
 After every $k$ turns (or when a topic boundary is detected), ask the LLM to produce a running summary:

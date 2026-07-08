@@ -54,6 +54,9 @@ $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
 
 where $R$ is the set of retrieval methods (e.g., BM25 + dense), $\text{rank}_r(d)$ is the rank of document $d$ in method $r$, and $k = 60$ (standard constant).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of two librarians searching the same question — one uses keyword search (BM25) and the other understands meaning (dense retrieval). Each produces a ranked list. **RRF** merges the lists by giving each document points based on rank: rank #1 gets the most points, rank #100 gets almost none. The constant **k = 60** smooths things so that being ranked #1 versus #2 doesn't create a huge gap. A document that ranks well in *both* lists beats one that's top in just one — combining two perspectives gives better results than either alone.
+
 **Weighted linear combination**:
 
 $$\text{score}(d) = \alpha \cdot \text{dense\_score}(d) + (1 - \alpha) \cdot \text{BM25\_score}(d)$$
