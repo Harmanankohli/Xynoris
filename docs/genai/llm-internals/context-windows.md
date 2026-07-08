@@ -54,6 +54,9 @@ Standard self-attention computes pairwise scores between all tokens:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a classroom where every student (**Q**uery) whispers to every other student (**K**ey) to figure out who to listen to. The whisper strength is **QK^T / √d_k** — a big score means "pay attention to this person." Softmax turns those scores into percentages. Then each student collects a weighted sum of everyone's notes (**V**alue) based on those percentages. The matrix **QK^T** is **N × N** — every student talks to every other student. That's why it's quadratic: doubling the class size quadruples the whispering. Dividing by **√d_k** prevents scores from growing too large as the model dimension increases.
+
 The $QK^T$ matrix is $N \times N$, giving:
 - **Compute**: $O(N^2 d)$ FLOPs
 - **Memory**: $O(N^2)$ for the attention matrix (without Flash Attention)
@@ -67,6 +70,9 @@ Flash Attention reduces memory to $O(N)$ (no attention matrix materialization) b
 Each layer attends only to a fixed window of $w$ tokens:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of every student whispering to the whole class, sliding window limits each student to only the **w** students sitting nearest. The query **q_i** only compares against keys **K_{[i-w:i]}** within a window of size **w**, and collects values **V_{[i-w:i]}** from that same window. The memory drops from **N²** to **w × N** because each student only checks **w** neighbors. The trade-off: information must "hop" across layers to travel far. A token at position 1 can only reach position **w** in one layer, position **2w** in two layers, and so on — like a message passing through a chain of intermediaries.
 
 Information propagates through layers: layer $l$ sees $l \times w$ positions. With 32 layers and $w = 4096$:
 
@@ -96,6 +102,9 @@ Scale positions to fit within the training range:
 
 $$f(x) = x \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is a simple scaling function. Take position **x** (which might be 25,000 in a 32K sequence) and multiply by **L_train / L_target** (e.g., 4K / 32K = 1/8). The result: 25,000 becomes 3,125 — a number the model has seen during training. Every position gets proportionally compressed. It's like shrinking a poster to fit a frame: all the content is there, just smaller. The catch is that positions that were once well-separated (like 100 and 200) are now closer (12.5 and 25), so the model has a harder time distinguishing near neighbors. That's why fine-tuning (~1000 steps) helps the model adapt to the denser position space.
+
 For a model trained at $L = 4K$ extended to $L = 32K$, positions 0-32K are mapped to 0-4K. Requires ~1000 steps of fine-tuning.
 
 **Problem**: Uniformly compresses all frequencies. High-frequency (local) information is degraded.
@@ -105,6 +114,9 @@ For a model trained at $L = 4K$ extended to $L = 32K$, positions 0-32K are mappe
 Adjust the RoPE base frequency:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}, \quad \alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    NTK-aware scaling is more surgical than position interpolation. Instead of uniformly compressing all positions, it boosts the base frequency **θ** by a factor **α^{d/(d-2)}**. This mostly affects high-frequency dimensions (which handle local context) while leaving low-frequency dimensions (which handle long-range relationships) nearly untouched. The exponent **d/(d-2)** makes the adjustment depend on the head dimension **d**, ensuring the scaling is proportional. The result: you can attend to 32K positions while still distinguishing tokens that are only 1 or 2 apart. It often works without any fine-tuning, though a short adaptation helps.
 
 This extends the effective range while preserving high-frequency detail. No fine-tuning needed (but better with it).
 
@@ -117,6 +129,9 @@ The most effective approach — combines:
 4. **Temperature correction** on attention logits:
 
 $$\text{Attention} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    YaRN adds a temperature knob **t** to the attention formula. After scaling positions with NTK, the attention score distribution shifts — some scores become too sharp or too flat. The temperature **t = 0.1 ln(α) + 1** counteracts this: if you extended context by 8x, **t ≈ 1.21**, which slightly softens the attention distribution. Dividing the raw scores by **√d_k × t** (instead of just **√d_k**) keeps the softmax output well-calibrated. Without this correction, the model might become overconfident about nearby tokens and underconfident about distant ones — throwing off the balance between local and long-range attention.
 
 where $t = 0.1 \ln(\alpha) + 1$ compensates for the entropy change from scaling.
 
