@@ -126,6 +126,9 @@ $$s(q, c) = \text{unify}(q, h) \cdot \prod_{i=1}^n \max_{c'} s(\text{sub}(b_i, \
 
 where $\text{unify}$ is a differentiable measure of how well the query matches the clause head, and $\text{sub}$ applies the substitution from unification.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a treasure hunt where you have clues like "the treasure is hidden where a king sat." You need to check if your clue **q** matches a fact **h** from your clue sheet — that's the **unify(q, h)** score. If it matches well, you then dig into each sub-clue **bᵢ** to see if those also match, multiplying the match scores together with **∏**. The best sub-clue match **max_{c'}** at each step keeps the chain going. The proof score **s(q, c)** tells you how confidently the whole chain of reasoning connects your question to an answer. A score near 1 means the facts line up perfectly; near 0 means the clue chain breaks somewhere.
+
 ### LLM + Verification Loop
 
 At step $t$, the LLM generates a candidate $a_t$:
@@ -141,6 +144,9 @@ If $v_t = 0$, the verifier provides a correction signal $e_t$ (counterexample, t
 $$c_t = c_{t-1} + e_t$$
 
 Repeat until $v_t = 1$ or max iterations reached.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a student writing an essay (**a_t**) and a teacher checking it. The student tries an answer, and the teacher runs a checklist: does it follow grammar rules, are the facts correct, does it make logical sense? The teacher's check is **v_t = V(a_t)** — either it passes (1) or fails (0). If it fails, the teacher hands back specific feedback like "your grammar is wrong here" or "this fact contradicts that one" — that's the error signal **e_t**. The student adds that feedback to their notes **c_t = c_{t-1} + e_t** and tries again. Each round, the notes get richer and the answer gets better, until the teacher says "this checks out" or you run out of tries.
 
 ## Code Implementation
 

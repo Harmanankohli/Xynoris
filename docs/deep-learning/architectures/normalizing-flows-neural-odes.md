@@ -44,6 +44,9 @@ $$p_X(x) = p_Z(z) \cdot \left|\det \frac{\partial f(z)}{\partial z}\right|^{-1}$
 
 The "normalizing" part: we normalize a simple distribution into a complex one. The "flow" part: the transformations form a flow of probability mass.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you have a lump of dough shaped like a simple ball — that's your Gaussian **p_Z(z)**. Each fold and stretch you make is an invertible function **f** that reshapes the dough into something complex, like a pretzel — that's **p_X(x)**. Because every move is reversible, you can always trace back from the pretzel to the original ball. The tricky part is keeping track of how much each fold stretches or compresses the dough. The **|det ∂f⁻¹/∂x|** term measures exactly that — it's the volume change factor. If you stretch the dough thin in one direction, the density shrinks there to keep total probability the same. The formula **p_X(x) = p_Z(f⁻¹(x)) · |det ∂f⁻¹/∂x|** says: find the original ball position **f⁻¹(x)**, look up its density, and adjust by how much the fold warped the space.
+
 #### Change-of-Variables Formula
 
 For a single invertible transformation $f: \mathbb{R}^D \to \mathbb{R}^D$:
@@ -53,6 +56,9 @@ $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det J_{f^{-1}}(x)\right|$$
 where $J_{f^{-1}}$ is the Jacobian of the inverse transformation.
 
 The determinant term accounts for how the transformation warps volume. If $f$ stretches space in some directions, the density must shrink to conserve probability mass.
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    Think of a rubber sheet with dots drawn on it. When you stretch the sheet, the dots spread apart — the area each dot covers grows. The Jacobian determinant **|det J|** measures exactly how much the stretching changes the area at each point. If the determinant is 2, the area doubled, so the density at that point halves (probability is conserved — it just spreads out). The challenge is that computing this determinant normally takes **O(D³)** time, which is way too slow for large inputs. That's why flow architectures cleverly design their transformations so the Jacobian is triangular or diagonal — making the determinant just a simple product of diagonal entries.
 
 The challenge: computing $\det J$ is $O(D^3)$ for a general $D \times D$ Jacobian. Flow architectures are designed so that $J$ has a tractable determinant (triangular, diagonal, or low-rank structure).
 
@@ -71,6 +77,9 @@ $$J = \begin{bmatrix} I & 0 \\ \frac{\partial y_b}{\partial x_a} & \text{diag}(\
 
 The determinant is $\prod_i \exp(s(x_a))_i = \exp(\sum_i s(x_a)_i)$ — trivially computable.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a recipe with two bowls of ingredients. Bowl A (**x_a**) stays untouched — you just look at it. Bowl B (**x_b**) gets modified based on what's in bowl A: you multiply each ingredient by a scaling factor **exp(s(x_a))** and add a shift **t(x_a)**. Both **s** and **t** are neural networks that learn the right transformation. The magic is that the Jacobian of this operation is lower-triangular — the determinant is just the product of the scale factors **exp(s(x_a))_i**, which is trivial to compute. You can also reverse it: given **y_b**, just subtract the shift and divide by the scale to recover **x_b**. By stacking several of these layers with alternating masks (sometimes bowl A and B swap roles), the flow becomes expressive enough to model complex distributions while keeping both forward and inverse passes cheap.
+
 **Glow:**
 
 Extends RealNVP with:
@@ -87,6 +96,9 @@ Uses autoregressive transformations where each dimension depends on previous one
 $$y_i = (x_i - \mu_i(x_{1:i-1})) \cdot \exp(-\alpha_i(x_{1:i-1}))$$
 
 The Jacobian is triangular (each $y_i$ depends only on $x_1, \ldots, x_i$), so the determinant is the product of diagonal entries.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine writing a story word by word. Each new word **yᵢ** is chosen based on all the words you've written so far (**x₁** through **xᵢ₋₁**), plus your own current thought **xᵢ**. The function **μᵢ(x₁:ᵢ₋₁)** predicts what word you'd expect next, and **αᵢ(x₁:ᵢ₋₁)** measures how uncertain that prediction is. The formula **yᵢ = (xᵢ − μᵢ) · exp(−αᵢ)** subtracts the prediction and scales by uncertainty — like asking "how surprising is this word, really?" Because each output only depends on previous inputs, the Jacobian is triangular and its determinant is just the product of the diagonal **exp(−αᵢ)** terms. The catch: generating new samples requires going word by word sequentially, which is slow.
 
 **IAF (Inverse Autoregressive Flow):**
 
@@ -129,6 +141,9 @@ $$h(t_1) = h(t_0) + \int_{t_0}^{t_1} f_\theta(h(t), t) \, dt$$
 
 The forward pass is an ODE solve using any black-box solver (Euler, Runge-Kutta, Dormand-Prince).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of a neural network with discrete layers like "layer 1, layer 2, layer 3," imagine a ball rolling down a hill where the slope at every point is defined by a neural network **f_θ(h(t), t)**. The ball starts at **h(t₀) = x** and rolls according to the velocity field. After time **t₁ − t₀**, you read off where the ball ended up — that's **h(t₁)**. The integral **∫ f_θ(h(t), t) dt** sums up all those tiny pushes along the way. An ODE solver like Euler's method approximates this by taking small steps: **h(t + Δt) = h(t) + Δt · f_θ(h(t), t)** — just follow the slope for a tiny bit, then recheck. Adaptive solvers like Dormand-Prince automatically pick smaller steps where the slope changes fast, bigger steps where it's smooth.
+
 #### Solving with ODE Solvers
 
 An ODE solver approximates the integral by taking discrete steps. For example, Euler's method:
@@ -137,7 +152,8 @@ $$h(t + \Delta t) = h(t) + \Delta t \cdot f_\theta(h(t), t)$$
 
 Adaptive solvers (like DOPRI5) adjust step size to maintain accuracy, giving a controllable trade-off between speed and precision.
 
-The remarkable thing: you can treat the solver as a black box. During inference, just call `odeint(f_theta, h0, t_span)`.
+???+ eli5 "Touchable Explain Like I'm 5"
+    Imagine hiking along a trail where the direction changes at every step. Euler's method is like taking a step in the current direction, then stopping to check which way to go next. If the trail curves sharply, you need smaller steps to stay on track — that's what adaptive solvers do automatically. The step size **Δt** controls how far you go before rechecking. Bigger steps are faster but less accurate; smaller steps are precise but costly. The key insight is you don't need to implement the ODE solver yourself — just call **odeint(f_theta, h0, t_span)** and a library handles the stepping. The neural network **f_θ** only needs to output "which direction to go" at each point; the solver figures out the path.
 
 #### Adjoint Method: Memory-Efficient Backpropagation
 
@@ -154,6 +170,9 @@ $$\frac{dL}{d\theta} = -\int_{t_1}^{t_0} a(t)^\top \frac{\partial f_\theta(h(t),
 The key insight: we integrate the adjoint ODE **backwards** in time, recomputing $h(t)$ as we go (the solver can invert its own trajectory). This requires:
 - Only $O(1)$ memory (no stored intermediates)
 - One additional call to the ODE solver (backward pass)
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    Imagine you're retracing your footprints in the snow — but backwards. Instead of storing every position you visited (which would eat tons of memory for a long hike), you walk the trail again in reverse. At each step, you recompute where you were and figure out how sensitive the final result was to changes at that point. That sensitivity is the **adjoint a(t) = ∂L/∂h(t)**. The formula **da(t)/dt = −a(t)ᵀ · ∂f_θ/∂h** tells you how that sensitivity changes as you walk backwards. When you reach the start, you know exactly how to adjust every parameter **θ** along the way: **dL/dθ = −∫ a(t)ᵀ · ∂f_θ/∂θ dt**. The cost: one extra walk through the trail (the backward ODE solve), but constant memory regardless of how long the trail was.
 
 The trade-off: we pay compute for the reverse solve, but memory is constant regardless of integration depth.
 
@@ -200,6 +219,9 @@ $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\th
 
 This gives us exact log-likelihoods for CNFs. The trace term is $O(D^2)$ for a naive computation, but can be approximated with Hutchinson's trace estimator (Hutchinson's trick): $\text{Tr}(A) \approx \mathbb{E}_{\epsilon \sim \mathcal{N}(0,I)}[\epsilon^\top A \epsilon]$, reducing it to $O(D)$ per evaluation.
 
+???+ eli5 "Touchable Explain Like I'm 5"
+    Picture a crowd of people flowing through a city. At each moment, the velocity field **v_θ(z(t), t)** tells everyone which direction to walk. The **divergence Tr(∂v_θ/∂z)** measures whether the crowd is bunching up (converging, density increases) or spreading out (diverging, density decreases) at each point. The instantaneous change-of-variables formula **∂ log p(z(t))/∂t = −Tr(∂v_θ/∂z)** says: if the crowd spreads out, probability density drops; if they converge, it rises. Integrating this from start to finish gives the exact log-likelihood **log p₁(z(1)) = log p₀(z(0)) − ∫ Tr(∂v_θ/∂z) dt**. The Hutchinson trick avoids computing the full **D × D** matrix trace by sampling random directions **ε** and computing **εᵀ A ε** instead — turning an **O(D²)** operation into **O(D)**.
+
 CNFs are the theoretical foundation of flow matching. Flow matching bypasses the need to integrate the ODE during training by directly regressing the velocity field — but the underlying model is still a CNF.
 
 ## Key Equations
@@ -233,6 +255,9 @@ $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\th
 **Hutchinson's trace estimator**:
 
 $$\text{Tr}(A) \approx \frac{1}{M} \sum_{i=1}^M \epsilon_i^\top A \epsilon_i, \quad \epsilon_i \sim \mathcal{N}(0, I)$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Here's the cheat sheet for everything above. The change-of-variables formula **p_X(x) = p_Z(f⁻¹(x)) · |det ∂f⁻¹/∂x|** lets you compute exact densities. Affine coupling layers **y_b = x_b ⊙ exp(s(x_a)) + t(x_a)** make the Jacobian triangular so the determinant is cheap. Neural ODEs **dh/dt = f_θ(h(t), t)** replace discrete layers with a continuous velocity field. The adjoint method **da/dt = −aᵀ · ∂f_θ/∂h** enables constant-memory backpropagation. And the CNF log-density update **∂ log p/∂t = −Tr(∂v_θ/∂z)** tracks how probability mass flows through the velocity field. Together, these equations give you exact likelihoods, memory-efficient training, and flexible generative models.
 
 ## Code Implementation
 

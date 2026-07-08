@@ -33,6 +33,9 @@ $$\text{Regret}(T) = T \cdot \mu^* - \sum_{t=1}^{T} \mu_{A_t}$$
 
 where $\mu^* = \max_i \mu_i$ is the optimal arm's mean reward and $\mu_{A_t}$ is the mean of the arm you pulled.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you have **K** slot machines in a casino, each paying out at different rates, but you don't know which one is the best. You have **T** coins to spend. **Regret(T)** measures how much money you left on the table: if you always picked the best machine, you'd earn **T · μ\*** total. But since you're guessing, you earned less — the gap between those two totals is your regret. **μ\*** is the best machine's average payout, and **μ_{Aₜ}** is the average payout of whichever machine you actually pulled on round **t**. A perfect player would have zero regret. The Lai-Robbins lower bound says even the smartest strategy must accumulate at least **O(log T)** regret — you can't learn which machine is best without making some mistakes first.
+
 Lower regret = better strategy. The theoretical lower bound (Lai-Robbins) is $O(\log T)$ regret for any consistent strategy.
 
 ```mermaid
@@ -66,6 +69,9 @@ $$A_t = \arg\max_i \left[\hat{\mu}_i + \sqrt{\frac{2 \ln t}{N_i(t)}}\right]$$
 where $\hat{\mu}_i$ is the observed mean reward of arm $i$ and $N_i(t)$ is the number of times arm $i$ has been pulled.
 
 **Why it works**: The confidence bound $\sqrt{\frac{2 \ln t}{N_i(t)}}$ is large for arms that haven't been tried much (high uncertainty) and small for well-tried arms. UCB automatically explores uncertain arms — if an arm hasn't been tried, its bound is high, so it gets pulled. Once it's been tried enough, the bound shrinks and the true mean dominates.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of picking a restaurant for lunch. **μ̂ᵢ** is how good you remember restaurant **i** being on past visits. But if you've only been once, you're not sure — maybe you got lucky. The exploration bonus **√(2 ln t / Nᵢ(t))** captures that uncertainty: it's big when you've visited few times (**Nᵢ(t)** is small) and shrinks as you gather more data. **UCB** adds both together and picks the restaurant with the highest combined score. A restaurant you've never tried has a huge bonus (it might be amazing!), while your favorite that you've visited 100 times has a tiny bonus (you already know it well). This naturally balances trying new places versus sticking with what works. The result: **O(log T)** regret — you spend very little time on bad choices.
 
 **Regret**: $O(\log T)$ — matches the Lai-Robbins lower bound.
 
@@ -135,6 +141,9 @@ In many real problems, you have features (context) that inform the decision. A c
 $$A_t = \arg\max_i \left[x_t^T \hat{\theta}_i + \alpha \sqrt{x_t^T A_i^{-1} x_t}\right]$$
 
 where $A_i = X_i^T X_i + I$ is the regularized design matrix for arm $i$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Now imagine you're a waiter who knows each customer's preferences — age, favorite cuisine, time of day. That's the **context xₜ**. Each dish on the menu is an **arm**, and **θᵢ** stores what you've learned about who likes dish **i**. The prediction **xₜᵀ θ̂ᵢ** estimates how much this customer will enjoy dish **i**. But you're not sure about new customer types, so you add a safety margin **α √(xₜᵀ Aᵢ⁻¹ xₜ)** that's large when you haven't seen many similar customers before (**Aᵢ** is small). The full score **xₜᵀ θ̂ᵢ + α √(xₜᵀ Aᵢ⁻¹ xₜ)** picks the dish that balances "probably good" with "might be a new discovery." This is exactly how recommendation systems work: user features are the context, items are arms, and clicks are rewards.
 
 This is what powers contextual recommendation: the "context" is user features, the "arms" are items to recommend, and the model learns which items work best for which user types.
 

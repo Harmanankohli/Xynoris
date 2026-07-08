@@ -35,6 +35,9 @@ $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\left[\sum_{t=0}^{T
 
 where $G_t = \sum_{k=t}^{T} \gamma^{k-t} R_k$ is the return from time $t$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're training a robot to navigate a maze. The robot has a policy **π_θ** — a brain with parameters **θ** that decides "given where I am, what should I do?" The objective **J(θ)** is the average total score the robot gets over many runs. You can't directly compute the gradient because the maze doesn't give you derivatives — you can only watch what happens. The policy gradient theorem says: run the robot many times, and for each action **aₜ** at state **sₜ**, compute **∇_θ log π_θ(aₜ | sₜ)** — how strongly you want to increase or decrease the probability of that action. Multiply by the return **Gₜ** (total future reward from that point). Actions that led to high scores get reinforced; bad ones get suppressed. That's the gradient you use to update **θ**.
+
 ### The Log-Derivative Trick
 
 The derivation relies on a calculus identity:
@@ -42,6 +45,9 @@ The derivation relies on a calculus identity:
 $$\nabla_\theta \pi_\theta(a \mid s) = \pi_\theta(a \mid s) \nabla_\theta \log \pi_\theta(a \mid s)$$
 
 This is just the chain rule: $\nabla \log f = \frac{\nabla f}{f}$, rearranged.
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    Here's the magic trick that makes policy gradients work. You want to compute **∇_θ π_θ(a|s)** — how the probability of action **a** changes with parameters **θ**. But you can only sample from **π**, not differentiate through the environment. The trick: **∇_θ π = π · ∇_θ log π**. It's just the chain rule for logarithms. The **π** factor means "this only matters for actions you actually sampled" — you're multiplying the gradient by the probability of the action that occurred. So instead of differentiating through the environment, you just need the gradient of the log-probability of the action you took, weighted by how good the outcome was. That's estimable from samples — no environment gradients needed.
 
 Starting from $\nabla_\theta J(\theta) = \nabla_\theta \mathbb{E}_{\pi_\theta}[G]$:
 
@@ -54,6 +60,9 @@ $$= \sum_\tau P(\tau \mid \theta) \nabla_\theta \log P(\tau \mid \theta) G(\tau)
 Since $P(\tau \mid \theta) = \prod_t P(s_{t+1} \mid s_t, a_t) \pi_\theta(a_t \mid s_t)$, the transition probabilities don't depend on $\theta$, so:
 
 $$\nabla_\theta \log P(\tau \mid \theta) = \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    A trajectory **τ** is a sequence of state-action-reward tuples. Its probability **P(τ|θ)** is the product of the policy's action probabilities and the environment's transition probabilities. When you take the log, the product becomes a sum: **log P(τ|θ) = Σ log π_θ(aₜ|sₜ) + Σ log P(sₜ₊₁|sₜ, aₜ)**. The environment transitions **P(s'|s,a)** don't depend on **θ** — the maze doesn't care about the robot's brain. So when you differentiate, only the policy terms survive: **∇_θ log P(τ|θ) = Σ ∇_θ log π_θ(aₜ|sₜ)**. This is why the policy gradient works: you only need the gradient of your own action probabilities, not the environment's dynamics.
 
 ```mermaid
 graph TD
@@ -96,6 +105,9 @@ $$A^{\pi}(s_t, a_t) = G_t - V^{\pi}(s_t)$$
 
 The advantage measures "how much better was this action than average for this state?" Low variance because $V^{\pi}(s_t)$ is a good predictor of the expected return.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're grading students on a test. If you just look at raw scores **Gₜ**, a student who got 85 looks great — until you realize the class average for that test was 90. The baseline **b(sₜ) = V^π(sₜ)** is like the expected score for that particular test. The advantage **A(s,a) = Gₜ − V^π(sₜ)** asks: "did this student do better or worse than we'd expect for this test?" A student who got 85 on a hard test (average 60) did great — advantage +25. A student who got 85 on an easy test (average 90) did poorly — advantage −5. Subtracting the baseline centers the signal around zero: only actions that are *better than average* get reinforced, and *worse-than-average* actions get suppressed. Same gradient, much less noise.
+
 ### Actor-Critic Methods
 
 REINFORCE with a baseline uses the full return $G_t$ (Monte Carlo). Actor-critic methods go further by using a learned value function to bootstrap (TD-style):
@@ -126,6 +138,9 @@ $$\hat{A}_t^{\text{GAE}(\gamma, \lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)
 
 where $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ and $\lambda \in [0, 1]$.
 
+???+ eli5 "Touchable Explain Like I'm 5"
+    Imagine predicting a hiker's total remaining journey. One-step TD (**λ = 0**) just looks one step ahead: "you walked 1 mile, and from there the estimated remaining distance is 5 miles — so total is 6." Quick but rough. Monte Carlo (**λ = 1**) waits until the hiker finishes and measures the actual total — accurate but you have to wait for the whole trip. GAE with **λ = 0.95** blends both: you look a few steps ahead, then use the value estimate. It's like checking in every few miles and adjusting your prediction. The **γλ** factor exponentially decays the weight of far-future steps — recent observations matter more because they're less uncertain. This gives you a smooth knob between bias and variance.
+
 - $\lambda = 0$: $\hat{A}_t = \delta_t$ — low variance, high bias (pure TD)
 - $\lambda = 1$: $\hat{A}_t = G_t - V(s_t)$ — high variance, low bias (Monte Carlo)
 - $\lambda = 0.95$: typical sweet spot
@@ -142,6 +157,9 @@ where:
 - $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}$ is the probability ratio
 - $\hat{A}_t$ is the estimated advantage
 - $\epsilon$ is the clipping parameter (typically 0.1 or 0.2)
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're adjusting the volume on a speaker during a live concert. The ratio **r(θ) = π_θ(a|s) / π_{θ_old}(a|s)** measures "how much louder or quieter did I just make this song compared to before?" If the song was great (**Â > 0**), you want to turn it up — but PPO clips the change so you can't go beyond **1 + ε** (like a max volume cap). If the song was bad (**Â < 0**), you want to turn it down — but you can't go below **1 − ε** (like a minimum volume). The **min** in the formula selects the more conservative of the two: the raw change or the clipped version. This prevents one wild adjustment from ruining the whole concert. It's like a safety guardrail that says "you can improve, but not too fast."
 
 ```mermaid
 graph TD
@@ -162,6 +180,9 @@ graph TD
 $$L^{\text{KL}}(\theta) = \mathbb{E}_t\left[r_t(\theta) \hat{A}_t - \beta \, D_{\text{KL}}(\pi_{\theta_{\text{old}}} \| \pi_\theta)\right]$$
 
 PPO uses clipping instead because it's simpler and doesn't require tuning $\beta$.
+
+???+ eli5 "Touchable Explain Like I'm 5"
+    Instead of a hard volume cap, you could fine your concert venue a fee every time the volume changes too much from the original. That's what the KL penalty **β · D_KL(π_{θ_old} || π_θ)** does — it measures how different the new policy is from the old one using KL divergence, and adds a cost proportional to **β**. The bigger the change, the bigger the penalty. But now you have to tune **β**: too high and the policy can't improve; too low and it changes too recklessly. PPO's clipping avoids this entirely — no extra hyperparameter, just a simple cap. That's why clipping became the default: same safety benefit, less tuning.
 
 ### From PPO on Games to PPO on Tokens
 
