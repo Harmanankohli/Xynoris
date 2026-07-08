@@ -7,7 +7,7 @@
 
 ## Phase 1 — `docs/math-foundations/`
 
-- [ ] eli5/math-foundations-01 — calculus + linear algebra, 8 files, ~45 eqs
+- [x] eli5/math-foundations-01 — calculus + linear algebra, 8 files, ~45 eqs (470d749)
 - [ ] eli5/math-foundations-02 — probability + information theory, 7 files, ~52 eqs
 
 ## Phase 2 — `docs/deep-learning/`
