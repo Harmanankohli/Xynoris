@@ -124,6 +124,9 @@ where $v^+$ is the positive item, $v_j^-$ are negatives, and $\tau$ is a tempera
 - **High $\tau$** (0.1–0.5): Smooth distribution, easier optimization but less discriminative.
 - **Production default**: Start with $\tau = 0.07$ (CLIP's value) and tune.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Training a two-tower model is like teaching someone to pick the right book from a massive library given a reader's interests. The loss **L = −log exp(sim(u, v⁺)/τ) / Σ exp(sim(u, vⱼ)/τ)** rewards the model for ranking the correct item **v⁺** higher than negatives **v_j⁻**. The temperature **τ** controls how picky the model needs to be. A low **τ** (say 0.01) makes the softmax very sharp — the model must learn to confidently rank the right item first or it gets heavily penalized. This forces attention on hard negatives that are tricky to distinguish. A high **τ** (say 0.5) smooths things out, making the training more forgiving but less precise. Starting at **τ = 0.07** gives a good balance: demanding enough to learn fine distinctions without causing gradient explosions.
+
 ### In-Batch Negatives
 
 Computing the denominator over all 100M items is infeasible. Instead, use **other items in the same batch** as negatives:
@@ -224,6 +227,9 @@ graph TB
 $$\mathcal{L} = \frac{1}{2\sigma_1^2} \mathcal{L}_{click} + \frac{1}{2\sigma_2^2} \mathcal{L}_{purchase} + \frac{1}{2\sigma_3^2} \mathcal{L}_{watch} + \log \sigma_1 + \log \sigma_2 + \log \sigma_3$$
 
 The learnable $\sigma_i$ parameters automatically balance the task losses.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You're training one model to predict three things: clicks, purchases, and watch time. The catch is that each task has different noise levels — clicks happen a lot and are easy to predict, purchases are rare and noisy. The formula **L = Σ (1/2σ_i²) · L_i + Σ log σ_i** handles this automatically. Each task gets a learnable uncertainty **σ_i**. A noisy task (purchases) gets a large **σ**, which shrinks its weight **1/2σ²** so it doesn't drown out the cleaner signals. The **log σ_i** terms act as regularizers — without them, the model would just set all σ values to infinity and ignore every loss. Together, the model automatically discovers which tasks are noisy and allocates training attention accordingly.
 
 ## Real-World Systems
 
