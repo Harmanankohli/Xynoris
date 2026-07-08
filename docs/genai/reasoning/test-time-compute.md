@@ -86,6 +86,9 @@ $$\hat{y} = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R(x, y_i)$$
 
 where $R(x, y)$ is the reward function, $x$ is the question, and $y_i$ are the sampled answers.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you ask a friend to solve a riddle, but instead of trusting their first answer, you ask them to write down 10 different attempts. Then a second friend — a really careful checker — reads all 10 and circles the one that looks best. That is **best-of-N**: generate **N** answers, score each one with a **reward model**, and keep the highest-scoring one. The clever part is that even a mediocre solver can produce one great answer out of 10 tries — the checker just needs to spot it. The trade-off: you pay for 10 generations but get a much more reliable result than trusting any single attempt.
+
 **Two types of verifiers**:
 
 | Type | What It Scores | Training Signal | Pros | Cons |
@@ -126,6 +129,9 @@ graph TD
 $$\text{UCT}(s) = \bar{V}(s) + c \sqrt{\frac{\ln N(\text{parent}(s))}{N(s)}}$$
 
 where $\bar{V}(s)$ is the average value (verifier score) of node $s$, $N(s)$ is its visit count, and $c$ is an exploration constant.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    You are choosing between two food stalls at a night market. Stall A is crowded — you know it is good. Stall B is empty — you have no idea. **UCT** captures that dilemma mathematically. **V̄(s)** is the average rating of each stall so far — that is the **exploit** part, go where the food is good. The square-root term is the **explore** part: if you have barely tried Stall B **N(s)** is small, you get a big bonus to try it. The constant **c** controls your curiosity. High **c** means you wander the whole market; low **c** means you camp at the best stall. Over time, UCT naturally shifts from exploration to exploitation as it learns which stalls are actually worth visiting.
 
 ### Level 5: Iterative Refinement / Self-Correction
 

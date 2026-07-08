@@ -156,17 +156,26 @@ BERT's original pre-training combined MLM with NSP (predict if sentence B follow
 
 $$\mathcal{L}_{\text{CLM}} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, \ldots, x_{t-1}; \theta)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture reading a story with your finger covering each word as you go. At every step, you try to guess the next word before uncovering it. If the sentence is "The cat sat on the ___," you might guess "mat" with high confidence — the loss is low. If the next word is "quantum," you are very surprised — the loss is high. The **CLM loss** adds up your surprise at every single word position. The model trains by trying to make itself less and less surprised at predicting the next word. This is why CLM models are good at writing: they have practiced predicting the next word millions of times.
+
 **Masked LM objective** — maximize the log-likelihood of masked tokens given bidirectional context:
 
 $$\mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log P(x_i \mid x_{\setminus \mathcal{M}}; \theta)$$
 
 where $\mathcal{M}$ is the set of masked positions and $x_{\setminus \mathcal{M}}$ denotes all unmasked tokens.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a fill-in-the-blank worksheet. The teacher takes a sentence — "The quick brown fox jumps over the lazy dog" — and hides three words: "The quick ___ fox ___ over the ___ dog." The student must guess each blank using **both** the words before and after it. That is **masked language modeling**. The formula sums up the model's surprise at each masked word, using all the visible words as context. Unlike CLM, the model sees words on both sides of the blank — it reads the whole sentence to fill in each gap. The trade-off: MLM is great at understanding what a word means in context, but it cannot generate text word by word the way CLM can.
+
 **T5 span corruption objective** — for $k$ masked spans with sentinel tokens $s_1, \ldots, s_k$:
 
 $$\mathcal{L}_{\text{span}} = -\sum_{j=1}^{k} \sum_{t=1}^{|y_j|} \log P(y_{j,t} \mid y_{j,<t}, x_{\text{visible}}, s_1, \ldots, s_j; \theta)$$
 
 where $y_j$ is the $j$-th corrupted span and $x_{\text{visible}}$ is the uncorrupted input.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine the teacher takes a sentence and redacts entire phrases, not just individual words: "The ___ brown fox ___ over the lazy dog." The blanks are labeled `<X>` and `<Y>`. The student must write out each missing phrase as a sequence — first "quick" for `<X>`, then "jumped" for `<Y>`. That is **T5 span corruption**. Unlike MLM, which guesses one word at a time in isolation, the model must **generate** each missing span one token at a time. This teaches the model both to understand context (to figure out what the span should be) and to generate text (to write it out). The formula tracks how surprised the model is at each word it generates for each corrupted span.
 
 ## Code Implementation
 

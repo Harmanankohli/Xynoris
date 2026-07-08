@@ -179,6 +179,9 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{post-training}} + \lambda \sum
 
 where $F_i$ is the Fisher information (importance) of weight $i$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a brain surgeon (the optimizer) who must retrain a doctor's hands to use a new surgical tool. The surgeon does not want the doctor to forget how to hold a scalpel. **EWC** is like putting tape on the fingers that matter most: weights **θ_i** that are important for old skills (measured by **F_i**, the Fisher information) get a penalty if they change too much. If a weight is critical to pre-training knowledge, the penalty **F_i(θ_i − θ_i^pre)²** is large, discouraging the optimizer from moving it. Unimportant weights can change freely. This is how you teach a model new tricks without making it forget the old ones.
+
 4. **LoRA / adapters**: Instead of updating all weights, only update a small set of adapter parameters. The base model weights are frozen, preventing forgetting. Trade-off: less expressive, but much safer.
 
 5. **Conservative learning rates**: Use lower learning rates for post-training (1e-5 to 5e-6) to limit weight drift.

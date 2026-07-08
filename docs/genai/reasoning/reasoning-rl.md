@@ -89,6 +89,9 @@ $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, \ldots, r_G\})}{\text{std}(\{r_1, \
 
 That's it. The group mean is the baseline. No value network needed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine eight dogs racing through the same obstacle course. Each dog gets a score **r** based on how many obstacles it clears. Now you want to reward the best dogs fairly. The **group-relative advantage** does this: subtract the group average from each dog's score, then divide by the group's spread. A dog that scored 9 when the group average was 5 gets a big positive advantage — it did much better than expected. A dog that scored 3 gets a negative advantage. The clever part: you do not need a separate expert judge (value network) to decide what "average" looks like — the group itself is the baseline. This is cheaper, simpler, and works surprisingly well.
+
 ### The Full GRPO Loss
 
 The GRPO loss combines clipped policy gradient with KL regularization against the reference policy.
@@ -103,6 +106,9 @@ where:
 - $\pi_{\text{ref}}$ is the reference policy (frozen copy from before RL)
 
 The KL term prevents the policy from drifting too far from the reference model, maintaining language quality and preventing collapse.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a recipe book (the **reference policy**) and a chef trying new recipes (the **current policy**). The chef experiments by tweaking ingredients. Two rules keep things in check: first, the **clipping** rule says the chef cannot change any single ingredient too drastically in one step — the change is capped between 90% and 110% of the original amount. Second, the **KL penalty** says the chef cannot stray too far from the original recipe book overall — the new recipe must stay close to the reference. Together these let the chef explore improvements without going off the rails. The **group-relative advantage** (computed earlier) tells the chef which tweaks are worth keeping: those that outperformed the group average.
 
 ### Token-Level Decomposition
 
@@ -176,6 +182,9 @@ Let me verify this by checking... Yes, x = 5. Let me also verify...
 The simplest and most effective for math/code:
 
 $$r(x, y) = \begin{cases} 1 & \text{if answer}(y) = \text{gold}(x) \\ 0 & \text{otherwise} \end{cases}$$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a multiple-choice test where every answer is either right or wrong — no partial credit. If the student writes "42" and the answer key says "42," the student gets reward **r = 1**. Any other answer gets **r = 0**. That is **binary verifiable reward**. It sounds harsh, but it has a huge advantage: nobody can argue with it. There is no subjective grading, no reward hacking, and no ambiguity. The model just learns "solutions that reach the right number get rewarded." The downside: if a student got 9 out of 10 steps right but missed the last one, they get zero — no partial credit for a near-miss.
 
 **Pros**: No reward model training, no reward hacking (hard to game a binary signal), perfectly consistent.
 **Cons**: Only works for domains with objective answers. No credit for "almost correct" reasoning.

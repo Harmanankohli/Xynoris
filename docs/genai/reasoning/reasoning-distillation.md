@@ -71,6 +71,9 @@ $$\mathcal{L}_{\text{SFT}} = -\sum_{(x, y) \in \mathcal{D}} \sum_{t=1}^{|y|} \lo
 
 where $y$ includes the full chain-of-thought reasoning, not just the final answer.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a student shadowing a chef. The chef narrates every step: "first chop the onions, then heat the oil, now add garlic." The student listens and tries to repeat each sentence in order. The **SFT loss** is a score that says: "how predictable was the chef's next word, given everything the chef said so far?" If the student can guess the chef's next word with high confidence, the loss is low. The loss sums this up over every word in the recipe. Crucially, the student is learning the *entire narration* — not just the final dish name. That is the difference between learning to cook and learning to name a dish.
+
 **Critical**: The student learns to generate the *reasoning*, not just the answer. This is what makes distillation different from standard SFT on (question, answer) pairs.
 
 ### DeepSeek-R1 Distillation Results
@@ -129,6 +132,9 @@ In classic knowledge distillation (Hinton et al., 2015), the student learns from
 $$\mathcal{L}_{\text{KD}} = \alpha \, \mathcal{L}_{\text{CE}}(y, \hat{y}_{\text{student}}) + (1 - \alpha) \, T^2 \, D_{\text{KL}}(p_{\text{teacher}}^{(T)} \| p_{\text{student}}^{(T)})$$
 
 where $T$ is a temperature that softens the distributions.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a teacher and a student both guessing what word comes next in a sentence. The teacher is very sure — it says "cat" with 80%, "dog" with 10%, "bird" with 5%, and other words share the rest. The student is less sure. **Classic knowledge distillation** does two things at once: the first part **α · L_CE** says "match the correct answer exactly," and the second part **(1-α) · T² · D_KL** says "match the teacher's entire spread of guesses, not just the top one." The temperature **T** makes the teacher's guesses even softer — it spreads the probability more evenly so the student can learn from the teacher's uncertainty, not just its confidence. A high **T** means the student learns more from the teacher's "these words are somewhat plausible" signals.
 
 ### Reasoning Distillation (Hard Traces)
 

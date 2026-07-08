@@ -71,11 +71,17 @@ $$\tau_i = \theta_i - \theta_0$$
 
 where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a blank canvas (the **base model θ₀**) and two painters. Painter A adds blue strokes (the **code fine-tune**), making the canvas a coding model. Painter B adds red strokes (the **chat fine-tune**), making it a chat model. The **task vector τ** is just the difference — literally the paint that was added. If you look at the finished painting and subtract the blank canvas, what remains is the painter's contribution. That is **τ = θ_finetuned − θ_base**. This simple subtraction lets you isolate what each painter added, so you can later combine the blue strokes and red strokes onto one canvas.
+
 **Task addition**: Combine capabilities by adding task vectors:
 
 $$\theta_{\text{merged}} = \theta_0 + \alpha \sum_{i=1}^{N} \tau_i$$
 
 where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Continuing the painter metaphor: you have the blank canvas **θ₀** and two task vectors — **τ₁** (blue strokes for code) and **τ₂** (red strokes for chat). To merge them, you paint both sets of strokes onto the canvas. The **α** coefficient controls how heavily you apply each stroke — **α = 0.5** means half-intensity paint, which keeps the merged model from being overwhelmed by too much change at once. The formula says: start with the blank canvas, add up all the task vectors (scaled by **α**), and you get a merged model that has both code and chat ability. Too high an **α** and the colors become muddy; too low and nothing shows through.
 
 **Task negation**: Remove a capability by subtracting its task vector:
 
@@ -116,6 +122,9 @@ $$\tau_{\text{TIES}} = \text{Resolve}(\text{Elect}(\text{Trim}(\tau_1, \ldots, \
 $$\tau_{\text{DARE}} = \text{Rescale}(\text{Drop}(\tau, p))$$
 
 **Key insight**: Most parameter changes are redundant — the same capability can be achieved with many different weight configurations. Dropping random parameters barely hurts individual model quality but dramatically reduces interference during merging.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a painter's palette with 1,000 colors on it. Most of those colors are nearly identical — you have 50 shades of blue that all look the same. **DARE** is like randomly throwing away 90% of the paint blobs on the palette and then squeezing the remaining ones a bit harder (**rescale by 1/(1−p)**). Surprisingly, the painting looks almost identical because most of the thrown-away paint was redundant. The benefit: when you merge two painters' palettes, the surviving colors from each painter are less likely to clash. The **drop rate p** (typically 0.9, meaning 90% dropped) controls how aggressive the sparsification is. Drop too little and the palettes still fight; drop too much and you lose useful colors.
 
 **When to use**: When merging models with overlapping specializations. DARE's sparsification reduces conflicts.
 
