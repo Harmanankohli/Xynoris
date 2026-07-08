@@ -176,7 +176,7 @@ The trade-off is clear: attention is better at *verbatim recall* (finding the ex
 $$\theta_{t+1} = \theta_t - \eta \nabla_{\theta_t} \mathcal{L}_\text{self}(x_t; \theta_t)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're a student taking notes during a lecture. Each new slide **x_t** comes up. You compute how well your current notes **θ_t** explain the slide — that's the self-supervised loss **L_self**. The gradient **∇** tells you which direction to adjust your notes to understand this slide better. You nudge your notes by a small step **η** (the learning rate) in that direction, arriving at updated notes **θ_{t+1}**. After processing all slides, your notes have absorbed the lecture's content. Later questions can be answered from your updated notes without re-reading every slide — that's the efficiency win.
+    The key idea is that the model updates a small state as it reads, absorbing the sequence. You are a student taking notes during a lecture. Each new slide **x_t** appears; you check how well your current notes **θ_t** explain it via the self-supervised loss **L_self**. The gradient **∇** points the direction to adjust, and a small step **η** (learning rate) nudges your notes to **θ_{t+1}**. After all slides, your notes hold the lecture's content, so later questions are answered from the notes without re-reading every slide — that is the efficiency win.
 
 The model processes input $x_t$, computes a self-supervised loss, and takes a gradient step. The updated parameters $\theta_{t+1}$ incorporate information from $x_t$.
 
@@ -194,7 +194,7 @@ The model processes input $x_t$, computes a self-supervised loss, and takes a gr
 $$W_{t+1} = W_t - \eta \nabla_{W_t} \|x_t - W_t x_t\|^2$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The inner model is a simple linear layer **W** that tries to reconstruct the input: it maps **x_t** through **W** and back, getting **W x_t**. The reconstruction loss **‖x_t - W_t x_t‖²** measures how badly the reconstruction missed. The gradient tells you how to tweak **W** so the next reconstruction is closer. Each update **W_{t+1} = W_t - η∇** folds one more token's information into the weights. After processing the whole sequence, **W** is a compressed summary of all tokens — a lossy but constant-size memory. Unlike a KV cache that grows with sequence length, **W** stays the same size.
+    The inner model is a linear layer **W** that learns to reconstruct the input. It maps **x_t** through **W** and back to **W x_t**; the reconstruction loss **‖x_t − W_t x_t‖²** measures the miss. The gradient says how to tweak **W** so the next reconstruction is closer, and each update **W_{t+1} = W_t − η∇** folds one more token into the weights. After the whole sequence, **W** is a compressed, constant-size summary of all tokens — unlike a KV cache that grows with length, **W** stays fixed in size.
 
 For the linear variant, the loss is simply the reconstruction error of the input through the inner linear layer.
 
@@ -203,7 +203,7 @@ For the linear variant, the loss is simply the reconstruction error of the input
 $$\text{LinearAttn}(Q, K, V) \approx \phi(Q)(\phi(K)^T V)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Here's a surprising twist: TTT-Linear is secretly linear attention in disguise. Linear attention computes **φ(Q)(φ(K)ᵀ V)** — it multiplies transformed keys and values into a summary, then reads from that summary with queries. TTT-Linear's inner weights **W** accumulate the same kind of key-value outer product through gradient descent. When the learning rate approaches zero (continuous updates), the two produce identical outputs. The difference is perspective: linear attention sees it as matrix multiplication, TTT sees it as learning from data. This connection means TTT layers aren't just inspired by attention — they're a gradient-descent-flavored version of it.
+    The surprising twist is that TTT-Linear is linear attention wearing a learning costume. Linear attention computes **φ(Q)(φ(K)ᵀ V)** — it folds transformed keys and values into a summary, then reads from it with queries. TTT-Linear's inner weights **W** accumulate the same key-value outer product, but via gradient descent. As the learning rate approaches zero (continuous updates), the two give identical outputs. The difference is framing: linear attention sees matrix multiplication, TTT sees learning from data. So TTT layers are not merely inspired by attention — they are a gradient-descent-flavored version of it.
 
 ## Code Implementation
 

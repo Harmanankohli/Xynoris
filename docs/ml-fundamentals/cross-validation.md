@@ -94,17 +94,7 @@ Where:
 As $k$ decreases, $\rho$ increases (more overlap between training sets), reducing the variance benefit. As $k$ increases toward $n$, the first term shrinks but $\rho$ approaches 1.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You have 100 flashcards and want to estimate how well a student will do on a real exam
-    without showing them the actual test yet. Split the cards into **k** piles — say five.
-    Train on four piles, quiz on the remaining one, then rotate until every pile has been the
-    quiz pile once. The average score across the five rounds is the cross-validation estimate.
-    It is more reliable than a single trial because every card gets a turn in both the study
-    set and the test set. Pick **k** = 5 or 10 for a good balance: too few piles means each
-    training round is much smaller than the full set (higher bias), while too many piles
-    makes every round almost identical (less variance reduction, more compute). When you also
-    need to choose the best model settings, wrap a second loop inside the first — the outer
-    loop estimates performance and the inner loop picks hyperparameters, keeping the two
-    jobs separate so the estimate stays honest.
+    The plain goal is to estimate exam performance without ever peeking at the real test. You split the flashcards into **k** piles, study all but one, quiz on the held-out pile, then rotate until every pile has been the quiz once. Averaging the **k** quiz scores gives the cross-validation estimate, and it's honest because every card gets a turn in both the study set and the test set. Smaller **k** trains on less data (higher bias); larger **k** makes rounds nearly identical (less variance reduction, more compute), so **k** = 5 or 10 balances the two. When you also tune settings, nest a second loop: the outer loop measures performance while the inner loop picks hyperparameters, keeping the two jobs separate so the estimate stays unbiased.
 
 ## Code Implementation
 

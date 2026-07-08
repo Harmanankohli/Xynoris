@@ -61,7 +61,7 @@ $$P(\mathbf{y} | \mathbf{x}) = \frac{1}{Z(\mathbf{x})} \exp\left(\sum_{t=1}^{T} 
 - $Z(\mathbf{x})$: normalization constant (partition function)
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a detective connecting clues on a corkboard. Each clue is a **feature function** **f_k** — like "this word starts with a capital letter, so it's probably a name." Each clue gets a **weight** **λ_k** that says how much you trust it. The CRF doesn't just look at one clue at a time; it looks at the whole chain of labels together. The **Z(x)** at the bottom is like a scoreboard that rescales everything so the probabilities add up to 1. The CRF picks the label chain that scores highest across the entire sentence, learning rules like "a person-name tag should not suddenly be followed by a location tag."
+    The plain idea is to score whole label sequences, not single words, so the tags stay consistent. Picture a detective connecting clues on a corkboard. Each clue is a **feature function** **f_k** — say, "this word is capitalized, so it's probably a name" — and each gets a **weight** **λ_k** for how much to trust it. The CRF doesn't judge clues one at a time; it scores the entire chain of labels together, so a sensible chain beats a pile of individually plausible but inconsistent tags. The **Z(x)** term at the bottom is a normalizer that rescales all the scores into a proper probability that adds to 1. That is why the CRF can learn rules like "a person-name tag should not be followed by a location tag."
 
 The CRF models label transitions explicitly — it can learn that B-PER should not be followed by I-LOC, which a per-token classifier cannot.
 
@@ -79,7 +79,7 @@ $$E_{t, y_t} = W \cdot h_t + b_{y_t}$$
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a security guard scanning a line of people and shouting out what they look like — "person," "location," "organization." That shout is the **emission score** **E_{t, y_t}**. It comes from multiplying the person's description vector **h_t** (what the neural network figured out about that word) by a weight matrix **W**, then adding a label-specific bias **b_{y_t}**. A high emission score means the network thinks this word really looks like that particular label. But the CRF layer doesn't rely on these shouts alone — it also checks whether the sequence of shouts makes sense together.
+    The key idea is that before checking whether tags flow sensibly, the network first guesses each word's label on its own. Picture a security guard scanning a line of people and calling out what each looks like — "person," "location," "organization." That call-out is the **emission score** **E_{t, y_t}**. It comes from taking the word's description vector **h_t** (what the neural network learned about that word) and multiplying it by a weight matrix **W**, then adding a label-specific bias **b_{y_t}**. A high emission score means the network believes this word genuinely matches that label. The CRF layer won't trust these calls blindly, though — it also checks whether the resulting sequence of calls makes sense together.
 
 The CRF score for the entire sequence:
 
@@ -94,7 +94,7 @@ $$\mathcal{L} = -\log P(\mathbf{y} | \mathbf{x}) = -\text{score}(\mathbf{x}, \ma
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine scoring a relay race. Each runner gets points based on how well they run (**emission score** **E_{t, y_t}**) AND how smoothly they hand off the baton to the next runner (**transition score** **A_{y_{t-1}, y_t}**). The total **score** adds both up across the whole team. During training, the **loss** **L** pushes the correct label chain to score higher than every wrong chain. It's like saying "the real team should beat every possible lineup." The second term in the loss is a normalizer — it tallies up all the alternative lineups so the math stays balanced.
+    The plain idea is that a good label sequence earns points both for each individual tag and for the hand-offs between tags. Picture a relay race where each runner scores on how well they run (**emission score** **E_{t, y_t}**) and on how smoothly they pass the baton (**transition score** **A_{y_{t-1}, y_t}**); the total **score** adds both across the team. Training's **loss** **L** then pushes the correct chain to outscore every wrong chain — "the real team should beat every possible lineup." The second term in the loss is a normalizer that tallies up all the alternative lineups so the probabilities stay balanced.
 
 The partition function is computed efficiently with the forward algorithm (analogous to HMM).
 
@@ -110,7 +110,7 @@ $$P(y_t | \mathbf{x}) = \text{softmax}(W \cdot h_t^{\text{BERT}} + b)$$
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of BERT as a reading comprehension expert. It reads the whole sentence and gives you a rich description of each word — that's **h_t^{BERT}**. To decide the label, you multiply that description by a weight matrix **W**, add a bias **b**, and run **softmax** to turn the raw scores into probabilities that add up to 1. If the word "Apple" in "Apple released a phone" gets high probability for ORG, that's the model saying "I'm pretty confident this is an organization." The trick is using BERT's deep understanding of context — the same word in a different sentence might get a completely different label.
+    The key idea is to let a model that understands the whole sentence do the tagging, then convert its opinion into a probability per label. Think of BERT as a reading-comprehension expert: it reads the entire sentence and produces a rich description of each word, that's **h_t^{BERT}**. To pick a label, you multiply that description by a weight matrix **W**, add a bias **b**, and run **softmax** to turn the raw scores into probabilities summing to 1. So when "Apple" appears in "Apple released a phone" and gets a high ORG probability, the model is saying "I'm confident this is an organization." The power comes from BERT's sense of context — the same word in another sentence can land on a totally different label.
 
 **Key considerations:**
 - Use the first subword token's representation when a word is split into multiple subwords
@@ -127,7 +127,7 @@ $$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} E_{t, y_t} + \sum_{t=1}^
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a board game where you earn points two ways. First, each word you label earns **emission** points based on how well that label fits the word. Second, each transition between consecutive labels earns **transition** points — smooth handoffs like "start of a person name" → "continuation of a person name" earn big bonuses, while weird jumps like "organization" → "inside a date" get penalized. The total **score** is just both pots of points added up. The CRF picks the path through the board that maximizes this combined score.
+    The plain idea is that a label sequence is scored from two angles, and the best one wins. Picture a board game where you earn points two ways. Each word you label earns **emission** points for how well that label fits the word, and each step to the next label earns **transition** points — smooth hand-offs like "start of a person name" → "continuation of a person name" give big bonuses, while jarring jumps like "organization" → "inside a date" get penalized. The total **score** is just both pots added together, and the CRF chooses the path through the board that maximizes this combined score.
 
 The emission term scores individual token-label matches, while the transition term enforces label sequence constraints — for example, I-PER should never follow B-LOC.
 - $E_{t, y_t}$: emission score (how likely token $t$ has label $y_t$)

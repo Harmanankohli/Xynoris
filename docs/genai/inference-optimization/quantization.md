@@ -38,7 +38,7 @@ where $s$ is the **scale factor** and $z$ is the **zero-point**:
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a ruler that only has marks at whole numbers, but you want to measure something precise. The **scale** **s** tells you how many real units each mark represents, and the **zero-point** **z** lines up the ruler's zero with the smallest value you might see. Multiply a weight by **1/s**, round to the nearest mark, and you have compressed it from a high-precision float into a small integer — like turning a detailed sketch into a pixelated icon that still looks right from a distance.
+    The core idea is to map a continuous range onto a small set of integer marks using a scale and offset. Picture a ruler marked only at whole numbers, yet you must measure something precise. The **scale s** says how many real units each mark covers, and the **zero-point z** lines the ruler's zero up with the smallest value you expect. Divide a weight by **s**, round to the nearest mark, and you have compressed it from a high-precision float into a small integer — like turning a detailed sketch into a pixelated icon that still reads correctly from afar.
 
 **Dequantization** reverses the process.
 
@@ -117,7 +117,7 @@ SmoothQuant tackles a fundamental problem: activations have outlier channels (va
 $$Y = (X \cdot \text{diag}(s)^{-1}) \cdot (\text{diag}(s) \cdot W) = \hat{X} \cdot \hat{W}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine some students speak at normal volume while a few shout really loudly. A microphone set for average volume distorts the loud ones. **SmoothQuant** is like handing everyone a volume knob (**s**): it turns down the loud students (**activations**) and turns up the quiet ones (**weights**). Now everyone is in the same comfortable range, and the microphone can record everyone clearly — no clipping, no whispering.
+    The key idea is to move the hard part of quantization from the spiky activations onto the smoother weights. Imagine some students speaking at normal volume while a few shout 100× louder; a microphone set for average volume distorts the shouters. **SmoothQuant** hands everyone a volume knob **s**: it turns down the loud **activations** and turns up the quiet **weights**, so the equation **Y = X·diag(s)⁻¹ · diag(s)·W = X̂·Ŵ** keeps the product unchanged but brings everyone into a comfortable range the mic can record cleanly.
 
 The smoothing factor $s$ is chosen so that $\hat{X}$ and $\hat{W}$ have similar per-channel variance, making both easier to quantize. Result: W8A8 (8-bit weights AND activations) with minimal quality loss.
 
@@ -163,7 +163,7 @@ This shows MSE grows quadratically with scale — wider ranges mean more error, 
 $$\text{SQNR} = 10 \log_{10}\left(\frac{\mathbb{E}[x^2]}{\mathbb{E}[(x - \hat{x})^2]}\right) \approx 6.02b + 1.76 \text{ dB}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a radio signal. **SQNR** is like the signal strength above the static hiss. Every extra bit of precision adds about **6 dB** of clarity. Going from 16-bit (crystal clear) to 8-bit costs **48 dB** of clarity — that sounds huge, but for neural network weights the hiss is so quiet that you usually cannot hear the difference.
+    The idea is that more bits mean a cleaner signal above the quantization hiss. Think of a radio: **SQNR** is the signal strength above the static. Each extra bit of precision adds about **6 dB** of clarity, so dropping from 16-bit to 8-bit loses roughly **48 dB**. That sounds like a lot, but neural-net weights are robust — the hiss is so quiet that you usually can't hear the difference in practice.
 
 Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB of SQNR, but perceptual impact on LLM output is often negligible.
 

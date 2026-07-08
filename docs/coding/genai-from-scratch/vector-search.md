@@ -50,9 +50,7 @@ $$\text{cosine}(a, b) = \frac{a \cdot b}{\|a\| \cdot \|b\|}$$
 A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two arrows shot from the same point. **Cosine similarity** ignores how long each arrow is and only asks: "Do they point in the same direction?" If both arrows fly parallel, the score is **1**. If they're perpendicular (no overlap), it's **0**. If they point in opposite directions, it's **−1**.
-
-    You compute it by taking the dot product **a · b** (how much the arrows overlap) and dividing by the product of their lengths **‖a‖ · ‖b‖** to cancel out magnitude. That's why it's popular for text embeddings — a short sentence about cats and a long paragraph about cats both point in roughly the same "cat direction," so cosine similarity rates them as similar even though their vector lengths differ wildly.
+    Cosine similarity cares about direction, not length. Imagine two arrows fired from the same point: it ignores how long each arrow is and only asks whether they point the same way. If they fly parallel the score is **1**; if perpendicular, **0**; if opposite, **−1**. You get it by taking the dot product **a · b** — how much they overlap — and dividing by the product of their lengths **‖a‖ · ‖b‖**, which cancels out magnitude. That is why it suits text embeddings: a short sentence about cats and a long paragraph about cats both point in the same "cat direction," so cosine calls them similar despite very different lengths.
 
 **L2 distance:**
 
@@ -63,9 +61,7 @@ $$\text{L2}(a, b) = \sqrt{\sum_i (a_i - b_i)^2}$$
 This is the Euclidean distance from geometry, generalized to d dimensions.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Drop two pins on a map and pull a tape measure between them — that's **L2 distance**. You subtract each coordinate, square the difference, sum them all up, and take the square root. It tells you the actual physical gap between two points.
-
-    Unlike cosine similarity, L2 cares about *where* the points are, not just which way they face. Two embeddings that are far apart in space but point in the same direction will have low cosine similarity but high L2 distance. Choosing between them depends on whether your task cares about direction (semantic similarity) or absolute position (clustering in embedding space).
+    L2 distance is the straight-line gap between two points. Drop two pins on a map and pull a tape measure between them — that is the **L2 distance**. Subtract each coordinate, square the difference, sum them all, and take the square root: **√Σ_i (a_i − b_i)²**. Unlike cosine, L2 cares about where the points physically sit, not only which way they face. Two embeddings far apart in space but pointing the same direction can have high L2 distance yet high cosine similarity, so the choice depends on whether your task cares about direction (meaning) or absolute position (clustering in space).
 
 **LSH hash function:**
 
@@ -76,9 +72,7 @@ $$h(v) = \text{sign}(r \cdot v)$$
 where $r$ is a random hyperplane normal. Positive means one side of the hyperplane; negative means the other.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine shining a flashlight straight down from above onto a flat sheet of paper with dots (your vectors). The flashlight's beam edge is a **random hyperplane** **r**. Dots that fall in the light get a **1**; dots in shadow get a **0**. Do this with many flashlights at different angles and each dot gets a binary code — its **hash**.
-
-    Two dots that are close together will likely land on the same side of most beams, so they share a similar hash. During search, you only compare the query against dots in the same hash bucket, dramatically narrowing the search space.
+    LSH labels nearby vectors with the same code so you can skip comparing distant ones. Picture shining a flashlight straight down on a sheet of paper dotted with your vectors; the beam's edge is a **random hyperplane** **r**. Dots in the light get a **1**, dots in shadow get a **0**. Repeat with many flashlights at different angles and each dot earns a binary code — its **hash h(v) = sign(r · v)**. Close dots land on the same side of most beams, so they share a hash. At search time you only compare against dots in the matching bucket, slashing the work.
 
 **HNSW search:** Greedy beam search through layers, expanding neighbors at each layer.
 

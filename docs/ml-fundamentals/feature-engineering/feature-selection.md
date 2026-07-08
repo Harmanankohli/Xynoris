@@ -74,14 +74,7 @@ $$L_{\text{lasso}} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{p} 
    - The L1 penalty shrinks some $\beta_j$ to exactly zero, performing feature selection.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You have a hundred ingredients on a kitchen counter and want to find the five that
-    actually affect the taste of your soup. **Pearson correlation** checks if each ingredient
-    moves in lockstep with the taste — but it only catches straight-line relationships, so it
-    misses a spice whose effect curves. **Mutual information** catches any pattern, straight
-    or bent, by measuring how much knowing the spice narrows your guess about the taste.
-    **Lasso (L1)** goes further: it trains a model with a penalty **λ** on the absolute size
-    of every coefficient **β**, squeezing the useless ingredients' coefficients all the way to
-    zero. The result is a short list of features that genuinely matter.
+    The plain aim is to keep the few ingredients that actually change the flavor and drop the rest. **Pearson correlation** checks whether each ingredient moves in lockstep with the taste — but it only catches straight-line relationships, so it misses a spice whose effect curves. **Mutual information** catches any pattern, bent or straight, by measuring how much knowing the spice narrows your guess about the taste. **Lasso (L1)** goes furthest: it trains a model with a penalty **λ** on the absolute size of every coefficient **β**, squeezing the useless ones all the way to zero. The payoff is a short, trustworthy list of features that genuinely matter.
 
 4. **Gini Importance (for a single split):**
 $$\Delta G = G_{\text{parent}} - \frac{n_{\text{left}}}{n} G_{\text{left}} - \frac{n_{\text{right}}}{n} G_{\text{right}}$$

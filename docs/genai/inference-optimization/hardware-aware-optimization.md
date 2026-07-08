@@ -41,7 +41,7 @@ $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes moved}}$$
 When intensity is low (decode: ~1-2 FLOP/byte), you're on the memory-bound slope. When high (prefill: >100 FLOP/byte), you approach the compute-bound plateau.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a workshop where a craftsman does useful work (**FLOPs**) and frequently walks to the supply shelf to fetch materials (**bytes moved**). **Arithmetic intensity** is how many cuts she makes per trip. If she makes just one cut per trip, she spends all her time walking — that is **memory-bound** (decode). If she makes hundreds of cuts per trip, the walking is negligible — that is **compute-bound** (prefill). The GPU's ridge point is the magic ratio where the walking time equals the working time; below it, adding a faster shelf (**more bandwidth**) helps more than adding a sharper saw (**more FLOPS**).
+    The key idea is that performance is limited by whichever resource you run out of first — compute or memory bandwidth. Imagine a craftsman who does useful cuts (**FLOPs**) but must walk to the supply shelf for materials (**bytes moved**). **Arithmetic intensity** is how many cuts she makes per trip. One cut per trip means she is always walking — that is **memory-bound** (decode). Hundreds of cuts per trip means walking is negligible — that is **compute-bound** (prefill). The GPU's ridge point is the ratio where walking time equals cutting time; below it, a faster shelf (**more bandwidth**) helps more than a sharper saw (**more FLOPS**).
 
 ```mermaid
 graph TD

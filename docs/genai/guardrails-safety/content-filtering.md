@@ -168,7 +168,7 @@ $$\text{allow}(x) = \bigwedge_{i=1}^{K} P(\text{violation}_i | x) < \tau_i$$
 An output is allowed only when every policy classifier scores below its threshold. This gives you independent control over each content dimension.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a security checkpoint where your bag is scanned for different threats — weapons, drugs, explosives. Each scanner has its own sensitivity threshold **τ_i**. The bag passes the checkpoint only if **every** scanner says "no violation found." That is what the formula says: the AND symbol **∧** means all K classifiers must agree the output is safe. If the toxicity scanner says 0.3 (below threshold 0.5) and the PII scanner says 0.1 (below threshold 0.4), the output is allowed. But if even one scanner flags a violation above its threshold — say the bias classifier scores 0.9 — the whole output is blocked. Each dimension is checked independently, giving you granular control.
+    The idea is to allow an output only if it clears every policy check. Picture a security checkpoint where your bag passes through several scanners — weapons, drugs, explosives — each with its own sensitivity τ_i. The bag is allowed only if every scanner reports 'no violation', which is what the AND symbol ∧ means: all K classifiers must agree the text is safe. If the toxicity scanner says 0.3 (under its 0.5 threshold) and the PII scanner says 0.1 (under 0.4), the output passes. But if even one scanner — say the bias classifier at 0.9 — crosses its threshold, the whole output is blocked. Checking each dimension independently gives you fine-grained control.
 
 ### 6. Cascade Architecture
 

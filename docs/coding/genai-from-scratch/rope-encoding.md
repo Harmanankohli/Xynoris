@@ -34,9 +34,7 @@ For a 2D vector $[x_1, x_2]$ at position $m$, RoPE applies:
 $$R_m \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a tiny arrow pinned to a board at position **m**. Normally the arrow points in some direction (that's your vector **x**). RoPE spins the arrow by an angle **m·θ** — the further along the sequence you are, the more it spins. The rotation matrix **R_m** is a standard "spinner": the top row uses **cos** and **−sin** to compute the new horizontal coordinate, and the bottom row uses **sin** and **cos** for the new vertical coordinate.
-
-    By rotating every dimension pair by a different angle (see next section), RoPE gives each position a unique "spin fingerprint" without changing the vector's length. When two tokens later compare their rotated vectors via dot product, only the *difference* in their spins matters — which is exactly the relative distance between them.
+    RoPE's basic move is a spin: it turns each vector by an angle set by its position. Picture a tiny arrow pinned to a board at position **m**; the arrow starts along your vector **x**, then RoPE spins it by the angle **m·θ** — the further along the sequence, the more it turns. The rotation matrix **R_m** is the standard 2D spinner: its top row uses **cos(mθ)** and **−sin(mθ)** for the new horizontal part, and its bottom row uses **sin(mθ)** and **cos(mθ)** for the new vertical part. Spinning every dimension pair while keeping the vector's length unchanged gives each position a unique spin fingerprint. When two tokens later compare their spun vectors by dot product, only the *difference* in their spins matters — which is exactly their relative distance.
 
 The rotation matrix pairs dimensions and rotates them by $m\theta$.
 
@@ -77,11 +75,7 @@ $$f(x, m) = x \cdot e^{im\theta}$$
 treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \cdot j$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of each dimension pair in a query or key as a tiny clock hand. **RoPE** rotates the hand by an angle that depends on the token's position **m** and a base frequency **θ_i**. Low-index pairs spin fast (like a second hand), high-index pairs spin slowly (like an hour hand). Together they give each position a unique "time signature."
-
-    The frequency **θ_i = base^{-2i/d}** creates a geometric spread from fast to slow. With **base = 10000**, the slowest pair completes one full rotation over roughly 10,000 positions — plenty of room for long sequences.
-
-    When you compute the dot product of two rotated vectors **(R_m q)^T (R_n k)**, all the absolute rotations cancel except the *difference* **n − m**. So the attention score naturally encodes relative distance without any extra position bias — that's the key property that makes RoPE so elegant.
+    RoPE makes position *relative* for free. Think of each dimension pair in a query or key as a little clock hand; **RoPE** rotates the hand by an angle tied to the token's position **m** and a base frequency **θ_i** — low-index pairs spin fast, high-index pairs spin slowly, together giving each position a unique time signature. The frequency **θ_i = base^{−2i/d}** spreads these speeds geometrically; with **base = 10000**, the slowest pair needs about 10,000 positions for one full turn. When you take the dot product **(R_m q)^T (R_n k)**, every absolute spin cancels except the *difference* **n − m**, so the attention score naturally encodes relative distance — no extra position bias needed.
 
 ## Code Implementation
 
@@ -311,9 +305,7 @@ The imaginary part follows the same structure with swapped signs:
 $$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Instead of writing the rotation as a 2×2 matrix on every pair, you can treat each pair **(x_{2i}, x_{2i+1})** as a single complex number **z**. Multiplying by **e^{imθ_i}** — which is just **cos + j·sin** — rotates the complex number by angle **m·θ_i** in one step.
-
-    The expanded form shows exactly what happens inside that multiplication. The real part **Re(z')** matches the top row of the 2×2 rotation matrix: **x_{2i}·cos − x_{2i+1}·sin**. The imaginary part **Im(z')** matches the bottom row: **x_{2i}·sin + x_{2i+1}·cos**. Same rotation, same result — just written in more compact complex notation.
+    The same rotation can be written more compactly with complex numbers. Treat each pair **(x_{2i}, x_{2i+1})** as a single complex number **z**; multiplying by **e^{imθ_i}** — which is just **cos(mθ_i) + j·sin(mθ_i)** — rotates that number by angle **m·θ_i** in one step. Expanding shows it is identical to the 2×2 matrix: the real part **Re(z')** is **x_{2i}·cos − x_{2i+1}·sin** (the top row), and the imaginary part **Im(z')** is **x_{2i}·sin + x_{2i+1}·cos** (the bottom row). Same rotation, same result, just tidier notation that libraries like PyTorch actually use.
 
 This matches the matrix rotation exactly.
 

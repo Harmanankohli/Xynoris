@@ -197,7 +197,7 @@ $$
 $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a librarian who pulls **5** books off the shelf to answer your question, but only reads from **2** of them. That's a utilization of **2/5 = 40%** — they wasted effort hauling **3** unused books. **utilization** is the ratio of **docs cited** (books actually quoted in the answer) to **docs retrieved** (books pulled from the shelf). A high number means the librarian picked well; a low number means they're grabbing too many books and mostly ignoring them.
+    Utilization measures whether the documents a system pulls are actually used. Picture a librarian pulling 5 books to answer you but only quoting 2. That's 40% utilization — effort wasted hauling 3 unused books. Utilization is the ratio of docs cited (books quoted in the answer) to docs retrieved (books pulled). A high number means the librarian chose well; a low number means they grab too many and ignore most. It's a quick signal of retrieval precision in production RAG.
 
 ### Retrieval Decision Quality
 
@@ -224,7 +224,7 @@ $$
 $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two vending machines. Machine A costs **0.20** per soda and gets your order right **95%** of the time. Machine B costs **0.02** but only gets it right **80%** of the time. **cost per correct answer** divides what you pay per attempt (**average cost per query**) by how often it succeeds (**accuracy**). Machine A gives **0.20 / 0.95 ≈ 0.21** per correctly delivered soda, while Machine B gives **0.02 / 0.80 ≈ 0.025** — but you waste a lot of spilled sodas. The formula helps you decide which machine is actually cheaper when mistakes have consequences.
+    Cost per correct answer prices each successful result, not each attempt. Imagine two vending machines: A costs 0.20 and is right 95% of the time; B costs 0.02 but is right only 80%. Cost per correct answer divides cost per attempt (average cost per query) by accuracy. Machine A yields 0.20 / 0.95 ≈ 0.21 per correctly delivered soda; B yields 0.02 / 0.80 ≈ 0.025 — cheaper per success, but with more wasted attempts. The formula helps you pick the machine that's actually cheaper once mistakes have consequences.
 
 For high-stakes domains (healthcare, finance), paying 10x more for 15% higher accuracy is easily justified. For a chatbot answering HR FAQs, it's not.
 

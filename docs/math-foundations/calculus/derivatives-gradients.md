@@ -31,16 +31,15 @@ $$
 Geometrically, this is the slope of the tangent line to the curve at $(x, f(x))$. It tells you the instantaneous rate of change.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a rollercoaster. **x** is your position along the track, and **f(x)** is your
-    height at that position — the output of whatever formula you are studying. Take one tiny
-    step of size **h** further along the track; your new height is **f(x + h)**. Subtract
-    the old height to get **f(x+h) − f(x)**: how much you rose or fell. Divide that by **h**
-    (rise ÷ run) and you get the average slope over that tiny stretch. Now imagine shrinking
-    **h** smaller and smaller — a metre, then a centimetre, then a hair's width, then
-    infinitely small. The slope stops jittering and settles on one exact number. That settled
-    number is the derivative **f′(x)**: the perfect steepness at exactly one point on the
-    rollercoaster, not averaged over any stretch at all. Machines use this to know precisely
-    which direction makes their output go up or down so they can adjust their settings.
+    A derivative is just a speedometer for a formula: it tells you how fast the output is
+    changing right now, at one exact spot. Picture a rollercoaster car at position **x**; its
+    height is **f(x)**. Nudge it forward by a tiny amount **h** so it reaches **x + h**, and
+    its new height is **f(x + h)**. The difference **f(x+h) − f(x)** is how much it rose or
+    fell, and dividing by **h** (rise ÷ run) gives the *average* steepness over that little
+    stretch. Now shrink **h** to a hair, then smaller than anything: the average steepness
+    stops wiggling and settles on one number — the derivative **f′(x)**. That is the true
+    steepness at a single point, not averaged over any distance. A computer reads this
+    speedometer to learn which tiny step makes its answer better or worse.
 
 ### Partial Derivatives
 
@@ -53,15 +52,15 @@ $$
 Each partial derivative captures how $f$ changes when you wiggle exactly one input.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a pizza whose tastiness **f** depends on several ingredients: flour **x₁**, sauce
-    **x₂**, cheese **x₃**, and so on — all collected into **x** (a list of amounts). A partial
-    derivative **∂f/∂xᵢ** asks one specific question: "if I add just a tiny extra pinch **h**
-    of ingredient **xᵢ** — keeping every other ingredient exactly the same — how much does the
-    taste change?" You measure the taste difference **f(…xᵢ+h…) − f(…xᵢ…)**, then divide by
-    **h** to get "taste change per unit of that ingredient." A big result means that ingredient
-    is powerful; a small result means it barely matters. The subscript **i** just picks which
-    ingredient you are testing — run the same experiment for every ingredient in turn and you
-    have the full picture of which dial to turn for the biggest improvement.
+    A partial derivative asks a very narrow question: "if I touch *only one* knob and leave
+    every other knob alone, how does the result move?" Take a pizza whose tastiness **f**
+    depends on flour **x₁**, sauce **x₂**, cheese **x₃**, … all bundled into the list **x**.
+    The partial **∂f/∂xᵢ** means: add one tiny extra pinch **h** of just ingredient **xᵢ**,
+    measure the taste difference **f(…xᵢ+h…) − f(…xᵢ…)**, and divide by **h** to get "taste
+    change per pinch of this one ingredient." A big number means that ingredient is a powerful
+    lever; near zero means it barely matters. The subscript **i** just says which knob you
+    turned. Do this for every ingredient in turn and you learn exactly which dial to twist for
+    the biggest improvement — without disturbing the others.
 
 ### The Gradient Vector
 
@@ -72,15 +71,15 @@ $$
 $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Going back to the pizza: you've now tested every ingredient separately and written down
-    "how much does the taste improve per extra gram?" for each one. The gradient **∇f(x)** is
-    just that list bundled into a single arrow. Each slot in the list is one partial derivative
-    **∂f/∂xᵢ** — one ingredient's taste-change score. The ingredient with the biggest number
-    in the list swings the taste the most; the one with near-zero barely matters. Crucially,
-    the gradient arrow *points in the direction of fastest improvement*: follow it and the
-    pizza gets tastier as quickly as possible. Gradient descent does the opposite — it follows
-    the *negative* gradient, going downhill on the loss landscape, because we want to shrink
-    mistakes, not grow them.
+    You've now tested every ingredient separately and written down "taste change per extra
+    gram" for each — that list of numbers *is* the gradient **∇f(x)**, bundled into one arrow.
+    Each slot is one partial derivative **∂f/∂xᵢ**, the lever-strength of a single ingredient.
+    The biggest number points at the ingredient that swings the taste the most; a near-zero
+    slot means that ingredient is irrelevant right now. The key trick: an arrow built this way
+    automatically points in the direction of *fastest* improvement, so if you follow it the
+    pizza gets tastier as quickly as possible. Gradient descent simply follows the *negative*
+    gradient — downhill on the mistake landscape — because we want to shrink errors, not grow
+    them.
 
 Key properties:
 
@@ -99,16 +98,15 @@ $$
 where $\theta$ is the angle between $\nabla f$ and $\mathbf{u}$. This is maximized when $\mathbf{u}$ aligns with $\nabla f$ (steepest ascent) and minimized when $\mathbf{u} = -\nabla f / \|\nabla f\|$ (steepest descent — the direction gradient descent uses).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The gradient told you the steepest uphill direction. But what if you want to walk at an
-    angle — not straight up, but diagonally? **u** is the direction you choose, written as a
-    unit arrow (always length 1 so it only encodes *which way*, not *how far*). The dot product
-    **∇f(x) · u** measures how much of the gradient's uphill force lines up with your chosen
-    direction. **cos θ** is the alignment factor, where **θ** is the angle between the gradient
-    and **u**. When **θ = 0** (you walk exactly uphill), cos θ = 1 — you feel the full slope.
-    When **θ = 90°** (you walk sideways along a contour line), cos θ = 0 — perfectly flat
-    underfoot. When **θ = 180°** (you walk downhill), cos θ = −1 — steepest descent.
-    Gradient descent deliberately picks **θ = 180°** every step, because walking downhill
-    on the loss landscape means reducing mistakes.
+    The gradient points straight uphill, but usually you just want to know: "if I step in *this*
+    direction instead, how fast do I go up?" That chosen direction is **u**, written as a unit
+    arrow of length 1 so it only says *which way*, not how far. The dot product **∇f(x) · u**
+    measures how much of the gradient's push lines up with your step, and **cos θ** is exactly
+    that alignment, where **θ** is the angle between the gradient and **u**. Walk perfectly
+    uphill (**θ = 0**, cos θ = 1) and you feel the full slope; walk sideways along a contour
+    (**θ = 90°**, cos θ = 0) and it's dead flat; walk downhill (**θ = 180°**, cos θ = −1) and
+    you drop as fast as possible. Gradient descent just picks **θ = 180°** every step, because
+    stepping downhill on the loss landscape is how you shrink mistakes.
 
 ### Chain Rule (Single Variable)
 
@@ -127,16 +125,15 @@ $$
 This product structure is where vanishing and exploding gradients come from — multiplying many derivatives together compounds the scaling.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Suppose **x** is how hard you pedal a bike, **g(x)** is the chain speed that pedalling
-    produces, and **y = f(g(x))** is your actual road speed — a function of a function. If
-    you pedal just a tiny bit harder (increase **x** by a sliver), the chain speeds up by
-    **dg/dx** for each unit of extra pedalling. Then for each unit the chain speeds up, your
-    road speed changes by **dy/dg**. The chain rule multiplies these two rates: pedal harder
-    → chain faster (rate **dg/dx**), chain faster → road faster (rate **dy/dg**). Multiplied
-    together they give the total road-speed change per pedal effort. Stack ten layers of this
-    — ten functions nested inside each other, like in a deep neural network — and you multiply
-    ten rates. If any single rate is less than 1 (a saturating activation, for example) the
-    whole product shrinks toward zero. That's exactly where vanishing gradients come from.
+    The chain rule is how you "pass the blame" through a chain of causes. Say **x** is how hard
+    you pedal, **g(x)** is how fast the chain turns, and **y = f(g(x))** is your road speed —
+    a result built on a result. Pedal a hair harder and the chain speeds up by **dg/dx** per
+    unit of pedalling; each unit the chain speeds up pushes your road speed by **dy/dg**. The
+    total effect of pedalling on road speed is just those two rates multiplied: pedal → chain
+    (rate **dg/dx**) → road (rate **dy/dg**), so **dy/dx = dy/dg · dg/dx**. Stack ten such
+    layers, as a deep network does, and you multiply ten rates. If even one rate is below 1 —
+    a saturating activation, say — the whole product is dragged toward zero, which is precisely
+    how vanishing gradients appear.
 
 ### Multivariate Chain Rule
 
@@ -157,16 +154,15 @@ $$
 These three identities are the workhorse equations of backpropagation.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Now imagine **xⱼ** is one volume dial on a mixing board that feeds into *several* speakers
-    at once — **z₁, z₂, z₃, …** Turning the dial changes every speaker. The final sound quality
-    is **L**. To find the total effect of the dial on quality, you must add up every path:
-    dial → speaker 1 → quality, *plus* dial → speaker 2 → quality, *plus* every other path.
-    Each path contributes **∂L/∂zᵢ** (how much quality depends on speaker **i**) times
-    **∂zᵢ/∂xⱼ** (how much speaker **i** depends on the dial). The Greek **Σ** just means "add
-    up all those products." In a neural network, one weight **xⱼ** typically feeds into many
-    neurons (**zᵢ**), so the multivariate chain rule automatically accounts for every path blame
-    can travel. The three matrix formulas that follow — for **∂L/∂x**, **∂L/∂W**, and
-    **∂L/∂b** — are compact shorthand for doing all those sums at once across every element.
+    When one cause feeds *many* effects, its total blame is the sum of all the paths it travels.
+    Let **xⱼ** be one volume dial on a mixing board wired into several speakers **z₁, z₂, z₃, …**,
+    and let **L** be the final sound quality. To find how much the dial hurts quality, add up
+    every route: dial → speaker 1 → quality, *plus* dial → speaker 2 → quality, and so on.
+    Each route contributes **∂L/∂zᵢ** (how much quality leans on speaker **i**) times
+    **∂zᵢ/∂xⱼ** (how much that speaker leans on the dial); the Greek **Σ** is just "add them
+    all up." In a network one weight **xⱼ** really does fan out to many neurons **zᵢ**, so this
+    sum catches every path blame can take. The three matrix formulas — **∂L/∂x**, **∂L/∂W**,
+    **∂L/∂b** — are the same sums done all at once, neatly, across every element.
 
 ### Gradient of MSE Loss
 
@@ -185,16 +181,16 @@ $$
 The same chain-rule decomposition works for cross-entropy loss, but with a different local derivative at the output.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **L** is the overall wrongness score — bigger means more mistakes. **ŷᵢ** is what the model
-    guessed for training example **i**, and **yᵢ** is the correct answer. The first formula,
-    **∂L/∂ŷᵢ = (2/n)(ŷᵢ − yᵢ)**, reads: the blame for example **i** is proportional to how
-    far off the guess was. If the model guessed 8 and the answer is 10, the gap is −2, so the
-    gradient pushes the model to predict higher. If the gap is −0.01 the push is tiny — almost
-    no correction needed. The **2** comes from the power-rule derivative of the square (the
-    square is what makes big mistakes hurt much more than small ones), and dividing by **n**
-    keeps the blame from growing with dataset size. The second formula, **∂L/∂w = (2/n)Xᵀ(ŷ−y)**,
-    stacks all per-example blame signals and asks "which weight **w** caused which mistakes?" —
-    the matrix **X** routes each example's blame back to the weights that produced it.
+    **L** is the total wrongness score, and the goal is to shrink it. For example **i**, the
+    model guessed **ŷᵢ** but the truth was **yᵢ**, so the gap **ŷᵢ − yᵢ** is how far off it was.
+    The first formula, **∂L/∂ŷᵢ = (2/n)(ŷᵢ − yᵢ)**, says the blame for that example is simply
+    proportional to its error: guess 8 when the answer is 10 and the push is −2 (nudge the
+    guess up); an error of −0.01 barely moves anything. The **2** is just the power-rule
+    leftover from squaring the error — squaring is what makes big mistakes hurt far more than
+    small ones — and dividing by **n** keeps the score fair no matter how many examples you
+    train on. The second formula, **∂L/∂w = (2/n)Xᵀ(ŷ−y)**, gathers every example's blame and
+    routes it back to the specific weights **w** that caused it, with **X** deciding who gets
+    how much.
 
 ### Gradient of Cross-Entropy Loss
 
@@ -207,17 +203,15 @@ $$
 This elegant result — identical in form to MSE on the logits — arises because $\sigma'(z) = \sigma(z)(1-\sigma(z))$ cancels the denominators exactly.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Cross-entropy is used for yes/no decisions — "is this email spam?" **yᵢ** is the true
-    label: 1 means yes, 0 means no. **σ(zᵢ)** — also called **ŷᵢ** — is the model's
-    confidence: a number between 0 and 1, where 0.9 means "90% sure it's spam." The gradient
-    **∂L/∂zᵢ = (1/n)(ŷᵢ − yᵢ)** is beautifully simple: *your confidence minus the truth*.
-    If the model said 0.9 but the answer was 0 (not spam), the gradient is +0.9/n — a large
-    push to reduce that over-confidence. If the model said 0.2 but the answer was 1 (it was
-    spam), the gradient is −0.8/n — a large push to be more confident. Small mistakes produce
-    small nudges; big confident mistakes produce big nudges. The reason it looks so clean is
-    that the sigmoid function's own messiness cancels perfectly with the log-derivative of
-    cross-entropy, leaving just this one subtraction — which is why cross-entropy + sigmoid
-    is the standard combination for classification.
+    Cross-entropy is the loss for yes/no calls like "is this email spam?" The truth **yᵢ** is
+    1 for yes, 0 for no, and the model's confidence **σ(zᵢ)** — also written **ŷᵢ** — is a
+    number between 0 and 1 (0.9 means "90% sure"). The gradient **∂L/∂zᵢ = (1/n)(ŷᵢ − yᵢ)** is
+    almost too neat: it is simply *your confidence minus the truth*. Guess 0.9 when the answer
+    was 0, and you get a big +0.9/n shove to dial that over-confidence down; guess 0.2 when it
+    was really 1, and a −0.8/n shove tells you to be more confident. Confident mistakes get big
+    corrections, tiny mistakes get tiny ones. It looks this clean only because the sigmoid's own
+    derivative cancels exactly with the log-derivative of cross-entropy — leaving one lone
+    subtraction, which is why this pair is the default for classification.
 
 ## Visual Explanation
 

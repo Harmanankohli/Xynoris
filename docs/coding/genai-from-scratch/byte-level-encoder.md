@@ -43,11 +43,7 @@ where $p_i(b)$ is the probability of byte value $b$ in the window centered at po
 A high-entropy regions means the bytes are diverse (low predictability). Low entropy means bytes are repetitive (high predictability).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine reading a sentence where each letter is a **byte**. If you look at a small window of letters around one spot and they're all the same — "AAAAA" — there's nothing surprising, so the **entropy** **H(i)** is near zero. If the window mixes lots of different letters, entropy is high.
-
-    Now slide that window across the sentence. Where the entropy suddenly jumps — one moment predictable, next moment chaotic — that's a **Δ H(i)** spike. You place a patch boundary there, like cutting a rope at a knot. The idea is simple: keep predictable stretches together and split where the byte pattern shifts.
-
-    Each resulting patch has a different length, but a neural network needs fixed-size inputs. So you look up a learned vector for each byte, average them (**pool**), and run them through a small **MLP** to get one fixed **embedding** of size **d**. The result is a sequence of equal-width embeddings that still respects the natural structure of the data.
+    Entropy measures how unpredictable the bytes are in a small window around each position. If a window is all the same byte — say "AAAAA" — there is nothing to be surprised by, so the **entropy H(i)** sits near zero. A window mixing many different bytes has high entropy instead. Now slide that window along the text; wherever **H(i)** jumps from calm to chaotic you get a **Δ H(i)** spike, the natural place to cut, like slicing a rope at a knot. The rule is to keep predictable stretches intact and split only where the byte pattern shifts. Those variable-length patches still need fixed-size inputs, so you average the learned per-byte vectors (**pool**) and feed them through a small **MLP** to produce one fixed **embedding** of size **d**.
 
 ### Entropy Change Signal
 
@@ -58,7 +54,7 @@ $$\Delta H(i) = |H(i) - H(i-1)|$$
 When $\Delta H(i)$ exceeds a threshold $\tau$, we place a patch boundary. This signals a transition between different byte distributions — exactly where BPE would place a token boundary.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a tape recorder playing a song. Most of the time the volume stays steady — that's low **Δ H(i)**. But when the music switches from quiet verse to loud chorus, the volume jumps suddenly. You'd mark that jump as a section break. Entropy patching does the same thing with byte sequences: a sharp change in unpredictability means you've crossed from one "region" (like HTML tags) into another (like plain text), so you draw a boundary line.
+    The boundary detector fires wherever unpredictability changes sharply. If the entropy stays steady through a stretch of text — low **Δ H(i)** — nothing happens, but the moment it jumps you mark a section break. It is like crossing from one kind of material into another: you have moved from a region of one byte distribution, such as HTML tags, into a different one, such as plain text. Drawing the cut there mirrors where BPE would also place a boundary, and the threshold **τ** decides how large a jump counts.
 
 ### Variable-Length to Fixed Embedding
 
@@ -69,7 +65,7 @@ $$\text{embedding} = \text{MLP}(\text{pool}(\text{byte\_embedding}(p_1), \ldots,
 where $\text{pool}$ is mean pooling over byte positions, and the MLP projects to dimension $d$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You have a handful of colored marbles of different sizes — that's your variable-length patch. You melt them all down and take the average color (**mean pooling**), giving you one consistent "color" no matter how many marbles you started with. Then you run that color through a paint mixer (**MLP**) that outputs exactly **d** paint tubes. Every patch, short or long, ends up as the same number of tubes, ready for the next stage of the model.
+    The job is to turn patches of any length into one same-size vector. Start with the per-byte vectors of the patch and squash them into a single vector by averaging across positions (**mean pooling**), so a short patch and a long one both collapse to the same summary. That summary then runs through the **MLP**, which projects it to exactly **d** dimensions. No matter how many bytes the patch held, it exits as one fixed-width **embedding** ready for the next stage.
 
 ## Code Implementation
 

@@ -41,7 +41,7 @@ $$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau)}{\
 where $\mathbf{d}^+$ is a positive (relevant) document, $\mathbf{d}_j^-$ are negatives, and $\tau$ is a temperature parameter.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine hanging pictures on a gallery wall. You want paintings about dogs near each other and paintings about space far apart. **Contrastive learning** trains the embedding model by showing it pairs: "this caption matches this photo" (pull them close) and "this caption does NOT match that photo" (push them apart). The **temperature τ** is like how picky the curator is — a low temperature makes the model very strict about which pairs match, while a high temperature lets it be more relaxed. After training, every text and document has a spot on the wall that reflects its meaning.
+    An embedding model learns where each text belongs by studying pairs it should and shouldn't match. Picture a gallery wall where paintings about dogs sit near each other and space paintings sit far away. **Contrastive learning** shows the model a matching pair — query **q** and a relevant document **d+** — and pulls them together, while pushing **q** away from wrong documents **d−**. The **temperature τ** controls how picky that curator is: low **τ** demands tight, strict clusters, high **τ** lets matches spread out. After training, every text has a wall position that reflects its meaning.
 
 Modern models (e.g., E5, GTE, BGE) use **instruction-tuned embeddings**: the input is prefixed with a task instruction like `"query: "` or `"passage: "` to improve task-specific performance.
 

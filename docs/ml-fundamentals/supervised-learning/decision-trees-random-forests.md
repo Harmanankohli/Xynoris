@@ -40,7 +40,7 @@ where $p_k$ is the proportion of class $k$ in the node.
 For regression, the impurity measure is typically MSE: $\frac{1}{m}\sum(y_i - \bar{y})^2$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a stack of index cards, each with a row of data. The tree builder is like a librarian who keeps splitting the stack in two: "income above 50K goes left, below goes right." At each split, it picks the feature **j** and threshold **t** that make the two resulting piles as "pure" as possible. Purity is measured two ways: **Gini** asks "how mixed is this pile?" — a pile with only one class scores zero, a perfectly split pile scores higher. **Entropy** does the same job using information theory's language. The tree keeps splitting until every card is sorted into a leaf, then each leaf votes on the answer.
+    The plain idea is sorting data into ever-purer piles. Picture a stack of index cards, each a row; the tree builder is a librarian who keeps splitting it in two — 'income above 50K goes left, below goes right.' At each split it picks the feature **j** and threshold **t** that make the two resulting piles as 'pure' as possible. Purity is measured two ways: **Gini** asks how mixed the pile is (a one-class pile scores zero), and **Entropy** does the same job in information theory's language. The tree keeps splitting until every card reaches a leaf, and each leaf votes on the answer.
 
 **Stopping Criteria:**
 - Maximum depth reached
@@ -72,7 +72,7 @@ Random Forests build on decision trees with two key sources of randomness:
 $$\hat{y}_{\text{forest}} = \frac{1}{T} \sum_{t=1}^{T} \hat{y}_t$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Now imagine 100 librarians each building their own tree, but each one only sees a random shuffled copy of the cards and a random subset of features to split on. One librarian might obsess over age, another over income — they disagree on the details. When you ask for a prediction, every librarian votes, and you take the majority answer. That averaging over **T** trees is why **ŷ_forest** is steadier than any single tree: individual mistakes cancel out. The "bagging" part means each librarian draws from the same card pile with replacement, so some cards appear multiple times and some not at all — those unseen cards are the "out-of-bag" sample, which gives you a free validation check.
+    The goal is to average many weak trees into one dependable answer. Imagine 100 librarians each building their own tree, but each sees only a random shuffled copy of the cards and a random subset of features to split on, so one fixates on age while another fixates on income. When you ask for a prediction, every librarian votes and you take the majority. That averaging over **T** trees is why **ŷ_forest** is steadier than any single tree — individual mistakes cancel out. The 'bagging' part means each librarian draws from the same pile with replacement, so some cards repeat and some are left out; those unseen 'out-of-bag' cards give you a free validation check.
 
 **Out-of-Bag (OOB) Error:**
 

@@ -30,11 +30,7 @@ $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a bookshelf where the best books should sit at eye level and the so-so ones
-    go on the bottom shelf. **DCG** adds up the usefulness **r** of each item in a ranked
-    list but divides each one by **log₂(i + 1)** — the discount — so an item at position 1
-    keeps its full score while an item at position 10 has its value slashed heavily. The result
-    is a single score that rewards putting the most useful items where people actually look.
+    The core idea is to reward showing the most useful items at the top. Think of a bookshelf where the best books sit at eye level and the weaker ones go on the bottom. **DCG** sums the usefulness **r** of each item in a ranked list, but divides each by **log₂(i + 1)** — the discount — so position 1 keeps its full score while position 10 is slashed heavily. The result is one score that rewards putting the most valuable items where people actually look.
 
 ### Normalized DCG (NDCG)
 
@@ -46,13 +42,7 @@ $$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}$$
 NDCG ranges from 0 to 1. A perfect ranking scores 1.0. This normalization lets you average NDCG across queries with different numbers of relevant documents.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A search engine returns ten results for a query. **DCG** measures how good the ranking is
-    by adding each result's relevance **r** divided by a position discount **log₂(i + 1)** —
-    great results at the top count way more than great results buried at the bottom. But raw
-    DCG depends on how many relevant docs exist, so you can't compare across queries. Divide
-    by **IDCG** — the best possible DCG if you placed every relevant item at the top — and you
-    get **NDCG**, a score from 0 to 1 that works like a percentage of perfection. A score of
-    1.0 means you nailed the ideal ordering.
+    The point of NDCG is to make ranking quality comparable across different searches. A search engine's **DCG** measures quality by summing each result's relevance **r** divided by a position discount **log₂(i + 1)**, so great results at the top count far more than great results buried at the bottom. But raw DCG depends on how many relevant docs exist, so two queries can't be compared directly. Divide by **IDCG** — the best possible DCG with every relevant item on top — and you get **NDCG**, a 0-to-1 score that acts like a percentage of perfection; 1.0 means you nailed the ideal ordering.
 
 NDCG supports graded relevance (e.g., "highly relevant," "somewhat relevant," "not relevant") — not just binary. This makes it the standard for web search evaluation, where results have varying degrees of usefulness.
 
@@ -75,14 +65,7 @@ $$\text{MAP} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \text{AP}(q)$$
 MAP uses binary relevance (relevant or not) and doesn't apply a position discount beyond what precision-at-k inherently provides. It's standard in information retrieval benchmarks like TREC.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine flipping through search results and marking each one as a thumbs-up or thumbs-down.
-    **Average Precision** checks every position where you found a good result, notes the
-    precision at that spot — how many of the results so far were good — and averages those
-    values. **MAP** does this for many different searches and averages again, giving one overall
-    score. Meanwhile **MRR** asks only "how far down did you have to scroll before hitting the
-    first good result?" If the answer is position 1, the reciprocal rank is 1/1 = 1; if
-    position 3, it is 1/3. Average that across all searches and you get a number that rewards
-    systems that surface something useful right away.
+    The goal is one number that rewards finding good results early. Flipping through search results, you mark each as a thumbs-up or thumbs-down. **Average Precision** checks every spot where a good result appears, records the precision there — how many results so far were good — and averages those values. **MAP** repeats this across many searches and averages again for one overall score. **MRR** asks only how far you scrolled before the first good hit: position 1 gives 1/1 = 1, position 3 gives 1/3. Averaging that across searches rewards systems that surface something useful right away.
 
 ### Mean Reciprocal Rank (MRR)
 

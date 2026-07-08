@@ -157,7 +157,7 @@ $$f = \mathbf{w}^\top \mathbf{h}$$
 Features correspond to interpretable concepts that activate along specific directions.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a giant spreadsheet where each column is a neuron and each row is a different input. The activation vector **h** is one row — a snapshot of all neuron values for that input. A feature direction **w** is a set of weights you overlay on that row, like a colored filter. Multiplying **wᵀ** by **h** (the dot product) gives a single number **f**: how strongly that feature fires for this input. If **w** points toward "honesty" in activation space, a high **f** means the model is being honest. Features are directions, not individual neurons — that's why one neuron can encode multiple things at once.
+    The key idea is that a feature is a direction in activation space, not a single neuron. Imagine a giant spreadsheet where each column is a neuron and each row is a different input. The activation vector **h** is one row — a snapshot of all neuron values. A feature direction **w** is a set of weights you overlay on that row like a colored filter. The dot product **wᵀ h** gives a single number **f**: how strongly that feature fires. If **w** points toward 'honesty', a high **f** means the model is being honest. Features are directions, so one neuron can encode several things at once.
 
 ### Sparse Autoencoder Objective
 
@@ -168,7 +168,7 @@ $$\mathcal{L} = \|\mathbf{h} - W_d \cdot \text{ReLU}(W_e\mathbf{h} + b_e)\|^2 + 
 The reconstruction and sparsity terms balance fidelity against interpretability.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a compression algorithm for a photo. The encoder **W_e** squishes the activation **h** into a smaller code, the decoder **W_d** tries to reconstruct the original. The first term **‖h - W_d(ReLU(W_e h + b_e))‖²** measures how good the reconstruction is — lower is better. The second term **λ ‖ReLU(W_e h + b_e)‖₁** penalizes using too many active features at once. Together they force the autoencoder to find a sparse set of meaningful features that can faithfully reconstruct the input. Each dimension in the compressed code corresponds to one interpretable feature like "code bugs" or "legal language."
+    The idea is to compress activations into a few meaningful features that can rebuild the original. Think of a photo compressor: the encoder **W_e** squishes **h** into a small code, the decoder **W_d** tries to reconstruct it. The first term **‖h − W_d(ReLU(W_e h + b_e))‖²** measures reconstruction quality (lower is better); the second **λ ‖ReLU(W_e h + b_e)‖₁** penalizes using too many active features at once. Together they force a sparse set of interpretable features — each code dimension might mean 'code bugs' or 'legal language' — that faithfully reconstruct the input.
 
 ### Activation Patching
 
@@ -179,7 +179,7 @@ $$\text{Effect}(l, p) = \text{Score}(\text{corrupted with patch at } l, p) - \te
 Patching reveals which layers and positions are causally responsible for the model's outputs.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're debugging a recipe that went wrong. You have two versions: a good batch (clean input) and a bad batch (corrupted input). **Activation patching** is like swapping one ingredient from the good batch into the bad batch. If the bad batch suddenly tastes good after the swap, you've found the culprit ingredient. The **Effect** score measures how much behavior recovers when you patch activations at layer **l**, position **p**. Positive effect means that component is causally important — it's not just correlated with the output, it actually drives it.
+    The key idea is to find which component causally drives the output by swapping it in. Picture debugging a recipe that went wrong: you have a good batch (clean input) and a bad batch (corrupted). **Activation patching** swaps one ingredient from the good batch into the bad one. If the bad batch suddenly tastes right, you found the culprit. The **Effect** score measures how much behavior recovers when you patch activations at layer **l**, position **p**. A positive effect means that component genuinely causes the output, not merely correlates with it.
 
 ### Logit Attribution
 
@@ -190,7 +190,7 @@ $$\text{logit}_{\text{final}} = \mathbf{W}_{\text{out}} \cdot \left(\sum_{l} \su
 Decomposing the final logit into contributions from each attention head and MLP layer reveals which components are responsible for each prediction.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The final prediction score for a token is like a group project grade. Each attention head **head_{l,h}** and each MLP layer contributes a piece of the answer. The output weight matrix **W_out** combines all these contributions into one final logit — the raw score for each possible next token. By decomposing this sum, you can trace exactly which head at which layer pushed the model toward "cat" vs "dog" as the next word. It's like looking at the gradebook to see who contributed what to the final score.
+    The idea is that the final logit is a sum of contributions from every part of the network. The final prediction score for a token is like a group-project grade: each attention head **head_{l,h}** and each MLP layer chips in a piece. The output weight matrix **W_out** combines all those contributions into one raw logit per candidate next token. By decomposing that sum you can trace exactly which head at which layer pushed the model toward 'cat' versus 'dog'. It is like reading the gradebook to see who contributed what to the final score.
 
 ## Code Implementation
 

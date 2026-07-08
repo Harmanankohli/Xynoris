@@ -86,7 +86,7 @@ where $k$ is the number of clusters searched (nprobe), $N$ is total vectors, $D$
 $$\text{Recall@}k = \frac{|\text{ANN top-}k \cap \text{exact top-}k|}{k}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you have a million books and need to find the 10 most relevant ones for a question. Checking every book is too slow, so you use **ANN** — a shortcut that finds "probably the best" books in milliseconds using clever indexing tricks like **HNSW** (a multi-layer map of nearby books). **Recall@k** measures how many of the ANN's top picks match what you'd get from a perfect exhaustive search. If 9 out of 10 ANN picks match the perfect answer, your recall is 0.9 — close enough for most purposes, and a thousand times faster.
+    A vector database finds near-neighbors fast instead of checking every item. Picture a library of a million books where you need the 10 most relevant; scanning all of them is far too slow, so **ANN** uses clever indexing like **HNSW** — a multi-layer map that jumps to nearby books in milliseconds. **Recall@k** then checks how many of the ANN's top picks match a perfect exhaustive search: out of k answers, if 9 of 10 agree, recall is 0.9. It's a thousand times faster and close enough for nearly every real use.
 
 **PQ compression ratio**: If each sub-vector is quantized to 8 bits and there are $M$ sub-vectors:
 

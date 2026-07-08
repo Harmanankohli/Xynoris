@@ -218,7 +218,7 @@ graph TD
 $$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time}} = \frac{\sum_i \text{tokens}_i}{T}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a factory conveyor belt producing toy cars. **Throughput** is the total number of cars that come off the belt divided by the hours the factory was running. If you cram more cars onto the belt at once (bigger batch) and keep the belt running non-stop (continuous batching), you push out more cars per hour — that is higher throughput.
+    The basic idea is that throughput measures total useful output per unit time, and you raise it by packing more work and keeping the machine busy. Imagine a factory conveyor belt making toy cars: **Throughput** is the total cars off the belt divided by the hours the factory ran. Cram more cars on at once (bigger batch) and keep the belt running non-stop (continuous batching) and you ship more cars per hour — higher throughput.
 
 **Effective cost per token:**
 
@@ -242,7 +242,7 @@ PagedAttention eliminates internal fragmentation (typically 60-80% waste with co
 $$\text{TTFT} = T_{\text{queue}} + T_{\text{prefill}} + T_{\text{scheduling}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    When you walk into a coffee shop, the time before you get your first sip has three parts: the **queue** wait (**T_queue**), the barista making the drink (**T_prefill**), and the hand-off moment where they call your name (**T_scheduling**). To make your coffee arrive faster, you can shorten the line, speed up the barista, or streamline the hand-off — all three matter.
+    The key idea is that both latency and memory waste break into a few independent pieces you can attack separately. Walking into a coffee shop, the wait before your first sip has three parts: the **queue** (**T_queue**), the barista making the drink (**T_prefill**), and the hand-off when they call your name (**T_scheduling**) — shorten any one and coffee arrives faster. Likewise, PagedAttention replaces one giant reserved block with many small fixed **block_size** pages, killing the 60–80% internal fragmentation of contiguous allocation.
 
 Time-to-first-token decomposes into queue wait, prefill compute, and scheduling overhead.
 

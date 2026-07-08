@@ -171,7 +171,7 @@ $$\mathcal{L} = \mathbb{E}_{t, \boldsymbol{\epsilon}, \mathbf{a}_0} \left[ \| \b
 where $\mathbf{a}_t$ is the noisy action chunk, and the model is conditioned on observation and language.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine teaching a robot arm to pick up a cup by showing it a video and saying "grab the cup." The **diffusion policy** starts with random arm movements (noise) and gradually cleans them up — step by step, the arm's path becomes a smooth reach-and-grab. The model predicts what noise to remove at each step, conditioned on what it sees and what you said. Because it uses diffusion, it can imagine several valid ways to grab the cup and pick the best one.
+    A diffusion policy turns random twitching into a smooth motion. Think of the robot arm starting with pure jitter (noise) and, step by step, the model cleaning it into a clean reach-and-grab for the cup. It looks at what it sees and what you said, then predicts which **noise** to peel off at each step — the **loss** just compares that guess to the real added noise. Because diffusion keeps several possibilities alive, it can imagine multiple valid grasps and pick the best. That is why it handles tricky, multi-way actions better than a single fixed guess.
 
 **Cross-embodiment alignment**:
 $$\mathbf{a}_{\text{aligned}} = T_{\text{emb}}(\mathbf{a}_{\text{raw}})$$

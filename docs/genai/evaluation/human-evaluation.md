@@ -87,7 +87,7 @@ $$P(i \text{ beats } j) = \frac{e^{\beta_i}}{e^{\beta_i} + e^{\beta_j}} = \sigma
 Fit $\beta$ via maximum likelihood on the observed comparison data.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two boxers stepping into a ring. Each boxer has a hidden skill rating **β** — the higher the rating, the better the fighter. The **Bradley-Terry model** predicts the win probability: it exponentiates each fighter's skill and normalizes, so the stronger fighter has a higher chance of winning. If fighter A has **β_A = 5** and fighter B has **β_B = 3**, then A's win probability is e⁵/(e⁵ + e³) ≈ 88%. The formula is just a **sigmoid** of the skill difference: σ(β_i − β_j). After watching many fights, you can fit each fighter's β value — just like how Chatbot Arena ranks models from human pairwise votes.
+    The Bradley-Terry model turns head-to-head comparisons into a single skill score per model. Imagine two boxers stepping into a ring, each with a hidden skill rating β — the higher, the better the fighter. The model predicts the win probability by exponentiating each fighter's skill and normalizing, so the stronger fighter has a higher chance. If fighter A has β_A = 5 and B has β_B = 3, A's win probability is e^5/(e^5 + e^3) ≈ 88%. The formula is just a sigmoid of the skill difference: σ(β_i − β_j). After watching many fights, you fit each fighter's β — exactly how Chatbot Arena ranks models from human pairwise votes.
 
 **Elo rating system:** Used by Chatbot Arena. Update ratings after each comparison:
 
@@ -96,7 +96,7 @@ $$R_A' = R_A + K(S_A - E_A)$$
 where $S_A$ is the actual score (1 for win, 0.5 for tie, 0 for loss) and $E_A = \frac{1}{1 + 10^{(R_B - R_A)/400}}$ is the expected score.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two chess players with ratings — Magnus at 2850 and a newcomer at 1200. The **Elo system** first predicts: "Magnus should win almost every time" — that is the expected score **E_A**. If Magnus wins, his rating barely moves because that was expected. If the newcomer wins, their rating jumps hugely because that was a massive upset. The formula **R_A' = R_A + K(S_A − E_A)** says: update the rating by the gap between what actually happened **S_A** and what was expected **E_A**, scaled by a speed factor **K**. Upsets cause big rating swings; expected outcomes cause small ones. This is how Chatbot Arena turns thousands of head-to-head votes into a single leaderboard.
+    Elo nudges ratings a little when the expected happens and a lot when it doesn't. Picture two chess players — Magnus at 2850 and a newcomer at 1200. The system first computes the expected outcome E_A: Magnus is all but certain to win, so E_A is near 1. The update R_A' = R_A + K(S_A − E_A) then shifts each rating by the gap between what happened S_A (1 for win, 0.5 for tie, 0 for loss) and what was expected, scaled by a speed knob K. An upset — the newcomer winning — is a huge surprise, so ratings jump; a routine Magnus win changes little. That's how Chatbot Arena distills thousands of head-to-head votes into one leaderboard.
 
 ### 3. Chatbot Arena
 

@@ -192,7 +192,7 @@ $$\hat{J}(A, B) = \frac{1}{k} \sum_{i=1}^{k} \mathbb{1}[h_i(A) = h_i(B)]$$
 where $h_i$ is the $i$-th hash function applied to the n-gram sets $A$ and $B$, and $k$ is the number of hash functions (typically 128-256).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you have two thick books and want to know if they are nearly the same without reading every page. You take **k** different highlighters and mark a random sentence in each book. If most of the highlighted sentences are the same across both books, the books are probably near-duplicates. That is what **MinHash** does: it runs **k** hash functions on the word sequences (n-grams) of each document. Each hash function picks a "representative" word pattern. The **estimated Jaccard similarity Ĵ(A, B)** counts how many of these representative patterns match. If 100 out of 128 hash functions agree, the documents are about 78% similar. This is much faster than comparing every word pair — and it works at the scale of billions of web pages.
+    To tell whether two documents are near-duplicates, you sample a few random fingerprints instead of comparing every word. Picture two thick books and you want to know if they're copies without reading each page. You flag one random sentence in each with **k** highlighters; if most flagged sentences match, the books are probably copies. That is MinHash: it runs **k** hash functions over each document's word n-grams, each picking a 'representative' pattern. The estimated Jaccard similarity **Ĵ(A, B)** counts how many representatives match — 100 of 128 agreeing means ~78% similar. Far faster than word-by-word comparison, and it scales to billions of pages.
 
 **Perplexity filtering threshold:**
 
@@ -206,7 +206,7 @@ $$\text{PPL}(d) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N} \log P_{\text{KenLM}}(w_i
 Documents with extreme perplexity (too low = boilerplate, too high = garbage) are filtered out.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a language game where you read a sentence one word at a time and guess the next word before seeing it. **Perplexity** measures how surprised you are on average. If you are reading "Terms of Service may not be modified..." you can guess every word easily — low perplexity. If you are reading garbled text like "quantum banana bicycle cortex" you are very confused — high perplexity. The formula **PPL(d)** averages the model's surprise across the entire document. We want the middle ground: text that is predictable enough to be well-written but not so predictable that it is just filler. Documents below the low threshold **τ_low** are boring boilerplate; documents above **τ_high** are nonsensical. Both get thrown out.
+    A small language model's average surprise per word is a great judge of document quality — that's perplexity. Picture a game where you read a sentence and guess each next word; 'Terms of Service may not be modified…' is easy (low perplexity), while 'quantum banana bicycle cortex' leaves you lost (high). The formula **PPL(d)** averages that surprise across the whole document. We keep the middle band: predictable enough to be well-written, not so predictable it's filler. Documents below **τ_low** are boilerplate, above **τ_high** are nonsense — both get discarded.
 
 **Domain mixing — temperature-based sampling:**
 
@@ -215,7 +215,7 @@ $$p_d = \frac{n_d^{1/T}}{\sum_{d'} n_{d'}^{1/T}}$$
 where $n_d$ is the number of tokens in domain $d$ and $T$ is a temperature parameter. $T=1$ uses natural proportions; $T \to \infty$ gives uniform distribution across domains. LLaMA uses $T \approx 0.7$ to balance domains.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a buffet with 10 dishes. Web text has a mountain of food (billions of words), while math has a small plate. If you serve everything in natural proportions (**T = 1**), the model gorges on web text and barely tastes the math. A **temperature T < 1** boosts the smaller dishes — you give math and code proportionally more scoops relative to their size. At **T = 0.7**, math gets a noticeable boost without overwhelming the web text. At **T → ∞**, every dish gets exactly the same amount — pure uniform sampling, which ignores real-world data proportions entirely. The temperature lets you tune how much you want to upsample rare but valuable domains.
+    Rare domains get lost unless you deliberately sample them more than their natural share. Picture a buffet with 10 dishes: web text is a mountain, math a tiny plate — serving in natural proportions (**T = 1**) lets the model gorge on web text and barely taste math. A temperature **T** below 1 boosts the smaller dishes, giving math and code proportionally more scoops. At **T = 0.7** math gets a clear lift without drowning the web text; as **T → ∞** every dish gets exactly the same amount, ignoring real proportions. Temperature is how you tune how much to upsample rare but valuable domains.
 
 ## Code Implementation
 

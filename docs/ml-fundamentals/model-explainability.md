@@ -171,7 +171,7 @@ $$\phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!(|F|-|S|-1)!}{|F|!} \l
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a team project where the grade is **v(S)** for any subset **S** of students who work together. Feature **j** joins an existing team **S** and raises the grade from **v(S)** to **v(S ∪ {j})** — that bump is **j**'s marginal contribution. The Shapley value **ϕⱼ** averages this bump over every possible team order, weighting each equally **|S|!(|F|−|S|−1)!/|F|!**. No student can complain the accounting is unfair because every ordering gets a voice.
+    The core idea is to split a group's success fairly among its members. Picture a team project whose grade is **v(S)** for any subset **S** of students who work together. When feature **j** joins an existing team **S**, it lifts the grade from **v(S)** to **v(S ∪ {j})** — that bump is **j**'s marginal contribution. The Shapley value **ϕⱼ** averages that bump over every possible team order, weighting each equally **|S|!(|F|−|S|−1)!/|F|!**. Because every ordering gets a voice, no member can claim the accounting is unfair.
 
 This sums over all feature subsets $S$, weighting each by its marginal contribution.
 
@@ -183,7 +183,7 @@ $$f(x) = \mathbb{E}[f(X)] + \sum_{j=1}^{d} \phi_j(x)$$
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A weather forecast starts from the average temperature **E[f(X)]**, then each factor — humidity **ϕ₁**, wind **ϕ₂**, pressure **ϕ₃** — nudges it up or down. SHAP additivity guarantees the final prediction **f(x)** is exactly the baseline plus every factor's nudge. Nothing is hidden and nothing is counted twice, so you can hand each nudge to the team member responsible.
+    The plain idea is that a prediction is a baseline plus a stack of adjustments. A weather forecast starts from the average temperature **E[f(X)]**, then each factor — humidity **ϕ₁**, wind **ϕ₂**, pressure **ϕ₃** — nudges it up or down. SHAP additivity guarantees the final prediction **f(x)** is exactly that baseline plus every factor's nudge. Nothing is hidden and nothing is counted twice, so you can attribute each shift to the feature that caused it.
 
 The prediction decomposes into a baseline plus per-feature attributions.
 
@@ -195,7 +195,7 @@ $$\text{PI}(j) = \mathbb{E}\left[\text{Score}(X) - \text{Score}(X_{\pi_j})\right
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine playing musical chairs with a dataset. Permutation importance shuffles one column **j**, scrambling its connection to the outcome, and watches how much the model's score **Score(X)** drops. A big drop means the model was leaning on that feature; a tiny drop means it barely mattered. The expected drop **E[Score(X) − Score(X_πⱼ)]** averages over many random shuffles so a lucky shuffle does not fool you.
+    The goal is to see which feature the model actually relies on. Permutation importance shuffles one column **j**, scrambling its link to the outcome, and watches how far the model's score **Score(X)** drops. A big drop means the model was leaning on that feature; a tiny drop means it barely mattered. The expected drop **E[Score(X) − Score(X_πⱼ)]** averages over many shuffles so a single lucky run can't fool you.
 
 Permuting feature $j$ breaks its relationship with the target; the score drop measures importance.
 
@@ -207,7 +207,7 @@ $$\hat{f}_S(x_S) = \frac{1}{n}\sum_{i=1}^{n} f(x_S, x_C^{(i)})$$
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You want to know how age alone affects loan approval. Partial dependence freezes age at a value **x_S**, then swaps that value into every row of the dataset while keeping all other columns **x_C** from the original data. The average prediction **f_S(x_S)** across those rows reveals the marginal effect of age, averaged over all the variation in income, debt, and the rest.
+    The aim is to isolate how one feature alone pushes the prediction. You want to know how age affects loan approval, so partial dependence freezes age at a value **x_S** and plugs that into every row while keeping all other columns **x_C** from the original data. Averaging the predictions **f_S(x_S)** across those rows reveals age's marginal effect, smoothed over all the variation in income, debt, and the rest. It answers 'holding everything else typical, what does this one feature do?'
 
 Averaging over all other features $x_C$ isolates the marginal effect of feature set $S$.
 
@@ -219,7 +219,7 @@ $$\xi(x) = \argmin_{g \in G} \sum_{z \in Z} \pi_x(z)(f(z) - g(z'))^2 + \Omega(g)
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    LIME pokes a complicated model at many nearby points **z**, getting predictions **f(z)**. It then fits a tiny, human-readable model **g** that tries to match those predictions, weighted by how close each point **z** is to the original **πₓ(z)**. The penalty **Ω(g)** keeps the explanation simple. The result **ξ(x)** is the easiest cheat-sheet that still faithfully mirrors the big model's behavior around that one prediction.
+    The idea is to approximate a black box locally with something you can read. LIME pokes the model at many nearby points **z**, collecting predictions **f(z)**. It then fits a tiny, human-readable model **g** that matches those predictions, weighting each point by how close it sits to the original, **πₓ(z)**. A penalty **Ω(g)** keeps the explanation simple, so the result **ξ(x)** is the easiest cheat-sheet that still faithfully mirrors the big model's behavior around that one prediction.
 
 The explanation $g$ is the simplest interpretable model that approximates $f$ locally around $x$.
 
@@ -324,7 +324,7 @@ $$\phi_{ij} = \sum_{S \subseteq F \setminus \{i,j\}} \frac{|S|!(|F|-|S|-2)!}{2 \
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Two spices on their own are mild, but together they explode — that synergy is an interaction. The interaction value **ϕᵢⱼ** measures how much the prediction changes when **i** and **j** join a team **S** beyond what each would add individually **v(S∪{i}) − v(S)** plus **v(S∪{j}) − v(S)**. A positive **ϕᵢⱼ** means the pair amplifies each other; a negative value means they overlap and partially cancel. This catches effects that single-feature SHAP misses.
+    The plain idea is that two features can team up in ways neither does alone. Two spices are mild on their own but explosive together — that synergy is an interaction. The interaction value **ϕᵢⱼ** measures how much the prediction changes when **i** and **j** join a team **S**, beyond what each adds separately, **v(S∪{i}) − v(S)** plus **v(S∪{j}) − v(S)**. A positive **ϕᵢⱼ** means the pair amplifies each other; a negative one means they overlap and partly cancel. This captures effects that single-feature SHAP completely misses.
 
 This captures synergistic features (e.g., "latitude" and "longitude" together predict house price better than either alone) and redundant features (e.g., "height in cm" and "height in inches").
 

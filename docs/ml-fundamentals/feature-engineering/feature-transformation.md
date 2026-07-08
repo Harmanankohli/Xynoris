@@ -51,15 +51,7 @@ $$x_{\text{scaled}} = \frac{x - \text{median}}{Q_3 - Q_1}$$
 - Resistant to outliers. When your data has extreme values, this prevents them from distorting the scale.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A class of kids lists their heights in centimeters while another lists family income in
-    dollars — the numbers are on wildly different scales. **Standardization** rescales every
-    feature so it has a mean **μ** of 0 and a spread **σ** of 1, like converting everyone's
-    height into "how many standard deviations above or below the class average." That makes a
-    170 cm student and a 60k salary directly comparable. **Min-Max** squishes everything
-    into the range 0 to 1 using the smallest **x_min** and largest **x_max** values, but one
-    extreme billionaire can compress everyone else into a sliver near zero. **Robust scaling**
-    sidesteps that by using the median and interquartile range **Q₃ − Q₁**, which ignore
-    those outliers entirely.
+    The point is to put features on a comparable footing before training. A kid's height in centimeters and a family's income in dollars live on wildly different scales, so **standardization** rescales each feature to a mean **μ** of 0 and spread **σ** of 1 — like converting every height into 'how many standard deviations from the average.' That makes a 170 cm student and a 60k salary directly comparable. **Min-Max** squishes everything into 0 to 1 using the smallest **x_min** and largest **x_max**, but one billionaire can crush everyone else toward zero. **Robust scaling** avoids that trap by using the median and interquartile range **Q₃ − Q₁**, which ignore outliers entirely.
 
 ### Log Transform
 
@@ -74,14 +66,7 @@ $$x^{(\lambda)} = \begin{cases} \frac{x^\lambda - 1}{\lambda} & \lambda \neq 0 \
 - Only works for strictly positive data. Use Yeo-Johnson for data that includes negatives or zeros.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Some data is bunched up on one side with a long tail stretching out — like incomes where
-    most people earn modest amounts but a few earn millions. A **log transform** compresses
-    that tail by feeding each value through **log(x + 1)**, pulling extreme values closer to
-    the center. **Box-Cox** goes further: it tries a range of power exponents **λ** and picks
-    the one that makes the distribution look most like a bell curve. When λ = 0 the formula
-    becomes a natural log; otherwise it applies (x^λ − 1) / λ. The catch is that Box-Cox
-    needs every value to be strictly positive, so it cannot handle zeros or negatives — use
-    Yeo-Johnson in that case.
+    The goal is to untangle lopsided data so models don't fixate on the tail. Incomes are bunched at the low end with a few millionaires stretching the scale, so a **log transform** feeds each value through **log(x + 1)**, pulling extremes back toward the center. **Box-Cox** generalizes this: it tries a range of power exponents **λ** and keeps the one that makes the distribution look most like a bell curve. When λ = 0 the formula becomes a natural log; otherwise it applies (x^λ − 1) / λ. The catch is that Box-Cox demands strictly positive values, so for zeros or negatives you switch to Yeo-Johnson.
 
 ### Feature Interactions and Polynomial Features
 

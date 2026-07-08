@@ -87,7 +87,7 @@ $$\text{coverage}(V) = \frac{\sum_{t \in \text{vocab}(V)} \text{count}(t)}{\sum_
 Coverage follows a Zipfian distribution — a small vocabulary covers most text, but diminishing returns set in quickly.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're learning a new language and decide to memorize the most common words first. You pick the top **V** most frequent words from a dictionary, then count how many sentences you can understand with just those words. The coverage fraction tells you the percentage of text you can read. With just a couple hundred words you can understand a lot, but every new word you add helps less and less — that's the Zipfian trick.
+    The plain idea is that a bigger vocabulary lets you read more of the text, but each extra word helps less than the last. Picture learning a new language by memorizing the most common words first. You pick the top **V** words from a dictionary and count how much of a sentence you can understand with just those. The coverage fraction is the percentage of text those vocabulary words cover. A couple hundred words already cover a lot, yet every word you add helps less than the previous one — that's the Zipfian trick.
 
 
 ### Sequence Length Trade-off
@@ -101,7 +101,7 @@ $$\bar{l} \approx \frac{\text{total characters}}{\text{total tokens}}$$
 Larger $V$ → shorter sequences (more word-level), smaller $V$ → longer sequences (more character-level). The optimal $V$ balances sequence length against vocabulary memory.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a recipe written in two styles: one uses full words ("tablespoon", "teaspoon") and another uses short codes ("tbsp", "tsp"). The short-code recipe uses fewer symbols to say the same thing, so each "token" covers more meaning. The average token length tells you how many characters each token eats up — bigger vocabulary means tokens are closer to whole words, so your sentence takes fewer tokens to write.
+    The key idea is that tokens carrying more meaning make for shorter sequences. Think of a recipe in two styles — one writes full words ("tablespoon", "teaspoon") and another uses short codes ("tbsp", "tsp"). The short-code version needs fewer symbols to say the same thing, so each token covers more meaning. The average token length is just total characters divided by total tokens: a bigger vocabulary means tokens sit closer to whole words, so the same sentence takes fewer tokens to write, while a smaller vocabulary pushes you toward long, character-style sequences.
 
 
 ### Byte Pair Encoding Merge Score
@@ -113,7 +113,7 @@ $$\text{merge}^* = \arg\max_{(a,b) \in \text{pairs}} \text{freq}(a, b)$$
 The frequency-based criterion is simple but effective — the most common pairs tend to be linguistically meaningful subword units.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're building a puzzle where you start with single letter pieces ("a", "b", "c") and you're allowed to glue any two neighboring pieces together. Each round you look at the whole puzzle and find the pair of neighboring pieces that appear together the most often — that pair becomes your new combined piece. The merge formula just says: find the pair whose count is higher than every other pair and glue them. Repeat until your puzzle looks right.
+    The plain idea is to start from letters and repeatedly glue together the pair you see most. Imagine building a puzzle from single-letter pieces ("a", "b", "c") that you're allowed to glue into bigger pieces. Each round you scan the whole puzzle and find the neighboring pair that appears together most often — that pair becomes one new combined piece. The merge formula just says: pick the pair whose frequency is highest of all pairs and glue them. You repeat until the vocabulary looks right, and because the most frequent pairs tend to be meaningful chunks like "un" or "ing", the model ends up with useful subword units.
 
 
 ## Code Implementation

@@ -62,13 +62,13 @@ $$
 **Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you have a secret recipe that turns a handful of inputs into one score. **Forward
-    mode** is like testing one ingredient at a time: add a tiny pinch of flour, see how much the
-    score changes, then reset and test the sugar, then reset and test the butter. Each test gives
-    you one sensitivity number — but you must run the whole recipe from scratch for each
-    ingredient. If your recipe has 1 million ingredients (like a neural network), you would need
-    to bake 1 million separate cakes just to measure how each ingredient affects the result. That
-    is why forward mode is impractical for training big models.
+    **Forward mode** answers one narrow question: "how does *this one* input nudge the output?"
+    Picture a secret recipe that turns ingredients into a single score. Forward mode tests
+    ingredients one at a time — add a pinch of flour, note how the score moves, reset, then test
+    the sugar, then the butter — and each test yields one sensitivity number. The catch is you
+    must re-run the whole recipe from scratch for every ingredient. A recipe with a million
+    ingredients (like a big neural network) would mean baking a million separate cakes just to
+    measure each one's effect, which is why forward mode is impractical for training.
 
 **When to use**: Forward mode is efficient when $n$ (inputs) is small and $m$ (outputs) is large — e.g., Jacobian computation for ODEs.
 
@@ -91,14 +91,13 @@ $$
 **Why reverse mode is preferred for neural networks**: Neural networks have scalar loss ($m = 1$) but millions of parameters ($n \gg 1$). Reverse mode gives all $n$ gradients in one pass. Forward mode would need $n$ passes.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **Reverse mode** works like a detective solving a mystery backwards. You start with the
-    final score and ask "what made it this big?" Working in reverse, each operation tells you
-    how much it contributed, and you pass that information backwards to the operations before
-    it. One pass backward gives the sensitivity of *every* ingredient at once — no matter if
-    there are 10 ingredients or 10 million. This is why training neural networks is practical:
-    reverse mode computes all gradients in roughly the same time as one forward pass, which is
-    like solving the detective case in one evening instead of investigating every suspect
-    independently for a million separate trials.
+    **Reverse mode** flips the script: instead of testing each input separately, it starts from
+    the final score and asks "what made it this big?" Working backward, every operation reports
+    how much it contributed and passes that blame to the steps before it. One backward pass
+    delivers the sensitivity of *every* input at once — whether there are 10 dials or 10 million.
+    That single pass costs about the same time as one forward run, which is exactly why training
+    neural networks is feasible: you solve the whole "who's responsible" case in one evening
+    instead of re-investigating a million separate suspects.
 
 | Mode | Passes needed | Best when |
 |------|--------------|-----------|
@@ -152,15 +151,14 @@ $$
 All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The numbers above trace one complete pass for a tiny recipe with just three dials: **x**
-    (pedal effort), **w** (gear ratio), and **b** (a flat bonus). The forward pass tells you
-    the final score from the current dial settings. The backward pass then works in reverse:
-    **∂L/∂b = 14** means turning the bonus dial changes the score by 14 units per turn — a
-    big effect. **∂L/∂w = 28** means the gear ratio has an even bigger effect (it was
-    multiplied through two steps). **∂L/∂x = 42** means the pedal effort has the biggest
-    effect of all — it goes through three multiplications. These three numbers tell you
-    exactly which dial to turn and how much to improve the score. Real neural networks do
-    this for millions of dials at once in a single backward pass.
+    The table above is one full pass for a tiny recipe with three dials: **x** (pedal effort),
+    **w** (gear ratio), and **b** (a flat bonus). The forward pass just computes the score from
+    the current settings; the backward pass then runs in reverse to assign blame. **∂L/∂b = 14**
+    says turning the bonus dial moves the score 14 units per turn; **∂L/∂w = 28** is bigger
+    because the gear ratio's effect passes through two steps; **∂L/∂x = 42** is biggest of all
+    because pedal effort flows through three multiplications. Those three numbers tell you
+    precisely which dial to turn and by how much — and a real network does this for millions of
+    dials simultaneously in a single backward pass.
 
 ### Complexity of Backpropagation
 

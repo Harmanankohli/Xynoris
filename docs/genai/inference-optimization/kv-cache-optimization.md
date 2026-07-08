@@ -33,7 +33,7 @@ $$\text{KV}_\text{layer} = 2 \times n_\text{kv heads} \times s \times d_\text{he
 Two matrices (keys + values) × number of KV heads × sequence length × head dimension × bytes per element.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a school filing cabinet. Every student who visits the nurse leaves behind a folder with their notes (**keys**) and vital signs (**values**). The total space used equals the number of folders (**n_kv heads**) times how many observations you recorded (**s** = sequence length) times the size of each page (**d_head**) times the paper weight (**dtype bytes**). Multiply by **2** because each student has two folders. That sum tells you exactly how heavy the cabinet gets — and at scale, it gets very heavy indeed.
+    The key idea is that the KV cache is a fixed-size memory note per token, and its size is a simple product of a few knobs. Picture a school clinic where every student who visits leaves a folder with their notes (**keys**) and vital signs (**values**). The space used is: number of folder types (**n_kv heads**) × visits recorded (**s**, the sequence length) × page size (**d_head**) × paper weight (**dtype bytes**), times **2** for the two folders. That product is exactly how heavy the cabinet gets — and at scale it gets very heavy.
 
 **Worked example: Llama-3-70B at 8K sequence length**
 
@@ -275,7 +275,7 @@ $$\text{Speedup} = \frac{\text{fragmentation overhead}_\text{naive}}{\text{fragm
 Typical: $2 \times$ to $4 \times$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a warehouse full of moving boxes. With **naive** allocation, half the boxes are half-empty because you reserved the biggest box for every shipment. With **PagedAttention**, each box is a small fixed size, and you grab exactly as many as you need — no wasted space. Because nothing is wasted, you can fit **2-4 times** more shipments in the same warehouse, and every truck (GPU) stays fully loaded.
+    The core idea is that fixing the box size removes wasted reservation space, so far more requests fit. Think of a warehouse of moving boxes. **Naive** allocation reserves the biggest possible box for every shipment, so half the boxes sit half-empty. **PagedAttention** makes every box a small fixed size (**B_s**, usually 16 or 32 tokens) and grabs exactly as many as needed — the efficiency **η** approaches 1 as sequences grow long. Because almost nothing is wasted, the same warehouse holds **2–4×** more shipments, and every GPU truck stays fully loaded.
 
 **KV cache after quantization:**
 
@@ -284,7 +284,7 @@ $$\text{KV}_\text{quant} = \text{KV}_\text{FP16} \times \frac{\text{bytes}_\text
 INT8: 2x reduction. FP8: 2x reduction. INT4: 4x reduction.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you have a photo album in full colour (that's **FP16** — high quality, big file). Now you shrink each photo to a smaller thumbnail (**INT8** or **FP8**). The album suddenly fits on half the shelf. **INT4** squeezes even harder, fitting a quarter as much space. The trick is picking a **scale factor** **s** so that rounding the numbers doesn't lose important details — like knowing which shelf each thumbnail came from so you can put it back if needed.
+    The idea is to shrink each stored value to use fewer bytes, trading a little fidelity for a lot of memory. Imagine a photo album in full colour — that is **FP16**, high quality but a big file. Now shrink each photo to a small thumbnail: **INT8** or **FP8** halves the size, and **INT4** squeezes to a quarter. The trick is choosing a **scale factor s** so rounding does not lose what matters — you keep track of which shelf each thumbnail came from so you can still place it correctly when needed.
 
 ## Code Implementation
 

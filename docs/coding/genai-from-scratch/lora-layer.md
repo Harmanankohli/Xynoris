@@ -41,11 +41,7 @@ where:
 - $r$ is the rank (typically 4-64)
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a huge wall of 1,000,000 light switches (**W_0**) that already work pretty well. Instead of flipping every switch to fine-tune the system, you install a tiny side panel with just a few knobs (**A** and **B**). The input signal first goes through **A**, which squashes it down to only **r** channels — like funneling water through a narrow pipe. Then **B** expands it back up to the full output size.
-
-    The side panel's contribution is **BA**, scaled by **α / r** to keep its influence proportional. Because **B** starts at zero, the side panel initially does nothing — the system behaves exactly like the original wall of switches. As training progresses, the knobs turn and the side panel gradually shapes the output to suit the new task.
-
-    The beauty: instead of storing a million parameters, you store just **r × (d + k)** — often fewer than a thousand — and get nearly the same result.
+    Fine-tuning normally means adjusting a gigantic weight matrix **W_0**, but LoRA leaves it frozen and adds a tiny trainable side path instead. The input first flows through **A**, which compresses it down to only **r** channels — like funneling water through a narrow pipe — and then **B** expands it back to the full output size. The side path's contribution is the product **BA**, scaled by **α / r** to keep its influence proportional. Because **B** starts at zero, the side path initially does nothing and the system behaves exactly like the original **W_0**. As training proceeds, the knobs turn and the side path gradually reshapes the output for the new task — all while storing just **r × (d + k)** parameters instead of a million.
 
 ### Initialization
 
@@ -75,9 +71,7 @@ $$h = (W_0 + \frac{\alpha}{r} BA) x$$
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The forward pass **h = (W₀ + α/r · BA) x** says: take the original weight **W₀**, glue the tiny LoRA patch **α/r · BA** onto it, then multiply by the input **x**. During training the patch is separate, so only the small **A** and **B** matrices are updated while **W₀** stays frozen. After training you can fold the patch permanently into **W₀** — the merged weight **W_merged** is a single matrix as big as the original, so inference runs at full speed with zero extra cost.
-
-    The parameter count shows why this matters: a full **d × k** matrix might have 16 million parameters, but LoRA stores only **r × (d + k)** — about 65 thousand for rank 8 — a 256× reduction. Most of the model stays frozen, and only the tiny patch adapts to the new task.
+    The forward pass **h = (W_0 + α/r · BA) x** means: take the original weight **W_0**, glue the tiny LoRA patch **α/r · BA** onto it, then multiply by the input **x**. During training the patch stays separate, so only the small **A** and **B** matrices update while **W_0** stays frozen. After training you can fold the patch permanently into **W_0** — the merged weight **W_merged** is one matrix as large as the original, so inference runs at full speed with no extra cost. The parameter count shows why this pays off: a full **d × k** matrix might hold 16 million parameters, but LoRA stores only **r × (d + k)** — about 65 thousand for rank 8, a 256× reduction — while most of the model stays frozen.
 
 This adds zero inference latency — the LoRA matrices are folded into the base weights.
 

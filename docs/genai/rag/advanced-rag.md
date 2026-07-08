@@ -37,7 +37,7 @@ Before retrieval, transform the user's query to improve retrieval quality:
 **Why it works**: A hypothetical answer is closer in embedding space to real documents than a short query is. The query "What causes Parkinson's disease?" is vague; a hypothetical answer "Parkinson's disease is caused by the loss of dopamine-producing neurons in the substantia nigra..." is much closer to real medical documents.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're looking for a book in a library but you only know the title is "something about dogs." Instead of searching with that vague title, you first *write a fake book review* — "This book is about training golden retrievers and includes chapters on feeding and exercise." Now you search the library using that detailed fake review. The matching is much better because your fake review looks like an actual book description. **HyDE** does the same: it asks the LLM to write a fake answer first, then uses that as the search query.
+    HyDE makes retrieval easier by first imagining what a good answer looks like. Picture searching a library for "something about dogs" — a vague title finds nothing, so you first write a fake detailed review describing the book, then search with that review instead. The detailed review sits much closer to real book descriptions than the vague title did. **HyDE** does exactly this: the LLM writes a made-up answer first, then we embed that answer and use it as the search query, so it matches real documents far better.
 
 ### Query Decomposition
 

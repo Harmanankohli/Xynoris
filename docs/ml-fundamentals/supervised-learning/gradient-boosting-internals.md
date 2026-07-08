@@ -65,7 +65,7 @@ $$\mathcal{L}^{(t)} \approx \sum_{i=1}^{n} [g_i f_t(x_i) + \frac{1}{2} h_i f_t(x
 where $g_i = \partial_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$ and $h_i = \partial^2_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of the total loss **L** as a giant scoreboard adding up every row's error plus a complexity penalty. When a new analyst (tree) joins, the team doesn't just check how wrong the last prediction was — it also checks the curvature of the error surface using two numbers: **g_i** (the slope, telling direction) and **h_i** (the curvature, telling how steep the turn is). The Taylor expansion says the error looks like a parabola near the current guess, so you can compute the best next step without recomputing everything. The regularization **Ω** is like a budget that penalizes each new tree for being too tall or too bushy, keeping the team from overthinking.
+    The plain picture is a team of analysts each fixing the last one's mistakes, scored by total loss **L**. When a new tree joins, it doesn't just check how wrong the prior guess was — it reads two numbers about the error surface: **g_i** (the slope, which way to move) and **h_i** (the curvature, how sharply to turn). The Taylor expansion says the error near the current guess looks like a parabola, so the best next step is computable without redoing everything. The regularization **Ω** is a budget penalizing each new tree for being too tall or bushy, which stops the team from overthinking.
 
 ### XGBoost Internals
 
@@ -82,7 +82,7 @@ $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
 **Split finding — exact vs. approximate:**
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    XGBoost is the strict accountant of the boosting family. The regularization term **Ω** charges a fee for every leaf **T** in the new tree and an extra penalty on large leaf weights **w_j²** — think of it as a rent for office space plus a fine for shouting too loud. The optimal weight **w_j*** for each leaf is just the total gradient **g_i** of all points landing there, divided by their total curvature **h_i** plus the L2 penalty **λ**. A bigger **λ** shrinks every leaf's prediction toward zero, preventing any single leaf from shouting over the others. The penalty **γ** acts like a cover charge: a split must save more than **γ** in loss to be worth opening a new branch.
+    XGBoost is the strict accountant of the boosting family. Its regularization **Ω** charges a fee for every leaf **T** in the new tree plus an extra penalty on large leaf weights **w_j²** — rent for office space and a fine for shouting too loud. The optimal leaf weight **w_j*** is the total gradient **g_i** of all points landing there, divided by their total curvature **h_i** plus the L2 penalty **λ**. A bigger **λ** shrinks every leaf's prediction toward zero, so no single leaf drowns out the others, and **γ** is a cover charge: a split must save more than **γ** in loss before opening a new branch is worth it.
 
 - **Exact:** Enumerate all possible split points. $O(n \cdot d)$ per node — exact but slow for large data.
 - **Approximate:** Use weighted quantile sketches to propose candidate splits. The sketch ensures each bucket has roughly equal weighted statistics $\sum h_i$.
@@ -119,7 +119,7 @@ $$\hat{x}_k^i = \frac{\sum_{j=1}^{n} [x_j^k = x_i^k] \cdot y_j + a \cdot p}{\sum
 where $p$ is the prior and $a$ is a smoothing parameter. The ordered version uses only examples before $i$ in a random permutation.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    When you have a column like "city" with values NYC, LA, SF, you can't just multiply them — you need numbers. CatBoost asks: "among all rows with the same city, what fraction bought the product?" That fraction becomes the feature's number. But naively using the same rows for training and scoring is like peeking at the answer sheet. CatBoost's **ordered** trick shuffles the data and for each row only looks at earlier rows in the shuffle to compute the statistic. The parameter **a** smooths things: if only two NYC rows exist, you don't trust the raw count — you mix in the global average **p** so the estimate isn't wild. This prevents target leakage while still giving each category a meaningful number.
+    The challenge is turning a text column like 'city' into numbers a model can use. CatBoost asks: of all rows with the same city, what fraction bought the product? That fraction becomes the feature's number. But computing it on the same rows you train on is like peeking at the answer sheet. CatBoost's **ordered** trick shuffles the data and, for each row, uses only earlier rows in the shuffle to compute the statistic. The smoothing parameter **a** keeps things sane — with only two NYC rows you blend in the global average **p** rather than trust the raw count, so the estimate stays calm. That prevents target leakage while still giving every category a meaningful number.
 
 **Symmetric trees:** CatBoost builds symmetric (oblivious) decision trees — every node at the same depth uses the same split condition. This makes prediction extremely fast (just a series of bit comparisons) and reduces overfitting.
 

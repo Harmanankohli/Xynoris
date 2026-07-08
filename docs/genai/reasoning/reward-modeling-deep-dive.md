@@ -32,7 +32,7 @@ $$\mathcal{L}_{\text{BT}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left
 where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This pushes the reward of the preferred completion above the dispreferred one.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture two students handing in essays on the same topic. A teacher reads both and says "essay A is better than essay B." The **Bradley-Terry loss** trains a scoring model to agree: it gives essay A a higher score **r(x, y_w)** and essay B a lower score **r(x, y_l)**. The difference between the two scores feeds into a sigmoid **σ**, which produces a number between 0 and 1. If the scoring model already ranks A above B, the loss is small. If it ranks B above A, the loss is large and the model adjusts. Over thousands of these paired comparisons, the scoring model learns what humans consider good writing.
+    To learn what people prefer, you only need to show a scorer two answers and say which is better. We give it a preferred answer **y_w** and a dispreferred one **y_l**, and ask it to score each as **r(x, y_w)** and **r(x, y_l)**. The Bradley-Terry loss compares that gap, runs it through the sigmoid **σ**, and rewards the model for ranking **y_w** above **y_l**. When the order is already right the loss is near zero; when it's flipped the loss grows and training fixes it. Enough pairs later, the scorer behaves like a human grader.
 
 **Advantages**:
 - Simple to implement and train
@@ -87,7 +87,7 @@ The bottleneck for PRMs is label cost. Step-level human annotation is 10-100x mo
 $$r(t_i) = \frac{\#\{\text{rollouts from }t_i\text{ that reach correct answer}\}}{\#\{\text{total rollouts from }t_i\}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you are at step 3 of solving a math problem and you are unsure if it was correct. So you try something: from that exact spot, you let the model finish the problem 20 different times. Out of those 20 attempts, 14 reach the right answer. That means step 3 has a score of **14/20 = 0.7**. You do this for every step. Steps where most rollouts succeed get high scores; steps where most rollouts fail get low scores. This is **Math-shepherd** — you let the model roll the dice many times from each checkpoint and measure how often it lands on the correct answer. No human has to grade each step; the math itself does the grading.
+    Instead of paying a human to grade every step, let the model grade itself by finishing the work many times. Stand at a step and let the model complete the solution, say, 20 times; if 14 reach the right answer, that step scores **r(t_i) = 14/20 = 0.7**. Repeat for every step: steps where most rollouts succeed score high, those where most fail score low. That's Math-shepherd — the success rate across many rollouts becomes the label, giving step-by-step supervision with no human in the loop.
 
 **MCTS for PRM training**: Use Monte Carlo Tree Search to explore the solution space. Each node is a reasoning step. The value of a node is estimated from the win rate of rollouts through that node. The tree structure naturally generates step-level supervision — any node with low value is a "bad step."
 
@@ -108,7 +108,7 @@ $$N_{\text{gen}} \approx c \cdot k \ll c \cdot n = N_{\text{disc}}$$
 where $c$ is a constant (samples per concept). In practice, ThinkPRM achieves comparable step-level accuracy to discriminative PRMs with **10-50x fewer labels**.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a teacher grading 1,000 math steps. A **discriminative PRM** is like a teacher who looks at each step one by one and stamps it "right" or "wrong" — it needs to see many examples of every kind of step to learn. A **generative PRM** is like a teacher who first explains out loud *why* a step is wrong ("you divided by zero here") and then gives a score. Because the teacher reasons about *categories of errors*, once it learns that "dividing by zero is wrong," it can apply that rule to every step it sees. The formula **N_gen ≈ c · k** says the generative teacher only needs to learn **k** error types, not **n** individual steps. Since error types are far fewer than total steps, you need far fewer labeled examples.
+    The win is learning error categories instead of memorizing individual steps. A discriminative PRM is a stamp that marks each step 'right' or 'wrong,' so it needs an example of every single step type. A generative PRM instead writes out why a step fails — 'you divided by zero here' — then scores it, so it learns reusable concepts. The formula **N_gen ≈ c · k** says it all: instead of labeling every one of the **n** steps, the model only learns the **k** distinct error types (times a constant **c**), so far fewer labels cover the same ground. That is why generative PRMs can match discriminative ones with 10–50x less data.
 
 ### Verifiable Process Reward Models
 
@@ -138,7 +138,7 @@ Building a reward model isn't a one-shot event. In production, it follows a life
 $$r_{\text{cal}}(x) = \frac{1}{1 + \exp(-\alpha r(x) + \beta)}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a thermometer that always reads 5 degrees too high. That is what an uncalibrated reward model is like — it says "80% confident" when it is really only 60% right. **Calibration** is the process of fixing the thermometer. You take a bunch of past predictions and check: when the model said 80%, was it actually right 80% of the time? The formula **r_cal** applies a simple stretch-and-shift (controlled by **α** and **β**) to the raw scores so that "80% confident" actually means 80%. Without this step, the search algorithms that rely on these scores make bad decisions — they trust the thermometer blindly.
+    A reward model's raw scores are usually miscalibrated, so a '0.8' doesn't really mean 80% correct — the same way a thermometer that reads 5 degrees high is useless until fixed. Calibration rescales those scores so confidence matches reality: we look back at past cases and check, when the model said 80%, was it actually right 80% of the time? The formula **r_cal** applies a stretch-and-shift set by **α** and **β** so '80% confident' truly means 80%. Search and RL trust these scores, so a faulty thermometer leads the whole system astray.
 
 Fit $\alpha$ and $\beta$ on a held-out validation set.
 4. **Overoptimization detection**: As RL training progresses, the policy learns to exploit the reward model. Track the gap between the reward model's scores and actual correctness on a held-out evaluation set. When the gap widens, it's time to refresh.

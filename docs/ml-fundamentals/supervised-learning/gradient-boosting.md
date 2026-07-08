@@ -31,7 +31,7 @@ Start with an initial prediction (e.g., the mean for regression). Then iterate:
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're trying to reach a target by walking downhill on a hilly landscape, but you can only see the slope right under your feet. The gradient — the slope's direction and steepness — tells you which way is downhill. In boosting, the "landscape" is the loss **L** and your "position" is the current prediction **F**. Each step, you measure the slope **∂L/∂F** for every data point, flip it (the negative), and that gives you the pseudo-residual **r_i** — the direction each point wants you to move. The learning rate **η** is your step size: too big and you stumble past the valley, too small and you're still walking tomorrow.
+    The core metaphor is walking downhill toward the right answer, but you can only see the slope under your feet. In boosting, the 'landscape' is the loss **L** and your 'position' is the current prediction **F**. Each step, you measure the slope **∂L/∂F** for every data point, flip it to its negative, and that becomes the pseudo-residual **r_i** — the direction each point wants you to move. The learning rate **η** is your step size: too big and you overshoot the valley, too small and you're still walking tomorrow.
 
 2. Fit a new decision tree $h_t$ to the pseudo-residuals $\{(\mathbf{x}_i, r_i^{(t)})\}$.
 

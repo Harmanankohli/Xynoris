@@ -139,7 +139,7 @@ $$h = W_0 x + \frac{\alpha}{r} BAx$$
 The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices can be merged back into $W_0$ for zero additional compute overhead.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a giant spreadsheet of numbers (**W₀**) that already works pretty well. Instead of rewriting every cell, you place a thin transparent sticker (**BA**) on top. The sticker is made of two smaller sheets: **A** squishes the input down to **r** features, and **B** stretches it back up to the original size. Because **r** is tiny (maybe 16), the sticker has far fewer numbers to learn than the full spreadsheet. At the start, **B** is all zeros so the sticker is invisible — the model behaves exactly like the pre-trained version. As training proceeds, the sticker gradually learns small corrections. At deployment you can even peel the sticker off and write its numbers directly onto the spreadsheet, so there's zero extra cost at runtime.
+    The plain idea is to teach a tiny add-on that corrects the model instead of retraining it. The frozen weight matrix **W₀** already works, so rather than rewriting it we lay a thin sticker **BA** on top. That sticker is two small sheets: **A** compresses the input down to just **r** features, and **B** expands it back to the original size. Because **r** is tiny (often 16), the sticker holds far fewer numbers than the full matrix, which is why training is cheap. We start with **B** all zeros, so the sticker does nothing at first and the model behaves exactly like the pre-trained version; as training proceeds it learns small corrections. At deployment you can even fold the sticker's numbers straight into **W₀**, so there's zero extra cost at runtime.
 
 - $W_0 \in \mathbb{R}^{d \times k}$: frozen pre-trained weights
 - $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$: trainable LoRA matrices
@@ -161,7 +161,7 @@ $$P_{\text{total LoRA}} = L \cdot n_{\text{target}} \cdot r \cdot 2d$$
 The savings are dramatic — for a $4096 \times 4096$ matrix with rank 16, LoRA uses only $131,072$ parameters versus the original $16.8$ million, a $128$x reduction.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a restaurant menu with **d** dishes and **k** spice levels. A full menu lists every combination — **d × k** entries. LoRA's shortcut says you only need **r** "flavor themes" to approximate the whole menu. Matrix **A** maps each dish to its themes, and **B** maps each theme to a spice level. The total entries are **r × (d + k)** instead of **d × k**. With **d = k = 4096** and **r = 16**, you go from 16.8 million entries down to 131 thousand — a 128× squeeze. The bigger the model, the bigger the savings, which is why LoRA is so attractive for billion-parameter systems.
+    The key idea is that you can rebuild a huge table cheaply from a short list of shared building blocks. A full weight matrix would need every combination of **d** inputs and **k** outputs — that's **d × k** numbers. LoRA instead uses only **r** "themes" (with **r** tiny, like 16): matrix **A** maps each input to those themes and **B** maps each theme back to an output, so the total count is **r × (d + k)**. With **d = k = 4096** and **r = 16** that drops from 16.8 million numbers to 131 thousand — a 128× squeeze. The bigger the model, the bigger this saving, which is exactly why LoRA makes billion-parameter fine-tuning practical.
 
 ### Rank Selection Heuristic
 
@@ -184,7 +184,7 @@ $$\text{Memory}_{\text{QLoRA}} \approx \frac{\Phi}{2} + P_{\text{LoRA}} \times 2
 The $\frac{\Phi}{2}$ term is the 4-bit quantized base (4 bits per parameter $\approx 0.5$ bytes), which is what enables fine-tuning a 65B model on a single 48GB GPU. The $P_{\text{LoRA}} \times 2$ term is the LoRA weights in FP16. Optimizer states (Adam) require $\approx 8$ bytes per trainable parameter.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine packing for a hiking trip with a strict weight limit. The base model is your heaviest item — a 65B-parameter model in full precision would need about 130 GB of luggage space. QLoRA compresses it into a 4-bit version that weighs only about 32 GB (**Φ/2** bytes). The LoRA stickers are tiny add-ons in higher precision (**P_LoRA × 2** bytes), and the optimizer keeps a small notebook of gradients (**≈ 8 bytes per trainable parameter**). Add them up and the whole kit fits into a single 48 GB GPU — the same card that couldn't even hold the uncompressed model. That's how QLoRA makes billion-parameter fine-tuning accessible on consumer hardware.
+    The core goal is simple: shrink a 65B model until it fits on a single 48 GB GPU. The base model is the heavy item — in full precision it would need about 130 GB — but QLoRA shrinks it to 4-bit, which costs only about **Φ/2** bytes, roughly 32 GB. On top of that sit the LoRA stickers in higher precision (**P_LoRA × 2** bytes), and the optimizer keeps a small notebook of gradients (**≈ 8 bytes per trainable parameter**). Add those three pieces together and the whole kit lands inside 48 GB — the very card that couldn't even hold the uncompressed model. That is why QLoRA opens billion-parameter fine-tuning to consumer hardware.
 
 ## Code Implementation
 

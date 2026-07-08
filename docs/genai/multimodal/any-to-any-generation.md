@@ -61,7 +61,7 @@ NExT-OMNI (2024, Sun et al.) was one of the first systems to demonstrate any-to-
    - **Video**: A spatiotemporal diffusion decoder that generates video frames conditioned on the LLM hidden states and previously generated frames.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a single smart friend who can speak, draw, sing, and make videos — all from one brain. You tell them "draw me a cat" (text to image), or show them a photo and ask "what's in this?" (image to text). The friend uses the same understanding in their head but switches between "drawing mode," "writing mode," and "singing mode" depending on what you ask. This is what an any-to-any model does: one shared brain, many output hands.
+    An any-to-any model builds one shared understanding, then hands it to different output hands. Think of a single smart friend who can speak, draw, sing, and film — all from one brain. When you say 'draw me a cat' (text to image) or show a photo and ask 'what's in this?' (image to text), they reuse the same understanding but switch into drawing mode, writing mode, or singing mode. That is the core idea: one shared brain, many output types, no separate models stitched together.
 
 **Key innovation**: The LLM serves as a *unified reasoning hub*. It doesn't need to generate every pixel or audio sample — it produces a compact latent representation that each decoder specializes in. This modularity within a unified system avoids the "one generation head for all modalities" bottleneck.
 
@@ -97,7 +97,7 @@ $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_
 - **Cons**: VQ-VAE compression loses detail. Images look "tokenized" — fine textures, sharp edges, and small details are degraded.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of an image as a grid of tiny colored tiles, each tile picked from a box of 4,096 possible colors (**VQ-VAE codebook**). The model draws the image tile by tile, just like it writes words one by one. This keeps things simple because the model uses the same trick for text and images. But since each tile can only be one of a fixed set of colors, fine details like hair strands or small text get blurry — the model literally runs out of color options.
+    The discrete-token approach turns a picture into a string of choices, just like words. Picture the image as a grid of tiny tiles, where each tile must be picked from a fixed box of colors — the **VQ-VAE codebook** of size **V**. The model fills the grid tile by tile, exactly as it writes words one at a time, so the same machinery handles text and images. The catch is that each tile is limited to those fixed colors, so fine details like hair strands or small text blur out — it literally runs out of options.
 
 **Diffusion/flow-matching approach (NExT-OMNI-style)**:
 
@@ -109,7 +109,7 @@ $$x_0 = \text{Diffusion}_{\text{decode}}(x_T, \text{cond}) \quad \text{where } x
 - **Cons**: Requires a separate (often large) decoder network. Multiple denoising steps (25-50) means slower generation. The LLM's hidden states must be aligned to the diffusion model's conditioning — a non-trivial training challenge.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Instead of placing tiles, imagine starting with a TV showing pure static and asking the model to "clean it up" over and over, each time removing a bit of fuzz. After 25-50 rounds of cleaning, a sharp photograph appears. The **diffusion decoder** starts from random noise **x_T** and, guided by the brain's understanding of the request, gradually reveals the image. It takes longer than tiling, but the result looks photorealistic because it isn't limited to a fixed set of colors.
+    The diffusion approach starts from pure static and cleans it into a photo. Instead of placing fixed tiles, it begins with a screen full of noise **x_T** and repeatedly 'removes a bit of fuzz' until a sharp image appears, guided by the brain's understanding of your request. The **diffusion decoder** takes more rounds (25-50) than tiling, but looks photorealistic because it is not limited to a fixed palette. That trade-off is why diffusion wins on quality while tokens win on speed.
 
 **Winner (for now)**: Diffusion for quality-critical applications; discrete tokens for latency-critical or unified-vocabulary applications.
 

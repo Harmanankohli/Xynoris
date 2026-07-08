@@ -96,7 +96,7 @@ $$\text{pass@}k = \mathbb{E}_{\text{problems}} \left[ 1 - \frac{\binom{n-c}{k}}{
 where $n$ is total generated samples per problem and $c$ is correct samples.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you ask a coding student to write a function 20 times. They get 12 of those attempts right. Now you pick any 3 of those 20 attempts and ask: "What are the odds at least one of these 3 works?" That is **pass@3**. The formula first calculates the probability that all 3 chosen attempts are failures — you pick 3 from the 8 failures out of 20 total. The fraction C(8,3)/C(20,3) gives the chance all 3 are bad. Subtract from 1 and you get the chance at least one passes. This is why **pass@k** goes up as **k** increases — the more attempts you submit, the higher the odds of catching at least one good one.
+    pass@k measures whether at least one of several tries works. Imagine asking a coding student to write a function 20 times and getting 12 correct. You then pick any 3 of those 20 attempts and ask: what are the odds at least one works? The formula first finds the chance all 3 are failures — choosing 3 from the 8 that failed out of 20 total — then subtracts that from 1. Because pass@k counts a win if any one of the k samples passes, the score rises as k grows: more submissions means a better chance of catching at least one good attempt.
 
 **Example problem:**
 ```python

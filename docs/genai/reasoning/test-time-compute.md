@@ -87,7 +87,7 @@ $$\hat{y} = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R(x, y_i)$$
 where $R(x, y)$ is the reward function, $x$ is the question, and $y_i$ are the sampled answers.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you ask a friend to solve a riddle, but instead of trusting their first answer, you ask them to write down 10 different attempts. Then a second friend — a really careful checker — reads all 10 and circles the one that looks best. That is **best-of-N**: generate **N** answers, score each one with a **reward model**, and keep the highest-scoring one. The clever part is that even a mediocre solver can produce one great answer out of 10 tries — the checker just needs to spot it. The trade-off: you pay for 10 generations but get a much more reliable result than trusting any single attempt.
+    The simplest way to spend more compute is to take many shots and keep the best. We make **N** candidate answers and have a reward model score each as **R(x, y_i)**, then pick the highest — that's best-of-N, written as the argmax over **y_i**. Even a shaky solver usually lands one good answer in 10 tries; the checker just has to spot it. The cost is paying for **N** generations, but the answer is far more dependable than trusting a single attempt.
 
 **Two types of verifiers**:
 
@@ -131,7 +131,7 @@ $$\text{UCT}(s) = \bar{V}(s) + c \sqrt{\frac{\ln N(\text{parent}(s))}{N(s)}}$$
 where $\bar{V}(s)$ is the average value (verifier score) of node $s$, $N(s)$ is its visit count, and $c$ is an exploration constant.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You are choosing between two food stalls at a night market. Stall A is crowded — you know it is good. Stall B is empty — you have no idea. **UCT** captures that dilemma mathematically. **V̄(s)** is the average rating of each stall so far — that is the **exploit** part, go where the food is good. The square-root term is the **explore** part: if you have barely tried Stall B **N(s)** is small, you get a big bonus to try it. The constant **c** controls your curiosity. High **c** means you wander the whole market; low **c** means you camp at the best stall. Over time, UCT naturally shifts from exploration to exploitation as it learns which stalls are actually worth visiting.
+    Search is a tug-of-war between trusting the path that's working and gambling on one you haven't tried, and UCT decides that for you. **V(s)** is the average rating of a node — a partial reasoning path — so the first term says 'exploit where results have been good.' The square-root term is exploration: a node visited rarely (**N(s)** small) earns a bonus because we still don't know how good it is. The constant **c** sets curiosity — high **c** wanders off to new branches, low **c** camps at the best-known one. As visit counts grow, UCT shifts from scouting to exploiting the proven paths.
 
 ### Level 5: Iterative Refinement / Self-Correction
 

@@ -180,7 +180,7 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{post-training}} + \lambda \sum
 where $F_i$ is the Fisher information (importance) of weight $i$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a brain surgeon (the optimizer) who must retrain a doctor's hands to use a new surgical tool. The surgeon does not want the doctor to forget how to hold a scalpel. **EWC** is like putting tape on the fingers that matter most: weights **θ_i** that are important for old skills (measured by **F_i**, the Fisher information) get a penalty if they change too much. If a weight is critical to pre-training knowledge, the penalty **F_i(θ_i − θ_i^pre)²** is large, discouraging the optimizer from moving it. Unimportant weights can change freely. This is how you teach a model new tricks without making it forget the old ones.
+    The fix for forgetting is to protect the weights that matter most while letting the rest move freely. Elastic Weight Consolidation (EWC) measures each weight **θ_i**'s importance for pre-training knowledge using the Fisher information **F_i**, then adds a penalty whenever that weight drifts from its original value **θ_i^pre**. A critical weight triggers a large penalty proportional to **F_i (θ_i − θ_i^pre)²**, holding it in place, while unimportant weights shift freely. That's how the model learns new tricks without erasing what it already knew.
 
 4. **LoRA / adapters**: Instead of updating all weights, only update a small set of adapter parameters. The base model weights are frozen, preventing forgetting. Trade-off: less expressive, but much safer.
 

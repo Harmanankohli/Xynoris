@@ -34,18 +34,16 @@ $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta) \, p(\theta) \, d\theta$$
 This integral is typically intractable. It's the central computational challenge of Bayesian inference — each new parameter adds another dimension to the integration, which is why we need approximations like MCMC and variational inference.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you are a gardener who wants to know how much water a plant needs. You
-    start with a rough guess — the **prior** — based on the plant type and weather.
-    Then you stick a moisture meter into the soil and get a reading — the **data**.
-    The **likelihood** asks: "if the soil really were at a certain moisture level,
-    how probable is this meter reading?" Multiply your initial guess by that
-    likelihood to get your updated guess — the **posterior**. The formula
-    **posterior ∝ likelihood × prior** says your belief after data equals your
-    belief before data times how well each possible belief fits the data. The
-    denominator is a normalising constant that checks every possible moisture
-    level and averages the data's probability across them. In simple problems you
-    can compute it directly; in real-world machine learning the integral is usually
-    too hard, which is why shortcut methods like MCMC and variational inference exist.
+    Bayesian updating is just revising a guess when new evidence arrives. Picture a
+    gardener who wants to know how much water a plant needs: they start with a rough
+    guess — the **prior** — from the plant type and weather, then stick in a moisture
+    meter for a reading — the **data**. The **likelihood** asks "if the soil really
+    were at some moisture level, how probable is this reading?" The posterior (updated
+    belief) is just the prior times that likelihood, rescaled so everything adds up:
+    **posterior ∝ likelihood × prior**. The denominator is a normalising constant that
+    averages the data's probability over every possible moisture level; in simple
+    problems you can compute it, but in real ML the integral is usually too hard, which
+    is why shortcuts like MCMC and variational inference exist.
 
 **Prior choices**:
 - **Uninformative / non-informative**: $p(\theta) \propto 1$ (flat prior), Jeffreys prior $p(\theta) \propto \sqrt{\mathcal{I}(\theta)}$
@@ -65,16 +63,14 @@ $$p(\mathcal{D} \mid p) = \binom{n}{k} p^k (1-p)^{n-k}$$
 This gives the probability of seeing exactly $k$ heads in $n$ coin flips if the true probability of heads is $p$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Suppose you flip a coin **n** times and get **k** heads. The formula
-    **C(n,k) · p^k · (1−p)^{n−k}** answers: "if the coin lands heads with
-    probability **p**, how likely is this exact sequence of results?" The
-    **C(n,k)** part counts how many different orderings produce **k** heads —
-    you could get them on flips 1-2-3, or 4-5-6, or any other combination. The
-    **p^k** term is the chance of **k** heads, and **(1−p)^{n−k}** is the chance
-    of the remaining tails. Multiply them and you get the probability of this
-    particular batch of flips. This formula is the building block of the
-    Beta-Binomial model because it tells you how well any guess **p** explains
-    the data you actually saw.
+    The likelihood just answers "how well does a given guess **p** explain the flips
+    I saw?" Say you flipped a coin **n** times and got **k** heads. The formula
+    **C(n,k) · p^k · (1−p)^{n−k}** is the probability of that exact outcome if the
+    true head-chance were **p**. The **C(n,k)** counts the orderings that yield **k**
+    heads (flips 1-2-3, or 4-5-6, …); **p^k** is the chance of the **k** heads and
+    **(1−p)^{n−k}** the chance of the remaining tails. Multiply them and you get how
+    plausible this batch of flips is for any candidate **p** — which is exactly the
+    ingredient the Beta-Binomial model feeds into Bayes' theorem.
 
 Prior: $p \sim \text{Beta}(\alpha, \beta)$
 
@@ -89,15 +85,14 @@ $$\boxed{p \mid \mathcal{D} \sim \text{Beta}(\alpha + k, \, \beta + n - k)}$$
 Operationally, you just add successes to $\alpha$ and failures to $\beta$. Suppose your prior is Beta(2, 2) (weakly believing the coin is fair). After 3 heads in 5 flips, the posterior is Beta(5, 4). The posterior mean is 5/9 ≈ 0.56, between the prior mean of 0.5 and the MLE of 0.6.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Suppose you have a jar of cookies where each might have chocolate chips or not.
-    Before looking, you assign two imaginary numbers: chocolate-chip cookies and
-    plain ones — this is your Beta prior. Then you reach in and grab a handful of
-    cookies; some have chips, some don't. The Beta-Binomial posterior says: just
-    add the real chips to the first imaginary number and the real plain ones to
-    the second. If you started mildly believing the jar is half-and-half and found
-    7 chips out of 10, your updated belief is skewed toward 70% but still pulled
-    a bit toward your original guess of 50%. The more cookies you grab, the closer
-    the estimate moves to the actual jar mix — the prior gradually fades away.
+    The beauty of a conjugate prior is that the update is just counting. Imagine a jar
+    of cookies, each with or without chocolate chips. Before looking you assign two
+    imaginary numbers — chips and plain — that's your Beta prior. Grab a handful: some
+    have chips, some don't. The Beta-Binomial rule says simply add the real chips to
+    the first imaginary number and the real plain ones to the second. Started thinking
+    the jar is half-and-half, found 7 chips out of 10, and your belief shifts toward
+    70% but is still pulled a bit toward your original 50%. The more cookies you grab,
+    the closer you land on the true mix and the more the prior fades.
 
 The posterior mean is a weighted average of prior mean and MLE:
 
@@ -106,16 +101,14 @@ $$\mathbb{E}[p \mid \mathcal{D}] = \frac{\alpha + k}{\alpha + \beta + n} = \unde
 The weight on the prior depends on $(\alpha + \beta)$ — your prior strength — relative to the sample size $n$. More data means less prior influence.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a tug-of-war between two teams: the "prior" team and the "data"
-    team. Your best guess for the coin's bias sits somewhere between what you
-    believed before (the **prior mean**, which is **α/(α+β)**) and what the
-    data suggests (the **MLE**, which is **k/n**). The formula says: the
-    posterior mean is a weighted average of these two, where the weights depend
-    on how strong each side is. Your prior strength is **α + β** — the bigger
-    it is, the harder the prior team pulls. The data strength is **n** — the
-    more flips you observe, the harder the data team pulls. With lots of data,
-    the data weight **n/(α+β+n)** approaches 1 and the prior fades away. With
-    very few flips, your original guess still matters a lot.
+    The posterior mean is a tug-of-war between what you believed and what the data
+    says. Your best guess for the coin's bias lands somewhere between the **prior
+    mean** (**α/(α+β)**) and the data's suggestion (the **MLE**, **k/n**). The
+    formula is a weighted average where each side's pull depends on its strength:
+    your prior strength is **α + β** (bigger means the prior tugs harder), and the
+    data strength is **n** (more flips means data tugs harder). With lots of data
+    the weight **n/(α+β+n)** nears 1 and the prior fades; with just a few flips your
+    original guess still matters a lot.
 
 #### Normal-Normal (Known Variance)
 
@@ -171,15 +164,13 @@ $$\boxed{\boldsymbol{\pi} \mid \mathcal{D} \sim \text{Dirichlet}(\boldsymbol{\al
 Operationally, you just add each category's observed count to its corresponding prior parameter. This is the foundation of Bayesian models for categorical data, topic models (LDA), and language model smoothing.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a huge bag of coloured candies in five flavours. You start with a
-    rough guess of the flavour mix — a list of numbers, one per flavour. Then you
-    open the bag and count the actual candies: how many red, blue, green, yellow,
-    and purple. The update is the world's simplest recipe: add each colour's
-    observed count to its matching prior number. If you guessed "any mix is equally
-    likely" and then saw 10 reds and 5 blues, your updated belief becomes (11, 6, 1,
-    1, 1). This works for any number of categories, which is why it powers topic
-    models that sort documents into themes and language models that predict which
-    word comes next.
+    A Dirichlet prior update is just additive counting, one flavour at a time.
+    Start with a rough guess of the flavour mix — a list of numbers, one per flavour.
+    Then open the bag and count the actual candies: how many red, blue, green, yellow, and purple.
+    The recipe is the world's simplest: add each colour's observed count to its matching prior number.
+    If you guessed "any mix is equally likely" and then saw 10 reds and 5 blues, your updated belief
+    becomes (11, 6, 1, 1, 1). This works for any number of categories, which is why it powers topic
+    models that sort documents into themes and language models that predict the next word.
 
 ### MAP vs Full Bayesian
 
@@ -192,15 +183,13 @@ $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D})$$
 MAP gives you a point estimate. It discards the shape of the posterior — you lose all uncertainty information.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine standing in a foggy mountain range and wanting the single highest peak.
-    MAP is like squinting and pointing at the tallest-looking spot — the **argmax**.
-    The formula says: look at every possible parameter value, compute its
-    plausibility given the data, and pick the one with the biggest number. This
-    gives you a single answer but tells you nothing about how confident you are.
-    If the peak is very sharp, you can be sure. If the whole area is a flat
-    plateau, many different values are almost equally good, but MAP hides that
-    fact. That is why MAP is fast but discards uncertainty — you get one number
-    instead of the full picture.
+    MAP is a search for the single most plausible parameter value.
+    Picture standing in a foggy mountain range and pointing at the tallest-looking spot — that is the
+    **argmax**. The formula says: look at every possible parameter value, compute its plausibility given
+    the data, and pick the one with the biggest number. This gives one answer but hides how confident
+    you should be. If the peak is sharp, you can be sure; if the whole area is a flat plateau, many values
+    are almost equally good, yet MAP reports just one. That is why MAP is fast but discards uncertainty —
+    you get a single number instead of the full posterior picture.
 
 Full Bayesian inference keeps the entire posterior and averages over it when making predictions:
 
@@ -268,18 +257,14 @@ $$\theta_j^{(t+1)} \sim p(\theta_j \mid \theta_1^{(t+1)}, \ldots, \theta_{j-1}^{
 This samples the $j$-th parameter from its distribution given the latest values of every other parameter and the data. You never need to tune a proposal — Gibbs uses the exact conditional distribution, so every sample is accepted.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you and your friends are each holding one piece of a jigsaw puzzle.
-    To figure out what your piece looks like, you look at all the other pieces
-    that are already in place and pick the one that fits best with them. Then the
-    next friend does the same, using your newly placed piece and everyone else's.
-    Gibbs sampling works exactly like this for a math problem with many unknown
-    numbers: you update one number at a time, keeping all the others fixed at
-    their latest values. The formula **θ_j ~ p(θ_j | all others)** says: "pick
-    the j-th unknown from its exact conditional distribution, given the current
-    guesses for everything else and the data." Because you always sample from the
-    true conditional — no guesswork, no proposal — every single sample is
-    accepted. The trade-off is that you must be able to write down each
-    conditional distribution, which is not always possible.
+    Gibbs sampling updates one unknown at a time while holding the rest fixed.
+    Think of you and your friends each holding one piece of a jigsaw puzzle. To figure out your piece,
+    you look at all the other pieces already in place and pick the one that fits best with them; then the
+    next friend does the same using your newly placed piece. The formula **θ_j ~ p(θ_j | all others)** says:
+    draw the j-th unknown from its exact conditional distribution, given the current guesses for
+    everything else and the data. Because you sample from the true conditional — no guesswork, no
+    proposal — every sample is accepted. The trade-off is that you must write down each conditional,
+    which is not always possible.
 
 **Advantage**: No tuning of proposal distribution; acceptance rate is 100%.
 
@@ -294,17 +279,13 @@ $$\phi^* = \arg\min_\phi \, \text{KL}(q(\theta; \phi) \| p(\theta \mid \mathcal{
 The KL divergence penalizes $q$ for putting probability where the true posterior has none — this drives $q$ to be a conservative approximation.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you are trying to sketch the shape of a hidden mountain range using
-    only a flashlight beam. The true mountain shape is the real posterior, and
-    your sketch is the approximate distribution **q**. The KL divergence
-    **D_KL(q ‖ posterior)** measures how many "wrong guesses" your sketch makes —
-    specifically, it penalises you when your sketch puts ink where the real
-    mountain has no ground (assigning probability where the true posterior has
-    none). The formula says: pick the sketch parameters **ϕ** that minimise this
-    penalty. Because the true mountain shape is hard to compute directly, you
-    never evaluate the KL directly — instead you maximise a quantity called the
-    ELBO, which is a stand-in that pushes the sketch closer to the real shape
-    without ever needing the intractable normalising constant.
+    Variational inference is sketching the true posterior from memory instead of measuring it exactly.
+    Think of trying to draw a hidden mountain range using only a flashlight beam. Your sketch is the
+    approximate distribution **q**, and the KL divergence **D_KL(q ‖ posterior)** measures your wrong
+    guesses — it penalises putting ink where the real mountain has no ground. The formula says: pick
+    the sketch parameters **ϕ** that minimise this penalty. Because the true shape is hard to compute,
+    you never evaluate the KL directly; instead you maximise the ELBO, a stand-in that pulls your sketch
+    closer to the real shape without ever needing the intractable normaliser.
 
 Because you can't compute the KL directly (it requires the intractable posterior), you maximize a quantity that's equivalent to negative KL plus a constant — the **Evidence Lower Bound** (ELBO):
 
@@ -313,16 +294,14 @@ $$\text{ELBO}(\phi) = \mathbb{E}_{q(\theta;\phi)}[\log p(\mathcal{D} \mid \theta
 The ELBO has two parts: the expected log-likelihood (how well the model fits the data, averaged over $q$) minus the KL from prior to variational posterior (a regularizer that keeps $q$ close to the prior).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you get a weekly allowance and must split it between spending and saving.
-    The **ELBO** is your total happiness score from both. The first part,
-    **expected log-likelihood**, is the fun you get from spending — it measures how
-    well your approximate beliefs explain the data you saw. The second part,
-    **KL from prior to variational posterior**, is the saving — it keeps your
-    revised beliefs from drifting too far from what you thought before seeing data.
-    The minus sign means saving costs you some happiness, just like putting money
-    aside reduces what you can spend today. The formula says: find beliefs that
-    explain the data well without being too different from your starting point.
-    Every VAE trains by pushing this single number higher.
+    The ELBO is a budget you split between explaining the data and staying cautious.
+    Think of a weekly allowance you must divide between spending and saving. The first part,
+    **expected log-likelihood**, is the fun from spending — how well your approximate beliefs explain
+    what you saw. The second part, **KL from prior to variational posterior**, is the saving — it keeps
+    your revised beliefs from drifting too far from what you thought before. The minus sign means saving
+    costs some happiness, just as setting money aside reduces today's spending. The formula says: find
+    beliefs that explain the data well without straying too far from your starting point. Every VAE
+    trains by pushing this one number higher.
 
 **Derivation**: Start from the log marginal likelihood, which decomposes into the ELBO plus the KL between $q$ and the true posterior:
 

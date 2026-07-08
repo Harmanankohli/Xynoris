@@ -94,7 +94,7 @@ $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \mathbf{h}_{\text{enc}};
 where $\mathbf{h}_{\text{enc}}$ is the encoder's output representation of the corrupted input.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a game of fill-in-the-blanks where whole phrases are replaced with placeholder stickers like ⟨X⟩ and ⟨Y⟩. T5 sees the sentence "Thank you ⟨X⟩ me to your party ⟨Y⟩ week" and must generate "⟨X⟩ for inviting ⟨Y⟩ last ⟨Z⟩" — stitching the missing phrases back in order. The loss **L** is the usual "how wrong was each word I guessed?" scorecard, but here the decoder generates the missing spans one after another, not independently. This teaches T5 to both understand the corrupted input (the encoder's job) and reconstruct it fluently (the decoder's job) in a single training step.
+    The plain idea is to hide whole phrases and make the model reconstruct them in order. Picture a fill-in-the-blanks game where entire phrases are swapped for placeholder stickers like ⟨X⟩ and ⟨Y⟩. T5 reads "Thank you ⟨X⟩ me to your party ⟨Y⟩ week" and must produce "⟨X⟩ for inviting ⟨Y⟩ last ⟨Z⟩" — stitching the missing phrases back in sequence. The loss **L** is the usual "how wrong was each word I guessed?" scorecard, except the decoder writes the missing spans one after another rather than independently. This single task forces T5 to understand the corrupted input (the encoder's job) and to reconstruct it fluently (the decoder's job) at once.
 
 ### Relative Position Bias
 
@@ -106,7 +106,7 @@ $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B}{\sqrt{d_k}}\ri
 where $B_{ij} = b_{\text{clip}(i-j, -k, k)}$ and $b$ is a learned vector of $2k+1$ bias values. This generalizes better to sequence lengths unseen during training and makes the model aware of relative rather than absolute position.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two people sitting at a long table. One asks "how far apart are we?" (relative position) versus "which chair are you in?" (absolute position). T5 cares about the first question. The bias **B(i-j)** is a small learned number that depends only on the distance between two words, not their absolute spots in the sentence. When computing attention, T5 takes the usual **QKᵀ** score and adds this distance bias **B** on top. Words that are close together get a little bonus; words far apart get a small penalty. Because the model learns a fixed set of biases for each possible distance, it works on sentences of any length — even ones longer than anything it saw during training.
+    The key idea is that what matters between two words is how far apart they sit, not where in the sentence they are. Imagine two people at a long table asking "how far apart are we?" rather than "which chair are you in?" T5 cares about the first question. The bias **B(i-j)** is a small learned number that depends only on the distance between two words, not their absolute positions. When computing attention, T5 takes the usual **QKᵀ** score and adds this distance bias **B** on top, giving nearby words a small bonus and distant words a small penalty. Because those biases are learned per distance, the model works on sentences of any length — even longer than anything it saw in training.
 
 ### Multi-Task Fine-Tuning
 

@@ -53,7 +53,7 @@ Train one model with treatment as a feature:
 $$\hat{\tau}(x) = \hat{f}(x, T = 1) - \hat{f}(x, T = 0)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    One student studies with a tutor and scores 85, then studies alone and scores 70. The S-learner trains a single model that takes features **x** and a treatment flag **T** as inputs. To find the uplift for a new student, you ask the model twice — once with **T=1** (tutor) and once with **T=0** (no tutor) — and subtract. Simple, but if the model has many flashy features it may quietly ignore the tutor flag.
+    The plain approach is one model that sees both the features and whether treatment happened. One student studies with a tutor and scores 85, then alone and scores 70. The S-learner trains a single model on features **x** plus a treatment flag **T**, then to find uplift for a new student it asks the model twice — once with **T=1** (tutor) and once with **T=0** (no tutor) — and subtracts. It's simple, but if the model has many flashy features it may quietly ignore the tutor flag.
 
 Simple but the model can ignore the treatment variable if other features are more predictive.
 
@@ -72,7 +72,7 @@ This models the control outcome. The uplift estimate is the difference:
 $$\hat{\tau}(x) = \hat{\mu}_1(x) - \hat{\mu}_0(x)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You run two parallel experiments on the same type of student. In one room everyone gets a tutor; in the other nobody does. Model **μ̂₁(x)** predicts the score with a tutor, and **μ̂₀(x)** predicts the score without one. The uplift **τ̂(x)** is simply the gap between the two predictions. Because each model focuses on its own group, neither has to juggle a treatment flag — making this more robust than the S-learner.
+    The idea is to model each group separately so neither drowns out the other. You run two parallel experiments on the same kind of student: in one room everyone gets a tutor, in the other nobody does. Model **μ̂₁(x)** predicts the score with a tutor, and **μ̂₀(x)** predicts it without. The uplift **τ̂(x)** is simply the gap between those two predictions. Because each model specializes in its own group, neither has to juggle a treatment flag — making this more robust than the S-learner.
 
 Each model fits its own outcome function. The difference is the estimated uplift.
 
@@ -115,7 +115,7 @@ Standard accuracy metrics don't work for uplift models because the ground truth 
 $$\text{Qini}(q) = \left(\sum_{i \in \text{treated, top } q} Y_i - \frac{\sum_{i \in \text{control, top } q} Y_i}{n_c(q)} \cdot n_t(q)\right)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine lining up customers from "most likely to benefit" to "least likely." As you move down the list targeting the top **q** fraction, the Qini curve tallies how many extra conversions you got from treated customers compared to a matched set of control customers **n_t(q)/n_c(q)**. A steep climb at the start means the model ranks persuadables first; a flat line means targeting is no better than random.
+    The goal is to confirm the model really ranks persuadables first. Picture lining up customers from 'most likely to benefit' to 'least likely.' As you move down the list targeting the top **q** fraction, the Qini curve tallies the extra conversions from treated customers versus a matched control set scaled by **n_t(q)/n_c(q)**. A steep early climb means the model puts the persuadables up top; a flat line means targeting is no better than random.
 
 A perfect model targets all persuadables first (steep initial slope). A random model shows a straight line.
 

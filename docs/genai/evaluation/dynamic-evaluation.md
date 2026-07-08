@@ -240,7 +240,7 @@ $$q_{t+1} = \arg\max_{q \in \mathcal{Q}} \left[ P(\text{model}(q) \neq a(q)) - \
 The generator selects questions that maximize the probability of the model being wrong while being dissimilar to previous questions.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you are a game show host trying to stump a contestant. Each round, you pick a question from a question bank **Q**. Two things matter: first, how likely is the contestant to get it wrong **P(model(q) ≠ a(q))** — you want a stumper. Second, you do not want to ask the same kind of question over and over — that gets predictable. The formula balances these: it picks the question that maximizes the chance of stumping the model **minus** a penalty **α · sim(q, q_prev)** for being too similar to the last question. The coefficient **α** controls how much you value novelty. High **α** means you keep inventing new categories; low **α** means you hammer the same weakness repeatedly.
+    The goal is to keep inventing questions that genuinely trip the model up without repeating itself. Picture a game-show host picking from a question bank Q each round. Two forces pull in opposite directions: you want a question the model is likely to get wrong — that's P(model(q) ≠ a(q)) — but you also don't want to ask the same kind every time. The formula balances them by maximizing the stumping chance minus a penalty α · sim(q, q_prev) for resembling the previous question. The knob α sets how much you prize novelty: high α chases brand-new categories, low α keeps hammering the same weak spot.
 
 ## Code: Dynamic Evaluation Pipeline
 

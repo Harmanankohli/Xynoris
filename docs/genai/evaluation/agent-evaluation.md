@@ -222,7 +222,7 @@ $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
 where $n$ is total samples, $c$ is successful samples, $k$ is samples to consider.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you take a test 20 times and pass 8 of those attempts. Your friend asks: "If you only submit 3 of those attempts, what are the odds at least one passes?" **pass@k** answers that. The formula uses combinations — it calculates the probability that all 3 chosen attempts failed, then subtracts from 1. So if 12 out of 20 attempts failed, the chance all 3 selected ones fail is C(12,3)/C(20,3). Subtract that from 1 and you get the chance at least one of the 3 passes. This metric says: "how capable is the model at its best?" rather than "how consistent is it?"
+    pass@k asks: if you make k attempts, what's the chance at least one succeeds? Imagine taking a test 20 times and passing 8 of them. If you submit only 3 attempts, what are the odds at least one passes? The formula works backward — first it finds the chance that all 3 chosen attempts fail, using combinations to pick 3 failures out of the 12, then subtracts from 1. So pass@k measures best-case capability: how likely the model lands a win somewhere among k tries, rather than how steadily it succeeds.
 
 **pass^k**:
 $$\text{pass\textasciicircum{}}k = \left(\text{pass@1}\right)^k$$
@@ -236,7 +236,7 @@ $$P(\text{trajectory success}) = p^L$$
 where $L$ is the trajectory length. For $p = 0.95$ and $L = 20$: $0.95^{20} \approx 36\%$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a relay race with 20 runners. Each runner is very reliable — they hand off the baton correctly 95% of the time. But here is the catch: the race only succeeds if every single handoff goes perfectly. With 20 runners and 0.95 reliability each, the overall chance of a clean race is **0.95²⁰ ≈ 36%**. Even tiny per-step unreliability compounds devastatingly across a long trajectory. This is why agents are so hard to evaluate — a 95% per-step success rate sounds great, but a 20-step agent only succeeds about a third of the time.
+    The core idea is that small per-step slips multiply into big end-to-end failures. Picture a relay race of L runners, each handing off cleanly with probability p = 0.95. The whole race succeeds only if every handoff is perfect, so the trajectory's success probability is p^L. With 20 runners that's 0.95^20 ≈ 36% — a chain that looks reliable step by step can still fail two times in three. This is why long agent runs are hard to evaluate: each step may be 95% safe, yet the full task succeeds only about a third of the time.
 
 **Cost per eval**:
 $$\text{Cost} = \sum_{t=1}^{T} \left( c_{\text{in}} \cdot n_{\text{in},t} + c_{\text{out}} \cdot n_{\text{out},t} \right) + \text{env\_cost}$$

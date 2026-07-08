@@ -136,7 +136,7 @@ $$\text{score} = \alpha_1 P(\text{click}) + \alpha_2 P(\text{like}) + \alpha_3 P
 The negative terms ($P(\text{hide})$, $P(\text{report})$) penalize content that users actively dislike. This is the **integrity integration** — harmful content that gets clicks but also gets hidden gets a net negative score.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of your social media feed as a pageant where each post earns points. Clicks, likes, comments, and shares are gold stars — each weighted by importance (**α₁** through **α₄**). Watch time is a bonus: longer engagement means more value (**α₅ · E[watch_time]**). But negative reactions cost points: hides subtract **α₆ · P(hide)** and reports subtract **α₇ · P(report)**. A sensational headline might rack up clicks but also gets hidden and reported, tanking its net score. This balance is what keeps your feed from becoming a clickbait circus — the scoring formula bakes integrity right into the ranking instead of bolting it on afterward.
+    The ranking score is a points tally where good reactions add and bad ones subtract. Think of your feed as a pageant: each post earns gold stars for clicks, likes, comments, and shares, weighted by importance (**α₁** through **α₄**). Watch time is a bonus — more engagement means more value (**α₅ · E[watch_time]**). But negative reactions cost points: hides subtract **α₆ · P(hide)** and reports subtract **α₇ · P(report)**. A sensational headline might pile up clicks yet also get hidden and reported, sinking its net score. That balance is what stops your feed turning into a clickbait circus — integrity is baked into the ranking itself, not bolted on after.
 
 ## Step 4: Content Integrity Integration
 
@@ -224,7 +224,7 @@ For each feed position (1-30):
 | Separate freshness model | Predict "would user want to see this now?" | Best quality, most complex |
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A post's relevance score doesn't stay fresh forever — a viral meme from last week is less worth showing today. The time-decay formula multiplies a post's score by **e^{−λ · age}**, where **age** is how many hours old the post is and **λ** controls how fast it fades. Breaking news gets a steep **λ** so it drops off in hours; evergreen recipes get a gentle **λ** so they stay visible for days. Without this, a post that went viral yesterday would still dominate your feed a week later, burying newer content you haven't seen yet.
+    Relevance fades with age, so fresh posts should outrank yesterday's viral hit. The time-decay formula multiplies a post's score by **e^{−λ · age}**, where **age** is hours since posting and **λ** sets how fast it fades. Breaking news gets a steep **λ** so it drops off within hours; an evergreen recipe gets a gentle **λ** so it stays visible for days. Without decay, a post that went viral yesterday would keep dominating your feed a week later and bury the new things you haven't seen.
 
 **Meta's approach**: They use a time-decay with different rates for different content types. Breaking news decays in hours; evergreen content decays in days.
 

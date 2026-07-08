@@ -33,17 +33,15 @@ $$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
 Axiom 3 is the workhorse: the probability of a union of non-overlapping events is just the sum of their individual probabilities. Suppose events $A_1$, $A_2$, $A_3$ are disjoint with $P(A_1) = 0.2$, $P(A_2) = 0.3$, $P(A_3) = 0.1$. Then $P(A_1 \cup A_2 \cup A_3) = 0.2 + 0.3 + 0.1 = 0.6$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The three axioms are the ground rules for any game of chance. Rule one: no
-    negative probabilities — you cannot be "−10% sure" something will happen.
-    Rule two: something always happens — the chance of *any* outcome is 100%.
-    Rule three: if events cannot overlap (like rolling a 3 *and* a 5 on one die),
-    the total chance of any of them happening is just the sum of their individual
-    chances. The formula **P(∪Aᵢ) = Σ P(Aᵢ)** captures rule three: the chance
-    of *any one* of several non-overlapping events equals the sum of their
-    chances. If events can overlap, you need the fancier inclusion-exclusion
-    rule **P(A ∪ B) = P(A) + P(B) − P(A ∩ B)** which subtracts the double-counted
-    overlap once. These three rules are enough to derive every probability
-    formula in ML.
+    Probability is just a rulebook that stops you from making contradictory bets.
+    The first rule bans negative chances: you can never be "−10% sure" something happens.
+    The second says something always happens — the chance of *any* outcome is 100%.
+    The third is the useful one: if events cannot overlap (you can't roll a 3 *and* a 5 on one die),
+    the total chance that any of them occurs is simply the sum of their separate chances.
+    The formula **P(∪Aᵢ) = Σ P(Aᵢ)** captures that: the chance of any one of several
+    non-overlapping events equals the sum of their chances. When events *do* overlap, the simple sum
+    double-counts the shared part, so the inclusion-exclusion rule **P(A ∪ B) = P(A) + P(B) −
+    P(A ∩ B)** subtracts it back out once. These three rules generate every probability formula used in ML.
 
 From these axioms, key properties follow immediately:
 

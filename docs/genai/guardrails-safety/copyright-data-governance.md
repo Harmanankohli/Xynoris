@@ -106,7 +106,7 @@ $$P(\text{in training} | x) \approx \frac{P(x | \theta_{\text{trained}})}{P(x | 
 If the trained model assigns significantly higher probability to a document than an untrained model, it was likely in the training set.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two students — one who studied the textbook (**θ_trained**) and one who walked in cold (**θ_untrained**). You ask both the same question. The student who studied answers confidently — the model assigns high probability to the answer. The student who did not study hesitates — low probability. **Membership inference** compares these two probabilities: if the trained model is much more confident about a document than an untrained model, that document was probably in the training data. The ratio **P(x | θ_trained) / P(x | θ_untrained)** measures this confidence gap. A big gap means the model memorized the document. A small gap means it is just common knowledge the model learned generally.
+    The telltale sign of a memorized document is that the model is far more confident about it than a model that never saw it. Picture two students — one who studied the textbook (θ_trained) and one who walked in cold (θ_untrained). Ask both the same question: the studier answers confidently (high probability), the other hesitates (low probability). Membership inference compares those two probabilities; if the trained model is much more sure about a document than the untrained one, that document was probably in its training set. The ratio P(x | θ_trained) / P(x | θ_untrained) is exactly that confidence gap. A big gap means the model memorized it; a small gap means it's just general knowledge.
 
 ### 3. Opt-Out Mechanisms
 

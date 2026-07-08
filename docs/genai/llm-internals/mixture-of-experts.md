@@ -155,35 +155,35 @@ graph TD
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a panel of **n** chefs, each an expert in a different cuisine. A customer's order **x** arrives. The router decides which chefs get the order — maybe just one (top-1) or a couple (top-2). Each selected chef **E_i** cooks their version of the dish, and the gating weight **g_i(x)** determines how much of each chef's dish ends up on the plate. The output **y** is a weighted blend of only the active chefs' contributions. Most chefs sit idle for any given order, but they're all available when their specialty is needed.
+    The key idea is that only a few specialists handle each token, blended by a gate. Imagine a panel of **n** chefs, each expert in a different cuisine. An order **x** arrives and the router picks which chefs cook — maybe one (top-1) or a couple (top-2). Each chosen chef **E_i** cooks their version, and the gating weight **g_i(x)** sets how much of each ends up on the plate. The output **y** is a weighted blend of only the active chefs. Most chefs idle for any given order, but stand ready when their specialty shows up.
 
 **Router gating (top-k)**:
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The router is a reception desk. The input **x** walks in, and the router's weight matrix **W_r** (plus optional bias **b**) computes a score for each expert — like how well each specialist matches this case. Softmax turns scores into percentages that sum to 1. Then Top-K keeps only the **k** highest-scoring experts and zeros out the rest. The surviving experts process the token, and their outputs are weighted by their softmax scores. The bias **b** (DeepSeek's trick) nudges underused experts to get more traffic, preventing one expert from hogging all the work.
+    The router is a reception desk that scores each expert for the incoming token. The input **x** walks in, and the router's weight matrix **W_r** (plus optional bias **b**) scores how well each specialist matches. Softmax turns those scores into percentages summing to 1; Top-K keeps only the **k** highest and zeros the rest. The survivors process the token and are weighted by their softmax scores. The bias **b** (DeepSeek's trick) nudges underused experts to get more traffic, stopping one expert from hogging all the work.
 
 **Load-balancing loss**:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Without a nudge, the router might send 90% of tokens to just one popular expert, leaving the others starving. The load-balancing loss **L_aux** penalizes this. For each expert **i**, **f_i** is the fraction of tokens it actually received, and **P_i** is the average router probability it was given. If both are high for the same expert (everyone goes there AND the router likes it), the loss spikes. The ideal is when every expert gets **1/n** of the tokens — the loss is minimized. **α** controls how strongly we enforce balance. This prevents the system from collapsing into a one-expert model.
+    The problem is that left alone, the router funnels most tokens to a few popular experts. The load-balancing loss **L_aux** penalizes this collapse. For each expert **i**, **f_i** is the fraction of tokens it actually received and **P_i** is the average router probability it was given. When both are high for the same expert (everyone goes there and the router likes it), the loss spikes. The ideal is every expert getting **1/n** of the tokens, which minimizes the loss; **α** sets how hard we enforce balance. This keeps the system from collapsing into a one-expert model.
 
 **FLOPs per token** (MoE layer):
 
 $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_{\text{router}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Each token only visits **k** experts (say 2 out of 8), so the compute is roughly **k** times the cost of one expert FFN. The router itself is cheap — just a matrix multiply. Compare this to a dense model where every token uses the full FFN. An MoE layer with 8 experts and top-2 uses only 25% of the dense FFN's compute per token, but has access to 8 experts' knowledge. That's the efficiency win: same or better quality at a fraction of the FLOPs per token.
+    The efficiency win is that each token touches only a few experts, not the whole network. Each token visits **k** experts (say 2 of 8), so compute is roughly **k** times one expert FFN, while the router itself is just a cheap matrix multiply. Compared with a dense model where every token uses the full FFN, an 8-expert top-2 layer spends only 25% of that compute per token yet can draw on 8 experts' knowledge. Same or better quality at a fraction of the FLOPs per token.
 
 **Efficiency ratio**:
 
 $$\text{Efficiency} = \frac{\text{Quality}_{\text{MoE}}}{\text{Quality}_{\text{dense}}} \quad \text{at same FLOPs per token}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    This ratio answers: "for the same amount of thinking per token, which model does better?" If the MoE model scores 70 on a benchmark while the dense model scores 60 at the same compute budget, the efficiency ratio is **70/60 ≈ 1.17**. Anything above 1.0 means MoE wins. The reason is scale: the MoE model has many more total parameters (knowledge capacity) even though each token only uses a few. It's like comparing a library with 8 specialized sections to one with a single general shelf — same reading time, but the library with specialists has more to draw from.
+    The ratio answers 'for equal compute per token, who scores higher?' If the MoE model hits 70 on a benchmark while the dense model scores 60 at the same budget, the efficiency ratio is **70/60 ≈ 1.17** — anything above 1.0 means MoE wins. The reason is capacity: the MoE model holds many more total parameters (knowledge) even though each token uses only a few. It is like a library with 8 specialized sections versus one general shelf — same reading time, but the specialist library has far more to draw from.
 
 ## Code Implementation
 

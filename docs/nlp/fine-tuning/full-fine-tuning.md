@@ -45,7 +45,7 @@ $$\text{lr}(t) = \text{lr}_{\text{peak}} \cdot \min\left(\frac{t}{T_{\text{warmu
 where $f(t)$ is the decay schedule (linear decay, cosine annealing, or constant). A typical setup: 10% of total steps for warmup, cosine decay to 10% of peak LR.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a race car warming up its tires before the starting light. At the beginning of training the learning rate **lr(t)** starts near zero and climbs slowly to **lr_peak** over **T_warmup** steps — that's the warmup, preventing the model from making wild jumps while its optimizer statistics are still inaccurate. After warmup, the decay function **f(t)** gradually brings the learning rate back down (often with a cosine curve), letting the model settle into a good solution. The formula says the actual learning rate is always the smaller of the warmup ramp or the decay curve, so it never overshoots.
+    The plain idea is to keep the model from changing too fast before it has figured out the new task. The learning rate **lr(t)** is how big a step the model takes on each update, and at the very start it sits near zero, then climbs to **lr_peak** across **T_warmup** steps. That gentle ramp — the warmup — matters because early in training the optimizer's running statistics are still unreliable, so a big step would fling the weights around and damage the useful pre-trained knowledge. Once warmup ends, the decay function **f(t)** eases the rate back down (often along a cosine curve) so the model can settle into a precise solution. The formula simply takes the smaller of the warmup ramp and the decay curve, guaranteeing the rate never jumps past **lr_peak**.
 
 ### Catastrophic Forgetting
 
@@ -61,7 +61,7 @@ $$L_{\text{total}} = L_{\text{task}} + \lambda \|\theta - \theta_{\text{pretrain
 This is called **L2-SP** or elastic weight consolidation (EWC) in more sophisticated variants.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're a chef learning a new cuisine but you don't want to forget your old recipes. The loss **L_total** has two parts: **L_task** rewards you for nailing the new dishes, while the penalty **λ‖θ − θ_pretrained‖²** tugs your hand back toward the motions you already know. The hyperparameter **λ** controls how strong that tug is — set it high and you barely deviate from your original skills; set it low and you freely explore new flavors. This two-part loss keeps the model adaptive without erasing the general knowledge baked into its pre-trained weights.
+    The key idea is to let the model learn the new task without erasing what it already knew. The total loss **L_total** adds two pressures: **L_task** rewards getting the new examples right, while the penalty **λ‖θ − θ_pretrained‖²** measures how far the current weights **θ** have drifted from their original values and pushes back. The knob **λ** sets how hard that pull is — turn it up and the model barely moves from its starting skills; turn it down and it is free to explore the new task. This two-part loss is why the model can adapt while still remembering the general knowledge baked into its pre-trained weights, protecting against catastrophic forgetting.
 
 - **Replay data** — mix in some pre-training data during fine-tuning
 
@@ -87,7 +87,7 @@ $$\theta^* = \arg\min_\theta \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}(f_\theta(x_i
 Here $\theta$ includes all model parameters, $\mathcal{L}$ is the task loss (cross-entropy for classification, negative log-likelihood for generation), and $(x_i, y_i)$ are labeled examples from the target dataset.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture every labeled example as a vote pointing toward the best set of weights **θ***. The loss **L(f_θ(xᵢ), yᵢ)** measures how badly the model messes up on one example, and the average over all **N** examples tells you the overall mistake level. The goal is simply: "find the **θ** that makes the average mistake as small as possible." That's what **argmin** does — it searches through every possible weight configuration and picks the one where the average loss hits rock bottom. In practice you never search the whole space; gradient descent (next section) does the climbing for you, one step at a time.
+    Picture a teacher grading a stack of practice problems and wanting the student whose average mistakes are lowest. Each example contributes a loss **L(f_θ(xᵢ), yᵢ)** — how wrong the model is on that one pair — and averaging over all **N** examples gives the overall error. The model's goal is to find the weights **θ*** that make that average as small as possible; that is exactly what **argmin** means — search the space of weight settings and keep the one where the average loss bottoms out. In real training you don't brute-force the whole space; gradient descent hunts for that minimum step by step (see the next equation).
 
 ### Gradient Update
 

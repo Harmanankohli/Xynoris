@@ -116,8 +116,7 @@ $$\mathcal{T}(\neg\phi) = 1 - \mathcal{T}(\phi)$$
 where $\mathcal{T}(\phi) \in [0, 1]$ is the "truth degree" of formula $\phi$ — a continuous relaxation of Boolean logic that supports gradient-based learning.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a light switch that's either on or off — that's regular logic. Now imagine a dimmer switch that can be anywhere between 0 and 100%. Differentiable logic turns every logical statement into that dimmer switch. If **T(φ₁)** is "it's raining" at 0.7 and **T(φ₂)** is "it's cold" at 0.5, then AND multiplies them: 0.7 × 0.5 = 0.35 — it's "rainy and cold" at 35%. OR adds them minus the overlap: 0.7 + 0.5 − 0.35 = 0.85. NOT just flips: 1 − 0.7 = 0.3. These smooth numbers let a neural network adjust its reasoning with gradient descent, just like tuning any other layer. The formulas **T(φ₁ ∧ φ₂) = T(φ₁) · T(φ₂)** and **T(¬φ) = 1 − T(φ)** are the exact rules for that dimmer switch. This matters because real-world rules — like medical guidelines or legal constraints — need to work with fuzzy, uncertain facts, and this gives you both logical structure and learnability in one package.
-
+    Differentiable logic turns hard yes/no facts into dials you can tune. Ordinary logic is a light switch — strictly on or off — but a 'truth degree' **T(φ)** says how true a statement is on a smooth 0-to-1 scale. If it's raining at **T(φ₁) = 0.7** and cold at **T(φ₂) = 0.5**, AND multiplies them (0.35), OR adds and subtracts the overlap (0.85), and NOT just flips (1 − 0.7 = 0.3). Because every value is smooth, a neural net can nudge these truth dials with gradient descent — keeping logical structure while staying fully learnable.
 ### Neural Theorem Proving
 
 Backward chaining with differentiable unification. Given a query $q$ and a set of clauses $C$, the proof score for a clause $c = (h \leftarrow b_1, \ldots, b_n)$ is:
@@ -127,8 +126,7 @@ $$s(q, c) = \text{unify}(q, h) \cdot \prod_{i=1}^n \max_{c'} s(\text{sub}(b_i, \
 where $\text{unify}$ is a differentiable measure of how well the query matches the clause head, and $\text{sub}$ applies the substitution from unification.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a treasure hunt where you have clues like "the treasure is hidden where a king sat." You need to check if your clue **q** matches a fact **h** from your clue sheet — that's the **unify(q, h)** score. If it matches well, you then dig into each sub-clue **bᵢ** to see if those also match, multiplying the match scores together with **∏**. The best sub-clue match **max_{c'}** at each step keeps the chain going. The proof score **s(q, c)** tells you how confidently the whole chain of reasoning connects your question to an answer. A score near 1 means the facts line up perfectly; near 0 means the clue chain breaks somewhere.
-
+    Proving a clue is matching it against known facts and recursively checking its parts. You test how well your question **q** matches a known fact **h** — that's the **unify(q, h)** score. If they line up, you then chase each sub-clue **bᵢ**, see whether those also match, and combine their scores by multiplying with **∏**. At each step you keep the best sub-clue match (**max_{c'}**) to carry the chain forward. The final proof score **s(q, c)** says how confidently the whole reasoning chain connects your question to an answer: near 1 means the facts fit perfectly, near 0 means the chain breaks somewhere.
 ### LLM + Verification Loop
 
 At step $t$, the LLM generates a candidate $a_t$:
@@ -146,8 +144,7 @@ $$c_t = c_{t-1} + e_t$$
 Repeat until $v_t = 1$ or max iterations reached.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a student writing an essay (**a_t**) and a teacher checking it. The student tries an answer, and the teacher runs a checklist: does it follow grammar rules, are the facts correct, does it make logical sense? The teacher's check is **v_t = V(a_t)** — either it passes (1) or fails (0). If it fails, the teacher hands back specific feedback like "your grammar is wrong here" or "this fact contradicts that one" — that's the error signal **e_t**. The student adds that feedback to their notes **c_t = c_{t-1} + e_t** and tries again. Each round, the notes get richer and the answer gets better, until the teacher says "this checks out" or you run out of tries.
-
+    A student drafts an answer while a teacher grades and sends it back to improve. The student tries an attempt **a_t** and the teacher runs a checklist — grammar, facts, logic — producing a verdict **v_t = V(a_t)**, either pass (1) or fail (0). On a fail, the teacher returns specific feedback, like 'this fact contradicts that one' — that's the error signal **e_t**. The student folds that feedback into their notes (**c_t = c_{t-1} + e_t**) and tries again. Each loop enriches the notes and improves the answer until the teacher signs off or attempts run out.
 ## Code Implementation
 
 ### Neuro-Symbolic QA: LLM + Rule Engine

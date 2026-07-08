@@ -192,15 +192,14 @@ $$\log p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = -\frac{n}{2}\log(2\pi\sigma^2
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine drawing a line through a cloud of scattered dots. The likelihood
-    formula says: assume each dot's vertical distance from the line comes from a
-    bell-shaped curve. The line that best explains the data is the one where the
-    bell is tallest at every dot — meaning the total squared distance from line
-    to dots is as small as possible. Taking the log turns the messy product of
-    many bell-curve heights into a simple sum of squared errors, which is why
-    the squared-error loss pops out naturally. The formula shows that finding the
-    best line is the same as minimising the average squared distance from each
-    dot to the line — a clean geometric problem.
+    Fitting a line is just assuming each dot's scatter around it comes from a bell curve.
+    Picture a cloud of scattered dots and a line drawn through them. The likelihood says each dot's
+    vertical distance from the line is drawn from a Gaussian, so the best line is the one where the bell
+    is tallest at every dot — which means the total squared distance from line to dots is as small as
+    possible. Taking the log turns the messy product of many bell-curve heights into a simple sum of
+    squared errors, which is why the squared-error loss appears naturally. The formula shows that
+    finding the best line is the same as minimising the average squared distance from each dot to the
+    line — a clean geometric problem.
 
 Now place a Gaussian prior on $\mathbf{w}$ — this encodes a belief that weights tend to be small:
 
@@ -210,15 +209,12 @@ $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I}) = \
 The Gaussian prior places higher probability on weights closer to zero.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a weight on a spring. The Gaussian prior is the spring's resting
-    position — it wants every weight to be at zero. The formula for the prior
-    says: the chance of a weight being a certain size shrinks as the square of
-    its distance from zero, just like a spring's pull strengthens the further you
-    stretch it. The dial **τ²** controls how stiff the spring is: a small **τ²**
-    means a very stiff spring — weights barely move from zero. A large **τ²**
-    means a loose spring — weights can roam further before the spring pulls them
-    back. When you multiply this prior by the data likelihood, the resulting MAP
-    estimate is the weight that balances "explain the data well" against "don't
+    A Gaussian prior is a spring that prefers every weight near zero.
+    The prior says the chance of a weight of a given size shrinks as the square of its distance from
+    zero, exactly like a spring whose pull strengthens the further you stretch it. The dial **τ²** sets
+    the spring's stiffness: a small **τ²** means a very stiff spring, so weights barely move from zero;
+    a large **τ²** means a loose spring, so weights can roam before being pulled back. Multiply this
+    prior by the data likelihood and the MAP estimate balances "explain the data well" against "don't
     stretch the spring too far" — which is exactly what Ridge regression does.
 
 | Symbol | Meaning |
@@ -291,26 +287,22 @@ $$\text{Bias}(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta$$
 An estimator is **unbiased** if $\text{Bias}(\hat{\theta}) = 0$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you are weighing yourself on a bathroom scale every morning. If the
-    scale consistently reads 2 kg too heavy, the scale is **biased** by +2 kg.
-    The formula **Bias = E[θ̂] − θ** says: take the average of all your readings
-    over many days and subtract the true weight. A positive bias means the
-    scale overestimates on average; a negative bias means it underestimates. An
-    unbiased scale is not always right — it can still be off by a lot on any
-    single day — but its average reading matches the true weight. Bias tells you
-    whether the scale leans in a particular direction, not whether any single
-    reading is close.
+    Bias is whether your estimator leans in a consistent direction.
+    Picture stepping on a bathroom scale every morning. If it consistently reads 2 kg too heavy, the
+    scale is **biased** by +2 kg. The formula **Bias = E[θ̂] − θ** says: take the average of all your
+    readings over many days and subtract the true weight. A positive bias means the scale overestimates
+    on average; a negative bias means it underestimates. An unbiased scale is not always right — it can
+    be off by a lot on any single day — but its average reading matches the truth. Bias tells you whether
+    the scale leans, not whether any one reading is close.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine guessing the weight of a pumpkin at a fair. **Bias** is whether you
-    consistently guess too high or too low — if you always say 5 kg when the
-    pumpkin is really 4 kg, your guess is biased by +1 kg. The formula for bias
-    is simply your average guess minus the true weight: positive means overestimate,
-    negative means underestimate, zero means you are right on average. An unbiased
-    estimator is not necessarily correct every time — it just does not lean in
-    any direction over many tries. The variance formula then measures how much
-    your guesses bounce around from one pumpkin to the next, even when your
-    average aim is perfect.
+    Bias is your average aim error across many guesses.
+    Suppose you guess the weight of a pumpkin at a fair. If you always say 5 kg when it is really 4 kg,
+    your guess is **biased** by +1 kg. The formula for bias is simply your average guess minus the true
+    weight: positive means overestimate, negative means underestimate, zero means you are right on
+    average. An unbiased estimator is not necessarily correct every time — it just does not lean in any
+    direction over many tries. The variance formula then measures how much your guesses bounce around
+    from one pumpkin to the next, even when your average aim is perfect.
 
 **Variance** — how much the estimator bounces around from sample to sample:
 
@@ -336,15 +328,14 @@ $$\text{MSE}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \theta)^2] = \text{Bias}
     bias in exchange for much lower variance gives a better overall result.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine shooting arrows at a target. **Bias** is how far your average arrow
-    lands from the bullseye — if every arrow lands left of centre, your aim is
-    biased. **Variance** is how spread out your arrows are — if they scatter all
-    over the target, your aim is wobbly. The **Mean Squared Error** is the total
-    distance from the bullseye when you combine both problems. The formula
-    **MSE = Bias² + Variance** says total error is the square of how off-centre
-    you are plus how much you wobble. A biased archer who always shoots in the
-    same spot can sometimes beat an unbiased archer who sprays arrows everywhere
-    — which is why biased estimators like Ridge can have lower total error.
+    Total error splits cleanly into two separate problems: off-centre aim and scattered throws.
+    Picture shooting arrows at a target. **Bias** is how far your average arrow lands from the bullseye
+    — if every arrow lands left of centre, your aim is biased. **Variance** is how spread out your arrows
+    are — if they scatter all over, your aim is wobbly. The **Mean Squared Error** combines both into the
+    total distance from the bullseye. The formula **MSE = Bias² + Variance** says total error is the
+    square of how off-centre you are plus how much you wobble. A biased archer who always hits the same
+    off-centre spot can beat an unbiased archer whose arrows fly everywhere — which is why biased
+    estimators like Ridge can have lower total error.
 
 | Estimator | Bias | Variance |
 |---|---|---|
@@ -401,28 +392,24 @@ $$\text{Var}(\hat{\theta}) \geq \frac{1}{n\mathcal{I}(\theta)}$$
 This is a **fundamental limit**: no unbiased estimator can have variance below this bound. An estimator achieving the bound is called **efficient**.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a high-jump bar that can never be lowered below a certain height —
-    no athlete, no matter how talented, can clear a height lower than this
-    minimum. The Cramér-Rao bound is that bar for estimation: **Var(θ̂) ≥
-    1/(nI(θ))** says no unbiased estimator can have variance below one divided
-    by the total Fisher information **nI(θ)**. Fisher information grows with
-    the number of observations **n** and with how sharply the data constrains
-    **θ**, so more and better data lowers the bar. An estimator that lands
-    exactly on the bar — like the sample mean for a bell curve — is called
-    **efficient** because it squeezes every drop of information from the data.
-    No improvement is possible without either accepting some bias or gathering
-    more observations.
+    No unbiased estimator can beat a hard floor set by the data's information.
+    Picture a high-jump bar that can never be lowered below a certain height — no athlete, however
+    talented, can clear a lower bar. The Cramér-Rao bound is that bar for estimation: **Var(θ̂) ≥
+    1/(nI(θ))** says no unbiased estimator can have variance below one divided by the total Fisher
+    information **nI(θ)**. Fisher information grows with the number of observations **n** and with how
+    sharply the data constrains **θ**, so more and better data lowers the bar. An estimator that lands
+    exactly on the bar — like the sample mean for a bell curve — is **efficient** because it squeezes
+    every drop of information from the data.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a high-jump competition where the bar starts low and keeps rising.
-    The Cramér-Rao bound is the lowest the bar can ever go — no matter how good
-    you are, you cannot jump lower than this minimum. The formula says: variance
-    of any fair estimator must be at least one divided by the total Fisher
-    information. Total Fisher information is how much the data tells you about
-    the thing you are measuring: more data means more information, which pushes
-    the bar lower and lets you estimate more precisely. An estimator that hits
-    this bar exactly — the sample mean for a bell curve, for example — is called
-    "efficient" because it makes the best possible use of every data point.
+    The bound is a limit on how precisely you can ever estimate, no matter your method.
+    Picture a high-jump competition where the bar starts low and keeps rising. The Cramér-Rao bound is
+    the lowest the bar can ever go — no matter how good you are, you cannot jump lower than this
+    minimum. The formula says: the variance of any fair estimator must be at least one divided by the
+    total Fisher information. Total Fisher information is how much the data tells you about what you are
+    measuring: more data means more information, which pushes the bar lower and lets you estimate more
+    precisely. An estimator that hits this bar exactly — the sample mean for a bell curve, for example
+    — is called "efficient" because it makes the best possible use of every data point.
 
 **For the Gaussian mean**: $\mathcal{I}(\mu) = 1/\sigma^2$, so $\text{Var}(\hat{\mu}) \geq \sigma^2/n$. The sample mean achieves this bound — it is the Minimum Variance Unbiased Estimator (MVUE). If $\sigma=2$ and $n=100$, the CRLB says $\text{Var}(\hat{\mu}) \geq 4/100 = 0.04$, and the sample mean achieves exactly $0.04$.
 

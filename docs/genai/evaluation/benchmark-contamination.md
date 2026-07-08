@@ -88,7 +88,7 @@ $$ \text{contamination\_rate} = \frac{|\{q \in Q: \exists \text{ training\_doc }
 Where $\tau$ is a threshold (typically 70-80\% of $n$-grams match) and $n$ is usually 8-13.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you give a student a final exam, but you suspect they found the answer key online. To check, you take every exam question and break it into 13-word chunks. Then you search through the student's study materials — every article, textbook, and website they read — looking for those same 13-word chunks. If more than 70% of a question's chunks appear in the study materials, that question is **contaminated** — the student probably memorized it instead of reasoning through it. The **contamination rate** is simply the fraction of exam questions that are contaminated. If 29% of questions show up in the training data, the score is inflated by about 13 points.
+    The goal is to catch cheating by checking whether exam questions appear verbatim in the study material. You split each question into 13-word chunks and search the student's entire reading history for those chunks. If more than 70% of a question's chunks appear, that question is contaminated — the student likely memorized it. The contamination rate is just the fraction of questions that fail this test. In practice, if 29% of benchmark questions appear in the training data, the reported score is inflated by roughly 13 points.
 
 **Example**: For each MMLU question, extract all 13-grams. If any 13-gram appears in the training corpus, flag the question as potentially contaminated.
 
@@ -118,7 +118,7 @@ $$\text{member}(x) = \mathbb{1}\left[\mathcal{L}(x; \theta) < \tau_{\text{loss}}
 Where $\mathcal{L}$ is the model's loss on example $x$ and $\tau_{\text{loss}}$ is a threshold calibrated on known non-members.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine asking a student a question they either studied or did not. If they studied it, they answer confidently and quickly — low **loss**. If they did not, they hesitate and guess — high **loss**. **Membership inference** works the same way: you show the model a document and measure how surprised it is. If the loss **L(x; θ)** is low — the model was not surprised — the document was probably in the training set. If the loss is high, the model had not seen it before. You set a threshold **τ_loss** and anything below it gets flagged as a likely training member. It is like testing whether a student has seen the answer key by asking them the questions and watching how confident they are.
+    A model is far less surprised by text it has already seen, so we use that to guess membership. Show it a document and measure its loss L(x; θ) — low loss means it was probably in training, high loss means it wasn't. Membership inference sets a threshold τ_loss and flags anything below it as a likely training member. It's like quizzing a student on material they either studied or didn't: studied topics draw quick, confident answers (low loss), unstudied ones draw hesitation and guesses (high loss).
 
 **Limitations**: Requires access to the model's token-level probabilities (often unavailable for API-only models). Also, high-loss training examples and low-loss non-training examples blur the boundary.
 
@@ -143,7 +143,7 @@ $$\text{score}_{\text{clean}} = \text{score}_{\text{observed}} - \alpha \cdot \t
 Where $\alpha$ is calibrated using models with known contamination levels.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of it like a tax refund for test scores. A student reported 86% on MMLU, but you discover 29% of the questions leaked into their study materials. The **adjustment formula** estimates how much of that 86% was inflated by the leak. You multiply the contamination rate by an inflation factor **α** (how much each leaked question inflates the score) and subtract from the observed score. If 29% contamination inflates by about 13 points, the clean score is roughly 73%. This is not exact — it is an estimate — but it gives a more honest picture of what the model actually knows.
+    Think of it like a tax refund for inflated test scores. The model reports a score, but some of it came from leaked questions rather than real skill. The adjustment formula subtracts an estimate of that inflation: you take the contamination_estimate, scale it by a factor α (how much each leaked question tends to inflate the score), and subtract from score_observed to get score_clean. If 29% contamination inflates by about 13 points, the honest score is roughly 73%. It's an estimate, not exact, but it paints a truer picture of what the model actually knows.
 
 **Limitations**: Estimates are noisy and model-dependent. The adjustment may over- or under-correct for specific models.
 

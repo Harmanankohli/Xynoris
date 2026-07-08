@@ -36,13 +36,7 @@ Every classification metric derives from the confusion matrix, which cross-tabul
 **Recall** (sensitivity / true positive rate) is the fraction of actual positives that are caught. It penalizes false negatives — important when missing a positive is costly (e.g., failing to detect cancer).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Suppose you sort exam papers into "pass" and "fail." **Accuracy** tells you the overall
-    fraction you got right — but if 95 papers are passes and only 5 are fails, always saying
-    "pass" scores 95% accuracy while catching zero failures. **Precision** asks: "Of the papers
-    I flagged as fails, how many really failed?" **Recall** asks: "Of all the actual fails,
-    how many did I catch?" These two goals tug in opposite directions, and **F1** is their
-    harmonic mean — it drops toward zero whenever either one is bad, forcing you to be decent
-    at both.
+    The plain point is that 'overall correctness' hides who gets missed. Suppose you sort exam papers into 'pass' and 'fail.' **Accuracy** tells you the overall fraction right — but if 95 papers are passes and only 5 fails, always saying 'pass' scores 95% while catching zero failures. **Precision** asks: 'Of the papers I flagged as fails, how many really failed?' **Recall** asks: 'Of all actual fails, how many did I catch?' Those two goals tug in opposite directions, and **F1** is their harmonic mean — it collapses toward zero whenever either is bad, forcing you to be decent at both.
 
 ### AUC-ROC
 

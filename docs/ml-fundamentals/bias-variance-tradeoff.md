@@ -35,15 +35,7 @@ This holds for squared error loss. The three components are:
 - **Irreducible noise**: $\sigma^2$. The variance of the true data-generating process around the true function. No model can eliminate this.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A baseball batter steps up to the plate thousands of times across a season. **Bias** measures
-    whether the average of all those swings lands on the sweet spot or keeps drifting to one
-    side — a systematic miss. **Variance** measures how wildly each individual swing scatters
-    around that average. A batter who always taps the same spot off-center has high bias, low
-    variance; a batter who whiffs wildly in every direction has low bias, high variance. Total
-    error is bias² plus variance plus **irreducible noise** — the wind, the pitch spin, and
-    other things no batter can control. The art of machine learning is choosing a model
-    complex enough to chase the sweet spot (low bias) without flailing at every pitch's quirks
-    (low variance).
+    The big idea is that every mistake has three separate sources. **Bias** is the systematic miss: if a batter's average swing always drifts to one side, that's a consistent error baked into the approach. **Variance** is how wildly each individual swing scatters around that average — flailing unpredictably. **Irreducible noise** is the rest: the wind, the pitch spin, everything no batter can control. Total error is bias² plus variance plus that noise, so the art of ML is picking a model complex enough to find the sweet spot (low bias) without flailing at every quirk (low variance).
 
 ### Model Complexity Spectrum
 

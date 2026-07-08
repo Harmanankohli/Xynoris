@@ -89,7 +89,7 @@ $$\text{boundary}(s_i) = 1 - \cos(\mathbf{e}(s_i), \mathbf{e}(s_{i+1}))$$
 Split when $\text{boundary}(s_i) > \tau$ (threshold).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine reading a long article and highlighting passages for an open-book exam. If you highlight entire chapters, you carry too much useless material. If you highlight single sentences, you lose the context that gives them meaning. **Chunking** is choosing the right-sized highlights — usually a paragraph or a section. The **overlap** is like re-highlighting the last sentence of one passage at the start of the next, so you never cut a thought in half. **Semantic chunking** goes further: it checks where the topic shifts (using cosine similarity between sentences) and puts the cut right at the topic boundary.
+    Chunking is choosing the right-sized piece of text to retrieve, like picking highlights for an open-book exam. Highlight whole chapters and you carry useless padding; highlight single sentences and you lose the context that gives them meaning. The **overlap** re-highlights the last line of one passage at the start of the next so a thought is never cut in half. **Semantic chunking** goes further: it measures the shift between neighboring sentences with cosine similarity **e(s_i), e(s_{i+1})** and cuts exactly where the topic changes past the threshold **τ**.
 
 **Context preservation metric** (for evaluating chunk quality):
 

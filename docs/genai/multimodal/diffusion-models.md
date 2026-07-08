@@ -37,7 +37,7 @@ $$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alph
 The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha_t = 1 - \beta_t$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise. This closed-form forward process lets us train without simulating every step.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a photograph slowly being covered by TV static — one grain at a time. By step **T** the photo is pure fuzz. The clever part is you can compute *exactly* how noisy the image is at any step **t** without re-doing every prior step. You just mix the original photo with the right amount of noise, controlled by **α_t**. This means during training you can jump to any point along the corruption process in one shot.
+    Adding noise to an image is the easy, controllable part of diffusion. Picture a photo slowly buried under TV static, one grain at a time, until at step **T** it is pure fuzz. The clever trick is that you can compute exactly how noisy the image is at any step **t** without replaying every earlier step — just blend the clean photo with the right amount of noise using **α_t**. That means training can jump to any point along the corruption in a single shot. It is what makes diffusion cheap to train despite needing a thousand steps to generate.
 
 ### Reverse Process (Denoising)
 
@@ -57,7 +57,7 @@ $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilo
 This is equivalent to learning a weighted combination of all denoising terms.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Now imagine playing the static-covered photo in reverse: each step removes a little more fuzz. The model's job is to guess *what noise was added* at each step — not to recreate the whole photo at once. During training, it sees a noisy image **x_t**, guesses the noise **ε**, and we compare that guess to the real noise that was added. The more accurate the guesses, the better it can un-static any image starting from pure fuzz.
+    Generation is just removing the noise one layer at a time. At each step the model looks at a fuzzy image **x_t** and guesses what noise **ε** was added to make it — not the whole clean picture at once. We compare that guess to the real noise and nudge the model toward better guesses. Better guesses mean it can un-static any image starting from pure fuzz. This is why diffusion can start from random noise and still recover a real photo.
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \empt
 where $w$ is the guidance scale. $w = 1$ is standard sampling; $w > 1$ (typically 7-12) amplifies the conditioning signal at the cost of diversity. $w < 1$ gives more diverse but less prompt-faithful images.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two artists: one paints whatever comes to mind (unconditional), and one paints exactly what you described (conditional). **Classifier-free guidance** takes the unconditional artist's guess and the conditional artist's guess, then steps *extra far* in the direction of the conditional one. The **guidance scale w** is like a volume knob — turn it up and the model follows your prompt more closely but produces less variety; turn it down and images are more creative but drift from your description.
+    To make the model obey your prompt, we blend two habits it learned. During training it sometimes paints freely (unconditional) and sometimes follows the text exactly (conditional), so at test time it can give both guesses. **Classifier-free guidance** starts from the free guess and then steps extra far toward the conditional one. The **guidance scale w** is a volume knob: turn it up for closer prompt-following but less variety, turn it down for more creativity but more drift. That trade-off is the whole point of the method.
 
 ### DDIM: Faster Sampling
 

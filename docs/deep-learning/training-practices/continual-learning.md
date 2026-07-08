@@ -37,8 +37,7 @@ $$\text{Optimal} = \arg \max_\theta \left[ \frac{1}{T} \sum_{t=1}^T \text{Acc}_t
 where $\text{Acc}_t$ is accuracy on task $t$ after training on all $T$ tasks.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're a student who needs to pass **T** different exams — math, history, science, art. The goal **Optimal = arg max_θ** is to find the best study strategy **θ** that maximizes your average grade across *all* exams, not just the latest one. If you cram only for art and forget math, your average drops. The formula averages **Accₜ(θ)** — your accuracy on each exam after studying everything. The challenge: neural networks update all their "memory" (weights) for each new subject, overwriting what they learned before. The whole field of continual learning is about finding study strategies that keep old knowledge alive while learning new material. Maximum plasticity → catastrophic forgetting (all weight changes, all old knowledge lost). Maximum stability → the model can't learn anything new. Every method picks a point on this curve.
-
+    You want one brain that stays good at every exam it has ever taken. The goal **Optimal = arg max_θ** is to find the study strategy **θ** that maximizes the average grade across all **T** exams, not just the latest one. Each exam contributes **Accₜ(θ)** — your score on it after studying everything — and the formula averages those. The hard part is that updating all the weights for a new subject overwrites the old ones, which is the catastrophic-forgetting trap. So every method trades plasticity against stability: maximum plasticity forgets the past entirely, maximum stability can't learn anything new, and continual learning picks a point on that curve.
 ## Continual Learning Strategies
 
 ### 1. Regularization-Based Methods
@@ -62,8 +61,7 @@ $$F_i = \mathbb{E}_{x \sim D_A} \left[ \left( \frac{\partial \log p(y|x, \theta)
 High $F_i$ → parameter was critical for task A → changing it gets a large penalty. Low $F_i$ → parameter is free to adapt to the new task.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're a pianist learning jazz after years of classical training. Your fingers have certain positions (**θᵢ**) that are perfect for classical music. EWC adds a penalty term to the loss: **L = L_B(θ) + (λ/2) Σ Fᵢ(θᵢ − θ_A\*)²**. The **Fisher information Fᵢ** measures how important each finger position was for classical music — positions that are critical for Beethoven get a high **Fᵢ**, while positions that were rarely used get a low **Fᵢ**. The penalty **Fᵢ(θᵢ − θ_A\*)²** says: "if this finger position was important for classical (**Fᵢ** is high), don't move it too far from where it was (**θ_A\*)**." Positions that weren't important for classical are free to shift for jazz. The **λ** knob controls how strongly you protect classical technique — too high and you can't learn jazz at all; too low and you forget Beethoven.
-
+    EWC protects old skills by taxing changes to the ones that mattered most. It adds a penalty to the loss: **L = L_B(θ) + (λ/2) Σ Fᵢ(θᵢ − θ_A\*)²**. The **Fisher information Fᵢ** estimates how important each parameter was for the old task — a finger position crucial for Beethoven earns a high **Fᵢ**, a rarely used one earns a low **Fᵢ**. The penalty **Fᵢ(θᵢ − θ_A\*)²** then says: if that position mattered, don't stray far from where it was. The **λ** knob sets how fiercely you guard the old technique — too high and you can't learn the new style at all; too low and you forget Beethoven.
 **Synaptic Intelligence (SI)** — Zenke et al., 2017:
 
 Similar but computes importance online during training — measures how much each parameter contributed to reducing the loss. $\Omega_i = \sum_t \frac{\partial \mathcal{L}}{\partial \theta_i} \Delta \theta_i$, accumulated over the trajectory. More computationally efficient than EWC (no separate Fisher computation phase).
@@ -94,7 +92,7 @@ $$\mathcal{L} = \mathcal{L}_B(\theta) + \lambda \cdot \mathcal{L}_A(\theta, \tex
 Buffer size is typically 200-500 examples per task. The selection strategy matters:
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're a chef learning to cook Thai food, but you don't want to forget Italian. The recipe **L = L_B(θ) + λ · L_A(θ, Buffer_A)** says: spend most of your time practicing Thai recipes (**L_B**), but occasionally cook from a small recipe book (**Buffer_A**) of your best Italian dishes. The buffer holds 200-500 old examples — enough to remember the flavors, small enough to fit in your kitchen. **Herding** selects the most representative dishes (the ones that best capture Italian cuisine). **Reservoir sampling** keeps a random mix over time. The **λ** balances new learning against old retention. Without the buffer, after enough Thai cooking, you'd forget how to make pasta entirely.
+    Rehearsal keeps the past alive by occasionally replaying it. The recipe **L = L_B(θ) + λ · L_A(θ, Buffer_A)** spends most effort on the new task **L_B** while also practicing from a small memory **Buffer_A** of old examples. That buffer holds just a few hundred samples — enough to recall the flavor, small enough to fit cheaply — and selects representative cases via **Herding** or **Reservoir sampling**. The **λ** balances new learning against old retention, so without the buffer you'd eventually forget how to make pasta entirely after enough Thai cooking.
 - **Random sampling**: Simplest, works OK
 - **Herding**: Select examples closest to class means — better decision boundary preservation
 - **Reservoir sampling**: Uniform random over time — good for streaming
@@ -236,8 +234,7 @@ $$\mathcal{L} = \mathcal{L}_{\text{new task}}(\theta) + \lambda \cdot \text{KL}\
 The KL term prevents the output distribution from drifting. Simple, effective, and widely used in RLHF pipelines (the KL penalty from the reference model is exactly this).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You're a singer learning a new genre but don't want to lose your original voice. The loss **L = L_new(θ) + λ · KL(p_old || p)** has two parts: **L_new** pushes you to learn the new style, while the **KL** term keeps your singing voice close to what it was before (**p_old**). It's like having a recording of your old performances and checking after each practice session: "am I still recognizable?" The KL divergence **KL(p_old || p)** measures how different your current output distribution is from the old one. If you're drifting too far, the penalty pulls you back. This is exactly what RLHF does — the reference model's KL penalty prevents the language model from becoming unrecognizable after fine-tuning.
-
+    After fine-tuning, you want the new voice to stay recognizable as the old one. The loss **L = L_new(θ) + λ · KL(p_old || p)** pushes you to learn the new style via **L_new**, while the **KL** term keeps your current behavior close to **p_old**. The **KL(p_old || p)** measures how far your new output distribution has drifted, pulling you back when you wander too far. This is exactly what RLHF does: the reference model's KL penalty stops the language model from becoming unrecognizable after tuning.
 **Practical LLM Continual Learning Pipeline**:
 
 ```python

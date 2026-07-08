@@ -40,14 +40,13 @@ Read this as: slide the scalars $c_i$ over all real numbers, and collect every p
 **Basis**: A basis is a linearly independent set that spans the entire space. Every basis of $\mathbb{R}^n$ has exactly $n$ vectors.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **Linear independence** says: your set of arrows is independent if none is a secret copy
-    of the others. The equation **c₁v₁ + ... + cₖvₖ = 0** with all **c** scalars tests this:
-    the only way to combine them to get back to the origin is to multiply each by zero —
-    no accidental cancellations. If some non-zero combination lands at the origin, the
-    vectors are dependent: one is riding on the shoulders of the others. The **span** is
-    the set of all points you can reach by scaling and adding your arrows — like asking
-    "what territory can I explore with just these directions?" A **basis** is the smallest
-    set of independent arrows that can reach every corner of the space.
+    **Linear independence** checks whether any of your arrows is secretly a copy of the others.
+    The test **c₁v₁ + … + cₖvₖ = 0** asks: can a mixture of them cancel back to the origin? If
+    the *only* way is to use all-zero mixing weights, they're independent; if some non-zero mix
+    lands at the origin, one arrow is just riding on the shoulders of the rest, so they're
+    dependent. The **span** is every point you can reach by stretching and adding your arrows —
+    "what territory can I cover with just these directions?" A **basis** is the smallest
+    independent set that can reach every corner of the space.
 
 ### Matrix Operations
 
@@ -58,15 +57,14 @@ $$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
 Operationally, the entry at position $(i,j)$ multiplies row $i$ of $\mathbf{A}$ against column $j$ of $\mathbf{B}$ term-by-term and sums them up. The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Matrix multiplication takes two rectangular tables and produces a third. **A** lists
-    connections from **k** sources to **m** destinations; **B** lists connections from
-    **n** sources to the same **k** intermediate points. The entry **(AB)ᵢⱼ** adds up all
-    paths from destination **j** through every intermediate **ℓ** to source **i** — like
-    counting how many ways there are to travel from city **j** to city **i** using one
-    layover. The formula **(AB)ᵢⱼ = Σ Aᵢℓ B_ℓⱼ** is the recipe: for each layover city
-    **ℓ**, multiply the two connecting routes and add them up. This "sum over paths"
-    structure is why matrix multiplication appears everywhere in ML — each neural network
-    layer is one big weighted sum over many intermediate connections.
+    Matrix multiplication combines two rectangular tables into a third by threading paths
+    through a shared middle dimension. Think of **A** as routes from **k** hubs to **m**
+    cities and **B** as routes from **n** towns to those same **k** hubs; then entry
+    **(AB)ᵢⱼ** tallies every way to travel from town **j** to city **i** via one hub
+    **ℓ**. The recipe **(AB)ᵢⱼ = Σ Aᵢℓ B_ℓⱼ** says: for each hub, multiply the two legs and
+    add them up. That "sum over paths" pattern is exactly why matrix multiplication is the
+    workhorse of ML — each neural-network layer is one big weighted sum over many
+    intermediate connections.
 
 **Transpose**: $(\mathbf{A}^\top)_{ij} = A_{ji}$. Key properties:
 
@@ -113,17 +111,16 @@ $$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
 In ML, L1 norms encourage sparsity (used in Lasso), while L2 norms discourage large weights (used in Ridge regularization). The choice of norm encodes your prior about what "small" means for model parameters.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Norms measure the "bigness" of arrows or tables, each with a different ruler. **L1**
-    (Manhattan distance) adds the absolute values — like counting total blocks walked in a
-    grid city, regardless of direction. **L2** (Euclidean distance) is the familiar
-    straight-line length — square each component, add them up, take the square root. For
-    matrices, the **Frobenius norm** flattens the table into one long vector and measures
-    its L2 length — the total "energy" of all entries. The **Lp norm** is the general
-    formula: raise each component to power **p**, sum, take the **p**-th root. The
-    **spectral norm** (largest singular value) measures how much the matrix can stretch any
-    single direction — its maximum amplification factor. In ML, L1 regularization shrinks
-    unimportant weights to exactly zero (feature selection), while L2 shrinks them evenly
-    (weight decay). The norm choice encodes what "small weights" means for your model.
+    A norm is just a ruler for measuring how "big" a vector or matrix is, and different norms
+    use different rulers. **L1** (Manhattan) adds absolute values — total blocks walked in a
+    grid city, ignoring direction. **L2** (Euclidean) is the ordinary straight-line length —
+    square each part, sum, square-root. For matrices, the **Frobenius norm** unrolls the table
+    into one long vector and takes its L2 length, i.e. the total "energy" of all entries. The
+    **Lp norm** generalizes this by raising to power **p** then taking the **p**-th root, and
+    the **spectral norm** (largest singular value) measures the most any single direction can
+    be stretched. In ML, L1 regularization drives unimportant weights all the way to zero
+    (feature selection) while L2 shrinks them evenly (weight decay) — the norm you pick
+    defines what "small" means for your model.
 
 ### Dot Product and Outer Product
 
@@ -145,16 +142,15 @@ $$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top
 The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix** — it is symmetric ($\mathbf{P} = \mathbf{P}^\top$) and idempotent ($\mathbf{P}^2 = \mathbf{P}$). Projection is fundamental to least squares: the residual $\mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to the column space of $\mathbf{A}$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Projection answers: given a point **y** floating in space, what is the closest point
-    that lies inside a given flat surface (the column space of **A**)? The projection
-    formula **ŷ = A(AᵀA)⁻¹Aᵀy** is the mathematical way to drop a perpendicular from **y**
-    onto that surface — like finding the spot on the floor directly beneath a hanging
-    light. The projection matrix **P** is idempotent: applying it twice is the same as
-    applying it once, because once you are already on the floor, dropping another
-    perpendicular keeps you where you are. The residual **y − ŷ** is orthogonal (at a
-    right angle) to the surface — exactly like the vertical string from the light to its
-    floor shadow. This is the geometric foundation of least squares: the best prediction
-    is the orthogonal foot of the observed point onto the column space.
+    Projection answers a simple question: for a point **y** floating in space, what's the
+    closest point that actually lies on a given flat surface (the column space of **A**)?
+    The formula **ŷ = A(AᵀA)⁻¹Aᵀy** drops a perpendicular from **y** onto that surface — the
+    spot on the floor directly under a hanging light. The projection matrix **P** is
+    idempotent: project twice and nothing changes, because once you're on the floor, another
+    perpendicular keeps you put. The leftover **y − ŷ** dangles at a right angle to the
+    surface, just like the string from the light to its shadow. That's the geometry behind
+    least squares: the best prediction is exactly the foot of the perpendicular from the
+    observed point onto the column space.
 
 ### Matrix Decompositions Overview
 
@@ -185,16 +181,15 @@ $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (
 A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction. For example, if $\mathbf{X}$ has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = [[4, 2],[2, 9]]$, and for $\mathbf{a} = [1, -1]^\top$ we get $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = 4 - 2 - 2 + 9 = 9 \geq 0$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A matrix is positive semi-definite (PSD) if every possible weighted combination of its
-    entries produces a non-negative number. The covariance matrix **Σ** is always PSD
-    because it measures how data spreads. The formula **Σ = E[(X − μ)(X − μ)ᵀ]** says:
-    take each data point **X**, subtract the average **μ**, multiply the deviation by itself
-    (outer product), and average over all points. The quadratic form **aᵀΣa** =
-    **Var(aᵀX)** asks: "if I project the data onto direction **a**, what is the variance?"
-    Variance can never be negative — data cannot be negatively spread out — so the result is
-    always ≥ 0, proving **Σ** is PSD. This matters because PSD matrices have nice properties:
-    all eigenvalues are non-negative, PCA works perfectly, and optimization problems involving
-    them are well-behaved.
+    A matrix is positive semi-definite (PSD) when *every* weighted blend of its entries comes
+    out non-negative. The covariance matrix **Σ** is always PSD because it measures how data
+    spreads. Its definition **Σ = E[(X − μ)(X − μ)ᵀ]** takes each point **X**, subtracts the
+    average **μ**, multiplies the deviation by itself (outer product), and averages. The
+    quadratic form **aᵀΣa = Var(aᵀX)** asks: "project the data onto direction **a** — what's
+    the variance?" Variance can't be negative — data can't be "negatively spread out" — so the
+    answer is always ≥ 0, which proves **Σ** is PSD. That's useful because PSD matrices behave
+    nicely: all eigenvalues are non-negative, PCA works cleanly, and optimization over them
+    stays well-behaved.
 
 ## Visual Explanation
 

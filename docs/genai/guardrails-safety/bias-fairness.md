@@ -94,7 +94,7 @@ $$\text{CF}(x) = |P(y | x, \text{group}=A) - P(y | x, \text{group}=B)|$$
 For LLMs: prompt the model with the same scenario but swap gender/race/age and measure output divergence.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine giving a loan officer two identical applications — same income, same credit score, same history — but one says "John Smith" and the other says "Jamal Williams." A **fair** loan officer gives the same answer both times. **Counterfactual fairness** measures exactly that: swap the demographic attribute and see if the output changes. If the model recommends approving John but rejecting Jamal despite identical qualifications, the **CF score** is high — a sign of bias. The ideal CF score is 0: the model's decision does not change when you swap race, gender, or age. This test catches hidden biases that surface statistics might miss.
+    The core question is whether the model treats identical people differently based only on who they are. Picture a loan officer weighing two identical applications — same income, same credit, same history — except one is from 'John Smith' and the other from 'Jamal Williams'. A fair officer decides the same way both times. Counterfactual fairness formalizes this: swap the demographic attribute and measure whether the output changes, as in CF(x) = |P(y|x, group=A) − P(y|x, group=B)|. A high CF score — approving John but rejecting Jamal — signals bias. The ideal is 0: the decision is unchanged when you swap race, gender, or age. This catches hidden bias that plain output statistics can miss.
 
 **Demographic parity:** Equal positive outcome rates across groups.
 

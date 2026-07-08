@@ -171,7 +171,7 @@ $$P(	ext{success by step } k) = 1 - (1 - p)^k$$
 where $p$ is the per-iteration success probability (depends on test feedback quality).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You are trying to unlock a bike lock with a combination you do not know. Every time you spin the dials and pull, you have a small chance of getting it right. The more times you try, the better your overall odds become. The formula adds up those tiny chances across many attempts to tell you how likely you are to have opened the lock by now. A coding agent works the same way: each time it edits the code and runs the tests, it has one more shot at a correct fix, so giving it more tries makes success almost certain.
+    Repeating an attempt eventually pays off, and the formula quantifies that. P is the chance you've succeeded by attempt k, built from the small per-try success chance p. Each new try is one more roll of the dice, so the probability of still failing keeps shrinking. Picture a coding agent working a bike lock it can't see: every edit-and-test run is one spin of the dials. Because it gets many rolls, P climbs toward 1, which is why giving an agent more iterations makes a correct fix almost certain.
 
 **Token budget**:
 $$	ext{Cost} = \sum_{i=1}^{N} (c_{	ext{input}} \cdot n_{	ext{input},i} + c_{	ext{output}} \cdot n_{	ext{output},i})$$
@@ -184,7 +184,7 @@ $$	ext{Utilization} = rac{	ext{relevant tokens in context}}{	ext{total tokens i
 Higher utilization → better decisions per token → fewer iterations needed.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you run a snack bar. Each customer asks a question, and you toss them a handful of ingredients before handing over the finished snack. The ingredients you use to hear them out are like input tokens, and the snack you pass back is like output tokens. The first equation adds up every ingredient you used all day to find your total cost. The second equation checks whether most of what you put into the bar was actually eaten or just thrown away. If customers chatter about the weather before ordering, that wasted chatter is like irrelevant tokens lowering your utilization.
+    Imagine running a snack bar where every customer costs you ingredients and labor. The cost equation is the total bill: it sums across all N calls, charging the input tokens you listened to and the output tokens you served at their prices to get Cost. The utilization equation asks what fraction of everything you put into the bar was actually useful. If customers ramble about the weather before ordering, those wasted words are irrelevant tokens dragging utilization down. Higher utilization means smarter spending, so the agent needs fewer costly iterations.
 
 ## Code Implementation
 

@@ -258,7 +258,7 @@ break_even_analysis(
 $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{out}}}{10^6}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of an LLM API like a phone bill. **P_in** is the cost per million input tokens, **P_out** is the cost per million output tokens, and you pay for **N_in** and **N_out** separately. Output tokens cost 3–4× more than input tokens, so a reply that is twice as long costs roughly twice as much. The formula simply multiplies each rate by the number of tokens used and adds them together. If you send 500 input tokens at 2.50 per million and get 300 output tokens at 10 per million, the call costs about 0.004 — less than half a cent.
+    The basic idea is that you are billed separately for the words you send in and the words you get back. Think of an LLM API like a phone bill: **P_in** is the rate per million input tokens and **P_out** is the rate per million output tokens, so you pay for **N_in** and **N_out** independently. Output usually costs 3–4× more than input, so a reply twice as long roughly doubles the price. The formula just multiplies each rate by its token count and adds them. Send 500 input tokens at 2.50 per million and get 300 output at 10 per million and the call costs about 0.004 — under half a cent.
 
 **Distillation loss:**
 
@@ -267,7 +267,7 @@ $$\mathcal{L} = \alpha T^2 \cdot \text{KL}\left(\text{softmax}\left(\frac{z_T}{T
 Temperature $T$ softens the distributions, exposing more information from the teacher.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a student learning from a teacher's answer key. The teacher's probabilities **p_T** (which answers are likely) are spread across many choices. By turning up a temperature knob **T**, you flatten those probabilities — making it clear the teacher slightly prefers option B over option C, not just "B is right." The student **p_S** learns this nuanced preference through the **KL** divergence term, while the **CE** term keeps it honest on the ground-truth label **y**. The mixing weight **α** balances how much the student imitates the teacher versus learning from the correct answer directly.
+    The key idea is that a softened teacher reveals *why* it prefers an answer, not just which one. Imagine a student studying a teacher's answer key. The teacher's probabilities **p_T** are spread across many choices; turning up the temperature knob **T** flattens them, showing the student that the teacher slightly favors B over C rather than just 'B is right.' The student **p_S** learns that nuance through the **KL** divergence term, while the **CE** term keeps it honest on the true label **y**. The weight **α** sets the balance between imitating the teacher and learning the correct answer directly.
 
 **Fine-tune break-even:**
 
@@ -281,7 +281,7 @@ $$C_{\text{routed}} = \sum_{i} p_i \cdot C_i$$
 where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-request cost.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a call center that sends easy calls to a junior agent (**C_i** cheap) and hard calls to a senior expert (**C_i** expensive). If 70 % of calls go to the junior (**p_simple = 0.70**) and 30 % to the senior (**p_hard = 0.30**), the average cost per call is the weighted sum of both. The formula **C_routed** simply multiplies each model's cost by its share of traffic and adds them. By routing most queries to cheaper models, the total bill drops far below using the expensive model for everything.
+    The idea is to send each query to the cheapest model that can handle it, then average. Picture a call center routing easy calls to a junior agent (**C_i** cheap) and hard calls to a senior expert (**C_i** expensive). If 70% of calls go to the junior (**p_simple = 0.70**) and 30% to the senior (**p_hard = 0.30**), the average cost is the weighted sum of both. The formula **C_routed** multiplies each model's cost by its traffic share **p_i** and adds them. Routing most queries to cheaper models drops the total bill far below using the expensive model for everything.
 
 **Cache hit savings:**
 

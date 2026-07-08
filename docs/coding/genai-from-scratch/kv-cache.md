@@ -58,11 +58,7 @@ $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}
 The new query attends to all cached keys, producing a context-aware output vector.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    When you're writing a story, you don't reread the entire manuscript for every new sentence — you just glance at your outline. The **KV cache** is that outline. It stores the **key** and **value** tensors from every token the model has already processed, so the next token only needs to compute its own tiny **query**, then look up the stored keys and values.
-
-    Concretely, **K_cache** holds all previous keys and **V_cache** holds all previous values. The new query **q_t** multiplies against the full **K_cache** to get attention weights, then mixes the **V_cache** accordingly. Without the cache, you'd recompute all keys and values from scratch every step — wasteful and redundant.
-
-    The cache trades a chunk of GPU memory for a massive speedup: each new token costs **O(t · d)** instead of re-running the entire sequence.
+    Each new token only needs to attend to what came before, so recomputing everything from scratch is wasteful. The **KV cache** stores the **key** and **value** tensors from every token already processed, so the next token computes just its own **query** and looks up the stored keys and values. Concretely, **K_cache** holds all previous keys and **V_cache** holds all previous values; the new query **q_t** multiplies against the full **K_cache** to get attention weights and then mixes the **V_cache** accordingly. Without the cache you would recompute all keys and values at every step — pointless repetition. The cache trades a chunk of GPU memory for a large speedup: each new token costs **O(t · d)** instead of rerunning the whole sequence.
 
 ## Key Equations
 
@@ -83,11 +79,7 @@ $$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq\_len} \ti
 The factor of 2 is for both K and V.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine doing a group project where everyone keeps redoing their own work from scratch every time a new person joins. That's what happens **without** a cache: every new token forces the model to recompute all previous keys and values — **O(T²·d)** total work. With the cache, you compute everything once up front (**O(P²·d)** for the prompt) and each new token just piggybacks on the saved results (**O(T·P·d)** for generation).
-
-    The memory cost is easy to picture: for each attention head you store **K** and **V** arrays that grow with sequence length. Multiply by 2 (one for K, one for V), by the number of heads, by the dimension per head, by the sequence length, and by the bytes each number takes in memory. That's why very long conversations can fill up your GPU — the cache keeps growing until the sequence ends.
-
-    In short: the cache trades a growing pile of memory for a huge speed win, turning quadratic re-computation into a one-time prefill plus fast lookups.
+    Without a cache, every new token forces the model to recompute all previous keys and values — **O(T²·d)** total work. With the cache you compute everything once up front (**O(P²·d)** for the prompt) and each new token just reuses the saved results (**O(T·P·d)** for generation). The memory cost is plain to tally: per attention head you store **K** and **V** arrays that grow with sequence length. Multiply by 2 (one for K, one for V), by the number of heads, by the dimension per head, by the sequence length, and by the bytes per number. That is why very long conversations fill the GPU — the cache grows until the sequence ends. In short, the cache trades a growing pile of memory for a huge speed win, turning quadratic recomputation into one prefill plus fast lookups.
 
 ## Code Implementation
 

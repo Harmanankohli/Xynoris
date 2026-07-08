@@ -189,7 +189,7 @@ $$\text{FLOPS}_{\text{prefill}} \approx 2 \times n \times d_{\text{model}}^2 \ti
 where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, and the factor of 3 accounts for QKV projections, attention, and FFN.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine prefill as a busy restaurant kitchen preparing every dish at once. For a prompt with **n** tokens, each of the **L** layers must multiply every token's embedding (**d_model** wide) through three big weight matrices — QKV projection, attention, and FFN. Each multiply-add costs 2 floating-point operations, giving roughly **2 × n × d² × L × 3** total FLOPs. A 4K-token prompt on a 70B model requires trillions of operations — that is why prefill is compute-bound and can saturate a GPU's arithmetic units.
+    The key idea is that prefill does one big parallel crunch over the whole prompt, so it is limited by raw math speed. Imagine a restaurant kitchen preparing every dish at once. For a prompt of **n** tokens, each of the **L** layers multiplies every token's embedding (width **d_model**) through three big matrices — QKV projection, attention, FFN. Each multiply-add is 2 FLOPs, giving roughly **2 × n × d² × L × 3** total. A 4K-token prompt on a 70B model needs trillions of operations — which is why prefill saturates the GPU's arithmetic units and is compute-bound.
 
 **Decode memory bandwidth per token**:
 $$\text{Bytes}_{\text{decode}} = 2 \times \text{params} \times \text{bytes\_per\_param}$$
@@ -201,7 +201,7 @@ Every parameter must be read from HBM for each decoded token (no reuse across to
 $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text{head}} \times n_{\text{tokens}} \times \text{bytes}}{\text{bandwidth}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of moving a library of books from one building to another. The **KV cache** is the collection of books, and the interconnect is the moving truck. To figure out how long the move takes, you multiply the number of layers **L**, the number of head shelves **n_heads**, the width of each shelf **d_head**, the number of books **n_tokens**, and the size of each book **bytes** — that is the total cargo. Divide by the truck's speed **bandwidth**, and you get the transfer time **t_transfer**. A bigger truck (RDMA at 400 Gbps) moves the library much faster than a slow van (TCP at 10 Gbps).
+    The point is that shipping the KV cache between machines takes time proportional to its raw size divided by link speed. Think of moving a library between buildings: the **KV cache** is the books and the interconnect is the truck. Total cargo is the layers **L** × head shelves **n_heads** × shelf width **d_head** × number of books **n_tokens** × book size **bytes**. Divide that by the truck's speed **bandwidth** and you get the transfer time **t_transfer**. A fat pipe (RDMA at 400 Gbps) moves the library far faster than a slow van (TCP at 10 Gbps).
 
 **Prefill-decode interference (colocated)**:
 $$\text{ITL}_{\text{colocated}} = \text{ITL}_{\text{base}} + \frac{\text{FLOPS}_{\text{prefill}}}{\text{GPU FLOPS}} \times \text{prefill duration}$$

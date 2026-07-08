@@ -40,16 +40,13 @@ $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
 If $p = 0.7$, then $P(X=1) = 0.7$ and $P(X=0) = 0.3$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a light switch that is on 70% of the time and off 30% of the time.
-    Bernoulli is the distribution for a single peek at the switch: there are
-    only two outcomes, "on" (coded as 1) or "off" (coded as 0), and the formula
-    **pᵡ (1−p)^{1−ᵡ}** is a compact way to write that — when **x** is 1 you get
-    **p**, when **x** is 0 you get **1−p**. Binomial asks the same question but
-    for many peeks: flip that switch 10 times — how many times is it on? The
-    formula adds a counting piece **n-choose-k** that counts the different ways
-    you could get exactly **k** "on" results out of **n** peeks. Together, these
-    two distributions cover everything from a single coin flip to an A/B test
-    with thousands of users.
+    A single coin flip and a whole streak of flips are the same question asked once versus many times.
+    Bernoulli models one peek: there are only two outcomes, "on" (coded **1**) or "off" (coded **0**),
+    and the formula **p^x (1-p)^{1-x}** just picks the right piece — when **x** is 1 you get **p**,
+    when **x** is 0 you get **1-p**. Binomial asks the same thing for many peeks: flip that switch **n**
+    times and ask how many come up on. The extra **n-choose-k** piece counts the different orders in
+    which you could land exactly **k** "on" results. Together they cover everything from a single trial
+    to an A/B test with thousands of users.
 
 #### Binomial
 
@@ -140,28 +137,22 @@ $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
 For a fair coin ($p=0.5$), the expected number of flips to see the first heads is $1/0.5 = 2$. The variance is $(0.5)/(0.25) = 2$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You are playing a carnival game where you spin a wheel and win if the
-    pointer lands on gold. Each spin has the same chance **p** of gold, and you
-    keep spinning until you win. The Geometric distribution tells you how many
-    spins that will take. The formula **(1−p)^{k−1} · p** chains together **k−1**
-    failures — each with chance **1−p** — followed by one success with chance
-    **p**. If **p** is small (say 0.1), the chain of failures is long on
-    average, so the expected number of spins **1/p** is large. The key insight
-    is the memoryless property: having already spun 5 times with no gold does
-    not make gold any more likely on spin 6 — each spin starts fresh. That is
-    why the formula does not care how long you have been waiting.
+    Waiting for the first success is just a chain of failures ending in one win.
+    You spin a wheel that lands on gold with chance **p** and keep spinning until you hit gold.
+    The formula **(1-p)^{k-1} · p** chains **k-1** misses — each at chance **1-p** — and then
+    one success at chance **p**. The expected number of spins **1/p** is large when **p** is small,
+    because the chain of misses tends to be long. The key twist is the memoryless property: having
+    spun five times with no gold does not make gold more likely on spin 6, which is exactly why the
+    formula ignores how long you have already waited.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Poisson and Geometric are two sides of the same coin: counting versus
-    waiting. Poisson counts how many shooting stars you see in an hour if the
-    average rate is fixed — it answers "how many events happen in a fixed time?"
-    The rate **λ** tells the average number per interval, and the formula
-    **λᵏ e^{−λ} / k!** gives the chance of seeing exactly **k** stars.
-    Geometric asks the opposite: "how many hours must you wait until the first
-    star appears?" It starts counting at 1 and keeps going until you finally spot
-    one. Each hour the star doesn't appear, the chance compounds — which is why
-    the formula **(1−p)^{k−1} p** has that repeated multiplication. Poisson cares
-    about counts in a fixed window; Geometric cares about trials until success.
+    Counting events and waiting for the first one are the same process seen from two angles.
+    Poisson answers "how many shooting stars in an hour?" when the average rate is **λ**; its
+    formula **λ^k e^{-λ} / k!** gives the chance of exactly **k** stars. Geometric answers the
+    opposite: "how many hours until the first star?" — it counts from 1 and stops at the first
+    success, giving **(1-p)^{k-1} p**. Each hour without a star compounds the waiting chance, which is
+    why the Geometric formula multiplies the miss chance over and over. Poisson cares about how many
+    events fill a fixed window; Geometric cares about how many trials pass before one event lands.
 
 ### Continuous Distributions
 
@@ -191,16 +182,14 @@ where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\S
 For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lies within $[-1, 1]$, 95% within $[-2, 2]$, and 99.7% within $[-3, 3]$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a class took a test and the teacher grades on a curve. Most students
-    score near the middle, fewer score very high or very low, and almost nobody
-    gets perfect or zero. That shape — a bell — is the Gaussian. The formula has
-    two dials: the centre **μ** (where the hump sits — the average score) and
-    the spread **σ²** (how wide the bell is — if every student gets a similar
-    score, the bell is tall and narrow; if scores are all over the place, it is
-    short and wide). The multivariate version extends this to several subjects at
-    once: instead of a bell over a single number line, it is a bell over a whole
-    field, and the spread dial becomes a whole table describing how each subject
-    relates to every other.
+    Most real quantities cluster around a typical value and thin out toward the extremes — that bell
+    shape is the Gaussian. Picture a class graded on a curve: most scores sit near the middle, few at
+    the extremes. The formula has two dials: the centre **μ** (where the hump sits — the average)
+    and the spread **σ²** (how wide the bell is). A small **σ²** means scores are similar,
+    so the bell is tall and narrow; a large **σ²** means they are scattered, so it is short and
+    wide. The multivariate version extends this to several subjects at once: instead of a bell along one
+    number line, it is a bell over a whole space, and the spread dial becomes the matrix **Σ**
+    describing how each subject relates to the others.
 
 #### Uniform
 
@@ -236,15 +225,13 @@ $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
 If buses arrive at rate $\lambda = 0.1$ per minute (one every 10 min on average), the probability of waiting more than 15 minutes is $e^{-0.1 \cdot 15} \approx 0.223$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Uniform and Exponential are two flavours of "I have no idea when something
-    will happen." Uniform says every moment in a fixed window is equally likely
-    — like a toy fishing game where the fish could bite at any second between
-    start and end, with no moment more special than another. Exponential says
-    the event has no memory: if you have waited five minutes already, the chance
-    it happens in the next minute is exactly the same as when you first started
-    waiting. That "memoryless" property is why the formula **λ** gives a flat
-    chance per unit time, and the waiting probability **e^{−λt}** just counts
-    how many of those flat chances have passed without success.
+    Not knowing when something will happen splits into two kinds of uncertainty.
+    Uniform says every moment in a fixed window is equally likely — like a toy where the fish could
+    bite at any second between start and end, with no moment more special than another. Exponential says
+    the event has no memory: if you have waited five minutes, the chance it happens in the next minute
+    equals the chance when you first started. That memoryless property is why the rate **λ** gives a
+    flat chance per unit time, and the waiting probability **e^{-λt}** simply counts how many of those
+    flat chances have passed without success.
 
 #### Beta
 
@@ -286,16 +273,13 @@ $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\a
 Gamma(2, 1) has mean 2. Gamma(10, 5) has mean 2 but is more concentrated (lower variance).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture shaping clay on a pottery wheel. Beta is for clay that must stay
-    between 0 and 1 — like the probability of a coin landing heads. Two dials,
-    **α** and **β**, control its shape: turning both up makes the clay clump
-    tightly in the middle; turning one up more than the other pulls the clump to
-    one side. Gamma is for clay that can stretch anywhere above zero — like the
-    waiting time for a bus or the number of clicks an ad receives. Its two dials
-    also control shape and spread: the first dial (**α**) decides how many
-    humps the clay has, and the second (**β**) stretches or shrinks it along the
-    number line. With **α = 1**, Gamma becomes the Exponential — the simplest
-    "how long until the next event" shape.
+    Beta and Gamma are clay you shape on the positive side of the number line.
+    Beta lives on [0,1], so it is perfect for probabilities like a coin's head-chance. Two dials **α**
+    and **β** shape it: turning both up clump the clay tightly in the middle, while turning one higher
+    pulls it to a side. Gamma lives on (0,∞), so it fits waiting times and counts; its dials also
+    control shape and spread, with **α** steering how concentrated the hump is and **β** stretching
+    it along the line. Set **α = 1** and Gamma collapses to the Exponential — the simplest "how long
+    until the next event" shape.
 
 ### The Exponential Family
 
@@ -320,15 +304,13 @@ $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x)
 **Why it matters**: Exponential family distributions have conjugate priors, admit natural sufficient statistics, and yield convex log-likelihoods — making estimation tractable.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of the exponential family as a universal plug adapter that many
-    different shapes of distributions can fit into. The general formula has three
-    parts: a base piece that stays the same for a given family, a set of dials
-    you tune to get the exact shape you want, and a normaliser that keeps the
-    total probability from exploding. Bernoulli, Gaussian, and Poisson all plug
-    into this same adapter — they just use different dial settings. The advantage:
-    once a distribution fits this framework, you automatically get cheat sheets
-    for how to update it with new data, what summary numbers to track, and a
-    guarantee that finding the best dial settings is a smooth downhill drive.
+    The exponential family is one shared skeleton that many distributions plug into.
+    The general formula has three jobs: a base piece **h(x)** that stays fixed for a given family, a set
+    of dials **η** (the natural parameters) you tune to set the shape, and a normaliser **A(η)** that
+    keeps total probability from blowing up. Bernoulli, Gaussian, and Poisson all use this same skeleton
+    — just different dial settings. The payoff: once a distribution fits this frame, you get automatic
+    recipes for updating it with data, for the summary numbers **T(x)** that capture everything important,
+    and for a smooth, convex search over the dials.
 
 ### Moments
 
@@ -352,16 +334,14 @@ $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \q
 where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you have bags of differently coloured sand — red, blue, green. Each
-    bag has a different grain-size pattern: red sand has mostly big grains while
-    blue sand has uniformly small ones. Now take a scoop from each, mix them, and
-    measure the average grain size. The Central Limit Theorem says that if you
-    repeat this scoop-mix-measure process many times, those average grain sizes
-    will form a bell-shaped curve centred on the true average — no matter how
-    weird each original bag was. The formula standardises that average so you can
-    compare results across different scales. This is why bell curves appear
-    everywhere: test scores, measurement errors, and machine learning tools all
-    average over many individual noisy pieces.
+    Imagine mixing scoops from bags of very differently shaped sand.
+    One bag has mostly big grains, another mostly tiny, a third a weird mix — yet the average grain
+    size of each mixed scoop lands on a bell curve centred on the true overall average. The CLT says this
+    always happens: average enough independent scoops and the result looks Gaussian, no matter how strange
+    each original bag was. The formula standardises that average by subtracting the true mean **μ** and
+    dividing by **σ/√n**, so you can compare across scales. This is why bell curves appear
+    everywhere — test scores, measurement errors, and the averages inside machine-learning estimators
+    all smooth out into a Gaussian.
 
 **Implications for ML**:
 - Justifies Gaussian assumptions for averages and estimators

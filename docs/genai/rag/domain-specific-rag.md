@@ -147,7 +147,7 @@ $$D_{\text{train}} = \{d_{\text{oracle}}\} \cup \{d^{(1)}_{\text{distractor}}, \
 The model is fine-tuned to maximize $p(a \mid q, D_{\text{train}})$ — the probability of the correct answer given the question and document set.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine studying for a test where your teacher gives you a stack of textbooks — but only one has the answer to each question, and the rest are decoys. **RAFT** trains the model by always including one correct textbook (**oracle**) alongside several misleading ones (**distractors**). Over many practice questions, the model learns to ignore the decoys and focus on the right source. This makes it much better at finding the needle in the haystack when real retrieval returns noisy results.
+    RAFT trains the model to find the one useful source among many useless ones. Picture studying for a test where the teacher hands you a stack of books — but only one actually has each answer and the rest are decoys. **RAFT** builds every practice set as **D_train = {d_oracle} ∪ {distractors}**: one correct book (the **oracle**) plus several misleading ones. By maximizing **p(a|q, D_train)** over many rounds, the model learns to ignore the decoys and focus on the right source, so real retrieval's noisy results don't fool it.
 
 **Trade-offs:**
 - **Pros:** Significant retrieval robustness gains, especially when retrieval quality is noisy. The model learns to be skeptical of irrelevant context.

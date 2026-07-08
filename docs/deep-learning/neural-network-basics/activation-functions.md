@@ -35,13 +35,7 @@ $$\hat{y} = \mathbf{W}_2(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 
 where $\mathbf{W}' = \mathbf{W}_2 \mathbf{W}_1$. This is just a linear model — stacking layers added nothing. Nonlinear activations break this collapse.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Two paint-mixing stations in a row sound fancy, but mixing red into blue and then blue into
-    yellow is the same as mixing red, blue, and yellow all at once — you end up with one flat
-    recipe. Without a nonlinear **activation**, stacking layers is like chaining linear
-    mixtures: the whole network collapses into one giant linear blend. A nonlinear function
-    acts like a filter that reshapes the signal at each station, bending straight lines into
-    curves so the network can learn zigzag boundaries instead of just straight ones.
-
+    A network's power comes from bending, not merely stacking. Add a nonlinear **activation** between two layers and they learn something new; skip it and they collapse into one. The equation says exactly that: **W₂(W₁x + b₁) + b₂ = W′x + b′**, which is just the single linear blend **W′x + b′** — no extra expressiveness. The **activation** is the piece that breaks this collapse: it curves each straight decision boundary, so stacking lets the network draw zigzag shapes instead of one flat divider. That's why depth only helps when every station bends the line.
 ### Sigmoid
 
 The sigmoid function squashes any real input into the range (0, 1):
@@ -55,14 +49,7 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 - **Problem:** Vanishing gradients for large $|z|$ (derivative approaches 0). Outputs are not zero-centered, causing zig-zag gradient dynamics.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a thermostat dial that never hits a hard stop. **σ(z)** squeezes any number onto
-    a 0-to-1 scale: big positive inputs land near 1 ("definitely on"), big negative inputs
-    land near 0 ("definitely off"), and inputs near zero land right in the middle. The
-    derivative **σ′(z) = σ(z)(1 − σ(z))** peaks at 0.25 — so even at its best, the gradient
-    is only a quarter of what went in. Push the input far from zero and the derivative
-    shrinks to almost nothing, which is why training stalls: the signal barely moves through
-    the network.
-
+    An **activation** that answers 'how on is this signal?' needs a smooth 0-to-1 dial, and **σ(z) = 1/(1+e^−z)** is exactly that. A big positive **z** lands near 1 (fully on); a big negative **z** lands near 0 (fully off); values near zero sit in the middle. The catch is the slope: because **σ′(z) = σ(z)(1 − σ(z))** peaks at just 0.25, even the strongest gradient passing through is only a quarter of what arrived. Push **z** far from zero and that slope fades toward nothing, so the signal barely trickles onward and training stalls.
 ### Tanh
 
 Tanh stretches the sigmoid to output between -1 and 1, giving zero-centered activations:
@@ -76,14 +63,7 @@ $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
 - **Problem:** Still suffers from vanishing gradients at saturation
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **tanh** stretches the sigmoid so outputs run from −1 to +1 instead of 0 to 1. Think of a
-    compass needle: positive signals point north (up to +1), negative signals point south
-    (down to −1), and zero stays in the middle. Being zero-centered means the average output
-    is around zero, which helps gradients flow more evenly in every direction — no zigzag
-    bias toward always-positive. The downside is the same squeeze near the extremes: at
-    −1 or +1 the derivative **tanh′(z) = 1 − tanh²(z)** drops to zero, so deep networks
-    still struggle with vanishing gradients when inputs get pushed too far out.
-
+    **tanh** is the same squeeze as sigmoid but re-centered to run from −1 to +1. Feed in a positive **z** and the needle points up toward +1; a negative **z** points down toward −1; zero sits dead center. Because its average output is around zero, gradients don't get a one-sided bias and flow more evenly in every direction. But the extremes are still a problem: **tanh′(z) = 1 − tanh²(z)** falls to zero once the output saturates at ±1, so very deep tanh networks still suffer vanishing gradients when signals are pushed far out.
 ### ReLU (Rectified Linear Unit)
 
 ReLU passes positive values unchanged and zeros out negative ones, making it computationally trivial:

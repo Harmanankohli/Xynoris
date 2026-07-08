@@ -66,7 +66,7 @@ $$\alpha = \frac{128000}{4096} = 31.25$$
 Positions 0-128K map to 0-4K. The model never sees a position beyond its training range.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a ruler that only goes up to 4 inches. You need to measure a 128-inch hallway. **Position Interpolation** simply scales everything down so 128 inches fits onto your 4-inch ruler — every inch on the ruler now represents 32 real inches. The problem: two adjacent tiles on the floor that are 1 inch apart now map to the same tiny mark on your ruler, so the model can barely tell them apart.
+    The key idea is to shrink the long input positions down to fit inside the range the model trained on. Imagine a ruler that only goes to 4 inches, but you must measure a 128-inch hallway. **Position Interpolation** scales everything down by **α = L_target / L_train** (here 31.25) so the whole hallway maps onto the 4-inch ruler. The downside: two floor tiles an inch apart now land on the same tiny mark, so the model struggles to tell nearby positions apart.
 
 **Problem**: Uniform compression degrades high-frequency (local) information. If two adjacent tokens at position $i$ and $i+1$ are mapped to the same or nearly-same position, the model loses local resolution. PI requires ~1000 steps of fine-tuning to recover.
 
@@ -85,7 +85,7 @@ where $\alpha = L_{\text{target}} / L_{\text{train}}$.
 **Advantage**: Can be applied without fine-tuning (though fine-tuning helps). Many LLaMA-3 extensions use NTK scaling as the starting point.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of RoPE as a set of gears spinning at different speeds. **High-frequency** gears spin fast — they track whether two words are right next to each other. **Low-frequency** gears spin slowly — they tell you roughly where you are in the whole book. **NTK scaling** leaves the fast gears alone (keeping local detail sharp) but stretches the slow gears so you can cover a much longer book without the gears jamming.
+    The key idea is to keep fine local detail intact while stretching the range that captures global position. Think of RoPE as gears spinning at different speeds. **High-frequency** gears spin fast and track whether two words sit side by side; **low-frequency** gears spin slowly and tell you roughly where you are in the book. **NTK scaling** leaves the fast gears alone but stretches the slow ones by raising the base **θ' = θ · α^(d/(d-2))**, so you cover a much longer book without the gears jamming.
 
 #### YaRN (Yet another RoPE extensioN)
 
@@ -113,7 +113,7 @@ The attention logits are divided by $t$:
 $$\text{Attn} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    When you stretch a rubber band, it gets stiffer and harder to pull. Similarly, stretching the position encoding makes attention scores more spread out — the model becomes less confident about which positions matter. The **temperature** **t** is a knob that loosens the rubber band again, scaling attention back to its natural sharpness so the model can focus clearly even across a much longer context.
+    The point is that stretching position encoding flattens the attention distribution, and a temperature knob restores its sharpness. Picture stretching a rubber band: it gets stiffer and harder to pull, just as stretched encodings spread attention scores out and make the model unsure which positions matter. The **temperature t = 0.1·ln(α) + 1** loosens that band again by dividing the logits **QK^T / (√d_k · t)**, rescaling attention back to its natural focus so the model stays clear even across a much longer context.
 
 3. **Minimal fine-tuning**: YaRN achieves good results with as few as 400 steps of fine-tuning. The frequency blending preserves most of the model's existing behavior.
 
@@ -126,7 +126,7 @@ $$\text{Attn}(q_i, K) = \text{softmax}\left(\frac{q_i K^T}{\sqrt{d_k}} - m \cdot
 where $m$ is a head-specific slope.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you are standing in a long hallway. The closer someone is to you, the louder they sound. **ALiBi** adds a penalty to the attention score that grows with distance — like sound fading with a fixed slope **m**. Each attention head uses a different slope: one head listens to nearby people, another hears across the whole hall. Because the bias is just distance, it works no matter how long the hallway grows.
+    The key idea is to penalize attention by raw distance instead of injecting position embeddings. Picture standing in a long hallway: the closer someone is, the louder they sound. **ALiBi** adds a penalty to each attention score that grows with distance — like sound fading along a fixed slope **m** that differs per head. One head listens only to nearby people, another hears across the whole hall. Because the bias depends only on distance, it keeps working no matter how long the hallway grows.
 
 **Key property**: ALiBi naturally extends to any context length — it's an *extrapolation* method, not an *interpolation* method. The bias is a function of *distance*, not *absolute position*. A model trained at 2K can handle 128K without any modification.
 
@@ -312,7 +312,7 @@ $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = se
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = 516 \text{ GB}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a library where every word you read leaves a sticky note on a shelf. For a 1-million-word book, the sticky notes alone weigh **516 gigabytes** — heavier than a whole rack of GPU memory. That is why you cannot just throw a massive document at a single GPU and hope it works; you need clever compression or extra GPUs to handle all those notes.
+    The basic idea is that every token kept in context stores a sticky note, and a million tokens of notes is enormous. Picture a library where every word you read leaves a sticky note on a shelf. For a 1-million-word book on LLaMA 3.1 405B, those notes total **M_kv = 2 × 126 × 8 × 128 × 10⁶ × 2 ≈ 516 GB** — heavier than a whole rack of GPU memory. That is why you cannot just hand a massive document to one GPU; you need compression or many GPUs to hold all the notes.
 
 **YaRN temperature correction**:
 

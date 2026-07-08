@@ -48,11 +48,7 @@ Train a neural network $v_\theta(z_t, t)$ to predict this velocity:
 $$\mathcal{L} = \mathbb{E}_{t, x_0, x_1}[\|v_\theta(z_t, t) - (x_1 - x_0)\|^2]$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine placing a sticker on a map at your current location (**x_0**, pure noise) and drawing an arrow to your destination (**x_1**, real data). At any point along that straight line, the arrow's direction is always the same: from noise toward data — that direction is **v = x_1 − x_0**.
-
-    You pick a random spot on the line by choosing **t** between 0 and 1. The point **z_t** is just a weighted blend: mostly noise when **t ≈ 0**, mostly data when **t ≈ 1**. The model **v_θ(z_t, t)** learns to predict that constant direction. The loss is a plain MSE — "did you guess the right arrow?"
-
-    Because the true arrow is straight, the model only needs to learn one simple direction per pair. That's why flow matching converges faster than diffusion: no curved denoising path, just "point toward the data."
+    The model learns to point from noise toward real data along a straight line. Take a noise point **x_0** and a data point **x_1**, and any position on the line between them is **z_t**, a blend that is mostly noise when **t ≈ 0** and mostly data when **t ≈ 1**. The direction from noise to data is always the same constant **v = x_1 − x_0**. The network **v_θ(z_t, t)** is trained to predict that direction, and the loss is just mean-squared error — "did you guess the right arrow?" Because the path is straight, the model only has to learn one simple direction per pair, which is why flow matching trains faster than diffusion.
 
 ### Euler Sampling
 
@@ -71,9 +67,7 @@ for t = 0 to 1 (step Δt):
 With enough steps (50+), this closely approximates the true trajectory. With few steps (5), the straight-path prior of rectified flow still produces good results because the learned velocity field is nearly linear.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of driving from a foggy parking lot (**x_0**, noise) to a clear destination (**x_1**, data). You can't see far ahead, but your phone's GPS gives you a compass heading (**v_θ(x, t)**) at every point. You drive a little bit in that direction (**Δt**), check the compass again, and repeat.
-
-    With many small steps (**N = 50+**) you arrive almost exactly on target. But because rectified flow trains the compass to point in a nearly straight line, even a few big steps (**N = 5**) get you close — you don't need to crawl inch by inch. That's the core speed advantage: the ODE is simple enough to solve coarsely.
+    At generation time you start from pure noise and follow the learned velocity field step by step. Your GPS heading at each point is **v_θ(x, t)**; you move a little in that direction, scaled by the step size **Δt**, then re-check the heading and repeat. With many small steps (**N = 50+**) you land almost exactly on target. But because rectified flow trains the heading to be nearly straight, even a few big steps (**N = 5**) get you close — you don't need to crawl inch by inch. That is the speed advantage: the ODE is simple enough to solve coarsely.
 
 ## Code Implementation
 

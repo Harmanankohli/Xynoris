@@ -39,11 +39,7 @@ $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_x \max(0, p(x) - q(x))}$$
 This ensures the final output distribution is exactly $p$, not $q$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    You have a fast but slightly inaccurate friend (**draft model**, distribution **q**) who suggests a list of words. Your job is to check each suggestion against your own expert opinion (**target model**, distribution **p**). If your friend's suggestion is one you'd have picked yourself — or even close — you **accept** it. The acceptance chance is **min(1, p(x_i) / q(x_i))**: if **p** likes the word more than **q** does, always accept; if **q** overestimated it, accept proportionally.
-
-    When you reject a word, you don't just skip it. You sample from the "leftover" probability **p'(x)** — the part of your distribution that **q** missed. This leftover is **max(0, p(x) − q(x))**, renormalized. The math guarantees that after this accept/resample dance, the overall output distribution matches **p** exactly — no approximation, no quality loss.
-
-    The speedup comes from the draft suggesting several tokens at once. If most are accepted, you get many tokens for the cost of one large-model forward pass.
+    Speculative decoding lets the fast model's guesses speed things up without distorting the true output. Picture a fast but slightly inaccurate friend (**draft model**, distribution **q**) who proposes a list of words; you, the expert (**target model**, distribution **p**), check each one. If your friend suggested a word you'd have picked — or even over-suggested — you accept it, with chance **min(1, p(x_i)/q(x_i))**. When **p** likes the word more than **q** you always accept; when **q** overestimated it you accept only in proportion. On rejection you sample from the leftover probability **p'(x)** — the part of your distribution that **q** missed, **max(0, p(x) − q(x))** renormalized. This accept/resample dance guarantees the final output matches **p** exactly, and the speedup comes from the draft proposing several tokens at once.
 
 ## Code Implementation
 
@@ -411,9 +407,7 @@ The proof: the probability of generating token $x$ is:
 $$P(x) = q(x) \cdot \min\left(1, \frac{p(x)}{q(x)}\right) + \left(1 - \sum_{x'} q(x') \min\left(1, \frac{p(x')}{q(x')}\right)\right) \cdot p'(x)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you and a friend are guessing the next word. Your friend (**q**) blurts out suggestions, and you (**p**) check each one. The probability **P(x)** that the final chosen word equals **x** has two parts. First: your friend says **x** and you accept it — that's **q(x) × min(1, p(x)/q(x))**. Second: your friend says something else, you reject it, and you draw from the leftover bucket — that's the probability of rejection times the leftover chance **p'(x)**.
-
-    The beautiful result: when you add both paths together, the math simplifies to exactly **p(x)** — as if you'd consulted the expert directly. The draft model's influence cancels out completely, leaving only the target model's distribution. That's the proof that speculative decoding is exact, not approximate.
+    The proof shows two ways of landing on the final word, and they add up to the expert's true distribution. Picture you and a friend guessing the next word: your friend (**q**) blurts suggestions and you (**p**) check each. The chance **P(x)** that the final word is **x** has two parts. First, your friend says **x** and you accept it — **q(x) × min(1, p(x)/q(x))**. Second, your friend says something else, you reject, and you draw from the leftover bucket — the rejection probability times the leftover **p'(x)**. Adding both paths simplifies to exactly **p(x)**, as if you had consulted the expert directly; the draft model's influence cancels out completely, leaving only the target distribution. That is the proof that speculative decoding is exact, not approximate.
 
 ### 5. Speedup Analysis
 

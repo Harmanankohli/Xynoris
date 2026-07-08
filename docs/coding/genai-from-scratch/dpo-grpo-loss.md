@@ -43,11 +43,7 @@ $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log 
 where $y_w$ is the preferred (chosen) response and $y_l$ is the rejected response.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine two restaurants: the **chosen** one you love and the **rejected** one you didn't. DPO asks the model (**π_θ**) to prefer the good restaurant **more** than a boring baseline waiter (**π_ref**) does, while disliking the bad restaurant **more** than the baseline does. The quantity **β** (beta) is the "stubbornness knob" — how strongly the model should amplify that preference.
-
-    Inside the formula, **log π_θ(y_w|x) − log π_ref(y_w|x)** measures how much the model likes the chosen response *relative to the baseline*. Do the same for the rejected response, subtract the two, multiply by **β**, and push the result through a sigmoid (**σ**). The loss is just binary cross-entropy: teach the model to output "chosen is better" with high confidence.
-
-    The key insight: you never train a separate reward model. The preference signal is baked directly into a classification loss on (chosen, rejected) pairs.
+    DPO teaches a model which of two answers people prefer, without ever building a separate reward model. The model we're training is **π_θ**, the frozen reference it must not drift too far from is **π_ref**, and the two answers are the liked one **y_w** and the rejected one **y_l**. The gap **log π_θ(y_w|x) − log π_ref(y_w|x)** says how much more the model likes the winner than the baseline did, and we subtract the same gap for the loser to get a single preference score. Multiplying by **β** sets how hard we push that preference — a big **β** is stubborn, a small one is gentle. Passing the result through the sigmoid **σ** turns it into a yes/no question: "is the chosen answer better?" The loss then trains the model to answer "yes" confidently, and because the reward is baked into that classification, no reward model is needed.
 
 ### How GRPO Differs
 
@@ -58,11 +54,7 @@ $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, ..., r_G\})}{\text{std}(\{r_1, ...,
 Then applies a clipped policy gradient (like PPO but with group-normalized advantages).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a teacher giving **G** students the same math problem. Each student writes a different answer. The teacher scores every answer with a **reward** **r_i**. Now, instead of using the raw score, the teacher computes how each student did *compared to the class average* — that's the **advantage** **Â_i**. A student who scored above average gets a positive advantage (do more of that!), and one below average gets negative (do less).
-
-    Dividing by the standard **std** ensures the advantages are on a consistent scale regardless of whether the grading was harsh or easy. This "group normalization" trick replaces the expensive learned critic network that PPO needs — you just compare within the group of **G** sampled responses.
-
-    Finally, GRPO applies the same clipped surrogate objective as PPO: update the model's policy using the advantage, but clip the update to prevent it from changing too wildly in a single step.
+    GRPO scores several answers to the same question and compares them to each other instead of to a learned critic. For each prompt it samples **G** responses and gives each a **reward** **r_i** from a scorer. The **advantage** **Â_i** then measures how much better response *i* did than the group average — above-average answers get a positive nudge, below-average ones a negative one. Dividing by **std** rescales those nudges so they mean the same thing whether the scorer was strict or generous. That single group-normalization trick replaces PPO's expensive critic, since the group itself supplies the baseline. Finally, GRPO updates the policy using those advantages but clips the step size so the model can't lurch in one wild update.
 
 ## Code Implementation
 

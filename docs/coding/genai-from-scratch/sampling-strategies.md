@@ -38,9 +38,7 @@ $$p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}$$
 - $T > 1$: distribution flattens (more random)
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine a row of 100 candy jars, each labeled with a number **z_i** — the model's raw score for that token. **Temperature** **T** controls how picky you are when choosing a jar. With **T → 0**, you always grab the jar with the highest score — pure greed. With **T = 1**, you sample proportionally to the scores exactly as they are. With **T > 1**, you blur the differences: a jar scored 10 looks almost as good as one scored 9, so you wander more randomly.
-
-    Mathematically, dividing by **T** before softmax amplifies or dampens the gaps. Small **T** makes the distribution spiky; large **T** flattens it toward uniform.
+    Temperature controls how adventurous the sampler is when picking the next token. Picture a row of candy jars, each labeled with the model's raw score **z_i** for that token; **temperature** **T** decides how picky you are. With **T → 0** you always grab the highest-scoring jar — pure greed. With **T = 1** you sample in proportion to the scores exactly as they are. With **T > 1** you blur the gaps: a jar scored 10 looks almost as good as one scored 9, so you wander more randomly. Dividing by **T** before the **softmax** dampens the gaps for large **T** and sharpens them for small **T**, sliding the distribution from flat-and-random to spiky-and-focused.
 
 ### Top-k Sampling
 
@@ -59,9 +57,7 @@ $$z_i' = \begin{cases} z_i / \theta & \text{if } i \in \text{generated tokens} \
 where $\theta > 1$ is the penalty factor.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you're choosing songs for a playlist and you've already picked "Yesterday" three times. A friend nudges you: "Maybe pick something else?" That nudge is the **repetition penalty** **θ**. Every token that's already appeared gets its score **z_i** divided by **θ** (which is greater than 1), pushing it further down the list. Tokens that haven't appeared yet keep their original scores.
-
-    The penalty is applied to raw logits *before* temperature and filtering. A larger **θ** (e.g., 1.5) strongly discourages repeats; **θ = 1** does nothing. It's a simple but effective way to break degenerate loops like "the the the the."
+    The repetition penalty stops the model from looping the same token forever. It is like building a playlist and already having picked a song three times; a friend nudges you toward something new — that nudge is the factor **θ**. Every token already seen gets its score **z_i** divided by **θ** (which is greater than 1), pushing it down the list, while unused tokens keep their original scores. The penalty is applied to the raw logits before temperature and filtering. A larger **θ**, say 1.5, strongly discourages repeats, whereas **θ = 1** does nothing — a simple way to break degenerate loops like "the the the the."
 
 ## Key Equations
 
@@ -80,9 +76,7 @@ $$z_i' = z_i \cdot \mathbb{1}[i \notin H] + \frac{z_i}{\theta} \cdot \mathbb{1}[
 where $H$ is the set of previously generated token IDs.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    These three formulas are a quick-reference for the three knobs. **Temperature** scales the raw scores before they become probabilities: divide by **T**, and a small gap between scores becomes huge (deterministic) or tiny (random). **Top-p** picks the smallest bucket of tokens whose combined probability reaches **p** — adaptive, so the model naturally tightens or loosens the bucket based on its confidence. **Repetition penalty** nudges down every token that's already appeared by dividing its raw score by **θ**, making repeats less likely without outright banning them.
-
-    Together these three knobs give fine-grained control: set temperature for overall randomness, top-p as a safety net against long-tail tokens, and repetition penalty to break loops — all before the final softmax.
+    The big picture is that these three formulas are three knobs that shape one probability distribution. **Temperature** scales the raw scores **z_i** before they become probabilities — divide by **T**, and a small gap between scores becomes huge (nearly deterministic) or tiny (nearly random). **Top-p** then picks the smallest set of tokens whose combined probability reaches **p**, so the model naturally tightens the set when confident and loosens it when unsure. **Repetition penalty** divides the score **z_i** of every already-seen token by **θ**, making repeats less likely without banning them outright. Used together — temperature for overall randomness, top-p as a safety net against rare tokens, repetition penalty to break loops — they give precise control, all applied before the final softmax.
 
 ## Code Implementation
 

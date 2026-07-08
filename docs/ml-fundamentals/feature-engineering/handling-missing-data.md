@@ -85,16 +85,7 @@ $$\hat{x}_{i}^{(j)} = \beta_0 + \sum_{k \neq j} \beta_k \, x_i^{(k)} + \epsilon_
    - This is repeated iteratively for each feature with missing data
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A spreadsheet has some blank cells and you need to fill them in to run a model. The
-    simplest trick — **mean imputation** — replaces every blank with the column average. It is
-    fast but flattens the natural spread of the data and pretends you are certain about a
-    value you actually guessed. **KNN imputation** is smarter: for each blank cell it finds
-    the **k** most similar rows that do have a value and blends their numbers, weighted by how
-    close each neighbor is. **MICE** goes one step further: it fits a mini regression model
-    for every column with blanks, using all the other columns as inputs, then loops through
-    each column several times until the fills stabilize. The key rule is to fit all of these
-    strategies on the training fold only — never peek at the test fold's values while filling
-    gaps.
+    The goal is to fill blank cells without fooling the model into thinking you measured something you didn't. The simplest trick — **mean imputation** — replaces every blank with the column average; it's fast but flattens the data's natural spread and pretends a guess is a real measurement. **KNN imputation** is smarter: for each blank it finds the **k** most similar rows that do have a value and blends their numbers, weighted by how close each neighbor is. **MICE** goes further, fitting a mini regression for every column with blanks using the other columns as inputs, then looping until the fills stabilize. The golden rule is to fit all of these on the training fold only — peeking at the test fold's values leaks information and inflates scores.
 
 ## Code Implementation
 

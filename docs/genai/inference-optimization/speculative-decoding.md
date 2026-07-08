@@ -106,7 +106,7 @@ The effective speedup of speculative decoding depends on the acceptance rate $\a
 $$\text{Speedup} \approx \frac{k \cdot \alpha + 1}{1 + c \cdot k}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a relay race where the **draft runner** (**k** runners) sprints ahead carrying a baton, and the **anchor runner** (the expensive model) checks each hand-off. If the draft runners are good (**high alpha**), most hand-offs succeed and you win big. If they stumble often (**low alpha**), the anchor spends more time fixing mistakes than running. The small cost **c** is the draft runners' salary — cheap compared to the anchor's, but not free.
+    The key idea is that a cheap model drafts several tokens, and one expensive check either accepts them all or corrects the first mistake. Picture a relay where the **draft runner** sprints ahead **k** steps carrying the baton, and the expensive **anchor runner** verifies each hand-off. If the drafts are good (**high acceptance α**), most hand-offs pass and you win big; if they stumble (**low α**), the anchor spends more time fixing than running. The small cost **c** is the draft runner's cheap salary — negligible next to the anchor's, but not zero — giving overall speedup.
 
 where $c$ is the ratio of draft model cost to target model cost (typically 0.01–0.1 for a small draft), and the $+1$ accounts for the token generated on rejection or after all $k$ are accepted.
 

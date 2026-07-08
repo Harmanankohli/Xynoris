@@ -32,7 +32,7 @@ $$y^* = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R_{\text{PRM}}(y_i)$$
 where $R_{\text{PRM}}$ is the aggregate score (product, min, or last-step score).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a teacher grading 10 homework papers. Each paper is a full solution to a math problem. The teacher flips to the back, checks only the final answer, and picks the paper with the best-looking answer. That is **Best-of-N reranking** — you write the whole thing, then score it. The PRM is the teacher who actually reads every step, but in this mode it still scores the whole paper at once. The problem: if a student made a mistake on line 2, you still read all 8 remaining lines before catching it. **Beam search** fixes this — the teacher reads line by line and crosses out bad paths early.
+    The simplest way to use a PRM is to write several complete answers and keep the one it likes best. We generate **N** full solutions **y_i**, score each whole solution with **R_PRM**, and pick the highest via argmax — that's best-of-N reranking. The catch is that the PRM only reads the finished product, so a mistake on step 2 stays hidden until the very end and the whole wrong solution still burns compute. Beam search avoids that waste by scoring step by step and dropping bad paths the moment they appear.
 
 **Tradeoff**: Simple, parallelizable (all $N$ solutions can be generated simultaneously), but wasteful — you generate full solutions that might fail early. Each wrong solution wastes compute on post-failure steps.
 
@@ -59,7 +59,7 @@ $$\text{UCT}(n) = Q(n) + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
 where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you are exploring a maze with many forks. At each fork you have two instincts: **exploit** — go down the path you already know is good, or **explore** — try a path you have barely visited. The formula **UCT** balances these. **Q(n)** is how good the path looks so far (your PRM score). The square-root term adds a bonus for paths you have visited less — the fewer times you have been down a fork **N(n)**, the bigger the bonus. A constant **c** controls how curious you are. High **c** means you wander more; low **c** means you stick to known-good paths. Over many rounds, the search spends more time on promising branches but still peeks at unexplored ones.
+    At every fork in the reasoning tree you face the same tug-of-war: stick with the path you already trust, or gamble on one you've barely tried. UCT settles that fight. **Q(n)** is how good the current node looks — your PRM score for it — while the square-root term rewards less-visited forks, so the fewer times you've walked a branch **N(n)**, the stronger the pull to try it. The constant **c** sets how curious you are: a big **c** wanders more, a small **c** hugs the proven path. Over many rounds the search leans into promising branches yet still peeks at new ones.
 
 - **Expansion**: Generate $m$ candidate next steps from the selected node.
 - **Evaluation**: Score each new node with the PRM.
@@ -116,7 +116,7 @@ $$P(\text{correct} \mid t_1, \ldots, t_i) = \prod_{j=1}^i P(\text{step } j \text
 But conditional PRMs are trained differently: the label for step $i$ is the *eventual outcome* of the full solution, not a human judgment of step $i$'s correctness. This makes training cheaper (outcome-level labels), but the model must learn to credit individual steps implicitly.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine reading a mystery novel and stopping at page 50. A **conditional PRM** is like a friend who tells you: "Based on everything up to page 50, here is how likely the ending will make sense." The formula multiplies the probability that each step **j** was correct, given all the steps before it. The key trick is you do not need a human to grade every page — you just need to know whether the final ending was good or bad. The model learns to look at where you are in the story and guess whether the ending will land. That is exactly what MCTS uses: a quick "gut check" at every partial solution telling it whether to keep going or abandon that path.
+    Rather than grading each step, just guess at every midpoint whether the whole solution will end up correct. Given the partial solution up to step **i**, written **t₁ … tᵢ**, the model estimates the odds the final answer is right by chaining the chance each step **j** was correct given its past steps. You only need the final outcome label — did the ending work out — not a human grading every step, which makes training cheap. That quick gut check is exactly what MCTS wants: a read at each partial solution telling it to keep going or cut the path.
 
 **Linking process to outcome**: A conditional PRM is essentially a **value function** in RL terms — it predicts the expected return (final correctness) from the current state. This is exactly what MCTS needs as its evaluation function.
 
@@ -187,7 +187,7 @@ $$\mathcal{L}_{\text{cond}} = -\mathbb{E}_{(s, y)} \left[ y \log V_\theta(s) + (
 where $s$ is a partial solution (state), $y \in \{0, 1\}$ is the eventual outcome, and $V_\theta(s)$ is the predicted value.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of a weather app predicting whether your flight will land on time. The app sees where you are in your journey **s** (halfway there, turbulence, etc.) and outputs a probability **V(s)**. If the flight actually lands on time **y=1**, and the app said 90%, it gets a small penalty — it should have said 100%. If the flight is delayed **y=0** but the app said 90%, it gets a big penalty. This **binary cross-entropy** loss trains the app to give honest probabilities at every point in the journey. The conditional PRM uses the exact same idea: at any point in a math solution, it predicts the probability of eventual correctness, and the loss pushes it toward the truth.
+    The model learns to be an honest weather forecaster for whether a solution will succeed. At any point it sees the partial state **s** and outputs **V(s)**, its guess for the odds the answer ends up correct. A correct solution (**y = 1**) that it rated 90% costs little, but a failed one (**y = 0**) it rated 90% costs a lot — that asymmetric sting is the cross-entropy loss nudging **V(s)** toward the truth. The conditional PRM leans on exactly this at every step to keep its predictions honest.
 
 ## Code Implementation
 
