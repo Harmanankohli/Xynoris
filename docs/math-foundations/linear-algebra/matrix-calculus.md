@@ -36,6 +36,14 @@ $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdot
 
 The gradient points in the direction of steepest ascent. For ML, we move in the direction $-\nabla_\mathbf{w} L$ (gradient descent).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The gradient **∇ₓf** is a list of every partial derivative stacked into an arrow — one
+    slot per input dimension. Each slot answers "how much does **f** change when I nudge
+    just this one dial?" Stacked together, the arrow points in the direction that makes
+    **f** grow fastest. If **f** is the loss (mistake score), we do the opposite — walk
+    down the gradient instead of up — because we want fewer mistakes. This is like standing
+    on a hill: the gradient tells you uphill; gradient descent tells you to turn around.
+
 ### Jacobian Matrix
 
 For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian stacks the gradients of each output component into a matrix — one row per output dimension:
@@ -44,6 +52,16 @@ $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix}
 
 In neural networks, each layer's Jacobian captures how its output changes with respect to its input. Backpropagation chains these Jacobians together via the multivariate chain rule.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    When **f** produces many outputs instead of a single score, the gradient is not enough —
+    you need a whole table of sensitivities. **J** (the Jacobian) is that table: each row
+    corresponds to one output of **f**, each column to one input. The entry **J_ij** says:
+    "if I wiggle input **j** just a little, how much does output **i** move?" For a neural
+    network layer that takes 1000 inputs and produces 1000 outputs, the Jacobian is a
+    1000×1000 table. Backpropagation multiplies these tables together — one per layer —
+    to figure out how the final loss depends on every weight in every layer, which is the
+    chain rule done in matrix form.
+
 ### Hessian Matrix
 
 For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives — it captures curvature in every pair of directions:
@@ -51,6 +69,19 @@ For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order 
 $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix} \in \mathbb{R}^{n \times n}$$
 
 The Hessian is symmetric (by Clairaut's theorem, assuming continuous second derivatives). Its eigenvalues reveal the curvature of $f$:
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Hessian **H** is a symmetric table that captures how the slope itself changes.
+    If the slope is getting steeper as you walk downhill (positive curvature), that is a
+    **∂²f/∂xᵢ²** — the "second" derivative, or the derivative of the derivative. The
+    diagonal entries tell you how each single direction curves; the off-diagonal entries tell
+    you how pairs of directions interact — like how turning both the salt and pepper dials
+    together affects the taste differently than turning each alone. The eigenvalues of **H**
+    summarise the overall shape: all positive means a bowl you can trust (local minimum), all
+    negative means a dome (maximum), mixed means a saddle — downhill in some directions,
+    uphill in others. Deep learning landscapes are mostly saddles, which is why optimizers
+    can usually escape them.
+
 - All positive → local minimum
 - All negative → local maximum
 - Mixed → saddle point
@@ -91,6 +122,18 @@ $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \
 
 This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank). For a concrete example: with 50 samples of 3 features, solving the normal equation gives the same $\hat{\boldsymbol{\beta}}$ as gradient descent after 500 iterations in the code below.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Ordinary least squares asks: find the weight recipe **β** that makes the prediction
+    **Xβ** as close as possible to the true answers **y**. The loss **L** is the squared
+    gap between prediction and truth — summed across all examples. Big gaps hurt quadratically
+    (a gap of 2 produces 4× the pain of a gap of 1). The expanded form **βᵀXᵀXβ − 2yᵀXβ + yᵀy**
+    rewrites this squared gap in matrix language, grouping all examples together. Taking the
+    derivative and setting it to zero (**2XᵀXβ − 2Xᵀy = 0**) says: "the best recipe is where
+    pushing **β** in any direction would not reduce the error." Solving gives the normal
+    equation **β̂ = (XᵀX)⁻¹Xᵀy** — a single direct formula for optimal weights, no
+    iterative training needed. It works as long as **XᵀX** is invertible, which means no
+    feature is a redundant copy of another.
+
 ### Connection to Backpropagation
 
 Backpropagation is the chain rule applied through a computation graph. For a composition $f = f_L \circ f_{L-1} \circ \cdots \circ f_1$:
@@ -107,7 +150,18 @@ $$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\
 
 In index notation: $\frac{\partial z_i}{\partial x_j} = \sum_k \frac{\partial z_i}{\partial y_k} \frac{\partial y_k}{\partial x_j}$
 
-This is matrix multiplication of Jacobians — the foundation of backpropagation.
+???+ eli5 "🧸 Explain Like I'm 5"
+    Backpropagation is the chain rule applied to a stack of many layers. For a composition
+    **f = f_L ∘ f_{L-1} ∘ ... ∘ f_1** (like **L** layers of a neural network), the
+    sensitivity of the loss to a weight in layer **ℓ** is a product of Jacobians: the
+    gradient at the output times the Jacobian of every layer after **ℓ**, times the
+    Jacobian of layer **ℓ** itself. Each Jacobian **∂h_{i+1}/∂h_i** is a table saying "how
+    does each output of layer **i** change with each input?" Multiplying these tables
+    together — in reverse order — accumulates sensitivity from the output all the way back
+    to the weights. The multivariate chain rule **∂z/∂x = ∂z/∂y · ∂y/∂x** captures the
+    general pattern: to go from **x** to **z** through a detour **y**, you multiply the
+    two Jacobians — a recipe that works for any number of intermediate steps and any
+    number of dimensions at each step.
 
 ## Visual Explanation
 

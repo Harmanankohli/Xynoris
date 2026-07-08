@@ -33,11 +33,30 @@ $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
 
 Read this as: when $\mathbf{A}$ acts on $\mathbf{v}$, the direction stays the same; only the length changes by factor $\lambda$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An eigenvector is a special arrow that, when you apply the matrix transformation to it,
+    does not get spun around — it just gets stretched or squished. **A** is the matrix
+    (a machine that transforms arrows), **v** is the eigenvector (a special arrow), and
+    **λ** (lambda) is the eigenvalue (the stretch factor). The equation **Av = λv** says:
+    feed **v** into the machine, and out comes the same direction arrow, only **λ** times
+    longer or shorter. If **λ = 2**, the arrow doubles in length. If **λ = 0.5**, it halves.
+    If **λ = −1**, it flips completely backwards. Finding eigenvectors is like discovering
+    the "natural axes" of a transformation — the directions that do not get tangled up.
+
 Rearranging: $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}$. For a nontrivial solution, we need:
 
 $$\det(\mathbf{A} - \lambda \mathbf{I}) = 0$$
 
 This is the **characteristic polynomial**, an $n$-th degree polynomial in $\lambda$ whose roots are the eigenvalues.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    To find eigenvectors you must first find the eigenvalues — the stretch factors. The
+    trick: rearrange **Av = λv** to **(A − λI)v = 0** (subtract λ times the identity
+    matrix from **A**). For this to have a non-zero solution **v**, the rearranged matrix
+    must be "flat" in some direction — its determinant must be zero. The determinant
+    **det(A − λI)** expands into a long polynomial whose roots (the values that make it
+    zero) are exactly the eigenvalues. For a 2×2 matrix this is a simple quadratic you
+    can solve by hand; for a 1000×1000 matrix, computers solve it iteratively.
 
 ### Eigendecomposition
 
@@ -50,6 +69,20 @@ where:
 - $\boldsymbol{\Lambda} = \text{diag}(\lambda_1, \lambda_2, \dots, \lambda_n)$ is the diagonal matrix of eigenvalues
 
 This decomposition exists when $\mathbf{A}$ is diagonalizable (which is almost always the case for real matrices with distinct eigenvalues).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Once you have all the eigenvectors and eigenvalues, you can pack them into a compact
+    description of the entire matrix. **Q** is a matrix whose columns are the eigenvectors
+    — one per column, side by side. **Λ** (capital lambda) is a diagonal matrix with
+    eigenvalues along the diagonal and zeros everywhere else — a neat table of stretch
+    factors. The decomposition **A = QΛQ⁻¹** says: any matrix **A** can be rebuilt by
+    taking its eigenvectors, stretching each by its eigenvalue, and then reversing the
+    eigenvector arrangement. This is like describing a rubber sheet's behaviour by listing
+    its natural stretching directions and how much each stretches. The spectral theorem adds
+    a bonus for symmetric matrices (like covariance matrices): the eigenvectors are
+    guaranteed to be perpendicular (orthogonal), and **Q⁻¹** simplifies to **Qᵀ** — making
+    everything cleaner and more stable. This perfect perpendicularity is why PCA always
+    finds axes at right angles to each other.
 
 ### The Spectral Theorem
 

@@ -32,6 +32,17 @@ where:
 - $\boldsymbol{\Sigma} \in \mathbb{R}^{m \times n}$ is diagonal with $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0$ and $\sigma_{r+1} = \cdots = 0$. The $\sigma_i$ are **singular values**.
 - $\mathbf{V} \in \mathbb{R}^{n \times n}$ is orthogonal ($\mathbf{V}^\top \mathbf{V} = \mathbf{I}_n$). Columns are **right singular vectors**.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    SVD factors any matrix into three building blocks. **U** contains a set of output
+    directions — the natural axes of the space the matrix sends things into. **Vᵀ** (V
+    transpose) contains the input directions — the natural axes of the space the matrix
+    receives things from. **Σ** (Sigma) is a diagonal list of stretch factors — the
+    singular values — telling you how much each input direction gets amplified when it
+    passes through the matrix. Think of it as: rotate the input to align with natural axes
+    (**Vᵀ**), stretch each axis by its factor (**Σ**), then rotate to the output space
+    (**U**). This works for *any* matrix — rectangular, singular, anything — which makes
+    SVD the most generally useful factorization in all of linear algebra.
+
 ### Geometric Interpretation
 
 The matrix $\mathbf{A}$ maps the unit sphere in $\mathbb{R}^n$ to a hyperellipse in $\mathbb{R}^m$:
@@ -54,6 +65,18 @@ In the spectral norm, the error is just the first dropped singular value:
 $$\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$$
 
 This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation. For a $4 \times 3$ matrix with singular values $[25.46, 1.72, 0]$, a rank-1 approximation captures most of the information, and the approximation error in Frobenius norm is exactly $\sqrt{1.72^2 + 0^2} = 1.72$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Low-rank approximation says: if some singular values are tiny, you can drop them without
+    losing much. **A_k = Σ σᵢ uᵢ vᵢᵀ** for the top **k** components rebuilds the matrix
+    from just the first **k** singular triplets. The error formulas tell you exactly how much
+    you lose: in Frobenius norm (all-entries-squared), the error is the square root of the
+    sum of squares of the dropped singular values — like measuring the total "mass" of the
+    discarded information. In spectral norm (worst-case single direction), the error is just
+    the first dropped singular value — the largest stretch factor you threw away. This
+    theorem guarantees you cannot do better than SVD for compression: any other rank-**k**
+    approximation would lose more information. Image compression, recommender systems, and
+    PCA all exploit this provable optimality.
 
 ### Relationship to Eigendecomposition
 

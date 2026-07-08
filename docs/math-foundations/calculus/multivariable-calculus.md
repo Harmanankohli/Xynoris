@@ -30,6 +30,16 @@ $$
 
 A fundamental result: $\nabla f(\mathbf{x})$ is always **orthogonal** to the level set at $\mathbf{x}$. This means gradient descent moves perpendicular to the contour lines — directly toward the valley, not along the contour.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A level set is like a line on a treasure map where the elevation is the same number —
+    every spot on that line has the same height. **ℒ_c** collects every coordinate **x** whose
+    height **f(x)** equals exactly **c**. The gradient **∇f(x)** is the compass arrow at
+    **x** pointing straight uphill. A key fact: that arrow is always at a right angle to the
+    level line, like the shortest path off a sidewalk into the grass. This means when you
+    walk in the opposite direction of the gradient (gradient descent), you cross contour
+    lines in the most direct way — you are not wasting steps walking along the side of the
+    hill, you are heading straight for the valley.
+
 ### Taylor Series Expansion
 
 **First-order Taylor expansion** around $\mathbf{x}_0$ — the best linear approximation to $f$ near $\mathbf{x}_0$:
@@ -39,6 +49,15 @@ f(\mathbf{x}) \approx f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^\top (\mathbf{x} 
 $$
 
 This is a tangent hyperplane — a linear approximation. Gradient descent uses this: stepping to $\mathbf{x}_0 - \eta \nabla f(\mathbf{x}_0)$ minimizes the linear approximation.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **First-order Taylor** is like standing on a hilly terrain and looking at the ground under
+    your feet. You approximate the entire landscape as a flat ramp that goes in whatever
+    direction the ground slopes right where you are. **f(x₀)** is your current height,
+    **∇f(x₀)** is the slope arrow, and **(x − x₀)** is how far you step. The approximation
+    says: your new height equals your current height plus the slope times your step. That
+    flat-ramp view is all gradient descent needs — it walks in the steepest downhill
+    direction of that ramp, takes a small step, then builds a new ramp at the new spot.
 
 **Second-order Taylor expansion** around $\mathbf{x}_0$ — adds curvature via the Hessian for a better fit:
 
@@ -57,6 +76,17 @@ The Hessian captures the local curvature. Newton's method minimizes this quadrat
 $$
 \mathbf{x} \leftarrow \mathbf{x} - H^{-1} \nabla f(\mathbf{x})
 $$
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Second-order Taylor** replaces the flat ramp with a curved bowl. It adds a term with
+    the Hessian **H** — a table of numbers that captures how the slope itself changes as you
+    step. If the ground is getting steeper as you go downhill (positive curvature), the bowl
+    curves upward; if it is getting flatter, the bowl curves less. Newton's method uses this
+    bowl to leap directly to the bottom in one big step: **x ← x − H⁻¹∇f(x)** says "take the
+    slope and divide it by the curvature, then step that far." This works great when the bowl
+    is a good match to the real terrain, but computing **H⁻¹** is like trying to build a
+    detailed curvature map of every hill and ditch — prohibitively expensive when you have
+    millions of parameters.
 
 Gradient descent and Newton represent the two extremes of a spectrum — first-order vs. second-order optimization, each with different trade-offs.
 
@@ -86,6 +116,17 @@ $$
 \mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) + \lambda \, g(\mathbf{x})
 $$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Lagrange multipliers solve "find the lowest point on a map, but you must stay on a
+    specific path." **f(x)** is the elevation, **g(x) = 0** is the path. At the lowest
+    point on the path, the steepest downhill direction **∇f** must point straight into the
+    path — not along it — because if it pointed *along* the path you could walk a little
+    further and get even lower. That "pointing into the path" condition is **∇f = λ∇g**:
+    the arrow **∇f** is a scaled copy of **∇g**, the arrow perpendicular to the path. The
+    scalar **λ** (lambda) is a conversion factor — how much elevation changes per unit of
+    path tightness. The Lagrangian **ℒ = f + λg** packages both the goal and the path rule
+    into one formula; solving **∇ℒ = 0** gives the constrained lowest point automatically.
+
 Setting $\nabla_{\mathbf{x}} \mathcal{L} = 0$ and $\nabla_{\lambda} \mathcal{L} = 0$ recovers the conditions above.
 
 **Inequality constraints** ($g(\mathbf{x}) \leq 0$) lead to the **KKT conditions**:
@@ -95,6 +136,16 @@ $$
 $$
 
 The last condition ($\mu g = 0$) is complementary slackness: either the constraint is active ($g = 0$, $\mu > 0$) or the multiplier is zero ($\mu = 0$, constraint inactive).
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    KKT conditions extend Lagrange multipliers to problems where the path has a "you may not
+    go past here" sign — inequality constraints **g(x) ≤ 0**. Now you have two possibilities:
+    either you are touching the fence (**g = 0**, the constraint is active) and the fence is
+    pushing back with force **μ > 0**, or you are safely away from the fence (**g < 0**) and
+    the fence exerts no force (**μ = 0**). The extra rule **μ · g(x) = 0** — complementary
+    slackness — says: if the fence is pushing (**μ > 0**), you must be touching it (**g = 0**);
+    if you are not touching it (**g < 0**), the fence cannot be pushing (**μ = 0**). It is
+    like a wall that only applies force when you actually press against it.
 
 ### L2 Regularization as Constrained Optimization
 
@@ -126,6 +177,18 @@ At the optimal point, $\mu \geq 0$ acts as the regularization strength. For ever
 
 Geometrically: the unconstrained minimum of $L$ lies somewhere; the constraint $\|\mathbf{w}\|^2 \leq t$ defines an $n$-ball. The constrained optimum is where a contour of $L$ first touches the ball. As $t$ shrinks, the solution traces a path of increasing regularization.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    L2 regularization has two equivalent recipes. Recipe 1 (penalty form): you add
+    **½λ‖w‖²** to the loss — a tax that grows with the square of each weight's size; big
+    weights get heavily taxed. Recipe 2 (constrained form): you keep the original loss but
+    forbid weights from leaving a circle of radius **√t** — like saying "you may tune any
+    dials you like, but no dial may extend beyond this circle." These two recipes produce the
+    same result for matching values of **λ** and **t**. Think of it as either paying a
+    weight-proportional fine (penalty) or having a strict weight budget (constraint) —
+    mathematically equivalent, different intuitions. The correspondence **μ = λ/2** maps
+    the Lagrange multiplier in the constrained view to the penalty strength in the regularized
+    view, confirming that every penalty strength corresponds to some budget size.
+
 ### Convexity
 
 A function $f$ is **convex** if for all $\mathbf{x}, \mathbf{y}$ and $\alpha \in [0,1]$:
@@ -135,6 +198,16 @@ f(\alpha \mathbf{x} + (1-\alpha)\mathbf{y}) \leq \alpha f(\mathbf{x}) + (1-\alph
 $$
 
 Equivalently, the line segment between any two points on the graph lies above the graph.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Convexity means the function's shape is a simple bowl — no valleys within valleys. The
+    equation says: pick any two points on the bowl, draw a straight line between them, and
+    that line always stays above or on the bowl itself. A non-convex function is like a
+    mountain range with multiple dips — the straight line between two peaks plunges into a
+    valley in between. The importance: if your loss surface is convex (like MSE or logistic
+    regression), gradient descent is guaranteed to find the lowest point eventually, no
+    matter where you start. If it is non-convex (deep neural networks), you might stop in a
+    local dip that is not the true global minimum.
 
 **Why it matters:**
 
