@@ -37,6 +37,11 @@ $$q(x_t | x_0) = \mathcal{N}(x_t; \sqrt{\bar{\alpha}_t} x_0, (1 - \bar{\alpha}_t
 
 where $\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$ and $\alpha_s = 1 - \beta_s$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine dropping a clear photo into a tub of increasingly murky water. At time **t = 0** the water is perfectly clear — you see the photo unchanged. At each step you stir in a little more dye, controlled by a number called **ᾱ_t**. After **t** steps, what you see is a mix of the original photo scaled by **√ᾱ_t** and pure random noise scaled by **√(1 − ᾱ_t)**. When **ᾱ_t** reaches zero, all you see is noise.
+
+    The magic is that you can jump directly to any time **t** without simulating every intermediate step — just plug **t** into that formula. During training, you randomly pick a **t**, mix the image and noise accordingly, and ask the model to guess what noise was added.
+
 ### Cosine Schedule
 
 The cosine schedule controls how noise accumulates over time. Define $\bar{\alpha}_t$ as:
@@ -53,6 +58,11 @@ $$\mathcal{L} = \mathbb{E}_{t, x_0, \epsilon}\left[\|\epsilon - \epsilon_\theta(
 
 This is a simple denoising objective — predict the noise, not the clean image.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You show the model a blurry, noisy picture **x_t** along with the time **t** it was taken at. The model guesses what noise **ε_θ(x_t, t)** was stirred in. You compare that guess to the actual noise **ε** you added, square the difference, and average. That's the loss **L** — a plain mean-squared error on the noise.
+
+    Why predict noise instead of the clean image? Mathematically they're equivalent, but noise prediction turns out to be more numerically stable during training. The model learns to "see through" the murk at every level of noisiness.
+
 ### DDPM Sampling
 
 DDPM reverses the noising process step by step. At each step, remove a small amount of predicted noise:
@@ -61,6 +71,11 @@ $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar{
 
 Each step removes predicted noise, then re-adds a small amount of randomness for variety.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture slowly cleaning a smudged window. Each step **x_{t-1}** you peel away a thin layer of grime predicted by **ε_θ(x_t, t)**, scaled by a factor that depends on how murky the water is at time **t** (captured by **α_t** and **ᾱ_t**). After peeling, you toss in a tiny pinch of new randomness **σ_t · z** to keep the result diverse — otherwise every cleaning run would look identical.
+
+    You repeat this from **t = T** (pure noise) all the way down to **t = 1**, where **σ_1 = 0** so no randomness is added and the process ends deterministically. The full chain gradually reveals a coherent image from nothing but static.
+
 ### DDIM Sampling
 
 DDIM reformulates the reverse step as a deterministic mapping, enabling timestep skipping:
@@ -68,6 +83,11 @@ DDIM reformulates the reverse step as a deterministic mapping, enabling timestep
 $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{t-1}} \cdot \epsilon_\theta(x_t, t)$$
 
 where $\hat{x}_0 = \frac{x_t - \sqrt{1-\bar{\alpha}_t} \cdot \epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}$.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    DDIM is like cleaning that smudged window, but instead of peeling one thin layer at a time, you estimate the fully clean window (**x̂_0**) in one guess, then blend it with just the right amount of noise for the next step. The formula says: put a share **√ᾱ_{t-1}** of the clean estimate and a share **√(1 − ᾱ_{t-1})** of the predicted noise together.
+
+    Because there is no randomness injected (set **η = 0**), the same starting noise always produces the same image — fully deterministic. You can also skip steps and jump from **t = 1000** to **t = 950** to **t = 900** instead of visiting every single step, making generation 10–20× faster while keeping quality high.
 
 ## Code Implementation
 

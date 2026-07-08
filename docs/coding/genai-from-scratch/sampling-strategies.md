@@ -37,6 +37,11 @@ $$p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}$$
 - $T = 1$: unchanged distribution
 - $T > 1$: distribution flattens (more random)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a row of 100 candy jars, each labeled with a number **z_i** — the model's raw score for that token. **Temperature** **T** controls how picky you are when choosing a jar. With **T → 0**, you always grab the jar with the highest score — pure greed. With **T = 1**, you sample proportionally to the scores exactly as they are. With **T > 1**, you blur the differences: a jar scored 10 looks almost as good as one scored 9, so you wander more randomly.
+
+    Mathematically, dividing by **T** before softmax amplifies or dampens the gaps. Small **T** makes the distribution spiky; large **T** flattens it toward uniform.
+
 ### Top-k Sampling
 
 Keep only the $k$ tokens with highest logits, mask the rest to $-\infty$, then sample.
@@ -52,6 +57,11 @@ Scale down logits for tokens that have already appeared:
 $$z_i' = \begin{cases} z_i / \theta & \text{if } i \in \text{generated tokens} \\ z_i & \text{otherwise} \end{cases}$$
 
 where $\theta > 1$ is the penalty factor.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're choosing songs for a playlist and you've already picked "Yesterday" three times. A friend nudges you: "Maybe pick something else?" That nudge is the **repetition penalty** **θ**. Every token that's already appeared gets its score **z_i** divided by **θ** (which is greater than 1), pushing it further down the list. Tokens that haven't appeared yet keep their original scores.
+
+    The penalty is applied to raw logits *before* temperature and filtering. A larger **θ** (e.g., 1.5) strongly discourages repeats; **θ = 1** does nothing. It's a simple but effective way to break degenerate loops like "the the the the."
 
 ## Key Equations
 

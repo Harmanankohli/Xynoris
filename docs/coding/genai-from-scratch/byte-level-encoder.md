@@ -42,6 +42,13 @@ where $p_i(b)$ is the probability of byte value $b$ in the window centered at po
 
 A high-entropy regions means the bytes are diverse (low predictability). Low entropy means bytes are repetitive (high predictability).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine reading a sentence where each letter is a **byte**. If you look at a small window of letters around one spot and they're all the same — "AAAAA" — there's nothing surprising, so the **entropy** **H(i)** is near zero. If the window mixes lots of different letters, entropy is high.
+
+    Now slide that window across the sentence. Where the entropy suddenly jumps — one moment predictable, next moment chaotic — that's a **Δ H(i)** spike. You place a patch boundary there, like cutting a rope at a knot. The idea is simple: keep predictable stretches together and split where the byte pattern shifts.
+
+    Each resulting patch has a different length, but a neural network needs fixed-size inputs. So you look up a learned vector for each byte, average them (**pool**), and run them through a small **MLP** to get one fixed **embedding** of size **d**. The result is a sequence of equal-width embeddings that still respects the natural structure of the data.
+
 ### Entropy Change Signal
 
 The patch boundary detector looks for large changes in entropy:
@@ -50,6 +57,9 @@ $$\Delta H(i) = |H(i) - H(i-1)|$$
 
 When $\Delta H(i)$ exceeds a threshold $\tau$, we place a patch boundary. This signals a transition between different byte distributions — exactly where BPE would place a token boundary.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a tape recorder playing a song. Most of the time the volume stays steady — that's low **Δ H(i)**. But when the music switches from quiet verse to loud chorus, the volume jumps suddenly. You'd mark that jump as a section break. Entropy patching does the same thing with byte sequences: a sharp change in unpredictability means you've crossed from one "region" (like HTML tags) into another (like plain text), so you draw a boundary line.
+
 ### Variable-Length to Fixed Embedding
 
 Each patch is a sequence of bytes of variable length $l$. We need to encode it to a fixed-dimension $d$:
@@ -57,6 +67,9 @@ Each patch is a sequence of bytes of variable length $l$. We need to encode it t
 $$\text{embedding} = \text{MLP}(\text{pool}(\text{byte\_embedding}(p_1), \ldots, \text{byte\_embedding}(p_l)))$$
 
 where $\text{pool}$ is mean pooling over byte positions, and the MLP projects to dimension $d$.
+
+???+ eli5 " hexatrigesimal Like I'm 5"
+    You have a handful of colored marbles of different sizes — that's your variable-length patch. You melt them all down and take the average color (**mean pooling**), giving you one consistent "color" no matter how many marbles you started with. Then you run that color through a paint mixer (**MLP**) that outputs exactly **d** paint tubes. Every patch, short or long, ends up as the same number of tubes, ready for the next stage of the model.
 
 ## Code Implementation
 

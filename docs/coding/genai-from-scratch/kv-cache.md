@@ -55,6 +55,13 @@ $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}
 
 The new query attends to all cached keys, producing a context-aware output vector.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    When you're writing a story, you don't reread the entire manuscript for every new sentence — you just glance at your outline. The **KV cache** is that outline. It stores the **key** and **value** tensors from every token the model has already processed, so the next token only needs to compute its own tiny **query**, then look up the stored keys and values.
+
+    Concretely, **K_cache** holds all previous keys and **V_cache** holds all previous values. The new query **q_t** multiplies against the full **K_cache** to get attention weights, then mixes the **V_cache** accordingly. Without the cache, you'd recompute all keys and values from scratch every step — wasteful and redundant.
+
+    The cache trades a chunk of GPU memory for a massive speedup: each new token costs **O(t · d)** instead of re-running the entire sequence.
+
 ## Key Equations
 
 **Without KV cache** — total attention compute for $T$ tokens:

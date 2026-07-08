@@ -49,6 +49,11 @@ $$\text{cosine}(a, b) = \frac{a \cdot b}{\|a\| \cdot \|b\|}$$
 
 A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine two arrows shot from the same point. **Cosine similarity** ignores how long each arrow is and only asks: "Do they point in the same direction?" If both arrows fly parallel, the score is **1**. If they're perpendicular (no overlap), it's **0**. If they point in opposite directions, it's **−1**.
+
+    You compute it by taking the dot product **a · b** (how much the arrows overlap) and dividing by the product of their lengths **‖a‖ · ‖b‖** to cancel out magnitude. That's why it's popular for text embeddings — a short sentence about cats and a long paragraph about cats both point in roughly the same "cat direction," so cosine similarity rates them as similar even though their vector lengths differ wildly.
+
 **L2 distance:**
 
 L2 distance measures the straight-line distance between two points in vector space.
@@ -57,6 +62,11 @@ $$\text{L2}(a, b) = \sqrt{\sum_i (a_i - b_i)^2}$$
 
 This is the Euclidean distance from geometry, generalized to d dimensions.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Drop two pins on a map and pull a tape measure between them — that's **L2 distance**. You subtract each coordinate, square the difference, sum them all up, and take the square root. It tells you the actual physical gap between two points.
+
+    Unlike cosine similarity, L2 cares about *where* the points are, not just which way they face. Two embeddings that are far apart in space but point in the same direction will have low cosine similarity but high L2 distance. Choosing between them depends on whether your task cares about direction (semantic similarity) or absolute position (clustering in embedding space).
+
 **LSH hash function:**
 
 The hash function projects a vector onto a random hyperplane and records which side it lands on.
@@ -64,6 +74,11 @@ The hash function projects a vector onto a random hyperplane and records which s
 $$h(v) = \text{sign}(r \cdot v)$$
 
 where $r$ is a random hyperplane normal. Positive means one side of the hyperplane; negative means the other.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine shining a flashlight straight down from above onto a flat sheet of paper with dots (your vectors). The flashlight's beam edge is a **random hyperplane** **r**. Dots that fall in the light get a **1**; dots in shadow get a **0**. Do this with many flashlights at different angles and each dot gets a binary code — its **hash**.
+
+    Two dots that are close together will likely land on the same side of most beams, so they share a similar hash. During search, you only compare the query against dots in the same hash bucket, dramatically narrowing the search space.
 
 **HNSW search:** Greedy beam search through layers, expanding neighbors at each layer.
 

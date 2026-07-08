@@ -35,6 +35,11 @@ For a batch of $B$ positive pairs $(q_i, d_i)$, compute the similarity matrix $S
 
 $$\mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B} \log \frac{\exp(S_{ii})}{\sum_{j=1}^{B} \exp(S_{ij})}$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a classroom where every student (**query** **q_i**) must find their matching backpack (**document** **d_i**) from a row of **B** backpacks. You give each student a "similarity score" **S_ij** for every backpack. The goal: for each student, the correct backpack should score highest.
+
+    The loss **L** is just a cross-entropy quiz — each student guesses which backpack is theirs, and you punish wrong guesses. The matching pair sits on the diagonal of the score matrix **S**. Because every student in the batch takes the same quiz at once, the off-diagonal entries become free **negative** examples — no extra work needed. That's the "in-batch negatives" trick: a batch of **B** pairs yields **B²** comparisons for the cost of one forward pass.
+
 Symmetrically, you can also compute the loss from the document side and average.
 
 ### Temperature Scaling
@@ -43,6 +48,11 @@ The temperature $\tau$ controls how sharp the similarity distribution is:
 - **Small τ** (e.g., 0.01): very sharp, model focuses on hardest negatives
 - **Large τ** (e.g., 1.0): smooth, all negatives contribute equally
 - **Typical range**: 0.02–0.1 for text embeddings
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of **τ** (temperature) as the focus knob on a pair of binoculars. Turn **τ** way down (e.g., 0.01) and you zoom in tight — the model stares only at the trickiest negatives, the ones almost mistaken for positives. Turn **τ** up (e.g., 1.0) and everything looks equally blurry, so the model spreads its attention across all negatives.
+
+    In practice, text-embedding systems use a small **τ** around 0.05 so the model spends most of its learning energy distinguishing hard-to-tell-apart pairs. A larger **τ** makes training gentler but slower to converge on the subtle distinctions that matter most.
 
 ## Code Implementation
 

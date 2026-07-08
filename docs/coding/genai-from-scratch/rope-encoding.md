@@ -67,6 +67,13 @@ $$f(x, m) = x \cdot e^{im\theta}$$
 
 treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \cdot j$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of each dimension pair in a query or key as a tiny clock hand. **RoPE** rotates the hand by an angle that depends on the token's position **m** and a base frequency **θ_i**. Low-index pairs spin fast (like a second hand), high-index pairs spin slowly (like an hour hand). Together they give each position a unique "time signature."
+
+    The frequency **θ_i = base^{-2i/d}** creates a geometric spread from fast to slow. With **base = 10000**, the slowest pair completes one full rotation over roughly 10,000 positions — plenty of room for long sequences.
+
+    When you compute the dot product of two rotated vectors **(R_m q)^T (R_n k)**, all the absolute rotations cancel except the *difference* **n − m**. So the attention score naturally encodes relative distance without any extra position bias — that's the key property that makes RoPE so elegant.
+
 ## Code Implementation
 
 ```python

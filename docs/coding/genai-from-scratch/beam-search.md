@@ -64,6 +64,13 @@ $$O(B \times V \times T)$$
 
 where $B$ = beam width, $V$ = vocab size, $T$ = max sequence length.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're solving a maze and can keep notes on the **B** best paths you've found so far. At each intersection, you extend every one of your **B** paths by one step, then toss away all but the top **B** again. That's **beam search** — it keeps a small leaderboard instead of guessing one path or trying every path.
+
+    The score **score(y)** adds up all the little "how likely is this step" penalties along a path. But shorter paths look unfairly good just because they have fewer negative numbers adding up, so **length normalization** divides by the path length raised to a power **α** to level the playing field.
+
+    If **α = 0** there's no correction; if **α = 1** you're scoring pure average quality per step. Most systems pick **α = 0.6** as a sweet spot — it nudges the model toward longer, better outputs without overcorrecting.
+
 ## Code Implementation
 
 ```python

@@ -38,6 +38,13 @@ $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_x \max(0, p(x) - q(x))}$$
 
 This ensures the final output distribution is exactly $p$, not $q$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    You have a fast but slightly inaccurate friend (**draft model**, distribution **q**) who suggests a list of words. Your job is to check each suggestion against your own expert opinion (**target model**, distribution **p**). If your friend's suggestion is one you'd have picked yourself — or even close — you **accept** it. The acceptance chance is **min(1, p(x_i) / q(x_i))**: if **p** likes the word more than **q** does, always accept; if **q** overestimated it, accept proportionally.
+
+    When you reject a word, you don't just skip it. You sample from the "leftover" probability **p'(x)** — the part of your distribution that **q** missed. This leftover is **max(0, p(x) − q(x))**, renormalized. The math guarantees that after this accept/resample dance, the overall output distribution matches **p** exactly — no approximation, no quality loss.
+
+    The speedup comes from the draft suggesting several tokens at once. If most are accepted, you get many tokens for the cost of one large-model forward pass.
+
 ## Code Implementation
 
 ```python

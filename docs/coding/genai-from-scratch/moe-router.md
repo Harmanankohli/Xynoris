@@ -41,6 +41,13 @@ $$\text{output} = \sum_{i \in \text{top-k}} \hat{g}_i(x) \cdot E_i(x)$$
 
 Each expert computes its own output; the final result is a gated weighted sum of the top-k expert outputs.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a hospital with **N** specialist doctors (**experts**). A patient walks in and the receptionist (**gate** **g(x)**) uses a quick checklist to assign a likelihood score to each doctor. The patient is sent to the **top-k** most relevant ones — maybe a general practitioner and a cardiologist, but not the dermatologist.
+
+    Each visited doctor examines the patient and gives their opinion (**E_i(x)**). The receptionist then blends those opinions together using the gate scores **ĝ_i(x)** as weights — the more relevant the doctor, the louder their vote. The blended result is the **output**.
+
+    This way the model gets the combined wisdom of several specialists while only running **k** out of **N** expensive exam rooms, keeping computation affordable.
+
 ### Load-Balancing Loss
 
 Encourages uniform expert utilization. For $N$ experts and $B$ tokens:
@@ -49,6 +56,11 @@ $$\mathcal{L}_{\text{balance}} = N \cdot \sum_{i=1}^N f_i \cdot P_i$$
 
 where $f_i$ is the fraction of tokens assigned to expert $i$ and $P_i$ is the mean gate probability for expert $i$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Back to the hospital: if the receptionist always sends everyone to the same two doctors, those doctors get overwhelmed while the rest twiddle their thumbs. The **balance loss** penalizes that unevenness. It measures two things per doctor: **f_i**, the share of patients they actually saw, and **P_i**, how often the checklist *wanted* to send patients there.
+
+    If both **f_i** and **P_i** are large for one doctor, that's a feedback loop — popular doctors attract more patients, making them even more popular. The loss multiplies **N** (number of experts) by the sum of **f_i × P_i**, so a perfectly even split gives a loss of exactly **1**. Anything worse pushes the loss higher, nudging the router to spread patients more evenly.
+
 ### Capacity Factor
 
 Limits how many tokens each expert can process. With capacity factor $C$:
@@ -56,6 +68,11 @@ Limits how many tokens each expert can process. With capacity factor $C$:
 $$\text{max tokens per expert} = \lceil C \cdot \frac{B \cdot k}{N} \rceil$$
 
 Tokens that exceed capacity are "dropped" — passed through a residual connection instead.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each doctor's exam room has a fixed number of chairs. The **capacity factor** **C** sets how many chairs each room gets — ideally just enough for the expected patient load. With **B** total patients and each needing **k** doctors out of **N**, the expected load per room is **B × k / N**. Multiply by **C** (say 1.25 for 25% slack) and you get the chair count.
+
+    Any patient who shows up after all chairs are filled is "dropped" — they skip the exam and are passed through unchanged via a residual shortcut. Dropping isn't ideal, but it prevents a single overloaded room from blowing up memory. A larger **C** reduces drops at the cost of more GPU memory.
 
 ## Code Implementation
 

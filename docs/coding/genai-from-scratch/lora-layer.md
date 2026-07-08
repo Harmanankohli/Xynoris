@@ -40,6 +40,13 @@ where:
 - $\alpha$ is a scaling hyperparameter
 - $r$ is the rank (typically 4-64)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a huge wall of 1,000,000 light switches (**W_0**) that already work pretty well. Instead of flipping every switch to fine-tune the system, you install a tiny side panel with just a few knobs (**A** and **B**). The input signal first goes through **A**, which squashes it down to only **r** channels — like funneling water through a narrow pipe. Then **B** expands it back up to the full output size.
+
+    The side panel's contribution is **BA**, scaled by **α / r** to keep its influence proportional. Because **B** starts at zero, the side panel initially does nothing — the system behaves exactly like the original wall of switches. As training progresses, the knobs turn and the side panel gradually shapes the output to suit the new task.
+
+    The beauty: instead of storing a million parameters, you store just **r × (d + k)** — often fewer than a thousand — and get nearly the same result.
+
 ### Initialization
 
 - $A$: initialized with Kaiming uniform (or Gaussian)

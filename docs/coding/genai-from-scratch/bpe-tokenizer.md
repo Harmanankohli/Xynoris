@@ -59,6 +59,13 @@ $$|V| = 256 + M$$
 
 where $M$ is the number of merge operations performed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a giant pile of letter tiles. At first, each letter is its own tile. You scan the whole pile for the **pair of tiles that sit side-by-side most often** — maybe "t" and "h" keep appearing together. You glue them into one "th" tile and push that new tile back into the pile. You keep gluing the most popular pair over and over until you reach a target number of tiles, stored as **|V| = 256 + M**, where **M** is how many gluing rounds you ran.
+
+    During training, the **best_pair** is picked by simply counting: which adjacent duo has the highest **count(a, b)**? The pair that appears the most gets merged first.
+
+    When you later want to tokenize a new word, you replay those same glues in the order they were learned. The result is a compact list of sub-word pieces — common words become a single tile, rare words break into familiar chunks. That's why BPE handles any language without needing a giant fixed dictionary.
+
 ## Code Implementation
 
 ```python
