@@ -86,7 +86,9 @@ graph TD
 K-Means minimizes the sum of squared distances from each point to its assigned centroid:
 
 $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **J** is the total squared distance from every point to its nearest centroid **μᵢ**. Each of the **k** clusters contributes its own subtotal over its assigned points **C_i**, and K-Means keeps swapping points between clusters and re-centering each **μᵢ** until no swap reduces **J** further. Squaring the distance means one outlier far from its centroid costs disproportionately more — a single stray point can drag a centroid off center.
 
 - $k$: number of clusters
 - $C_i$: set of points assigned to cluster $i$
@@ -98,7 +100,9 @@ $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
 The silhouette score measures how similar a point is to its own cluster versus the nearest other cluster:
 
 $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **s(i)** rates whether point **i** was placed in the right cluster. **a(i)** is its average distance to its own cluster-mates — small means it fits tightly. **b(i)** is its average distance to the nearest rival cluster — large means it's safely away from the neighbors. The score divides their difference by the larger of the two, keeping the result in **[−1, 1]**: near **+1** means well-assigned, near **0** means on the boundary, near **−1** means it belongs to the neighboring cluster instead.
 
 - $a(i)$: mean distance from point $i$ to all other points in the same cluster (intra-cluster)
 - $b(i)$: mean distance from point $i$ to all points in the nearest neighboring cluster (inter-cluster)
@@ -109,7 +113,9 @@ $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
 A point $p$ is a **core point** if:
 
 $$|N_\epsilon(p)| \geq \text{minPts}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **|N_ε(p)|** is a headcount: how many data points **q** sit within radius **ε** of point **p**. If that count reaches **minPts**, then **p** is a core point — it lives in a dense region. Sparse fringes where fewer than **minPts** neighbors exist produce border or noise points instead. Clusters form by connecting core points whose ε-neighborhoods overlap, naturally carving out dense blobs of any shape.
 
 where $N_\epsilon(p) = \{ q \in D \mid d(p, q) \leq \epsilon \}$.
 
@@ -118,7 +124,9 @@ where $N_\epsilon(p) = \{ q \in D \mid d(p, q) \leq \epsilon \}$.
 The merge cost of combining clusters $A$ and $B$ is:
 
 $$\Delta(A, B) = \frac{|A| \cdot |B|}{|A| + |B|} \| \mu_A - \mu_B \|^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Δ(A, B)** measures the 'cost' of merging clusters **A** and **B** — the increase in total within-cluster variance. The squared distance between centroids **‖μ_A − μ_B‖²** is how far apart the clusters are; the weight **|A|·|B|/(|A|+|B|)** scales it by how large they are. Agglomerative clustering always picks the pair with the smallest **Δ**, merging the two cheapest neighbors first and building up the dendrogram from there.
 
 This is the increase in total within-cluster variance after merging.
 

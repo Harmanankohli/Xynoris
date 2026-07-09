@@ -77,6 +77,9 @@ This prevents the optimistic bias that occurs when you use the same data for hyp
 
 $$\text{CV}_{(k)} = \frac{1}{k} \sum_{i=1}^{k} L(\hat{f}_{-i}, D_i)$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    **CV(k)** is the average loss across **k** rounds. In round **i**, the model **f̂_{−i}** is trained on every fold except fold **i**, then evaluated on held-out fold **D_i** using loss **L**. Summing over all **k** rounds and dividing gives an estimate that uses every data point for both training and testing — just never at the same time. The result is a much more reliable estimate than a single train/test split, especially for small datasets.
+
 Where:
 - $k$ = number of folds
 - $\hat{f}_{-i}$ = model trained on all data except fold $i$
@@ -87,14 +90,14 @@ Where:
 
 $$\text{Var}(\text{CV}_{(k)}) \approx \frac{1}{k} \sigma^2 + \frac{k-1}{k} \rho \sigma^2$$
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The variance of the CV estimate has two components. **σ²/k** is the lucky part — averaging **k** independent scores would reduce variance by a factor of **k**. But the training sets for each fold overlap heavily, so their losses are correlated. **ρ** is that correlation: when **k** is large, almost all training data is shared across folds, so **ρ → 1** and averaging barely helps. When **k** is small, training sets differ more (**ρ** lower) but each fold trains on less data — raising bias. The **k = 5 or 10** sweet spot balances both terms.
+
 Where:
 - $\sigma^2$ = variance of the loss for a single sample
 - $\rho$ = correlation between losses on overlapping training sets
 
 As $k$ decreases, $\rho$ increases (more overlap between training sets), reducing the variance benefit. As $k$ increases toward $n$, the first term shrinks but $\rho$ approaches 1.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    The plain goal is to estimate exam performance without ever peeking at the real test. You split the flashcards into **k** piles, study all but one, quiz on the held-out pile, then rotate until every pile has been the quiz once. Averaging the **k** quiz scores gives the cross-validation estimate, and it's honest because every card gets a turn in both the study set and the test set. Smaller **k** trains on less data (higher bias); larger **k** makes rounds nearly identical (less variance reduction, more compute), so **k** = 5 or 10 balances the two. When you also tune settings, nest a second loop: the outer loop measures performance while the inner loop picks hyperparameters, keeping the two jobs separate so the estimate stays unbiased.
 
 ## Code Implementation
 

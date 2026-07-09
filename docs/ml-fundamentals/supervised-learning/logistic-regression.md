@@ -27,12 +27,16 @@ Think of it as fitting an S-shaped curve through your data instead of a straight
 For input $\mathbf{x}$, logistic regression computes:
 
 $$z = \mathbf{w}^T \mathbf{x} + b$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **z** is the raw linear score — the same weighted vote as linear regression. A large positive **z** means the model strongly suspects class 1; a large negative **z** means class 0. On its own **z** can be any real number, so it passes through the sigmoid next to become a valid probability **p̂**.
 
 The sigmoid function squashes the linear score into the 0-to-1 probability range.
 
 $$\hat{p} = \sigma(z) = \frac{1}{1 + e^{-z}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The sigmoid **σ(z) = 1/(1+e^{−z})** is the 'squisher.' Feed it any raw score **z** and it returns **p̂**, a number strictly between 0 and 1 that you can interpret as a probability. At **z = 0** the output is exactly 0.5; large positive **z** pushes **p̂** toward 1; large negative **z** pushes it toward 0. The smooth S-shape means the gradient never vanishes to exactly zero, which is what makes training with gradient descent stable.
 
 The predicted class is $\hat{y} = 1$ if $\hat{p} \geq 0.5$, else $\hat{y} = 0$.
 
@@ -41,7 +45,9 @@ The predicted class is $\hat{y} = 1$ if $\hat{p} \geq 0.5$, else $\hat{y} = 0$.
 The sigmoid $\sigma(z)$ maps $(-\infty, +\infty)$ to $(0, 1)$:
 
 $$\sigma(z) = \frac{1}{1 + e^{-z}}, \quad \sigma'(z) = \sigma(z)(1 - \sigma(z))$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The derivative **σ'(z) = σ(z)(1 − σ(z))** is a bonus gift: it's expressed entirely in terms of **σ(z)** itself, which you already computed during the forward pass. Near the extremes (**z** very large or very small), **σ(z)** is near 0 or 1, so **σ'(z)** is near zero — the gradient saturates and learning slows. That's the sigmoid's main weakness, and why deep networks prefer ReLU.
 
 This derivative property makes gradient computation efficient.
 
@@ -50,7 +56,9 @@ This derivative property makes gradient computation efficient.
 Unlike MSE (which is non-convex for logistic regression), the log-loss is convex and guarantees a global minimum:
 
 $$J(\mathbf{w}) = -\frac{1}{m} \sum_{i=1}^{m} \left[ y^{(i)} \log(\hat{p}^{(i)}) + (1 - y^{(i)}) \log(1 - \hat{p}^{(i)}) \right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For each example the loss picks the branch that matters: when **y^(i) = 1** it checks **log(p̂^(i))** — how confident we were in the right answer; when **y^(i) = 0** it checks **log(1 − p̂^(i))** — how confident we were the answer wasn't 1. The negative sign flips it so that a confident correct prediction (**p̂** near 1 for **y = 1**) gives a loss near 0, while a confident wrong prediction gives a huge loss. Averaging over all **m** examples gives **J(w)**, and minimizing **J(w)** trains the model.
 
 Minimizing this convex loss ensures convergence to the optimal weights.
 
@@ -59,7 +67,9 @@ Minimizing this convex loss ensures convergence to the optimal weights.
 The update rule adjusts each weight by the gradient of the loss:
 
 $$w_j := w_j - \alpha \frac{1}{m} \sum_{i=1}^{m} \left( \hat{p}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each step subtracts the average prediction error **p̂^(i) − y^(i)** weighted by the feature **xⱼ^(i)**, scaled by the learning rate **α** and averaged over **m** examples. When the model is overconfident in the wrong direction, the error is large and the weight shifts sharply; when nearly right, the nudge is tiny. Remarkably, the sigmoid 'disappears' from the gradient — it has the same clean form as linear regression's update.
 
 The gradient has the same form as linear regression — the difference is in how $\hat{p}$ is computed.
 
@@ -73,7 +83,9 @@ The decision boundary is the set of points where $\mathbf{w}^T \mathbf{x} + b = 
 - **Softmax (Multinomial Logistic Regression):** Generalizes the sigmoid to $K$ classes:
 
 $$P(y = k \mid \mathbf{x}) = \frac{e^{\mathbf{w}_k^T \mathbf{x}}}{\sum_{j=1}^{K} e^{\mathbf{w}_j^T \mathbf{x}}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Softmax extends the two-class sigmoid to **K** classes. For each class **k** it computes a raw score **w_k^T x** and exponentiates it to make it positive. Dividing by the sum over all **K** exponentiated scores ensures every class gets a probability and all **K** probabilities add up to exactly 1. The class with the largest raw score always gets the highest probability — exponentiating just amplifies the gaps.
 
 ```mermaid
 graph LR

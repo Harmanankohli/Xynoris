@@ -25,15 +25,16 @@ MLE says: "What disease would make this X-ray most likely?" It ignores priors an
 The cornerstone of probabilistic inference:
 
 $$P(A|B) = \frac{P(B|A) \cdot P(A)}{P(B)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **P(A|B)** is the probability of **A** given you know **B** happened. **P(B|A)** is the reverse: how likely is **B** if **A** were true? **P(A)** is how likely **A** is in general (the prior). Bayes' rule multiplies those two and divides by **P(B)** — the overall chance of **B** happening — so the result is properly normalized. It lets you "flip" conditional probabilities: knowing P(symptom|disease), you can find P(disease|symptom).
 
 In ML context, we typically write this as:
 
 $$P(\theta | D) = \frac{P(D | \theta) \cdot P(\theta)}{P(D)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The core idea is that you start with a hunch and let new evidence sharpen it. The hunch is the **prior P(θ)** — what you believed before any data, like "flu is more likely than malaria." The evidence is the **likelihood P(D|θ)** — how plausible this test result would be *if* your hunch were true. Bayes' theorem **P(θ|D) = P(D|θ)·P(θ)/P(D)** blends those two into the **posterior**, your updated belief after seeing the test. Because the denominator only rescales everything to add up to one, the posterior always lands between your hunch and the data, never contradicting either.
+    The core idea is that you start with a hunch and let new evidence sharpen it. The hunch is the **prior P(θ)** — what you believed before any data, like "flu is more likely than malaria." The evidence is the **likelihood P(D|θ)** — how plausible this test result would be *if* your hunch were true. Bayes' theorem **P(θ|D) = P(D|θ)·P(θ)/P(D)** blends those two into the **posterior**, your updated belief after seeing the test. Because the denominator **P(D)** only rescales everything to add up to one, the posterior always lands between your hunch and the data, never contradicting either.
 
 Where:
 - $P(\theta | D)$ = **posterior**: probability of parameters $\theta$ given observed data $D$
@@ -44,7 +45,6 @@ Where:
 **Key insight**: The posterior is proportional to likelihood times prior:
 
 $$P(\theta | D) \propto P(D | \theta) \cdot P(\theta)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     You don't need the exact denominator to pick the best explanation. The numerator **P(D|θ)·P(θ)** already ranks every candidate: how well the data fits (**P(D|θ)**) times how believable it was to begin with (**P(θ)**). Since **P(D)** is the same fixed number for every candidate, it just rescales all scores equally. So whichever **θ** maximizes the product also maximizes the true **posterior** — proportionality is all you need, which is why we can optimize on a log scale and skip the messy normalizer.
@@ -56,15 +56,16 @@ This is why we often don't compute $P(D)$ — it's a constant with respect to $\
 MLE finds the parameter values that maximize the likelihood of the observed data:
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta P(D | \theta) = \arg\max_\theta \prod_{i=1}^{n} P(x_i | \theta)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **θ̂_MLE** is the value of **θ** that makes the observed data **D** most probable. Because each observation **xᵢ** is assumed independent, the joint probability is a product **∏ P(xᵢ|θ)** — multiply together how likely each data point is under that parameter value.
 
 In practice, we maximize the **log-likelihood** (products become sums, easier to optimize):
 
 $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \sum_{i=1}^{n} \log P(x_i | \theta)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    MLE is the "trust the evidence, ignore the hunch" way of guessing. It asks which parameter **θ** makes the observed clues **x₁ … xₙ** look most probable, scoring each suspect by the product of per-clue likelihoods **P(xᵢ|θ)**. We take logs and turn that product into a sum **Σ log P(xᵢ|θ)** purely for convenience — sums are far easier to maximize than products. The suspect with the highest total score wins. Because no prior is allowed, the data alone decides, which is great with lots of data but risky when evidence is thin.
+    MLE is the "trust the evidence, ignore the hunch" way of guessing. Taking log turns the product **∏ P(xᵢ|θ)** into a sum **Σ log P(xᵢ|θ)** — same winner, but sums are far easier to optimize with calculus. The log is monotone, so the **θ** that maximizes the log-likelihood also maximizes the raw likelihood. It asks which parameter **θ** makes the observed clues **x₁ … xₙ** look most probable, scoring each suspect by the product of per-clue likelihoods **P(xᵢ|θ)**. We take logs and turn that product into a sum **Σ log P(xᵢ|θ)** purely for convenience — sums are far easier to maximize than products. The suspect with the highest total score wins. Because no prior is allowed, the data alone decides, which is great with lots of data but risky when evidence is thin.
 
 **Examples of MLE:**
 - **Gaussian**: $\hat{\mu} = \bar{x}$, $\hat{\sigma}^2 = \frac{1}{n}\sum(x_i - \bar{x})^2$ (the biased variance estimator)
@@ -81,15 +82,16 @@ $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \sum_{i=1}^{n} \log P(x_i | \theta
 MAP incorporates a prior distribution over parameters:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta P(\theta | D) = \arg\max_\theta P(D | \theta) \cdot P(\theta)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **θ̂_MAP** maximizes the posterior **P(θ|D)**, which by Bayes' rule equals **P(D|θ)·P(θ)** (up to a constant). Compared to MLE which only uses **P(D|θ)**, MAP also multiplies by the prior **P(θ)**, so implausible **θ** values are penalized even if they fit the data well.
 
 Equivalently:
 
 $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \left[\sum_{i=1}^{n} \log P(x_i | \theta) + \log P(\theta)\right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    MAP is MLE with a dollop of common sense added. Like MLE it rewards how well the clues fit, but it also weights each suspect **θ** by how plausible it was beforehand through **log P(θ)**. A suspect with an alibi gets a head start, while a total stranger is penalized before the evidence even speaks. Since fit and prior compete, MAP resists the wild, over-confident explanations MLE might chase. Feed it enough clues and the prior fades away, so MAP smoothly converges to MLE.
+    MAP is MLE with a dollop of common sense added. In log space, **Σ log P(xᵢ|θ)** is the data fit term and **log P(θ)** is the prior term. Maximizing their sum means the winner must fit the data well *and* be a priori plausible. With a Gaussian prior on **θ**, **log P(θ)** becomes **−λ‖θ‖²** — Ridge regression. With a Laplace prior, it becomes **−λ‖θ‖₁** — Lasso. Like MLE it rewards how well the clues fit, but it also weights each suspect **θ** by how plausible it was beforehand through **log P(θ)**. A suspect with an alibi gets a head start, while a total stranger is penalized before the evidence even speaks. Since fit and prior compete, MAP resists the wild, over-confident explanations MLE might chase. Feed it enough clues and the prior fades away, so MAP smoothly converges to MLE.
 
 **The regularization connection:**
 - With a Gaussian prior $P(\theta) \propto \exp(-\frac{\lambda}{2}\|\theta\|^2)$, MAP = Ridge regression (L2 regularization)
@@ -105,10 +107,9 @@ $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \left[\sum_{i=1}^{n} \log P(x_i | 
 A direct application of Bayes' theorem to classification. For class $c$ and features $x_1, \ldots, x_d$:
 
 $$P(c | x) \propto P(c) \prod_{j=1}^{d} P(x_j | c)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The plain idea is to score each category by multiplying up the evidence for it. A spam filter reads each word **xⱼ** and asks how often spam **c** contains that word — that odd is **P(xⱼ|c)**. It multiplies all those word-odds together and tacks on how common spam is overall, **P(c)**. Whichever class gives the biggest product wins the prediction. The independence shortcut is rough, yet the math stays simple, fast, and accurate enough to sort email remarkably well.
+    The plain idea is to score each category by multiplying up the evidence for it. **P(c)** is the prior class probability. **P(xⱼ|c)** is how likely feature **j** is given class **c** — independently for each **j**. The product **∏ P(xⱼ|c)** multiplies together the likelihoods of all **d** features. Multiplied by **P(c)** and you get a score proportional to **P(c|x)** — pick the class with the highest score. A spam filter reads each word **xⱼ** and asks how often spam **c** contains that word — that odd is **P(xⱼ|c)**. It multiplies all those word-odds together and tacks on how common spam is overall, **P(c)**. Whichever class gives the biggest product wins the prediction. The independence shortcut is rough, yet the math stays simple, fast, and accurate enough to sort email remarkably well.
 
 The "naive" assumption: features are conditionally independent given the class. Despite this being almost always wrong, Naive Bayes works surprisingly well in practice (text classification, spam filtering) because:
 - It only needs the correct ranking of probabilities, not exact values.
@@ -127,7 +128,9 @@ Generative models can generate new data samples and handle missing data naturall
 **Bayes' Theorem**:
 
 $$P(\theta | D) = \frac{P(D | \theta) P(\theta)}{P(D)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **P(θ|D)** is what you want — how probable are parameters **θ** after seeing data **D**. It equals **P(D|θ)** (how well **θ** explains the data) times **P(θ)** (how plausible **θ** was before) divided by **P(D)** (a normalizing constant ensuring probabilities sum to 1). The posterior **P(θ|D)** is always between your prior and what the data supports.
 
 Where:
 - $\theta$ = parameters (or hypotheses)
@@ -137,7 +140,6 @@ Where:
 **MLE for Gaussian parameters**:
 
 $$\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^{n} x_i, \quad \hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^{n}(x_i - \hat{\mu})^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Estimating a coin's fairness is just averaging. From **n** flips, MLE counts total heads **Σxᵢ** and divides by **n** to get the mean **μ̂**, then measures spread by averaging each flip's squared gap from that mean, **(xᵢ − μ̂)²**, to get **σ̂²**. Dividing by **n** rather than **n−1** makes the variance estimate slightly too small on small samples — a known quirk of trusting the data exactly, not a real mistake. With more flips the gap shrinks and the estimate becomes trustworthy.
@@ -147,7 +149,6 @@ Note: MLE gives the biased variance estimator (divides by $n$, not $n-1$).
 **MAP with Gaussian prior (Ridge)**:
 
 $$\hat{w}_{\text{MAP}} = \arg\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The intuition is fitting a line while gently insisting it stay simple. The term **‖Xw − y‖²** measures how badly the line misses the data, and **λ‖w‖²** penalizes large, wild slopes. The knob **λ** sets the tug-of-war: crank it up and every weight is pulled toward zero (a strong prior that slopes stay small); turn it down and the data gets its way. This is exactly Ridge regression — a MAP estimate under a Gaussian prior on the weights — which is why Ridge stays well-behaved even on correlated features.
@@ -157,7 +158,9 @@ This is equivalent to MLE with prior $w \sim \mathcal{N}(0, \frac{1}{\lambda}I)$
 **Naive Bayes decision rule**:
 
 $$\hat{y} = \arg\max_c P(c) \prod_{j=1}^{d} P(x_j | c)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For each candidate class **c**, compute **P(c) · ∏ P(xⱼ|c)**: the prior **P(c)** says how common the class is, and each **P(xⱼ|c)** says how likely feature **j** is if that class is correct. The product ranks all classes by a combined score. **ŷ = argmax_c** picks the class with the highest score — the one that best matches both the prior and all the observed features simultaneously.
 
 Where:
 - $P(c)$ = prior probability of class $c$

@@ -31,7 +31,9 @@ It multiplies these together and compares against the same calculation for "not 
 The foundation is Bayes' theorem:
 
 $$P(C_k \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid C_k) \cdot P(C_k)}{P(\mathbf{x})}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **P(C_k | x)** is the answer you want: 'How likely is class **C_k** given the observations **x**?' Bayes' theorem rewrites it as: how likely is this observation **x** if **C_k** were true — the likelihood **P(x | C_k)** — multiplied by how common **C_k** is — the prior **P(C_k)**. Dividing by **P(x)** just rescales so all class probabilities sum to 1. Since **P(x)** is the same for every class, you can skip it when you only need to compare classes.
 
 where:
 - $P(C_k \mid \mathbf{x})$: posterior probability of class $C_k$ given features $\mathbf{x}$
@@ -44,7 +46,9 @@ where:
 Computing $P(\mathbf{x} \mid C_k)$ exactly requires estimating the joint distribution over all features — exponentially expensive. The naive assumption factorizes this into a product of per-feature probabilities:
 
 $$P(\mathbf{x} \mid C_k) = \prod_{j=1}^{n} P(x_j \mid C_k)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The joint likelihood **P(x | C_k)** would need every possible combination of all **n** features — exponentially expensive. The 'naive' trick assumes each feature **xⱼ** is independent of the others given the class **C_k**, so the joint collapses into a product **∏ P(xⱼ | C_k)**: one per-feature probability multiplied together. This turns an exponential problem into a linear one — **n** numbers instead of **2^n**.
 
 Each feature's probability is estimated independently, reducing the problem from exponential to linear in the number of features.
 
@@ -53,12 +57,16 @@ Each feature's probability is estimated independently, reducing the problem from
 Since $P(\mathbf{x})$ is constant across classes, the decision simplifies to:
 
 $$\hat{y} = \arg\max_{C_k} P(C_k) \prod_{j=1}^{n} P(x_j \mid C_k)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Since **P(x)** is the same for all classes, you just need to find the class **C_k** that makes the numerator biggest. That means taking the prior **P(C_k)** (how common this class is overall) and multiplying by the product of per-feature likelihoods **∏ P(xⱼ | C_k)** (how well the observed features fit that class). The argmax picks the winner. That's the entire Naive Bayes classifier, in one product.
 
 In practice, we work in log-space to avoid numerical underflow:
 
 $$\hat{y} = \arg\max_{C_k} \left[\log P(C_k) + \sum_{j=1}^{n} \log P(x_j \mid C_k)\right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Multiplying many small probabilities can produce numbers too tiny for a computer to store (underflow). Taking **log** converts the product into a sum — **log ∏ P(xⱼ|C_k) = Σ log P(xⱼ|C_k)** — which is numerically stable. Adding the log-prior **log P(C_k)** gives the full log-score. Because log is monotonically increasing, the argmax of the sum equals the argmax of the original product — the decision is identical.
 
 The log transform avoids underflow without changing the decision boundary.
 
@@ -68,7 +76,9 @@ The log transform avoids underflow without changing the decision boundary.
 Assumes each feature follows a normal distribution within each class:
 
 $$P(x_j \mid C_k) = \frac{1}{\sqrt{2\pi\sigma_{jk}^2}} \exp\left(-\frac{(x_j - \mu_{jk})^2}{2\sigma_{jk}^2}\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For continuous features, each feature **xⱼ** in class **C_k** is modeled as a bell curve centered at **μⱼₖ** with width **σⱼₖ²**, both estimated from the training examples of that class. The farther **xⱼ** sits from the class mean **μⱼₖ**, the smaller **P(xⱼ | C_k)** — it contributes less support for that class. A value right on the mean gives maximum likelihood.
 
 Parameters $\mu_{jk}$ and $\sigma_{jk}^2$ are estimated from the training data.
 
@@ -76,18 +86,24 @@ Parameters $\mu_{jk}$ and $\sigma_{jk}^2$ are estimated from the training data.
 Models feature counts (e.g., word frequencies in a document):
 
 $$P(\mathbf{x} \mid C_k) = \frac{(\sum x_j)!}{\prod x_j!} \prod_{j=1}^{n} P(x_j \mid C_k)^{x_j}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **xⱼ** is the count of word **j** in the document. **P(xⱼ|C_k)^xⱼ** is the probability of word **j** appearing exactly **xⱼ** times given class **C_k** — raised to the power of how many times it actually appears. The multinomial coefficient **(Σxⱼ)! / ∏xⱼ!** accounts for all the different orderings of those word counts in the document (it's a constant for a given document, so it doesn't affect which class wins). In practice this factor is often dropped because argmax doesn't need it.
 
 With Laplace smoothing to handle unseen features:
 
 $$P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \alpha \cdot n}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Without smoothing, any feature **xⱼ** never seen with class **C_k** in training gets count = 0 — and a zero in the product kills the whole probability. Laplace smoothing adds a pseudo-count **α** to every feature-class pair, so the numerator becomes **count(xⱼ, C_k) + α** and the denominator grows by **α·n** (where **n** is the number of features) to keep everything normalized. Small **α** barely shifts well-estimated probabilities; it mainly rescues the zeros.
 
 **Bernoulli Naive Bayes** (binary features):
 Models whether a feature is present or absent:
 
 $$P(x_j \mid C_k) = P(j \in C_k)^{x_j} (1 - P(j \in C_k))^{1 - x_j}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    For binary features, **xⱼ** is either 1 (present) or 0 (absent). When **xⱼ = 1**, the term equals **P(j ∈ C_k)** — the probability that feature **j** appears in class **C_k**. When **xⱼ = 0**, it equals **1 − P(j ∈ C_k)** — the probability that feature **j** is absent. Unlike Multinomial NB, Bernoulli NB explicitly penalizes absence, so a word that's common in class **C_k** but missing from the document counts against that class.
 
 ```mermaid
 graph LR

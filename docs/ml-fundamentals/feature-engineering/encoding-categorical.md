@@ -43,26 +43,24 @@ Creates a binary column per category. A sample with color "blue" becomes $[0, 1,
 Replaces each category with the mean of the target variable for that category:
 
 $$\hat{x}_i = \frac{\sum_{j \in \mathcal{C}} y_j + \alpha \cdot \bar{y}}{|\mathcal{C}| + \alpha}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The numerator sums all the target values **yⱼ** for rows **j** that share category **C**, then adds **α · ȳ** — **α** copies of the global mean. The denominator is the total count **|C| + α**. When **|C|** is large, the extra **α** copies barely move the average — the result stays close to the category's true mean. When **|C|** is tiny (one or two rows), those **α** copies dominate and pull **x̂ᵢ** toward the global mean **ȳ**, preventing an extreme estimate from a handful of lucky samples.
 
 - **When to use:** High-cardinality categorical features (zip codes, user IDs, product SKUs). Produces a single numeric column regardless of cardinality.
 - **Risk:** Overfitting. A category with only 2 samples gets a very noisy mean. Smoothing (the $\alpha$ parameter) mitigates this.
 - **Critical:** Compute target encoding *inside* cross-validation using only the training fold's target statistics. Computing on the full dataset is severe data leakage.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    The aim is to turn a category like 'product name' into a single useful number without exploding the feature count. One-hot encoding 500 products would create 500 mostly-zero columns the model could memorize as noise. **Target encoding** instead replaces each name with that product's average sales, blended toward the global average by a smoothing knob **α**. A well-populated category keeps its own average, while a rare one with two sales gets pulled toward the overall mean so a couple of lucky purchases can't fool the model. These averages must be computed inside cross-validation so test-fold targets never leak into the features.
 
 ### Frequency Encoding
 
 Replaces each category with its count or frequency:
 
 $$\hat{x}_i = \frac{\text{count}(c_i)}{n}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-- Simple, no target leakage. Useful when frequency correlates with the target (e.g., popular items behave differently than rare items).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Frequency encoding converts a category's popularity into a single number. You count how often each zip code appears and divide by the total rows — a code in 20% of rows simply becomes 0.20. The model now sees popularity directly, with no explosion of feature columns. For extremely high cardinality — millions of users or products — **embedding encoding** learns a short dense vector **d** per category during training, letting the model discover that similar categories should sit near each other in vector space.
+    **count(cᵢ)** is how many rows share the same category value as row **i**, and **n** is the total number of rows. **x̂ᵢ = count(cᵢ)/n** is that category's relative frequency — a zip code appearing in 20% of rows becomes 0.20, one in 0.1% of rows becomes 0.001. The model now has a single continuous feature that captures how common or rare each category is, with no target leakage risk.
+
+- Simple, no target leakage. Useful when frequency correlates with the target (e.g., popular items behave differently than rare items).
 
 ### Binary Encoding
 
@@ -82,7 +80,9 @@ Learns a dense vector representation for each category via a neural network. The
 Like label encoding but with explicit ordering specified by the user:
 
 $$\{\text{low}, \text{medium}, \text{high}\} \to \{0, 1, 2\}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Ordinal encoding maps categories to integers in the order you specify: {low → 0, medium → 1, high → 2}. Unlike label encoding (which assigns numbers arbitrarily), the numeric values here reflect a real ranking. The model can now learn that medium > low and high > medium. The spacing between integers (0, 1, 2) is uniform, which implicitly assumes the difference between low and medium equals the difference between medium and high — adjust to custom values if that's not true.
 
 - Use when there's a natural order. The spacing can be uniform or custom.
 
@@ -101,14 +101,20 @@ $$\{\text{low}, \text{medium}, \text{high}\} \to \{0, 1, 2\}$$
 
 1. **One-Hot Encoding:**
 $$\mathbf{e}(c_i) = [0, 0, \ldots, 1, \ldots, 0] \in \{0,1\}^k$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **e(cᵢ)** is a length-**k** binary vector (one slot per unique category), with a 1 at the position that corresponds to category **cᵢ** and 0 everywhere else. If there are 5 colors and this row is "blue" (index 2), the vector is [0, 0, 1, 0, 0]. Each category gets its own separate dimension, so the model never assumes "blue = 2 × red."
+
    - $c_i$: category value for sample $i$
    - $k$: number of unique categories
    - The 1 is at position corresponding to $c_i$
 
 2. **Target Encoding with Smoothing:**
 $$\hat{x}_c = \frac{n_c \cdot \bar{y}_c + \alpha \cdot \bar{y}_{\text{global}}}{n_c + \alpha}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **x̂_c** is a weighted blend between the category-specific mean **ȳ_c** (computed from **n_c** samples in category **c**) and the global mean **ȳ_global**. When **n_c** is large (reliable estimate), the result leans toward **ȳ_c**. When **n_c** is tiny (noisy estimate), **α** pulls it back toward **ȳ_global**. This prevents rare categories from getting wild target estimates based on one or two lucky examples.
+
    - $n_c$: number of samples in category $c$
    - $\bar{y}_c$: mean target for category $c$
    - $\bar{y}_{\text{global}}$: global mean of the target
@@ -116,13 +122,19 @@ $$\hat{x}_c = \frac{n_c \cdot \bar{y}_c + \alpha \cdot \bar{y}_{\text{global}}}{
 
 3. **Frequency Encoding:**
 $$\hat{x}_c = \frac{n_c}{N}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **x̂_c** is simply how often category **c** appears in the dataset: its count **n_c** divided by total rows **N**. A zip code that appears in 20% of rows becomes 0.20; one that appears in 0.1% of rows becomes 0.001. The model sees popularity as a continuous feature — useful when frequent categories behave differently from rare ones, and with no risk of target leakage.
+
    - $n_c$: count of category $c$
    - $N$: total number of samples
 
 4. **Embedding Lookup:**
 $$\mathbf{e}_c = \mathbf{W}[c, :]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **W** is a learnable matrix of shape **k × d** — one row per category, each row a dense vector of **d** numbers. **e_c = W[c, :]** just looks up row **c**, returning a **d**-dimensional vector for that category. During training, the model adjusts **W** so that similar categories end up with similar row vectors — "comedy" and "humor" become close neighbors in **d**-dimensional space, automatically capturing semantic relationships.
+
    - $\mathbf{W} \in \mathbb{R}^{k \times d}$: learned embedding matrix
    - $c$: integer index of the category
    - $d$: embedding dimension (hyperparameter)

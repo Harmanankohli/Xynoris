@@ -26,7 +26,6 @@ In ML terms: a linear model fit to a quadratic relationship has high bias — it
 For a given input $x$, the expected prediction error of a model $\hat{f}(x)$ can be decomposed as:
 
 $$\text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This holds for squared error loss. The three components are:
 
@@ -35,7 +34,7 @@ This holds for squared error loss. The three components are:
 - **Irreducible noise**: $\sigma^2$. The variance of the true data-generating process around the true function. No model can eliminate this.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The big idea is that every mistake has three separate sources. **Bias** is the systematic miss: if a batter's average swing always drifts to one side, that's a consistent error baked into the approach. **Variance** is how wildly each individual swing scatters around that average — flailing unpredictably. **Irreducible noise** is the rest: the wind, the pitch spin, everything no batter can control. Total error is bias² plus variance plus that noise, so the art of ML is picking a model complex enough to find the sweet spot (low bias) without flailing at every quirk (low variance).
+    Every mistake comes from three separate sources. **Bias²** is the systematic miss — how far the average prediction **E[f̂(x)]** sits from the true function **f(x)** regardless of which training set you use. **Variance** is how wildly the prediction **f̂(x)** scatters around that average across different training sets — a model that memorizes noise will land in a different spot each time. **σ²** is irreducible noise baked into the data itself that no model can remove. Total error is **Bias² + Variance + σ²**, so the art of ML is picking a model complex enough to center on **f(x)** (low bias) without thrashing at every quirk in the training set (low variance).
 
 ### Model Complexity Spectrum
 
@@ -69,7 +68,9 @@ More training data reduces variance because averaging over more samples stabiliz
 **Bias-Variance Decomposition (for squared loss)**:
 
 $$E[(y - \hat{f}(x))^2] = \left(E[\hat{f}(x)] - f(x)\right)^2 + E\left[(\hat{f}(x) - E[\hat{f}(x)])^2\right] + \sigma^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The left side **E[(y − f̂(x))²]** is the average squared error you'll see on a new point **x** — the number you want small. The right side breaks it into three pieces: **(E[f̂(x)] − f(x))²** is bias squared — how far your model's average prediction drifts from the true answer **f(x)** after averaging over all possible training sets. **E[(f̂(x) − E[f̂(x)])²]** is variance — how much each particular **f̂(x)** scatters around that average. **σ²** is the irreducible noise in **y** itself. No model can do better than **σ²**; every other term is your responsibility to shrink.
 
 Where:
 - $y$ = observed target
@@ -81,7 +82,9 @@ Where:
 **Bias of an estimator**:
 
 $$\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Bias(θ̂)** is the gap between what your estimator outputs on average **E[θ̂]** — averaged over many datasets — and the true value **θ** you're trying to learn. A positive bias means the estimate is systematically too high; a negative bias means systematically too low. An unbiased estimator has **E[θ̂] = θ**, so the average over infinitely many experiments lands exactly on the truth — though any single estimate can still miss.
 
 Where:
 - $\hat{\theta}$ = estimated parameter

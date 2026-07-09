@@ -53,7 +53,10 @@ Embedded methods perform feature selection *during* model training. They combine
 
 1. **Pearson Correlation:**
 $$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2 \sum_{i=1}^{n}(y_i - \bar{y})^2}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **r** measures whether feature **xᵢ** and target **yᵢ** move together in a straight line. The numerator multiplies each point's deviation from its mean — **(xᵢ − x̄)(yᵢ − ȳ)** — summing to a large positive number when high **x** pairs with high **y**, and large negative when they move opposite. The denominator normalizes by the total spread, pinning **r** between −1 and 1. **r = 1** means a perfect upward line, **r = 0** means no linear relationship (though a nonlinear one could still exist).
+
    - $x_i$: value of feature $x$ for sample $i$
    - $y_i$: value of target for sample $i$
    - $\bar{x}, \bar{y}$: means of $x$ and $y$
@@ -61,24 +64,30 @@ $$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x
 
 2. **Mutual Information (for discrete variables):**
 $$I(X; Y) = \sum_{x \in X} \sum_{y \in Y} p(x, y) \log \frac{p(x, y)}{p(x) \, p(y)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **I(X; Y)** measures how much knowing **X** reduces uncertainty about **Y** (and vice versa). The ratio **p(x, y) / (p(x) · p(y))** compares the actual joint probability of seeing values **(x, y)** together against what we'd expect if **X** and **Y** were fully independent. A ratio above 1 means the pair co-occurs more than chance; the log converts this to "bits of information gained." Summing over all **(x, y)** pairs gives total information shared. **I(X;Y) = 0** means knowing **X** tells you absolutely nothing about **Y**; higher means stronger (possibly nonlinear) dependency.
+
    - $p(x, y)$: joint probability of $X=x$ and $Y=y$
    - $p(x), p(y)$: marginal probabilities
    - $I(X;Y) = 0$ iff $X$ and $Y$ are independent. Higher values mean stronger dependency.
 
 3. **Lasso Penalty (L1):**
 $$L_{\text{lasso}} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{p} |\beta_j|$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Lasso adds **λ Σ|βⱼ|** — the sum of absolute coefficient magnitudes — to the usual squared error loss. Training minimizes both terms simultaneously, so each coefficient **βⱼ** competes: it can only survive if it reduces the prediction error enough to justify its own size penalty. The L1 geometry creates corners at zero, which means some **βⱼ** are pushed to exactly 0 (feature dropped), unlike L2 which only shrinks them toward zero. **λ** controls how harsh the cutoff is — larger **λ** eliminates more features.
+
    - $\lambda$: regularization strength
    - $\beta_j$: coefficient for feature $j$
    - The L1 penalty shrinks some $\beta_j$ to exactly zero, performing feature selection.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The plain aim is to keep the few ingredients that actually change the flavor and drop the rest. **Pearson correlation** checks whether each ingredient moves in lockstep with the taste — but it only catches straight-line relationships, so it misses a spice whose effect curves. **Mutual information** catches any pattern, bent or straight, by measuring how much knowing the spice narrows your guess about the taste. **Lasso (L1)** goes furthest: it trains a model with a penalty **λ** on the absolute size of every coefficient **β**, squeezing the useless ones all the way to zero. The payoff is a short, trustworthy list of features that genuinely matter.
-
 4. **Gini Importance (for a single split):**
 $$\Delta G = G_{\text{parent}} - \frac{n_{\text{left}}}{n} G_{\text{left}} - \frac{n_{\text{right}}}{n} G_{\text{right}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **ΔG** is how much a single tree split "purifies" the data. **G_parent** is the impurity before the split — how mixed the classes are. After splitting, the left child has impurity **G_left** and the right has **G_right**, weighted by their fractions **n_left/n** and **n_right/n**. Subtracting the weighted children from the parent gives the reduction in impurity from this split. Across all trees in a forest, feature importances are the total **ΔG** each feature contributes — features that make consistently pure splits rank highest.
+
    - $G$: Gini impurity at a node
    - $n_{\text{left}}, n_{\text{right}}, n$: sample counts in child nodes and parent
 
