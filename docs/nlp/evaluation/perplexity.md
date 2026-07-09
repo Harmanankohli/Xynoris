@@ -69,7 +69,9 @@ Perplexity is the default intrinsic evaluation metric for language models. It is
 Perplexity exponentiates the average negative log-likelihood per token, converting it into an interpretable measure of model uncertainty.
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to measure average surprise per word, then express it as a "branching factor." For each position **i**, **P(wᵢ | w_{<i})** is the model's probability for the actual next word given everything before it **w_{<i}**. Taking **−log** flips that to a surprise score: a confident prediction near probability 1 scores near 0, while a shocked wrong prediction near probability 0 scores very high. Averaging those **−log P** values over all **N** words gives the cross-entropy, and wrapping in **exp(·)** converts to perplexity — **PP(W) = 10** means the model was, on average, as uncertain as choosing uniformly among 10 options at each step.
 
 A perplexity of $k$ means the model is as uncertain as if it were choosing uniformly among $k$ equally likely options at each step — lower is better.
 
@@ -78,7 +80,9 @@ A perplexity of $k$ means the model is as uncertain as if it were choosing unifo
 This form makes the relationship to cross-entropy explicit: perplexity is just exponentiated average negative log-likelihood.
 
 $$PP = \exp(\text{NLL} / N)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is that perplexity is your training loss on an exponential scale. **NLL/N** is the average cross-entropy loss per token — the same number a training loop prints as "loss." Wrapping it in **exp(·)** converts from nats to a branching-factor count: loss 0 → **PP** = 1 (perfect model), loss 2.3 → **PP** ≈ 10 (confused among 10 options). Because the exponent is linear in NLL, each additional nat of loss multiplies perplexity by **e ≈ 2.7**.
 
 Since NLL is the average per-token loss, this form clarifies that perplexity grows exponentially with the loss — each nat of cross-entropy multiplies perplexity by $e$.
 
@@ -87,7 +91,9 @@ Since NLL is the average per-token loss, this form clarifies that perplexity gro
 When using base-2 logarithms, perplexity relates directly to bits — the exponent of the average number of bits needed to encode each token.
 
 $$PP = 2^{H}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to connect cross-entropy to perplexity with a single exponentiation. **H** is cross-entropy measured in bits (using log₂) — the average number of bits needed to encode each word under the model. Perplexity is then **2^H**: if the model needs 4 bits per word (**H = 4**), perplexity is **2^4 = 16** equally likely options. Whether you compute H in nats or bits, **exp(H_nats)** and **2^{H_bits}** always give the same perplexity number — just different units for the same information.
 
 A cross-entropy of 4 bits corresponds to a perplexity of 16, meaning the model is confused among 16 equally likely tokens at each step.
 
@@ -96,7 +102,9 @@ A cross-entropy of 4 bits corresponds to a perplexity of 16, meaning the model i
 This formulation computes perplexity for a model that predicts each token independently, ignoring any context — useful as a baseline.
 
 $$PP = \exp\left(-\sum_{w} q(w) \log P(w)\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to measure how badly the model's word probabilities **P(w)** mismatch the actual word frequencies **q(w)**. The sum **−Σ q(w) log P(w)** is a weighted average surprise: each word **w** contributes proportionally to how often it actually appears (**q(w)**), and the surprise is **−log P(w)** — how low the model's probability is for it. Exponentiation turns that average into perplexity. If the model perfectly matches reality (**P = q** everywhere), this equals the corpus entropy; any mismatch pushes it higher.
 
 A unigram model typically achieves much higher perplexity than a contextual model because it cannot use surrounding words to reduce uncertainty about the next token.
 

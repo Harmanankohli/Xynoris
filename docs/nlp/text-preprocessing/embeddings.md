@@ -103,7 +103,9 @@ where $\mathcal{G}(w)$ is the set of character n-grams of word $w$, and $z_g$ is
 This loss maximizes the probability of observed word-context pairs while minimizing the probability of randomly sampled negative pairs, avoiding the expensive full softmax.
 
 $$\mathcal{L} = \sum_{(w,c) \in \mathcal{D}} \left[ \log \sigma(v'_c \cdot v_w) + \sum_{i=1}^{k} \mathbb{E}_{n_i \sim P_n} \log \sigma(-v'_{n_i} \cdot v_w) \right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to train vectors by rewarding nearby-word pairs and punishing random-word pairs. For each real **(w, c)** pair from the corpus, **v_w** is the target word's vector and **v'_c** is the context word's vector. Their dot product **v'_c · v_w** measures how aligned they are; **σ(·)** converts that to a probability and **log σ** is the reward for being large (close words should score high). For each of the **k** negative samples **nᵢ** drawn from the noise distribution, **−v'_{nᵢ} · v_w** flips the sign so random words are penalized for being close. Maximizing this loss pulls true co-occurring words together and pushes random words apart, carving semantic geometry into the vectors.
 
 The first term pulls the word and its context together in embedding space, while the second term pushes them apart from unrelated words — the sum of these forces produces semantically meaningful vectors.
 - $(w, c)$: positive (word, context) pairs from the corpus
@@ -115,7 +117,9 @@ The first term pulls the word and its context together in embedding space, while
 This objective fits word vectors to reproduce the log co-occurrence counts between every pair of words across the entire corpus.
 
 $$J = \sum_{i,j=1}^{V} f(X_{ij})(w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij})^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to fit word vectors so their dot product predicts how often two words appear together. **X_{ij}** is the raw co-occurrence count between words **i** and **j** across the whole corpus. The model tries to make **wᵢᵀ w̃ⱼ + bᵢ + b̃ⱼ** equal **log X_{ij}**: two vectors with a large dot product should have appeared together a lot. The squared error **(·)²** penalizes the gap. **f(X_{ij})** is a weighting function that caps the influence of extremely common pairs like "the–of" — without it, those pairs would dominate training and drown out informative rare pairs. The biases **bᵢ** and **b̃ⱼ** absorb each word's baseline popularity so the dot products focus purely on their specific relationship.
 
 The squared error pushes the dot product of word vectors toward the log co-occurrence count, weighted by $f(X_{ij})$ to downplay extremely frequent pairs.
 - $X_{ij}$: co-occurrence count between words $i$ and $j$
@@ -127,7 +131,9 @@ The squared error pushes the dot product of word vectors toward the log co-occur
 Cosine similarity measures the angle between two embedding vectors, ignoring their magnitude and focusing purely on direction.
 
 $$\text{sim}(w_i, w_j) = \frac{w_i \cdot w_j}{\|w_i\| \|w_j\|}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to measure the angle between two word vectors, ignoring how long each vector is. **wᵢ · wⱼ** is the dot product — large when the vectors point in the same direction. Dividing by **‖wᵢ‖ · ‖wⱼ‖** removes the effect of each vector's length (a word seen 10,000 times shouldn't automatically score higher than one seen 100 times). The result is purely about direction: **sim = 1** means identical direction (very similar words), **sim = 0** means perpendicular (unrelated), **sim = −1** means opposite direction (antonyms can land here). This is why you can rank nearest neighbors by cosine similarity without worrying about vector norms.
 
 This is the standard metric for measuring semantic similarity between embeddings — vectors pointing in similar directions have a cosine near 1, while orthogonal vectors have a cosine of 0. Values range from $-1$ (opposite) to $1$ (identical direction).
 
@@ -136,7 +142,9 @@ This is the standard metric for measuring semantic similarity between embeddings
 This equation shows that embedding spaces encode relationships as directional offsets that transfer across word pairs.
 
 $$w_{\text{king}} - w_{\text{man}} + w_{\text{woman}} \approx w_{\text{queen}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is that relationships become arrows in embedding space that you can add and subtract. **w_king − w_man** computes the vector that points from "man" to "king" — this arrow captures the "royalty" direction that remains after removing the "male" component. Adding **w_woman** shifts from "female" along the same royalty arrow, landing near **w_queen**. This works because the embedding space learned to encode gender as a consistent direction and royalty as another consistent direction, independently. It's not magic — it's geometry: subtract what you don't want, add what you do.
 
 The vector from "man" to "woman" captures the gender direction, and adding it to "king" lands near "queen" — proving that embeddings encode relational structure geometrically.
 

@@ -97,7 +97,9 @@ Despite known limitations, BLEU and ROUGE remain standard because they are:
 BLEU combines the geometric mean of n-gram precisions with a brevity penalty, producing a single score between 0 and 1.
 
 $$\text{BLEU} = BP \cdot \exp\left(\frac{1}{4}\sum_{n=1}^{4}\log P_n\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to check how much of what the model wrote also appears in the reference, at multiple phrase lengths. Each **Pₙ** is the n-gram precision: what fraction of the model's n-word phrases matched the reference. The sum **1/4 Σ log Pₙ** takes a geometric mean across lengths 1–4, and **exp(·)** converts back to a 0-to-1 score. The **BP** factor is a length penalty that kicks in when the candidate is too short, preventing the model from gaming the score by outputting only a single perfectly matched word.
 
 A higher BLEU score means the generated text shares more n-grams with the reference, but the score punishes outputs that are too short via the brevity penalty.
 
@@ -106,7 +108,9 @@ A higher BLEU score means the generated text shares more n-grams with the refere
 The brevity penalty prevents the system from cheating by outputting only a few high-precision words.
 
 $$BP = \min\left(1, \exp\left(1 - \frac{r}{c}\right)\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to stop the model from cheating by generating very short but high-precision outputs. When candidate length **c** exceeds reference length **r**, **BP = 1** — no penalty for being verbose. When **c** is shorter than **r**, **BP = exp(1 − r/c)**. At half the reference length (**c = r/2**), the exponent becomes **1 − 2 = −1**, giving **BP ≈ 0.37**, which cuts the BLEU score by nearly two-thirds. The further **c** falls below **r**, the harsher the penalty.
 
 When the candidate is shorter than the reference, the penalty exponentially reduces the score — a candidate half the reference length gets a BP of 0.37.
 
@@ -115,7 +119,9 @@ When the candidate is shorter than the reference, the penalty exponentially redu
 ROUGE-N measures what fraction of reference n-grams appear in the generated text, emphasizing coverage of the source content.
 
 $$\text{ROUGE-N} = \frac{\sum_{g \in \text{ref}} \text{count}_{\text{match}}(g)}{\sum_{g \in \text{ref}} \text{count}_{\text{ref}}(g)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to count how many of the reference's n-grams the model managed to cover. The numerator tallies each reference n-gram **g** up to however many times it also appears in the candidate (**count_match(g)**); the denominator is the total reference n-gram count (**count_ref(g)**). A score of 0.7 means the model covered 70% of the reference n-grams. Because it measures what fraction of the reference the model captured (recall), ROUGE-N suits summarization — a good summary should include the key content from the source.
 
 Higher ROUGE-N means the generated text captures more of the reference's content — a summary that includes most of the key phrases from the reference scores well.
 
@@ -124,7 +130,9 @@ Higher ROUGE-N means the generated text captures more of the reference's content
 ROUGE-L uses the longest common subsequence to capture sentence-level structure, rewarding matching word order without requiring exact n-gram overlap.
 
 $$F_{lcs} = \frac{2 \cdot R_{lcs} \cdot P_{lcs}}{R_{lcs} + P_{lcs}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to reward matching words in the right order, even when they are not contiguous. **R_lcs = LCS(X,Y)/m** is recall: of the **m** reference words, how many appear in order somewhere in the candidate? **P_lcs = LCS(X,Y)/n** is precision: of the **n** candidate words, how many form a valid sub-sequence of the reference? **F_lcs** harmonically combines both — a high score means the model produced well-ordered content that substantially overlaps the reference without being too long or too short.
 
 The F-score balances precision and recall of the LCS, making it more flexible than ROUGE-N for tasks where word order variation is acceptable.
 

@@ -138,7 +138,9 @@ Tokens: ["▁你好", "世界"]
 BPE selects the adjacent token pair that appears most frequently in the corpus, merging them into a single token.
 
 $$\text{merge}^* = \arg\max_{(a,b)} \text{count}(a \cdot b)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to find the two adjacent tokens **(a, b)** that appear next to each other most often in the corpus, then glue them into one new token **ab**. **count(a · b)** is simply a tally: scan the whole corpus and count every time you see token **a** immediately followed by token **b**. **argmax** picks the pair with the highest count. After merging, every occurrence of "a b" becomes "ab", and you scan again for the next best pair. Repeat until the vocabulary reaches the target size. It's greedy — always take the most frequent pair — and that greedy heuristic turns out to learn useful subwords.
 
 where $\text{count}(a \cdot b)$ is the number of times tokens $a$ and $b$ appear adjacent in the tokenized corpus. This greedy merge process builds up the vocabulary from individual characters to common subwords.
 
@@ -147,7 +149,9 @@ where $\text{count}(a \cdot b)$ is the number of times tokens $a$ and $b$ appear
 WordPiece scores each token pair by how much they co-occur relative to their individual frequencies, preferring surprisingly common combinations.
 
 $$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \cdot \text{freq}(b)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to prefer pairs that are more common together than you'd expect from their individual frequencies. **freq(ab)** counts how often tokens **a** and **b** appear adjacent. **freq(a) · freq(b)** is what that count would be if they were completely independent — purely by chance. Dividing gives a ratio: if **a** and **b** appear together 10× more than chance, the score is 10. BPE just takes the pair with the highest raw **count(a · b)**, so a very common but unsurprising pair like "e" + "s" can win. WordPiece's score filters out those boring common pairs and rewards only the combinations that are genuinely informative given how often each piece appears alone.
 
 This is the pointwise mutual information (PMI) between the two tokens — it merges pairs that appear together more often than expected by chance, which tends to produce linguistically meaningful subwords. It prefers merging tokens that co-occur more than expected by chance, which tends to produce linguistically meaningful subwords.
 
@@ -156,7 +160,9 @@ This is the pointwise mutual information (PMI) between the two tokens — it mer
 This objective sums the log-probability of each subword across all possible segmentations, weighting each segmentation by its probability.
 
 $$\mathcal{L} = \sum_{s \in \mathcal{S}} \log P(s) = \sum_{s \in \mathcal{S}} \sum_{x_i \in s} \log P(x_i)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to train subword probabilities so that the most natural segmentations of each word score highest. **S** is the set of all possible ways to chop a word into pieces; each segmentation **s** is one such way. For a segmentation **s**, **log P(s) = Σ log P(xᵢ)** sums the log-probabilities of its individual pieces **xᵢ** — because the model assumes pieces are independent (unigram). Summing over all **s** means we consider every segmentation, weighted by its probability. Training maximizes **L** via EM: the E-step computes how likely each segmentation is; the M-step updates **P(xᵢ)** to fit. Pieces that appear in likely segmentations of many words earn high probability; useless pieces drop out and get pruned.
 
 where $\mathcal{S}$ is the set of all possible segmentations weighted by their probability. The model uses the expectation-maximization algorithm to optimize subword probabilities — maximizing the likelihood of the data under the unigram model.
 
@@ -165,7 +171,9 @@ where $\mathcal{S}$ is the set of all possible segmentations weighted by their p
 Each subword's probability is proportional to its frequency in the corpus, normalized over all vocabulary items.
 
 $$P(x_i) = \frac{\text{count}(x_i)}{\sum_{j=1}^{V} \text{count}(x_j)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is that each subword's probability is just its frequency share across all subword occurrences. **count(xᵢ)** tallies how many times piece **xᵢ** appears in the segmented corpus. The denominator **Σⱼ count(xⱼ)** sums counts for all **V** vocabulary pieces — total pieces used. Dividing gives **P(xᵢ)**: the fraction of all token slots occupied by piece **xᵢ**. Common pieces like "ing" get high **P**; rare pieces get low **P**. During pruning, pieces with the lowest **P** are removed from the vocabulary since removing them changes the total corpus likelihood the least — they are the least informative pieces.
 
 This gives the unigram model a straightforward way to score and prune candidate subwords during vocabulary construction.
 
@@ -174,7 +182,9 @@ This gives the unigram model a straightforward way to score and prune candidate 
 The compression ratio measures how many characters each token represents on average, reflecting how densely the tokenizer packs information.
 
 $$\text{compression ratio} = \frac{\text{total characters}}{\text{total tokens}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to measure how many characters each token carries on average. **total characters** counts every character in the raw text; **total tokens** counts how many subword pieces the tokenizer splits that text into. If the ratio is 4.5, each token represents 4.5 characters on average. A small vocabulary forces many splits — character-level would give ratio 1.0 — while a huge vocabulary bundles long common words into single tokens, pushing the ratio up. The tradeoff: higher compression ratio means shorter sequences (faster attention) but a larger embedding matrix (more parameters). Typical BPE vocabularies target a ratio around 4–5 for English.
 
 A larger vocabulary yields a higher compression ratio (more characters per token) but requires more parameters in the embedding layer.
 

@@ -95,7 +95,9 @@ $$\text{idf}(t, D) = \log \frac{1 + |D|}{1 + |\{d \in D : t \in d\}|} + 1$$
 This vector represents a document as the count of each vocabulary term, completely ignoring word order.
 
 $$\mathbf{x}_d = [f_{t_1, d}, f_{t_2, d}, \dots, f_{t_{|V|}, d}]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to represent a document as a long list of word counts, one slot per vocabulary term. The document vector **x_d** has **|V|** slots — one per vocabulary word. Entry **f_{t_i, d}** in position **i** is simply how many times term **t_i** appears in document **d**: if "cat" appears 3 times, its slot holds 3; if "rocket" never appears, its slot holds 0. The result is a very sparse vector: mostly zeros, with non-zero counts only for words that actually showed up.
 
 Each position in the vector corresponds to a vocabulary term, and the value is how many times that term appears in the document — longer documents naturally have larger counts.
 - $\mathbf{x}_d \in \mathbb{R}^{|V|}$: document vector
@@ -106,7 +108,9 @@ Each position in the vector corresponds to a vocabulary term, and the value is h
 This formula weights each term by how often it appears in the document (TF) and how rare it is across the corpus (IDF), producing informative features.
 
 $$\text{tfidf}(t, d) = \left(1 + \log f_{t,d}\right) \times \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is that a useful word is one that appears often in this document but rarely across all documents. The term-frequency part **(1 + log f_{t,d})** rewards words that appear many times in document **d** — with a log to dampen diminishing returns from very high counts. The inverse-document-frequency part **log(|D| / |{d : t ∈ d}|)** penalizes common words: if term **t** appears in every one of the **|D|** documents, the ratio is 1 and **log(1) = 0** wipes out the score entirely. The product is high only when a word is frequent in **d** and rare across **D**.
 
 Using sublinear TF and standard IDF. The score is 0 if the term doesn't appear in the document — common words like "the" get near-zero scores while distinctive terms get high weights.
 
@@ -115,7 +119,9 @@ Using sublinear TF and standard IDF. The score is 0 if the term doesn't appear i
 Cosine similarity measures the angle between two document vectors, ignoring magnitude and focusing purely on directional agreement.
 
 $$\text{sim}(d_1, d_2) = \frac{\mathbf{x}_{d_1} \cdot \mathbf{x}_{d_2}}{\|\mathbf{x}_{d_1}\| \|\mathbf{x}_{d_2}\|}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to measure topic similarity by direction, ignoring document length. The dot product **x_{d1} · x_{d2}** is large when both documents emphasize the same words heavily. Dividing by the product of norms **‖x_{d1}‖ · ‖x_{d2}‖** removes the length effect: a short document and a long document on the same topic end up with cosine near 1, even though their raw word counts differ greatly. The result ranges from 0 (no overlapping terms) to 1 (identical word distributions).
 
 TF-IDF vectors are typically compared with cosine similarity rather than Euclidean distance, because cosine is invariant to document length — two documents on the same topic get a high score even if one is much longer.
 
@@ -124,7 +130,9 @@ TF-IDF vectors are typically compared with cosine similarity rather than Euclide
 This operation scales each document vector to unit length, making all documents comparable regardless of their original magnitude.
 
 $$\hat{\mathbf{x}}_d = \frac{\mathbf{x}_d}{\|\mathbf{x}_d\|_2}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The plain idea is to scale every document vector to unit length so comparisons don't depend on document size. **‖x_d‖₂** is the Euclidean length of the TF-IDF vector. Dividing each entry by that length gives **x̂_d** — a unit vector pointing in the same direction but with total magnitude 1. After normalization, comparing two documents with a plain dot product gives the same answer as cosine similarity, with no extra division needed at query time.
 
 After TF-IDF weighting, L2 normalization ensures each document vector has unit length, making cosine similarity equivalent to dot product and simplifying downstream computations.
 
