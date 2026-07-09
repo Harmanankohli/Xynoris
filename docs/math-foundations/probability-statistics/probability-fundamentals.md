@@ -67,6 +67,17 @@ If $P(A) = 0.3$ and $P(B) = 0.4$, independence implies $P(A \cap B) = 0.12$. Equ
 !!! warning "Independence Does Not Imply Conditional Independence (and Vice Versa)"
     Marginal independence can be destroyed by conditioning, and conditional independence does not imply marginal independence. For example, if $X, Y$ are independent fair coin flips and $Z = X \oplus Y$ (XOR), then $X \perp\!\!\!\perp Y$ but $X \not\!\!{\perp\!\!\!\perp} Y \mid Z$.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    **P(A|B) = P(A∩B) / P(B)** says: "zoom into the world where B has already happened."
+    Imagine the full probability space as a big square. **A** and **B** are two overlapping regions
+    inside it. **P(A∩B)** is the shared overlap — the outcomes where both **A** and **B** occur.
+    **P(B)** is the total area of **B**. Conditional probability **P(A|B)** rescales: it throws
+    away everything outside **B**, then asks what fraction of the remaining **B**-region is also
+    inside **A**. Dividing by **P(B)** is the rescaling step that makes the conditional probability
+    still sum to 1. If **B** and **A** are independent — knowing **B** tells you nothing about
+    **A** — then **P(A∩B) = P(A)·P(B)**, the overlap is exactly proportional, and
+    **P(A|B) = P(A)**: conditioning changes nothing.
+
 ### Bayes' Theorem
 
 **Derivation from first principles.** Starting from the definition of conditional probability:
@@ -95,6 +106,18 @@ $$P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$$
 
 The posterior is proportional to likelihood times prior. The denominator normalizes — it's the probability of the data averaged over all possible parameter values.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Bayes' theorem is just two ways of writing the same overlap, set equal to each other.
+    **P(A|B) = P(A∩B)/P(B)** and **P(B|A) = P(A∩B)/P(A)** both express the overlap **P(A∩B)**
+    — just renormalized by different denominators. Solve both for **P(A∩B)** and equate them:
+    **P(A|B)·P(B) = P(B|A)·P(A)**. Divide through by **P(B)** and you have Bayes' theorem:
+    **P(A|B) = P(B|A)·P(A)/P(B)**. In ML terms: you know **P(D|θ)** (the likelihood —
+    how probable the data is for a given parameter value) and **P(θ)** (the prior — your starting
+    belief). Bayes gives you **P(θ|D)** (the posterior — your updated belief after seeing the data)
+    by flipping the conditioning. The denominator **P(D)** is just the total probability of the
+    observed data, summed over all possible **θ** — a normalizing constant that makes the posterior
+    integrate to 1.
+
 ### Law of Total Probability and Marginalization
 
 If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive), the total probability of $A$ is a weighted average over all possible scenarios:
@@ -110,6 +133,18 @@ $$p(x) = \int p(x, y) \, dy = \int p(x \mid y) \, p(y) \, dy$$
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This is the denominator in Bayes' theorem and is often the hardest quantity to compute.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **P(A) = Σᵢ P(A|Bᵢ)·P(Bᵢ)** says: figure out the overall chance of **A** by imagining all
+    the different routes it can happen through. The **Bᵢ** are the possible "scenarios" — they
+    cover every possibility (they partition the world) and don't overlap. For each scenario **Bᵢ**,
+    ask "if I'm in scenario **Bᵢ**, how likely is **A**?" that's **P(A|Bᵢ)**. Then weight each
+    answer by **P(Bᵢ)** — how likely that scenario is — and sum. In the continuous version
+    **p(x) = ∫ p(x,y) dy**, the same idea applies: summing over every possible value of the
+    hidden variable **y** — integrating it out — leaves just the probability of **x** alone. This
+    "summing out" is called **marginalization**, and the integral appears as the denominator **P(D)**
+    in Bayes' theorem. The reason Bayesian inference is hard is that this integral is usually
+    intractable in high dimensions — which is why we need MCMC and variational inference.
 
 ### Joint, Marginal, and Conditional Distributions
 

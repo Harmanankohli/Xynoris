@@ -52,12 +52,13 @@ $$
 This is a tangent hyperplane — a linear approximation. Gradient descent uses this: stepping to $\mathbf{x}_0 - \eta \nabla f(\mathbf{x}_0)$ minimizes the linear approximation.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    First-order Taylor is the "flat ramp" view of a landscape: standing where you are, you
-    pretend the whole terrain is just a tilted plane matching the slope directly under your
-    feet. **f(x₀)** is your current height, **∇f(x₀)** is that slope arrow, and **(x − x₀)**
-    is how far you step. The approximation says your new height is your old height plus the
-    slope times your step. That ramp is all gradient descent needs: it walks down the ramp's
-    steepest direction, takes a small step, then builds a fresh ramp at the new spot.
+    **f(x) ≈ f(x₀) + ∇f(x₀)ᵀ(x − x₀)** says: wherever you are, pretend the landscape is a
+    tilted flat ramp matching the slope right under your feet. **f(x₀)** is your current height;
+    **∇f(x₀)** is the slope vector at that spot — which direction is uphill and how steep; and
+    **(x − x₀)** is the displacement vector to wherever you're asking about. The dot product
+    **∇f(x₀)ᵀ(x − x₀)** projects your step onto the slope, giving the height change. Gradient
+    descent exploits exactly this ramp: step in the direction **−∇f(x₀)**, which points maximally
+    downhill, take a small step **−η∇f(x₀)**, then rebuild the ramp at the new **x₀** and repeat.
 
 **Second-order Taylor expansion** around $\mathbf{x}_0$ — adds curvature via the Hessian for a better fit:
 
@@ -84,14 +85,15 @@ $$
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Second-order Taylor swaps the flat ramp for a curved bowl, adding a term built from the
-    Hessian **H** — a table recording how the slope itself changes as you move. Positive
-    curvature means the ground steepens as you descend (the bowl bends upward); near-zero
-    curvature means it stays roughly flat. Newton's method uses that bowl to leap straight to
-    the bottom in one step: **x ← x − H⁻¹∇f(x)** means "divide the slope by the curvature, then
-    step that far." It works beautifully when the bowl matches the real terrain, but computing
-    **H⁻¹** is like drawing a full curvature map of every hill and ditch — far too costly when
-    you have millions of parameters.
+    **f(x) ≈ f(x₀) + ∇f(x₀)ᵀΔx + ½ΔxᵀH(x₀)Δx** (where **Δx = x − x₀**) swaps the flat
+    ramp for a curved bowl by adding a quadratic correction term. The Hessian **H** is an
+    **n×n** table of mixed second derivatives: each entry **Hᵢⱼ = ∂²f/∂xᵢ∂xⱼ** records how the
+    slope in direction **i** steepens as you move in direction **j**. If **Hᵢᵢ** is large, the
+    ground curves sharply in that dimension; near zero means nearly flat. The term **½ΔxᵀHΔx**
+    bends the ramp upward in directions of positive curvature. Newton's method reads the bowl
+    exactly and jumps straight to the bottom in one step: **x ← x − H⁻¹∇f(x)**. But computing
+    and inverting **H** costs **O(n²)** memory and **O(n³)** time — completely infeasible when
+    **n** is millions of parameters.
 
 Gradient descent and Newton represent the two extremes of a spectrum — first-order vs. second-order optimization, each with different trade-offs.
 
@@ -166,13 +168,15 @@ $$
 $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The penalty form tacks a "bigness" tax onto the usual loss, dialed by a knob **λ**. With
-    **λ = 0** you only care about fitting the data, so weights can balloon without penalty;
-    crank **λ** up and even moderately large weights get punished hard, pulling them toward
-    zero. That's how Ridge regression fights overfitting — it shrinks every weight, but never
-    fully to zero. Because the tax is squared, a weight of 10 costs 100× what a weight of 1
-    costs, so the optimizer would much rather spread influence across many small weights than
-    let a single giant weight dominate.
+    **min_w L(w) + (λ/2)‖w‖₂²** adds a squared-size tax to the usual loss. The **L(w)** term
+    cares about fitting the data; the **(λ/2)‖w‖₂²** term cares about keeping the weights small
+    — **‖w‖₂² = Σ wᵢ²** is the sum of all squared weights. The knob **λ** controls the tradeoff:
+    at **λ = 0** there is no tax and weights can grow freely; increase **λ** and even modest
+    weights get penalised, pulling them toward zero. The gradient of the penalty term is simply
+    **λw**, so the gradient update gets a shrinkage term: **w ← w − η(∇L(w) + λw)** — Ridge
+    regression in disguise. Because the tax is proportional to **wᵢ²**, a weight of 10 pays 100×
+    the tax of a weight of 1, pushing the optimizer to spread the fit across many small weights
+    rather than let any single large weight dominate.
 
 **Equivalent constrained form:**
 
@@ -193,14 +197,15 @@ $$
 $$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The penalty and constrained forms are two ways to say the same thing. The penalty form
-    adds a tax that grows with the squared weight size, set by **λ**; the constrained form
-    instead says "minimize error, but keep the total squared weight under a budget **t**."
-    They match because every     budget **t** has a corresponding tax **λ** — like "spend at most
-    100 dollars" being the same as "every dollar costs you a penalty." The Lagrangian fuses the two
-    goals with a multiplier **μ**, the shadow price of the budget, and the KKT conditions say
-    the loss gradient must point exactly opposite the constraint gradient — a ball resting
-    against a wall, with the wall pushing back just enough.
+    The penalty form **min_w L(w) + (λ/2)‖w‖₂²** and the constrained form **min_w L(w) s.t.
+    ‖w‖₂² ≤ t** are two sides of the same coin. The penalty form imposes a cost per unit of
+    **‖w‖₂²** with rate **λ**; the constrained form sets a hard cap **t** on total weight size.
+    They give the same optimal **w** because every budget **t** has a matching tax rate **λ** via
+    the KKT multiplier **μ** — the correspondence is **μ = λ/2**, where **μ** is the shadow price
+    of tightening the budget by one unit. Geometrically: the loss contours are ellipses and the
+    constraint is a sphere **‖w‖₂² = t**; the optimum is where a loss contour just kisses the
+    sphere. Shrinking **t** (or raising **λ**) forces that touch point closer to the origin,
+    shrinking all weights proportionally.
 
 At the optimal point, $\mu \geq 0$ acts as the regularization strength. For every $\lambda > 0$ in the penalty form, there exists a $t$ such that the constrained problem has the same solution (and vice versa) — this is a consequence of strong duality holding for convex problems, or more generally by the correspondence $\mu = \lambda / 2$.
 

@@ -62,13 +62,14 @@ $$
 **Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **Forward mode** answers one narrow question: "how does *this one* input nudge the output?"
-    Picture a secret recipe that turns ingredients into a single score. Forward mode tests
-    ingredients one at a time — add a pinch of flour, note how the score moves, reset, then test
-    the sugar, then the butter — and each test yields one sensitivity number. The catch is you
-    must re-run the whole recipe from scratch for every ingredient. A recipe with a million
-    ingredients (like a big neural network) would mean baking a million separate cakes just to
-    measure each one's effect, which is why forward mode is impractical for training.
+    **Forward mode** carries a **tangent** **ẋᵢ = ∂vᵢ/∂x** alongside each node's value **vᵢ**,
+    tracking how much every intermediate result moves when a single chosen input **x** is nudged.
+    At each node the tangent updates by the same chain rule as the value:
+    **ẋᵢ = (∂f/∂vⱼ)·ẋⱼ + (∂f/∂vₖ)·ẋₖ** — sum up how much each parent's change feeds into this
+    node. After one forward pass you get **ẋ_L = ∂L/∂x** for that single **x**, but nothing else.
+    To get gradients for every parameter you must reset the chosen **x** and re-run the whole pass
+    for each one — with a million parameters that means a million forward passes, which is why
+    forward mode is impractical for training neural networks.
 
 **When to use**: Forward mode is efficient when $n$ (inputs) is small and $m$ (outputs) is large — e.g., Jacobian computation for ODEs.
 
@@ -91,13 +92,15 @@ $$
 **Why reverse mode is preferred for neural networks**: Neural networks have scalar loss ($m = 1$) but millions of parameters ($n \gg 1$). Reverse mode gives all $n$ gradients in one pass. Forward mode would need $n$ passes.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **Reverse mode** flips the script: instead of testing each input separately, it starts from
-    the final score and asks "what made it this big?" Working backward, every operation reports
-    how much it contributed and passes that blame to the steps before it. One backward pass
-    delivers the sensitivity of *every* input at once — whether there are 10 dials or 10 million.
-    That single pass costs about the same time as one forward run, which is exactly why training
-    neural networks is feasible: you solve the whole "who's responsible" case in one evening
-    instead of re-investigating a million separate suspects.
+    **Reverse mode** gives every node an **adjoint** **v̄ᵢ = ∂L/∂vᵢ** — how much the final loss
+    **L** moves when node **vᵢ** moves. The backward pass starts by seeding **v̄_L = 1** (the
+    loss is perfectly sensitive to itself) and then walks backward through the graph. At each step,
+    a parent node **vⱼ** collects credit from every child **vᵢ** that used it:
+    **v̄ⱼ += (∂vᵢ/∂vⱼ) · v̄ᵢ** — multiply the local derivative by the child's adjoint and
+    accumulate. After one backward pass every leaf has its adjoint, giving **∂L/∂x** for *all*
+    parameters at once. The cost is one backward pass ≈ one forward pass, regardless of how many
+    parameters there are — which is exactly why training networks with millions of weights is
+    feasible.
 
 | Mode | Passes needed | Best when |
 |------|--------------|-----------|
@@ -151,14 +154,14 @@ $$
 All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The table above is one full pass for a tiny recipe with three dials: **x** (pedal effort),
-    **w** (gear ratio), and **b** (a flat bonus). The forward pass just computes the score from
-    the current settings; the backward pass then runs in reverse to assign blame. **∂L/∂b = 14**
-    says turning the bonus dial moves the score 14 units per turn; **∂L/∂w = 28** is bigger
-    because the gear ratio's effect passes through two steps; **∂L/∂x = 42** is biggest of all
-    because pedal effort flows through three multiplications. Those three numbers tell you
-    precisely which dial to turn and by how much — and a real network does this for millions of
-    dials simultaneously in a single backward pass.
+    Read the backward-pass table as adjoint **v̄ᵢ = ∂L/∂vᵢ** flowing from the loss downward.
+    **v̄₆ = 1** seeds the pass (loss is perfectly sensitive to itself). **v̄₅ = 14** because
+    squaring a value of 7 has local slope **2·7 = 14**, and **14 × 1 = 14**. Both **b** and **v₃**
+    feed into the add node with slope 1, so they inherit the same adjoint: **v̄₄ = v̄₃ = 14**.
+    At the multiply node, **w** contributed **x = 2** to **v₃**, so **v̄_w = 14 × 2 = 28**; **x**
+    contributed **w = 3**, so **v̄_x = 14 × 3 = 42**. These adjoints *are* the gradients —
+    **∂L/∂x = 42**, **∂L/∂w = 28**, **∂L/∂b = 14** — and the same single backward sweep
+    delivers all of them simultaneously no matter how many parameters the network has.
 
 ### Complexity of Backpropagation
 

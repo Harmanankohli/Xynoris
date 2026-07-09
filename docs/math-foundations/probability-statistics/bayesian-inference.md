@@ -138,16 +138,17 @@ Run the numbers: prior $\mu \sim \mathcal{N}(0, 4)$, 10 data points with mean 2,
 **Precision** (inverse variance) adds: posterior precision = prior precision + $n \times$ data precision. This is the "information accumulation" view — each observation contributes $1/\sigma^2$ of information.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine measuring a child's height with a somewhat bendy ruler. Your prior guess
-    is a height but you are not very sure — a wide window of uncertainty. You then
-    take several measurements with a more precise tool whose uncertainty is smaller.
-    The update formula says: convert both uncertainties into sharpness scores (one
-    divided by the squared uncertainty), add them up, and convert back. Posterior
-    sharpness equals prior sharpness plus data sharpness. The updated guess is then
-    a weighted average: trust the prior more when your ruler is crummy and trust
-    the data more when you took many good measurements. Each measurement adds a
-    fixed amount of sharpness, which is why ten measurements sharpen the estimate
-    ten times more than one.
+    The two update formulas are the whole story: **1/τ_n² = 1/τ₀² + n/σ²** and
+    **μ_n = τ_n²(μ₀/τ₀² + nẋ̄/σ²)**.
+    The first formula works in "precision" (sharpness = 1/variance): **1/τ₀²** is how
+    sharply the prior pins down **μ**, and **n/σ²** is how much information **n** data points
+    provide (each observation worth **1/σ²** of precision). Adding them gives posterior
+    precision **1/τ_n²** — more data means a narrower posterior regardless of what the
+    data says. The second formula computes the posterior mean as a precision-weighted average
+    of the prior guess **μ₀/τ₀²** and the data's push **nẋ̄/σ²**, then re-scales by **τ_n²**
+    to convert back to mean units. When **n** is large, the **nẋ̄/σ²** term dominates and
+    **μ_n ≈ ẋ̄**; when **n = 0**, **μ_n = μ₀** exactly — the posterior collapses to the
+    prior.
 
 #### Dirichlet-Multinomial
 

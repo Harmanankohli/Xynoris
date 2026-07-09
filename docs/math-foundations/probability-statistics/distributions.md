@@ -182,14 +182,16 @@ where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\S
 For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lies within $[-1, 1]$, 95% within $[-2, 2]$, and 99.7% within $[-3, 3]$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Most real quantities cluster around a typical value and thin out toward the extremes — that bell
-    shape is the Gaussian. Picture a class graded on a curve: most scores sit near the middle, few at
-    the extremes. The formula has two dials: the centre **μ** (where the hump sits — the average)
-    and the spread **σ²** (how wide the bell is). A small **σ²** means scores are similar,
-    so the bell is tall and narrow; a large **σ²** means they are scattered, so it is short and
-    wide. The multivariate version extends this to several subjects at once: instead of a bell along one
-    number line, it is a bell over a whole space, and the spread dial becomes the matrix **Σ**
-    describing how each subject relates to the others.
+    **N(x|μ, σ²) = (1/√(2πσ²)) exp(−(x−μ)²/(2σ²))** has three parts. The exponent
+    **(x−μ)²/(2σ²)** is the key: it measures how many "standard spreads" **x** sits from the
+    center **μ** — close to **μ** gives a small number, so the density **exp(−small)** stays
+    near 1 (high probability); far from **μ** gives a large number, so **exp(−large) ≈ 0** (low
+    probability). The **σ²** in the denominator controls how fast the exponent grows: small **σ²**
+    means the exponent blows up quickly (narrow bell), large **σ²** means it grows slowly (wide
+    bell). The prefactor **1/√(2πσ²)** just makes everything integrate to 1. In the multivariate
+    case **N(x|μ, Σ)**, the single ratio **(x−μ)²/σ²** becomes the Mahalanobis distance
+    **(x−μ)ᵀΣ⁻¹(x−μ)**, which accounts for different spreads and correlations across all
+    **d** dimensions via the covariance matrix **Σ**.
 
 #### Uniform
 
@@ -304,13 +306,16 @@ $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x)
 **Why it matters**: Exponential family distributions have conjugate priors, admit natural sufficient statistics, and yield convex log-likelihoods — making estimation tractable.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The exponential family is one shared skeleton that many distributions plug into.
-    The general formula has three jobs: a base piece **h(x)** that stays fixed for a given family, a set
-    of dials **η** (the natural parameters) you tune to set the shape, and a normaliser **A(η)** that
-    keeps total probability from blowing up. Bernoulli, Gaussian, and Poisson all use this same skeleton
-    — just different dial settings. The payoff: once a distribution fits this frame, you get automatic
-    recipes for updating it with data, for the summary numbers **T(x)** that capture everything important,
-    and for a smooth, convex search over the dials.
+    **p(x|η) = h(x) exp(ηᵀT(x) − A(η))** gives every distribution in the family the same
+    four-piece skeleton. **h(x)** is the base measure — a fixed function of **x** that doesn't
+    depend on the parameters (for Gaussian it's the constant prefactor). **T(x)** is the
+    sufficient statistic — the only function of **x** that the parameters **η** interact with
+    (for Gaussian it's **[x, x²]**). **η** (eta) are the natural parameters — the dials you tune
+    to shift and reshape the distribution (for Gaussian they encode **μ/σ²** and **−1/(2σ²)**).
+    **A(η)** is the log-partition function — the "budget book" that tracks how much probability the
+    distribution uses so everything integrates to 1. The magical payoff: **∇A(η) = E[T(x)]**, so
+    the gradient of the log-partition function *is* the expected sufficient statistics — which
+    makes MLE and variational inference tractable for any member of the family.
 
 ### Moments
 
@@ -334,14 +339,16 @@ $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \q
 where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine mixing scoops from bags of very differently shaped sand.
-    One bag has mostly big grains, another mostly tiny, a third a weird mix — yet the average grain
-    size of each mixed scoop lands on a bell curve centred on the true overall average. The CLT says this
-    always happens: average enough independent scoops and the result looks Gaussian, no matter how strange
-    each original bag was. The formula standardises that average by subtracting the true mean **μ** and
-    dividing by **σ/√n**, so you can compare across scales. This is why bell curves appear
-    everywhere — test scores, measurement errors, and the averages inside machine-learning estimators
-    all smooth out into a Gaussian.
+    **( X̄_n − μ ) / (σ/√n) → N(0,1)** has two moving parts. **X̄_n − μ** centers the sample
+    mean: it measures how far the average of **n** draws sits from the true mean **μ**. Dividing by
+    **σ/√n** scales it: **σ** is the per-observation spread, and the **1/√n** factor captures that
+    averaging **n** items shrinks the spread — double the sample size and the uncertainty drops by
+    **1/√2**, not by **1/2**. The result after scaling is a standard **N(0,1)** regardless of what
+    distribution each **Xᵢ** comes from (as long as variance is finite). That's the magic: all the
+    weirdness of the original distribution washes out when you average enough of them, leaving only
+    the bell curve. Every confidence interval and t-test in statistics relies on this — and it's
+    why batch normalization in neural networks works by pushing activations toward a **N(0,1)**-like
+    shape.
 
 **Implications for ML**:
 - Justifies Gaussian assumptions for averages and estimators
