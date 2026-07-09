@@ -90,7 +90,7 @@ $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, \ldots, r_G\})}{\text{std}(\{r_1, \
 That's it. The group mean is the baseline. No value network needed.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The trick is to grade an answer by its siblings, not in isolation. For each prompt we sample **G** completions from the current policy and give each a reward **r_i**. The advantage then subtracts the group's mean from **r_i** and divides by the group's spread, so a 9 among siblings averaging 5 gets a strong positive nudge while a 3 gets pushed down. Because the baseline is just the group itself, there's no value network to train — cheaper, more stable, and it adapts to how hard each prompt is.
+    Instead of grading each answer in isolation, grade it relative to its siblings. For each prompt, generate a group of answers (say 8) and score each one. The advantage for any given answer = (its reward − the group's average) ÷ the group's spread. An answer scoring 9 when the group average is 5 gets a strong positive push; an answer scoring 3 gets pushed down. The baseline is always the current group — so if this prompt is hard and everyone scores low, even a score of 4 might be a "good" answer relative to siblings averaging 2. No separate value network to train; just compare answers within each group.
 
 ### The Full GRPO Loss
 
@@ -109,7 +109,7 @@ where:
 The KL term prevents the policy from drifting too far from the reference model, maintaining language quality and preventing collapse.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    This loss lets the model improve while holding on to two guardrails. The clipping term caps how far the new policy can stray from the old one on any single token, so one bad step can't wreck everything. The **KL** penalty pulls the whole policy back toward a frozen reference **π_ref**, keeping it from drifting into gibberish. Layered on top, the group-relative advantage from before decides which tweaks survive: a change that beats the group average is kept, one that does worse is discouraged. Together the guardrails let the model explore safely instead of lurching into nonsense.
+    The GRPO loss has two safety guardrails. First: clipping limits how far the model can shift its probabilities in one step — so a single bad batch can't make the model lurch wildly. Second: a KL penalty measures how far the model has drifted from the original frozen reference model and pulls it back if it strays too far (preventing collapse into nonsense). On top of these guardrails, the group-relative advantage score from the previous step decides the direction of updates: answers that beat the group average get reinforced, those that fall below get reduced. The result: safe, stable exploration.
 
 ### Token-Level Decomposition
 
@@ -186,7 +186,7 @@ The simplest and most effective for math/code:
 $$r(x, y) = \begin{cases} 1 & \text{if answer}(y) = \text{gold}(x) \\ 0 & \text{otherwise} \end{cases}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Pay only for a fully correct final answer — nothing else counts. If the model's output matches the gold, say it writes '42' and the key says '42', it gets **r = 1**; anything else gets **r = 0**. That's the binary verifiable reward: harsh but unarguable, with no subjective grading and no way to game the judge. The catch is that nine correct steps with one wrong final move still score zero, so it only works where answers are objectively checkable.
+    The binary verifiable reward is brutally simple: get the final answer exactly right and score 1; everything else scores 0. No partial credit, no style points, no subjective judgment. If the model writes "42" and the answer is "42" — reward. If the model writes "43" or even "42.0" — no reward. This is harsh but unchallengeable: the verifier can't be tricked by clever-sounding reasoning. The catch is that nine perfect reasoning steps followed by one wrong conclusion still scores zero — which is why this only works cleanly for tasks with objectively verifiable answers like math and code.
 
 **Pros**: No reward model training, no reward hacking (hard to game a binary signal), perfectly consistent.
 **Cons**: Only works for domains with objective answers. No credit for "almost correct" reasoning.

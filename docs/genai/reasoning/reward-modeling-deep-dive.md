@@ -32,7 +32,7 @@ $$\mathcal{L}_{\text{BT}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left
 where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This pushes the reward of the preferred completion above the dispreferred one.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    To learn what people prefer, you only need to show a scorer two answers and say which is better. We give it a preferred answer **y_w** and a dispreferred one **y_l**, and ask it to score each as **r(x, y_w)** and **r(x, y_l)**. The Bradley-Terry loss compares that gap, runs it through the sigmoid **σ**, and rewards the model for ranking **y_w** above **y_l**. When the order is already right the loss is near zero; when it's flipped the loss grows and training fixes it. Enough pairs later, the scorer behaves like a human grader.
+    Training a reward model is as simple as showing it two answers and saying which is better. The model assigns a score to the preferred answer and a score to the dispreferred one. The Bradley-Terry loss takes the difference between those scores, passes it through a sigmoid (which converts any number to a 0–1 probability), and penalizes the model whenever the preferred answer scores lower. When the ranking is already correct the loss is near zero; when it's wrong the loss spikes and training corrects it. After seeing enough pairs, the model has internalized human preferences and can grade new answers on its own.
 
 **Advantages**:
 - Simple to implement and train
@@ -87,7 +87,7 @@ The bottleneck for PRMs is label cost. Step-level human annotation is 10-100x mo
 $$r(t_i) = \frac{\#\{\text{rollouts from }t_i\text{ that reach correct answer}\}}{\#\{\text{total rollouts from }t_i\}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Instead of paying a human to grade every step, let the model grade itself by finishing the work many times. Stand at a step and let the model complete the solution, say, 20 times; if 14 reach the right answer, that step scores **r(t_i) = 14/20 = 0.7**. Repeat for every step: steps where most rollouts succeed score high, those where most fail score low. That's Math-shepherd — the success rate across many rollouts becomes the label, giving step-by-step supervision with no human in the loop.
+    Instead of a human grading every reasoning step, let the model grade itself by completing the work many times. At each step, generate the solution 20 times from that point and count how many reach the right answer. If 14 of 20 succeed, that step gets a score of 0.7. If only 3 of 20 succeed, that step scores 0.15 — it was a bad move. Repeat this for every step across many problems. The resulting scores give per-step supervision without any human labels. This is the Math-Shepherd approach: completion success rate as an automatic quality signal.
 
 **MCTS for PRM training**: Use Monte Carlo Tree Search to explore the solution space. Each node is a reasoning step. The value of a node is estimated from the win rate of rollouts through that node. The tree structure naturally generates step-level supervision — any node with low value is a "bad step."
 
@@ -108,7 +108,7 @@ $$N_{\text{gen}} \approx c \cdot k \ll c \cdot n = N_{\text{disc}}$$
 where $c$ is a constant (samples per concept). In practice, ThinkPRM achieves comparable step-level accuracy to discriminative PRMs with **10-50x fewer labels**.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The win is learning error categories instead of memorizing individual steps. A discriminative PRM is a stamp that marks each step 'right' or 'wrong,' so it needs an example of every single step type. A generative PRM instead writes out why a step fails — 'you divided by zero here' — then scores it, so it learns reusable concepts. The formula **N_gen ≈ c · k** says it all: instead of labeling every one of the **n** steps, the model only learns the **k** distinct error types (times a constant **c**), so far fewer labels cover the same ground. That is why generative PRMs can match discriminative ones with 10–50x less data.
+    A discriminative process reward model stamps each step as "right" or "wrong" — it memorizes examples of correct and incorrect steps. A generative PRM instead writes out why a step fails ("you divided by zero here") and then scores it. The key difference: a generative PRM learns reusable error categories rather than memorizing individual examples. This means it needs far fewer labeled examples to reach the same performance — because there are only a handful of distinct error types (dividing by zero, arithmetic mistakes, wrong assumption), even though there are millions of unique steps. That's the 10-50× data efficiency gain.
 
 ### Verifiable Process Reward Models
 
@@ -138,7 +138,7 @@ Building a reward model isn't a one-shot event. In production, it follows a life
 $$r_{\text{cal}}(x) = \frac{1}{1 + \exp(-\alpha r(x) + \beta)}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A reward model's raw scores are usually miscalibrated, so a '0.8' doesn't really mean 80% correct — the same way a thermometer that reads 5 degrees high is useless until fixed. Calibration rescales those scores so confidence matches reality: we look back at past cases and check, when the model said 80%, was it actually right 80% of the time? The formula **r_cal** applies a stretch-and-shift set by **α** and **β** so '80% confident' truly means 80%. Search and RL trust these scores, so a faulty thermometer leads the whole system astray.
+    A raw reward score of 0.8 doesn't necessarily mean 80% chance of being correct — it's like a thermometer that reads consistently 5° high. Calibration fixes this by looking back at past predictions and asking: "when the model said 0.8, what fraction of those cases were actually correct?" If it was only 60%, the model is overconfident. Calibration fits a simple rescaling function (a stretch and shift) to correct the mapping, so that a calibrated 0.8 truly means 80% correct. Since downstream search and RL algorithms use these scores to make decisions, a miscalibrated reward model silently poisons the whole system.
 
 Fit $\alpha$ and $\beta$ on a held-out validation set.
 4. **Overoptimization detection**: As RL training progresses, the policy learns to exploit the reward model. Track the gap between the reward model's scores and actual correctness on a held-out evaluation set. When the gap widens, it's time to refresh.

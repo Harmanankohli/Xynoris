@@ -97,7 +97,7 @@ $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_
 - **Cons**: VQ-VAE compression loses detail. Images look "tokenized" — fine textures, sharp edges, and small details are degraded.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The discrete-token approach turns a picture into a string of choices, just like words. Picture the image as a grid of tiny tiles, where each tile must be picked from a fixed box of colors — the **VQ-VAE codebook** of size **V**. The model fills the grid tile by tile, exactly as it writes words one at a time, so the same machinery handles text and images. The catch is that each tile is limited to those fixed colors, so fine details like hair strands or small text blur out — it literally runs out of options.
+    The discrete-token approach turns a picture into a string of choices, just like words. Picture the image as a grid of tiny tiles, where each tile must be picked from a fixed box of colors — the VQ-VAE codebook (a limited palette of visual patterns). The model fills the grid tile by tile, exactly as it writes words one at a time, so the same machinery handles text and images. The catch is that each tile is limited to those fixed colors, so fine details like hair strands or small text blur out — it literally runs out of options.
 
 **Diffusion/flow-matching approach (NExT-OMNI-style)**:
 
@@ -109,7 +109,7 @@ $$x_0 = \text{Diffusion}_{\text{decode}}(x_T, \text{cond}) \quad \text{where } x
 - **Cons**: Requires a separate (often large) decoder network. Multiple denoising steps (25-50) means slower generation. The LLM's hidden states must be aligned to the diffusion model's conditioning — a non-trivial training challenge.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The diffusion approach starts from pure static and cleans it into a photo. Instead of placing fixed tiles, it begins with a screen full of noise **x_T** and repeatedly 'removes a bit of fuzz' until a sharp image appears, guided by the brain's understanding of your request. The **diffusion decoder** takes more rounds (25-50) than tiling, but looks photorealistic because it is not limited to a fixed palette. That trade-off is why diffusion wins on quality while tokens win on speed.
+    The diffusion approach starts from pure static and cleans it into a photo. Instead of placing fixed tiles, it begins with a screen full of random noise and repeatedly "removes a bit of fuzz" until a sharp image appears, guided by the model's understanding of your request. The diffusion decoder takes more rounds (25-50) than tiling, but looks photorealistic because it is not limited to a fixed palette. That trade-off is why diffusion wins on quality while tokens win on speed.
 
 **Winner (for now)**: Diffusion for quality-critical applications; discrete tokens for latency-critical or unified-vocabulary applications.
 

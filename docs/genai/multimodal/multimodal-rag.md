@@ -69,7 +69,7 @@ The late interaction score sums the maximum similarity between each query token 
 **Why this works**: Instead of compressing a whole page into one vector (losing fine details), each patch retains its local information. The query "Q3 revenue" can match the specific patch containing that number in a table, even if the page also contains charts, logos, and other text.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    ColPali keeps every patch of a page as its own searchable token instead of squishing the page into one number. Picture a document page as a grid of tiny stickers; **ColPali** leaves each sticker separate rather than averaging them away. When you search 'Q3 revenue,' every word of your query (each token **q_i**) scans all page stickers (patches **d_j**) and finds its best match; those matches are summed into the final score. So the system can pinpoint the exact corner of the page that answers you, even when the rest is logos and charts.
+    ColPali keeps every patch of a page as its own searchable token instead of squishing the page into one number. Picture a document page as a grid of tiny stickers; ColPali leaves each sticker separate rather than averaging them away. When you search 'Q3 revenue,' every word of your query scans all page stickers (each small patch of the page) and finds its best match; those matches are summed into the final score. So the system can pinpoint the exact corner of the page that answers you, even when the rest is logos and charts.
 
 ```mermaid
 flowchart TD

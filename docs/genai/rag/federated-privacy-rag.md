@@ -105,7 +105,7 @@ $$\mathbf{e}' = \mathbf{e} + \mathcal{N}(0, \sigma^2 \cdot I)$$
 Add isotropic Gaussian noise to the embedding vector before indexing. The privacy budget $\epsilon$ determines the noise scale.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Differential privacy for embeddings hides a document while still letting search find it. Picture writing your secret recipe and, before storing it, sprinkling a little confetti over each word — enough that a spy can't read the exact ingredients, but you can still tell what the recipe is. That is exactly what we do to the embedding vector **e**: add a small, carefully measured amount of random noise drawn from **N(0, σ²·I)**. The **privacy budget ε** sets how much confetti to add — less ε means stronger privacy but a fuzzier search.
+    Differential privacy for embeddings hides a document while still letting search find it. Picture writing your secret recipe and, before storing it, sprinkling a little confetti over each word — enough that a spy can't read the exact ingredients, but you can still tell what the recipe is. That is exactly what we do to each embedding vector: add a small, carefully measured amount of random Gaussian noise. The privacy budget sets how much confetti to add — a smaller budget means stronger privacy but a fuzzier search.
 
 | Symbol | Meaning |
 |---|---|

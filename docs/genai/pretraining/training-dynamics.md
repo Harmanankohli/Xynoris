@@ -85,7 +85,7 @@ $$\eta_t = \eta_{\text{min}} + \frac{1}{2}(\eta_{\text{max}} - \eta_{\text{min}}
 where $\eta_{\text{max}}$ is peak LR, $\eta_{\text{min}}$ is minimum LR (typically $\eta_{\text{max}}/10$), $T_w$ is warmup steps, and $T$ is total steps.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The idea is to learn fast early, then ease off gently instead of slamming the brakes. During warmup (the first ~2,000 steps) the learning rate climbs from zero up to its peak **η_max**, because early weights are random and gradients are noisy. After that, cosine decay glides it down on a smooth curve rather than dropping sharply, following **η_t**. The flat floor **η_min** keeps the model from fully stopping before training ends. Big steps early make the bulk of the progress; tiny steps near the end fine-tune without overshooting.
+    Think of the learning rate as how big a step the model takes each time it updates its weights. Early in training, weights are random and gradients are noisy, so you start with tiny steps and ramp up gradually — that's the warmup phase (first ~2,000 steps). After hitting the peak learning rate, you let it coast down on a smooth cosine curve rather than cutting it abruptly. A minimum floor (usually 10% of peak) keeps the model taking at least small steps until the very end. Large steps early = rapid rough learning; tiny steps late = careful fine-tuning without overshooting.
 
 **Why cosine over linear decay?** Cosine spends more time at higher LRs in the middle of training (where most learning happens) and decays faster near the end. Empirically matches the loss curve's shape better than linear decay.
 
@@ -106,7 +106,7 @@ $$\hat{g} = g \cdot \frac{\text{max\_norm}}{\max(\|g\|, \text{max\_norm})}$$
 where $\|g\|$ is the global gradient norm (across all parameters and all GPUs). If $\|g\| \leq \text{max\_norm}$, gradients are unchanged. Otherwise, they're scaled down proportionally.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Gradient clipping is a safety limiter that stops one bad signal from blowing up the whole system. Picture an orchestra where each musician adjusts volume by feedback, and occasionally one hits a wrong note and cranks to maximum. The limiter kicks in: if the total volume exceeds **max_norm**, every musician's volume scales down proportionally so the whole stays safe. The formula **max_norm / max(‖g‖, max_norm)** is that knob — when the gradient is small it stays at 100%, when too large it shrinks everything. This keeps a single bad batch from destroying hours of training.
+    Gradient clipping is a safety valve: it limits how large a single training update can be. Picture an orchestra where each musician adjusts volume based on feedback, but occasionally one hits a wrong note and cranks all the way up. The limiter kicks in: if the total gradient vector's length exceeds a threshold, every component gets scaled down proportionally so the whole update fits under the limit. When the gradient is already small, nothing changes. When it's dangerously large, everything shrinks together by the same factor. This stops one bad batch from overwriting hours of training progress.
 
 **Typical threshold:** 1.0 (standard for most LLM training). Some models use 0.5 or 2.0.
 
@@ -163,7 +163,7 @@ $$\mathcal{L}_z = \alpha \cdot \log^2\left(\sum_i \exp(z_i)\right)$$
 where $z_i$ are the output logits and $\alpha$ is a small coefficient (typically $10^{-4}$). This encourages the model to keep logits small, preventing the softmax from saturating and the cross-entropy loss from becoming numerically unstable.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Z-loss caps the model's total 'loudness' so over-confident predictions don't destabilize training. Picture a group voting where everyone shouts at different volumes and the mic clips. Z-loss is a limiter on the model's raw predictions (the logits **z_i**): it penalizes the log-sum-exp of all logits, a measure of how extreme the loudest predictions are. If the model makes very confident predictions (huge logits), Z-loss adds a penalty, keeping the softmax smooth and stable. The coefficient **α = 10⁻⁴** is tiny — just enough to nudge without interfering with the main loss.
+    Z-loss limits how extreme the model's raw prediction scores (logits) can get. When one word's score is astronomically high relative to others, softmax collapses to near-certain confidence — which is unstable during training. Z-loss adds a tiny penalty that grows when any logit gets too large, nudging the model to keep scores in a reasonable range. The coefficient is very small (0.0001), so it barely affects what the model learns — it just prevents the softmax distribution from collapsing into single-token overconfidence that can cascade into training instability.
 
 **Used by:** PaLM, UL2. Adding Z-loss increased training stability significantly in PaLM's 540B training run.
 
@@ -178,7 +178,7 @@ $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) = \left(\frac{D_c}{D}
 where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), and $\alpha_N \approx 0.076$, $\alpha_D \approx 0.095$, $\alpha_C \approx 0.050$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Scaling laws say bigger models, more data, and longer training all lower loss — but each with shrinking returns. Picture upgrading a student: a bigger brain (parameters **N**), more textbooks (data **D**), or longer study (compute **C**). The laws formalize this so each investment buys a predictable, ever-smaller improvement — doubling parameters drops loss by a fixed factor, for example. The formulas map exactly how much better the model gets per unit spent, letting researchers predict, before spending millions, whether to buy a bigger model, more data, or more time.
+    Scaling laws describe how predictably model quality improves as you invest more resources. Three levers: number of parameters (bigger brain), amount of training data (more textbooks), and total compute (study time). Each follows a power-law curve — doubling any one of them drops loss by a consistent fraction. The key insight is that the relationship is predictable enough to extrapolate: researchers can measure a small model's behavior and accurately predict how much better a model 10× larger would be, before spending the compute to train it. This lets teams decide whether to scale parameters, data, or both.
 
 **Kaplan's conclusion:** For a fixed compute budget, scale parameters more than data. A 10× compute increase should go mostly to bigger models.
 
@@ -189,7 +189,7 @@ $$N_{\text{opt}} \propto C^{0.5}, \quad D_{\text{opt}} \propto C^{0.5}$$
 **Chinchilla's conclusion:** Parameters and data should scale *equally*. The optimal model for a given compute budget has 20× fewer parameters than Kaplan suggested but is trained on 20× more data.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Chinchilla's correction is to split the compute budget equally between model size and data. Picture having 100 to spend on a student's education — a bigger brain (parameters) or more textbooks (data). Kaplan's old rule spent 90% on the brain and 10% on books; Chinchilla proved the 50/50 split works better. So with a given budget you train a 70B model on 1.4T tokens — the sweet spot. The equal split **N ∝ C^0.5**, **D ∝ C^0.5** means each budget doubling makes the model √2 bigger and shows it √2 more data.
+    Chinchilla's insight: spend your compute budget equally on model size and training data. The earlier "Kaplan" rule said spend mostly on bigger models — 90% brain, 10% textbooks. DeepMind showed this was wrong: the 50/50 split beats it. For a given compute budget, you get optimal performance by training a smaller model on more data, not a giant model on less. The practical upshot: a 70B model trained on 1.4 trillion tokens (20 tokens per parameter) beats a 280B model trained on 300B tokens at the same compute cost.
 
 | Model | Params | Tokens | Tokens/Param | Regime |
 |-------|--------|--------|-------------|--------|

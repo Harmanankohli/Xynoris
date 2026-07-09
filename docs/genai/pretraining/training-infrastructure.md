@@ -226,7 +226,7 @@ $$\text{Cost} = \frac{6 \times N \times D}{\text{FLOPS}_{\text{GPU}} \times T_{\
 where $N$ is parameters, $D$ is tokens, $T_{\text{util}}$ is MFU (typically 30-50%), and the factor of 6 accounts for forward + backward + parameter update.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Training cost is just total work divided by total throughput, times price. Picture renting a fleet of delivery trucks to move a mountain of packages. The mountain is **6 × N × D** — total work, where **N** is items per box (parameters) and **D** is boxes to move (training tokens); the 6 covers the three passes per box (forward, backward, update). Each truck moves **FLOPS_GPU** items per hour but only at **T_util** efficiency (say 40% — idle time, comms, breaks). With **N_GPU** trucks in parallel you divide the work by combined throughput, then multiply by the hourly price. That's why a 405B model costs 60–100M: the mountain is enormous.
+    Training cost is total compute divided by total throughput, multiplied by price per hour. The total compute is 6 × (number of parameters) × (number of training tokens) — the "6" accounts for three passes per token (forward, backward, optimizer update), each touching every parameter. The throughput is GPU count × GPU speed × utilization efficiency (typically 30–50% because GPUs spend time waiting for communication and data). Divide total work by combined throughput to get training time; multiply by GPU hourly cost to get total price. A 405B model on 15T tokens is such a huge mountain of work that even thousands of GPUs take months and cost tens of millions of dollars.
 
 ## Key Equations
 
@@ -237,7 +237,7 @@ $$\text{MFU} = \frac{6 \cdot N \cdot D}{T \cdot N_{\text{GPU}} \cdot \text{PeakF
 where $N$ is parameters, $D$ is tokens processed in time $T$, and the factor 6 comes from each token requiring ~6 FLOPs per parameter (2 for forward, 4 for backward). Typical MFU: 30-50% for large-scale training.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    MFU is the fraction of theoretical peak compute your training actually uses. Picture a factory with 1,000 machines each rated 1,000 widgets/hour — a theoretical 1,000,000/hour. In reality it makes 400,000, because machines idle during shift changes, wait for parts, or break. MFU (Model FLOPs Utilization) is actual over theoretical. The numerator **6·N·D** is useful work (each of **N** parameters touched 6 times per token across **D** tokens); the denominator **T · N_GPU · PeakFLOPS** is the perfect-world max. An MFU of 40% means 60% of GPU time is wasted on communication, sync, or idle waits — higher is better.
+    MFU (Model FLOPs Utilization) is what fraction of the GPU's theoretical maximum compute you're actually using. A factory with 1,000 machines rated at 1,000 widgets/hour theoretically makes 1 million widgets/hour; in practice it makes 400,000 because machines sit idle waiting for parts or handoffs. MFU = actual throughput ÷ peak theoretical throughput. For training: actual throughput = total compute done (6 × parameters × tokens trained) ÷ wall-clock time; peak = GPU count × peak FLOPS per GPU. An MFU of 40% means 60% of GPU cycles are spent waiting — on communication between GPUs, data loading, or synchronization barriers.
 
 **Communication volume for all-reduce (DP):**
 
@@ -253,7 +253,7 @@ $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
 where $p$ is the number of pipeline stages and $m$ is the number of micro-batches. With $m \gg p$, the bubble becomes negligible.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A pipeline wastes time at its two ends unless it's kept full, and that idle gap is the bubble. Think of a car assembly line with **p** stations — engine, body, paint, inspection. At the start, station 1 works while 2–4 idle; at the end, station 4 works while the others wait. The formula gives the wasted-time fraction **(p−1)/(m+p−1)**. With 4 stations and 4 cars the bubble is 3/7 (~43%); with 32 cars it drops to 3/35 (~8.6%). The fix is to keep the line full by sending many micro-batches (**m ≫ p**) through at once — more cars means less idle time at the ends.
+    A pipeline assembly line is idle at its ends: the first station works while the rest wait for work to arrive; the last station works while the others wait for it to finish. That idle gap is the "bubble." The bubble fraction is (pipeline stages − 1) ÷ (micro-batches + stages − 1). With 4 stages and only 4 micro-batches, the bubble is 3/7 = 43% wasted time. With 32 micro-batches, it's 3/35 = 8.6%. The fix: flood the pipeline with many small batches so stations are always busy. The more micro-batches you send through, the smaller the idle fraction at the ends.
 
 ## Code Implementation
 

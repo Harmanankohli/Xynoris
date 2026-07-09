@@ -83,7 +83,7 @@ The training objective is simply:
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, \mathbf{x}_0, \mathbf{x}_1} \left[ \| \mathbf{v}_\theta(\mathbf{x}_t, t) - (\mathbf{x}_1 - \mathbf{x}_0) \|^2 \right]$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Flow matching teaches a model a single fixed direction from noise to a real video. Picture a handful of TV static and a finished stack of movie frames: the model draws an invisible straight line between them and learns the **velocity v** that travels it — 'move from the noise **x_0** toward the video frame **x_1** as fast as possible.' Because that line is straight, a few big leaps reach the goal instead of hundreds of tiny steps. This is exactly why flow matching samples video far faster than DDPM-style noise prediction.
+    Flow matching teaches a model a single fixed direction from noise to a real video. Picture a handful of TV static and a finished stack of movie frames: the model draws an invisible straight line between them and learns the direction of travel — 'move from the noise toward the video frame as fast as possible.' Because that line is straight, a few big leaps reach the goal instead of hundreds of tiny steps. This is exactly why flow matching samples video far faster than DDPM-style noise prediction.
 
 **Why flow matching replaced DDPM for video**:
 - **Simpler objective**: Predict the velocity (data - noise), not the noise itself. No variance schedule to tune.

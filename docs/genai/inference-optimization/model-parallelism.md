@@ -81,7 +81,7 @@ Shards individual weight matrices across GPUs. For a linear layer $Y = XW$, spli
 $$W = [W_1 | W_2], \quad Y = X[W_1 | W_2] = [XW_1 | XW_2]$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is to split one weight matrix into vertical slices that different GPUs compute at once. Picture two students each holding half of a long multiplication worksheet — student 1 does columns 1–6, student 2 does columns 7–12. Both get the same input **X** and finish their half independently, then tape the answers together into the full result **Y = X[W₁ | W₂]**. That is **tensor parallelism**: slice a big matrix, compute in parallel, recombine.
+    The key idea is to split one weight matrix into vertical slices that different GPUs compute at once. Picture two students each holding half of a long multiplication worksheet — student 1 does columns 1–6, student 2 does columns 7–12. Both get the same input, finish their half independently, then tape the answers together into the full result. That is tensor parallelism: slice a big matrix, compute in parallel, recombine.
 
 Each GPU computes its shard independently, then results are concatenated. For attention, the heads are naturally parallel — each GPU handles a subset of attention heads.
 
@@ -122,7 +122,7 @@ $$\text{Pipeline efficiency} = \frac{m}{m + p - 1}$$
 where $m$ is the number of micro-batches and $p$ is the number of pipeline stages. With $m=32$ and $p=4$: efficiency = $32/(32+3) = 91\%$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The core problem is idle GPUs waiting on the previous stage; micro-batches shrink that gap. Think of a four-station assembly line where the first worker starts while workers 2, 3, 4 stand idle — that idle stretch is the **bubble**. Feeding **m** small micro-batches instead of one big one fills the line quickly, so efficiency **m/(m+p−1)** climbs toward 1. With **m=32** micro-batches across **p=4** stages, efficiency is **32/35 ≈ 91%** — like pouring 32 small cups so every station stays busy.
+    The core problem is idle GPUs waiting on the previous stage; micro-batches shrink that gap. Think of a four-station assembly line where the first worker starts while workers 2, 3, 4 stand idle — that idle stretch is the bubble. Feeding many small micro-batches instead of one big one fills the line quickly, so efficiency climbs toward 1. With 32 micro-batches across 4 pipeline stages, efficiency is 32/35 ≈ 91% — like pouring 32 small cups so every station stays busy.
 
 **When to use:** Inter-node (across machines). PP tolerates lower bandwidth since each stage only sends activations (not gradients) to the next stage. One forward pass sends ~$B \times S \times d$ bytes per layer transition.
 
@@ -176,7 +176,7 @@ $$\text{Volume}_{\text{AllReduce}} = 2 \cdot \frac{N-1}{N} \cdot |\text{params}|
 $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}{N} + M_{\text{activation}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is that no single GPU needs the whole set of training state — each holds a slice and borrows the rest on demand. Imagine a class project where every student used to print the full textbook. With **ZeRO-3**, each student prints only **1/N** of the parameters, gradients, and optimizer state and borrows the rest from neighbours when needed. The only thing fully kept on every desk is the **activation** workspace — the notebook where each student does their own scratch work.
+    The key idea is that no single GPU needs the whole set of training state — each holds a slice and borrows the rest on demand. Imagine a class project where every student used to print the full textbook. With ZeRO-3, each student prints only their equal share of the parameters, gradients, and optimizer state and borrows the rest from neighbours when needed. The only thing fully kept on every desk is the activation workspace — the notebook where each student does their own scratch work.
 
 **Pipeline bubble fraction:**
 

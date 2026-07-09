@@ -131,7 +131,7 @@ $$\text{Attn}(\mathbf{Q}_t, \mathbf{K}_{1:T}, \mathbf{V}_{1:T}) = \text{Softmax}
 where $\mathbf{Q}_t$ is the query from frame $t$ attending to all frames' keys and values.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    To answer a question about an event, the model gathers evidence from every frame. Think of watching a clip and asking 'what happened after the ball bounced?' Your eyes check every frame to track the ball. **Temporal attention** does the same: a query from the current frame **Q_t** looks at all frames' keys and values (**K** and **V** from frames 1 to T) and the ones holding the ball's path answer loudest. That links the bounce frame to the wall-hit frame, so the model answers even though no single frame tells the whole story.
+    To answer a question about an event, the model gathers evidence from every frame. Think of watching a clip and asking 'what happened after the ball bounced?' Your eyes check every frame to track the ball. Temporal attention does the same: a query from the current frame looks at all other frames' stored keys and values, and the frames holding the ball's path answer loudest. That links the bounce frame to the wall-hit frame, so the model answers even though no single frame tells the whole story.
 
 **VideoMAE reconstruction loss** (on masked patches only):
 $$\mathcal{L} = \frac{1}{|\mathcal{M}|} \sum_{i \in \mathcal{M}} \| \hat{\mathbf{x}}_i - \mathbf{x}_i \|_2^2$$

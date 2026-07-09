@@ -118,7 +118,7 @@ $$\text{member}(x) = \mathbb{1}\left[\mathcal{L}(x; \theta) < \tau_{\text{loss}}
 Where $\mathcal{L}$ is the model's loss on example $x$ and $\tau_{\text{loss}}$ is a threshold calibrated on known non-members.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A model is far less surprised by text it has already seen, so we use that to guess membership. Show it a document and measure its loss L(x; θ) — low loss means it was probably in training, high loss means it wasn't. Membership inference sets a threshold τ_loss and flags anything below it as a likely training member. It's like quizzing a student on material they either studied or didn't: studied topics draw quick, confident answers (low loss), unstudied ones draw hesitation and guesses (high loss).
+    A model is far less surprised by text it has already seen, so we use that to guess membership. Show it a document and measure its loss — low loss means it was probably in training, high loss means it wasn't. Membership inference sets a threshold and flags anything below it as a likely training member. It's like quizzing a student on material they either studied or didn't: studied topics draw quick, confident answers (low loss), unstudied ones draw hesitation and guesses (high loss).
 
 **Limitations**: Requires access to the model's token-level probabilities (often unavailable for API-only models). Also, high-loss training examples and low-loss non-training examples blur the boundary.
 
@@ -143,7 +143,7 @@ $$\text{score}_{\text{clean}} = \text{score}_{\text{observed}} - \alpha \cdot \t
 Where $\alpha$ is calibrated using models with known contamination levels.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of it like a tax refund for inflated test scores. The model reports a score, but some of it came from leaked questions rather than real skill. The adjustment formula subtracts an estimate of that inflation: you take the contamination_estimate, scale it by a factor α (how much each leaked question tends to inflate the score), and subtract from score_observed to get score_clean. If 29% contamination inflates by about 13 points, the honest score is roughly 73%. It's an estimate, not exact, but it paints a truer picture of what the model actually knows.
+    Think of it like a tax refund for inflated test scores. The model reports a score, but some of it came from leaked questions rather than real skill. The adjustment formula subtracts an estimate of that inflation: you take the contamination estimate, scale it by how much each leaked question tends to inflate the score, and subtract it from the observed score to get the clean score. If 29% contamination inflates by about 13 points, the honest score is roughly 73%. It's an estimate, not exact, but it paints a truer picture of what the model actually knows.
 
 **Limitations**: Estimates are noisy and model-dependent. The adjustment may over- or under-correct for specific models.
 

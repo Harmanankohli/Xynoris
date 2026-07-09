@@ -37,7 +37,7 @@ $$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alph
 The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha_t = 1 - \beta_t$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise. This closed-form forward process lets us train without simulating every step.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Adding noise to an image is the easy, controllable part of diffusion. Picture a photo slowly buried under TV static, one grain at a time, until at step **T** it is pure fuzz. The clever trick is that you can compute exactly how noisy the image is at any step **t** without replaying every earlier step — just blend the clean photo with the right amount of noise using **α_t**. That means training can jump to any point along the corruption in a single shot. It is what makes diffusion cheap to train despite needing a thousand steps to generate.
+    The forward process is the easy, boring direction: take a real image and bury it in noise, step by step, until it's pure static. The clever trick: you don't have to replay every step to reach step t. There's a closed-form formula — a specific blend of the original image and random noise, controlled by a noise schedule parameter at time t — that jumps directly to any noise level in one shot. This makes training fast: for each training example, randomly pick a noise level, corrupt the image directly to that level, and ask the model to undo it. No need to simulate a thousand steps during training.
 
 ### Reverse Process (Denoising)
 
@@ -57,7 +57,7 @@ $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilo
 This is equivalent to learning a weighted combination of all denoising terms.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Generation is just removing the noise one layer at a time. At each step the model looks at a fuzzy image **x_t** and guesses what noise **ε** was added to make it — not the whole clean picture at once. We compare that guess to the real noise and nudge the model toward better guesses. Better guesses mean it can un-static any image starting from pure fuzz. This is why diffusion can start from random noise and still recover a real photo.
+    The reverse process is the interesting direction: start from pure noise and clean it one step at a time. At each step the model looks at the current noisy image and guesses what noise was added to create it. Subtract that estimated noise and you get a slightly less noisy image. Repeat 50 to 1,000 times and you arrive at a sharp photo. The model is trained to make this noise prediction accurate across all noise levels, from nearly-pure-noise (early steps) to nearly-clean-image (late steps). Learning to predict noise is equivalent to learning to reverse the forward process.
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \empt
 where $w$ is the guidance scale. $w = 1$ is standard sampling; $w > 1$ (typically 7-12) amplifies the conditioning signal at the cost of diversity. $w < 1$ gives more diverse but less prompt-faithful images.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    To make the model obey your prompt, we blend two habits it learned. During training it sometimes paints freely (unconditional) and sometimes follows the text exactly (conditional), so at test time it can give both guesses. **Classifier-free guidance** starts from the free guess and then steps extra far toward the conditional one. The **guidance scale w** is a volume knob: turn it up for closer prompt-following but less variety, turn it down for more creativity but more drift. That trade-off is the whole point of the method.
+    Classifier-free guidance is a trick to make the model follow your text prompt more closely. During training, randomly drop the prompt ~10% of the time so the model learns to generate both with and without a prompt. At generation time, run the model twice: once with your prompt (conditional) and once without (unconditional). Then push the generation extra far in the direction the prompt suggested, beyond what the conditional run alone would give. The guidance scale is the knob: high scale = slavishly follows the prompt but less creative variety; low scale = more diversity but may drift from the prompt. Most images use 7–10.
 
 ### DDIM: Faster Sampling
 

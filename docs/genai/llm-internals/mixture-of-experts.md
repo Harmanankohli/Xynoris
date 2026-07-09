@@ -155,35 +155,35 @@ graph TD
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is that only a few specialists handle each token, blended by a gate. Imagine a panel of **n** chefs, each expert in a different cuisine. An order **x** arrives and the router picks which chefs cook — maybe one (top-1) or a couple (top-2). Each chosen chef **E_i** cooks their version, and the gating weight **g_i(x)** sets how much of each ends up on the plate. The output **y** is a weighted blend of only the active chefs. Most chefs idle for any given order, but stand ready when their specialty shows up.
+    Imagine a restaurant with many specialist chefs — one for Italian, one for Japanese, one for pastry, etc. Each incoming order (one token) goes to a router that selects the 1 or 2 most relevant chefs. Each selected chef prepares their version of the dish, and the final plate is a weighted blend of their contributions — the router's confidence scores determine the blend ratio. Most chefs are idle for any given order, which is exactly the efficiency gain: all their expertise is available when needed, but you only pay to run the ones that are relevant.
 
 **Router gating (top-k)**:
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The router is a reception desk that scores each expert for the incoming token. The input **x** walks in, and the router's weight matrix **W_r** (plus optional bias **b**) scores how well each specialist matches. Softmax turns those scores into percentages summing to 1; Top-K keeps only the **k** highest and zeros the rest. The survivors process the token and are weighted by their softmax scores. The bias **b** (DeepSeek's trick) nudges underused experts to get more traffic, stopping one expert from hogging all the work.
+    The router is a reception desk that gives each expert a relevance score for the incoming token. A learned weight matrix (the router's parameters) computes one score per expert. Softmax converts those scores into a probability distribution — a "confidence percentage" per expert. Top-K then zeroes out everything except the highest-scoring few. The winning experts process the token and their outputs are blended by those confidence percentages. Some systems add a small learned bias per expert to nudge underused specialists into getting more traffic, preventing the system from funneling everything to a handful of popular experts.
 
 **Load-balancing loss**:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The problem is that left alone, the router funnels most tokens to a few popular experts. The load-balancing loss **L_aux** penalizes this collapse. For each expert **i**, **f_i** is the fraction of tokens it actually received and **P_i** is the average router probability it was given. When both are high for the same expert (everyone goes there and the router likes it), the loss spikes. The ideal is every expert getting **1/n** of the tokens, which minimizes the loss; **α** sets how hard we enforce balance. This keeps the system from collapsing into a one-expert model.
+    Without intervention, routers tend to collapse: a few popular experts get most of the traffic while others starve. The load-balancing loss penalizes this by measuring, for each expert, the product of how many tokens it actually received and how much the router wanted to send to it. When both are high for the same expert — high traffic and high router preference — the penalty spikes. The ideal is every expert receiving exactly its fair share of tokens, which minimizes this loss. A small weight on this loss (alongside the main training loss) keeps experts from atrophying due to under-use.
 
 **FLOPs per token** (MoE layer):
 
 $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_{\text{router}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The efficiency win is that each token touches only a few experts, not the whole network. Each token visits **k** experts (say 2 of 8), so compute is roughly **k** times one expert FFN, while the router itself is just a cheap matrix multiply. Compared with a dense model where every token uses the full FFN, an 8-expert top-2 layer spends only 25% of that compute per token yet can draw on 8 experts' knowledge. Same or better quality at a fraction of the FLOPs per token.
+    In a dense model, every token runs through the entire feed-forward network every layer. In an MoE model, each token only activates a few experts — say 2 out of 8. The compute per token is therefore roughly 2× one expert's cost, plus a tiny routing step. Compare that to running all 8 experts: an 8-expert top-2 layer uses only 25% of a dense model's compute per token. Yet the model has 8 experts' worth of knowledge in its parameters — it just accesses the right subset for each token. Same or better quality at a fraction of the per-token compute cost.
 
 **Efficiency ratio**:
 
 $$\text{Efficiency} = \frac{\text{Quality}_{\text{MoE}}}{\text{Quality}_{\text{dense}}} \quad \text{at same FLOPs per token}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The ratio answers 'for equal compute per token, who scores higher?' If the MoE model hits 70 on a benchmark while the dense model scores 60 at the same budget, the efficiency ratio is **70/60 ≈ 1.17** — anything above 1.0 means MoE wins. The reason is capacity: the MoE model holds many more total parameters (knowledge) even though each token uses only a few. It is like a library with 8 specialized sections versus one general shelf — same reading time, but the specialist library has far more to draw from.
+    The efficiency ratio answers: for the same compute budget, which model scores better? If an MoE model hits 70 on a benchmark and a dense model hits 60 at the same compute cost, the ratio is 1.17 — anything above 1.0 means MoE wins. Why? The MoE model stores far more total knowledge in its parameters even though each token only uses a few of them. It's like comparing a library of 8 specialized sections to one general-purpose shelf — same time to read, but the specialist library has much more depth to draw from for any given topic.
 
 ## Code Implementation
 

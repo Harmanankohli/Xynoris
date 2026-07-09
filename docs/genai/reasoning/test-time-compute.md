@@ -87,7 +87,7 @@ $$\hat{y} = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R(x, y_i)$$
 where $R(x, y)$ is the reward function, $x$ is the question, and $y_i$ are the sampled answers.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The simplest way to spend more compute is to take many shots and keep the best. We make **N** candidate answers and have a reward model score each as **R(x, y_i)**, then pick the highest — that's best-of-N, written as the argmax over **y_i**. Even a shaky solver usually lands one good answer in 10 tries; the checker just has to spot it. The cost is paying for **N** generations, but the answer is far more dependable than trusting a single attempt.
+    The simplest way to spend more compute is to take many shots and keep the best. We generate several candidate answers and have a reward model score each one, then pick the highest — that's best-of-N. Even a shaky solver usually lands one good answer in 10 tries; the checker just has to spot it. The cost is paying for multiple generations, but the answer is far more dependable than trusting a single attempt.
 
 **Two types of verifiers**:
 
@@ -131,7 +131,7 @@ $$\text{UCT}(s) = \bar{V}(s) + c \sqrt{\frac{\ln N(\text{parent}(s))}{N(s)}}$$
 where $\bar{V}(s)$ is the average value (verifier score) of node $s$, $N(s)$ is its visit count, and $c$ is an exploration constant.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Search is a tug-of-war between trusting the path that's working and gambling on one you haven't tried, and UCT decides that for you. **V(s)** is the average rating of a node — a partial reasoning path — so the first term says 'exploit where results have been good.' The square-root term is exploration: a node visited rarely (**N(s)** small) earns a bonus because we still don't know how good it is. The constant **c** sets curiosity — high **c** wanders off to new branches, low **c** camps at the best-known one. As visit counts grow, UCT shifts from scouting to exploiting the proven paths.
+    Search is a tug-of-war between trusting the path that's working and gambling on one you haven't tried, and UCT decides that for you. The average rating of a node (a partial reasoning path) drives the first term — exploit where results have been good. The square-root term is exploration: a node visited rarely earns a bonus because we still don't know how good it is. An exploration constant sets the curiosity level — high curiosity wanders to new branches, low curiosity camps at the best-known one. As visit counts grow, UCT shifts from scouting to exploiting the proven paths.
 
 ### Level 5: Iterative Refinement / Self-Correction
 

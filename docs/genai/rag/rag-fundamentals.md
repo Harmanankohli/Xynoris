@@ -70,7 +70,7 @@ $$P(y \mid x, \mathcal{D}) = \sum_{d \in \text{top-}k} P(d \mid x) \cdot P(y \mi
 where $x$ is the query, $\mathcal{D}$ is the corpus, $d$ is a retrieved document, and $y$ is the generated answer. In practice we approximate this by conditioning on the top-$k$ documents.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    RAG is answering a question using books you first choose to open. Picture a trivia question and a stack of reference books: first you **pick the best k books** (retrieval), then you **read them and write your answer** (generation). The formula says the answer quality depends on both steps — how well you picked the books, written **P(d|x)**, and how well you used them, written **P(y|x,d)**. Pick the wrong books and even a great writer fails; pick the right ones but misread them and you still fail. Good RAG must get both the choosing and the using right.
+    RAG is answering a question using books you first choose to open. Picture a trivia question and a stack of reference books: first you pick the best few books (retrieval), then you read them and write your answer (generation). The formula says the answer quality depends on both steps — how well you picked the books (the probability of choosing the right document given the query) and how well you used them (the probability of generating the right answer given the document). Pick the wrong books and even a great writer fails; pick the right ones but misread them and you still fail. Good RAG must get both the choosing and the using right.
 
 **Chunk relevance score** (used to evaluate retrieval):
 

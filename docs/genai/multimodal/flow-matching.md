@@ -46,7 +46,7 @@ $$\frac{dx}{dt} = v_t(x)$$
 The model learns the velocity field $v_t(x)$ that generates the probability path. There's no stochasticity — the transformation is deterministic.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The model learns a velocity field: a rule telling every point which way and how fast to move. Picture a map covered in wind arrows — each arrow is **v_t(x)**, the direction that carries a noisy point x toward clean data. Start from random noise and follow the arrows and you slide smoothly and deterministically to a sharp image. Diffusion instead jiggles randomly each step, so its route is long and wobbly, while flow matching's route is a straight, predictable line. The result is far fewer steps to reach a good picture.
+    Flow matching trains a model to learn a wind map: at every point in "image space," the model knows which direction to push a noisy sample toward a clean image. At generation time, start from pure random noise and follow the arrows — each step moves the sample a little closer to a real image. Diffusion models also start from noise but take hundreds of small random steps, each adding and removing noise in a complex dance. Flow matching's arrows point in straighter, more predictable directions, so you can take fewer but larger steps and still arrive at a sharp image. That's the core efficiency gain.
 
 The connection: both can be expressed as **probability flow ODEs**. The score function from diffusion can be converted to a velocity field: $v_t(x) = f(x, t) - \frac{1}{2} g(t)^2 \nabla_x \log p_t(x)$. But flow matching skips the SDE entirely and directly learns the velocity field.
 
@@ -66,7 +66,7 @@ where $x_t = (1 - t) x_0 + t x_1$ is a linear interpolation between noise $x_0$ 
 The elegance: the target velocity is known in closed form for the linear interpolation path. No ODE simulation needed during training.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The model learns by matching its guess to a known answer. We lay a straight line between a noise point **x_0** and a real image **x_1**, and at any fraction **t** you sit partway between the two. The only question is 'which way should I move?', and the true answer is always the same straight-line direction **x_1 − x_0**. Because that target is exact and known in closed form, training needs no ODE simulation and the path stays short. This is why flow matching trains faster than diffusion, whose target is the messier noise it adds.
+    During training, pick a random noise point and a real image, then interpolate between them at a random time fraction. The model's job: given this in-between point, predict which direction leads toward the real image. The true answer is always the straight-line direction from noise to image — a simple, exact target. No ODE simulation needed during training; just measure how far the model's direction guess is from the straight-line truth and minimize that gap. Contrast with diffusion, which has a complex, noise-dependent training target that requires careful tuning of a noise schedule.
 
 ### Rectified Flow
 
@@ -104,7 +104,7 @@ $$x_1 = x_0 + \int_0^1 v_\theta(x_t, t) dt$$
 With rectified (straight) paths, this integral can be approximated with just 1-4 Euler steps.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Training measures how far the model's predicted direction is from the true straight-line one. Think of coaching a traveler: 'start at noise, walk this way, arrive at the photo' — the **loss** is just the gap between where the model points and where the real line goes. At generation time you begin from random noise **x_0** and take one big step in the learned direction, landing near a clean image **x_1**. Because reflow has straightened the path, even a single large step reaches about 90% of the way. That is exactly why rectified flow can produce a full image in just 1-4 steps.
+    Rectified flow takes the flow-matching idea further by actively straightening the paths. After training, run real noise-to-image trajectories through the model, then retrain to make those empirical trajectories straighter (less curved). The loss measures how far the model's direction prediction deviates from the actual straight-line path. Repeat this "reflow" process once or twice. The result: paths so straight that a single large Euler step — "start from noise, take one big stride in the learned direction" — lands very close to a real image. That's why Stable Diffusion 3 and Flux can generate images in 1–4 steps instead of 50.
 
 #### Why Straight Paths Enable Fewer Steps
 

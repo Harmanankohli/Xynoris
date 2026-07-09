@@ -157,7 +157,7 @@ BERT's original pre-training combined MLM with NSP (predict if sentence B follow
 $$\mathcal{L}_{\text{CLM}} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, \ldots, x_{t-1}; \theta)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The simplest way to teach a model language is to make it guess the next word, again and again. Picture reading with your finger covering each upcoming word, guessing what comes next. For 'The cat sat on the ___' you might guess 'mat' confidently — low loss — while an unexpected 'quantum' gives high loss. The CLM loss sums that surprise over every position **x_t**, so the model improves by getting less surprised. That's why CLM models write well: they've practiced next-word prediction millions of times.
+    The simplest way to teach language: cover the next word and guess it, millions of times. Slide through "The cat sat on the ___" and you'd confidently guess "mat" — low surprise. Hit "The physicist proposed a ___" and you're less certain — higher surprise. The CLM loss averages that surprise across every position in every document. Training = minimizing total surprise. As a by-product, the model gets very good at generating text that flows naturally, because it's practiced next-word prediction at massive scale. Same forward pass computes both the loss and trains the model to generate.
 
 **Masked LM objective** — maximize the log-likelihood of masked tokens given bidirectional context:
 
@@ -166,7 +166,7 @@ $$\mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log P(x_i \mid x_{\setmi
 where $\mathcal{M}$ is the set of masked positions and $x_{\setminus \mathcal{M}}$ denotes all unmasked tokens.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    MLM teaches a model to understand words by hiding them and guessing from the full sentence. Picture a fill-in-the-blank worksheet: the teacher hides a few words in 'The quick ___ fox ___ over the ___ dog' and you guess each from the surrounding words. The MLM loss sums the model's surprise at every masked word **x_i**, using all visible words as context. Unlike CLM, the model sees both sides of each blank, so it reads the whole sentence to fill the gap. The trade-off: MLM is great at understanding a word in context, but it can't generate word by word the way CLM does.
+    MLM teaches understanding by hiding random words and guessing them from context on both sides. Fill-in-the-blank: "The quick ___ fox ___ over the lazy dog" — you use the words before and after each blank to fill it. Unlike CLM (which only sees past words), MLM lets the model look both left and right when guessing. The loss penalizes getting masked words wrong; training minimizes that penalty. The trade-off: bidirectional context makes MLM excellent at understanding and encoding meaning, but because it doesn't generate word-by-word, it can't be used for text generation the way CLM models can.
 
 **T5 span corruption objective** — for $k$ masked spans with sentinel tokens $s_1, \ldots, s_k$:
 
@@ -175,7 +175,7 @@ $$\mathcal{L}_{\text{span}} = -\sum_{j=1}^{k} \sum_{t=1}^{|y_j|} \log P(y_{j,t} 
 where $y_j$ is the $j$-th corrupted span and $x_{\text{visible}}$ is the uncorrupted input.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Span corruption redacts whole phrases and trains the model to write them back out as text. Picture the teacher blacking out entire phrases, not single words: 'The ___ brown fox ___ over the lazy dog,' tagged <X> and <Y>. The student must write out each missing phrase as a sequence — 'quick' for <X>, then 'jumped' for <Y>. Unlike MLM's isolated one-word guesses, here the model must generate each missing span **y_j** token by token. That builds both understanding (figure out the span) and generation (write it out); the loss tracks surprise at every generated word of each corrupted span.
+    Span corruption blacks out whole phrases (not just single words) and asks the model to write each missing phrase back out as generated text. "The ___ brown fox ___ over the lazy dog" with placeholders <X> and <Y> — the model must output "quick" for <X> and "jumped" for <Y>, generating each token one at a time like a mini-story. Unlike MLM (which guesses one word at a time in isolation), here the model must generate a full span sequentially. This builds both comprehension (figure out what was removed) and generation (produce it word by word), making T5-style models useful for both understanding and generation tasks.
 
 ## Code Implementation
 

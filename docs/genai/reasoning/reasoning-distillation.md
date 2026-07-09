@@ -72,7 +72,7 @@ $$\mathcal{L}_{\text{SFT}} = -\sum_{(x, y) \in \mathcal{D}} \sum_{t=1}^{|y|} \lo
 where $y$ includes the full chain-of-thought reasoning, not just the final answer.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Think of fine-tuning as making the student less surprised by the teacher's every word. The SFT loss measures that surprise step by step — **log π_θ(y_t | x, y_<t)** is just "how shocked was the student by the teacher's next word, given everything said so far" — and we add up that surprise across all words in all traces to get one number to shrink. A lower loss means the student now predicts the teacher's moves confidently. The payoff is that it learns the entire chain-of-thought, not just the final answer, which is the difference between learning to reason and learning to parrot an answer.
+    Think of fine-tuning as making the student less surprised by the teacher's every word. The SFT loss measures that surprise step by step — at each position it asks "how shocked was the student by the teacher's next word, given everything said so far?" — and we add up that surprise across all words in all traces to get one number to shrink. A lower loss means the student now predicts the teacher's moves confidently. The payoff is that it learns the entire chain-of-thought, not just the final answer, which is the difference between learning to reason and learning to parrot an answer.
 
 **Critical**: The student learns to generate the *reasoning*, not just the answer. This is what makes distillation different from standard SFT on (question, answer) pairs.
 
@@ -134,7 +134,7 @@ $$\mathcal{L}_{\text{KD}} = \alpha \, \mathcal{L}_{\text{CE}}(y, \hat{y}_{\text{
 where $T$ is a temperature that softens the distributions.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Instead of just learning the winner, the student learns the teacher's whole ranking of guesses. The teacher says "cat" 80%, "dog" 10%, "bird" 5%, and we want the student's gut feeling to match that spread, not just pick cat. Two pieces enforce this in the loss: **α · L_CE** makes sure the right answer still wins, while **(1-α) · T² · D_KL** pulls the student's full distribution toward the teacher's. The temperature **T** softens the probabilities — turning the 80/10/5 split into gentler differences — so the student also learns from near-misses like "dog", not only the top guess.
+    Instead of just learning the winner, the student learns the teacher's whole ranking of guesses. The teacher says "cat" 80%, "dog" 10%, "bird" 5%, and we want the student's gut feeling to match that spread, not just pick cat. Two pieces enforce this in the loss: a cross-entropy term makes sure the right answer still wins, while a KL divergence term pulls the student's full distribution toward the teacher's. A temperature parameter softens the probabilities — turning the 80/10/5 split into gentler differences — so the student also learns from near-misses like "dog", not only the top guess.
 
 ### Reasoning Distillation (Hard Traces)
 

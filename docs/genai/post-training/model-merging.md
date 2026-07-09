@@ -74,7 +74,7 @@ $$\tau_i = \theta_i - \theta_0$$
 where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    To merge a model's skills, first separate what each fine-tune actually added from the shared base. Picture the base model **θ₀** as a blank canvas and two painters who each add their own strokes — one for code, one for chat. The task vector **τ** is exactly that paint: the finished weights minus the blank canvas, **τ = θ_finetuned − θ_base**. One subtraction isolates each painter's contribution, so you can later recombine the code strokes and chat strokes onto a single canvas.
+    To merge capabilities, first isolate what each fine-tuning run actually added. Think of the base model as a blank canvas and two painters working independently — one adding code skills, one adding chat skills. Each painter's contribution (the "task vector") is exactly the difference between their finished painting and the blank canvas: fine-tuned weights minus base weights. This subtraction isolates each painter's brushstrokes. Now you can recombine them: add both sets of strokes back onto a fresh blank canvas and get a model with both abilities.
 
 **Task addition**: Combine capabilities by adding task vectors:
 
@@ -83,7 +83,7 @@ $$\theta_{\text{merged}} = \theta_0 + \alpha \sum_{i=1}^{N} \tau_i$$
 where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Once the contributions are isolated, merging is just painting both sets of strokes onto the same blank canvas. You start from **θ₀** and add the task vectors **τ₁** (code) and **τ₂** (chat) on top. The scaling coefficient **α** controls how heavily each layer of paint lands — **α = 0.5** is half-intensity strokes, so the merged model isn't overwhelmed by too much change at once. The formula says start from the base and add all task vectors scaled by **α**, giving a model with both abilities. Too high an **α** and the colors go muddy; too low and nothing shows through.
+    Once you've isolated each capability's task vector, merging is just painting all the brushstrokes onto one blank canvas. Start from the base model and add the code task vector plus the chat task vector. A scaling coefficient (typically 0.3–1.0) controls how intensely each set of strokes lands — too high and the colors mix into mud (interference); too low and barely anything shows through. The merged model inherits both abilities. Empirically, models are surprisingly tolerant: you can often combine 3-4 fine-tunes without significant quality loss in any of them.
 
 **Task negation**: Remove a capability by subtracting its task vector:
 
@@ -129,7 +129,7 @@ $$\tau_{\text{DARE}} = \text{Rescale}(\text{Drop}(\tau, p))$$
 **Key insight**: Most parameter changes are redundant — the same capability can be achieved with many different weight configurations. Dropping random parameters barely hurts individual model quality but dramatically reduces interference during merging.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    DARE's trick is to discard most of the paint before merging, so the two palettes barely clash. Take a palette where dozens of near-identical blue blobs exist; DARE randomly drops a fraction **p** (often 0.9) of them, then rescales the survivors by **1/(1−p)** so the picture keeps its overall intensity. The dropped paint was mostly redundant, so each model still looks the same on its own. The payoff appears when merging: the survivors from each palette are far less likely to fight. The drop rate **p** sets how aggressive the thinning is — too little and they still clash, too much and you lose useful colors.
+    When two models share similar base training, their task vectors have many small, near-redundant updates that interfere during merging. DARE randomly drops 90% of each task vector's entries (sets them to zero), then rescales the surviving 10% upward to preserve the total magnitude. The dropped entries were mostly redundant noise — each model behaves nearly identically with or without them. But when merging, those redundant values from different models conflict. By making each task vector sparse before merging, DARE dramatically reduces interference. The drop rate controls the sparsity: higher = less interference, but also less unique capability retained.
 
 **When to use**: When merging models with overlapping specializations. DARE's sparsification reduces conflicts.
 

@@ -192,7 +192,7 @@ $$\hat{J}(A, B) = \frac{1}{k} \sum_{i=1}^{k} \mathbb{1}[h_i(A) = h_i(B)]$$
 where $h_i$ is the $i$-th hash function applied to the n-gram sets $A$ and $B$, and $k$ is the number of hash functions (typically 128-256).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    To tell whether two documents are near-duplicates, you sample a few random fingerprints instead of comparing every word. Picture two thick books and you want to know if they're copies without reading each page. You flag one random sentence in each with **k** highlighters; if most flagged sentences match, the books are probably copies. That is MinHash: it runs **k** hash functions over each document's word n-grams, each picking a 'representative' pattern. The estimated Jaccard similarity **Ĵ(A, B)** counts how many representatives match — 100 of 128 agreeing means ~78% similar. Far faster than word-by-word comparison, and it scales to billions of pages.
+    Comparing every word of two documents takes too long at web scale. MinHash uses random fingerprints instead. Run many different hash functions over each document's word n-grams (overlapping word sequences). Each hash function picks one "representative" n-gram from the document — like flagging one random sentence with a highlighter. Compare those fingerprints: if 100 out of 128 fingerprints match between two documents, they're probably about 78% the same content. Far faster than full comparison, and accurate enough for deduplication. At 15 trillion tokens, this matters — you'd otherwise spend more time comparing documents than training.
 
 **Perplexity filtering threshold:**
 
@@ -206,7 +206,7 @@ $$\text{PPL}(d) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N} \log P_{\text{KenLM}}(w_i
 Documents with extreme perplexity (too low = boilerplate, too high = garbage) are filtered out.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A small language model's average surprise per word is a great judge of document quality — that's perplexity. Picture a game where you read a sentence and guess each next word; 'Terms of Service may not be modified…' is easy (low perplexity), while 'quantum banana bicycle cortex' leaves you lost (high). The formula **PPL(d)** averages that surprise across the whole document. We keep the middle band: predictable enough to be well-written, not so predictable it's filler. Documents below **τ_low** are boilerplate, above **τ_high** are nonsense — both get discarded.
+    Perplexity measures how surprised a small language model is by a document. Play a guessing game: read each word and predict the next. "Terms of Service may not be modified" is easy — low surprise, low perplexity. "quantum banana bicycle cortex" is bewildering — high surprise, high perplexity. Average the surprise across the whole document and you get its perplexity score. Quality documents land in a middle band: coherent enough to be well-written (low surprise), but not so formulaic they're boilerplate (not zero surprise). Discard the extremes: garbage and legal filler alike.
 
 **Domain mixing — temperature-based sampling:**
 
@@ -215,7 +215,7 @@ $$p_d = \frac{n_d^{1/T}}{\sum_{d'} n_{d'}^{1/T}}$$
 where $n_d$ is the number of tokens in domain $d$ and $T$ is a temperature parameter. $T=1$ uses natural proportions; $T \to \infty$ gives uniform distribution across domains. LLaMA uses $T \approx 0.7$ to balance domains.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Rare domains get lost unless you deliberately sample them more than their natural share. Picture a buffet with 10 dishes: web text is a mountain, math a tiny plate — serving in natural proportions (**T = 1**) lets the model gorge on web text and barely taste math. A temperature **T** below 1 boosts the smaller dishes, giving math and code proportionally more scoops. At **T = 0.7** math gets a clear lift without drowning the web text; as **T → ∞** every dish gets exactly the same amount, ignoring real proportions. Temperature is how you tune how much to upsample rare but valuable domains.
+    Web crawl text is a mountain; math and code are tiny plates. If you sample in natural proportions, the model sees almost no math or code — the web text overwhelms everything. Temperature-based domain mixing fixes this: raise the probability of small domains beyond their natural share. At temperature 0.7 (LLaMA's setting), small domains like math get meaningfully upsampled without drowning out the web text entirely. Temperature 1.0 = natural proportions; temperature approaching infinity = completely equal sampling regardless of domain size. The right temperature is a hyperparameter tuned based on what capabilities you want the model to have.
 
 ## Code Implementation
 

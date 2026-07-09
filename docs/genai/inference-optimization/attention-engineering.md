@@ -56,7 +56,7 @@ $$P_{\text{new}} = \text{diag}(l_{\text{old}} / l_{\text{new}})^{-1} P_{\text{ol
 where $m$ is the running max and $l$ is the running sum of exponentials. This guarantees numerical stability and exact (up to floating-point) results.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The core idea is that you can compute a softmax in pieces and still get the exact answer, as long as you keep the right running totals. Picture a teacher grading papers one pile at a time instead of spreading all 500 across the floor. She tracks two numbers on a clipboard: the highest score **m** so far and the running sum **l** of exponentiated scores. Each new pile updates those with **m_new** and **l_new**, rescaling the old totals so the final grade matches grading everything at once. That is the online softmax trick: it lets FlashAttention process **Q, K, V** in small SRAM tiles **B_r, B_c** without ever writing the full N×N score grid to slow HBM — same math, about **40× fewer round-trips**.
+    The core idea is that you can compute a softmax in pieces and still get the exact answer, as long as you keep the right running totals. Picture a teacher grading papers one pile at a time instead of spreading all 500 across the floor. She tracks two numbers on a clipboard: the highest score seen so far and the running sum of exponentiated scores. Each new pile updates those two numbers, rescaling the old totals so the final grade matches grading everything at once. That is the online softmax trick: it lets FlashAttention process queries, keys, and values in small SRAM tiles without ever writing the full sequence-length-squared score grid to slow HBM — same math, about 40× fewer round-trips.
 
 **HBM access reduction**:
 
@@ -127,7 +127,7 @@ Each token attends to a fixed window of $w$ neighbors:
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w]}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is to cap how far each word looks back, trading a little context for a huge speedup. Imagine reading a very long sentence but only ever glancing at the five words to your left and five to your right, skipping everything else. That is **sliding window attention**: each query **q_i** attends only to keys **K** inside a window of width **w**, not the whole sequence. The cost drops from quadratic **O(N²)** to linear **O(N·w)**. With 32 layers and **w = 4096**, information still reaches 131K tokens because it hops one window per layer — like a message passed down a long chain of people.
+    The key idea is to cap how far each word looks back, trading a little context for a huge speedup. Imagine reading a very long sentence but only ever glancing at the five words to your left and five to your right, skipping everything else. That is sliding window attention: each query attends only to keys inside a nearby window, not the whole sequence. The cost drops from quadratic to linear in sequence length. With 32 layers and a window of 4096 tokens, information still reaches 131K tokens because it hops one window per layer — like a message passed down a long chain of people.
 
 - **Complexity**: $O(N \cdot w)$ — linear in $N$ for fixed $w$.
 - **Effective context**: Information propagates across layers. With 32 layers and $w = 4096$, effective context is $32 \times 4096 = 131K$ tokens.
@@ -214,7 +214,7 @@ graph LR
 **Memory per GPU**: $O(N/P)$ — linear scaling. For $N = 1M$ and $P = 8$, each GPU holds $125K$ tokens worth of KV-cache.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is to split one giant sequence across GPUs so no single chip holds it all, passing KV notes around a circle. Picture a relay race where eight runners each carry part of a huge story. Runner **GPU_i** writes its own chapter **Q_i**, then hands its reference notes **K_i, V_i** to the next runner. Each time a runner gets new notes, they fold them into their summary using attention. Once the notes circle back, every runner has seen every chapter — yet no one ever held the whole story. With **P = 8** GPUs each stores just **N/P** tokens, which is how you serve a million-token context.
+    The key idea is to split one giant sequence across GPUs so no single chip holds it all, passing KV notes around a circle. Picture a relay race where eight runners each carry part of a huge story. Each runner writes its own chapter, then hands its reference notes (keys and values) to the next runner. Each time a runner gets new notes, they fold them into their running summary using attention. Once the notes circle back, every runner has seen every chapter — yet no one ever held the whole story. With 8 GPUs, each stores just one-eighth of the tokens, which is how you serve a million-token context.
 
 **Used by**: Gemini 1.5 Pro (1M context), internal Google infrastructure.
 

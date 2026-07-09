@@ -107,7 +107,7 @@ Where $u_i$ is user utterance at turn $i$, $a_i$ is assistant response. Pass $C_
 **Why $n$ matters**: Too small ( < 3 ) and you lose context for multi-turn references. Too large ( > 20 ) and you burn context window and tokens on irrelevant history. Sweet spot is 5-10 turns for most applications.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Short-term memory is the recent conversation the model keeps handy to understand follow-ups. Picture joining a call late: someone says "What about that company?" and you have no idea which one. Keeping the last **n** turns as a context window **C_t = {(u, a)}** — each pair a user utterance **u_i** and the assistant's reply **a_i** — lets it follow "What about Microsoft?" when the prior turn was Google. Too few turns lose context; too many bury the point in chatter. The sweet spot is about 5-10 recent exchanges.
+    Short-term memory is the recent conversation the model keeps handy to understand follow-ups. Picture joining a call late: someone says "What about that company?" and you have no idea which one. Keeping the last several turns — each pair being a user utterance and the assistant's reply — lets the model follow "What about Microsoft?" when the prior turn was about Google. Too few turns lose context; too many bury the point in chatter. The sweet spot is about 5-10 recent exchanges.
 
 ### Medium-Term Memory (Summarized History)
 

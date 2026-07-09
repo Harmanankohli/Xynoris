@@ -242,7 +242,7 @@ PagedAttention eliminates internal fragmentation (typically 60-80% waste with co
 $$\text{TTFT} = T_{\text{queue}} + T_{\text{prefill}} + T_{\text{scheduling}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is that both latency and memory waste break into a few independent pieces you can attack separately. Walking into a coffee shop, the wait before your first sip has three parts: the **queue** (**T_queue**), the barista making the drink (**T_prefill**), and the hand-off when they call your name (**T_scheduling**) — shorten any one and coffee arrives faster. Likewise, PagedAttention replaces one giant reserved block with many small fixed **block_size** pages, killing the 60–80% internal fragmentation of contiguous allocation.
+    The key idea is that both latency and memory waste break into a few independent pieces you can attack separately. Walking into a coffee shop, the wait before your first sip has three parts: the queue time, the barista making the drink (prefill), and the hand-off when they call your name (scheduling) — shorten any one and coffee arrives faster. Likewise, PagedAttention replaces one giant reserved block with many small fixed-size pages, killing the 60–80% internal fragmentation of contiguous allocation.
 
 Time-to-first-token decomposes into queue wait, prefill compute, and scheduling overhead.
 

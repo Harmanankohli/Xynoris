@@ -171,14 +171,14 @@ Compute KV for `system_prompt` once, share across all three requests. This is es
 $$M_{\text{kv}} = 2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times N \times b_{\text{bytes}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is that every token stores a small fixed memory at every layer, and the total is a simple product. Think of a filing cabinet holding a card for each token's keys and values at every layer. There are **L** layers, each with **n_kv_heads** drawers, each drawer holding vectors of size **d_head**. With **N** tokens you need **N** cards per drawer, and each card takes **b_bytes** (2 for FP16). The factor **2** covers keys and values. Multiply it all and you get the storage — for LLaMA 70B at 4K tokens and batch 32 that is ~27 GB, a chunk of GPU memory that grows linearly with every new token.
+    Think of a filing cabinet — one drawer for each attention group, at every layer of the model. Every token you process leaves a card in every drawer, and each card stores two things: a "key" (what this token is about) and a "value" (what it would say if asked). So the total space is: 2 × (number of model layers) × (number of key-value groups per layer) × (how many numbers per group) × (how many tokens so far) × (bytes per number). Every new token adds another card to every drawer in every layer — that's why the cache grows linearly and eventually dwarfs even the model's weights.
 
 **Prefill FLOPs** (one forward pass for all prompt tokens):
 
 $$\text{FLOPs}_{\text{prefill}} \approx 2 \times N_{\text{prompt}} \times d_{\text{model}}^2 \times L \times 3$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is that prefill does one big parallel pass over the whole prompt. For each of the **N_prompt** tokens, the model multiplies by three weight matrices (**Q**, **K**, **V** projections), each **d_model × d_model**. That is **d_model²** multiplies per projection, times **3** projections, times **L** layers, and the factor **2** accounts for multiply-accumulate. It is like reading the entire prompt in parallel across all layers — heavy compute, but done in one shot. That one-shot cost is why a long prompt pauses noticeably before the first token appears.
+    Prefill processes every prompt token at once rather than one at a time. For each token, the model runs three separate projections (the query, key, and value transforms) — each is a square matrix multiplication whose size scales with the model's hidden width. Do that across every layer, for every prompt token, and you get the total work. Longer prompts and wider models mean more work, but it all happens in one big parallel pass — which is why you see a pause before the first generated word. The pause length tells you how much work prefill had to do.
 
 (factor of 3 for Q, K, V projections)
 
@@ -187,21 +187,21 @@ $$\text{FLOPs}_{\text{prefill}} \approx 2 \times N_{\text{prompt}} \times d_{\te
 $$\text{FLOPs}_{\text{decode}} \approx 2 \times d_{\text{model}}^2 \times L \times 3 + 2 \times N \times d_{\text{model}} \times L$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The core idea is that each generated token pays two separate costs. First it projects the single new token through the **Q**, **K**, **V** matrices — the **d_model² × 3 × L** term, which is fixed no matter how long the sequence is. Second it attends to all **N** cached keys and values — the **N × d_model × L** term, which grows with sequence length. For short sequences the first term dominates (compute-bound); for long ones the second takes over (memory-bound, because you are reading the whole KV cache). That is why long-context generation feels slower: each token must read more cached data.
+    Each generated token has two costs. The first — running the new token through the query/key/value projections — is a fixed cost that doesn't change with context length. The second — attending to every previously cached token — grows with how much you've already generated. Short contexts are dominated by the first cost (math-heavy), long contexts by the second (reading-heavy, because you're fetching more cached data). That's why generating token 5,000 feels slower than generating token 5: most of the time is spent reading the accumulated cache, not doing computation.
 
 **Time-to-first-token (TTFT)**:
 
 $$\text{TTFT} \propto \frac{N_{\text{prompt}} \times d_{\text{model}}^2}{\text{GPU\_TFLOPS}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The point is that TTFT is just the prefill workload converted into wall-clock time. It depends on two things: prompt length (**N_prompt**) and model size (**d_model²**), since longer prompts and bigger models mean more matrix multiplies during prefill. Dividing by **GPU_TFLOPS** (the GPU's compute speed) turns that work into seconds — an 8K-token prompt on a 70B model might take ~200 ms before the first word. It is a one-time cost; after that, tokens arrive one at a time at the inter-token latency.
+    Time-to-first-token is just the prefill bill converted to seconds. The bill grows with two things: how many tokens are in your prompt and how wide the model is (since each projection is width × width). Divide that total work by how fast the GPU can do math and you get the wait time. An 8K-token prompt on a 70B model might make you wait ~200 ms before the first word appears. It's a one-time upfront cost — once the KV cache is built, tokens start flowing at the inter-token rate.
 
 **Inter-token latency (ITL)**:
 
 $$\text{ITL} \propto \frac{d_{\text{model}}^2 + N \times d_{\text{model}}}{\text{GPU\_bandwidth}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The idea is that every token after the first must re-read the whole KV cache from memory. The numerator has two parts: **d_model²** for projecting the new token, and **N × d_model** for reading all cached keys and values. Dividing by **GPU_bandwidth** (memory read speed) gives time per token. At long sequences the **N × d_model** term dominates, so the GPU spends most of its time fetching data rather than computing. That is why inter-token latency is memory-bandwidth bound, not compute-bound.
+    Every token after the first must read the entire KV cache out of GPU memory. The time has two parts: the cost of projecting the new token (fixed, based on model width), plus the cost of reading all stored past tokens (grows with how many tokens you've already generated). Divide both by how fast the GPU can move data from memory. At long sequences, reading the cache dominates — the GPU is mostly ferrying data, not doing math. That's the memory-bandwidth bottleneck: you can't make tokens faster by adding more compute; you need faster memory.
 
 ## Code Implementation
 

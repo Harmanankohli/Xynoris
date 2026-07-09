@@ -64,7 +64,7 @@ $$\text{Attention} = \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_t^T}{\sqrt{d
 This lets the model combine text guidance ("a painting of a cat") with visual style guidance (a reference image's aesthetic) independently.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    IP-Adapter lets one picture and one sentence both steer the drawing. The math splits attention into two parallel streams: one reads the text against text keys and values (**Q, K_t, V_t**) and the other reads the same queries against the image's keys and values (**K_i, V_i**). Their results are simply added, so the written description and the reference photo each pull the image in their own direction. Neither one drowns out the other, and you get a picture that follows both your words and the photo's look.
+    IP-Adapter lets one picture and one sentence both steer the drawing. The math splits attention into two parallel streams: one reads the text (using text keys and values) and the other reads the same question against the reference image's keys and values. Their results are simply added, so the written description and the reference photo each pull the image in their own direction. Neither one drowns out the other, and you get a picture that follows both your words and the photo's look.
 
 ### Fine-Tuning Methods
 
@@ -77,7 +77,7 @@ This lets the model combine text guidance ("a painting of a cat") with visual st
 **LoRA** decomposes weight updates as $\mathbf{W} = \mathbf{W}_0 + \mathbf{B}\mathbf{A}$ where $\mathbf{B} \in \mathbb{R}^{d \times r}$, $\mathbf{A} \in \mathbb{R}^{r \times d}$, and $r \ll d$. For a $4096 \times 4096$ weight matrix, full fine-tuning updates 16.7M parameters; LoRA with $r = 4$ updates 32K parameters.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    LoRA freezes the giant model and bolts on a tiny, swappable update. Instead of rewriting millions of numbers in the full weight matrix **W_0**, it adds two thin matrices **B** and **A** whose product holds the new skill. Because the inner dimension **r** is tiny (the rank), these two notes store only thousands of numbers instead of millions. The model then reads **W_0** plus that small update, so you can teach a new style or subject without retraining the whole thing.
+    LoRA freezes the giant model and bolts on a tiny, swappable update. Instead of rewriting millions of numbers in the full original weight matrix, it adds two thin matrices whose product holds the new skill. Because the shared inner dimension is tiny (the rank), these two slim layers store only thousands of numbers instead of millions. The model then reads the original weights plus that small update, so you can teach a new style or subject without retraining the whole thing.
 
 ### DALL-E Evolution
 

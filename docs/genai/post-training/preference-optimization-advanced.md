@@ -42,7 +42,7 @@ $$\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \si
 where $y_w$ is the chosen (preferred) response, $y_l$ is the rejected response, $\pi_{\text{ref}}$ is the frozen reference policy, and $\beta$ controls the deviation from the reference.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    DPO skips the reward model and teaches the policy directly from 'good vs bad' pairs. We compare two policies: the current **π_θ** and a frozen reference **π_ref**. For each prompt we show a chosen response **y_w** and a rejected one **y_l**; the loss nudges the current policy to make **y_w** more likely and **y_l** less likely than the reference does. The log-ratio terms measure how far the current policy has drifted from the reference, and **β** controls how tightly it must stay close. Once the policy already prefers the right answer, the sigmoid keeps the loss small.
+    DPO skips the reward model and teaches the policy directly from 'good vs bad' pairs. We compare the current policy against a frozen reference copy. For each prompt we show a chosen response and a rejected one; the loss nudges the current policy to make the chosen response more likely and the rejected one less likely than the reference does. The log-ratio terms measure how far the current policy has drifted from the reference, and a KL penalty coefficient controls how tightly it must stay close. Once the policy already prefers the right answer, the sigmoid keeps the loss small.
 
 **DPO's assumptions**: (1) Preferences follow the Bradley-Terry model. (2) The reference policy is good enough to generate reasonable candidates. (3) The preference data is high quality.
 
@@ -101,7 +101,7 @@ $$\mathcal{L}_{\text{SimPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \
 where $\gamma$ is a target margin and the log-probs are normalized by response length.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Without a reference model to anchor against, SimPO judges each response on its own merits — and it scores quality per word. Two students write essays: A's is short and punchy, B's is long and rambling, but a plain scorer might favor B just for volume. SimPO divides each score by its length **|y_w|** and **|y_l|**, so the result reflects density of quality, not word count. The **γ** margin demands the chosen response beat the rejected one by at least **γ** points, so tiny noisy gaps don't get learned. Dropping the reference model also saves memory.
+    Without a reference model to anchor against, SimPO judges each response on its own merits — and it scores quality per word. Two students write essays: A's is short and punchy, B's is long and rambling, but a plain scorer might favor B just for volume. SimPO divides each score by the response's length, so the result reflects density of quality, not word count. A margin parameter demands the chosen response beat the rejected one by at least that margin, so tiny noisy gaps don't get learned. Dropping the reference model also saves memory.
 
 **Key advantages**: No reference model (saves memory), length normalization (prevents preference for shorter responses), and a target margin (prevents overfitting).
 

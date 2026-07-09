@@ -157,7 +157,7 @@ $$f = \mathbf{w}^\top \mathbf{h}$$
 Features correspond to interpretable concepts that activate along specific directions.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is that a feature is a direction in activation space, not a single neuron. Imagine a giant spreadsheet where each column is a neuron and each row is a different input. The activation vector **h** is one row — a snapshot of all neuron values. A feature direction **w** is a set of weights you overlay on that row like a colored filter. The dot product **wᵀ h** gives a single number **f**: how strongly that feature fires. If **w** points toward 'honesty', a high **f** means the model is being honest. Features are directions, so one neuron can encode several things at once.
+    A "feature" in a neural network isn't a single neuron — it's a direction in the space of all neuron activations. Imagine a giant spreadsheet where each column is a neuron's activity and each row is one input. A feature is a specific pattern across columns — like "all the neurons that together encode honesty." To measure how strongly that feature fires, take a dot product between the activation vector (the current row) and the feature's direction vector (the pattern). A high result means the feature is strongly present. Multiple features can coexist because each is a different direction — the same neurons can participate in encoding many different features simultaneously.
 
 ### Sparse Autoencoder Objective
 
@@ -168,7 +168,7 @@ $$\mathcal{L} = \|\mathbf{h} - W_d \cdot \text{ReLU}(W_e\mathbf{h} + b_e)\|^2 + 
 The reconstruction and sparsity terms balance fidelity against interpretability.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The idea is to compress activations into a few meaningful features that can rebuild the original. Think of a photo compressor: the encoder **W_e** squishes **h** into a small code, the decoder **W_d** tries to reconstruct it. The first term **‖h − W_d(ReLU(W_e h + b_e))‖²** measures reconstruction quality (lower is better); the second **λ ‖ReLU(W_e h + b_e)‖₁** penalizes using too many active features at once. Together they force a sparse set of interpretable features — each code dimension might mean 'code bugs' or 'legal language' — that faithfully reconstruct the input.
+    A sparse autoencoder learns to compress activations into a small set of interpretable features and then reconstruct the original. Two competing forces shape this: reconstruction quality (the output should closely match the input — minimize the gap) and sparsity (only a few features should be active at once — penalize having too many non-zero codes). Together they force the learned features to be interpretable: if you need a sparse set to reconstruct "code review context," the sparse features might correspond to concepts like "code bug" or "variable naming" rather than arbitrary blends of neurons. The sparsity penalty strength controls how interpretable vs. accurate the features are.
 
 ### Activation Patching
 
@@ -179,7 +179,7 @@ $$\text{Effect}(l, p) = \text{Score}(\text{corrupted with patch at } l, p) - \te
 Patching reveals which layers and positions are causally responsible for the model's outputs.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is to find which component causally drives the output by swapping it in. Picture debugging a recipe that went wrong: you have a good batch (clean input) and a bad batch (corrupted). **Activation patching** swaps one ingredient from the good batch into the bad one. If the bad batch suddenly tastes right, you found the culprit. The **Effect** score measures how much behavior recovers when you patch activations at layer **l**, position **p**. A positive effect means that component genuinely causes the output, not merely correlates with it.
+    Activation patching is a causal debugging technique: take a working version of the model and a broken version (corrupted input), then surgically swap one component's activations from the working version into the broken one. If the model's output recovers, that component was causally responsible. The recovery amount measures the causal effect — how much of the output change was due to that specific layer and position. This distinguishes causation from correlation: a component that merely correlates with the right answer won't fix the broken output when patched in; one that drives the answer will.
 
 ### Logit Attribution
 
@@ -190,7 +190,7 @@ $$\text{logit}_{\text{final}} = \mathbf{W}_{\text{out}} \cdot \left(\sum_{l} \su
 Decomposing the final logit into contributions from each attention head and MLP layer reveals which components are responsible for each prediction.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The idea is that the final logit is a sum of contributions from every part of the network. The final prediction score for a token is like a group-project grade: each attention head **head_{l,h}** and each MLP layer chips in a piece. The output weight matrix **W_out** combines all those contributions into one raw logit per candidate next token. By decomposing that sum you can trace exactly which head at which layer pushed the model toward 'cat' versus 'dog'. It is like reading the gradebook to see who contributed what to the final score.
+    The final logit (the model's raw preference score for a specific next token) is the sum of contributions from every attention head and MLP layer in the network. Like a group project where each team member adds a piece to the final grade. By computing each component's individual contribution to the final logit, you can see exactly which head at which layer pushed the model toward "cat" versus "dog." This is logit attribution: tracing the model's decision back to the specific circuit elements that drove it. It converts the black box into something you can read like a gradebook.
 
 ## Code Implementation
 

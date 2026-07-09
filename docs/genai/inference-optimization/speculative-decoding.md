@@ -106,7 +106,7 @@ The effective speedup of speculative decoding depends on the acceptance rate $\a
 $$\text{Speedup} \approx \frac{k \cdot \alpha + 1}{1 + c \cdot k}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The key idea is that a cheap model drafts several tokens, and one expensive check either accepts them all or corrects the first mistake. Picture a relay where the **draft runner** sprints ahead **k** steps carrying the baton, and the expensive **anchor runner** verifies each hand-off. If the drafts are good (**high acceptance α**), most hand-offs pass and you win big; if they stumble (**low α**), the anchor spends more time fixing than running. The small cost **c** is the draft runner's cheap salary — negligible next to the anchor's, but not zero — giving overall speedup.
+    The key idea is that a cheap model drafts several tokens, and one expensive check either accepts them all or corrects the first mistake. Picture a relay where the draft runner sprints ahead several steps carrying the baton, and the expensive anchor runner verifies each hand-off. If the drafts are good (high acceptance rate), most hand-offs pass and you win big; if they stumble (low acceptance rate), the anchor spends more time fixing than running. The small cost of running the draft runner — negligible next to the anchor's, but not zero — is why the speedup isn't unlimited.
 
 where $c$ is the ratio of draft model cost to target model cost (typically 0.01–0.1 for a small draft), and the $+1$ accounts for the token generated on rejection or after all $k$ are accepted.
 
@@ -152,7 +152,7 @@ $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x'} \max(0, p(x') - q(x'))}$$
 $$\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{k+1}}{1 - \alpha}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Flip a biased coin that lands heads with probability **alpha**. How many heads do you expect before the first tail in **k+1** flips? That is exactly what this formula answers. A higher **alpha** means more heads (more accepted tokens) before a rejection, so each round produces more output — the sweet spot of speculative decoding.
+    Flip a biased coin that lands heads with some probability (the acceptance rate). How many heads do you expect before the first tail in a fixed number of flips? That is exactly what this formula answers. A higher acceptance rate means more accepted tokens before a rejection, so each speculative round produces more output — the sweet spot of speculative decoding.
 
 where $\alpha$ is the per-token acceptance rate (assuming it's constant across positions).
 

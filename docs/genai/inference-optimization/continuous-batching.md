@@ -111,7 +111,7 @@ These are fundamentally different computation phases:
 $$\text{Arithmetic intensity}_{\text{decode}} = \frac{2BS \cdot d}{B \cdot S \cdot d \cdot 2 \text{ bytes}} \approx \frac{1}{\text{bytes}} \ll \text{GPU peak ratio}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The core problem is that decoding one token forces the GPU to reload everything from memory for a tiny bit of math. Picture a chef who must open the entire pantry (**HBM**) to grab one ingredient, chop it once, then put it all back — and repeat for the next ingredient. That is **decode**: every generated token re-reads the full **KV cache** and **weights** from memory but does only a small matrix-vector multiply. The ratio of useful chopping (**FLOPs**) to pantry trips (**bytes loaded**) is about **1–2**, far under the GPU's sweet spot near 150. So decode is memory-bound: the GPU waits on the pantry door, not its knives.
+    The core problem is that decoding one token forces the GPU to reload everything from memory for a tiny bit of math. Picture a chef who must open the entire pantry (GPU high-bandwidth memory) to grab one ingredient, chop it once, then put it all back — and repeat for the next ingredient. That is decode: every generated token re-reads the full KV cache and weights from memory but does only a small matrix-vector multiply. The ratio of useful chopping (floating-point operations) to pantry trips (bytes loaded) is about 1–2, far under the GPU's sweet spot near 150. So decode is memory-bound: the GPU waits on the pantry door, not its knives.
 
 This low arithmetic intensity is why decode is memory-bound — the GPU spends most of its time waiting for data, not computing.
 
@@ -206,7 +206,7 @@ $$\text{TTFT} = \frac{P \cdot 2 \cdot \text{params}}{C_{\text{GPU}}} + \text{que
 where $P$ is prompt length in tokens. Chunked prefill reduces the first term by processing $P$ in chunks.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The thing users feel first is TTFT — the wait for the very first word — and a long prompt makes that wait long. Think of it like a reader waiting for the writer to hand over the first page: the longer the prompt **P**, the more math the GPU must finish before any output appears. On a 70B model, prefilling a 2000-token prompt can take seconds. **Chunked prefill** breaks that prompt into smaller slices — say 512 tokens each — and interleaves them with other requests, so no single user waits forever for their first page.
+    The thing users feel first is TTFT — the wait for the very first word — and a long prompt makes that wait long. Think of it like a reader waiting for the writer to hand over the first page: the longer the prompt, the more math the GPU must finish before any output appears. On a 70B model, prefilling a 2000-token prompt can take seconds. Chunked prefill breaks that prompt into smaller slices — say 512 tokens each — and interleaves them with other requests, so no single user waits forever for their first page.
 
 **Decode throughput (memory-bound):**
 
