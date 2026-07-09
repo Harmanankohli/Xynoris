@@ -100,12 +100,16 @@ class DCGANGenerator(nn.Module):
 The Wasserstein GAN (WGAN) replaces the JS-divergence implicit in the original loss with the Earth Mover's (Wasserstein) distance, providing smoother gradients even when distributions don't overlap:
 
 $$\min_G \max_{D \in \mathcal{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}[D(x)] - \mathbb{E}_{z \sim p(z)}[D(G(z))]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    WGAN swaps the old yes/no scores for a simpler gap measurement. The critic **D** (no longer capped at 1) assigns a real-valued score to each sample — high for real images **x ~ p_data**, low for fakes **G(z)**. The generator **G** minimizes the gap (real score minus fake score), while the critic **D** maximizes it. The constraint **D ∈ 𝒟** forces the critic to be 1-Lipschitz, meaning it can't change its score too abruptly — this gives the generator a smooth, informative gradient even when real and fake distributions don't overlap at all, which was the root cause of vanishing gradients in the original GAN.
 
 where $\mathcal{D}$ is the set of 1-Lipschitz functions. The gradient penalty (WGAN-GP) enforces this constraint:
 
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The gradient penalty is a leash that keeps the critic from cheating. **x̂** is a random point on the straight line between a real image and a fake — think of it as "somewhere in between." The penalty squares the difference between the critic's gradient magnitude **‖∇D(x̂)‖₂** and 1, then averages over many such interpolations. A gradient of exactly 1 means the critic is as steep as it's allowed to be: locally Lipschitz. The weight **λ** (typically 10) controls how hard the leash pulls — too loose and the critic blows up, too tight and it can't learn.
 
 where $\hat{x}$ is sampled uniformly along straight lines between real and fake data points.
 
@@ -148,7 +152,9 @@ GANs remain relevant in specific niches even as diffusion models dominate high-f
 The minimax objective pits the generator against the discriminator.
 
 $$V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **V(D, G)** is the score the discriminator **D** earns. **log D(x)** adds a big reward when **D** correctly gives a high probability to real images **x** from the data. **log(1 − D(G(z)))** adds reward when **D** catches a fake — **G(z)** is the generator turning noise **z** into an image, and **D(G(z))** close to 0 means the fake was spotted. The discriminator tries to maximize **V**; the generator tries to minimize it by making **D(G(z))** close to 1. At equilibrium both terms equal log(½), and the discriminator can do no better than guessing.
 
 In practice, the generator uses a modified loss that avoids saturation.
 

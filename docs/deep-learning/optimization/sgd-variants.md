@@ -25,7 +25,9 @@ Imagine pushing a heavy ball down a hilly terrain. Vanilla SGD is like giving th
 At each step, SGD updates parameters by moving in the negative gradient direction scaled by a learning rate $\eta$:
 
 $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **θ_t** is the full set of model parameters at step **t** (all the weights and biases stacked into one vector). **∇_θ J(θ_t)** is the gradient of the loss **J** with respect to those parameters — a vector pointing in the direction of steepest increase. **η** (eta) is the learning rate — how big a step to take. The minus sign means you step *against* the gradient (downhill). At each step **t**, you move from **θ_t** to **θ_{t+1}** by subtracting a small scaled gradient. Simple, but every step is independent — no memory of past steps.
 
 **Problem**: In high-curvature directions (narrow valleys), the gradient is large, causing oscillations. In low-curvature directions (flat plains), the gradient is small, causing slow progress. The optimizer can't simultaneously move fast along the floor of a valley and slowly across its walls.
 
@@ -34,12 +36,16 @@ $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 Momentum addresses oscillation by maintaining an exponentially decaying moving average of past gradients — a velocity vector:
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **v_t** is the velocity — an accumulated sum of past gradients. **β** (beta) is the momentum coefficient (typically 0.9), which controls how much the previous velocity **v_{t-1}** carries forward. **(1 − β) = 0.1** worth of the new gradient **∇_θJ(θ_t)** is mixed in each step. Gradients that consistently point the same direction build up in **v_t**; gradients that flip sign each step partially cancel. Think of **v_t** as a rolling average of recent gradients, weighted toward the most recent.
 
 The velocity then updates the parameters by moving in the accumulated direction:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Same update rule as vanilla SGD, but **η** now scales the accumulated velocity **v_t** instead of the raw gradient. Because **v_t** is a smooth average of past gradients, the step is more stable. In a narrow valley, the across-valley gradient flips sign every step and cancels in **v_t**, while the along-valley gradient accumulates — so the optimizer accelerates along the valley floor and dampens oscillations across it.
 
 where $\beta \in [0, 1)$ is the momentum coefficient (typically 0.9). The velocity accumulates gradients that point in the same direction and cancels out gradients that oscillate. In the valley analogy: the component along the valley floor keeps accumulating, while the across-wall component flips sign each step and averages toward zero.
 
@@ -50,12 +56,16 @@ where $\beta \in [0, 1)$ is the momentum coefficient (typically 0.9). The veloci
 Standard momentum computes the gradient at the current position, then applies the velocity. NAG reverses the order conceptually: it first takes a tentative step using the current velocity, then computes the gradient at that lookahead position:
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The only difference from standard momentum: the gradient is evaluated at **θ_t − ηβv_{t-1}** (the lookahead position — where you'd land if you just applied the current velocity) rather than at **θ_t** (current position). **ηβv_{t-1}** is the tentative step. By peeking ahead and computing the gradient there, NAG gets a correction signal *before* taking the full step. If the velocity was about to overshoot the minimum, the lookahead gradient will point back toward it, dampening the overshoot.
 
 The lookahead gradient then updates the parameters, providing a corrective term when the velocity overshoots:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The parameter update is identical in form to standard momentum, but **v_t** now incorporates the lookahead correction. The result is that NAG makes a more informed step: it accounts for where it's going, not just where it is. Provably, this achieves **O(1/t²)** convergence on convex problems vs. **O(1/t)** for standard momentum.
 
 The gradient is evaluated at the "lookahead" position $\theta_t - \eta \beta v_{t-1}$ rather than $\theta_t$. This corrective term is the key difference. If the velocity is about to carry us past the optimum, the lookahead gradient pulls us back. NAG has provably better convergence on convex functions ($O(1/t^2)$ vs $O(1/t)$ for standard momentum).
 
@@ -64,7 +74,9 @@ The gradient is evaluated at the "lookahead" position $\theta_t - \eta \beta v_{
 In practice, we don't use the full dataset gradient (expensive) or a single sample (too noisy). Mini-batch SGD estimates the gradient from a random subset of $B$ samples:
 
 $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **B** is the batch size — the number of examples in one mini-batch. **ℓ(θ; x_i, y_i)** is the loss for one example **(x_i, y_i)**. The gradient **∇_θℓ(θ; x_i, y_i)** measures how to adjust **θ** to reduce the loss on that single example. Averaging over **B** examples gives a noisy but cheap estimate of the true gradient over the whole dataset. Small **B** → noisy estimate (more randomness, more exploration); large **B** → accurate estimate (less randomness, more efficient use of hardware). The approximation symbol (≈) is because we're estimating the full-data gradient with a sample.
 
 The noise in this estimate acts as implicit regularization but also means the learning rate and batch size interact: larger batches → less noise → you can (and should) use a larger learning rate. The linear scaling rule suggests $\eta \propto B$ for small batches, though this breaks down for very large batches.
 
@@ -72,34 +84,46 @@ The noise in this estimate acts as implicit regularization but also means the le
 
 **SGD update:**
 $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **θ_t** are the model parameters at step **t**. **η** is the learning rate — how big a step to take. **∇_θ J(θ_t)** is the gradient of the loss with respect to the parameters — the direction of steepest increase. Subtracting the gradient moves the parameters downhill (toward lower loss). Each step is independent; there is no memory of previous gradients.
+
 - $\theta$: model parameters
 - $\eta$: learning rate
 - $\nabla_\theta J(\theta_t)$: gradient of loss at step $t$
 
 **Momentum update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **v_t** is the velocity — a running weighted sum of gradients. **β** (typically 0.9) decays the old velocity; **∇_θ J(θ_t)** adds the new gradient. The old velocity **βv_{t-1}** contributes 0.9× each step, so a consistent gradient direction accumulates into a large velocity while noise from opposing gradients cancels out.
 
 The velocity then drives the parameter update:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **θ_{t+1} = θ_t − η v_t** uses the accumulated velocity **v_t** (not the raw gradient) to update parameters. If the gradient has consistently pointed the same direction for 10 steps, **v_t** is roughly 10× that gradient, so the step is proportionally larger — momentum speeds up convergence in consistent directions. **η** controls the overall scale of the step.
+
 - $v_t$: velocity (momentum buffer)
 - $\beta$: momentum coefficient (typically 0.9)
 
 **Nesterov update:**
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Nesterov's trick: before computing the gradient, take a peek one momentum-step ahead. **θ_t − η β v_{t-1}** is the "lookahead" position — where you'd end up if you just continued the current momentum. The gradient **∇J(·)** is evaluated there rather than at **θ_t**. This means the gradient "sees" where it's going, correcting early if momentum would overshoot. The same parameter update formula **θ_{t+1} = θ_t − η v_t** applies, but now **v_t** is built from a more accurate (lookahead) gradient.
 
 The lookahead gradient then updates the parameters:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
-<!-- eli5-skip: notation restatement -->
 
 **Mini-batch gradient:**
 $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of summing gradients over the entire dataset, you average over a small batch of **B** examples. **ℓ(θ; xᵢ, yᵢ)** is the loss on a single example **(xᵢ, yᵢ)**. **∇_θ ℓ** is that example's gradient contribution. Averaging over **B** examples gives an estimate of the full-dataset gradient — noisy but much cheaper. The **1/B** normalization keeps the gradient scale independent of batch size (so you don't have to rescale the learning rate every time you change **B**).
+
 - $B$: batch size
 
 ## Code Implementation

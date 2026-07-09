@@ -67,7 +67,9 @@ $$H^{(l+1)} = \sigma(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(l)} W^{(l)}
 
 **Per-node computation:**
 $$h_i^{(l+1)} = \sigma\left(W^{(l)} \sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sqrt{\tilde{D}_{ii} \tilde{D}_{jj}}} h_j^{(l)}\right)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is the per-node view of a GCN update. Node **i** collects features **hⱼ^(l)** from each neighbor **j ∈ N(i)** — including itself (the self-loop). Before adding, each neighbor's contribution is scaled by **1 / √(D̃ᵢᵢ · D̃ⱼⱼ)** — divide by the square root of both endpoints' degrees. If node **j** has 100 friends and node **i** has 4, that neighbor's message is dampened so it doesn't swamp **i**'s representation. Sum everything, apply the weight matrix **W^(l)** to project to the new feature size, and pass through **σ** for nonlinearity.
 
 The normalization $\frac{1}{\sqrt{\tilde{D}_{ii} \tilde{D}_{jj}}}$ prevents nodes with many neighbors from having larger feature magnitudes.
 
@@ -82,7 +84,9 @@ $$h_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} W^{(l)} h_j^
 where attention coefficients are computed as:
 
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_k]))}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **αᵢⱼ** is node **i**'s attention score for neighbor **j** — how much it wants to listen to **j**. To compute it: concatenate **i** and **j**'s transformed features **[Whᵢ ‖ Whⱼ]**, dot-product with the learned vector **a** (which scores "how relevant is this pair?"), and run through **LeakyReLU** so small negatives survive. Then **exp** and a **softmax** over all neighbors **k ∈ N(i)** converts raw scores to percentages that sum to 1. The neighbor with the highest score gets the biggest chunk of **i**'s attention budget.
 
 **Variables:**
 - $a \in \mathbb{R}^{2d'}$: Learnable attention vector
@@ -101,7 +105,9 @@ $$h_{\mathcal{N}(i)}^{(l)} = \text{AGG}(\{h_j^{(l)} : j \in \mathcal{S}(i)\})$$
 Then it concatenates the aggregated neighbor representation with the node's own features and applies a linear transformation and nonlinearity:
 
 $$h_i^{(l+1)} = \sigma(W^{(l)} [h_i^{(l)} \| h_{\mathcal{N}(i)}^{(l)}])$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    After aggregating sampled neighbors into the summary **h_{N(i)}**, GraphSAGE says: "don't forget who you were." It concatenates **‖** node **i**'s own current features **hᵢ^(l)** with the neighbor summary **h_{N(i)}^(l)** — combining self-knowledge with community knowledge. The joint vector then goes through weight matrix **W^(l)** (which projects and blends the two halves) and activation **σ**, producing the new node embedding **hᵢ^(l+1)**. This concatenation (rather than pure aggregation) is why GraphSAGE keeps a node's own identity distinct from its neighbors'.
 
 where $\mathcal{S}(i)$ is a fixed-size random sample of neighbors. Aggregation options:
 - **Mean**: Average of neighbor features
@@ -125,7 +131,9 @@ where $\phi$ and $\psi$ are learnable functions (MLPs).
 For graph-level tasks (e.g., molecular property prediction), we need to aggregate all node representations into a single graph representation:
 
 $$h_G = \text{READOUT}(\{h_i^{(L)} : i \in V\})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    After **L** layers of message passing every node **i** in vertex set **V** has a final embedding **hᵢ^(L)** that encodes its own features plus its neighborhood context. But for graph-level tasks — "is this molecule toxic?" — you need one single vector for the whole graph, not N separate ones. **READOUT** collapses that set of node vectors into **h_G**: sum them (to count how many atoms have a property), average them (size-invariant fingerprint), or max them (which node screams loudest). **h_G** then feeds into a classifier or regressor for the graph-level prediction.
 
 Common readout functions:
 - **Sum**: $h_G = \sum_i h_i$ (preserves graph size information)
@@ -149,7 +157,9 @@ A critical issue with deep GNNs: as the number of layers increases, all node rep
 The GCN layer applies a normalized adjacency to propagate and transform node features:
 
 $$H^{(l+1)} = \sigma(\hat{A} H^{(l)} W^{(l)})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is the matrix-batch version of a GCN layer for all N nodes at once. **H^(l)** is an N×d_l table of node features. **W^(l)** transforms each row from d_l to d_{l+1} dimensions. **Â** (the normalized adjacency with self-loops) then mixes each node's transformed features with its neighbors' — one matrix multiply that updates every node simultaneously. **σ** adds nonlinearity. Reading right to left: transform → mix → activate. The two multiplications can be done in either order; the cheap order depends on graph size vs. feature size.
 
 where $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$ is the normalized adjacency with self-loops.
 
@@ -186,12 +196,16 @@ $$\text{GCN: } d_l \times d_{l+1}$$
 GAT adds extra parameters for the learned attention mechanism:
 
 $$\text{GAT: } d_l \times d_{l+1} + 2d_{l+1} \text{ (per head)}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    A GAT layer pays **d_l × d_{l+1}** for the same transform as a GCN, plus an extra **2d_{l+1}** for the attention vector **a**. That vector is length **2d'** (d' = d_{l+1}), but split into two halves — one dot-producted against the source node's features, one against the target's — which is equivalent to **2d_{l+1}** extra scalars. Per attention head that's the full cost; with **K** heads you scale by **K**. Still cheap compared to the quadratic self-attention in Transformers, because each node only attends to its local neighborhood, not all N nodes.
 
 MPNN parameter count depends on the chosen message and update functions:
 
 $$\text{MPNN: depends on } \phi \text{ and } \psi$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    MPNN is a framework, not a fixed architecture — so its cost is "it depends." **φ** is the message function (an MLP from (hᵢ, hⱼ, eᵢⱼ) to a message vector) and **ψ** is the update function (an MLP or GRU from (hᵢ, m̄ᵢ) to the new hᵢ). Each of those MLPs has its own parameters. If **φ** is a 2-layer MLP of width 128, that's 2 × 128² parameters. The framework deliberately leaves this open so you can trade off capacity and speed — simple φ and ψ give a GCN-like model; expressive ones can match any neighborhood function.
 
 Now let us implement these architectures in code:
 

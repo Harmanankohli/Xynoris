@@ -76,28 +76,40 @@ graph TD
 
 1. **Feature Extraction (Frozen Backbone):**
    $$\hat{y} = W_{\text{new}} \cdot f_{\theta_{\text{frozen}}}(x) + b_{\text{new}}$$
-<!-- eli5-skip: notation restatement -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **f_{θ_frozen}(x)** is the pre-trained network's output for input **x** — a vector of learned features (e.g., a 2048-d embedding from ResNet). **θ_frozen** means these weights are locked — no gradients flow back into them. **W_new** and **b_new** are a new linear layer on top, the only parameters being trained. The pre-trained network is a fixed feature extractor; only the new classification head adapts to the target task. This works well when the source and target domains are similar.
+
    - $f_{\theta_{\text{frozen}}}(x)$: output of the frozen pre-trained feature extractor
    - $W_{\text{new}}, b_{\text{new}}$: trainable parameters of the new classification head
    - Only $W_{\text{new}}, b_{\text{new}}$ receive gradient updates
 
 2. **Fine-Tuning with Discriminative Learning Rates:**
    $$\theta_\ell \leftarrow \theta_\ell - \alpha_\ell \nabla_{\theta_\ell} L$$
-<!-- eli5-skip: notation restatement -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **θ_ℓ** is the parameter vector for layer **ℓ**. **∇_{θ_ℓ}L** is the gradient of the task loss with respect to layer **ℓ**'s parameters. **α_ℓ** is the learning rate specific to layer **ℓ**. The key idea: early layers (low **ℓ**) learned general features (edges, textures) and should change slowly — so **α_1** is small. Later layers (high **ℓ**) learned task-specific features and may need to adapt more — so **α_L** is larger. This prevents destroying the generic early features while allowing task-specific adaptation at the top.
+
    - $\theta_\ell$: parameters of layer $\ell$
    - $\alpha_\ell$: layer-specific learning rate, typically $\alpha_1 < \alpha_2 < \dots < \alpha_L$ (earlier layers learn slower)
    - $L$: task loss on the target dataset
 
 3. **Effective Data Multiplier:**
    $$D_{\text{eff}} \approx D_{\text{source}} + \beta \cdot D_{\text{target}}$$
-<!-- eli5-skip: notation restatement -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **D_source** is the information baked into the pre-trained weights from the source dataset (e.g., ImageNet). **D_target** is the size of your target dataset. **β > 1** captures the multiplier effect of transfer — each target example is worth more than if you trained from scratch, because the pre-trained features already provide a strong starting point. This is a rough conceptual formula, not a precise calculation, but it captures why transfer learning dramatically reduces the target data needed.
+
    - $D_{\text{source}}$: information from the source task (implicit in pre-trained weights)
    - $D_{\text{target}}$: target dataset size
    - $\beta > 1$: transfer amplification factor (transfer makes each target sample more valuable)
 
 4. **Freezing Threshold Heuristic:**
    $$\text{Freeze layers if } \frac{D_{\text{target}}}{D_{\text{source}}} < \tau$$
-<!-- eli5-skip: notation restatement -->
+
+   ???+ eli5 "🧸 Explain Like I'm 5"
+       **D_target / D_source** is the ratio of your target dataset size to the source dataset size. **τ** (tau) is a threshold — empirically around 0.1. If you have 1% as much data as the source was trained on, fine-tuning all layers risks catastrophic forgetting and overfitting. Freezing the backbone preserves the general features learned from the large source dataset. The rule: the smaller your target dataset relative to the source, the more layers you should freeze.
+
    - If target data is much smaller than source data, freeze more layers to prevent overfitting
    - $\tau$: empirical threshold (often around 0.1)
 

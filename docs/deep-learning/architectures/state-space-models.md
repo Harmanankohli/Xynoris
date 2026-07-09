@@ -31,7 +31,9 @@ The catch: if the update rule is the same for every token (linear time-invariant
 Standard self-attention computes:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Q** (queries), **K** (keys), and **V** (values) are all n×d matrices — one row per token in the sequence of length **n**. **QKᵀ** is an n×n matrix of dot products — every token compared to every other token. Dividing by **√d_k** prevents the dot products from becoming too large. Softmax turns each row into probabilities. Multiplying by **V** produces the output. The n×n matrix is the problem: with **n = 100,000** tokens, that's 10 billion comparisons per layer, requiring ~40GB just to store the attention scores.
 
 The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ memory. For a 100K-token context, this means $10^{10}$ attention scores per layer — prohibitive without specialized hardware.
 
@@ -167,7 +169,9 @@ The most promising direction may be hybrids that use SSMs for most layers and at
 The continuous-time SSM defines how the hidden state evolves and produces output.
 
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t), \quad y(t) = \boldsymbol{C} h(t)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **h(t)** is the hidden state at continuous time **t** — a compressed memory of everything seen so far. **h′(t)** is its rate of change. **A** is the state transition matrix — how the state evolves on its own (like friction or decay). **B** maps the current input **x(t)** into the state. **C** reads out the output **y(t)** from the state. Together: the state drifts according to **A**, gets pushed by **B·x(t)**, and **C** filters out the relevant part for the output.
 
 In practice, we discretize this continuous system for processing token sequences.
 
@@ -176,7 +180,9 @@ In practice, we discretize this continuous system for processing token sequences
 After discretization, the SSM operates as a recurrent neural network.
 
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t, \quad y_t = \boldsymbol{C} h_t$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **h_t** and **h_{t-1}** are the discrete hidden states at token **t** and **t−1**. **Ā** (A-bar) and **B̄** (B-bar) are the discretized versions of **A** and **B** — computed once from the continuous parameters and the step size **Δ**. **x_t** is the current input token embedding. At each step, you keep **Ā**'s fraction of the old state and add **B̄**'s fraction of the new input. **C** then extracts the output. This is O(n·d) — linear in sequence length — vs. attention's O(n²·d).
 
 The discretization step size controls how much each token influences the state.
 
@@ -185,7 +191,9 @@ The discretization step size controls how much each token influences the state.
 Zero-order hold discretization converts the continuous parameters to discrete form.
 
 $$\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A}), \quad \bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Δ** (delta) is the step size — how long each discrete token represents in continuous time. **exp(ΔA)** is a matrix exponential: if you imagine the continuous state evolving for time **Δ**, this is where it ends up. **Ā = exp(ΔA)** is therefore the "how much state decays in one step" matrix. **B̄** is more complex but captures "how much input pushes the state over one step." Learnable **Δ** (as in Mamba) lets the model decide how much each token should count — tokens with large **Δ** influence the state more.
 
 These discrete parameters define the recurrence and convolution views.
 
@@ -194,7 +202,9 @@ These discrete parameters define the recurrence and convolution views.
 The recurrence can be unrolled into a convolution kernel for parallel training.
 
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots, \boldsymbol{C}\bar{\boldsymbol{A}}^{n-1}\bar{\boldsymbol{B}})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    The k-th element of **K̄** is **CĀ^{k−1}B̄** — the impulse response at lag **k**: "if you inject a unit input **k** steps ago, how much does it contribute to the output now?" **Ā^k** is Ā multiplied by itself **k** times, which exponentially decays for stable systems. The whole kernel **K̄** is a length-n sequence of these weights. Convolving the input with **K̄** (using FFT) is O(n log n) and parallelizable — this is how SSMs train efficiently.
 
 Mamba's selective mechanism breaks this convolution view by making parameters input-dependent.
 
@@ -203,7 +213,9 @@ Mamba's selective mechanism breaks this convolution view by making parameters in
 With input-dependent parameters, the SSM becomes selective but loses the convolution view.
 
 $$h_t = \text{diag}(\bar{\boldsymbol{A}}_t) h_{t-1} + \bar{\boldsymbol{B}}_t x_t, \quad y_t = \boldsymbol{C}_t \cdot h_t$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    In standard SSMs, **Ā**, **B̄**, and **C** are fixed matrices — the same for every token. In Mamba, they become **Ā_t**, **B̄_t**, **C_t** — computed from the current input **x_t** by a small learned projection. **diag(Ā_t)** means Ā is now a diagonal matrix (one scalar per state dimension), making the state update element-wise and more efficient. This selectivity lets the model decide per-token how much to keep from the past (**Ā_t**), how much to write from the current input (**B̄_t**), and what to read out (**C_t**) — effectively learning to ignore irrelevant content.
 
 where $\bar{\boldsymbol{A}}_t$, $\bar{\boldsymbol{B}}_t$, $\boldsymbol{C}_t$ depend on $x_t$.
 

@@ -35,12 +35,16 @@ In standard ML, the only constraint is the data distribution. In scientific ML, 
 A function $f$ is **equivariant** to a transformation $g$ if applying $g$ to the input is equivalent to applying $g$ to the output:
 
 $$f(g \cdot x) = g \cdot f(x)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **g** is a transformation (like a 3D rotation). **x** is the input (say, a molecule's coordinates). **f** is the model. Equivariance says: if you rotate the input **g·x** and then apply **f**, you get the same result as applying **f** first and then rotating **g·f(x)**. Order doesn't matter — the model's output rotates consistently with the input. This is what you want for force predictions in molecular dynamics: rotate the molecule, the predicted forces should rotate the same way.
 
 A function is **invariant** if the output doesn't change:
 
 $$f(g \cdot x) = f(x)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Invariance is the simpler version: rotating the input **g·x** gives the exact same output **f(x)** — the rotation disappears completely. This is what you want for scalar properties like energy or toxicity: the molecule's energy doesn't change if you rotate it in space. Invariance is a special case of equivariance where **g** acts trivially on the output (multiplies by 1). Most property prediction models are invariant; force prediction models must be equivariant.
 
 **SE(3) equivariance** means the model respects rotation and translation: rotate the input molecule, get rotated predictions. This is crucial for 3D molecular data where the absolute coordinate system is arbitrary.
 
@@ -86,13 +90,19 @@ For 3D molecular data, you need the model to understand that rotating the molecu
 **EGNN message passing** (simplest equivariant approach):
 
 $$m_{ij} = \phi_e(h_i, h_j, \|x_i - x_j\|^2, e_{ij})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **m_{ij}** is the message atom **j** sends to atom **i**. It's computed by network **φ_e** from: atom **i**'s features **hᵢ**, atom **j**'s features **hⱼ**, the squared distance between them **‖xᵢ − xⱼ‖²** (a rotation-invariant scalar — no raw coordinates), and any bond features **e_{ij}**. Using squared distance instead of raw coordinates is the key trick that makes this equivariant: rotating the molecule changes **xᵢ** and **xⱼ** but not their distance, so the messages are rotation-invariant.
 
 $$x_i' = x_i + \frac{1}{|\mathcal{N}(i)|} \sum_{j \in \mathcal{N}(i)} (x_i - x_j) \phi_x(m_{ij})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **xᵢ'** is the updated 3D coordinate of atom **i**. The update is a weighted sum of displacement vectors **xᵢ − xⱼ** — pointing from neighbor **j** toward **i** — each scaled by **φ_x(m_{ij})** (a scalar learned from the message). Crucially, these displacements are in the coordinate frame of the molecule, so rotating the whole molecule rotates each **xᵢ − xⱼ** the same way — making the coordinate update equivariant by construction. **|N(i)|** normalizes by the number of neighbors.
 
 $$h_i' = \phi_h(h_i, \sum_{j \in \mathcal{N}(i)} m_{ij})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **hᵢ'** is the updated scalar feature vector for atom **i** (things like element type, charge, hybridization). Network **φ_h** takes the atom's current features **hᵢ** and the sum of all incoming messages from neighbors **Σ m_{ij}**, and produces the new features. Because messages **m_{ij}** only contain scalar quantities (distances, not raw coordinates), this update is rotation-invariant. The three equations together — message, position update, feature update — define one full EGNN layer.
 
 where $x_i$ are 3D coordinates, $h_i$ are node features, and the coordinate update $x_i'$ is guaranteed to be equivariant because it only depends on relative positions.
 

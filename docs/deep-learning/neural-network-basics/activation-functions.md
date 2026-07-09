@@ -35,7 +35,7 @@ $$\hat{y} = \mathbf{W}_2(\mathbf{W}_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 
 where $\mathbf{W}' = \mathbf{W}_2 \mathbf{W}_1$. This is just a linear model — stacking layers added nothing. Nonlinear activations break this collapse.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A network's power comes from bending, not merely stacking. Add a nonlinear **activation** between two layers and they learn something new; skip it and they collapse into one. The equation says exactly that: **W₂(W₁x + b₁) + b₂ = W′x + b′**, which is just the single linear blend **W′x + b′** — no extra expressiveness. The **activation** is the piece that breaks this collapse: it curves each straight decision boundary, so stacking lets the network draw zigzag shapes instead of one flat divider. That's why depth only helps when every station bends the line.
+    Without an activation, two layers just multiply matrices — and multiplying two matrices always gives another matrix. The equation shows this: **W₂(W₁x + b₁) + b₂** collapses to **W′x + b′**, where **W′ = W₂W₁** is just a single combined matrix and **b′** a single bias. No matter how many layers you stack, you're still doing one straight-line computation on the input **x**. A nonlinear activation — applied between every pair of layers — breaks this collapse by bending the output, so each new layer can learn something the previous one couldn't express with a straight line.
 ### Sigmoid
 
 The sigmoid function squashes any real input into the range (0, 1):
@@ -49,7 +49,7 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 - **Problem:** Vanishing gradients for large $|z|$ (derivative approaches 0). Outputs are not zero-centered, causing zig-zag gradient dynamics.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    An **activation** that answers 'how on is this signal?' needs a smooth 0-to-1 dial, and **σ(z) = 1/(1+e^−z)** is exactly that. A big positive **z** lands near 1 (fully on); a big negative **z** lands near 0 (fully off); values near zero sit in the middle. The catch is the slope: because **σ′(z) = σ(z)(1 − σ(z))** peaks at just 0.25, even the strongest gradient passing through is only a quarter of what arrived. Push **z** far from zero and that slope fades toward nothing, so the signal barely trickles onward and training stalls.
+    **z** is the raw pre-activation — the weighted sum of inputs, which can be any real number. **σ(z) = 1/(1 + e^−z)** squashes it into (0, 1): a large positive **z** gives σ ≈ 1 (fully "on"), a large negative **z** gives σ ≈ 0 (fully "off"), and **z = 0** gives exactly 0.5. The derivative **σ′(z) = σ(z)(1 − σ(z))** measures how much the output changes per unit change in **z**; it peaks at 0.25 when **z = 0**. The problem: when **z** is large in magnitude, **σ′** collapses toward 0, so gradients barely pass through — this is vanishing gradient.
 ### Tanh
 
 Tanh stretches the sigmoid to output between -1 and 1, giving zero-centered activations:
@@ -63,7 +63,7 @@ $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
 - **Problem:** Still suffers from vanishing gradients at saturation
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **tanh** is the same squeeze as sigmoid but re-centered to run from −1 to +1. Feed in a positive **z** and the needle points up toward +1; a negative **z** points down toward −1; zero sits dead center. Because its average output is around zero, gradients don't get a one-sided bias and flow more evenly in every direction. But the extremes are still a problem: **tanh′(z) = 1 − tanh²(z)** falls to zero once the output saturates at ±1, so very deep tanh networks still suffer vanishing gradients when signals are pushed far out.
+    **z** is the same raw pre-activation as before. **tanh(z)** maps it to (−1, +1) instead of (0, 1): positive **z** → output near +1, negative **z** → near −1, **z = 0** → exactly 0. Being zero-centered means the average output across a batch is near zero, so gradient updates don't all push in the same direction (unlike sigmoid). The derivative **tanh′(z) = 1 − tanh²(z)** reaches a max of 1 at **z = 0** — twice the peak of sigmoid — but still collapses toward 0 as **z** gets large, so deep tanh networks still face vanishing gradients at saturation.
 ### ReLU (Rectified Linear Unit)
 
 ReLU passes positive values unchanged and zeros out negative ones, making it computationally trivial:
@@ -76,6 +76,9 @@ $$\text{ReLU}(z) = \max(0, z)$$
 - **Advantages:** Computationally trivial, no vanishing gradient for positive values, induces sparsity (dead neurons output 0)
 - **Problem:** Dead neurons — if a neuron's pre-activation is always negative, it permanently outputs 0 and receives 0 gradient. This is the "dying ReLU" problem.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    **z** is the pre-activation (weighted sum of inputs). **ReLU(z) = max(0, z)** is the simplest possible gate: if **z > 0**, the signal passes through unchanged; if **z ≤ 0**, the output is exactly 0. The derivative is 1 for positive **z** (gradient flows perfectly) and 0 for negative **z** (gradient is completely blocked). A "dead neuron" happens when **z** is always negative — the neuron never activates, never gets a gradient, and never learns. This is the price of ReLU's simplicity.
+
 ### Leaky ReLU
 
 Leaky ReLU fixes the dying neuron problem by allowing a small gradient for negative inputs:
@@ -85,6 +88,9 @@ $$\text{LeakyReLU}(z) = \begin{cases} z & z > 0 \\ \alpha z & z \leq 0 \end{case
 
 - Typically $\alpha = 0.01$
 - Fixes the dying ReLU problem by allowing a small gradient for negative inputs
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **z** is the pre-activation. When **z > 0**, Leaky ReLU behaves exactly like ReLU — output = **z**. When **z ≤ 0**, instead of zeroing out, it multiplies by **α** (alpha) — a small slope, typically 0.01 — so output = **αz** (a small negative value). The gradient for negative **z** is now **α** instead of 0, which means even neurons that fire negatively still receive a learning signal. This tiny leak prevents neurons from dying permanently, at the cost of slightly less sparsity.
 
 ### GELU (Gaussian Error Linear Unit)
 
@@ -97,6 +103,9 @@ $$\text{GELU}(z) = z \cdot \Phi(z) = z \cdot \frac{1}{2}\left[1 + \text{erf}\lef
 - **Intuition:** Smoothly gates inputs based on their magnitude — large positive values pass through, large negative values are suppressed, with a smooth transition near zero
 - **Advantage:** Empirically outperforms ReLU in transformers; differentiable everywhere
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    **z** is the pre-activation. **Φ(z)** is the cumulative distribution function of the standard normal — it gives the probability that a random Gaussian draw falls below **z**. It's 0 for very negative **z** and 1 for very positive **z**. **GELU(z) = z · Φ(z)** multiplies the input by this probability: large positive **z** → Φ ≈ 1, so GELU ≈ z (fully open gate); large negative **z** → Φ ≈ 0, so GELU ≈ 0 (nearly closed gate); values near zero get partially gated. Unlike ReLU, the transition is smooth and differentiable everywhere, which makes gradients well-behaved.
+
 ### Swish / SiLU
 
 Swish uses self-gating — the input multiplies its own sigmoid — giving a smooth, non-monotonic activation:
@@ -106,6 +115,9 @@ $$\text{Swish}(z) = z \cdot \sigma(z)$$
 
 - Self-gated variant, similar to GELU
 - Used in modern architectures (EfficientNet, Llama)
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **z** is the pre-activation and **σ(z)** is the sigmoid of **z** — a number between 0 and 1 that acts as a gate. **Swish(z) = z · σ(z)** uses the input to gate itself: large positive **z** → σ ≈ 1, so Swish ≈ z; large negative **z** → σ ≈ 0, so Swish ≈ 0. Near **z = −1**, Swish dips slightly below zero, making it non-monotonic — unlike ReLU or sigmoid. This self-gating means the same input controls both the signal strength and the gate, which lets the network learn more flexible feature filters with no extra parameters.
 
 ### Softmax (for output layers)
 
@@ -117,6 +129,9 @@ $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}$$
 - Converts logits into a probability distribution over $K$ classes
 - **Not a hidden-layer activation** — used only at the output for multi-class classification
 - Paired with cross-entropy loss for numerical stability
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **z_i** is the raw score (logit) for class **i** — it can be any real number, positive or negative. **e^{z_i}** exponentiates it, making all values positive. Dividing by **∑_{j=1}^{K} e^{z_j}** (the sum of exponentiated scores across all **K** classes) ensures the outputs add up to exactly 1, turning raw scores into probabilities. If class A's logit is much larger than class B's, exponentiating amplifies that gap — the winner gets a probability close to 1 and the others get near 0. The **K** in the denominator covers all classes, so every class competes for a share of the total probability.
 
 ## Key Equations
 

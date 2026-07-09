@@ -68,7 +68,9 @@ Value functions estimate "how good" a state or state-action pair is under a give
 **State-value function** — expected cumulative reward starting from state $s$ and following policy $\pi$:
 
 $$V^{\pi}(s) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\middle|\; S_0 = s\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **V^π(s)** is the expected total reward starting from state **s** and always following policy **π**. The sum **Σ γ^t R_t** adds up every reward **R_t** the agent earns at step **t**, but shrinks future rewards by **γ^t** — so a reward 10 steps away counts as only **γ¹⁰** times its face value. The expectation **E_π[...]** averages over the randomness in the environment and in **π**'s choices. **S_0 = s** anchors the calculation at the starting state.
 
 **Action-value function** — expected cumulative reward starting from state $s$, taking action $a$, then following policy $\pi$:
 
@@ -79,7 +81,9 @@ $$Q^{\pi}(s, a) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^t R_t \;\midd
 **Relationship between V and Q:**
 
 $$V^{\pi}(s) = \sum_{a \in A} \pi(a \mid s) \, Q^{\pi}(s, a)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **V^π(s)** is a weighted average over all actions **a ∈ A**. The weight for each action is **π(a|s)** — the probability policy **π** assigns to picking that action in state **s**. The value of each action is **Q^π(s, a)** — how good that specific choice is. Summing the products gives V: the average Q-value you'd expect if you let **π** choose. If the policy always picks one action with probability 1, **V(s) = Q(s, that action)**. If it mixes several actions, **V** blends their Q-values proportionally.
 
 This relationship lets us derive one from the other, which becomes useful when we only have access to one of them:
 
@@ -90,22 +94,30 @@ The Bellman equations decompose value into immediate reward plus discounted futu
 **Bellman expectation equation for $V^{\pi}$:**
 
 $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^{\pi}(s')\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **V^π(s)** decomposes into "now + discounted future." For each action **a** picked with probability **π(a|s)**, for each next state **s'** reached with probability **P(s'|s,a)**, you collect immediate reward **R(s, a, s')** plus **γ V^π(s')** — the discounted value of the state you land in. The double sum averages over both the randomness in **π** and the randomness in the environment's transitions. This recursive definition is what makes dynamic programming possible: **V(s)** is defined through **V(s')**.
 
 **Bellman expectation equation for $Q^{\pi}$:**
 
 $$Q^{\pi}(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \sum_{a'} \pi(a' \mid s') \, Q^{\pi}(s', a')\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Q^π(s, a)** is the expected total reward for taking action **a** in state **s**, then following **π** forever. The outer sum over **s'** averages over where the environment sends you (with probability **P(s'|s,a)**). Inside the brackets, you get immediate reward **R(s,a,s')** plus the discounted future: **γ Σ_{a'} π(a'|s') Q^π(s', a')**, which is **γ V^π(s')** — just the value of the next state under **π**. So **Q = immediate R + γV(next state)**, which recursively depends on more **Q** values.
 
 **Bellman optimality equations** (for the optimal policy $\pi^*$):
 
 $$V^*(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V^*(s')\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **V*(s)** is the best possible value from state **s** — assuming you always make the optimal move. Instead of averaging over **π(a|s)**, you **max** over actions: you always pick the action **a** that gives the highest expected reward plus discounted future. The sum over **s'** still averages over environment randomness (you can't control that). This self-referential equation defines **V*** through itself, which is why you solve it iteratively (value iteration) rather than in closed form.
 
 The optimal action-value function similarly bootstraps from the best next action:
 
 $$Q^*(s, a) = \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \max_{a'} Q^*(s', a')\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Q*(s, a)** is the best possible total reward for committing to action **a** now, then playing optimally from there. After landing in **s'** (summing over possible next states via **P(s'|s,a)**), the optimal policy takes **max_{a'} Q*(s', a')** — the highest-valued action in the next state. This contrasts with **Q^π**: instead of following a fixed **π**, you always pick the best next move. Once you have **Q***, the entire optimal policy is just: in any state, pick **argmax_a Q*(s, a)**.
 
 The optimal policy is greedy with respect to $Q^*$: $\pi^*(s) = \arg\max_a Q^*(s, a)$.
 
@@ -124,7 +136,9 @@ Guaranteed to converge in finite iterations because each step improves or mainta
 **Value iteration** combines both steps — iteratively apply the Bellman optimality equation:
 
 $$V_{k+1}(s) = \max_{a} \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma \, V_k(s')\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Value iteration sweeps through all states and updates each one. **V_k(s)** is the current value estimate at iteration **k**. **V_{k+1}(s)** is the improved estimate: for each action **a**, compute the expected reward **R(s,a,s')** plus discounted current estimate **γ V_k(s')** of the next state, then take the **max** over actions. Repeat this for every state until the values stop changing. The subscript **k** tracks which "round" of iteration you're on — this is not time in the MDP, just the iteration counter.
 
 Converges to $V^*$, then extract $\pi^*$ by acting greedily.
 
@@ -140,7 +154,9 @@ In practice, you don't know $P$ and $R$. Model-free methods learn from experienc
 **Monte Carlo (MC) methods** wait until the episode ends, then use the actual returns to update values:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[G_t - V(S_t)\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **V(S_t)** is your current guess of how good state **S_t** is. **G_t** is the actual total reward earned from that point to the end of the episode — the ground truth for this run. **G_t − V(S_t)** is the prediction error: positive means you underestimated (update up), negative means you overestimated (update down). **α** is the learning rate — how big a step to take toward the truth. After a full episode, every state visited gets its estimate nudged toward the return it actually earned.
 
 where $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ is the actual return from time $t$.
 
@@ -152,7 +168,9 @@ where $G_t = R_t + \gamma R_{t+1} + \gamma^2 R_{t+2} + \cdots$ is the actual ret
 **Temporal Difference (TD) methods** update after every step using the current estimate as a bootstrap:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[R_t + \gamma V(S_{t+1}) - V(S_t)\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    TD(0) doesn't wait for the episode to end — it learns after every single step. **R_t** is the immediate reward just received. **γ V(S_{t+1})** is the discounted value of the next state using your current estimate. The sum **R_t + γ V(S_{t+1})** is the "1-step return" — what you earned now plus what you expect going forward. **R_t + γ V(S_{t+1}) − V(S_t)** is the **TD error δ_t**: how surprised you were. Multiply by **α** and add to your current estimate. This update can be done online, step by step, even for infinite-horizon tasks.
 
 The term $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — the surprise in the observed reward plus next-state value.
 
@@ -175,7 +193,9 @@ The term $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — t
 Q-learning learns the optimal action-value function $Q^*$ directly, regardless of the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **Q(S_t, A_t)** is the current estimate of how good it was to take action **A_t** in state **S_t**. The target is **R_t + γ max_{a'} Q(S_{t+1}, a')**: what you actually got (**R_t**) plus the best possible future value from the next state (**max_{a'} Q(S_{t+1}, a')**). The difference — **target − current estimate** — is the TD error, scaled by **α**. Crucially, the **max** picks the best possible next action regardless of what the agent actually does next — this is the off-policy character of Q-learning.
 
 **Key insight**: The update uses $\max_{a'} Q(S_{t+1}, a')$ — the best possible next action — not the action actually taken. This makes Q-learning **off-policy**: it can learn the optimal policy while following an exploratory one (e.g., $\epsilon$-greedy).
 
@@ -186,7 +206,9 @@ $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{
 SARSA (State-Action-Reward-State-Action) learns $Q^{\pi}$ for the policy being followed:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    SARSA looks identical to Q-learning except one symbol: **Q(S_{t+1}, A_{t+1})** instead of **max_{a'} Q(S_{t+1}, a')**. **A_{t+1}** is the action the agent actually chose next — including any exploratory or accidental choices made by the current policy. So SARSA evaluates the policy you're running, not the optimal policy. If the current policy sometimes makes costly exploratory mistakes, **Q(S_{t+1}, A_{t+1})** will reflect that cost, making SARSA more cautious near dangerous states than Q-learning.
 
 The next action $A_{t+1}$ is drawn from the current policy (e.g., $\epsilon$-greedy). This makes SARSA **on-policy**: it learns the value of the policy it's actually executing, including the exploration.
 
@@ -263,7 +285,9 @@ The agent must try new actions to discover good strategies. Without exploration,
 **Entropy bonuses**: Add the entropy of the policy to the objective function. This encourages the policy to stay stochastic (exploratory) rather than collapsing to a deterministic choice too early:
 
 $$J_{\text{augmented}} = J + \beta \, H(\pi)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **J** is the original RL objective (expected cumulative reward). **H(π) = −Σ_a π(a|s) log π(a|s)** is the entropy of the policy — high when the policy spreads probability evenly across many actions, zero when it picks one action with certainty. **β** is a temperature-like weight: increase **β** to push the policy toward more variety (exploration), decrease it to let the policy specialize. The augmented objective **J + βH(π)** trains the agent to earn rewards AND stay curious, avoiding premature specialization.
 
 where $H(\pi) = -\sum_a \pi(a \mid s) \log \pi(a \mid s)$ and $\beta$ controls the exploration incentive. Used extensively in policy gradient methods and RLHF.
 

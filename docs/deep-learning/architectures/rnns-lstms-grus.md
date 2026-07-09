@@ -35,7 +35,9 @@ $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
 The hidden state $h_t$ serves as the network's memory. To produce the output at each step, apply a linear transform to the hidden state:
 
 $$y_t = W_{hy} h_t + b_y$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **h_t** is the hidden state at step **t** — a vector summarizing everything the RNN has seen up to this point. **W_{hy}** is the output weight matrix that transforms this summary into the output space. **b_y** is the output bias. The output **y_t** is just a linear projection of the hidden state — the same linear transformation applied at every step. In many tasks (e.g., language modeling), **y_t** is then passed through a softmax to get a probability distribution over the next token.
 
 **The vanishing gradient problem**: During backpropagation through time (BPTT), gradients are multiplied by $W_{hh}$ at each step. If the spectral radius of $W_{hh}$ is less than 1, gradients shrink exponentially; if greater than 1, they explode. This makes it nearly impossible to learn dependencies spanning more than ~10-20 time steps.
 
@@ -45,23 +47,33 @@ The LSTM introduces three gates and a cell state to control information flow:
 
 **Forget gate** — what to erase from memory:
 $$f_t = \sigma(W_f [h_{t-1}, x_t] + b_f)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **[h_{t-1}, x_t]** is the concatenation of the previous hidden state and the current input. **W_f** and **b_f** are learned parameters. The sigmoid **σ** squashes the result to (0, 1). **f_t** is a vector of values between 0 and 1 — one per memory dimension. A value near 0 means "erase this memory slot"; near 1 means "keep it." This gate decides what from the past is no longer relevant.
 
 **Input gate** — what new information to store:
 $$i_t = \sigma(W_i [h_{t-1}, x_t] + b_i)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Same inputs as the forget gate, different weights **W_i**, **b_i**. **i_t** is also a (0,1) vector — one value per memory slot — deciding how much of the new candidate information to write. Near 0: ignore this slot in the new candidate; near 1: write it fully. The input gate controls the write, the forget gate controls the erase.
 
 **Candidate values** — the new candidate content:
 $$\tilde{C}_t = \tanh(W_C [h_{t-1}, x_t] + b_C)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **C̃_t** is what new information the network wants to potentially write. Same inputs again, different weights **W_C** and **b_C**, but uses **tanh** (range −1 to +1) instead of sigmoid — because this is actual content, not a gate. Values close to +1 mean "I strongly want to add this information"; close to −1 mean "I strongly want to subtract it." The input gate **i_t** decides which of these proposed values actually get written.
 
 **Cell state update** — the core memory update:
 $$C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is the heart of the LSTM. **C_{t-1}** is last step's memory. **f_t ⊙ C_{t-1}** scales each memory dimension by the forget gate — partially or fully erasing it. **i_t ⊙ C̃_t** scales the new candidate by the input gate — writing some or all of it. Adding the two gives **C_t**: the updated memory. The additive structure is what solves vanishing gradients — gradients can flow backward through **C_t** without passing through sigmoid saturation, as long as **f_t** is near 1.
 
 **Output gate** — what to output from memory:
 $$o_t = \sigma(W_o [h_{t-1}, x_t] + b_o)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **o_t** is the final gate — it controls which parts of the current cell state **C_t** to expose as the hidden state **h_t**. Same structure as the other gates: sigmoid applied to a learned linear combination of **h_{t-1}** and **x_t**. Near 0: don't expose this memory dimension; near 1: expose it fully. The cell state can hold information that isn't exposed as the hidden state (private memory). Only what the output gate allows passes out to the next layer or the task head.
 
 **Hidden state**:
 $$h_t = o_t \odot \tanh(C_t)$$
@@ -83,13 +95,17 @@ The reset gate produces a value between 0 and 1 for each hidden dimension.
 
 **Update gate** — how much to keep from the old state vs. accept the new:
 $$z_t = \sigma(W_z [h_{t-1}, x_t] + b_z)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **z_t** is the update gate — a (0,1) vector that acts as an interpolation weight. **W_z** and **b_z** are learned parameters applied to the concatenated inputs. Near 0 means "keep the old hidden state"; near 1 means "replace with the new candidate." Unlike the LSTM which has separate forget and input gates, **z_t** handles both with one gate: **(1 − z_t)** fraction of the old, and **z_t** fraction of the new.
 
 The update gate also produces a gating vector in [0, 1].
 
 **Candidate hidden state**:
 $$\tilde{h}_t = \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **r_t ⊙ h_{t-1}** is the reset-gated old state — the previous hidden state with some dimensions zeroed out by the reset gate **r_t**. **x_t** is the current input. Concatenating them and applying **W_h** and **tanh** gives the candidate **h̃_t**: what the new hidden state would be if we replaced the old one entirely. The reset gate **r_t** decides how much of the past to mix into this candidate. If **r_t ≈ 0**, the candidate ignores history and starts fresh from **x_t**.
 
 **Hidden state update**:
 $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$
@@ -115,12 +131,16 @@ In practice, the choice is often empirical. LSTM is the safer default for long-r
 For tasks where the entire sequence is available (e.g., named entity recognition), bidirectional RNNs process the sequence in both directions:
 
 $$\overrightarrow{h_t} = \text{RNN}_{\text{forward}}(x_t, \overrightarrow{h_{t-1}})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **→h_t** is the forward hidden state at position **t** — a summary of all tokens from the start of the sequence up to **x_t**. **→h_{t-1}** is the previous step's forward summary. The forward RNN reads left-to-right, building up context as it goes. After the full forward pass, **→h_t** knows about tokens 1 through t but nothing about t+1 through n.
 
 The backward RNN processes the sequence in reverse, starting from the last token.
 
 $$\overleftarrow{h_t} = \text{RNN}_{\text{backward}}(x_t, \overleftarrow{h_{t+1}})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **←h_t** is the backward hidden state at position **t** — built by reading the sequence right-to-left. **←h_{t+1}** is the "previous" step in the backward direction (the next word in the forward direction). After the full backward pass, **←h_t** knows about tokens t through n but nothing about 1 through t−1. Combined with the forward state **→h_t**, the concatenation **[→h_t; ←h_t]** gives full context — everything before and after position **t**.
 
 The forward and backward hidden states are concatenated at each position.
 

@@ -47,7 +47,9 @@ Add a penalty to the loss that discourages changing important parameters.
 **Elastic Weight Consolidation (EWC)** — Kirkpatrick et al., 2017:
 
 $$\mathcal{L}(\theta) = \mathcal{L}_B(\theta) + \frac{\lambda}{2} \sum_i F_i (\theta_i - \theta_A^*)^2$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **ℒ_B(θ)** is the loss on the new task B — what you're trying to learn. **θ_A*** is where each parameter was after mastering task A (the "memory" of the old skill). **F_i** is the Fisher information for parameter **i** — a measure of how much task A relied on that parameter. **λ** controls the overall strength of the protection. The term **F_i(θ_i − θ_A*)²** adds a quadratic penalty for moving parameter **i** away from its task-A value, weighted by how important that parameter was. Parameters that barely mattered (**F_i ≈ 0**) can move freely; critical ones (**F_i** large) are protected by a stiff spring.
 
 - $F_i$: Fisher information for parameter $i$ — measures importance to task A
 - $\theta_A^*$: optimal parameter value for task A
@@ -56,7 +58,9 @@ $$\mathcal{L}(\theta) = \mathcal{L}_B(\theta) + \frac{\lambda}{2} \sum_i F_i (\t
 The Fisher information is the expected squared gradient of the log-likelihood:
 
 $$F_i = \mathbb{E}_{x \sim D_A} \left[ \left( \frac{\partial \log p(y|x, \theta)}{\partial \theta_i} \right)^2 \right]$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **log p(y|x, θ)** is the log-probability the model assigns to the correct label **y** given input **x**. Its gradient with respect to **θ_i** tells you how sensitive the model's correctness is to small changes in that parameter. **F_i** is the expected squared gradient over the task-A data distribution **D_A**. Large squared gradient = small changes in **θ_i** cause large swings in correctness = this parameter is important. Small squared gradient = the parameter barely affects performance = free to change. The expectation over **D_A** averages this sensitivity across all the task-A inputs.
 
 High $F_i$ → parameter was critical for task A → changing it gets a large penalty. Low $F_i$ → parameter is free to adapt to the new task.
 
@@ -70,7 +74,9 @@ Similar but computes importance online during training — measures how much eac
 
 Simpler alternative: just penalize the L2 distance from old parameters:
 $$\mathcal{L}(\theta) = \mathcal{L}_B(\theta) + \frac{\lambda}{2} \|\theta - \theta_A^*\|^2$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is EWC without the Fisher weights — all parameters get the same penalty for moving from **θ_A***. **‖θ − θ_A*‖²** is the total squared distance of current parameters from their task-A values. **λ** controls how strong the anchor is. It's simpler to implement than EWC (no Fisher computation) but less precise: it protects every parameter equally, even the unimportant ones, which limits the freedom to adapt to task B.
 
 Treats all parameters equally. Less effective than EWC but trivial to implement. KL-anchoring uses a KL divergence penalty on output distributions instead of parameter distance — often better for LLMs.
 
@@ -87,7 +93,9 @@ Store or generate data from old tasks and mix it with new data during training.
 Maintain a memory buffer of old task examples. During training on task B, sample from the buffer:
 
 $$\mathcal{L} = \mathcal{L}_B(\theta) + \lambda \cdot \mathcal{L}_A(\theta, \text{Buffer}_A)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **ℒ_B(θ)** is the loss on new task B (the current training batch). **ℒ_A(θ, Buffer_A)** is the loss on old task A, computed using examples stored in **Buffer_A** (a small memory of old examples). **λ** controls how much old-task rehearsal to mix in. Each gradient step pushes the model toward fitting both: new task examples and replayed old ones. The buffer must be kept small (200–500 examples) to avoid storing all past data — so selection of which examples to keep matters.
 
 Buffer size is typically 200-500 examples per task. The selection strategy matters:
 
@@ -103,7 +111,9 @@ Buffer size is typically 200-500 examples per task. The selection strategy matte
 Train a generative model (GAN, VAE) on old task data. When learning task B, sample synthetic old data from the generator, train on both real new data and synthetic old data, then update the generator.
 
 $$\mathcal{L} = \underbrace{\mathcal{L}_B(\theta)}_{\text{new task}} + \underbrace{\mathcal{L}_A(\theta, G_A(z))}_{\text{generated old data}}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Same structure as experience replay but **G_A(z)** replaces the buffer. **G_A** is a generative model (e.g., a VAE or GAN) trained on task A's data; **z** is random noise fed to it. Instead of storing real examples, you store a compressed generative model that can synthesize examples on demand. **ℒ_A(θ, G_A(z))** is the classification loss on these synthetic examples. The advantage: unlimited synthetic examples at the cost of memory for one generator. The disadvantage: the generator itself may forget over time.
 
 Advantage: no memory buffer needed — generative model compresses old task knowledge. Disadvantage: the generator itself suffers from catastrophic forgetting (you're compounding the problem).
 
@@ -299,27 +309,42 @@ AI agents interact with environments over long horizons. They need to learn user
 
 **Average Accuracy** (primary metric):
 $$A = \frac{1}{T} \sum_{t=1}^T a_{t,T}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **a_{t,T}** is the accuracy on task **t** after the model has been trained on all **T** tasks in sequence. **A** averages those final accuracies across all tasks. A model that remembers all tasks equally well scores high; one that catastrophically forgets early tasks pulls **A** down even if it aces the latest task. This is the headline metric — the average GPA across all exams after the full sequential training.
+
 where $a_{t,T}$ is accuracy on task $t$ after learning all $T$ tasks.
 
 **Backward Transfer (BWT)** — measures forgetting:
 $$\text{BWT} = \frac{1}{T-1} \sum_{t=1}^{T-1} (a_{t,T} - a_{t,t})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **a_{t,t}** is accuracy on task **t** right after it was trained (the "peak" score). **a_{t,T}** is accuracy on task **t** at the very end, after all later tasks were learned. **a_{t,T} − a_{t,t}** is the change in that task's accuracy — negative means forgetting, positive means later training helped. **BWT** averages this change over all but the last task. Strongly negative BWT is a red flag for catastrophic forgetting; zero means the model maintained every task perfectly; rare positive BWT means new learning actually reinforced old skills.
+
 Negative BWT = catastrophic forgetting. Zero BWT = perfect retention. Positive BWT (rare) = new tasks improved old task performance.
 
 **Forward Transfer (FWT)** — measures transfer to new tasks:
 $$\text{FWT} = \frac{1}{T-1} \sum_{t=2}^T (a_{t-1, t} - \bar{a}_{\text{init}, t})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **a_{t-1,t}** is accuracy on task **t** right at the moment it starts being learned (i.e., before training on **t** but after training on tasks 1 through **t−1**). **ā_{init,t}** is the baseline accuracy on task **t** using only random initialization — what you'd get with no prior knowledge. **a_{t-1,t} − ā_{init,t}** measures how much the prior tasks "warmed up" the model for task **t**. Positive FWT means sequential learning helps new tasks; zero or negative means no transfer or interference.
+
 where $\bar{a}_{\text{init}, t}$ is accuracy on task $t$ before any training on it. Positive FWT = learning earlier tasks helps with later ones.
 
 **Stability Gap**:
 $$\text{Stability Gap} = a_{t,t} - a_{t,T}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **a_{t,t}** is task **t**'s accuracy at its peak (right after being trained). **a_{t,T}** is its accuracy at the very end of the whole curriculum. **Stability Gap = a_{t,t} − a_{t,T}** captures the total drop for this specific task. Unlike BWT (which averages), this is per-task, so you can see which tasks got hit hardest by later training. A gap of 0 means perfect retention; a large positive gap means the model learned task **t** well but then largely forgot it.
+
 How much task $t$ accuracy drops from the moment it was learned to the end. Captures forgetting more granularly than BWT.
 
 **Intransigence**:
 $$\mathcal{I} = \frac{1}{T-1} \sum_{t=2}^T (a_{\text{joint}, t} - a_{t,T})$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **a_{joint,t}** is the oracle accuracy on task **t** — what you'd get if you trained on all **T** tasks simultaneously (no sequential constraint). **a_{t,T}** is the actual accuracy after sequential training. **a_{joint,t} − a_{t,T}** is the performance gap that sequential learning incurs on task **t**. **ℐ** averages this gap over all tasks (except the first). High intransigence means even a perfect no-forgetting method would underperform joint training — the sequential constraint itself is the bottleneck, not just catastrophic forgetting.
+
 where $a_{\text{joint}, t}$ is accuracy of a model trained jointly on all tasks. Measures how much the sequential constraint hurts performance compared to the oracle (joint training).
 
 | Metric | Range | What It Tells You | Good Value |

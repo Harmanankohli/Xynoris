@@ -74,14 +74,20 @@ graph TD
 
 1. **Gradient Norm Diagnostic:**
    $$\|\nabla_\theta L\|_2 = \sqrt{\sum_{i} \left(\frac{\partial L}{\partial \theta_i}\right)^2}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **∇_θ L** is the gradient vector — one number per parameter **θᵢ** saying "how much does the loss change if I nudge this weight?" Each element **∂L/∂θᵢ** is one such sensitivity. Squaring each element, summing, and taking the square root gives the L2 norm **‖∇_θ L‖₂** — the overall "length" of the gradient vector. A very small norm means gradients are vanishing (model isn't learning); a very large norm means gradients are exploding (training will diverge). Typical healthy values are **10⁻³ to 10¹**.
+
    - Should be $\sim 10^{-3}$ to $10^{1}$ for healthy training
    - $\|\nabla\| \to 0$: vanishing gradients (dead neurons, too-deep network, bad activation)
    - $\|\nabla\| \to \infty$: exploding gradients (LR too high, no gradient clipping)
 
 2. **Weight Update Ratio:**
    $$r = \frac{\|\Delta \theta\|}{\|\theta\|}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **r** compares how much the weights changed to how big they currently are. **Δθ = η · ∇_θ L** is the weight update — learning rate **η** times the gradient — so **‖Δθ‖** is the size of the step taken. **‖θ‖** is the current magnitude of the weights. The ratio **r ≈ 10⁻³** means each update moves the weights by 0.1% of their current scale — a healthy signal. Much larger (> 10⁻¹) and updates are destabilizing; much smaller (< 10⁻⁵) and training has effectively stalled.
+
    - $\Delta \theta = \eta \cdot \nabla_\theta L$: the weight update magnitude
    - Healthy range: $r \approx 10^{-3}$
    - $r \gg 10^{-1}$: updates are too large, training is unstable
@@ -89,14 +95,20 @@ graph TD
 
 3. **Activation Statistics:**
    $$\text{Mean} = \frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} a(x), \quad \text{Std} = \sqrt{\frac{1}{|\mathcal{B}|} \sum_{x \in \mathcal{B}} (a(x) - \text{Mean})^2}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    These are standard statistics computed over a mini-batch **ℬ** of inputs. **a(x)** is the activation value at a specific layer for input **x**. **Mean** averages those activations across the batch — healthy networks keep this near 0. **Std** measures the spread; a small Std means activations are collapsing (neurons all output the same thing), a large Std suggests explosion. **|ℬ|** is the batch size. Plotting Mean and Std per layer over training reveals where the network is healthy vs. dead or saturated.
+
    - Monitor per-layer mean and std of activations
    - Mean should be ~0, std should be stable across layers
    - Exploding or collapsing std indicates poor initialization or normalization
 
 4. **Loss Baseline Comparison:**
    $$L_{\text{random}} = -\log\left(\frac{1}{C}\right) = \log(C)$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **C** is the number of classes. A randomly initialized model assigns equal probability **1/C** to every class. The cross-entropy loss for that uniform prediction is **−log(1/C) = log(C)**: for 10 classes that's **log(10) ≈ 2.3**, for 1000 classes it's **log(1000) ≈ 6.9**. This is your baseline: at the start of training, the model's loss should be **close to log(C)**. If it's much higher, initialization is wrong or the loss function has a bug. If it's much lower, the model is already "cheating" (data leakage, label imbalance, etc.).
+
    - $C$: number of classes
    - If your model's loss is worse than $\log(C)$ at the start, something is wrong with initialization or the loss function
 

@@ -32,22 +32,30 @@ Given a mini-batch of activations $\{x_1, \ldots, x_B\}$ along the batch dimensi
 
 **Training:**
 $$\mu_B = \frac{1}{B}\sum_{i=1}^{B} x_i, \quad \sigma_B^2 = \frac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **B** is the batch size — the number of training examples in this mini-batch. **x_i** is the activation value for example **i** at one feature position. **μ_B** is the mean of those activations across the batch (where the center is). **σ_B²** is the variance — how spread out the activations are around that center. These two statistics describe the distribution of activations in this batch and are used to normalize them in the next step.
 
 Using these statistics, the layer normalizes each activation:
 
 $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Subtracting **μ_B** centers the activation **x_i** around zero. Dividing by **√(σ_B² + ε)** scales it so the spread is ~1. **ε** (epsilon, ~1e-5) is added inside the square root to prevent division by zero if all activations in the batch happen to be identical. The result **x̂_i** is a standardized activation: roughly mean 0, variance 1. This makes every layer's input distribution predictable regardless of what earlier layers learned.
 
 Then it applies a learnable scale and shift to restore representational power:
 
 $$y_i = \gamma \hat{x}_i + \beta$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **γ** (gamma) and **β** (beta) are learnable parameters — one pair per feature channel, trained by backprop. **γ** rescales the normalized activation **x̂_i**, and **β** shifts it. Without these, BatchNorm would force every activation to unit variance and zero mean, which might actually hurt the network if it learned to represent something important at a different scale. **γ** and **β** let the network undo normalization if needed — if the optimal solution is to have activations at mean 3 and variance 2, the network can learn **γ = √2** and **β = 3**.
 
 **Inference:**
 Uses running averages computed during training:
 $$y_i = \gamma \cdot \frac{x_i - \mu_{\text{running}}}{\sqrt{\sigma_{\text{running}}^2 + \epsilon}} + \beta$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    At inference, there's no batch to compute **μ_B** and **σ_B²** from (you might be predicting one example at a time). Instead, **μ_running** and **σ²_running** are long-running averages accumulated during training — an exponential moving average over all training batches. The formula is the same as training, just using these fixed statistics instead of batch statistics. This is why you must call `model.eval()` in PyTorch: it switches BatchNorm from computing live batch stats to using the frozen running stats.
 
 - $\gamma, \beta$: learnable scale and shift parameters (per feature channel)
 - $\mu_{\text{running}}, \sigma_{\text{running}}^2$: exponential moving averages of batch statistics
@@ -61,12 +69,16 @@ $$y_i = \gamma \cdot \frac{x_i - \mu_{\text{running}}}{\sqrt{\sigma_{\text{runni
 Normalizes across the feature dimension for each individual sample:
 
 $$\mu_i = \frac{1}{D}\sum_{d=1}^{D} x_{i,d}, \quad \sigma_i^2 = \frac{1}{D}\sum_{d=1}^{D} (x_{i,d} - \mu_i)^2$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I’m 5"
+    **D** is the feature dimension (e.g., 768 for a transformer hidden state). **x_{i,d}** is the value of feature **d** for sample **i**. **μ_i** is the mean across all **D** features for that one sample, and **σ_i²** is the variance. Unlike BatchNorm, which computes statistics across the batch dimension, LayerNorm computes statistics across the feature dimension — so each sample gets its own independent normalization regardless of what other samples are doing.
 
 It then normalizes each feature using that sample’s mean and variance:
 
 $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I’m 5"
+    **x_{i,d}** is the d-th feature of sample **i**. Subtracting **μ_i** (this sample’s own mean) and dividing by **√(σ_i² + ε)** standardizes it. Because **μ_i** and **σ_i²** come from the same sample, the normalization is identical at training and inference time — no running averages, no train/eval mode. This is why LayerNorm is preferred for transformers: variable-length sequences and attention masks make batch statistics unreliable.
 
 where $D$ is the number of features (hidden dimension in transformers).
 
@@ -80,7 +92,9 @@ where $D$ is the number of features (hidden dimension in transformers).
 Divides channels into $G$ groups and normalizes within each group:
 
 $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad c \in \text{group } g$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **c** is the channel index and **g** is which group channel **c** belongs to. **μ_g** and **σ_g²** are the mean and variance computed over all channels in group **g** (and all spatial positions) for one sample. The formula is the same as LayerNorm's — just computed over a subset of channels instead of all of them. **G** groups split the channels into **G** equal buckets; normalization within each bucket gives a compromise between BatchNorm's cross-batch statistics and LayerNorm's full-feature statistics.
 
 where $\mu_g$ and $\sigma_g^2$ are computed over all channels in group $g$ and all spatial dimensions.
 
@@ -94,12 +108,16 @@ GroupNorm bridges BatchNorm and LayerNorm. It works well with small batch sizes 
 Simplifies LayerNorm by removing the mean-centering step, using only the root-mean-square:
 
 $$\text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^{D} x_d^2}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **x_d** is the d-th element of the feature vector **x**. **x_d²** squares each element (making all values positive). Summing over all **D** features and dividing by **D** gives the mean of squares. Taking the square root gives the root-mean-square — a measure of the overall magnitude of the vector, ignoring sign. There's no mean subtraction: RMSNorm only cares about scale, not center.
 
 It then scales each feature by the learnable parameter gamma without mean-centering:
 
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **x_d / RMS(x)** scales the d-th feature by the vector's overall magnitude — this keeps the direction of the feature vector the same but normalizes its length to 1. **γ_d** (gamma) is a learnable per-feature scale that lets the network restore the desired magnitude after normalization. There's no **β** (shift) because mean-centering is skipped — the assumption is that modern networks with residual connections and proper initialization stay approximately zero-mean on their own.
 
 No $\beta$ (bias), no mean subtraction. This is ~10-15% faster than LayerNorm because it skips the mean computation.
 
@@ -111,19 +129,27 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
 **BatchNorm (per feature, over batch):**
 $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **x_i** is one element of the activation for sample **i**. **μ_B** and **σ_B²** are the mean and variance of that feature computed across the current mini-batch. Subtracting **μ_B** and dividing by **√(σ_B² + ε)** normalizes to zero mean, unit variance. **ε** prevents division by zero. Then **γ** (scale) and **β** (shift) are learned parameters that let the network undo the normalization if needed — so the layer can express "actually, a mean of 2 is better here."
 
 **LayerNorm (per sample, over features):**
 $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}, \quad y_{i,d} = \gamma_d \hat{x}_{i,d} + \beta_d$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Unlike BatchNorm, LayerNorm normalizes across features **d** within a single sample **i**, not across the batch. **μ_i** and **σ_i²** are computed from all **D** features of sample **i** alone — so the statistics depend only on the current sample. **x_{i,d}** is feature **d** of sample **i**; after normalization, **ŷ_{i,d} = γ_d x̂_{i,d} + β_d** applies per-feature learned scale and shift. This works for variable-length sequences (Transformers) where batch statistics would be ill-defined.
 
 **GroupNorm (per sample, over channel groups):**
 $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad y_{i,c} = \gamma_c \hat{x}_{i,c} + \beta_c$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    GroupNorm divides the **C** channels into **G** groups and normalizes within each group independently. **x_{i,c}** is channel **c** of sample **i**. **μ_g** and **σ_g²** are the mean and variance over all channels in group **g** for sample **i** — computed per-sample (like LayerNorm) but only over a subset of channels (like InstanceNorm). This lets normalization work well with small batch sizes (where BatchNorm's batch statistics are noisy), making it popular in object detection and segmentation.
 
 **RMSNorm (per sample, over features):**
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d, \quad \text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^D x_d^2}$$
-<!-- eli5-skip: notation restatement -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    **RMS(x) = √(1/D Σ x_d²)** is the root-mean-square of all **D** feature values — a measure of their overall scale. Dividing each feature **x_d** by **RMS(x)** normalizes the activation to unit RMS without subtracting the mean (no centering). **γ_d** is a per-feature learned scale (no **β** bias term). RMSNorm is simpler than LayerNorm (fewer operations, no mean subtraction) and has become preferred in modern LLMs (LLaMA, Gemma) because it matches LayerNorm's performance at lower cost.
 
 Each normalization variant serves a different purpose depending on the architecture and batch size:
 
