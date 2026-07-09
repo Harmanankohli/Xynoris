@@ -38,7 +38,7 @@ $$q(x_t | x_0) = \mathcal{N}(x_t; \sqrt{\bar{\alpha}_t} x_0, (1 - \bar{\alpha}_t
 where $\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$ and $\alpha_s = 1 - \beta_s$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The forward process can add any chosen amount of noise to an image in a single leap. Drop a clean photo into murkier and murkier water: at step **t = 0** the water is clear and the photo is untouched. Each step stirs in more noise controlled by **ᾱ_t**, so after **t** steps the result is a blend — the original scaled by **√ᾱ_t** and pure noise scaled by **√(1 − ᾱ_t)**. When **ᾱ_t** reaches zero, only noise remains. Because the formula gives the noisy image at any **t** directly, you can jump straight there without simulating every step in between. During training you pick a random **t**, mix the image and noise that way, and ask the model to recover the noise you added.
+    The forward process can add any chosen amount of noise to an image in a single leap. Drop a clean photo **x_0** into murkier and murkier water: at step **t = 0** the water is clear and **x_0** is untouched. Each step stirs in more noise controlled by **ᾱ_t** — the running product of all noise-retention factors up to step **t** — so after **t** steps the noisy result **x_t** is a blend: the clean image **x_0** scaled by **√ᾱ_t** plus a fresh Gaussian noise sample **ε** scaled by **√(1 − ᾱ_t)**. When **ᾱ_t** reaches zero, only noise remains. Because the formula gives **x_t** at any **t** directly from **x_0** and **ε**, you can jump straight there without simulating every step in between. During training you pick a random **t**, mix **x_0** and **ε** that way, and ask the model to recover the noise **ε** you stirred in.
 
 ### Cosine Schedule
 
@@ -68,7 +68,7 @@ $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar{
 Each step removes predicted noise, then re-adds a small amount of randomness for variety.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Sampling reverses the noising: start from pure noise and clean it one step at a time. Each step **x_{t-1}** peels away a thin layer of grime predicted by **ε_θ(x_t, t)**, scaled by how murky things are at time **t** through **α_t** and **ᾱ_t**. After peeling you toss in a tiny pinch of fresh randomness **σ_t · z** so different runs don't all look identical. You repeat this from **t = T** down to **t = 1**, where **σ_1 = 0** so no randomness is added and the result is fixed. Bit by bit, a coherent image emerges from static.
+    Sampling reverses the noising: start from pure noise and clean it one step at a time. Each step computes **x_{t-1}** from the current noisy image **x_t**: subtract the predicted noise **ε_θ(x_t, t)** scaled by **(1 − α_t) / √(1 − ᾱ_t)**, then divide the whole thing by **√α_t** to undo the forward noise level. After this denoising step, add back a tiny pinch of fresh randomness **σ_t · z** so different runs don't all look identical. You repeat this from **t = T** down to **t = 1**, where **σ_1 = 0** so no randomness is added and the result is fixed. Bit by bit, a coherent image emerges from static.
 
 ### DDIM Sampling
 
@@ -79,7 +79,7 @@ $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{t-1}} 
 where $\hat{x}_0 = \frac{x_t - \sqrt{1-\bar{\alpha}_t} \cdot \epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    DDIM skips most of those cleaning steps and still yields a good image. Instead of peeling one layer at a time, it estimates the fully clean image **x̂_0** in a single guess, then blends it with just the right amount of noise for the next step. The formula mixes a share **√ᾱ_{t-1}** of that clean estimate with a share **√(1 − ᾱ_{t-1})** of the predicted noise. With no randomness injected (set **η = 0**) the same starting noise always gives the same image — fully deterministic. You can also jump from **t = 1000** to **t = 950** to **t = 900**, skipping steps to make generation 10–20× faster while keeping quality.
+    DDIM skips most of those cleaning steps and still yields a good image. Instead of peeling one layer at a time, it first estimates the fully clean image **x̂_0** by inverting the forward process: **x̂_0 = (x_t − √(1 − ᾱ_t) · ε_θ(x_t, t)) / √ᾱ_t** — strip the predicted noise **ε_θ(x_t, t)** out of the current noisy image **x_t**. Then the next step **x_{t-1}** blends a share **√ᾱ_{t-1}** of that clean estimate **x̂_0** with a share **√(1 − ᾱ_{t-1})** of **ε_θ(x_t, t)** — no fresh randomness added, so the same starting noise always gives the same image. You can also jump from **t = 1000** to **t = 950** to **t = 900**, skipping steps to make generation 10–20× faster while keeping quality.
 
 ## Code Implementation
 
