@@ -38,7 +38,7 @@ $$\text{Attention}(Q, K, V) = \sum_i \alpha_i v_i$$
 The weights $\alpha_i$ come from comparing each query against each key, and the sum blends the values accordingly. Different attention variants compute this compatibility differently.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Attention builds a custom summary by blending the most relevant items. You give a query **Q** describing what you need; each option on the shelf is labeled with a key **K** and filled with content **V**. A librarian compares your query to every key, gets a relevance score **αᵢ** for each, and blends the contents **vᵢ** in proportion — that is **Attention(Q, K, V) = Σ αᵢvᵢ**. A hard lookup returns one item; attention softly mixes from all of them, weighted by how well each key matches your query. That's why it beats a single summary vector: you get a fresh, content-dependent blend every time.
+    Writing an essay using a stack of reference books. Instead of quoting just one book (hard lookup), you skim all books, highlight the most relevant passages, and blend them together. **Q** (query) = "What caused World War I?" Each book has a **K** (key) = its topic, and **V** (value) = its actual content. You score each book's relevance (αᵢ), then mix their content proportionally: 40% from the European history book, 35% from the political science book, 25% from the economics book. Output = weighted blend of all relevant sources. Different queries produce different blends from the same library.
 ### Dot-Product Attention
 
 The most common variant, used in Transformers:

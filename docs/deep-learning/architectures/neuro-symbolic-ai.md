@@ -116,7 +116,7 @@ $$\mathcal{T}(\neg\phi) = 1 - \mathcal{T}(\phi)$$
 where $\mathcal{T}(\phi) \in [0, 1]$ is the "truth degree" of formula $\phi$ — a continuous relaxation of Boolean logic that supports gradient-based learning.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Differentiable logic turns hard yes/no facts into dials you can tune. Ordinary logic is a light switch — strictly on or off — but a 'truth degree' **T(φ)** says how true a statement is on a smooth 0-to-1 scale. If it's raining at **T(φ₁) = 0.7** and cold at **T(φ₂) = 0.5**, AND multiplies them (0.35), OR adds and subtracts the overlap (0.85), and NOT just flips (1 − 0.7 = 0.3). Because every value is smooth, a neural net can nudge these truth dials with gradient descent — keeping logical structure while staying fully learnable.
+    Logic that a neural network can optimize. Classical logic: "It's raining" = TRUE or FALSE (hard switch). Differentiable logic: T(raining) = 0.7 (continuous). AND: T(φ₁ ∧ φ₂) = T(φ₁) × T(φ₂). Example: T(raining)=0.7, T(cold)=0.5 → T(raining AND cold) = 0.7×0.5 = 0.35. OR: T(φ₁ ∨ φ₂) = 0.7 + 0.5 − 0.35 = 0.85. NOT: T(¬φ) = 1 − T(φ) = 0.3. All operations are smooth (multiplication, addition), so you can compute ∂T/∂parameters and run gradient descent. Use case: Train a network to satisfy logical constraints (e.g., "if object is a bird, it must have wings") while learning from pixels.
 ### Neural Theorem Proving
 
 Backward chaining with differentiable unification. Given a query $q$ and a set of clauses $C$, the proof score for a clause $c = (h \leftarrow b_1, \ldots, b_n)$ is:

@@ -43,7 +43,7 @@ An SSM models the sequence as a continuous-time system: a hidden state $h(t)$ ev
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A linear state-space model is a thermostat evolving smoothly with its input. The room temperature **h(t)** changes based on its current state and what the heater **x(t)** does. The matrix **A** describes how the temperature drifts on its own — insulation and heat loss. The matrix **B** describes how the heater pushes it. The derivative **h′(t)** is the rate of change: current temperature times drift, plus input times push. This is a simple linear system — no gates, no attention, just smooth continuous evolution driven by the input.
+    Modeling room temperature as a continuous-time system. State h(t) = room temp (scalar). Input x(t) = heater power. A = -0.1 (heat loss: -10% per hour). B = 2 (heater adds 2° per unit power). At t=0: h(0)=20°C, x(0)=5. Derivative h'(0) = Ah(0) + Bx(0) = -0.1×20 + 2×5 = -2 + 10 = +8°/hr (temp rising). At t=1hr: h(1) ≈ 20+8 = 28°C. This differential equation describes smooth evolution. In SSMs: h is high-D state (512-D), A/B are matrices, x(t) is token embeddings flowing in.
 The state derivative depends linearly on the current state and input; the output then reads from the state.
 
 $$y(t) = \boldsymbol{C} h(t)$$
@@ -193,7 +193,7 @@ Zero-order hold discretization converts the continuous parameters to discrete fo
 $$\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A}), \quad \bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **Δ** (delta) is the step size — how long each discrete token represents in continuous time. **exp(ΔA)** is a matrix exponential: if you imagine the continuous state evolving for time **Δ**, this is where it ends up. **Ā = exp(ΔA)** is therefore the "how much state decays in one step" matrix. **B̄** is more complex but captures "how much input pushes the state over one step." Learnable **Δ** (as in Mamba) lets the model decide how much each token should count — tokens with large **Δ** influence the state more.
+    Zero-order hold discretization: continuous → discrete. Continuous A (512×512). Step size Δ=0.01. Matrix exponential Ā=exp(ΔA): If A has eigenvalues [−0.1, −0.2, ...], then Ā has eigenvalues [exp(−0.001), exp(−0.002), ...] ≈ [0.999, 0.998, ...]. Each dimension decays at its own rate. B̄ formula integrates the input push over Δ. Result: Ā is "state persistence per step", B̄ is "input influence per step". Mamba makes Δ learnable and input-dependent → different tokens get different Δₜ → selective forgetting.
 
 These discrete parameters define the recurrence and convolution views.
 

@@ -37,7 +37,7 @@ The hidden state $h_t$ serves as the network's memory. To produce the output at 
 $$y_t = W_{hy} h_t + b_y$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **h_t** is the hidden state at step **t** — a vector summarizing everything the RNN has seen up to this point. **W_{hy}** is the output weight matrix that transforms this summary into the output space. **b_y** is the output bias. The output **y_t** is just a linear projection of the hidden state — the same linear transformation applied at every step. In many tasks (e.g., language modeling), **y_t** is then passed through a softmax to get a probability distribution over the next token.
+    Translating your running notes into an answer. You've read 5 words, h₅ is your summary (512-D vector). To predict word 6, project h₅ into vocabulary space: y₅ = W_hy × h₅ + b_y. If vocabulary = 10,000 words, y₅ is a 10,000-D vector of raw scores. Apply softmax → probabilities summing to 1. Example: [0.4 for "the", 0.25 for "a", 0.15 for "an", ...]. Pick the highest. Same W_hy and b_y used at every step — shared across all positions.
 
 **The vanishing gradient problem**: During backpropagation through time (BPTT), gradients are multiplied by $W_{hh}$ at each step. If the spectral radius of $W_{hh}$ is less than 1, gradients shrink exponentially; if greater than 1, they explode. This makes it nearly impossible to learn dependencies spanning more than ~10-20 time steps.
 
@@ -73,7 +73,7 @@ $$C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$$
 $$o_t = \sigma(W_o [h_{t-1}, x_t] + b_o)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **o_t** is the final gate — it controls which parts of the current cell state **C_t** to expose as the hidden state **h_t**. Same structure as the other gates: sigmoid applied to a learned linear combination of **h_{t-1}** and **x_t**. Near 0: don't expose this memory dimension; near 1: expose it fully. The cell state can hold information that isn't exposed as the hidden state (private memory). Only what the output gate allows passes out to the next layer or the task head.
+    A curtain controlling what memory to show publicly. Memory C_t holds everything (512 dimensions), but maybe you don't want to expose all of it. Output gate o_t = σ(W_o × [h_{t-1}, x_t] + b_o). Example: o_t = [0.9, 0.2, 0.95, ...]. Then h_t = o_t ⊙ tanh(C_t). If C_t[0]=0.78 and o_t[0]=0.9, then h_t[0] = 0.9 × tanh(0.78) ≈ 0.9 × 0.65 = 0.58. Dimension 0 is mostly exposed. If o_t[1]=0.2, dimension 1 is mostly private. This lets the LSTM keep "working memory" internal while only exposing relevant parts.
 
 **Hidden state**:
 $$h_t = o_t \odot \tanh(C_t)$$
@@ -111,7 +111,7 @@ $$\tilde{h}_t = \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h)$$
 $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The update gate is a smooth crossfader between old and new. The formula **hₜ = (1 − zₜ) ⊙ h_{t-1} + zₜ ⊙ h̃ₜ** blends the old summary with the new candidate. When **zₜ** is near 0, the old state passes through unchanged — like a skip connection. When **zₜ** is near 1, the new candidate takes over entirely. Most of the time **zₜ** lands somewhere in between, mixing old and new in proportions the network has learned work best.
+    Blending old notes with new proposal using the update gate slider. Dimension 0: h_{t-1}[0]=0.5, h̃_t[0]=0.9, z_t[0]=0.2. Compute: h_t[0] = (1−0.2) × 0.5 + 0.2 × 0.9 = 0.8 × 0.5 + 0.18 = 0.4 + 0.18 = 0.58. Keep 80% old, blend 20% new. Dimension 1: z_t[1]=0.8 → keep 20% old, blend 80% new. When z_t≈0, h_t≈h_{t-1} (skip connection, old passes through). When z_t≈1, h_t≈h̃_t (full replacement). Most dimensions land in between, creating smooth updates.
 The update gate $z_t$ acts as an interpolation between the old state and the candidate. When $z_t \approx 0$, the old state passes through unchanged (analogous to the LSTM's forget gate being ~1).
 
 ### LSTM vs GRU

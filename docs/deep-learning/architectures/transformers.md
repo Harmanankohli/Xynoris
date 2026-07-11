@@ -79,7 +79,7 @@ The odd dimensions use the cosine function at the same frequency.
 $$PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Attention has no sense of order, so position must be baked into the vectors. Without it, attention sees a bag of words with no sequence. Positional encodings fix this by giving each position a unique pattern of sine and cosine waves. Low-index dimensions oscillate slowly — like an hour hand — while high-index dimensions oscillate rapidly — like a second hand. The position **pos** is the input to these waves, and the dimension index **i** picks the frequency. The result is a fingerprint made of many frequencies, letting the model learn to tell 'first' from 'last' by the pattern.
+    Attention sees a bag of words, not a sequence. "cat sat mat" and "mat sat cat" look identical! Positional encoding stamps each word with its location. Imagine a barcode made of clock hands—one hand completes a full rotation every 2 words, another every 10 words, another every 100 words. Word #47 gets a unique barcode pattern that no other position produces. This way "sat" at position 2 has a different identity than "sat" at position 5, even though they're the same word.
 **Variables:**
 - $pos$: Position in the sequence (0, 1, 2, ...)
 - $i$: Dimension index (0, 1, ..., $d_{\text{model}}/2 - 1$)

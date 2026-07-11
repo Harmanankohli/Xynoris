@@ -32,7 +32,7 @@ An autoencoder has two components:
 $$z = f_\phi(x)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **f_ϕ** is the encoder network with learned parameters **ϕ** (weights and biases). It takes the high-dimensional input **x** (e.g., a 784-pixel image) and squashes it into a much smaller code **z** (e.g., 32 numbers). That small code is the "gist" of the image — everything the decoder will need to reconstruct it. The dimension of **z** is intentionally tiny so the encoder is forced to keep only the most informative patterns.
+    Think of describing a photo to someone over the phone. You can't send the full image (784 pixels), so you compress it into key details (32 numbers): "red car, sunny day, mountains in background." That's the encoder **f_ϕ** creating code **z**. By forcing yourself to use only 32 numbers, you must pick the most important features. The decoder's job is to recreate the photo from just these clues.
 
 **Decoder** $g_\theta$: Reconstructs input from the latent code
 $$\hat{x} = g_\theta(z)$$
@@ -98,7 +98,7 @@ or a Bernoulli distribution for binary data.
 $$\mathcal{L}(\phi, \theta; x) = \underbrace{\mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{reconstruction}} - \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{regularization}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The ELBO is two teams tugging in opposite directions. The reconstruction term **E[log p_θ(x|z)]** rewards the decoder for producing images that look like the originals — the 'did you get it right?' score. The KL term **D_KL(q_ϕ(z|x) ∥ p(z))** penalizes the encoder if its fuzzy blobs drift from the simple prior **p(z) = N(0, I)** — the 'stay organized' penalty. Together they force the latent space to be both useful for reconstruction and smooth enough to sample from.
+    The ELBO is two teams tugging in opposite directions. The **reconstruction term** rewards the decoder for producing images that look like the originals — the 'did you get it right?' score. The **KL penalty** punishes the encoder if its fuzzy regions drift from being simple bell curves centered at zero — the 'stay organized' penalty. Together they force the latent space to be both useful for reconstruction and smooth enough to sample from anywhere.
 where $p(z) = \mathcal{N}(0, I)$ is the prior.
 
 **The two terms:**

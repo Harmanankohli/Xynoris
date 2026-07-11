@@ -47,7 +47,7 @@ $$\bar{m}_i^{(l)} = \text{AGG}^{(l)}(\{m_{j \to i}^{(l)} : j \in \mathcal{N}(i)\
 $$h_i^{(l+1)} = \text{UPD}^{(l)}(h_i^{(l)}, \bar{m}_i^{(l)})$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Message passing is neighbors gossiping their state into one another. Each person **j** sends a message **m_{j→i}** to person **i**, built from what **j** knows (**hⱼ**), what **i** already knows (**hᵢ**), and sometimes their relationship (**e_{ij}**) — that's the **MSG** step. Person **i** then piles every incoming message into one bundle — the **AGG** step, summing, averaging, or maxing over the set **{m_{j→i} : j ∈ N(i)}**. Finally **i** updates its own understanding **hᵢ** by blending its old view with that bundle — the **UPD** step. Repeat across layers and each node quietly absorbs its neighbors' info, then its neighbors' neighbors, and so on.
+    Social network where people update their profiles based on friends. Node i (you) with 3 friends j₁, j₂, j₃. Layer 0: Everyone starts with initial features hⱼ⁰. Layer 1: (1) **MSG**: Each friend j sends you a message m_{j→i} = f(hⱼ⁰, hᵢ⁰). (2) **AGG**: You collect all 3 messages, sum them → m̄ᵢ. (3) **UPD**: Blend your old profile with aggregate: hᵢ¹ = g(hᵢ₀, m̄ᵢ). Layer 2: Repeat with h¹ values. After 2 layers, your profile incorporates info from friends-of-friends. After k layers: k-hop neighborhood.
 where $\mathcal{N}(i)$ is the set of neighbors of node $i$, and $h_i^{(0)} = x_i$.
 
 ### Graph Convolutional Network (GCN)
@@ -86,7 +86,7 @@ where attention coefficients are computed as:
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_k]))}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **αᵢⱼ** is node **i**'s attention score for neighbor **j** — how much it wants to listen to **j**. To compute it: concatenate **i** and **j**'s transformed features **[Whᵢ ‖ Whⱼ]**, dot-product with the learned vector **a** (which scores "how relevant is this pair?"), and run through **LeakyReLU** so small negatives survive. Then **exp** and a **softmax** over all neighbors **k ∈ N(i)** converts raw scores to percentages that sum to 1. The neighbor with the highest score gets the biggest chunk of **i**'s attention budget.
+    Computing attention scores step by step. Whᵢ = [0.2, 0.5, 0.7], Whⱼ₁ = [0.8, 0.3, 0.1]. Concatenate: [0.2, 0.5, 0.7, 0.8, 0.3, 0.1] (length 6). Learned attention vector a (length 6): [0.4, -0.2, 0.3, 0.5, 0.1, -0.3]. Dot product: aᵀ[Whᵢ ‖ Whⱼ₁] = 0.2*0.4 + 0.5*(-0.2) + ... = 0.35. LeakyReLU(0.35) = 0.35. Repeat for all neighbors: eᵢⱼ₁=0.35, eᵢⱼ₂=-0.1 → LeakyReLU(-0.1)=-0.01, eᵢⱼ₃=0.25. Softmax: αᵢⱼ₁=exp(0.35)/[exp(0.35)+exp(-0.01)+exp(0.25)] ≈ 0.39, αᵢⱼ₂≈0.28, αᵢⱼ₃≈0.33.
 
 **Variables:**
 - $a \in \mathbb{R}^{2d'}$: Learnable attention vector
@@ -178,7 +178,7 @@ GAT computes a normalized attention weight for each neighbor using a learned att
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_k]))}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Each neighbor pair earns a relevance score, then those scores become weights. You concatenate their transformed features **Whᵢ** and **Whⱼ**, squeeze them through the learned vector **a**, and pass the result through **LeakyReLU** to keep small negative values. Then **exp** and **softmax** convert those raw scores into percentages that sum to 1. The outcome: node **i** pays more attention to neighbors most relevant to its task, and less to the rest — that self-attention over neighbors is the whole point of GAT, learning which edges actually matter.
+    Why learn attention instead of fixed normalization? GCN treats all edges equally (after degree normalization). GAT asks: "Which neighbors are actually relevant for this task?" In a citation network predicting paper topics: Maybe papers citing you from the same field matter more than random citations. GAT learns this: If paper i is about ML and neighbor j₁ is also ML (high similarity), αᵢⱼ₁ might be 0.6. If j₂ is physics (low similarity), αᵢⱼ₂ might be 0.1. Task-specific attention > fixed normalization.
 This self-attention over neighbors lets each node focus on the most relevant connections:
 
 ### Weisfeiler-Leman (WL) Test

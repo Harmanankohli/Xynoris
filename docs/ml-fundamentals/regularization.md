@@ -32,7 +32,7 @@ Regularization adds a penalty term $\Omega(w)$:
 $$\min_w L(w) + \lambda \Omega(w)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The central idea is to penalize complexity so the model doesn't memorize noise. Think of training as packing a suitcase: you want the useful fit **L(w)**, but the airline charges a weight fee **λΩ(w)** for everything you bring. The penalty **Ω(w)** measures how heavy the suitcase is — how large the weights are — and **λ** sets the price per unit of weight. Crank **λ** up and you must leave the junk behind for a simpler model; keep it low and you cram in everything and risk overfitting. Choosing the right **λ** is the whole game of regularization.
+    Penalizing complexity with numbers. Training loss L(w) = 0.15 (fits training set well). Weight vector w = [2.3, -15.7, 0.1, 8.9, -22.1] (5 features). L2 penalty: Ω(w) = 2.3² + 15.7² + 0.1² + 8.9² + 22.1² = 5.29 + 246.49 + 0.01 + 79.21 + 488.41 = 819.41. With λ=0.01: total objective = 0.15 + 0.01×819.41 = 0.15 + 8.19 = 8.34. Optimizer now balances: lowering L(w) (fit data better) vs lowering Ω(w) (shrink weights). Large weights (−22.1, −15.7) penalized heavily (squared). Solution: w_reg = [2.1, -8.3, 0.09, 6.2, -10.5], L(w_reg) = 0.22 (slightly worse fit), Ω(w_reg) = 189.4, total = 0.22 + 0.01×189.4 = 2.11 (much better objective). Increased λ=0.1: w shrinks more [1.5, -4.2, 0.05, 3.1, -5.8], L=0.35, Ω=58.3, total = 0.35 + 5.83 = 6.18. Trade-off: λ too small → overfit (memorize noise), λ too large → underfit (ignore signal).
 
 The hyperparameter $\lambda$ controls the strength of the penalty. Higher $\lambda$ means more regularization (simpler model). $\lambda = 0$ recovers standard unregularized training.
 

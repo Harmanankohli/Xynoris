@@ -75,7 +75,7 @@ ResNets introduced skip connections that solve the degradation problem in deep n
 $$y = F(x, \{W_i\}) + x$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A ResNet block builds a highway so gradients survive deep stacks. Before transforming the input, it passes the original through untouched — that's the **+ x** — then adds whatever improvement it learns on top. The function **F(x)** only has to learn the difference between the input and the ideal output, so if doing nothing is best, **F(x)** simply learns to output zero and the input flows straight through. That skip connection is exactly why ResNets train cleanly with hundreds of layers instead of the signal fading out.
+    Editing a photo with "apply edits on top of original" mode. The original photo **x** stays intact. Each layer proposes an edit **F(x)** (brighten? sharpen? add contrast?). Final result = original + edit: **y = x + F(x)**. If the edit makes things worse, the layer just learns F(x)=0 (no edit) and the original passes through perfectly. Without this shortcut, 100 layers means the signal travels through 100 transformations — each potentially distorting it. With it, the original always has a clean path forward, and layers only add improvements incrementally.
 where $F(x)$ is the learned residual mapping. Instead of learning the full mapping $H(x)$, the network learns the residual $F(x) = H(x) - x$. If identity is optimal, the network can easily learn $F(x) = 0$.
 
 ## Key Equations

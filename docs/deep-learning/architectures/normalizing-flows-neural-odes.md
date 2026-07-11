@@ -62,7 +62,7 @@ For a single invertible transformation $f: \mathbb{R}^D \to \mathbb{R}^D$:
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det J_{f^{-1}}(x)\right|$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **J_{f⁻¹}(x)** is the Jacobian matrix of the inverse map — the D×D grid of partial derivatives of each output coordinate with respect to each input coordinate. Its determinant **|det J_{f⁻¹}|** tells you how much the inverse map warps the tiny volume around **x** when mapping back to **z**. Large determinant = the inverse expands volume = real density at **x** is lower than the base density. This is the general single-transformation version of the formula; the challenge is computing det J cheaply.
+    Jacobian matrix and determinant. f⁻¹: ℝ⁵¹² → ℝ⁵¹² (inverse flow). J_{f⁻¹}(x) = 512×512 matrix. Entry J_ij = ∂(f⁻¹)_i/∂x_j (how output dimension i changes when input dimension j changes). Example: J_{23,45} = 0.03 means output dim 23 increases by 0.03 when input dim 45 increases by 1. Determinant: single number summarizing how volume changes. |det J| = 2.5 → volumes multiply by 2.5 after f⁻¹. Challenge: computing det for 512×512 matrix = O(512³) ≈ 134M ops (expensive!). Solution: design f so J is triangular → det = product of diagonal → O(512) ops.
 
 where $J_{f^{-1}}$ is the Jacobian of the inverse transformation.
 
@@ -81,7 +81,7 @@ Uses **affine coupling layers**. Split the input into two halves: $x = [x_a, x_b
 $$y_a = x_a$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **y_a = x_a** means the first half of the input passes through completely unchanged — no transform, no gradient through this path. This is intentional: **x_a** stays clean so the network can use it to compute how to modify **x_b** without creating circular dependencies.
+    Identity on first half. Input x ∈ ℝ⁵¹² split: x_a = x₁...x₂₅₆, x_b = x₂₅₇...x₅₁₂. Coupling layer: y_a = x_a (pass through unchanged). Why? x_a will parameterize how x_b transforms. If both halves changed, creating circular dependency (x_a depends on x_b depends on x_a...). Clean separation: x_a → untouched → used by networks s(x_a) and t(x_a) → transform x_b. Next layer: swap roles (mask flips, x_b passes through, x_a transforms).
 
 $$y_b = x_b \odot \exp(s(x_a)) + t(x_a)$$
 
@@ -157,7 +157,7 @@ Neural ODEs define the hidden state $h(t)$ as the solution to an initial value p
 $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_0) = x$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **h(t)** is the hidden state at "time" **t** — think of it as the representation flowing through a continuous network. **dh(t)/dt** is the rate of change of that state. The neural network **f_θ** (with learned parameters **θ**) takes the current state **h(t)** and time **t**, and outputs a velocity — how fast and in which direction **h** should move right now. The initial condition **h(t₀) = x** anchors the trajectory to the input. This replaces "apply layer 1, then layer 2" with "follow this velocity field for time T."
+    Continuous-depth network via ODE. Input x ∈ ℝ⁵¹², set h(0) = x. Network f_θ: ℝ⁵¹² × ℝ → ℝ⁵¹² (takes state + time, outputs velocity). At t=0: h(0)=[1.2, -0.5, ...], f_θ(h(0), 0)=[0.3, 0.1, ...] (velocity). At t=0.1: h(0.1) ≈ h(0) + 0.1 × f_θ(h(0),0) = [1.23, -0.49, ...]. Continue integrating to t=1. Output h(1) replaces traditional "final layer output". Depth is continuous (can evaluate at any t ∈ [0,1]), not discrete layers. Adaptive: ODE solver takes more steps in regions where f_θ changes rapidly.
 
 where $f_\theta$ is a neural network parameterizing the derivative. Instead of stacking discrete layers, we integrate the ODE from $t_0$ to $t_1$:
 
@@ -262,7 +262,7 @@ $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\th
 This gives us exact log-likelihoods for CNFs. The trace term is $O(D^2)$ for a naive computation, but can be approximated with Hutchinson's trace estimator (Hutchinson's trick): $\text{Tr}(A) \approx \mathbb{E}_{\epsilon \sim \mathcal{N}(0,I)}[\epsilon^\top A \epsilon]$, reducing it to $O(D)$ per evaluation.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    A continuous normalizing flow tracks how density flows through a velocity field. Picture a crowd flowing through a city; at each moment the velocity field **v_θ(z(t), t)** tells everyone which way to walk. The **divergence Tr(∂v_θ/∂z)** measures whether the crowd is bunching up (density rises) or spreading out (density falls). The formula **∂ log p(z(t))/∂t = −Tr(∂v_θ/∂z)** says: if the crowd spreads, density drops; if it converges, density rises. Integrating from start to finish gives the exact log-likelihood **log p₁(z(1)) = log p₀(z(0)) − ∫ Tr(∂v_θ/∂z) dt**. The Hutchinson trick avoids computing the full **D × D** trace by sampling random directions **ε** and using **εᵀ A ε**, dropping the cost from **O(D²)** to **O(D)**.
+    City crowd analogy. 1000 people start in a plaza (Gaussian). Velocity field v_θ tells each person which way to walk. Some paths converge (3 narrow streets merge into 1) → crowding → density ⇑ → Tr<0. Some paths diverge (1 street splits into 4) → spreading → density ⇓ → Tr>0. After 1 hour: people distributed across city (complex target). Pick one person's final position z(1). Ask: how dense is the crowd here? Answer: start with plaza density log p₀(z(0)), subtract accumulated divergence ∫Tr dt. Hutchinson: computing full 512×512 Jacobian = 262K values. Sample random vector ε, compute εᵀ J ε = 1 number ≈ Tr(J). Repeat 3 times, average. Cost: 512×3 = 1,536 values, not 262K.
 CNFs are the theoretical foundation of flow matching. Flow matching bypasses the need to integrate the ODE during training by directly regressing the velocity field — but the underlying model is still a CNF.
 
 ## Key Equations
@@ -302,7 +302,7 @@ $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}
 $$\frac{\partial \log p(z(t))}{\partial t} = -\text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    **log p(z(t))** is the log-density at a flowing particle's location. Its time derivative equals the negative divergence of the velocity field **v_θ** — the trace **Tr(∂v_θ/∂z)** sums the diagonal of the Jacobian. Divergence > 0 means the field spreads particles (density falls); divergence < 0 means convergence (density rises). This is the continuous analog of the discrete change-of-variables determinant.
+    Instantaneous density change. Particle at z(t)=[1,2], density p=0.08. Velocity v_θ([1,2],t)=[0.5,-0.3]. Jacobian J=∂v/∂z=[[0.2, 0.1], [-0.05, -0.15]]. Divergence: Tr(J)=0.2+(-0.15)=0.05 (spreading). Rate: ∂log p/∂t = -0.05 → density decreasing at 5%/time. After Δt=0.01: log p drops by 0.0005. Converging field (Tr<0) → ∂log p/∂t positive → density rising. This is Liouville/continuity equation — probability conservation.
 
 **Integrated log-likelihood (CNF)**:
 

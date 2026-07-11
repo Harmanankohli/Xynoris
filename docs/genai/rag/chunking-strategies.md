@@ -89,7 +89,7 @@ $$\text{boundary}(s_i) = 1 - \cos(\mathbf{e}(s_i), \mathbf{e}(s_{i+1}))$$
 Split when $\text{boundary}(s_i) > \tau$ (threshold).
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Chunking is choosing the right-sized piece of text to retrieve, like picking highlights for an open-book exam. Highlight whole chapters and you carry useless padding; highlight single sentences and you lose the context that gives them meaning. The overlap re-highlights the last line of one passage at the start of the next so a thought is never cut in half. Semantic chunking goes further: it measures the shift between neighboring sentences using their embeddings (their meaning-vectors) and cuts exactly where the topic changes past a set similarity threshold.
+    Chunk size tradeoffs with real numbers. 1000-token doc. **(1) Fixed 200-token chunks**: 5 chunks, 50-token overlap. Chunk 1: tokens 1-200, Chunk 2: 151-350 (overlaps 151-200). Retriever pulls Chunk 2, but answer spans tokens 195-210 → 15 tokens in Chunk 1, 15 in Chunk 2 → split answer! Overlap saves it. **(2) Single-sentence chunks**: 40 sentences, avg 25 tokens each. Retriever gets sentence 14: "The rate was 3.2%." Missing context from sentence 13: "In Q4 2023, unemployment..." → incomplete. **(3) Semantic chunking**: Compute embeddings e(s₁), e(s₂), ..., e(s₄₀). Boundary score: 1 - cos(e(s₁₃), e(s₁₄)) = 0.15 (topic shift from unemployment to inflation). Threshold τ=0.4 → no cut. But 1 - cos(e(s₂₀), e(s₂₁)) = 0.68 (macro → micro economics) → CUT here. Result: variable chunks (3-8 sentences each) that respect topic boundaries. Retrieval: pulls entire topic-coherent chunk, answer never split.
 
 **Context preservation metric** (for evaluating chunk quality):
 
