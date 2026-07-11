@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 # Graph BFS/DFS Problems
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    BFS explores a graph like ripples spreading from a stone dropped in water — all neighbors first, then their neighbors, layer by layer. DFS is like following a single thread through a maze as far as it goes before backtracking. BFS finds the shortest path in an unweighted graph; DFS finds all connected nodes or detects cycles. Both use a queue (BFS) or recursion/stack (DFS) and a "visited" set so you don't loop forever.
+
 ## 6. Clone Graph (Medium)
 
 **Problem:** Deep copy a graph where each node has a list of neighbors.

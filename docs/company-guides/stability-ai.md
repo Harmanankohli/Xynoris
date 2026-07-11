@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Stability AI is the company behind Stable Diffusion, one of the most widely used open-source image generation models. Founded with a mission to "activate humanity's potential through generative AI," Stability is known for pushing the boundaries of diffusion models across images, video, audio, and 3D. The interview process reflects the company's engineering-first culture — they value practical implementation skills, deep understanding of generative models, and the ability to optimize models for real-world deployment.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Stable Diffusion is the open-source model that lets anyone generate an image from text — "a cat wearing a astronaut helmet" becomes a picture in seconds. Because it's open-source, anyone can run it or build on it. Their interviews check that you understand how diffusion works (starting from random noise and slowly removing it to reveal an image) and how to make it run fast enough for real products.
+
 ## Company Snapshot
 
 | Aspect | Detail |

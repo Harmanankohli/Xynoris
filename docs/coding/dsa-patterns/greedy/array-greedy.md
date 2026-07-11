@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Array Greedy
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Greedy algorithms make the locally best choice at each step without reconsidering earlier choices. "Maximum subarray" — Kadane's algorithm: walk through the array, and at each number, decide "should I extend the existing sum or start fresh?" If the running sum goes negative, throw it away and start fresh. The key insight is that the locally best choice (keep or restart) always leads to the globally best answer — no backtracking needed.
+
 ## 1. Maximum Subarray (Medium)
 
 **Problem:** Find the contiguous subarray with the largest sum.

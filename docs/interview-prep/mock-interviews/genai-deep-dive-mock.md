@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 45–60 minute GenAI deep-dive round simulation with two complete sessions: Session A (LLM Internals & Training, 6 questions) and Session B (Production & Serving, 7 questions). Each question includes expected time, model answer, depth calibration (what separates "good" from "great"), and follow-up questions. Format: Anthropic, OpenAI, Google, Meta GenAI teams.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This mock interview is like a dress rehearsal for a play. You get a script of real questions, a model answer showing the ideal performance, and clues about what the director (interviewer) is watching for. Going through it once before the real thing turns nervousness into confidence — you've already practiced the hardest lines so they come out naturally on stage.
+
 ---
 
 ## Format Description

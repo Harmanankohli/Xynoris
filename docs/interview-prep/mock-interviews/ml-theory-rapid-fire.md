@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 30-minute rapid-fire ML fundamentals round simulation with three complete sessions: Session A (Breadth — Applied ML, 15 questions), Session B (Depth — Core Theory, 12 questions), Session C (Applied + Judgment, 15 questions). Each question includes expected time, model answer, common mistakes, and signal the interviewer is looking for. Format: Google, Meta, Amazon style; 2-3 minutes per answer.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Rapid-fire rounds are like a spelling bee but for ML concepts — one question every two minutes, no time to ramble. This mock gives you 42 practice rounds so you build the muscle memory to answer quickly and precisely. The "common mistakes" column is the most valuable part: it shows you exactly which words or wrong turns cause interviewers to mentally mark you down.
+
 ---
 
 ## Format Description

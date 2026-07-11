@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 ByteDance — the parent company of TikTok — is one of the highest-volume ML hirers in the world. Their recommendation system powers the famously addictive TikTok "For You" feed, and the company has invested heavily in ML infrastructure, large language models, and advertising technology. The interview process is rigorous, coding-heavy, and deeply focused on recommendation systems and large-scale ML.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    TikTok's "For You" feed is arguably the most powerful recommendation system ever built — it learns what keeps you watching after just a few videos, with no account history needed. Their interviews are coding-heavy and demand deep knowledge of recommendation systems: retrieval, ranking, feature engineering, and online learning. Expect to explain how you'd build a feed that serves a billion people while staying personalized to each one.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

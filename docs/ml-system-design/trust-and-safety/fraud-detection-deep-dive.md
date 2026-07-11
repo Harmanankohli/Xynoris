@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Risk Scoring](risk-scoring.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Real-time fraud detection scores every payment transaction in under 100ms — before the merchant's terminal times out — and decides whether to approve, flag, or block it. The ML model looks at patterns no human could track: this card is being used in two cities simultaneously, this purchase is 10× the user's usual spend, the device fingerprint matches a known fraud device. The hardest engineering problem is adapting to fraudsters who constantly change their tactics to evade your model.
+
 ## Problem Statement
 
 Design a real-time fraud detection system for a payments platform (Stripe, PayPal scale) that scores transactions in under 100ms, handles millions of transactions per day, adapts to evolving fraud patterns, and balances false positives against false negatives with asymmetric costs.

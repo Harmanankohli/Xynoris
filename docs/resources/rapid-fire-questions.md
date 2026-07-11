@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Night-before review: ~168 one-liner Q&A pairs grouped by section. Each answer is 3 sentences or fewer. Use this page for quick recall testing — if any answer feels shaky, follow the "Go deeper" link to study the full page.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Rapid-fire questions are flash cards in text form: a question, then a short answer you can verify in under 10 seconds. Use this page the evening before an interview to confirm your recall is sharp on the fundamentals. Cover the answers and try to answer each question yourself first — passive reading creates false confidence.
+
 ---
 
 ## ML Fundamentals (25 questions)

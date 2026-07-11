@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a machine translation system for a global platform supporting 50+ language pairs, handling real-time user content translation, document translation, and domain-specific adaptation.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Machine translation turns text in one language into another — what Google Translate does, but at the scale of a platform with billions of posts in 50+ languages. The engineering challenge is that "good translation" means different things for different domains: a legal contract needs precision, a casual tweet needs tone preservation, and medical instructions need to be unambiguous. You can't use one generic model for all of these — domain-specific fine-tuning is required for high-stakes content.
+
 ## Requirements
 
 ### Functional

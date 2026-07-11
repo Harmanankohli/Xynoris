@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Reverse-chronological list of content additions and major updates to Xynoris.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This changelog tracks what's been added or improved on the site, newest first. If you last visited a few weeks ago and want to know what's new without reading every page, this is the fastest way to catch up. New content is typically added in batches aligned with emerging interview trends and reader feedback.
+
 !!! tip "Stay Updated"
     Subscribe to updates by [watching the GitHub repo](https://github.com/HarmananKohli/Xynoris) → Watch → Releases.
 

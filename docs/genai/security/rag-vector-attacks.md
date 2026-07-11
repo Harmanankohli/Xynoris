@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 RAG systems introduce a unique attack surface at every stage of the retrieval pipeline. OWASP LLM08 covers vector and embedding weaknesses: knowledge base manipulation, embedding space attacks, and information disclosure via retrieval. OWASP LLM02 covers sensitive information disclosure through training data memorization and PII leakage. Defenses include access control at retrieval time, document-level permissions, content filtering on retrieved chunks, and retrieval auditing.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A RAG system stores documents and retrieves them when someone asks a question — like a library. Attacks on this system include: sneaking fake documents onto the shelves (poisoning), tricking the retriever into fetching private documents the user shouldn't see (access control bypass), or crafting a query that makes the model leak what's in a hidden document. Defenses are the same as a real library: check who uploaded each document, enforce who can read what, and audit everything that gets retrieved.
+
 ---
 
 ## Intuition

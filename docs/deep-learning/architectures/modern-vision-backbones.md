@@ -18,6 +18,9 @@ last_reviewed: 2026-07
 
 Vision Transformers (ViT) replaced CNNs as the default vision backbone by treating image patches like token sequences and feeding them through a standard transformer encoder. The inductive-bias trade-off is stark: CNNs hard-code locality and translation equivariance; ViTs learn them from data — which requires 10–100× more data but saturates at higher performance. DINOv2 makes self-supervised ViT features the "just use the backbone" default. SAM and SAM-2 turned segmentation into a foundation-model task: promptable, zero-shot, generalizing across domains. At interview depth, you need to know ViT internals, why it needs more data, and where Swin's hierarchical structure still wins.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Old-school vision models (CNNs) were like a magnifying glass that slides across a photo, noticing small patterns in each spot — a corner here, a stripe there. Vision Transformers cut the photo into a grid of puzzle pieces, then let every piece "chat" with every other piece before making sense of the whole image. CNNs are smart from the start (they know nearby pixels matter), but ViTs can become smarter if you feed them enough photos, because they figure out relationships their own way.
+
 ## Intuition
 
 A CNN marches filters across an image, exploiting locality at every layer. A ViT cuts the image into fixed-size patches, flattens each into a vector, and runs the standard transformer — exactly like BERT runs on word tokens. No convolutions, no built-in notion that nearby pixels are related. The transformer learns position through added position embeddings.

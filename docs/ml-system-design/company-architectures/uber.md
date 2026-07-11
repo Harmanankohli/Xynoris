@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Uber operates one of the most complex ML ecosystems in the world — a real-time marketplace connecting millions of riders and drivers across 10,000+ cities. Every trip touches ML: pricing, matching, routing, ETA, and safety. Few companies have to solve so many distinct ML problems at once, at this scale, with this much real-time pressure.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every Uber ride is a chain of ML decisions: surge pricing (how much to charge right now in this area?), matching (which driver to send?), routing (best path accounting for live traffic?), ETA (when will they actually arrive?), and safety (is this trip anomalous?). All of these happen in seconds, across millions of concurrent trips worldwide. It's one of the densest concentrations of real-time ML decisions in any consumer product.
+
 ---
 
 ## The Marketplace Problem

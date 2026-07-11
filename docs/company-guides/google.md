@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Google is one of the largest employers of machine learning engineers in the world, with ML deeply integrated into Search, Ads, YouTube, Cloud, Waymo, and dozens of other products. Their interview process is known for being rigorous, standardized, and heavily focused on fundamentals.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Google interviews are like a very thorough school exam: they test the same subjects every time (coding, ML theory, system design, behavioral), and the pass bar is set high because millions of products depend on the engineers they hire. Think of it as proving you know the textbook cold AND can apply it to real problems at planet scale.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

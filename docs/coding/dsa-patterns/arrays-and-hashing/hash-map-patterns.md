@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 # Hash Map Patterns
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A hash map is like a coat check at a theater — you hand in an item and get a numbered ticket; when you want it back, you hand in the ticket and instantly get your item. In coding, you use a hash map to remember things you've seen before so you can answer "have I seen this before?" or "what was paired with this?" in O(1) time instead of searching the whole list. Most "check if X exists" or "count occurrences of X" problems need a hash map.
+
 ## 1. Contains Duplicate (Easy)
 
 **Problem:** Given an integer array, return `True` if any value appears at least twice.

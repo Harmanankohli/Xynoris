@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Training Infrastructure](../../genai/pretraining/training-infrastructure.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A self-serve fine-tuning platform lets any team in your company teach a foundation model their specific domain — legal language, medical notes, product catalog — without owning a GPU cluster. Think of it as a cloud cooking service: you bring your ingredients (training data), choose a recipe (fine-tuning method), and get back a finished dish (specialized model). The platform handles all the messy infrastructure: data preprocessing, distributed training, evaluation, and safe deployment with cost controls.
+
 ## Problem Statement
 
 Design an internal platform that enables teams across the organization to fine-tune foundation models for their specific use cases without managing infrastructure. The platform must handle data preparation, training, evaluation, deployment, and cost management while maintaining security boundaries between teams.

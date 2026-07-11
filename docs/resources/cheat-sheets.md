@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 One-page summaries you can review in 10-15 minutes each. Print them, bookmark them, or copy them into your notes — these are meant for rapid recall, not deep study.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cheat sheets are the night-before-the-exam condensed notes — one page that captures the most important decision rules, formulas, and patterns for each topic area. Use them to test your recall ("can I reproduce this from memory?"), not as a substitute for understanding. If something on a cheat sheet feels fuzzy, that's your cue to revisit the full page.
+
 ---
 
 ## ML Algorithms: When to Use What

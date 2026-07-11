@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Hybrid Search](hybrid-search.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Semantic search understands what you mean, not just what you typed. "Affordable wireless headphones" should surface "cheap Bluetooth earbuds" even though they share no words — because the meaning is the same. The system encodes both queries and products into embedding vectors where semantically similar things land near each other, then finds the nearest products at query time. At e-commerce scale with 500M products, the engineering challenge is making that nearest-neighbor search fast enough for real-time use.
+
 ## Problem Statement
 
 Design a semantic search system for an e-commerce platform with 500M+ product listings. The system must understand user intent beyond keyword matching — "affordable wireless headphones" should match "cheap Bluetooth earbuds." Handle 20K QPS with end-to-end latency under 200ms, returning semantically relevant results ranked by relevance and purchase likelihood.

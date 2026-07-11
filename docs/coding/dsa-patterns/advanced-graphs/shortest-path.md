@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 # Shortest Path Problems
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Shortest path is like a GPS for graphs. Dijkstra's algorithm works like ripples in a pond — from your starting city, the ripple spreads to the nearest city first, then the next nearest, always expanding in order of total travel cost. Bellman-Ford is slower but handles roads with negative tolls (weird but it comes up). The goal: find the cheapest or fastest way to get from point A to point B through a network.
+
 ## 1. Network Delay Time (Medium)
 
 **Problem:** Find the time for a signal to reach all nodes from a source node. Return -1 if impossible.

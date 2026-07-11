@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 A data flywheel is the self-reinforcing cycle where product usage generates data, data improves models, better models improve the product, and a better product drives more usage. Companies like Google, Netflix, and Tesla have built competitive moats through flywheel effects. Key challenges: cold start (no users yet), flywheel acceleration (active learning, model-in-the-loop annotation), and failure modes (feedback loops, drift, quantity without quality).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A data flywheel is like a snowball rolling downhill. The more people use your product, the more data you get. More data makes your model better. A better model makes your product better. A better product attracts more users. The snowball keeps growing — and it's very hard for a newcomer to catch up because they're starting with a tiny snowball while yours is already enormous.
+
 ---
 
 ## Intuition

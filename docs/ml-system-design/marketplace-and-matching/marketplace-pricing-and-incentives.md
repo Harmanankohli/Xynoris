@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Design an incentive and pricing system for a two-sided marketplace that optimizes take rates, supply-side incentives, and demand-side promotions to maximize marketplace health and revenue.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A marketplace pricing system manages the financial levers that keep supply and demand in balance: driver bonuses when there aren't enough Uber drivers, discounts for customers when there are too many, and dynamic commission rates to stay competitive without giving away margin. ML predicts when and where imbalances will occur so incentives can be deployed proactively — spending $10 in bonuses to prevent a supply shortage that would cost $1,000 in lost demand.
+
 ---
 
 ## Why It Matters

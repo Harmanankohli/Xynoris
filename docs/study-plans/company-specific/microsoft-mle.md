@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 A 4-week guided study plan for Microsoft Applied Scientist / ML Engineer interviews (L61–L64). Microsoft's loop emphasizes **GenAI** (Azure OpenAI is a major focus), has an **"as appropriate"** behavioral round with the hiring manager (make-or-break), and expects solid DSA coding. Azure/cloud vocabulary helps.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Microsoft's ML interview is notable for its hiring manager "as appropriate" round — a conversation about your career, values, and fit that can veto an otherwise strong candidate. Azure OpenAI is Microsoft's biggest bet, so GenAI knowledge (prompt engineering, RAG, agentic systems) is especially valued. The technical bar is solid but not as extreme as Google; demonstrating ownership mentality and enterprise awareness matters more here than at a pure research lab.
+
 ## Interview Loop Overview
 
 | Round | Focus | Duration | What They Look For |

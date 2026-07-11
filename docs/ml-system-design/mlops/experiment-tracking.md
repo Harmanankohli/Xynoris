@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 "I tried that in a notebook somewhere" is not a reproducible experiment. Experiment tracking systematically records code, data, hyperparameters, environment, and metrics so results are reproducible, comparable, and auditable. It transforms ad-hoc exploration into structured science.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Experiment tracking is like a lab notebook for ML: every time you try a new model configuration, it automatically records what you changed, what data you used, and what results you got — so you can compare runs side by side and reproduce the best one six months later. Without it, you end up with 50 model files named "model_v3_final_FINAL2.pkl" and no memory of which one worked or why.
+
 ---
 
 ## Intuition

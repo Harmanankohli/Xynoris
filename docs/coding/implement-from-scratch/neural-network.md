@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 A feedforward neural network with one hidden layer is the minimum viable deep learning model. Implementing it from scratch tests your understanding of forward propagation, backpropagation, and the chain rule -- the core mechanics behind all deep learning.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A neural network is like a long telephone chain. You whisper a number at one end; each person transforms it and whispers it to the next. At the end, the network says its answer. If the answer is wrong, a "blame game" runs backwards through the chain — each person gets a tiny nudge so they'd whisper slightly differently next time. After thousands of examples, the chain gets good at the right answer.
+
 ## The Math
 
 For a network with input layer (n₀), hidden layer (n₁), output layer (n₂):

@@ -17,6 +17,9 @@ last_reviewed: 2026-07
     - [KV-Cache](../../genai/llm-internals/kv-cache.md)
     - [Serving Frameworks](../../genai/inference-optimization/serving-frameworks.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A conversational AI platform is the plumbing behind a smart customer service chat: it figures out what the user wants (intent routing), looks up relevant answers from a knowledge base, maintains the conversation thread across many turns, escalates to a human when stuck, and does all of this across email, chat, and phone simultaneously. The engineering challenge is that each channel, user, and session has different state that must be stored and retrieved efficiently to give consistent, coherent responses.
+
 ## Problem Statement
 
 Design a conversational AI platform for customer service that handles multi-turn dialogs, routes intents, maintains consistent persona, grounds responses in knowledge bases, executes business functions, and escalates to humans when needed — across multiple channels.

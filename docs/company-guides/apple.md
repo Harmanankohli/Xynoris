@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Apple is known for its privacy-first approach to ML, powering Siri, on-device ML, computational photography, and Apple Intelligence. The interview process reflects Apple's emphasis on product quality, privacy, and working within hardware constraints.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Apple does ML differently: instead of sending your data to the cloud, they run models right on your phone or laptop so your information never leaves your device. Their interviews check that you understand those hardware limits — a model that works on a server may be too slow or too big for a phone chip, so you need to know how to shrink and speed up models without losing accuracy.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [RAG Fundamentals](../../genai/rag/rag-fundamentals.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    AI-powered search enhancement layers an LLM on top of a traditional search engine to make it smarter. Instead of matching keywords, it rewrites ambiguous queries into clearer ones, summarizes the top results into a direct answer, and suggests follow-up questions. The engineering challenge is doing this without blowing the latency budget — your LLM calls add 200–500ms on top of a search that already needs to feel instant, so everything must be carefully pipelined and cached.
+
 ## Problem Statement
 
 Design a system that uses LLMs to improve search quality through query rewriting, result summarization, and follow-up suggestions. The system must integrate with an existing search engine, maintain low latency, and measurably improve relevance.

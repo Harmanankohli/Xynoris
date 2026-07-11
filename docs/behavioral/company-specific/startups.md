@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Startup behavioral interviews are fundamentally different from big tech. There's no standardized rubric, no leadership principles poster on the wall, and no dedicated behavioral interviewer. Instead, the founder or hiring manager is evaluating whether you can **wear multiple hats**, **operate with extreme ambiguity**, and **build something from nothing** — all while being someone they want to work with every day.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A startup interview is like auditioning to be the only chef in a tiny new restaurant. They don't care if you've worked in a big kitchen before — they want to know if you can cook, wash dishes, talk to customers, and order supplies all in the same afternoon. Your stories should show you figuring things out without a manual, fixing broken things nobody asked you to fix, and staying calm when the plan changed overnight.
+
 ---
 
 ## What Startups Look For

@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Fraud Detection](fraud-detection-deep-dive.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Account integrity catches fake accounts before they can spam, manipulate votes, or spread misinformation. A bot farm that creates 10,000 accounts will show patterns a human wouldn't — same device, same IP range, accounts created in bursts at 3 AM, all following the same accounts seconds after creation. The ML system spots these behavioral fingerprints at registration time and during ongoing activity, like a bouncer who checks whether the person at the door matches the ID they're showing.
+
 ## Problem Statement
 
 Design a system to detect fake accounts, automated bots, coordinated inauthentic behavior, and account takeover across a platform with billions of accounts. The system must operate at registration time, during ongoing activity, and through retrospective sweeps.

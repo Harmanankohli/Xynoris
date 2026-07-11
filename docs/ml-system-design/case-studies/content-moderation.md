@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design a Content Moderation System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Content moderation is the AI bouncer that reviews every post, image, and video uploaded to a platform to catch hate speech, violence, spam, and nudity — at 500,000 pieces per minute. No human team can review that volume, so ML models do the first pass, flagging likely violations for human review. The hard part: balancing speed (not slowing down legitimate posts), precision (not wrongly banning innocent content), and recall (catching the worst stuff quickly).
+
 ## Problem Statement
 
 Design a content moderation system for a user-generated content platform (social media, marketplace, or forum) with 100M+ daily active users. The system must automatically detect and flag policy-violating content (hate speech, violence, spam, nudity, misinformation) across text, images, and video. Handle 500K pieces of new content per minute with a moderation decision latency target of <5 seconds for text and <30 seconds for images.

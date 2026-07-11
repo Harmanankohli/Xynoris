@@ -18,6 +18,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Decoding Strategies](../../genai/llm-internals/decoding-strategies.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of a human writing one marketing email at a time, this system writes 100,000 personalized emails a day — each tailored to a customer's purchase history and behavior. The LLM generates the text, but the hard parts are enforcing brand voice across all output, checking that nothing embarrassing slips through, and knowing which variant actually drove more clicks so the next generation is better. It's a factory for words with a quality control line.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a system that generates personalized marketing content (emails, ad copy, social posts, landing pages) at scale. The system must produce 100K+ pieces of content per day, personalize for customer segments and individuals, maintain brand voice consistency, enforce quality through automated checks and human review, and measure impact via A/B testing on engagement metrics like open rate, CTR, and conversion.

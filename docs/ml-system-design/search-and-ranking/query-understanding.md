@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Autocomplete and Suggestions](autocomplete-and-suggestions.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Query understanding is what happens before the search engine looks anything up: it fixes typos ("nik" → "Nike"), figures out what the user really wants ("iPhone case" means product, not information about phone cases), and expands abbreviations ("sz 10" → "size 10"). Without this step, a search for "nik air mx 90 mens sz 10" finds nothing because no product is described exactly that way. Query understanding bridges the gap between how people type and how data is indexed.
+
 ## Problem Statement
 
 Design the query understanding pipeline that transforms raw user queries into enriched, structured representations before retrieval. The system must handle misspellings, ambiguous intents, abbreviations, and implicit context — turning "nik air mx 90 mens sz 10" into a structured query that retrieves the right Nike Air Max 90 shoes in men's size 10.

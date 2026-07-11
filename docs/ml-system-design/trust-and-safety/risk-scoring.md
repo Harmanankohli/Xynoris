@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Fraud Detection](fraud-detection-deep-dive.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Risk scoring assigns a number — like a credit score — that summarizes how likely someone is to default on a loan, file an insurance claim, or abuse a platform. The model learns from historical patterns, but it's legally constrained: it cannot use protected attributes like race or gender, must explain any decision that negatively affects a person, and is regularly audited for discriminatory outcomes. Risk scoring is where ML collides hardest with legal and ethical requirements.
+
 ## Problem Statement
 
 Design a risk scoring system that spans credit risk, insurance underwriting, and platform trust scores. The system must be accurate, fair, explainable, and compliant with regulatory requirements (ECOA, GDPR, Fair Lending). Cover model governance, bias mitigation, and explainability.

@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Online-Offline Consistency](online-offline-consistency.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A feature platform is a shared library of computed signals that every model team can reuse: "user's purchase count in the last 30 days," "item's average rating," "time since last login." Without it, each team recomputes the same features differently, wasting engineering time and introducing subtle inconsistencies that cause training-serving skew. The platform computes each feature once, stores it reliably, and serves the identical value to both training pipelines and live prediction requests.
+
 ## Why Feature Platforms Exist
 
 Feature platforms (also called feature stores) solve three fundamental problems in production ML:

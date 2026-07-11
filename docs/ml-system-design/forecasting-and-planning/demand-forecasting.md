@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Demand forecasting is the foundation every operations team relies on — inventory planning, staffing, pricing, and supply chain all depend on a good forecast. The challenge is predicting demand across granularities (national to SKU-store level) where patterns differ, data sparsity varies, and errors cascade downstream.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Demand forecasting is guessing how many people will want something before they ask for it. A grocery store predicts how many gallons of milk to stock on Saturday; Amazon predicts how many units of a product to pre-ship to warehouses near you. The hard part is getting that prediction right for millions of individual products at thousands of locations, each with their own seasonal patterns and quirks.
+
 ---
 
 ## Why It Matters

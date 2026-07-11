@@ -16,6 +16,9 @@ Knowledge graphs (KGs) provide explicit entity-relationship structure that vecto
 
 **Interview key**: KG grounding is the answer when vector RAG fails on relationship-heavy questions — know when to reach for it and when it's overkill.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Vector search finds similar text. Knowledge graphs map relationships between things. "Who caused the outage?" might not appear in any single document — but the graph connects: engineer → committed code → broke service → caused outage. You can follow that chain. It's like a detective's pinboard with photos connected by strings: each string is a relationship, and multi-hop questions are traced by following strings from one photo to the next.
+
 ---
 
 ## Intuition — The Detective's Pinboard

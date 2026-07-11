@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 # Grid Traversal
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Grid traversal treats a 2D matrix like a graph where each cell is a node connected to its four neighbors (up, down, left, right). "Number of Islands" asks how many connected groups of '1' cells exist. You scan the grid until you find an unvisited '1,' then BFS or DFS out from it to mark the whole island visited. Count how many times you started a new BFS — that's the number of islands.
+
 ## 1. Number of Islands (Medium)
 
 **Problem:** Given a grid of '1's (land) and '0's (water), count the number of islands.

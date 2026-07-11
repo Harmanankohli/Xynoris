@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 The training loop is the connective tissue of every ML system. It handles batching, forward pass, loss computation, backward pass, parameter updates, and evaluation. A well-written training loop is clean, correct, and debuggable. Interviewers use it to assess your overall ML engineering fluency.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A training loop is like a practice drill for a sports team. You show the team a few plays (a batch of examples), they try to execute (forward pass), you count how many they got wrong (loss), tell each player what to fix (backward pass), and they adjust their positioning slightly (update weights). Then you do it all over again with the next batch — thousands of times until the team stops making mistakes.
+
 ## What a Training Loop Must Do
 
 ```text

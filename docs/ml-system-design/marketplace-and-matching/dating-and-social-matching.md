@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Design a matching system for a dating app (Tinder, Hinge, Bumble) that learns user preferences from implicit behavior, balances exploration and exploitation, and ensures fairness across the user base.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A dating app's matching system predicts whether two people will like each other based on photos, profiles, and past swipe behavior — without ever asking users to describe their "type" explicitly. The ML challenge is learning preferences from implicit signals (swipes, messages, response rates) while ensuring that attractive profiles don't monopolize all the attention, leaving less-popular users with no matches and abandoning the app.
+
 ---
 
 ## Why It Matters

@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Stripe processes hundreds of billions of dollars in payments annually. ML powers fraud detection (Radar), payment acceptance optimization, revenue recovery, and risk scoring. Their challenges are distinctive: **real-time decisions at payments scale, adversarial fraudsters who adapt to your models, and the painful cost of false positives** — blocking a good customer often does more damage than missing fraud.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Stripe's main ML challenge is fraud that fights back: fraudsters see which transactions get blocked and change their patterns to avoid detection. The models need to adapt faster than the adversary while minimizing false positives — because blocking a real customer's purchase destroys trust instantly. Stripe Radar is their ML fraud product, shared across hundreds of thousands of businesses, which means it sees attack patterns earlier than any single company could.
+
 ---
 
 ## The Payments ML Challenge

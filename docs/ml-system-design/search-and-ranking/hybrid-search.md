@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Semantic Search](semantic-search.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Keyword search (BM25) finds exact word matches — great if you type "Python documentation" but terrible for "how do I loop over a list." Semantic search finds conceptually similar documents — great for natural language but sometimes misses exact technical terms. Hybrid search combines both: keyword matching for precision, semantic vectors for recall. The engineering challenge is fusing two ranked lists from different systems into one coherent ranking that benefits from both without being worse than either.
+
 ## Problem Statement
 
 Design a hybrid search system that combines lexical (BM25) and semantic (dense) retrieval to get the best of both worlds: exact keyword matching for precise queries and semantic understanding for natural language queries. The system must handle 50K QPS, retrieve from a 1B document corpus, and fuse results from both retrieval methods within a 50ms retrieval budget.

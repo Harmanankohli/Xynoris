@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 A 4-week guided study plan for Meta Machine Learning Engineer interviews (E4–E6). Meta's loop emphasizes **product sense** (can you think about ML as a product?), **metrics-driven answers** (can you define and measure success?), and **integrity/responsible AI** (can you reason about fairness and safety?). The loop typically includes ML system design, ML coding, behavioral/leadership, and DSA coding rounds.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Meta's ML interview tests whether you think like a product engineer, not just a model builder. They want to see that you define metrics before architectures, consider business impact alongside technical correctness, and proactively think about fairness and abuse vectors. The ML system design round has a distinct design component that tests your ability to present a system clearly — just knowing the answer isn't enough if you can't communicate it well on a whiteboard.
+
 ## Interview Loop Overview
 
 | Round | Focus | Duration | What They Look For |

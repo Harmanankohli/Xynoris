@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 The LLM supply chain extends beyond traditional software dependencies to include model weights, inference frameworks, tool plugins, embedding models, and training data — each a potential attack vector. OWASP LLM03 covers open-weight model risks (tampered weights, pickle exploits), plugin/tool supply chain (malicious MCP servers), and data supply chain (contaminated training data). Defenses include model signing, hash verification, sandboxed tool execution, and SBOM for AI systems.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Supply chain attacks compromise something you trust and use, not your own code. SolarWinds-style: attacker infects a software update, you install it, attacker now owns you. For AI systems, the supply chain includes model weights you download, MCP tool servers you connect, and training datasets you use. Any of these can be tampered with before you even touch them. Defenses: verify checksums, sign models, sandbox tools, and audit where your data came from.
+
 ---
 
 ## Intuition

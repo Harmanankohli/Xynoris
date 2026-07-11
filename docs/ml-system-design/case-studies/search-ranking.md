@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design a Search Ranking System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Search ranking decides which 10 results to show on page 1 from a billion options — in under 300 milliseconds. The system first retrieves a few thousand candidates (fast keyword matching), then ranks them carefully using ML (relevance to query, user intent, business signals like popularity and revenue). Good ranking isn't just "most relevant first" — it balances relevance, freshness, diversity, and business goals simultaneously.
+
 ## Problem Statement
 
 Design the search ranking system for a platform with 1B+ searchable documents (products, listings, or content). The system must handle 50K QPS with end-to-end latency under 300ms, returning highly relevant results while balancing relevance, freshness, and business objectives.

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Two-Sequence DP
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two-sequence DP compares two strings by filling a 2D grid where rows represent one string and columns represent the other. Each cell answers "what's the best answer considering the first i characters of string A and the first j characters of string B?" To find the longest common subsequence of "ABCDE" and "ACE," you fill the grid left-to-right, top-to-bottom, and read the final answer from the bottom-right corner.
+
 ## 3. Longest Common Subsequence (Medium)
 
 **Problem:** Find the length of the longest common subsequence of two strings.

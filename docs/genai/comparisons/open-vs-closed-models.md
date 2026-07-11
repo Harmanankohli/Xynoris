@@ -16,6 +16,9 @@ last_reviewed: 2026-07
 
 The model spectrum ranges from fully closed (GPT-4, Claude) to weights-available (Llama, Mistral) to fully open (training data + code + weights). **Closed APIs** offer best-in-class performance with zero ops. **Open-weights self-hosted** offers data privacy, customization, and cost control at scale. The crossover point where self-hosting becomes cheaper than API calls depends on query volume, model size, and infrastructure efficiency.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A closed model is like renting a car — someone else maintains it, you just drive. An open-weights model is like buying a car — you own it, modify it, but also maintain it. Closed APIs are best when you need top performance with no infrastructure headaches. Open models are best when you have sensitive data that can't leave your servers, or when you're calling the model so often that self-hosting becomes cheaper than paying per call.
+
 ## Decision Flowchart
 
 ```mermaid

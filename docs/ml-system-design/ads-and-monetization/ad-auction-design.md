@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Bid Optimization](bid-optimization.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every time a web page loads, an invisible auction happens in milliseconds: advertisers bid for the ad slot, the platform combines their bid with how relevant the ad is to you, and the winner's ad gets shown. The auction isn't purely "highest bid wins" — a highly relevant ad at a lower bid often beats a less relevant ad at a higher bid. This design balances revenue (high bids), user experience (relevant ads), and advertiser fairness.
+
 ## Problem Statement
 
 Design the auction mechanism that determines which ads are shown, in what order, and at what price. The auction is the economic engine of digital advertising. It balances four competing forces: publisher revenue, advertiser value, user experience, and platform health. Get it wrong, and you lose revenue, advertisers, or users — sometimes all three.

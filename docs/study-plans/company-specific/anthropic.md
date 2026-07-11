@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 A 4-week guided study plan for Anthropic Research Engineer / Applied ML Engineer interviews. Anthropic's loop emphasizes **safety and alignment reasoning** in every answer, **interpretability knowledge** (mechanistic interpretability is their core research area), and a **critical take-home project**. Demonstrate genuine interest in AI safety — it's not optional.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Anthropic interviews are unusual: they expect you to genuinely care about AI safety, not just say you do. Interviewers will probe whether you understand the real risks and trade-offs — candidates who give rehearsed safety soundbites without substance get screened out. The take-home project is a major filter, often requiring weeks of serious work. You also need deep knowledge of RLHF, interpretability, and Constitutional AI since these are Anthropic's core technical pillars.
+
 ## Interview Loop Overview
 
 | Round | Focus | Duration | What They Look For |

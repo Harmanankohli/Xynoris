@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Top tech companies evaluate candidates against leadership principles and cultural values. Understanding these — and preparing stories that map to them — gives you a significant advantage. This page covers the major frameworks: Amazon's Leadership Principles, Google's hiring attributes, and how to prepare for each.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Companies like Amazon write down the rules of how they want everyone to act — like a team's playbook. "Always put the customer first" or "own your mistakes." In interviews, they ask you stories to check if you already act that way naturally. If you know the playbook before you walk in, you can pick your best real stories that show you already live by those rules — instead of scrambling to think on the spot.
+
 ## Amazon Leadership Principles
 
 Amazon's LPs are the most well-known framework. Every interviewer in your loop will be assigned 2-3 LPs to evaluate, and your answers must clearly demonstrate those principles. Here are the LPs most relevant to ML roles, with sample answers.

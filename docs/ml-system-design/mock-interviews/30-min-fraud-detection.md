@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 A timed, minute-by-minute script simulating a real 30-minute ML system design interview for a real-time fraud detection system at a payments platform.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This walkthrough shows what a polished 30-minute fraud detection design interview looks like. Fraud detection is a great practice problem because the constraints are unusually tight — under 100ms, less than 0.1% false positives, against adversaries who actively try to beat your model — and it forces you to think clearly about precision-recall trade-offs and real-time feature engineering under time pressure.
+
 ## Scenario
 
 > **Company**: A payments platform processing 500M+ transactions/day across cards, bank transfers, and digital wallets.

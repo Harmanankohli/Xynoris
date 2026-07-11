@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 The harness — the code that constructs and manages the LLM's input — is the product. System prompt architecture, tool definition quality, response format enforcement, and sub-agent context isolation are engineering decisions that determine agent reliability more than model choice or fine-tuning. A well-engineered harness treats the system prompt as layered architecture (base rules, session context, turn-level instructions), tool descriptions as a discovery problem, and sub-agent boundaries as security contracts.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The harness is the scaffolding around the AI model — the code that decides what instructions to give it, what tools to offer, and what format to expect back. Think of it as the cockpit that the AI pilot works in: a well-designed cockpit puts the most important information front and center. Most agent failures aren't the model's fault — they're the harness's fault: bad tool descriptions, instructions that contradict each other, or no way to handle errors.
+
 ## Intuition
 
 The harness is the cockpit of an aircraft. The pilot (LLM) has a standard set of instruments and controls, but how they're arranged, labeled, and prioritized determines whether the pilot flies effectively or crashes. A badly designed cockpit buries the altimeter behind less critical gauges and labels the eject button "emergency exit." A good cockpit respects priority, groups related controls, and makes critical information impossible to miss.

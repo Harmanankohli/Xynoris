@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Hugging Face is the open-source ML platform behind the Transformers library, the Hub (the "GitHub of ML"), Datasets, and Spaces. Founded in 2016 as a chatbot company, HF pivoted to become the central infrastructure layer for the open-source ML ecosystem — hosting models, datasets, and demos used by millions of researchers and engineers. The interview process is lighter and less standardized than frontier labs, reflecting HF's remote-first, async-friendly culture. Your open-source footprint (GitHub contributions, Hub activity, model cards, community engagement) functions as a meaningful part of the evaluation.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Hugging Face is GitHub for AI models — you upload a trained model, anyone in the world can download and use it. Their team is fully remote and async, so they hire people who communicate well in writing and contribute publicly. Unlike other companies that hide their work, HF actually looks at your GitHub and Hub profile before they even schedule a call: your public contributions are your resume.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

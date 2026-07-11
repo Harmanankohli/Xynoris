@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Spotify serves 600M+ users with personalized music and podcast recommendations. Their ML systems power Discover Weekly, Daily Mix, Release Radar, and every playlist you see. Their approach stands out because it blends collaborative filtering with deep audio analysis — most recommenders use one or the other, not both.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Spotify's Discover Weekly knows you'll like a song you've never heard — not just because other people with similar taste liked it, but because Spotify actually analyzes the audio (tempo, key, instruments, energy) and matches it to your listening patterns. Most recommenders only use "people like you also liked X." Spotify adds "this song sounds like things you love." The two signals together make recommendations feel almost eerily personal.
+
 ---
 
 ## The Recommendation Landscape

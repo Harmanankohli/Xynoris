@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Opposite Direction Two Pointers
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Opposite-direction two pointers put one finger at the start of an array and one at the end, then move them toward each other. "Is this a palindrome?" — compare the outermost characters; if they match, move both pointers inward. If the pointers ever meet or cross, you've checked everything. This avoids nested loops by using the sorted (or bounded) structure of the data to guarantee one linear pass is enough.
+
 ## 1. Valid Palindrome (Easy)
 
 **Problem:** Determine if a string is a palindrome considering only alphanumeric characters and ignoring case.

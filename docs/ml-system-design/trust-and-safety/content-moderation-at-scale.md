@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Spam and Abuse Detection](spam-and-abuse-detection.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Content moderation at scale means reviewing 1 billion posts per day for violence, nudity, hate speech, and misinformation — far too many for humans alone. The system uses ML to automatically remove clear violations instantly, queue borderline cases for human review, and prioritize the most severe content so reviewers see the worst things first. The hardest challenge is that policy interpretation requires cultural and linguistic context that varies across 100+ languages and regions, making a one-size-fits-all classifier impossible.
+
 ## Problem Statement
 
 Design a content moderation system for a platform with 1B+ daily posts (Meta, YouTube, TikTok scale) that handles multi-modal content (text, images, video, audio) across 100+ languages, enforces nuanced policies, prioritizes by severity, and incorporates human review — all while processing billions of items per day.

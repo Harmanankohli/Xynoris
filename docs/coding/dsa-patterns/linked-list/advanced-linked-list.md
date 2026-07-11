@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Advanced Linked List Problems
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Advanced linked list problems involve trickier pointer surgery — cloning a list with extra random pointers, detecting cycles, or reordering nodes without extra memory. The technique almost always involves careful pointer reassignment: store the next pointer before overwriting it, use a dummy head to avoid special cases, and consider interleaving new nodes with old ones to solve the clone problem without a hash map.
+
 ## 7. Copy List with Random Pointer (Medium)
 
 **Problem:** Deep copy a linked list where each node has a `next` and `random` pointer.

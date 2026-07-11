@@ -12,6 +12,9 @@ A day-by-day schedule for candidates with interviews in under a month. This plan
 
 **Time commitment:** 5-6 hours/day, 7 days/week
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The 4-week plan is triage mode: you have 28 days and need to cover the most interview-critical material first, practicing under time pressure from day one. It cuts ruthlessly — some topics get one session instead of a week. If you have more time, use the 8- or 12-week plan for better retention. Use this plan when you have a scheduled interview and can't delay.
+
 ---
 
 ## Before You Start: Self-Assessment

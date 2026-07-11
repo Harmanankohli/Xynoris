@@ -17,6 +17,9 @@ last_reviewed: 2026-07
     - [Content Filtering](../../genai/guardrails-safety/content-filtering.md)
     - [Hallucination Detection](../../genai/guardrails-safety/hallucination-detection.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A guardrail system is a security checkpoint that every LLM request passes through before and after the model: it checks whether the user is trying to manipulate the model (prompt injection), whether the response contains personal data or toxic content, and whether the model made up a fact not supported by the sources. The challenge is that these checks must add less than 50ms of latency — a slow guardrail that blocks bad outputs is useless if it makes the whole product too slow to use.
+
 ## Problem Statement
 
 Design a guardrail system that protects LLM applications from harmful inputs and outputs. The system must detect prompt injection, PII, toxicity, hallucination, and policy violations while adding minimal latency to the request path.

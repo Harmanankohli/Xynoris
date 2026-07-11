@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Query Understanding](query-understanding.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Autocomplete is the dropdown that appears as you type "air max" into Google — predicting what you'll type next before you finish. To respond within 50ms at 100K requests per second (one per keystroke), the system precomputes popular queries and serves them from a fast in-memory store, blending global popularity with your personal search history. The challenge is staying fresh: yesterday's trending search (a breaking news event) must appear within minutes, not hours.
+
 ## Problem Statement
 
 Design the autocomplete system for a search engine that provides real-time query suggestions as users type. The system must return relevant suggestions within 50ms, handle 100K QPS (one request per keystroke), and balance between popular queries, personalized suggestions, and trending topics.

@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 Linear regression predicts a continuous output by learning a linear relationship between input features and a target variable. It is the "hello world" of ML implementations and the foundation for understanding gradient-based optimization.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Linear regression is like finding the best-fit ruler across a scatter of dots. You lay a straight line through the cloud of points so that it misses as few dots by as little as possible. Once you have that line, you can predict — "if someone is 170cm tall, the line says they weigh about 68kg." Training means nudging the line's angle and position until the total miss distance is as small as possible.
+
 ## The Math
 
 Given inputs **X** (m samples, n features) and targets **y**, we learn weights **w** and bias **b** to minimize mean squared error:

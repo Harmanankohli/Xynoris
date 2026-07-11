@@ -20,6 +20,9 @@ last_reviewed: 2026-07
     - [AI for Science: Molecular Modeling](../../deep-learning/ai-for-science/scientific-ml-foundations.md)
     - [AI for Science: Structure Prediction](../../deep-learning/ai-for-science/protein-structure-prediction.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Drug discovery used to mean chemists manually testing thousands of molecules in a lab. This ML platform lets computers screen millions of virtual molecules first, predicting which ones are likely to bind to a target protein, and ranks them so scientists only run wet lab experiments on the most promising ones. The 10× hit rate improvement means you find real drug candidates faster — the platform coordinates model training, virtual screening, and lab experiment planning in a tight active-learning loop.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design an ML platform for AI-driven drug discovery at a biotech startup. The platform must ingest molecular data from multiple sources, train property prediction models (solubility, toxicity, binding affinity), run generative screening loops to propose novel molecules, integrate with wet lab validation workflows, and use active learning to prioritize which experiments to run next. Target: 5,000 virtual screenings per week, 100 wet lab experiments per week, and a 10× improvement in hit rate compared to traditional high-throughput screening.

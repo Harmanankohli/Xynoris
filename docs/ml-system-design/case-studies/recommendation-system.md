@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design a Recommendation System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A recommendation system is the "you might also like" engine: among 500 million products, find the 20 the specific user is most likely to buy right now. The system works in two stages — first retrieval (narrow 500M items down to ~1000 candidates quickly), then ranking (score those 1000 carefully using a more powerful model). Getting this right at 500M users and 100K requests per second requires combining collaborative filtering, item features, and real-time behavior signals.
+
 ## Problem Statement
 
 Design a personalized recommendation system for a large e-commerce platform with 500M+ monthly active users and a catalog of 500M+ products. The system should surface relevant products on the homepage, product detail pages, and post-purchase flows. Latency must stay under 200ms at the 99th percentile while serving 100K+ QPS.

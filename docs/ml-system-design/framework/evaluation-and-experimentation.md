@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Step 7 of the ML system design framework. Defining how you'll validate the system works in production and improve it over time. Offline evaluation tells you if your model is promising. Online experimentation tells you if it actually works.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A model that looks great in a notebook can still make users miserable in production. Evaluation has two phases: first you test offline on historical data to confirm the model is sensible, then you run an A/B test where half of real users get the new model. Only the A/B test tells you whether users actually benefit — clicks, revenue, and satisfaction don't always move in the direction the offline metrics predicted.
+
 ---
 
 ## Offline Evaluation

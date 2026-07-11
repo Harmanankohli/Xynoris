@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 This timed, minute-by-minute script simulates a real 45-minute ML system design interview for a Retrieval-Augmented Generation (RAG) knowledge assistant at an enterprise.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This walkthrough demonstrates a 45-minute RAG system design interview from start to finish. RAG questions are now common at companies building enterprise AI products, and the challenge is navigating retrieval quality, access control, latency, and hallucination mitigation all within the interview time box — this script shows exactly how to prioritize and structure those decisions.
+
 ## Scenario
 
 > **Company**: A large enterprise with 10M+ internal documents (Confluence wikis, Google Docs, PDFs, emails, Slack threads, code documentation). Employees spend hours searching for answers across fragmented knowledge silos.

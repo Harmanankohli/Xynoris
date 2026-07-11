@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Permutations & Search
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Backtracking is like trying every combination on a combination lock — you turn the first dial to 1, then try every position of the second dial, then the third. If nothing opens, you go back and turn the first dial to 2, and repeat. Permutation and search problems explore a tree of choices, pruning branches early when you know they can't lead to the answer, so you don't waste time on guaranteed dead ends.
+
 ## 5. Permutations (Medium)
 
 **Problem:** Return all possible orderings of distinct integers.

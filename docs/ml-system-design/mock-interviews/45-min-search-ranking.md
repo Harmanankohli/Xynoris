@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 A timed, minute-by-minute script simulating a real 45-minute ML system design interview for a search ranking system at an e-commerce platform.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This walkthrough shows a 45-minute e-commerce search ranking interview — one of the most common system design questions at Amazon, Etsy, and similar companies. Search ranking is harder than recommendation because the query adds a third dimension: you must model relevance between a user, a query, and a product simultaneously. The walkthrough shows how to structure retrieval, scoring, and business rule injection within the time limit.
+
 ## Scenario
 
 > **Company**: A large e-commerce platform with 500M+ products, 200M monthly active users, and 1B+ search queries per day.

@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 **General advice:** Buy the physical book or use a dedicated e-reader. PDFs on your laptop lead to distraction. Books that require active problem-solving (Bishop, Murphy) benefit from working through exercises on paper.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This book list is curated and opinionated — not a dump of every ML textbook. Each entry tells you what the book actually does well, what it skips, and who should read it. If you're preparing for interviews, most candidates should pick one or two books from the fundamentals section rather than trying to read everything. Quality of engagement beats quantity of titles.
+
 ---
 
 ## ML Fundamentals

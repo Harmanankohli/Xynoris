@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Netflix is a data-driven company where ML powers the recommendation engine, content personalization, streaming quality optimization, and content acquisition strategy. The interview process stands apart — highly collaborative, low on competitive coding, and focused on real-world problem solving.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Netflix uses ML to answer: "What should 260 million people watch next?" — and the answer changes by country, time of day, and viewing history. Their interview is conversational, not competitive: they give you a real business problem and want to hear how you think through it, not whether you've memorized sorting algorithms. The goal is finding engineers who care about real user impact over puzzle-solving performance.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

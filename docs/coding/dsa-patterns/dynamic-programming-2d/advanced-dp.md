@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Advanced DP
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Advanced DP problems have states beyond just "position in array" — like "do I currently hold a stock?" or "am I on cooldown?" Instead of a 1D table, you track multiple states at each position. Think of it as a scorecard with several columns: for each day, you write down the best outcome if you're holding, selling, or resting. Each day's column depends only on the previous day's column — you never revisit earlier days.
+
 ## 7. Best Time to Buy and Sell Stock with Cooldown (Medium)
 
 **Problem:** Buy/sell stocks with unlimited transactions, but must wait one day after selling before buying again.

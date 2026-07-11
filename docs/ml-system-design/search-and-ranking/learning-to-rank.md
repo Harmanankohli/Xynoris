@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Search Relevance Evaluation](search-relevance-evaluation.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Learning to rank takes 1,000 candidate results from retrieval and puts them in the best order using an ML model trained on user clicks. The model considers hundreds of signals — query-document similarity, document freshness, user's purchase history, price — and learns which combinations lead to satisfied users. The engineering challenge is scoring 1,000 documents within 10 milliseconds so the search feels instant to users.
+
 ## Problem Statement
 
 Design the ranking layer for a search system that takes ~1,000 candidate documents retrieved by the retrieval stage and produces a final ranked list. The model must optimize for user satisfaction (measured by NDCG@10), handle 500+ features, and score 1,000 documents within 10ms.

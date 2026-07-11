@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Training Pipelines](training-pipelines.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Model management is the version control and deployment system for trained models. Without it, teams lose track of which model is serving production, can't roll back when a new model is worse, and have no record of what data or code produced each version. A model registry stores every trained model with its metadata, and the deployment system handles promoting a model from staging to production and rolling it back if metrics drop — the same way git handles code, but for model artifacts.
+
 ## Model Registry
 
 A model registry is the central catalog for all production ML models. It stores model artifacts, metadata, and deployment status.

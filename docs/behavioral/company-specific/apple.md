@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Apple's behavioral interview reflects the company's core DNA: **secrecy, craft, integration, and design excellence**. Apple values engineers who care deeply about the user experience, who sweat the details, and who can collaborate across hardware, software, and design boundaries. The culture is less about moving fast and more about getting it right.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Apple is like a team of artists who also happen to be engineers. They care more about making something perfect than shipping it tomorrow. In their interviews they want stories where you spent extra time to get a detail exactly right, or where you worked closely with a designer or hardware person to make a product feel seamless. They also care a lot about keeping secrets — so showing you understand discretion is important.
+
 ---
 
 ## What Apple Looks For

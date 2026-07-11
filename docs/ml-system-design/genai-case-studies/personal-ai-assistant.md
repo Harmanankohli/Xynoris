@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [Agent Architectures](../../genai/agentic-systems/agent-architectures.md)
     - [Agent Harness Engineering](../../genai/context-engineering/agent-harness-engineering.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A self-hosted personal AI assistant is like having a smart assistant that lives on your own computer or home server instead of a cloud company's servers. You reach it through your existing messaging apps (WhatsApp, iMessage), it remembers what you've talked about across many conversations, and it can run commands or search the web for you. Because it runs on your hardware, your conversations never leave your control — but the engineering challenge is making it reliable and fast on limited hardware.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design an AI assistant that a single user (or household/small team) can reach through messaging apps they already use — WhatsApp, Telegram, Discord, iMessage. It must run on infrastructure they control (a laptop or a cheap VPS), have persistent memory across conversations, and be able to use tools (search, file access, shell commands). The assistant should be available even when the user is offline, preserve conversation history, and maintain security boundaries between different channels and participants.

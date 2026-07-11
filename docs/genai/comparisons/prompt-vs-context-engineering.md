@@ -15,6 +15,9 @@ last_reviewed: 2026-07
 
 **Prompt engineering gets the message right; context engineering gets the entire input stream right.** Prompt engineering operates at the message level — phrasing, examples, role assignment. Context engineering operates at the system level — token budgets, state management, tool architecture, compaction, and memory. In 2026 interviews, context engineering is the skill that distinguishes senior agent builders because it addresses the failures that prompt fixes cannot reach: state degradation, budget violations, and context rot.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Prompt engineering is writing better instructions for a task ("be concise, use bullet points"). Context engineering is managing the whole space the model works in — how long the conversation has been running, what tools it has access to, what to summarize or discard as the context fills up. One is about phrasing a single message well; the other is about designing the system that keeps the model effective over many turns.
+
 ## Intuition
 
 Prompt engineering is writing a perfect recipe card. Context engineering is designing the kitchen — how many burners, where the ingredients are stored, what happens to the counter space as you cook, and when to wash dishes mid-meal so you have room to continue.

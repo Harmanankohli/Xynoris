@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Data Quality Systems](data-quality-systems.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Edge ML runs the model on the device itself — your phone, a security camera, a car — instead of sending data to a cloud server. This makes it faster (no round-trip), more private (your photo never leaves your phone), and usable offline. The engineering challenge is that edge devices have tiny amounts of memory and compute compared to a server, so the model must be heavily compressed — often 10–100× smaller — while still being accurate enough to be useful.
+
 ## Why Edge ML
 
 Running ML models on-device rather than in the cloud offers three fundamental advantages:

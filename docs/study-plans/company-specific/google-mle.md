@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 A 4-week guided study plan for Google Machine Learning Engineer interviews (L4–L6). Google's loop emphasizes **coding depth** (harder DSA than Meta), **math foundations** (probability, linear algebra, estimation theory), and **Google-scale system design** (billions of users, search/ads). The "Googleyness" behavioral round assesses collaboration, humility, and ambiguity tolerance.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Google's ML interview is the hardest on coding and math among the major tech companies: you need to solve harder algorithmic problems and be comfortable deriving ML concepts from first principles. System design questions are framed at Google's scale — billions of users, search, and ads — so answers need to account for distributed systems at a level most interviews don't require. The "Googleyness" behavioral round also matters: candidates who can't collaborate or handle ambiguity don't pass regardless of technical skill.
+
 ## Interview Loop Overview
 
 | Round | Focus | Duration | What They Look For |

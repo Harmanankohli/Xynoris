@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 A 4-week guided study plan for Apple ML Engineer / Applied ML interviews (ICT3–ICT5). Apple's loop emphasizes **privacy-first thinking** (on-device ML, differential privacy, federated learning), **on-device vs. cloud trade-offs**, and **cross-functional collaboration**. The secrecy culture affects interview style — interviewers may not share team details until later stages.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Apple's ML interview uniquely emphasizes on-device ML — running models on iPhones and Apple Watch with strict memory and battery constraints, without sending user data to a server. Privacy is not a buzzword at Apple; it's a hard technical constraint that shapes every design decision. If you can't articulate why on-device inference matters and how to make a model small enough to run on a phone, you'll struggle regardless of your other ML knowledge.
+
 ## Interview Loop Overview
 
 | Round | Focus | Duration | What They Look For |

@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Isomorphic Labs is a DeepMind spin-off focused on AI-driven drug discovery. Founded by Demis Hassabis, the company leverages DeepMind's breakthroughs in protein structure prediction (AlphaFold) to revolutionize the drug discovery pipeline. The interview process reflects the company's unique position at the intersection of ML research and pharmaceutical development — you need both deep ML expertise and enough biology knowledge to have informed conversations with domain scientists.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Drug discovery normally takes 10–15 years and billions of dollars to find a molecule that cures a disease. Isomorphic uses AlphaFold (which predicts the 3D shape of proteins) to speed that process up by letting computers test millions of molecules virtually before any lab work begins. Their interviews expect you to understand both the ML (graph neural networks, geometric deep learning) and the biology (protein structure, binding pockets) — two fields most engineers know separately, rarely together.
+
 ## Company Snapshot
 
 | Aspect | Detail |

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a system to automatically categorize support tickets, emails, and documents into a hierarchical taxonomy — handling intent detection, multi-label classification, active learning, and evolving categories in production.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Text classification reads an incoming support ticket and automatically routes it to the right team: "my order hasn't arrived" → Order Tracking, "I was charged twice" → Billing. At scale, this replaces a team of humans reading every ticket and assigning it manually. The production challenge is that categories evolve — a new product launches and suddenly there's a new ticket type the model has never seen. You need active learning to continuously update the model with labeled examples of new categories.
+
 ## Requirements
 
 ### Functional

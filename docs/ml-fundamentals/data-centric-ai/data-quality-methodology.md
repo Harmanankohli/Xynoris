@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Data quality spans five dimensions: correctness, consistency, coverage, completeness, and timeliness. The systematic improvement workflow: measure current state (inter-annotator agreement, label error estimation), prioritize (Pareto analysis of error sources), improve (relabeling, augmentation, filtering), and validate (retrain + eval on slice-specific test sets). Label quality at scale requires consensus labeling, annotator calibration, golden sets, and programmatic labeling.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Teaching a model with bad data is like teaching a child with a textbook full of typos — they'll learn the typos too. Data quality means making sure the "textbook" has the right answers (correctness), agrees with itself (consistency), covers all the chapters you need (coverage), is fully filled in (completeness), and isn't out of date (timeliness). Fixing the textbook often teaches the student more than buying a fancier desk.
+
 ---
 
 ## Intuition

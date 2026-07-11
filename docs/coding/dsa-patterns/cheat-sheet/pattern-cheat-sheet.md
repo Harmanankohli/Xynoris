@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 Master reference card for all 18 DSA patterns. Use this for quick review before interviews.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This cheat sheet is like a field guide to animal tracks: you see a shape in the mud (a problem), look it up in the guide, and it tells you "that's a two-pointer problem" or "that's a sliding window." Most coding problems are variations of 18 core patterns. Once you recognize the pattern, you already know roughly what the code looks like — the cheat sheet is the quick key for pattern recognition.
+
 ## Pattern Selection Flowchart
 
 ```mermaid

@@ -16,6 +16,9 @@ Production retrieval systems rarely use a single grounding paradigm. Hybrid arch
 
 **Interview key**: "Design the knowledge infrastructure for an enterprise AI assistant" is a hybrid retrieval question — the answer is identifying which data belongs in which paradigm and how to route queries across them.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    No single retrieval method works best for every question. "Find documents about climate change" suits vector search. "Show all orders over $500 this month" needs SQL. "Who manages the team that owns this codebase?" needs a knowledge graph. A hybrid system is like a hospital switchboard: figure out what kind of question it is, route it to the right specialist, and combine the answers if more than one specialist is needed.
+
 ---
 
 ## Intuition — The Hospital Switchboard

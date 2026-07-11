@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 **General advice:** YouTube is great for building intuition, but it's passive. Watch with a notebook. Pause and implement things. Use videos to complement your reading and practice, not replace them.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Not all ML YouTube channels are equally useful for interviews — some are great for building intuition (visual explanations of backpropagation) while others are better for staying current on research (paper walkthroughs). This list is curated and tiered: tier 1 channels are worth your limited study time; lower tiers are optional enrichment. Use the notes to pick channels that fill your specific gaps.
+
 ---
 
 ## Tier 1: Essential for Interview Prep

@@ -14,6 +14,9 @@ The first 5 minutes of any ML system design interview set the trajectory for the
 
 This step is where you demonstrate **product sense, systems thinking, and communication skills** — the three traits that separate senior ML engineers from model tuners.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Before you design anything, you need to know what "good" looks like. Does "design a search system" mean a tiny internal tool or Google-scale? Should it optimize for speed or accuracy? What happens if it's wrong — is it mildly annoying or a safety issue? Asking these questions upfront prevents you from spending 40 minutes designing the wrong thing beautifully. Every senior engineer has a story about building something technically perfect that solved the wrong problem.
+
 ---
 
 ## Why This Step Matters

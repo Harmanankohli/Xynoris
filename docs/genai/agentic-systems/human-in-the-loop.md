@@ -16,6 +16,9 @@ Agents make mistakes that are expensive or irreversible — deleting files, auth
 
 **Interview key**: Know the risk-tiering framework, async state persistence, and how to design human review interfaces.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An agent that can take real actions — send emails, book meetings, delete files — needs a human safety net. Human-in-the-loop is like a good assistant who texts you "I'm about to email the whole company — is that right?" before doing something irreversible. Low-risk actions happen automatically; medium-risk ones send a notification; high-risk ones pause completely and wait for your approval.
+
 ---
 
 ## Intuition — The Autopilot Analogy

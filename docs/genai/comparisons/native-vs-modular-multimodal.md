@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 Modular multimodal (2023–2024) connects separate encoders to an LLM via projection layers — fast to build but limited in cross-modal reasoning. Native multimodal (2025–2026) trains a single transformer from scratch on mixed-modality data — more capable across modalities but expensive to train. The right choice depends on your budget, latency requirements, and whether you need genuine cross-modal reasoning or just multi-input understanding.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Modular multimodal is like stapling a translator to a book — you have a separate image reader and a separate text reader that pass notes to each other. Native multimodal is like a person who genuinely sees and reads at the same time — one brain, one model, all modalities learned together. The native approach understands relationships between image and text better, but costs much more to build from scratch.
+
 ## Comparison Table
 
 | Dimension | Modular Multimodal | Native Multimodal |

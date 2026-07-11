@@ -14,6 +14,9 @@ Metrics are the contract between your ML system and the business. Without a clea
 
 This step typically takes 3–5 minutes in an interview. It's where you demonstrate that you think about ML as a *business tool*, not an academic exercise.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Metrics tell you if your ML system is working — but "working" means different things at different layers. A recommendation model might get better AUC (model metric) while users click less (online metric) because it's surfacing irrelevant content more confidently. You need three levels: offline model quality, real-user behavior, and business outcomes — and you need to make sure improving the first actually moves the second and third.
+
 ---
 
 ## The Metrics Hierarchy

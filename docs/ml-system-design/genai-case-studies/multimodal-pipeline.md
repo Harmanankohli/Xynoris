@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [Any-to-Any Generation](../../genai/multimodal/any-to-any-generation.md)
     - [Voice AI Assistant](voice-ai-assistant.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A multimodal support pipeline lets a customer send a screenshot of a broken screen, a voice note saying "it keeps crashing," and a text question — all in one conversation. The system detects what type of input each message is, routes it to the right model (vision model for the screenshot, speech model for the audio, text model for the message), maintains the shared context, and replies in whatever modality makes most sense. The engineering challenge is keeping all those pipelines in sync within a 2-3 second response window.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a customer support system that handles text, images, audio, and video input. Customers can upload screenshots of errors, record voice descriptions of problems, share screen recordings, and type messages — all within a single conversation thread. The system must route each message to the appropriate processing pipeline, maintain context across modalities, and respond in the same modality the customer used. Target <2 second response time for text, <3 seconds for image, and near-real-time for voice/video. Handle 5,000 concurrent conversations.

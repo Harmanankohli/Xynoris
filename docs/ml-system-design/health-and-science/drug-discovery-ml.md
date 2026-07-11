@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem:** Design an ML system to accelerate drug discovery — from identifying therapeutic targets to generating and optimizing candidate molecules for clinical development.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Drug discovery with ML is like having a virtual chemistry lab that can test a billion molecules on a computer in days instead of years in a physical lab. The system predicts which molecules are likely to bind to a disease target, filters out toxic ones, and ranks the survivors for real-world testing. Because wet lab experiments are expensive, the ML system must be so accurate that scientists can focus their limited lab budget on only the best candidates.
+
 ---
 
 ## Problem Framing

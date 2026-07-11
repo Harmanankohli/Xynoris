@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Synthetic Data Generation](../../genai/synthetic-data/synthetic-data-generation.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A semantic data pipeline uses LLMs to extract structured information from messy text at scale: take millions of news articles, extract the company name, date, event type, and sentiment into a clean database. Unlike template-based extraction, the LLM understands meaning — "filed for Chapter 11" and "went bankrupt" extract to the same structured field. The engineering challenge is running millions of LLM calls cost-effectively and validating that the extractions are accurate enough to trust downstream.
+
 ## Problem Statement
 
 Design an LLM-powered data processing pipeline that extracts structured information from unstructured documents at scale. The system must handle millions of documents cost-effectively while maintaining extraction quality through validation and human review.

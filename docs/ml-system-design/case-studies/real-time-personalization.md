@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design a Real-Time Personalization System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Real-time personalization means every user sees a different homepage, sorted and tailored to their current mood and history — not the same page everyone else sees. The system watches what you just clicked (real-time signals), combines it with your longer history, and in under 50 milliseconds decides what to show you. It's like a store that rearranges its shelves for each person as they walk in the door.
+
 ## Problem Statement
 
 Design a real-time personalization system for a digital platform (media streaming, news, or e-commerce) with 200M+ active users. The system must personalize the entire user experience — homepage layout, content ordering, notification timing, email content, and in-app messaging — based on real-time user behavior. Personalization decisions must be made in under 50ms, and the system must handle 80K+ QPS during peak hours.

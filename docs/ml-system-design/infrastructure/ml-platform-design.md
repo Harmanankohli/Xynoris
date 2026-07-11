@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Feature Platforms](feature-platforms.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An ML platform is the internal developer tool that makes every data scientist 10× more productive: it handles all the infrastructure so they can focus on models. Instead of each team building their own feature pipelines, experiment tracking, model deployment, and monitoring, the platform provides all of that as shared services. Think of it as the difference between every developer managing their own servers versus everyone using AWS — the platform absorbs the undifferentiated heavy lifting.
+
 ## Why Build Internal ML Platforms
 
 Most organizations hit the same wall: data scientists build models in notebooks, engineers struggle to productionize them, and every team reinvents the same infrastructure. An internal ML platform solves this by:

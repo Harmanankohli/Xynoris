@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Pinterest is a visual discovery engine with 450M+ monthly active users. ML powers visual search, homefeed ranking, pin recommendations, and advertising. Their distinctive contribution: **visual understanding at scale** — turning images into searchable, recommendable content. That's harder than it sounds, and they've been doing it longer than most.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Pinterest lets you search by taking a photo — "find me more furniture that looks like this" — and it works because they've built ML to understand images deeply: what color it is, what style, what it's used for. They were doing visual ML at scale before it was fashionable. Their homefeed and recommendations blend visual similarity with your personal taste to surface pins you didn't know you wanted.
+
 ---
 
 ## The Visual Discovery Problem

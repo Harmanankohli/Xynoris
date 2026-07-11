@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 RAG is only as good as its retrieved documents. When retrieval pulls irrelevant or incorrect content, the LLM either hallucinates or gives a bad answer. Corrective RAG adds verification layers — grade retrieval quality before generation, grade answer quality after generation, and fall back to corrective actions (re-retrieve, web search, or refuse) when quality is low. Self-RAG embeds this judgment directly into the LLM via special reflection tokens. The trade-off: each verification step adds latency and cost, applied selectively it catches the worst failures.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Normal RAG is like a cook who uses whatever the pantry sends without checking. Corrective RAG is a cook who sniffs each ingredient first — if it smells off, they ask for a replacement before cooking. After cooking, they taste-test before serving. If the result still isn't good, they throw it out and try a different recipe. Each check adds time, but it catches bad answers before they reach the customer.
+
 ## Intuition
 
 Naive RAG is a cook who uses whatever ingredients are handed to them without checking. If the pantry sends spoiled tomatoes, the dish is ruined. A corrective RAG cook sniffs each tomato first, tests the sauce before serving, and sends back anything that's off.

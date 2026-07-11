@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 A timed, minute-by-minute script simulating a real 30-minute ML system design interview for a social media feed ranking system.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This walkthrough shows you exactly what a strong 30-minute ML design interview looks like, minute by minute — what to say, how much detail to go into, and when to move on. Feed ranking is a good practice problem because it touches every important area: clarifying requirements, defining metrics, feature engineering, model choice, and serving latency — all within a tight time box.
+
 ## Scenario
 
 > **Company**: A social media platform with 500M+ monthly active users and 100M+ daily active users creating and consuming content (posts, stories, reels, links).

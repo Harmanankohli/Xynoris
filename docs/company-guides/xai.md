@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 xAI, Elon Musk's AI company, builds Grok — a large language model designed to be maximally truth-seeking. Founded in 2023, xAI has scaled rapidly, building one of the world's largest GPU clusters (Colossus, with 100,000+ H100s). The interview process is research- and infra-heavy, reflecting the company's focus on frontier model training, reasoning capabilities, and reinforcement learning from human feedback.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    xAI built one of the largest GPU clusters on earth (100,000+ H100s) to train Grok, a model focused on reasoning and factual accuracy. Their interviews go deep on training infrastructure — distributed training, memory optimization, RLHF pipelines — and on research thinking around how to improve model reasoning. They move fast and hire people who can operate at extreme hardware scale.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

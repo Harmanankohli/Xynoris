@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 The attention mechanism is the core building block of the Transformer architecture. It computes a weighted sum of values, where the weights are determined by the compatibility between queries and keys. Understanding it is essential for modern NLP, vision, and multimodal models.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're reading a sentence and trying to understand the word "bank." You look around at every other word — "river," "fish," "swim" — and give each one a score for how relevant it is. Then you blend together meanings from all the words, but the ones with higher scores matter more. Attention does exactly this: every word asks "who should I pay attention to?" and the answer is a weighted mix of all the other words in the sentence.
+
 ## The Math
 
 Given a sequence of tokens represented as a matrix **X** of shape (seq_len, d_model):

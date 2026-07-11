@@ -21,6 +21,9 @@ Without memory, every agent interaction starts from zero. Three layers matter �
     - [Memory Architectures](memory-architectures.md) — Memory taxonomy (working/episodic/semantic/procedural) and architecture patterns
     - [Memory Frameworks](memory-frameworks.md) — The 2025–2026 framework landscape and implementation patterns
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Without memory, an AI agent starts fresh every time you talk to it — like a goldfish that forgets you the moment you leave. Memory gives agents a way to remember: short-term memory holds the current conversation (like working notes on a whiteboard), long-term memory saves important facts in a database (like a filing cabinet), and structured state tracks task progress (like a checklist). Getting the right information back out at the right time is the hard part.
+
 ---
 
 ## Intuition — The Whiteboard Analogy

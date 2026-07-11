@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 A 4-week guided study plan for OpenAI Research Engineer / Member of Technical Staff interviews. OpenAI expects **research depth** even for applied roles, **ability to discuss recent papers**, and knowledge of **scaling laws** and **reasoning models** (o-series). The interview emphasizes RLHF, inference optimization, and harder DSA than most AI labs.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    OpenAI interviews are among the most research-intensive at any company — even for engineering roles, you're expected to understand recent papers and reason about scaling laws. The o-series reasoning models are OpenAI's flagship, so knowing how RLHF, chain-of-thought, and inference-time compute work is essential. The DSA bar is harder than at most AI companies, and take-home projects are common. This is not a cram-and-pass interview; genuine depth is tested.
+
 ## Interview Loop Overview
 
 | Round | Focus | Duration | What They Look For |

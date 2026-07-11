@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Training-serving skew is the silent killer of production ML models — and the feature store exists to prevent it. A centralized system for storing, managing, and serving features, it bridges data engineering (feature computation) with model serving (inference retrieval), ensuring consistency while enabling cross-team reuse.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine training your model on a "days since last purchase" feature calculated one way, then at prediction time calculating it a slightly different way — the model gets confused and makes worse predictions. A feature store is a shared library that computes features once and serves the exact same number to training and to production, so the model always sees what it was trained on. It also lets different teams reuse the same features instead of each computing them separately.
+
 ---
 
 ## Intuition

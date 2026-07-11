@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design an Ad Click Prediction System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    When you see an ad, the platform predicted you'd probably click it. CTR prediction is the ML model that makes that call — for 10 billion ads per day, in under 10 milliseconds each. It uses features like who you are, what you've been doing, what ad it is, and what time it is to estimate click probability. This probability feeds directly into the auction that decides which ads get shown and at what price.
+
 ## Problem Statement
 
 Design an ad click-through rate (CTR) prediction system for a digital advertising platform serving 10B+ ad impressions per day. The system must predict the probability of a user clicking on a given ad in real-time, with inference latency under 10ms at the 99th percentile. The prediction feeds into an auction mechanism that determines ad ranking and pricing.

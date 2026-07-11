@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Climbing & House Robber
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Dynamic programming is like filling in a memo pad so you never compute the same thing twice. Climbing stairs: to know how many ways to reach step 10, you only need to know the answers for step 9 and step 8 — you filled those in already. House robber: you can't rob two adjacent houses, so at each house you choose "rob this one (skip the neighbor)" or "skip this one." The answer at each step depends only on the two previous answers — never a full re-solve from scratch.
+
 ## 1. Climbing Stairs (Easy)
 
 **Problem:** You can climb 1 or 2 steps. How many distinct ways to reach step n?

@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Capacity planning is the art of deciding how much to provision when you cannot predict demand exactly. Too much and you waste money; too little and you lose customers. ML helps you find the right balance — predicting demand distributions, simulating scenarios, and optimizing resource allocation under uncertainty.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine running a restaurant: order too much food and it spoils; order too little and you turn customers away. Capacity planning does this math for data centers, warehouses, or call centers. ML helps by predicting not just a single demand number but a range — "we'll probably need 100 servers, but could need 150 on a bad day" — so you can decide how much safety cushion to keep without wasting money.
+
 ---
 
 ## Why It Matters

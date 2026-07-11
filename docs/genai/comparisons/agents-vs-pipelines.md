@@ -16,6 +16,9 @@ last_reviewed: 2026-07
 
 **Pipelines** are deterministic DAGs of LLM calls — predictable, debuggable, and cost-controllable. **Agents** are autonomous LLM-driven systems that decide their next action — flexible, powerful, but harder to debug and control. Use pipelines for high-stakes, regulated, predictable workflows. Use agents for open-ended tasks, exploration, and multi-step reasoning with unknown steps. The middle ground: **constrained agents** with fixed tool sets and guardrails.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A pipeline is like a factory assembly line — step A always leads to step B, it's predictable, and easy to check. An agent is like a smart employee — it decides what to do next, can handle surprises, but sometimes goes off in unexpected directions. Pipelines are better when the task is known and mistakes are costly. Agents are better when the task is unpredictable and flexibility matters more than predictability.
+
 ## Definitions
 
 **Deterministic Pipeline:** A fixed sequence of LLM calls and transformations, defined as a DAG. Each step's output feeds the next. The flow is predetermined — the LLM doesn't choose what to do next.

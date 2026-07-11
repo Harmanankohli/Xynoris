@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 No amount of architecture tuning compensates for bad data. Data quality is the set of practices that catch bad data before it reaches your model — accuracy, completeness, consistency, timeliness, and validity checks embedded at every pipeline stage. Most teams focus on model improvements while their training data silently degrades; the best teams treat data quality as a first-class engineering problem.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    If you train a model on bad data, you get a bad model — and a bad model confidently giving wrong answers is worse than no model at all. Data quality means checking every incoming record: is the timestamp in the future? Is the price negative? Are 40% of rows suddenly missing a field that was always there? Think of it as a health check at every door your data walks through before it touches training.
+
 ---
 
 ## Intuition

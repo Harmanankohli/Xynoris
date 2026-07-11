@@ -16,6 +16,9 @@ Agent memory borrows its taxonomy from cognitive science: **working** (current c
 
 **Interview key**: Design a memory system from scratch — pick the right architecture pattern for the use case, explain the read/write/update/forget lifecycle, and discuss what can go wrong.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of agent memory like a human brain: working memory is your desk (small, fast, only for the task right now); episodic memory is your diary (what happened in past conversations); semantic memory is your knowledge (facts you've learned over time); procedural memory is your habits (things you do automatically). The hard engineering problems are choosing what to remember, how to find it later, how to update it when facts change, and what to safely forget.
+
 ---
 
 ## Intuition — The Library Analogy

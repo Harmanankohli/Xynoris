@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 ML interviews test data manipulation SQL to verify you can prepare, clean, and transform data for model training. This covers INSERT, UPDATE, DELETE, MERGE/UPSERT, Common Table Expressions (CTEs), subqueries, and data cleaning patterns.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Data manipulation SQL is like editing a notebook. `INSERT` adds new lines, `UPDATE` erases and rewrites a line, `DELETE` crosses it out. CTEs are like naming a scratch pad — you write a mini-query, give it a name, and then use that name later as if it were a real table. This makes complicated multi-step transformations readable, instead of one giant unreadable query.
+
 ## Common Table Expressions (CTEs)
 
 CTEs (the WITH clause) break complex queries into readable, named steps. They are the primary tool for composing multi-step transformations.

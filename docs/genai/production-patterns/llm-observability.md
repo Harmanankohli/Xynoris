@@ -12,6 +12,9 @@ LLM observability extends traditional APM (Application Performance Monitoring) w
 
 **Interview key**: The hardest problem in LLM observability is *quality* monitoring — how do you detect that your model's outputs have degraded when every output is different? Traditional accuracy metrics don't apply to open-ended generation.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Traditional app monitoring checks "did the server crash?" LLM observability adds: "did the AI give a good answer?" — which is much harder to measure automatically. It's like monitoring a call center: latency is easy to track, but response quality requires listening to calls and scoring them. LLM observability tools record every request, trace multi-step chains, track costs, and let you run automated quality checks on sampled outputs to catch degradations before users do.
+
 ---
 
 ## Intuition — The Hospital Monitor Analogy

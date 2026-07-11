@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Netflix is the poster child for ML-driven personalization. Every touchpoint — the rows you see, the artwork on each title, the order of search results — runs through machine learning. With 250M+ members, they operate one of the largest recommendation systems in the world. And unlike most companies, they'll tell you exactly how it works.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Netflix ML determines: which row titles appear in, which artwork thumbnail a title shows (different users see different thumbnails), and what to autoplay next. Even "Popular on Netflix" is personalized. They publish detailed engineering blog posts explaining how each system works, making them a uniquely rich resource for learning how recommendation systems operate at 250 million users.
+
 ---
 
 ## The Personalization Problem

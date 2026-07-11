@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design an object detection system for autonomous driving (detecting vehicles, pedestrians, traffic signs) or manufacturing defect detection — handling real-time inference, 3D detection, small object detection, and edge deployment.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Object detection not only says "there's a person in this image" but also draws a box around exactly where they are. Self-driving cars need this in real time: detect every pedestrian, vehicle, and sign in the camera feed dozens of times per second. The model must be fast enough to run on the car's hardware, accurate enough not to miss a pedestrian, and robust to rain, night, and unusual scenarios it may not have trained on.
+
 ## Requirements
 
 ### Functional

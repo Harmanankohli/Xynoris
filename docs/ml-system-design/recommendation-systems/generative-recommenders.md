@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **TL;DR:** The recommendation paradigm is shifting from a retrieval-and-ranking cascade to sequence-to-sequence generation of item IDs. Meta's HSTU architecture shows that a single transformer trained with a next-item-prediction loss can match or beat a two-tower + deep-ranker stack, with better scaling-law properties. Semantic IDs (discrete tokens from RQ-VAE quantization) replace raw item IDs, enabling cross-domain transfer and cold-start generalization. Generative retrieval decodes the top-k items via beam search at serving time — slower than ANN lookup but more expressive. The migration is staged: add a generative reranker first, then replace retrieval, then retire the legacy stack.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Traditional recommenders find candidates with a retrieval model then re-rank them — two separate models. Generative recommenders replace both with a single transformer that directly generates item IDs from your interaction history, like predicting the next word in a sentence. Instead of "find items similar to these, then score each one," it asks "given this user's history, what item should come next?" Meta showed this architecture can match the traditional two-stage stack and scale better — but it's much harder to serve at low latency.
+
 ## Problem Statement
 
 !!! quote "Interviewer Prompt"

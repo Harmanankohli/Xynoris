@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Conversion Prediction](conversion-prediction.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    CTR prediction asks: "If we show this ad to this user right now, how likely are they to click?" A good prediction means the auction rewards genuinely interesting ads over random-seeming ads. The model learns from billions of past clicks — which user signals, ad features, and context combinations historically led to clicks. Even a tiny improvement matters enormously: at billions of auctions per day, 0.1% better accuracy equals millions in revenue.
+
 ## Problem Statement
 
 Design a system that predicts the probability a user will click on a displayed ad. CTR prediction is the backbone of digital advertising — it directly determines ad ranking, pricing, and revenue. A 0.1% improvement in CTR prediction accuracy at Google or Meta can translate to hundreds of millions in annual revenue.

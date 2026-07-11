@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Aggregation is the bread and butter of SQL for ML pipelines. Interviews test whether you can write clean, correct GROUP BY queries, use HAVING to filter aggregated results, handle NULLs properly, and combine multiple aggregate functions in a single pass.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Aggregation SQL is like sorting a pile of receipts into folders and then counting each folder. `GROUP BY city` puts all receipts from the same city together. `COUNT(*)` counts how many are in each folder. `HAVING COUNT(*) > 100` throws away any folder with fewer than 100 receipts. The result is one summary row per city — not every receipt, just the total.
+
 ## GROUP BY Fundamentals
 
 Every non-aggregated column in SELECT must appear in GROUP BY. This is the most common source of errors.

@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 Model monitoring detects when a deployed model degrades in production. The three pillars — **data drift**, **model performance**, and **data quality** — catch different failure modes. Without monitoring, models silently rot as the world changes around them.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Model monitoring is the set of dashboards that tell you when your model is quietly becoming worse. Unlike a server crash (immediately obvious), model degradation is invisible — predictions still come back, just less accurate. A data drift alert fires when users' behavior changes so much that the model's training data no longer represents reality. A performance alert fires when your accuracy metric drops below a threshold. Both catch problems before customers start complaining.
+
 ## Intuition
 
 Imagine a weather forecaster who trained on Seattle data and is now predicting weather in Miami. Their model learned "if it's cloudy, it'll rain" — which works in Seattle but fails in Miami where afternoon thunderstorms are driven by humidity, not cloud cover. The model hasn't changed, but the world it's operating in has.

@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Prompts are code — treat them that way with version control, review, tests, and deployment pipelines. Most prompt failures aren't about wording; they're about architecture: system/user separation, modular composition, and template systems keep prompts maintainable across a team. The failure patterns repeat: formatting sensitivity, instruction degradation on long contexts, and drift when model providers roll new versions. Migrate between models carefully — test the target model with existing prompts first, then A/B test old vs new side by side.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A prompt is a set of instructions you give an AI model — and in a real product, those instructions can get complicated and need to change over time. Prompt management means treating prompts like code: store them in version control, review changes, test before deploying, and roll back if something breaks. Without this, one engineer changes the system prompt and silently breaks the app for all users.
+
 ---
 
 ## Intuition

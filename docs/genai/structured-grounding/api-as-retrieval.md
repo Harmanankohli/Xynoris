@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 API-as-retrieval treats function calling as structured retrieval — the LLM calls an API to get fresh, authoritative data instead of relying on pre-indexed vector stores. This extends [tool use](../agentic-systems/tool-use.md) into grounding: the tool is the retrieval mechanism. API retrieval is ideal for real-time, operational, or computed data that cannot be pre-indexed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Normal RAG pre-indexes documents in a database and searches them. API-as-retrieval skips the index — when the model needs data, it calls a live API right then. "What's the current stock price?" can't be answered from a pre-built index because it changes every second; calling a finance API gives the real answer. It's faster to set up than vector search and always fresh, but you need an API to exist and trust it to return correct data.
+
 ---
 
 ## Intuition — The Specialist Hotline

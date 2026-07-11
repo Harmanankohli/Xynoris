@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [Agent Architectures](../../genai/agentic-systems/agent-architectures.md)
     - [Tool Use](../../genai/agentic-systems/tool-use.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An AI agent platform is like an operating system for AI workers: it gives each agent tools to call (search, write to a database, send an email), a memory to remember what happened earlier, and a way to spawn sub-agents for different tasks. The engineering challenge is that agents run loops of arbitrary length — you can't know in advance how many steps they'll take — so the platform must enforce time limits, cost budgets, and human approval checkpoints before any agent does something irreversible.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a platform for building and running AI agents that can use tools, maintain memory across conversations, and coordinate with other agents. The platform must support multi-step reasoning (tool calling loops), a registry of tools with permissions, short-term and long-term memory, multi-agent orchestration patterns, and guardrails including budget caps and human-in-the-loop approval for high-risk actions.

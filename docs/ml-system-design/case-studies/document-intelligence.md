@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design a Document Intelligence System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Document intelligence turns unstructured PDFs and scanned forms into structured data. Feed in an invoice → get back vendor name, amount, date, line items as a JSON object. Feed in a contract → extract clauses, parties, dates, obligations. The system combines OCR (reading text from images), NLP (understanding what it means), and structured extraction (putting it in the right fields). At 10 million documents a day, this replaces enormous amounts of manual data entry.
+
 ## Problem Statement
 
 Design a document intelligence system for an enterprise platform that processes 10M+ documents per day (contracts, invoices, forms, reports, emails). The system must extract structured information, classify document types, answer questions about document content, and enable semantic search across the document corpus. Processing latency for individual documents must be under 5 seconds, and the search system must handle 5K QPS.

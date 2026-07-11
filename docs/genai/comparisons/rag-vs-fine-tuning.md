@@ -18,6 +18,9 @@ last_reviewed: 2026-07
 
 **RAG for knowledge, fine-tuning for behavior.** RAG retrieves external information at inference time — best when knowledge changes frequently, you need source citations, or you want to avoid hallucination. Fine-tuning modifies the model's weights — best when you need a specific output style, domain-specific reasoning, or reduced latency. Many production systems combine both: a fine-tuned model with RAG for knowledge retrieval.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    RAG is like giving a doctor a medical textbook to reference before answering — the knowledge stays in the book, not in the doctor's head, and can be updated. Fine-tuning is like sending the doctor to medical school — the knowledge becomes part of who they are, making them faster and more natural, but updating it requires more schooling. Use RAG when facts change often; use fine-tuning when you want a specific personality or style baked in.
+
 ## Intuition
 
 Imagine training a doctor:

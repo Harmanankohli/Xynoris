@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Amazon's behavioral interview is the most structured of any big tech company. Every question maps to one or more of their **16 Leadership Principles** — and interviewers are trained to probe for specific, measurable examples using the STAR format. At Amazon, behavioral performance is weighted as heavily as technical performance, and a "weak yes" on behavioral can sink an otherwise strong technical loop.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Amazon has 16 rules they want every employee to follow — like "put the customer first" and "never stop learning." Every interview question is secretly checking one of those rules. If you walk in knowing which rule each question tests, you can pick your best story that fits. The tricky part is that Amazon wants specific numbers and outcomes — "we improved recall by 12%" beats "we made the model better."
+
 ---
 
 ## What Amazon Looks For

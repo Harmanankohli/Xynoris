@@ -16,6 +16,9 @@ LLMs can generate their own training data — and that changes how you think abo
 
 LLMs can generate their own training data — that changes how you think about data scarcity. Self-Instruct, Evol-Instruct, and Humpback each bootstrap high-quality examples from seed data, but without careful quality control, synthetic data does more harm than good. The biggest risk is model collapse: training on synthetic data from the same model amplifies errors and reduces diversity over successive generations.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    AI models need lots of training examples — but real examples are expensive to collect and label. Synthetic data generation uses an existing AI to make more examples for training the next AI. It's like photocopying a textbook instead of writing it from scratch. The risk: if you keep photocopying copies, you get a degraded, blurry mess. You need quality filters to throw out the bad synthetic examples before they corrupt training.
+
 ## Intuition
 
 Imagine you're a teacher who needs practice problems for students, but the textbook only has 100 examples. You could write more yourself (expensive, time-consuming) or ask a knowledgeable colleague to generate similar problems (faster, cheaper, but you need to verify quality). LLM-based synthetic data generation is that colleague — it can produce thousands of training examples quickly, but each one needs quality checking.

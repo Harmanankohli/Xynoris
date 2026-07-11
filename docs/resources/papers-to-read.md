@@ -12,6 +12,9 @@ Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus 
 
 **Reading strategy:** For most papers, read the abstract, introduction, and conclusion first. Skim the methodology. Focus on the "what" and "why" more than the implementation details unless you're implementing something similar.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The annotations here tell you what to take away from each paper without reading it cover-to-cover. For most interview purposes, you need to know what problem the paper solved and why that mattered — not the mathematical derivations. Senior ML interviews often include "have you read [Attention Is All You Need]?" — knowing the key papers at a high level signals you follow the field.
+
 ---
 
 ## Foundational ML

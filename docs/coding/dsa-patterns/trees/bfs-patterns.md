@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # BFS Patterns
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Tree BFS visits nodes level by level — like reading a family tree generation by generation. You use a queue: start with the root, then process each node, adding its children to the back of the queue before moving on. By the time you pop a node, all its siblings from the same generation have already been processed. This naturally answers "print all nodes by depth" and "find the shortest path in an unweighted tree."
+
 ## 7. Binary Tree Level Order Traversal (Medium)
 
 **Problem:** Return the level order traversal of a binary tree's node values.

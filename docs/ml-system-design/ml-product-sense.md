@@ -13,6 +13,9 @@ The ML product-sense round is distinct from the ML system design round. System d
 
 Not every company has a dedicated product-sense round, but the skills are tested everywhere: in system design rounds (when the interviewer asks "how would you measure success?"), in behavioral rounds (when you discuss past projects), and in startup interviews (where product intuition is often the primary signal).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    ML product sense is the ability to decide what to build and whether it's working — not just how to build it. An interviewer might ask "should we add this ML feature?" and a purely technical answer misses the point: you need to weigh user value, measurement complexity, and business trade-offs first. It's the difference between an engineer who builds what they're told and one who helps the team figure out what's worth building.
+
 ---
 
 ## How Product Sense Differs from System Design

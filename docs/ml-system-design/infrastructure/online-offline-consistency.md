@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Feature Platforms](feature-platforms.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Online-offline consistency means the model sees the exact same features during training as it does when making live predictions. If training uses "average rating over all history" but production uses "average rating from the last 90 days," the model is trying to predict using signals it was never trained on — like a chef learning to cook with one set of ingredients but being handed completely different ones at service time. Even small inconsistencies compound into large accuracy drops.
+
 ## The Training-Serving Skew Problem
 
 Training-serving skew is the #1 silent killer of production ML models. It occurs when the data a model sees during training differs from what it sees during serving — not because the world changed, but because the computation changed.

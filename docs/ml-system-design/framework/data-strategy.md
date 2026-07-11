@@ -14,6 +14,9 @@ Data is the foundation of every ML system. A mediocre model with excellent data 
 
 In production, data issues cause more outages, more quality regressions, and more project failures than model issues. Biased labels, stale features, privacy violations, and data pipeline bugs are the silent killers of ML systems. This step is where you demonstrate that you've shipped real systems, not just run notebooks.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A great ML model trained on bad data gives wrong answers confidently. Data strategy means figuring out where your data comes from, whether it's trustworthy, how fresh it needs to be, and whether there's enough of it before you write a single line of model code. It's like checking your ingredients before cooking — you can't bake a cake if you only have salt.
+
 ---
 
 ## Data Sources

@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [RAG Fundamentals](../../genai/rag/rag-fundamentals.md)
     - [Embedding Models](../../genai/rag/embedding-models.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Enterprise RAG search lets an employee ask "what's our policy on remote work?" and get a cited answer from the company's internal Confluence, Slack threads, and HR docs — instead of hunting through 10M documents manually. The system converts all documents into embedding vectors, stores them in a vector database, and at query time finds the most relevant passages to hand to an LLM for a final answer. The hard parts are respecting who can see which documents, keeping the index up to date, and not making up an answer when the documents don't contain one.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design an enterprise knowledge base search system that lets employees ask natural language questions and get accurate, cited answers from internal documentation — Confluence, Google Drive, Slack threads, and code repositories. The system must enforce per-document access control, handle 10M+ documents, serve 1,000+ concurrent users, and return results in under 3 seconds.

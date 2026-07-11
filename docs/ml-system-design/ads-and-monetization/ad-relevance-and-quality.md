@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Click-Through Rate Prediction](click-through-rate-prediction.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Not all ads are equal — some are spammy, misleading, or completely off-topic. Ad relevance and quality scoring is the gatekeeper: it scores each ad on how well it matches the user's intent, how trustworthy the advertiser is, and how good the landing page experience is. Low-quality ads get penalized in the auction, even if they bid high. The goal is keeping users happy enough that they keep using the platform.
+
 ## Problem Statement
 
 Design a system that ensures ads shown to users are relevant, high-quality, and non-deceptive. Ad quality directly affects user trust, platform reputation, and long-term revenue. Showing irrelevant or misleading ads may generate short-term clicks but erodes user engagement and advertiser trust over time.

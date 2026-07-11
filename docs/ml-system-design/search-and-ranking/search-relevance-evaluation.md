@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Learning to Rank](learning-to-rank.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Search relevance evaluation answers "are we improving?" without just guessing from user clicks. You need human raters to judge whether result #1 actually answers the query, offline metrics (NDCG, MRR) to compare model versions quickly in development, and online A/B metrics to confirm improvements translate to real user satisfaction. Without this framework, a ranking change might look great in a notebook but actually hurt users — you'd never know until people started complaining.
+
 ## Problem Statement
 
 Design a comprehensive evaluation framework for a search ranking system. The framework must cover offline metrics (for model development), online metrics (for production monitoring), and human evaluation (for quality assurance). It must detect relevance regressions within 24 hours and support rapid experimentation.

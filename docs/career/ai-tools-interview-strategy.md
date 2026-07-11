@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Practical strategies by interview format: timed coding with AI (read→plan→AI implement→verify→extend), paid take-home (30min architecture first, AI for velocity, tests mandatory), pair programming with visible AI (narrate, validate visibly, drive), and system design with AI prototyping (AI for sketches, not design thinking). Preparation checklist: tool setup, timed practice, portfolio of AI-assisted work, know your tool's limits.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Using AI in an interview is like bringing a very fast helper to a cooking contest. The helper can chop vegetables at lightning speed, but you still decide what dish to make, taste it as it cooks, and explain your choices to the judges. If you just let the helper cook while you watch, the judges will notice — and you won't be able to answer any questions about why you made those choices. You drive; the helper moves fast.
+
 ---
 
 ## Intuition

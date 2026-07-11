@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Set & Counting Patterns
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A set is like a bag that refuses duplicates — if you try to add an item that's already there, it just ignores you. Counting patterns track how many times each thing appears. Together they answer "are there any repeats?" or "what's the most common item?" with one loop through the data. Many "check validity" or "find frequency" problems reduce to building a set or a frequency counter and inspecting it.
+
 ## 8. Valid Sudoku (Medium)
 
 **Problem:** Determine if a 9x9 Sudoku board is valid. Each row, column, and 3x3 box must contain no duplicate digits.

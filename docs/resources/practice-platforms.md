@@ -12,6 +12,9 @@ Where to practice coding, ML problems, and system design — and how to actually
 
 **The key principle:** Deliberate practice beats volume. Solving 50 problems with reflection and pattern recognition beats solving 200 problems mindlessly. After each problem, ask: "What pattern did this use? When would I see this again?"
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Interview preparation requires deliberate practice on the right platforms. LeetCode for coding, custom ML problem sites for ML design, and mock interview tools for communication. The mistake most candidates make is treating practice as a numbers game — quantity over quality. This page tells you which platform to use for which skill, and more importantly, how to actually practice on each one instead of just grinding.
+
 ---
 
 ## Coding Practice

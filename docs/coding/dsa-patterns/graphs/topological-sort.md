@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 **Topological sort** orders vertices in a DAG such that for every edge `u → v`, `u` comes before `v`. Used for dependency resolution, scheduling, and cycle detection in directed graphs.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Topological sort is like figuring out the order to put on clothes: socks before shoes, underwear before pants. Each item is a node; each "must come before" rule is a directed edge. You repeatedly pick whichever item has no remaining "prerequisites" and put it on. Course scheduling — "complete Math before taking Physics" — is the classic application. If you can't finish the sort, there's a cycle (impossible dependency).
+
 ## Kahn's Algorithm (BFS)
 
 ```python

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Character.AI is the leading consumer AI companionship and roleplay platform, where users interact with AI characters for conversation, creativity, and companionship. Founded in 2022 by Noam Shazeer and Daniel De Freitas (both former Google Brain researchers behind the Transformer architecture and early large language models), Character.AI scaled to millions of daily active users before its 2024 licensing deal with Google. Post-deal, the company pivoted from pre-training frontier models to product innovation and highly efficient inference serving — their technical blog posts on int8 training, multi-query attention, and cache sharing are widely cited. The interview process tests both coding fundamentals and ML engineering at consumer scale, with particular emphasis on serving efficiency and safety.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Character.AI lets millions of people chat with AI personas — celebrities, fictional characters, custom bots — so the biggest engineering challenge is keeping conversations fast and cheap when millions of users are all talking at once. Their interviews probe whether you know how to shrink models (quantization, caching) so each chat response costs pennies, not dollars, while keeping the conversation feel natural and safe.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Classic Binary Search
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Binary search is like finding a word in a dictionary. Instead of reading every page, you open to the middle. If your word comes before the middle page, you throw away the right half. If it comes after, you throw away the left half. Repeat with the remaining half. You find any word in a dictionary in about 18 guesses even if it has a million pages — that's O(log n) in action.
+
 ## 1. Binary Search (Easy)
 
 **Problem:** Find the index of a target value in a sorted array.

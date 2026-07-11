@@ -15,6 +15,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Content Moderation](content-moderation-at-scale.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Spam and abuse detection is a constant arms race: spammers evolve their tactics the moment you block them, so your detector has to keep learning. Email spam is the classic version — ML models that learn "this message has these 50 red flags" — but the same problem applies to fake reviews (bought in bulk), comment spam (ads disguised as opinions), and harassment (subtle enough to evade keyword filters). The system has to catch most abuse while keeping false positives low enough that real users don't get blocked.
+
 ## Problem Statement
 
 Design a comprehensive spam and abuse detection system covering email spam, review fraud, comment spam, and messaging abuse (harassment, scams, phishing). The system must operate in real-time, adapt to evolving tactics, and balance detection with user experience.

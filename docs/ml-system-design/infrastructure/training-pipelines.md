@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Feature Platforms](feature-platforms.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A training pipeline is the automated workflow that takes raw data and produces a trained model: fetch features, split train/validation sets, run training, evaluate, and register the new model if it's better. Without a pipeline, each model update is a manual process prone to mistakes. With a pipeline, retraining is a button press (or a scheduled cron job) — the same reproducible recipe every time, with full logging so you can debug any version of any model.
+
 ## Orchestration Frameworks
 
 Training pipelines need orchestration to manage dependencies, retries, and scheduling. Here are the major options:

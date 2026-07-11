@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Scale AI is the data engine behind the frontier AI ecosystem. Founded in 2016 by Alexandr Wang, Scale provides high-quality labeled data, evaluation infrastructure, and RLHF data operations that power the training of models at OpenAI, Meta, Google, and the US government. Post-2025, Scale has deepened its relationship with Meta, becoming a central partner in their Llama training and evaluation pipeline. The interview process tests ML depth, data systems thinking, and your ability to reason about the messy reality of building AI systems where data quality is the bottleneck.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every AI model needs labeled training data — images tagged "cat," responses rated "helpful." Scale AI is the company that produces that data at industrial scale, employing human annotators and building the tooling that manages them. Their interviews ask: "Given noisy, messy data from the real world, how do you clean it and make it useful for training?" It's less about elegant algorithms, more about building systems that are robust when data quality is unpredictable.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

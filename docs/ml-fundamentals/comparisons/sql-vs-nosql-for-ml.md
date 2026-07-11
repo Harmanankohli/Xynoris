@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 **SQL for structured, relational data with ACID guarantees. NoSQL for flexible schemas, high-throughput, and specific access patterns.** For ML workloads: use SQL/PostgreSQL for training data and metadata, Redis/DynamoDB for real-time feature serving, and vector databases for embedding search. Most ML systems use multiple databases — polyglot persistence.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    SQL is like a very organized filing cabinet — every drawer is labeled, every folder follows the same format, and the system guarantees no paper goes missing. NoSQL is like a flexible pile of sticky notes — you can stick any shape of note anywhere, and you can find them very fast if you know exactly which pile to look in. ML systems often use both: the filing cabinet for clean training data, and the sticky notes for real-time features that need to be retrieved in milliseconds.
+
 ## Comparison Table
 
 | Dimension | SQL (PostgreSQL, MySQL) | NoSQL (Redis, DynamoDB, MongoDB) | Vector DB (Pinecone, Qdrant) |

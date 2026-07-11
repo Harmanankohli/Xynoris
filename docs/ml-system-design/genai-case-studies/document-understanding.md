@@ -18,6 +18,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Vision-Language Models](../../genai/multimodal/vision-language-models.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A document understanding system reads a photo of an invoice and returns structured JSON — vendor, date, line items, total — without a human typing it. The trick is that invoices from different companies look completely different, so you can't hard-code the field locations. Modern systems use vision-language models that understand both what the text says and where it appears on the page, then validate the output against business rules (does the subtotal plus tax actually equal the total?).
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a system that extracts structured data from unstructured documents — invoices, contracts, medical records, tax forms. The system must classify document types, extract key fields with high accuracy, handle diverse layouts, validate extracted data against schemas, and route uncertain extractions to human reviewers. Target: process millions of documents per month with >95% field-level accuracy.

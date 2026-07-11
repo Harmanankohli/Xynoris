@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 DoorDash connects consumers, merchants, and dashers in a three-sided marketplace — one more side than most marketplace ML problems. ML powers ETA prediction, search ranking, fraud detection, logistics optimization, and demand forecasting. Each stakeholder has competing objectives, which makes every ML decision a balancing act.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    DoorDash has to make three different groups happy at once: customers want fast delivery, restaurants want accurate pickup times, and dashers want efficient routes. ML optimizes all three simultaneously — predicting how long a restaurant will take, how far a dasher needs to travel, and how to price delivery to match supply and demand in real time. It's one of the most complex multi-objective ML problems in industry.
+
 ---
 
 ## The Three-Sided Marketplace

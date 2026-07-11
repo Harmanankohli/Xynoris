@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [Serving Frameworks](../../genai/inference-optimization/serving-frameworks.md)
     - [Continuous Batching](../../genai/inference-optimization/continuous-batching.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An LLM gateway is like a smart receptionist in front of many AI providers: your app sends one request, and the gateway decides whether to call GPT-4, Claude, or your company's own model based on cost, speed, and availability. It also acts as a security desk — caching repeated questions, stripping personal data from prompts, enforcing rate limits so one team can't hog the budget, and logging everything for cost accounting.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a unified LLM API gateway that abstracts multiple LLM providers (OpenAI, Anthropic, Google, self-hosted) behind a single interface. The gateway must handle 10K+ requests per second, provide intelligent model routing, enforce rate limits, track costs per team, cache repeated queries, redact PII, and integrate guardrails — all while maintaining sub-100ms overhead on top of the provider's native latency.

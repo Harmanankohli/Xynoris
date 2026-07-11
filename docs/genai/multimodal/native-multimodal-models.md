@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 The industry is shifting from **modular multimodal** (separate per-modality encoders stitched to an LLM — the 2023-2024 approach) to **native multimodal / omni models** (a single model jointly trained on text, image, audio, and video from scratch — the 2025-2026 paradigm). Native models share representations across modalities, avoid information loss from modality-specific bottlenecks, and enable truly cross-modal reasoning. The trade-off: they're dramatically harder to train, more expensive to run, and still lag specialized models on unimodal benchmarks. Several architectural families have emerged — early fusion (Gemini), late fusion with shared backbone, Thinker-Talker (Qwen3.5-Omni), diffusion/flow-matching heads, and discrete tokenization (Chameleon) — each making different bets on the compute-quality-latency triangle.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Older multimodal AI worked like translators: a vision model described the image in words, then a text model answered. Native multimodal skips the translation — one model sees, hears, and reads all at once, the way a person does. It can reason across modalities ("the person in this photo sounds like they're singing from the audio") without losing nuance in the hand-off. The cost: training from scratch on all modalities simultaneously is enormously expensive.
+
 ## Intuition
 
 Modular multimodal is like assembling a team of specialists who pass notes to a generalist. You hire a vision expert (image encoder), an audio expert (audio encoder), and a writer (LLM). The vision expert writes a description of what they see; the writer reads it and responds. The problem: the writer never *sees* the image — they only read the vision expert's notes. Nuance, spatial relationships, and visual details get lost in translation.

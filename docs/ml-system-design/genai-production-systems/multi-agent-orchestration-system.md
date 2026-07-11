@@ -17,6 +17,9 @@ last_reviewed: 2026-07
     - [Multi-Agent Orchestration](../../genai/agentic-systems/multi-agent-orchestration.md)
     - [Agent Architectures](../../genai/agentic-systems/agent-architectures.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A multi-agent orchestration system is like a project manager that assigns subtasks to specialized AI workers: a researcher agent, a writer agent, a coder agent — each with their own tools and context window. The orchestrator decides who to call next based on the current state of the task, collects their results, and assembles the final answer. The engineering challenge is keeping all these agents in sync, handling failures gracefully, and preventing runaway agents from looping forever or spending unlimited money.
+
 ## Problem Statement
 
 Design a platform for building, deploying, and managing multi-agent AI systems where specialized agents collaborate to complete complex tasks. The platform must handle routing, memory, tool access, safety, and observability across agent interactions.

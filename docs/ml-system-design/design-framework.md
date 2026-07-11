@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 The difference between a good interview and a great one is structure. Use this 9-step framework as your mental checklist during a 45-minute session — it keeps you organized, covers every critical area, and lets you go deep without getting lost in the weeds. Adapt it to the conversation, don't recite it.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A 45-minute ML design interview is like being handed a blank whiteboard and asked to build something big. Without a checklist you'll ramble; with one you'll look like an engineer who ships things. This framework gives you 9 stops to hit — from "what problem are we solving?" to "how do we know it's working?" — so you never forget a whole dimension like fairness or monitoring.
+
 ---
 
 ## The Framework at a Glance

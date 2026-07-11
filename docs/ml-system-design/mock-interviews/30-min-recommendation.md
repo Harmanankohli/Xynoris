@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 A timed, minute-by-minute script simulating a real 30-minute ML system design interview for a movie recommendation system at a streaming platform.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This walkthrough demonstrates a strong 30-minute recommendation system interview. Recommendation is probably the most commonly asked ML design problem, so seeing how to structure the answer — candidate generation, ranking, cold start, metrics — within 30 minutes is high-leverage preparation for interviews at Netflix, Spotify, Amazon, and most large tech companies.
+
 ## Scenario
 
 > **Company**: A streaming platform with 250M+ subscribers and a catalog of 15,000+ titles.

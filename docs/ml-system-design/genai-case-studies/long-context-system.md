@@ -21,6 +21,9 @@ last_reviewed: 2026-07
     - [KV Cache Optimization](../../genai/inference-optimization/kv-cache-optimization.md)
     - [Prefix Caching](../../genai/inference-optimization/prefix-caching.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A long-context document analysis system lets you ask "what are the termination clauses in this 500-page contract?" without reading it yourself. The model reads the whole document in its context window, but processing 500,000 tokens costs real money and takes time. The engineering challenge is caching the document's representation so subsequent questions on the same contract are fast and cheap, and highlighting exactly which passage in the contract contains the answer so a lawyer can verify it.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a legal document analysis system that processes 500K-token contracts. Lawyers upload contracts and ask questions about specific clauses, obligations, dates, and parties. The system must index the full contract, support ad-hoc queries with <3 second latency, highlight relevant passages, and track version diffs across contract revisions. It handles 1,000 concurrent users and 10M+ documents in storage.

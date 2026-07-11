@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a system to analyze customer sentiment from reviews, support tickets, social media posts, and surveys — providing real-time brand monitoring, aspect-level sentiment breakdowns, and trend analysis.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Sentiment analysis reads customer reviews and automatically classifies them as positive, negative, or neutral — and ideally drills down to which specific aspect they're unhappy about ("the battery life is terrible but the screen is beautiful"). At scale, this gives a product team a real-time pulse on customer satisfaction without reading millions of reviews manually. The engineering challenge is handling sarcasm, ambiguity, and the fact that sentiment is often expressed in subtle ways that confuse simple models.
+
 ## Requirements
 
 ### Functional

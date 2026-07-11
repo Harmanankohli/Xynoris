@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [LLM Evaluation Frameworks](../../genai/evaluation/llm-evaluation-frameworks.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An LLM evaluation pipeline is the quality control line for your AI product: before you ship a new prompt or model, it automatically tests hundreds of sample questions and checks whether the answers are correct, helpful, and on-brand. Because LLM outputs are text (not a score), the pipeline itself uses another LLM as a judge. It's baked into CI/CD so that any engineer who changes a prompt gets a report card before merging — the same way unit tests catch code bugs before deployment.
+
 ## Problem Statement
 
 Design an evaluation pipeline for an LLM-powered product that enables rapid iteration on prompts and models while maintaining quality standards. The pipeline must support automated and human evaluation, integrate into CI/CD workflows, and provide clear regression signals before deploying changes.

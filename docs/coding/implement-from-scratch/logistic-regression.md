@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 Logistic regression is the standard binary classifier. Despite the name, it is a classification algorithm that uses the sigmoid function to map a linear combination of features to a probability. Understanding it deeply is prerequisite to understanding neural networks.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Logistic regression is like a bouncer with a scoring clipboard. For each person, they add up clues (height, outfit, ID) with different weights, get a score, then squash that score through a function that turns any number into a probability between 0 and 1. Above 0.5, the person gets in. Training teaches the bouncer which clues matter most — by nudging the weights until the "yes/no" predictions match the correct answers.
+
 ## The Math
 
 ```text

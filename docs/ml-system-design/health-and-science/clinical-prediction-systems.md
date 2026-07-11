@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem:** Design a patient risk prediction system for a hospital that predicts adverse events like sepsis, hospital readmission, and clinical deterioration in real time.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A clinical prediction system watches a patient's vital signs and lab results in real time and raises a flag before something goes wrong — like warning a nurse that a patient's trends look like early sepsis before it becomes obvious. The hardest engineering challenges aren't the model: they're getting clean data out of messy hospital systems in real time, making sure the alert fires with enough lead time to act, and not crying wolf so often that nurses start ignoring the alarms.
+
 ---
 
 ## Problem Framing

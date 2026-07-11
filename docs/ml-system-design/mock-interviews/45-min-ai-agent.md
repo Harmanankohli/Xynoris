@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 A timed, minute-by-minute script simulating a real 45-minute ML system design interview for an AI agent platform that automates customer service interactions.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This walkthrough shows how to handle a 45-minute agentic AI design question — one of the emerging interview formats at companies building LLM products. You'll see how to structure tool calling, memory, guardrails, and human escalation into a coherent architecture within the allotted time, which is harder than classical ML design because the system's behavior is non-deterministic and harder to test.
+
 ## Scenario
 
 > **Company**: A large e-commerce company with 50M+ customers, handling 100K+ customer service tickets per day across chat, email, and phone. Support costs are growing 30% year-over-year.

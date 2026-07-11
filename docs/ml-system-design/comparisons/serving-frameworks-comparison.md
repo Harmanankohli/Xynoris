@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Pick your serving framework based on your model type, not your favorite logo. **vLLM** dominates LLM serving — PagedAttention is that good. **Triton** is the most versatile for non-LLM models across frameworks. **TGI** gets you from HuggingFace to production fastest. **Ray Serve** handles complex multi-model DAGs that single-model servers can't. Everything else is a special case of these four.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Model serving frameworks are the servers that run your trained model in production — accepting requests, running predictions, and returning results. They vary by which types of models they support, how well they batch requests, and how much optimization they apply automatically. vLLM is the go-to for large language models; Triton works across TensorFlow, PyTorch, and ONNX; Ray Serve handles complex pipelines with multiple models chained together.
+
 ## Comparison Table
 
 | Dimension | TF Serving | Triton | vLLM | TGI | Ray Serve |

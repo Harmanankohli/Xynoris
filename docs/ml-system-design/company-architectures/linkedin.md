@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 LinkedIn serves 900M+ members with ML-powered feed ranking, people recommendations, job matching, and messaging optimization. Their ML problems are unique: professional graphs, infrequent but high-stakes interactions, and a two-sided job marketplace. The stakes are higher here — bad recommendations affect careers, not just entertainment.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    LinkedIn uses ML to decide: which posts appear in your feed, which people you might know, and which jobs to show you. The unique challenge is that professional interactions are rare and high-stakes — you don't apply to jobs every day, so the model has far less data than a social network. Bad recommendations feel more serious: a missed job opportunity has real career consequences, unlike missing a funny video.
+
 ---
 
 ## The Professional Network Challenge

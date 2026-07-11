@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 NVIDIA is the dominant force in accelerated computing, powering everything from deep learning training clusters to autonomous vehicles. Their ML hiring spans GPU architecture, inference optimization, physical AI (robotics/driving), and the Omniverse simulation platform. Interviews test hardware-aware ML thinking — candidates who understand *why* GPUs are fast, not just how to use them, stand out.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    NVIDIA makes the GPUs that train every major AI model — they're the picks-and-shovels seller in the AI gold rush. Their interviews go deep on why GPUs are fast: thousands of tiny cores running the same operation in parallel, massive memory bandwidth, and clever tricks to keep those cores busy. The question they love is "why is this CUDA kernel slow?" — knowing the hardware well enough to answer that is the bar.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

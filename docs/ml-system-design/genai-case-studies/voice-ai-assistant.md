@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Speech & Audio](../../genai/multimodal/speech-audio.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A voice AI assistant for customer service replaces the phone tree: you speak, it understands your words (ASR), figures out the right response via an LLM, and speaks back with a natural voice (TTS) — all in under 1 second. The hard engineering constraint is latency: ASR, LLM, and TTS each take time, and users get frustrated at any pause longer than a second. The system must pipeline these stages — starting TTS before the LLM has finished its full response — to feel conversational.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a real-time voice AI assistant for customer service that handles phone calls. The system must process streaming speech (ASR), generate intelligent responses via an LLM, and deliver natural-sounding speech (TTS) — all within a conversational turn-taking framework. Target <1 second end-to-end latency per turn, support mid-conversation function calling (e.g., look up order status), and handle 10K concurrent calls.

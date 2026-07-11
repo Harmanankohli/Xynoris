@@ -20,6 +20,9 @@ last_reviewed: 2026-07
     - [MCP & A2A Protocols](../../genai/agentic-systems/mcp-a2a-protocols.md)
     - [Agent Architectures](../../genai/agentic-systems/agent-architectures.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Agent interoperability is like building a universal adaptor for AI agents: a Claude agent should be able to hand off a task to a GPT-4 agent or a specialized tool agent without each one needing custom plumbing for every other. The platform defines standard protocols (MCP, A2A) so agents can discover each other's capabilities, request work, and return results — the same way USB lets any device plug into any computer without custom cables.
+
 ## Problem Statement
 
 !!! quote "Interviewer Prompt"

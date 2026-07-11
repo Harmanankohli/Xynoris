@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Cursor, built by Anysphere, is the AI-native code editor that has become the flagship example of how AI is transforming developer tools. Founded in 2022 by MIT researchers, Cursor integrates LLM-powered code generation, editing, and navigation directly into the editor experience — not as a chat sidebar, but as a deeply woven editing primitive. The interview process is one of the most distinctive in the industry: it tests whether you can build and reason about AI-systems-adjacent software, and it culminates in an 8-hour paid project using Cursor's own codebase where AI tools are explicitly allowed.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cursor is VS Code with an AI assistant so deeply built in that it rewrites your code as you type. Their interview lets you use Cursor and any AI tool you want during the paid take-home — they're not testing whether you can memorize algorithms, they're testing whether you can ship real features quickly with AI as a collaborator. The skill they want is judgment: knowing when to trust the AI and when to override it.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Training Pipelines](training-pipelines.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    GPU infrastructure is the cluster of specialized chips — rented or owned — that trains large ML models. A single H100 GPU can do in a day what a CPU cluster would take months to do for a large model. The engineering challenge is keeping dozens or hundreds of GPUs busy and talking to each other efficiently: GPUs go idle if data doesn't arrive fast enough, and communication between GPUs across machines can easily become the bottleneck that limits training speed.
+
 ## GPU Cluster Management
 
 Managing GPU clusters for ML training and inference requires specialized infrastructure beyond standard Kubernetes.

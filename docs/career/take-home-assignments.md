@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 Take-home assignments are increasingly common in ML hiring, especially at startups and mid-size companies. They test something different from live coding: your ability to frame a problem, design an evaluation strategy, write production-quality code, and communicate your thinking. The grading criteria are often different from what candidates expect — model accuracy is rarely the top priority.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A take-home assignment is like a school science project — you're sent home with a dataset and asked to do something useful with it. Most people think winning means getting the best score, but graders actually care more about whether your experiment is well-designed, your code is clean, and you can explain your choices. A tidy project with clear reasoning almost always beats a messy project that scored 1% higher.
+
 ---
 
 ## What Graders Actually Score

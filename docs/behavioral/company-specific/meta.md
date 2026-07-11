@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Meta's behavioral interview is built around four core values: **Move Fast**, **Be Bold**, **Focus on Long-term Impact**, and **Build Awesome Things**. Meta interviewers care about your ability to operate in a flat, fast-moving organization where engineers are expected to be owners, not just contributors.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Meta's culture is like a start-up that got very large — they still want you to ship things fast, take big swings, and act like it's your own company. In their interview, they're checking: did you wait for permission, or did you just fix the problem? Did you play it safe, or did you try something ambitious? They want stories where you moved quickly, even if it sometimes meant cleaning up a mess afterward.
+
 ---
 
 ## What Meta Looks For

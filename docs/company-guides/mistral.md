@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Mistral AI is Europe's leading frontier AI lab, founded in Paris in 2023 by former Meta and Google DeepMind researchers. The company pioneered the open-weight strategy with models like Mistral 7B and Mixtral 8x7B, and now operates La Plateforme (API) and Le Chat (consumer product) alongside continued open-weight releases. The interview process reflects Mistral's engineering-first culture — expect practical Python coding over abstract algorithms, deep LLM knowledge quizzes at academic depth, and a strong signal on inference optimization, since Mistral models are widely deployed on-premises by European enterprises.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Mistral releases powerful language models as open weights — anyone can download and run them, which is unusual for frontier labs. European enterprises love this because data never leaves their servers. Their interviews skip generic coding puzzles and go straight to LLM internals: "How does mixture-of-experts routing work? What does quantization do to model quality?" They want engineers who've actually read the papers, not just used the APIs.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

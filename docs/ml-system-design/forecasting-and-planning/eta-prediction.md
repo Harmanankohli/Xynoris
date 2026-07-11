@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Design an ETA prediction system for ride-sharing or food delivery that decomposes the problem into route ETA, preparation time, and wait time, providing accurate and calibrated time estimates to users.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    When Uber says "your driver arrives in 4 minutes," it's combining three separate predictions: how long to drive to you (depends on traffic right now), how long the driver takes to start moving (are they parked or in motion?), and a safety cushion for uncertainty. Getting this accurate matters because users plan around it — too optimistic and they're annoyed, too pessimistic and they don't order at all.
+
 ---
 
 ## Why It Matters

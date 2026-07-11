@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Basic Stack Problems
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A stack is like a stack of plates — you can only add or remove from the top. Parentheses matching uses this perfectly: when you see an open bracket, push it. When you see a close bracket, check if the top of the stack is the matching open bracket, then pop it. If everything matches and the stack is empty at the end, the parentheses are valid. Stacks shine for any "track what I last opened and close it in reverse order" problem.
+
 ## 1. Valid Parentheses (Easy)
 
 **Problem:** Given a string with `()[]{}`, determine if the brackets are valid (properly nested and matched).

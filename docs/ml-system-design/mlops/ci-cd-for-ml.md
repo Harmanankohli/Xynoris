@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 ML CI/CD is harder than software CI/CD because you're testing three things that can all break — code, data, and models. Traditional CI/CD tests only code; ML pipelines must also validate data quality and model performance before deploying. A code change, data shift, or both can trigger a new version, and any of them can silently degrade quality.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Software CI/CD checks "does the code work?" before deploying. ML CI/CD has to check three things: does the code work, is the new training data clean, and is the newly trained model actually better? If your data pipeline silently started ingesting corrupted records, the code tests all pass but you'd be deploying a worse model. ML CI/CD adds automated data validation and model comparison gates so that all three have to pass before anything ships.
+
 ---
 
 ## Intuition

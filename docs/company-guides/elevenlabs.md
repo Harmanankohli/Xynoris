@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 ElevenLabs is the leading voice AI company, building state-of-the-art text-to-speech, voice cloning, dubbing, and conversational agent technology. Founded in 2022 by Piotr Dabkowski (ex-Google) and Mateusz Staniszewski (ex-Palantir), the company has grown rapidly by making synthetic speech indistinguishable from human recordings. Their interview process reflects a hiring philosophy of finding "founders who happen to be looking for a job" — they favor ex-founders and end-to-end builders who can ship products, not just write algorithms. Remote-first and high-intensity, ElevenLabs evaluates candidates on their ability to own problems from concept to production.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    ElevenLabs turns text into voices that sound like real humans — a journalist's voice can be cloned to narrate articles in 30 languages. They want engineers who think like founders: you own the whole problem from model architecture to API design to customer feedback. Their interviews check whether you've ever shipped something end-to-end on your own, not just contributed a piece of someone else's project.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

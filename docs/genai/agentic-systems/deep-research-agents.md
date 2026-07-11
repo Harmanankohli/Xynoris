@@ -18,6 +18,9 @@ last_reviewed: 2026-07
 
 Deep research agents are the most demanding agent category in 2026 production — they combine multi-turn web browsing, citation-grounded synthesis, and iterative query refinement into a single coherent system. Unlike single-shot RAG (one retrieval, one generation) or computer-use agents (clicking buttons), deep research agents execute a **research loop**: search → read → take notes → refine query → repeat, then synthesize everything into a cited report. The architecture decomposes into a **planner** (strategy), **searchers** (parallel sub-agents reading sources), and a **synthesizer** (integrating findings). The hard problems are context management across hundreds of sources, citation grounding (did the agent actually read that claim?), and failure modes unique to research: source quality, sycophantic synthesis (the report agrees with whatever it reads), and prompt injection from hostile websites. GAIA and BrowseComp are the primary benchmarks, but the gap between benchmark scores and production readiness remains large.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A deep research agent does what a human researcher does: search → read → take notes → search again → write a report with citations. Normal RAG retrieves a few documents once and summarizes them. Deep research keeps going — it refines its search, reads dozens of sources across many rounds, and checks that every fact in the final report actually came from a real source. The tricky part is deciding what to read next, not just summarizing what's already found.
+
 ## Intuition
 
 You're writing a 10-page report on a topic you don't know well. You search Google, open 20 tabs, scan each one, take notes in a document, realize you need a better search query, search again, find more sources, update your notes, and eventually write the report — citing sources as you go.

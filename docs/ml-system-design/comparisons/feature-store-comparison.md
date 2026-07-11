@@ -16,6 +16,9 @@ last_reviewed: 2026-07
 
 Don't reach for a feature store until training-serving skew actually hurts you. **Feast** is the open-source standard if you want vendor neutrality. **Tecton** is the best managed option when you have the budget. Cloud-native options (Vertex AI, SageMaker) lock you in but integrate seamlessly. For under 50 features and a single team, a **Redis + SQL** setup is simpler and cheaper — feature stores solve organizational problems as much as technical ones.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A feature store is a shared database of pre-computed ML input variables — "how many purchases did this user make in the last 7 days?" — so every model team uses the same number instead of computing it differently. Without one, Team A and Team B compute the same feature slightly differently and the model trained on one version behaves unexpectedly in production using the other. Feast, Tecton, and Redis+SQL are common choices depending on your scale.
+
 ## What a Feature Store Solves
 
 1. **Training-serving skew:** Features computed differently in batch training vs. real-time serving

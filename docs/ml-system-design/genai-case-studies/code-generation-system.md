@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [Decoding Strategies](../../genai/llm-internals/decoding-strategies.md)
     - [Speculative Decoding](../../genai/inference-optimization/speculative-decoding.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    GitHub Copilot watches you type and suggests the next line of code before you finish asking. To do that in under 200ms, it needs to understand not just the current file but the whole project — your other open files, recent changes, and coding style. The system encodes all of that context into a prompt, sends it to an LLM, and streams the suggestion character by character so it feels instant. It also has to filter suggestions that might contain stolen code or leaked secrets.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a Copilot-style code completion system that integrates into developers' IDEs. The system must provide real-time inline suggestions (<200ms latency), use project-wide context (open files, git history, project structure), support fill-in-the-middle, and maintain high acceptance rates. It must also detect and avoid suggesting code with license violations, hardcoded secrets, or known vulnerabilities.

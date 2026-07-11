@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 The AI startup ecosystem — companies like [Perplexity](perplexity.md), [Cursor](cursor.md), [Scale AI](scale-ai.md), [Mistral](mistral.md), [Cohere](cohere.md), [Sierra](sierra.md), [ElevenLabs](elevenlabs.md), [Character.AI](character-ai.md), and dozens of others — is a distinct interview archetype. Unlike FAANG or frontier labs, these companies optimize for speed, full-stack ability, and product intuition. The interview process varies widely, but common patterns emerge across the category. This guide covers the archetype; for company-specific deep dives, follow the links above or browse the [full index](index.md).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    AI startups move fast and have small teams, so every hire needs to do a bit of everything — model training, API wiring, product decisions, and customer demos. Their interviews skip the standardized FAANG playbook and instead ask: "Can you build the whole thing yourself, quickly?" Think less whiteboard theory, more "show me a project you shipped end to end."
+
 ## Interview Process (Common Pattern)
 
 | Stage | Format | Duration | Focus |

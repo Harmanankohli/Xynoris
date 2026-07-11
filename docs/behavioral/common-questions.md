@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 These are the questions that come up in nearly every behavioral interview loop. For each one, we provide the question, what the interviewer is actually evaluating, and a sample STAR answer you can adapt.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Behavioral interviews are like a game of show-don't-tell. The interviewer asks "tell me about a time you fixed a big problem" and you answer with a real story from your past. They're not testing trivia — they're watching how you think, own mistakes, and work with people. Every company uses different words for what they want, but the underlying questions are the same handful. Knowing them in advance means you can walk in with your best stories already polished.
+
 ## 1. Tell Me About a Time You Failed
 
 **What they're evaluating:** Self-awareness, accountability, ability to learn and adapt.

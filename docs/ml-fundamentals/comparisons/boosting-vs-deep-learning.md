@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 **Tabular data → boosting. Images/text/sequences → deep learning. But it's nuanced.** XGBoost/LightGBM still beat neural nets on most tabular benchmarks (Grinsztajn et al. 2022). Deep learning wins on unstructured data (images, text, audio), very large datasets, and when you need end-to-end learning. Hybrid approaches (neural embeddings as features for boosting) combine the best of both.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Boosting is like a committee of simple judges who each correct the last judge's mistakes — weak opinions stacked to make a strong one. Deep learning is like training one single expert from scratch on millions of examples until they're brilliant on their own. For a neat spreadsheet of numbers (tabular data), the committee usually wins because it needs less data. For a photo or a paragraph, the single expert wins because they can understand structure that a committee misses.
+
 ## Comparison Table
 
 | Dimension | Boosting (XGBoost/LightGBM) | Deep Learning |

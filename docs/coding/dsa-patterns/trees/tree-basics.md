@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Tree Basics
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A binary tree is like a family tree where each person has at most two children. Most tree problems are solved by recursion: you trust that your function works correctly for smaller trees, then describe what to do at the current node using those results. "Invert a tree" — swap the left and right children, then recursively invert each subtree. That single recursive insight handles trees of any size.
+
 ## 1. Invert Binary Tree (Easy)
 
 **Problem:** Mirror a binary tree — swap left and right children at every node.

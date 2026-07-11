@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Ad Auction Design](ad-auction-design.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Advertisers set a daily budget ("spend $500 to get app installs") and a goal ("maximize installs"). Bid optimization automatically decides how much to bid on each auction moment-by-moment — bid more for users likely to convert, bid less for users unlikely to. It's like a stock trader making thousands of micro-decisions per second, each within a budget constraint, to maximize return on investment.
+
 ## Problem Statement
 
 Design an automated bidding system that determines how much to bid for each ad impression opportunity. The system must maximize advertiser objectives (conversions, revenue, ROAS) while respecting budget constraints and operating within real-time bidding (RTB) latency requirements (~100ms total auction cycle).

@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 45-minute ML fundamentals walkthrough simulation with two complete sessions: Session A (Classification & Evaluation, 3 questions with progressive follow-ups) and Session B (Regression & Production, 4 questions with progressive follow-ups). Each question probes depth and judgment through follow-ups that distinguish L4 vs L5 vs L6 answers. Format: Meta, Google, Netflix style.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This walkthrough mock is like peeling an onion with an interviewer: they start with a simple question, you answer, then they ask "but what if...?" to go deeper. Each follow-up is a layer. The goal is to show you understand the full onion — not just the outer layer. Reading through these sessions teaches you which layers interviewers typically peel to, so no follow-up catches you off guard.
+
 ---
 
 ## Format Description

@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 Decision trees recursively split data into purer subsets. They are the building block of random forests and gradient-boosted trees, which dominate tabular ML. Implementing one from scratch tests your ability to write recursive algorithms and think about information theory.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A decision tree is like a game of 20 questions. "Is the animal bigger than a cat?" — yes → next question. "Does it have stripes?" — yes → tiger. Each question splits a group of examples into two smaller, cleaner groups. The algorithm picks the question that separates the examples most cleanly at every step, then keeps asking until each group has only one type of answer.
+
 ## The Math
 
 **Impurity measures** (for classification):

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # Advanced Tree Problems
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Advanced tree problems require reconstructing, serializing, or doing non-obvious traversals. "Build a tree from preorder and inorder" is like a puzzle: the first item in preorder is always the root; find that root in the inorder list — everything to its left is the left subtree, everything to the right is the right subtree. Recurse and the whole tree assembles itself. The insight is always: use one traversal to find the root, the other to split left vs. right.
+
 ## 13. Construct Binary Tree from Preorder and Inorder (Medium)
 
 **Problem:** Build a binary tree from its preorder and inorder traversals.

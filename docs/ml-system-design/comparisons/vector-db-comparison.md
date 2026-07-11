@@ -16,6 +16,9 @@ last_reviewed: 2026-07
 
 Most teams don't need a vector database — below 100K vectors, brute-force NumPy is faster. When you do, **Pinecone** is the easiest managed path, **Qdrant** the best self-hosted option, **Milvus** handles billion-scale, and **pgvector** is a no-brainer if you already run PostgreSQL. **FAISS** is a library, not a database — fastest for pure ANN but no persistence or filtering. Know the difference.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A vector database stores embeddings — number arrays representing meaning — and finds similar ones fast. "Find products similar to this image" translates to: encode the image into numbers, search the vector database for nearby number arrays. At small scales, a simple list search works; at millions of vectors, you need index structures (HNSW, IVF) to search in milliseconds. Pinecone, Qdrant, and pgvector are popular options with different tradeoffs for managed vs self-hosted.
+
 ## What Vector Databases Solve
 
 When you have millions of embeddings (document chunks, product images, user profiles), brute-force search is too slow. Vector databases use ANN algorithms (HNSW, IVF-PQ) to find similar vectors in milliseconds, even at billion-scale.

@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 EDD is test-driven development for LLMs: define success criteria before you write a single prompt. Build eval datasets covering golden paths, edge cases, and adversarial inputs, then run automated evaluations on every change. LLM-as-Judge achieves 80–90% agreement with human raters at 500–5000× lower cost — but watch for position bias, verbosity bias, and self-preference bias. Start with 100 examples; that's enough to catch regressions.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Building an LLM app without evals is like baking a cake and never tasting it. Evaluation-driven development means: before you write the first line, write down what "good" looks like (test cases). Then, every time you change the prompt or model, run those tests automatically. "Did the response improve?" gets answered by data, not guesswork. One AI model can even judge another model's output — that's "LLM as Judge."
+
 ---
 
 ## Intuition

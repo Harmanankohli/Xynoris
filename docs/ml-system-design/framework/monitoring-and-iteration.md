@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Step 8 of the ML system design framework. Anticipating what can go wrong, detecting it when it does, and building the feedback loops that drive continuous improvement. Deployment is not the finish line — production ML is where the real work begins.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A model that worked great last month can go stale as the world changes — user behavior shifts, new slang appears, prices move. Monitoring catches this before it hurts users: you track model outputs, data distributions, and business metrics every day. When something drifts, you retrain. It's like a car's dashboard: you don't stare at it constantly, but if a warning light comes on you stop and fix it before the engine fails.
+
 ---
 
 ## Why ML Models Degrade

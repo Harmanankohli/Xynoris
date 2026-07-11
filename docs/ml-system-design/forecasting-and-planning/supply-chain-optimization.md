@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Design an ML-powered supply chain system that optimizes inventory levels, warehouse allocation, routing, and lead time prediction to minimize costs while maintaining service levels.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A supply chain is everything that has to happen before a product lands on your doorstep: factory makes it, ships to warehouse, warehouse ships to delivery hub, driver brings it to you. ML helps at every step — predicting which products to pre-position in which warehouse, how long each supplier takes to deliver, and how to route trucks efficiently. Getting it wrong means either too much stuff sitting in warehouses (wasted money) or empty shelves (lost sales).
+
 ---
 
 ## Why It Matters

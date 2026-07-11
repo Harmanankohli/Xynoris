@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 OpenAI builds some of the most advanced AI systems in the world — GPT, DALL-E, ChatGPT. Its interview process is rigorous and research-driven. It's designed to find people who push the frontier while thinking carefully about safety.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    OpenAI is building the most powerful AI in the world and simultaneously trying to make sure it doesn't cause harm. Their interviews look for engineers who combine frontier research ability with genuine safety awareness — like hiring a rocket scientist who also asks "what happens if this goes wrong?" They care about deep technical chops and good judgment in equal measure.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

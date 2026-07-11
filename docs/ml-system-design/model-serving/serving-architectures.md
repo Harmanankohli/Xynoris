@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 Serving architecture defines how model predictions reach users. The three core patterns — **batch**, **real-time (online)**, and **serverless** — trade off latency, cost, and operational complexity. Choose based on whether your application needs answers in milliseconds, minutes, or hours.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Serving architecture is about when and how your model runs predictions. Batch serving pre-computes predictions overnight for every user (cheap, but stale). Real-time serving runs the model the instant a user makes a request (fresh, but expensive and needs constant infra). Streaming serving processes events as they arrive — a middle ground. Most systems use a mix: batch for personalized homepages (precomputed), real-time for search (query-dependent), streaming for fraud (must act instantly).
+
 ## Intuition
 
 Think of a restaurant kitchen. **Batch serving** is catering — you prepare hundreds of meals ahead of time and deliver them on schedule. **Real-time serving** is a live kitchen — every order triggers cooking from scratch. **Serverless** is a ghost kitchen that spins up only when an order arrives and shuts down when there's none.

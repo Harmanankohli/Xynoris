@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 A/B testing compares two model versions in production by routing a percentage of traffic to each and measuring a success metric. It's the gold standard for answering "is the new model actually better?" — but ML A/B tests have pitfalls that traditional software A/B tests don't.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An A/B test splits your users: half get the current model (A), half get the new one (B), and you compare results. The ML-specific danger is that models interact with each other — if model B is a recommendation system, users getting different recommendations will behave differently, affecting metrics for both groups. You also need enough traffic to detect small improvements, and you need to pick which metric to trust (clicks? revenue? long-term retention?).
+
 ## Intuition
 
 Imagine two ice cream shops side by side. You randomly send half of incoming customers to Shop A and half to Shop B, then compare satisfaction scores. That's A/B testing.

@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 ML compensation has a specific structure that differs from general software engineering. Understanding the components — and how they vary across FAANG, frontier labs, and startups — is critical for effective negotiation. Almost every company expects negotiation. Accepting the first offer without discussion leaves significant money on the table.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Getting a job offer is like a store posting a price on a toy — it's a starting number, not a final one. You can ask for more, and most companies expect you to. Your pay comes in pieces: money every two weeks, a bonus at year-end, and company stock that you earn over time. Knowing what each piece is worth lets you compare two offers fairly and ask for the right thing to be bumped up.
+
 ---
 
 ## ML Compensation Structure

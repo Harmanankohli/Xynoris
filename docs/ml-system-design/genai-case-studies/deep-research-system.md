@@ -19,6 +19,9 @@ last_reviewed: 2026-07
     - [RAG Enterprise Search](rag-enterprise-search.md)
     - [AI Agent Platform](ai-agent-platform.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A deep research system is like hiring a PhD student who searches the web, reads papers, takes notes, finds contradictions, and comes back hours later with a fully cited report. It's an agent that plans which sub-questions to answer, dispatches parallel agents to search different sources, stores all the notes it collects, then synthesizes everything into a coherent answer. The engineering challenge is that it runs for minutes-to-hours and must stay on task without looping, hallucinating, or losing its notes mid-run.
+
 ## Problem Statement
 
 > **Interviewer prompt:** Design a deep research system that takes open-ended, multi-faceted questions — "What is the evidence for and against the efficacy of psilocybin for treatment-resistant depression?" — and produces a comprehensive, cited research report. The system must search across web sources, academic databases, and code repositories; evaluate source credibility; synthesize conflicting evidence; verify citations; and handle multi-hour research sessions. Latency is secondary to quality — users expect minutes, not seconds. Design for ingestion, planning, parallel sub-agent execution, note storage, synthesis, and evaluation.

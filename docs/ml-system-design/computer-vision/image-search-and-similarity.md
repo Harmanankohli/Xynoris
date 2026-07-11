@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a visual search system (like Google Lens or Pinterest Lens) that lets users search by image — finding visually similar products, detecting near-duplicates, and building scalable image retrieval with embedding-based similarity.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Image search converts "find me this shirt in a different color" into a mathematical lookup: encode the query image into an embedding vector, search a database of 100M product image embeddings for the nearest neighbors. The engineering challenge is making that search fast at scale — you can't compare your vector against 100M others one by one in time for a user request; you need approximate nearest neighbor (ANN) indexes that find close results in milliseconds.
+
 ## Requirements
 
 ### Functional

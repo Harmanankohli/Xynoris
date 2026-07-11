@@ -13,6 +13,9 @@ Different ML roles have fundamentally different interview loops. A Research Engi
 
 Use this to focus your preparation — do not try to study everything equally. The goal is to be excellent at what your target role tests, and competent at the rest.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Different ML roles test very different things: a Research Engineer at a frontier lab needs deep math and ability to discuss papers; an ML Engineer at a product company needs system design and feature engineering; an AI Engineer at a startup needs to ship fast with broad GenAI knowledge. This page maps each role to its interview shape so you can focus your limited study time on the areas that actually matter for your target job.
+
 ---
 
 ## Track Overview

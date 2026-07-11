@@ -16,6 +16,9 @@ Pick the wrong agent architecture and your system will be too slow, too expensiv
 
 **Interview key**: Explain when to use each pattern, draw their architectures, and discuss failure modes.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    An AI agent is a model that thinks, acts, checks results, and repeats — like a person working through a problem step by step. Different architectures are different work styles: ReAct thinks out loud before every action; Plan-and-Execute writes the full to-do list first then executes; Supervisor hands tasks to specialist helpers; Deep Agent works for hours autonomously and checks in only when stuck. Picking the right style depends on how predictable the task is and how expensive mistakes are.
+
 ---
 
 ## Intuition — The Chef Analogy

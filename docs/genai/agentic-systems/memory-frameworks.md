@@ -16,6 +16,9 @@ The right memory framework depends on conversation length, personalization depth
 
 **Interview key**: Understand the tradeoffs between automatic extraction (Mem0), agent-controlled management (Letta), and temporal KG (Graphiti), and when to pick each.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Memory frameworks are pre-built tools that handle the "remember this" problem for your agent. Mem0 is like a smart assistant who reads your notes and highlights the important parts automatically. Letta gives the agent explicit read/write control, like its own mental filing cabinet. Graphiti stores facts as a timeline so the agent knows not just what is true, but when it became true. Picking the right one depends on how much control versus automation you want.
+
 ---
 
 ## Intuition — The Filing System Analogy

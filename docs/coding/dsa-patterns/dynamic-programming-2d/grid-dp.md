@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 # Grid DP
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Grid DP fills a table where each cell holds the answer for a subproblem at that position. "Unique Paths" asks how many ways a robot can walk from the top-left to the bottom-right of a grid. The robot can only move right or down, so the number of ways to reach any cell is just the sum of ways to reach the cell above it and the cell to its left. Fill the table from top-left to bottom-right, and the answer lands in the bottom-right cell.
+
 ## 1. Unique Paths (Medium)
 
 **Problem:** Count paths from top-left to bottom-right in a grid, moving only right or down.

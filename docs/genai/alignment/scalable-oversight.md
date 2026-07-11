@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 As AI systems surpass human capability at specific tasks, humans can no longer directly evaluate their outputs. Scalable oversight decomposes evaluation into tractable pieces: debate lets humans judge arguments instead of complex outputs, process supervision scores each reasoning step, and weak-to-strong generalization asks whether weak supervisors can elicit strong model capabilities without the strong model learning to deceive. LLM-as-Judge is already a practical form of scalable oversight — but deceptive alignment, sandbagging, and evaluation gaming remain open problems that no current approach fully addresses.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    If an AI becomes smarter than us at chess, we can still check its moves — but we can't check its biochemistry research. Scalable oversight asks: how do you judge an AI's work when the AI is smarter than you at that task? One trick: have two AIs argue opposite sides, then let a human judge which argument is better — that's easier than evaluating the original problem directly. Another: score every reasoning step, not just the final answer.
+
 ---
 
 ## Intuition

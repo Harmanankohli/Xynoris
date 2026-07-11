@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Airbnb runs a two-sided marketplace connecting hosts and guests across 220+ countries. ML powers search ranking, pricing, trust, and every step of the booking experience. Their engineering blog is one of the best in the industry — it's a goldmine for interview prep.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Airbnb needs ML to answer: "Which listings should show up first for this search?" and "What price should a host charge tonight?" — both require learning from millions of bookings to predict what will make both host and guest happy. Their engineering blog is famous for detailed case studies on search ranking, pricing models, and trust detection that read like textbook examples of production ML.
+
 ---
 
 ## The Marketplace Dynamics

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a system to summarize meetings, documents, and articles — supporting extractive and abstractive approaches, meeting transcription with speaker diarization, long-document processing, and faithfulness guarantees.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A summarization system condenses a 2-hour meeting recording or a 50-page report into a concise summary — identifying the key decisions, action items, and arguments so you don't have to read everything. The engineering challenge is faithfulness: LLMs can generate fluent-sounding summaries that misrepresent what was actually said. For meeting transcription specifically, you also need speaker diarization — figuring out who said what — before you can even begin summarizing.
+
 ## Requirements
 
 ### Functional

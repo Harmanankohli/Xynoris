@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Google's behavioral interview evaluates **Googleyness** — a combination of intellectual humility, comfort with ambiguity, bias toward action, and collaborative problem-solving. Unlike companies with explicit leadership principles, Google's values are more cultural than codified, which makes them harder to prepare for.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Google doesn't hand you a rulebook like Amazon does. Instead they watch how you think and how you treat people. They want someone who says "I was wrong, here's what I learned" more than someone who's always right. They also want to see that you can make decisions even when the problem is murky — like choosing the best path through a foggy forest rather than waiting for the fog to clear.
+
 ---
 
 ## What Google Looks For

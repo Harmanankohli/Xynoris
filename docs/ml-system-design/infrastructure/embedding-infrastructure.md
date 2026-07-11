@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Feature Platforms](feature-platforms.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Embedding infrastructure is the system that converts text, images, or user profiles into dense vectors and keeps those vectors up to date for billions of items. When you search "red sneakers," the system converts your query into a vector and finds the catalog items whose vectors are closest. The engineering challenge is keeping a 100M-item vector index fresh as new products are added, without rebuilding the whole index every time.
+
 ## Why Embedding Infrastructure
 
 Embeddings are dense vector representations of data (text, images, users, items) that capture semantic meaning. They power nearly every modern ML application:

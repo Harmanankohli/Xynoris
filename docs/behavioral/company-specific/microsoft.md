@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Microsoft's behavioral interview is shaped by its cultural transformation under Satya Nadella: **growth mindset**, **customer obsession**, **diversity and inclusion**, and **one Microsoft** (cross-team collaboration). The company values people who learn continuously, empower others, and build for the long term — reflecting a shift from the "know-it-all" culture of the past to a "learn-it-all" culture.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Microsoft used to hire people who already knew everything. Now they hire people who love learning new things. Think of it like two kids: one who always has the answer and one who says "I don't know yet, but I'll figure it out." Microsoft now prefers the second kid. Their interview stories should show you changing your mind when you got new information, helping a teammate grow, and working with people from different teams rather than staying in your own corner.
+
 ---
 
 ## What Microsoft Looks For

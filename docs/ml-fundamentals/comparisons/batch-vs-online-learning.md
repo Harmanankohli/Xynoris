@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 **Batch learning** retrains on the full dataset periodically — simple, well-understood, but stale. **Online learning** updates the model incrementally with each new data point — fresh, but complex and prone to drift. Most production ML uses **mini-batch** approaches: retrain daily/weekly on recent data, with online updates for urgent signals.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Batch learning is like studying all your flashcards every Sunday night — you're always up to date as of Sunday, but anything that happened Monday through Saturday isn't in your head yet. Online learning is like reading one new card the moment it arrives — always current, but each individual card can shake your memory of everything else if it's weird. Most real systems do something in between: study a fresh stack of recent cards every day.
+
 ## Comparison Table
 
 | Dimension | Batch Learning | Online Learning |

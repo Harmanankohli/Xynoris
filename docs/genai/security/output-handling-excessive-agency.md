@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 When LLMs interact with external systems, OWASP categories LLM05-LLM10 cover risks from improper output handling, excessive agency, system prompt leakage, and unbounded consumption. Defense patterns include output sanitization, least-privilege permissions, confirmation gates, and budget limiting.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Excessive agency means giving an AI agent more power than it needs — like giving a temp worker admin access to every system on day one. If something goes wrong (a bug, an attack, a misunderstanding), the damage is proportional to the permissions granted. The fix is least-privilege: only give the agent the specific tools it needs for the specific task, add confirmation steps before irreversible actions, and set hard limits on how much it can spend or process.
+
 ---
 
 ## Intuition

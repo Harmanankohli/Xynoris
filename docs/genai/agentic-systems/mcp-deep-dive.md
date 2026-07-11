@@ -16,6 +16,9 @@ MCP is the USB-C of AI tooling: one plug, any device. It's Anthropic's open stan
 
 **Interview key**: MCP standardizes how LLM applications discover and invoke external capabilities. If you understand its three primitives, transport layer, and security model, you can architect any integration story convincingly.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    MCP is USB-C for AI: one standard plug that any tool uses to connect to any AI model. Before MCP, connecting a database to an AI required custom code per model and per tool — millions of adapters. Now the tool just speaks MCP and every MCP-compatible model can use it automatically. The three things a tool can offer are: things it can do (tools), data it can share (resources), and suggested instructions (prompts).
+
 ---
 
 ## Intuition — The USB-C Analogy

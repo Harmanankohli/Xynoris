@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 # Top-K Patterns
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Finding the top-K elements would naively require sorting everything — O(n log n). A heap shortcut: maintain a bucket of only K items. When a new number arrives, compare it to the smallest in the bucket. If it's bigger, swap them out. The bucket always holds the K largest numbers seen so far, and you never need to sort the whole list. This runs in O(n log k) — much faster when k is small.
+
 ## 1. Kth Largest Element in a Stream (Easy)
 
 **Problem:** Design a class that finds the kth largest element in a stream.

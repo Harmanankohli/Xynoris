@@ -13,6 +13,9 @@ last_reviewed: 2026-07
 
 **Union Find** (Disjoint Set Union) tracks connected components with near-constant-time operations. Two optimizations: **path compression** (flatten tree during find) and **union by rank** (attach smaller tree under larger).
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Union-Find tracks groups of connected things. Think of kids at a school: each kid starts in their own group. When two kids become friends, you merge their groups. To find if two kids are in the same group, you trace up to the group's leader. Path compression makes that trace faster next time by pointing everyone directly to the leader. It answers "are these two connected?" in nearly O(1) time regardless of how many merges happened.
+
 ## Template
 
 ```python

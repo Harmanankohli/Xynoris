@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 # Fast/Slow Pointers
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The fast/slow pointer trick uses two runners on the same track: a tortoise and a hare. The hare moves two steps for every one step the tortoise takes. If there's a loop in the track, the hare will lap the tortoise and they'll meet inside the loop. If there's no loop, the hare reaches the end first. This simple race detects cycles in O(n) time with no extra memory.
+
 ## 5. Linked List Cycle (Easy)
 
 **Problem:** Determine if a linked list has a cycle.

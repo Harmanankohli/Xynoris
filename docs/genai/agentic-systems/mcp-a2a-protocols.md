@@ -16,6 +16,9 @@ MCP is USB-C for AI tools; A2A is HTTP for agents. **MCP (Model Context Protocol
 
 **Interview key**: MCP is USB-C for AI tools. A2A is HTTP for agents. They're complementary, not competing.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Before USB-C, every device needed a different cable — phone charger, laptop charger, headphone jack. MCP is USB-C for AI: one standard plug so any tool (database, search, code runner) works with any AI model. A2A is like the internet protocol — instead of connecting a model to a tool, it connects one AI agent to another AI agent. One standard inside, one standard between: together they let any agent work with any tool and any other agent.
+
 ---
 
 ## Intuition — The USB-C and HTTP Analogy

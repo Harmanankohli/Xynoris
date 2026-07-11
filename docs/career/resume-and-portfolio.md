@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 Your resume is the highest-leverage artifact in your job search. A strong resume gets you interviews; a weak one means you never get to demonstrate your skills. This page covers ML-specific resume conventions, portfolio signal ranking, and the realities of applicant tracking systems.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A resume is like a movie trailer for your career — it should make a hiring manager say "I need to meet this person" in thirty seconds. For ML jobs, that means showing the models you built, the metrics that improved, and the data you worked with — not just listing tools. A portfolio of code on GitHub or a blog post about a project you shipped is like showing the actual movie clips — far more convincing than the trailer alone.
+
 ---
 
 ## ML Resume Anatomy

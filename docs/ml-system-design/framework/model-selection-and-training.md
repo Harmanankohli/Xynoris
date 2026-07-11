@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Step 5 of the ML system design framework. Choosing the right model architecture, training strategy, and baselines for your problem. The goal is not to pick the most powerful model — it's to pick the model that best fits your data regime, latency budget, interpretability needs, and team capacity.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picking a model is like picking a vehicle for a trip: a sports car isn't better than a truck if you're hauling gravel. A large neural network might give you the best accuracy but takes days to train and 50ms to run — too slow for a real-time feed. A simple gradient boosted tree runs in 1ms, is easy to debug, and often performs nearly as well. Start with the simplest model that meets the constraints and only go bigger if you need to.
+
 ---
 
 ## The Model Selection Spectrum

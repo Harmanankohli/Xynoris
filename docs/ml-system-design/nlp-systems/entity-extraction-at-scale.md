@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a system to extract structured entities (people, organizations, products, dates, monetary values) from unstructured text across billions of documents — powering knowledge graphs, search enrichment, and product catalog augmentation.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Entity extraction scans billions of text documents and pulls out structured facts: "Apple (ORG) launched the iPhone 16 (PRODUCT) on September 9 (DATE) for $999 (MONEY)." Instead of manually tagging every entity, you train a model to recognize them in context. At scale, this powers search (find all news about Apple), knowledge graphs (what products did Apple release this year?), and catalog enrichment (auto-fill product attributes from descriptions).
+
 ## Requirements
 
 ### Functional

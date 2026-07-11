@@ -16,6 +16,9 @@ Multi-agent systems trade simplicity for capability — coordinating multiple sp
 
 **Interview key**: The hard problems are state sharing, error propagation, and knowing when to use multi-agent vs. a single agent.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    One AI agent is like one person. Multi-agent orchestration is like a team: a manager agent breaks a big task into pieces, hands each piece to a specialist agent, and assembles the results. It's more powerful than one agent alone, but harder to coordinate — like managing a team vs. doing the work yourself. The key question is always: is the task complex enough to justify the coordination overhead?
+
 ---
 
 ## Intuition — The Assembly Line Analogy

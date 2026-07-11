@@ -19,6 +19,9 @@ last_reviewed: 2026-07
 
 K-Nearest Neighbors classifies (or regresses) by majority vote (or average) of the k closest training points. The interview challenge is implementing vectorized distance computation without Python loops — and knowing why KNN doesn't scale.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    KNN is like asking your closest neighbors what they think before you decide. If you move to a new neighborhood and want to know what to cook for dinner, you knock on the 5 nearest doors. If 4 out of 5 say "pizza Friday," you make pizza. The model has no training step — it just memorizes every example and at prediction time measures how close the new point is to everything it saw before.
+
 ## What KNN Must Do
 
 ```text

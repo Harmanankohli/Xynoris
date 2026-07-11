@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [Click-Through Rate Prediction](click-through-rate-prediction.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A click is nice, but the advertiser really cares about what happens after the click — did the user buy something? Conversion prediction estimates the probability that a click leads to a purchase (or sign-up, or install). It's harder than CTR because conversions are rare (1–5% of clicks), happen later (after a delay), and involve more complex behavior. The model needs to handle sparse signals, delayed feedback, and attribution across multiple touchpoints.
+
 ## Problem Statement
 
 Design a system that predicts whether an ad click will lead to a valuable action — a purchase, app install, sign-up, or lead submission. Conversion prediction is harder than CTR prediction because conversions are rarer (0.1–5% of clicks), delayed (hours to days after the click), and harder to attribute (multi-touch journeys).

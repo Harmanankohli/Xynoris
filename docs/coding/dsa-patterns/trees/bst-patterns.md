@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 # BST Patterns
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A Binary Search Tree keeps a sorted order baked into the tree shape: everything in the left subtree is smaller, everything in the right subtree is larger. That guarantee lets you search, insert, or find an ancestor in O(log n) without sorting. "Lowest Common Ancestor" — start at the root and ask: if both target nodes are smaller, go left; if both are larger, go right; if they split, the current node is their ancestor.
+
 ## 10. Lowest Common Ancestor of a BST (Medium)
 
 **Problem:** Find the lowest common ancestor of two nodes in a BST.

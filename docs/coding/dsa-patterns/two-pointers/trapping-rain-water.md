@@ -15,6 +15,9 @@ last_reviewed: 2026-07
 
 This is a classic hard problem that tests multiple pattern knowledge. It's a common question at Google and Meta.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine filling a bathtub with an uneven floor — water collects wherever the floor dips below the rim on both sides. For each column, the water level above it equals the minimum of the tallest wall on its left and the tallest wall on its right, minus the column's own height. Two pointers do this in one pass: keep track of the highest wall seen from each side, and the shorter side always determines the water level at the current position.
+
 ## Approach 1: Two Pointers (Optimal)
 
 Track `left_max` and `right_max` from both ends. Water at each position is `min(left_max, right_max) - height[i]`.

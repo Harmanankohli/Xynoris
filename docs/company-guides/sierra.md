@@ -13,6 +13,9 @@ Sierra is Bret Taylor's AI agent company, building conversational AI agents for 
 
 This guide also serves as a primer on interviewing when AI tools are allowed — a format increasingly adopted by AI-native companies.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Sierra builds AI agents that handle customer service calls for big companies — think an AI that can actually resolve your billing issue, not just route you to a human. Their radical interview idea: no LeetCode, just "here's a real problem, use any AI tool you want, build something." They're hiring for judgment and ownership, not memorized algorithms. If you can design a system, debug it with AI help, and explain your decisions, you're who they want.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

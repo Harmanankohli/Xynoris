@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 The evolving regulatory landscape for AI systems — from the EU AI Act to NIST AI RMF — and how to build LLM applications that meet legal and compliance requirements.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    AI regulation is like food safety laws for software. You don't need government approval to ship an AI model, but you must document what it does, label its limitations, classify its risk level, and be accountable if it causes harm. The EU AI Act is the strictest: it ranks AI systems by risk (low, medium, high), and the higher the risk, the more oversight is required — just like how drugs require clinical trials but vitamins don't.
+
 ## TL;DR
 
 AI regulation is rapidly materializing. The EU AI Act (2024) classifies AI systems by risk level, with LLMs as General-Purpose AI (GPAI) subject to transparency requirements and, for high-risk models, additional obligations. The NIST AI Risk Management Framework provides a voluntary US standard for managing AI risks. ISO 42001 is the emerging international standard for AI management systems. Compliance requires: risk assessments, model cards/system cards documenting capabilities and limitations, responsible disclosure of vulnerabilities, and data governance. The key challenge is building systems that are compliant today while remaining adaptable as regulations evolve.

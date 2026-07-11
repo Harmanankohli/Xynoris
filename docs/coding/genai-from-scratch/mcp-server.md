@@ -19,6 +19,9 @@ last_reviewed: 2026-07
 
 The Model Context Protocol (MCP) is an open standard that lets LLMs interact with external tools and data sources through a unified interface. At its core, MCP is JSON-RPC 2.0 over stdio with a capability negotiation handshake and a tool registry. We build a minimal MCP server from scratch in Python — no SDK, no dependencies beyond the standard library.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    MCP is like a power strip with a universal adapter: instead of every tool needing its own special plug to connect to an LLM, they all use the same socket. The LLM says "what tools can you offer?" and the server replies with a menu. The LLM picks one, sends the right inputs, and gets results back — like ordering from a standardized menu at any restaurant that uses the same kitchen protocol.
+
 ## Intuition
 
 Think of an MCP server as a waiter in a restaurant. The LLM (client) places an order (tool call), the waiter (server) routes it to the kitchen (tool implementation), and brings back the dish (result). The handshake at the start is like the waiter showing you the menu — the server advertises what tools it offers, and the client confirms it understands the protocol.

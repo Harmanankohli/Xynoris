@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Design a real-time matching system for a two-sided marketplace like ride-sharing (Uber/Lyft) or accommodation (Airbnb) that optimally pairs supply with demand while balancing multiple objectives.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two-sided marketplace matching is the algorithm that decides which Uber driver goes to which passenger right now, in real time, for millions of simultaneous requests. A greedy "nearest driver" rule works okay, but an optimal system thinks a few moves ahead: assigning a slightly farther driver now might leave a closer driver available for a more urgent future request. The ML challenge is solving this combinatorial assignment problem fast enough that decisions happen in seconds, not minutes.
+
 ---
 
 ## Why It Matters

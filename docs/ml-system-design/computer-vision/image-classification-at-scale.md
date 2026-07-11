@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design an image classification system for product categorization (e-commerce) or medical imaging (diagnostics) — handling millions of images per day, multi-label classification, domain adaptation, and production-grade accuracy.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Image classification teaches a model to look at a photo and say "this is a shirt" or "this X-ray shows pneumonia." At scale, you're classifying millions of images per day with high accuracy requirements. The engineering challenges are: how to run inference fast enough for the volume, how to handle images that belong to multiple categories, and how to update the model as new product types or disease patterns emerge without retraining from scratch.
+
 ## Requirements
 
 ### Functional

@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [KV-Cache](../../genai/llm-internals/kv-cache.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A personalized AI assistant remembers that you prefer bullet points, always ask about Python, and get frustrated by long preambles — and uses that knowledge to tailor every response. The engineering challenge is that the model's context window is finite, so you can't just stuff all past conversations in. The system must decide what to remember long-term (your preferences, key facts), what to retrieve on demand (past conversations about a topic), and what to forget — all while respecting privacy rules about what can be stored.
+
 ## Problem Statement
 
 Design a personalized AI assistant that learns from user behavior across sessions, adapts its responses to individual preferences, and maintains long-term memory — while respecting privacy constraints and managing context window limits.

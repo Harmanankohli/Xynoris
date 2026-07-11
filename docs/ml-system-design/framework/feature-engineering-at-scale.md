@@ -14,6 +14,9 @@ Feature engineering is where ML system design diverges most from ML research. In
 
 This step is where you bridge the gap between "I have data" and "my model can use it." It's also where most production ML bugs originate — making it a high-signal area for interviewers.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Raw data isn't what a model learns from — it needs to be transformed into informative numbers called features. "How many purchases did this user make in the last 7 days?" is a feature computed from raw purchase records. The production challenge is computing that same feature consistently whether you're training the model on historical data last month or serving a prediction right now, because any mismatch will silently degrade your model.
+
 ---
 
 ## Feature Taxonomy

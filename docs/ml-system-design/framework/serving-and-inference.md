@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Step 6 of the ML system design framework. Designing the production serving system that delivers predictions at scale. A brilliant model is worthless if it can't serve predictions within latency budgets, handle production traffic, and degrade gracefully under failure.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Training a model is like cooking a meal; serving it is like running the restaurant. You might train once a week but serve millions of predictions every day. The serving system has to be fast (under 50ms so the page doesn't feel slow), reliable (up 99.9% of the time), and cost-efficient (you can't run a $10,000 GPU for every request). Precomputing predictions for common cases and caching them is often 10x cheaper than computing on the fly.
+
 ---
 
 ## Serving Patterns

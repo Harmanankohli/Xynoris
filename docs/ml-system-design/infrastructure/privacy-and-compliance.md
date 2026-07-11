@@ -16,6 +16,9 @@ last_reviewed: 2026-07
     - [System Design Framework](../framework/index.md)
     - [ML Platform Design](ml-platform-design.md)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Privacy and compliance for ML means following the rules about what user data you can collect, how long you can keep it, and what you must do when a user asks to be forgotten. The tricky part for ML is that once user data is baked into model weights during training, you can't easily "delete" just their contribution — the model has to potentially be retrained. These aren't optional engineering concerns: GDPR violations can cost 4% of global revenue.
+
 ## GDPR for ML
 
 The General Data Protection Regulation (GDPR) has specific implications for ML systems that go beyond traditional data privacy.

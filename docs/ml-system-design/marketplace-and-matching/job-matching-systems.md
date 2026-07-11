@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Design a job recommendation and matching system like LinkedIn or Indeed that connects candidates with suitable job opportunities by understanding both sides of the marketplace.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A job matching system shows you jobs you're likely to get and like, and shows recruiters candidates who are genuinely qualified — without either side having to search manually. It has to model both sides: what makes a candidate qualified for a role, and what makes a job attractive to a candidate. The hard part is that a resume and a job description don't share vocabulary (candidates say "built ML pipelines," job postings say "data engineering experience"), so the system must understand meaning, not just keywords.
+
 ---
 
 ## Why It Matters

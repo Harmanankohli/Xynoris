@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 The Transformer block is the core repeatable unit of the Transformer architecture. It combines multi-head self-attention with a position-wise feedforward network, using residual connections and layer normalization. Every modern LLM (GPT, BERT, LLaMA) is built by stacking these blocks.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    One Transformer block is like one floor of a very tall building where ideas get refined. Each floor first lets every word "look around" at the other words (attention), then passes each word through a small thinking room that processes it independently (feedforward). A shortcut staircase (residual connection) keeps the original meaning alive so it doesn't get lost on the way up. Stack 96 floors and you have GPT-4.
+
 ## Architecture
 
 ```text

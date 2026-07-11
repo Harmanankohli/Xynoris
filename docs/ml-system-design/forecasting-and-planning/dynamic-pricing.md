@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Dynamic pricing is about finding the right price at the right time — charge too much and you lose customers, charge too little and you leave money on the table. The system must balance supply, demand, competition, and customer willingness to pay while respecting fairness constraints and avoiding regulatory backlash.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Uber surge pricing is dynamic pricing: when lots of people want rides and few drivers are available, the price goes up to attract more drivers and reduce demand. The ML system watches supply, demand, and competitor prices in real time and nudges prices up or down every few minutes. The engineering challenge is doing this at scale for millions of products or routes without accidentally charging some customers unfairly different prices.
+
 ---
 
 ## Why It Matters

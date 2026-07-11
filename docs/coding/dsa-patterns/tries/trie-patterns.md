@@ -15,6 +15,9 @@ last_reviewed: 2026-07
 
 A **trie** (prefix tree) is a tree-like data structure for efficient string operations. Each node represents a character, and paths from root to marked nodes form stored words.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A trie is like an autocomplete tree. Type "ca" and it instantly shows "cat," "car," "castle" — because all words starting with "ca" live in the same branch. Each letter in a word is one level deeper in the tree. Inserting "cat" means: follow the 'c' branch, then the 'a' branch, then add a 't' node with a "word ends here" flag. Lookup and prefix search are O(word length), not O(dictionary size).
+
 **When to use:** Prefix search, autocomplete, word validation, word break problems.
 
 ## TrieNode Structure

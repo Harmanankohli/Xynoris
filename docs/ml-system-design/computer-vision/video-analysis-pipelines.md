@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a video analysis system for content moderation (detecting inappropriate content) or retail analytics (customer behavior analysis) — handling real-time video streams, action recognition, object tracking, and compute-efficient processing.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Video analysis understands not just what's in a frame but what's happening over time: running, fighting, queuing, loitering. The engineering challenge is cost — a 1-hour video at 30 FPS is 108,000 frames, and running a model on every frame is prohibitively expensive. Smart pipelines sample frames, use cheaper models for initial filtering, and only run expensive models on clips that look suspicious. It's also stateful: tracking a person across 100 frames requires connecting detections over time.
+
 ## Requirements
 
 ### Functional

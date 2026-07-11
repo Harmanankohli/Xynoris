@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem:** Design an ML system for automated radiology and pathology analysis that detects, classifies, and localizes findings across multiple imaging modalities.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Medical imaging ML helps a radiologist by looking at an X-ray or MRI and circling anything suspicious — a tumor, a fracture, a hemorrhage — so the doctor knows where to look first. It doesn't replace the radiologist; it acts as a second pair of eyes that never gets tired and can flag critical findings immediately so urgent cases don't wait hours in a queue. The engineering challenges are FDA regulatory approval, integrating with hospital imaging systems, and making the model explain why it flagged something.
+
 ---
 
 ## Problem Framing

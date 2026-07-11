@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design a Chatbot System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A chatbot system answers customer questions automatically — "where's my order?" or "how do I reset my password?" — before routing tricky ones to a human. The design challenge is building a system that understands a wide range of questions, gives accurate answers, tracks conversation state across multiple messages, and hands off cleanly when it's stumped. Getting the 70% of routine questions right saves enormous human support cost.
+
 ## Problem Statement
 
 Design an AI-powered chatbot system for a customer support platform handling 1M+ conversations per day across web, mobile, and messaging channels. The chatbot must handle common queries autonomously (target: 70% resolution rate), escalate complex issues to human agents with context, and continuously improve from feedback. Response latency must be under 2 seconds for the first token.

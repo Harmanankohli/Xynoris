@@ -10,6 +10,9 @@ last_reviewed: 2026-07
 
 # Design a Fraud Detection System
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Fraud detection is a real-time referee checking every transaction in under 100 milliseconds: "Is this a real purchase or is someone using a stolen credit card?" The model sees thousands of signals — is this location unusual for the user? Is the amount atypical? Has this device been flagged before? — and decides approve or flag. The tricky balance: too many false positives block real customers; too many false negatives cost money and trust.
+
 ## Problem Statement
 
 Design a real-time fraud detection system for a payments platform processing 10K transactions per second. The system must flag fraudulent transactions with high precision (to avoid blocking legitimate users) while maintaining high recall (to catch most fraud). Decision latency must be under 100ms per transaction.

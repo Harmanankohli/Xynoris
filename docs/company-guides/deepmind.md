@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 DeepMind, a subsidiary of Alphabet, is one of the world's premier AI research labs. Known for AlphaGo, AlphaFold, and groundbreaking work in reinforcement learning, DeepMind operates more like an academic research lab than a typical tech company. The interview process is deeply research-oriented and among the most selective in AI.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    DeepMind is like a university research lab with almost unlimited compute. They built AlphaFold, which solved how proteins fold — a 50-year-old science problem. Their interviews treat you like a PhD candidate: they want original thinking, deep understanding of your research area, and the ability to explain why your work matters beyond the benchmark. Passion for fundamental science is weighed as heavily as coding ability.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

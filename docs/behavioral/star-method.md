@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 The STAR method is the gold standard for structuring behavioral interview answers. Every answer you give in a behavioral round should follow this framework — it keeps you concise, ensures you cover the full story, and makes it easy for the interviewer to evaluate you against the role's competencies.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a friend asks "what happened at the science fair?" and you start rambling about everything your whole class did. STAR stops that. You say: *Situation* — our school had a fair; *Task* — I needed to build a volcano; *Action* — I mixed vinegar and baking soda and added food dye; *Result* — it bubbled over and won second place. One story, told clearly, from your point of view. Interviewers use it to hear exactly what *you* did, not your team.
+
 ## What STAR Stands For
 
 | Component | What to Cover | Time Allocation |

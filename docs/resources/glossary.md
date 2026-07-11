@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Alphabetically sorted glossary of key terms used across the Xynoris site, with links to the relevant pages for deeper reading.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    This glossary is your ML dictionary: when you hit an unfamiliar term anywhere on the site, look it up here for a quick one-sentence definition and a link to the full explanation. Use it as a reference, not a reading list — scan it before an interview to confirm you can define every term you've written on your resume.
+
 ## A
 
 **Accuracy** — The fraction of correct predictions out of all predictions. Not always the best metric for imbalanced datasets. See [Classification Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md).

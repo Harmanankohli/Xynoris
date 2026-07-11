@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 > **Problem**: Design a system to process receipts, invoices, and forms — extracting structured data (vendor, date, line items, totals) from unstructured document images, handling varied layouts, and supporting both template-based and template-free extraction.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    OCR turns a photo of a receipt into "Vendor: Starbucks, Date: 2026-07-11, Total: $7.50." First it reads the text from the image, then it understands what each piece of text means in context. The hard part is that invoices from different companies look completely different — one puts the total in the top right, another at the bottom. Modern document AI uses vision-language models to understand layout and content together, without needing a template for each document type.
+
 ## Requirements
 
 ### Functional

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Perplexity is an AI-powered answer engine that synthesizes information from across the web into cited, conversational responses. Founded in 2022 by Aravind Srinivas (ex-DeepMind, OpenAI, Google Brain), Perplexity has grown rapidly by rethinking how people access information — replacing traditional search with an LLM-powered pipeline that retrieves, reranks, and generates answers in real time. The interview process reflects this product: it emphasizes search, retrieval, low-latency systems, and the ability to reason about tradeoffs in systems that serve millions of queries per day.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Perplexity replaces "10 blue links" with one cited answer — you ask a question, it searches the web, pulls the best sources, and writes a response that cites each fact. The engineering challenge is doing all of that in under a second, millions of times a day. Their interviews test whether you can design a retrieval-augmented generation pipeline and then make it blazingly fast under real traffic.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

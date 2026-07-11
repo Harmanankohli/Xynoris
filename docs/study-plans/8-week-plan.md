@@ -12,6 +12,9 @@ The recommended plan for most candidates. Week-by-week structure with daily brea
 
 **Time commitment:** 3-4 hours/day, 6 days/week (1 rest day)
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    The 8-week plan is the recommended default for most candidates: enough time to cover all major interview areas deeply while still practicing enough to build real fluency. The first four weeks build foundations; the last four weeks focus on practice and company-specific preparation. One rest day per week is not optional — spaced repetition requires sleep to consolidate memory.
+
 ---
 
 ## Before You Start: Self-Assessment

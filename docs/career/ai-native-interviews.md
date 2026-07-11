@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Companies including Sierra, Cursor, Canva, and Google now allow or expect AI tool usage during interviews. What interviewers evaluate: AI fluency (effective prompting), judgment (recognizing bad AI suggestions), debugging skills (fixing AI errors), architecture decisions (you drive, not AI), velocity with quality (more scope at higher quality), and narration (explain your decisions). Anti-patterns: copying without reading, over-relying for basics, under-utilizing for tedious tasks, not validating, letting AI drive.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Some companies now let you use an AI assistant during the coding interview — like being allowed to use a calculator on a math test. The test isn't "can you multiply big numbers in your head" anymore; it's "do you know when to use the calculator, can you check if the answer makes sense, and can you explain your reasoning?" The interviewer watches whether you're driving the solution or just copying whatever the AI says.
+
 ---
 
 ## Intuition

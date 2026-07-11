@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Red teaming is the practice of systematically attacking your own LLM to find safety failures before bad actors do. It spans manual jailbreaks, automated adversarial testing (LLM-as-attacker), and structured programs with severity scoring and feedback loops. Key attack categories include jailbreaking, encoding tricks, multi-turn escalation, and language switching. Automated methods use GCG and AutoDAN for generating adversarial prompts at scale. The feedback loop where findings become regression tests and alignment training data is what makes red teaming effective.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Red teaming is hiring someone to try to break your AI before the bad guys do. Like a security firm that tests your bank's physical locks by actually trying to pick them, red teamers try every trick to make an AI say or do something it shouldn't — jailbreaks, disguised instructions, social engineering across multiple messages. What they find becomes a training signal to make the model safer, and a test case to make sure it stays fixed.
+
 ---
 
 ## Intuition

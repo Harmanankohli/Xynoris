@@ -19,6 +19,9 @@ last_reviewed: 2026-07
 
 The Agent-to-Agent (A2A) protocol is Google's open standard for agent interoperability. It defines a JSON-RPC 2.0 interface over HTTP that lets any agent discover, communicate with, and delegate tasks to any other agent — regardless of framework. We implement a fully A2A-compliant server from scratch using only Python's standard library `http.server`, covering the agent card, task lifecycle, and SSE streaming.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    A2A is like a universal phone standard: instead of every company building its own proprietary walkie-talkie, every agent speaks the same language so any agent can call any other agent. One agent says "hey, I have a task that needs a research specialist," looks up the specialist's phone number in a shared directory (the agent card), and sends a message in a format they both understand. Building a server from scratch means writing the "phone exchange" yourself so you understand every call that goes through it.
+
 ## Intuition
 
 Think of A2A as a universal job ticket system for AI agents. A client agent sends a task (like "summarize this document") to a server agent. The server accepts it, works on it, and returns the result. The protocol standardizes everything: how you discover what an agent can do (the Agent Card), how you send tasks (JSON-RPC), how tasks progress through states (submitted → working → completed/failed), and how you get real-time updates (Server-Sent Events).

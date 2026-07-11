@@ -17,6 +17,9 @@ last_reviewed: 2026-07
 
 K-Means is the foundational unsupervised clustering algorithm. It partitions data into K clusters by iteratively assigning points to the nearest centroid and recomputing centroids. It is simple, fast, and a frequent interview implementation task.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine dropping K magnets randomly onto a map covered with pins. Each pin jumps to the nearest magnet. Then you move each magnet to the center of its pin group. Pins jump again to the newly moved magnets. Repeat until nothing moves. K-Means does the same with data points — "magnets" are cluster centers and "pins" are data points. It finds natural groups without you ever labeling them.
+
 ## The Math
 
 Given data points **x₁, ..., xₘ** and K centroids **μ₁, ..., μₖ**:

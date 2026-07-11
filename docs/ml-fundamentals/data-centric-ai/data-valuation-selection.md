@@ -14,6 +14,9 @@ last_reviewed: 2026-07
 
 Not all training data is created equal. Data valuation quantifies each example's contribution to model performance using methods like Data Shapley, influence functions, and practical proxies (loss-based, confidence-based). Data selection for training covers curriculum learning (easy→hard), deduplication (MinHash, embedding clustering), quality filtering (perplexity, classifier-based), and domain mixing. For LLM pre-training, frontier labs follow: dedup → quality filter → domain balance → decontaminate.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Not every study flashcard is equally useful. Some teach you a rule you didn't know; some repeat what you already know perfectly; some have wrong answers that confuse you. Data valuation figures out which flashcards actually make you smarter and which waste your time. Data selection then picks the best deck before you even start studying — so you spend your limited study time on the cards that matter most.
+
 ---
 
 ## Intuition

@@ -16,6 +16,9 @@ Agents that never check their own work make mistakes they could have caught. Ref
 
 **Interview key**: Know the pattern taxonomy, when each variant helps, and the self-correction paradox.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Reflection is like proofreading your own essay before turning it in. The agent generates an answer, then re-reads it with a critical eye and improves it. A stronger version uses a separate "critic" agent — like having a friend review your work instead of reviewing it yourself. The catch: if the agent doesn't know enough to spot its own mistake, asking it to reflect just makes it more confidently wrong.
+
 ---
 
 ## Intuition — The Peer Review Analogy

@@ -11,6 +11,9 @@ last_reviewed: 2026-07
 
 Meta (formerly Facebook) is a leader in applied ML, powering the News Feed ranking, ads targeting, content moderation, Instagram recommendations, and Reality Labs' AR/VR systems. The company values rapid iteration, empirical rigor, and engineers who can move from research to production quickly. Their coding bar is high, but the ML system design round is where candidates truly separate themselves.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Meta needs ML engineers who can ship fast: run an experiment Monday, measure results Friday, and push the winning change to two billion users the next week. Their design round is the main filter — they want to see you think through a full recommendation or ranking system, not just write clean code. Speed and scale are the themes throughout.
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

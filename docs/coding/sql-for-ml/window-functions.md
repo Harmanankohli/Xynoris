@@ -12,6 +12,9 @@ last_reviewed: 2026-07
 
 Interviewers frequently test window functions in ML and data science interviews. Unlike aggregate functions that collapse rows, window functions compute a value for each row based on a "window" of related rows while preserving the full result set.
 
+???+ eli5 "🧸 Explain Like I'm 5"
+    Regular `GROUP BY` collapses many rows into one summary row. Window functions do the calculation but keep every original row intact. Imagine a class of students — instead of collapsing all grades into one average, a window function adds a new column to each student's row showing their rank in the class. Every student row stays; each row just gets an extra "context" number derived from nearby rows.
+
 ## Core Syntax
 
 ```sql
