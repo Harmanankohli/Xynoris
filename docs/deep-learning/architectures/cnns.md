@@ -263,6 +263,7 @@ def max_pool2d(X, pool_size=2, stride=2):
 - **[Attention Mechanisms](attention-mechanisms.md)**: Convolution can be viewed as a restricted form of attention with a fixed local window.
 - **[Regularization](../../ml-fundamentals/regularization.md)**: Dropout, weight decay, and data augmentation are critical for training deep CNNs.
 - **[Data Augmentation](../training-practices/data-augmentation.md)**: CNNs benefit enormously from augmentation strategies like random crops, flips, and color jitter.
+- **[Modern Vision Backbones](modern-vision-backbones.md)**: ViT, ConvNeXt, and hybrid models that build on or compete with CNNs for vision tasks.
 
 ## Where to go next
 

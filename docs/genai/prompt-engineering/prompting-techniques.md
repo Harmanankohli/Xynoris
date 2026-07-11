@@ -159,6 +159,8 @@ Yes — assigning a role like "you are a medical doctor" may cause the model to 
 - **Prompt Security**: All prompting techniques are vulnerable to injection attacks. Understanding the mechanics of prompting is prerequisite to understanding how attackers exploit it.
 - **Fine-Tuning**: The alternative to prompting when you need persistent behavior changes. Fine-tuning replaces the need for long prompts but requires training data and compute.
 - **Retrieval-Augmented Generation (RAG)**: RAG is essentially dynamic few-shot prompting where the "examples" are retrieved documents rather than hardcoded demonstrations.
+- **→ [Context Engineering](../context-engineering/index.md)**: When prompting alone isn't enough, context engineering provides systematic approaches to context budgeting, compaction, and agent harness design.
+- **→ [Memory & State](../agentic-systems/memory-and-state.md)**: Agent memory extends prompting from stateless to stateful interactions, enabling long-running conversations and personalized behavior.
 
 ## Knowledge Check
 

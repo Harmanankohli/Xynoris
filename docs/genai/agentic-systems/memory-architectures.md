@@ -552,6 +552,8 @@ A: Monotemporal tracks event time. Bitemporal adds ingestion time (when the agen
 - **[Agent Architectures](agent-architectures.md)**: Deep Agents depend on episodic and procedural memory for self-reflection across iterations. Plan-and-Execute needs structured state to track plan progress.
 - **[Tool Use](tool-use.md)**: Memory operations (read/write/search/evict) can be exposed as tools. The agent decides when to recall, just like any other tool invocation.
 - **[Multi-Agent Orchestration](multi-agent-orchestration.md)**: Shared memory is the backbone of multi-agent coordination. LangGraph's state graph is a memory management pattern.
+- **[Context Engineering](../context-engineering/index.md)**: Context budgeting and compaction strategies — the practical system design layer that implements the cognitive architecture patterns described here.
+- **[Long Context Engineering](../inference-optimization/long-context-engineering.md)**: Production infrastructure for long-context serving, enabling memory systems to operate at scale.
 
 ## Knowledge Check
 

@@ -570,6 +570,7 @@ print(f"Ring vs Standard max diff: {(O_ring - O_standard).abs().max().item():.2e
 - **→ [Long Context Engineering](long-context-engineering.md)**: Sparse patterns and Ring Attention are the core techniques enabling million-token context windows. Page builds on the kernels described here.
 - **→ [GPU Memory Management](gpu-memory-management.md)**: FlashAttention's tiling strategy is a form of memory management — the SRAM/HBM hierarchy determines the tiling parameters.
 - **→ [Mixture of Experts](../llm-internals/mixture-of-experts.md)**: MoE addresses the FFN compute bottleneck while attention engineering addresses the attention memory bottleneck. Combined, they enable very large, very efficient models.
+- **→ [Hardware-Aware Optimization](hardware-aware-optimization.md)**: Operator fusion and kernel optimization are the system-level counterpart to the attention kernel techniques described here.
 
 ## Knowledge Check
 

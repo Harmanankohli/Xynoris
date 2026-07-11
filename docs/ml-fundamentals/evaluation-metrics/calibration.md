@@ -293,6 +293,7 @@ Calibration questions test whether you understand that probabilities are not jus
 - [Classification Metrics](classification-metrics.md) — calibration is a property of probabilistic classifiers; classification metrics (precision, recall) depend on the threshold, not the probability magnitudes
 - [Regression Metrics](regression-metrics.md) — the Brier score is essentially MSE applied to probabilistic predictions
 - [Ranking Metrics](ranking-metrics.md) — a well-calibrated model generally produces better ranking scores, but ranking metrics don't directly measure calibration
+- [Uncertainty Quantification](../uncertainty-quantification.md) — calibration and uncertainty quantification overlap: calibration measures how well probabilities match frequencies, while UQ also captures model confidence and out-of-distribution detection
 
 ## Where to go next
 

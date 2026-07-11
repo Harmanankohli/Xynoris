@@ -400,6 +400,8 @@ estimate_compression_savings(2000, 0.3, 2.50, 50000)
 - **[Serving Frameworks](serving-frameworks.md)**: Framework choice determines raw throughput and thus cost/token. Faster framework = lower cost.
 - **[Continuous Batching](continuous-batching.md)**: Higher throughput from better batching = more tokens per dollar.
 - **[GPU Memory Management](gpu-memory-management.md)**: Memory determines which GPU tier you need. Fitting on A100 instead of H100 halves hardware cost.
+- **[Model Routing](../production-patterns/model-routing.md)**: Route simple queries to cheaper models — the highest-ROI cost optimization at the application layer.
+- **[Small Language Models](small-language-models.md)**: Distilled and compact models for cost-sensitive deployment at the edge or for high-volume simple tasks.
 
 ## Knowledge Check
 

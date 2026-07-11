@@ -82,6 +82,7 @@ $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \tim
 - Contamination suspected in many top models
 - Some questions have ambiguous or debatable answers
 - Multiple-choice format doesn't test generation quality
+- **Saturation status: saturated for frontier models.** GPT-4o, Claude 4, and Gemini 2 Ultra all score 90%+. The benchmark no longer discriminates between top models. MMLU-Pro (harder, with 10 options instead of 4) and MMLU-Redux (decontaminated) are the successor benchmarks that still show separation.
 
 #### HumanEval
 
@@ -117,6 +118,7 @@ def has_close_elements(numbers: list[float], threshold: float) -> bool:
 - Python only — doesn't test other languages
 - Test cases may not cover all edge cases
 - Leaked solutions exist online (contamination risk)
+- **Saturation status: near-saturation for frontier coding models.** GPT-4o and Claude 4 Sonnet both exceed 92% pass@1. HumanEval measured code generation quality in 2021–2023; today it's a minimum-viable coding check. SWE-bench and LiveCodeBench are the discriminative successors.
 
 #### GPQA (Graduate-Level Google-Proof QA)
 
@@ -151,7 +153,7 @@ def has_close_elements(numbers: list[float], threshold: float) -> bool:
 
 **Why it matters**: Tests structured multi-step reasoning, not just pattern matching. Chain-of-thought prompting dramatically improves performance, making it a key benchmark for reasoning capabilities.
 
-**Known issues**: Saturated for frontier models — top models achieve >95% accuracy. MATH dataset (competition math) is the harder successor.
+**Known issues**: Saturated for frontier models — top models achieve >95% accuracy. MATH dataset (competition math) is the harder successor. GSM8K served its purpose: it proved models can do multi-step grade-school math. In 2026, a model that doesn't hit 95% on GSM8K is uncompetitive. Use GSM8K as a regression check, not a differentiator.
 
 #### TruthfulQA
 
@@ -196,6 +198,131 @@ def has_close_elements(numbers: list[float], threshold: float) -> bool:
 **Evaluation:** Accuracy, typically with chain-of-thought prompting.
 
 **Why it matters**: Tests reasoning in diverse, non-standard formats that resist pure memorization.
+
+### 2026 Frontier Benchmarks
+
+By 2026, the legacy tier is saturated. The following benchmarks define the frontier and still separate top models:
+
+#### GPQA Diamond
+
+Already covered above. As of mid-2026, GPQA Diamond remains the premier science-reasoning benchmark. Claude 4 Opus scores ~78%, GPT-5 ~82%, and human PhD experts ~65%. The benchmark is not yet saturated — scores are still climbing, and the ceiling (experts at 65%) is surprisingly low, suggesting the questions may have hidden ambiguities even for domain specialists. GPQA Diamond is the benchmark most likely to appear in a model card's "reasoning" row.
+
+#### Humanity's Last Exam (HLE)
+
+**What it tests:** The hardest questions humans can write across mathematics, science, coding, and humanities — designed to be the "final exam" that models cannot pass.
+
+**Format:** 300 questions across 100+ expert-contributed topics. Each question took a domain expert 2–5 hours to craft and verify. Questions require multi-step reasoning, cross-domain synthesis, and novel insight — they cannot be solved by pattern matching.
+
+**Current SOTA**: GPT-5 (~25%), Claude 4 Opus (~22%), Gemini 2 Ultra (~18%). Human expert baseline is estimated at 80%+.
+
+**Why it matters**: HLE is the highest-ceiling benchmark ever created. Scores below 30% for frontier models show how far we are from genuine expert-level reasoning. Unlike MMLU, HLE questions are designed to be contamination-resistant — they're novel, complex, and unlikely to appear in pre-training data.
+
+#### ARC-AGI-2
+
+**What it tests:** Visual grid-pattern reasoning — solving abstract reasoning puzzles that require discovering the underlying rule from a few input-output examples.
+
+**Format:** Each task provides 3–5 input-output grid examples; the model must produce the correct output grid for a new input. Tasks require program synthesis, pattern recognition, and inductive reasoning. ARC-AGI-2 is the harder successor to ARC-AGI-1 (which frontier models now score 80%+ on).
+
+**Current SOTA**: ~30% for top specialized systems. Frontier LLMs score below 10% without chain-of-thought scaffolding. Human baseline is ~85%.
+
+**Why it matters**: ARC-AGI-2 measures a capability that LLMs are surprisingly bad at: few-shot inductive reasoning from visual patterns. It's the closest thing to a "general intelligence" benchmark that exists, and the low scores are a humbling reminder of how narrow current systems still are.
+
+#### AIME-Style Competition Math
+
+**What it tests:** Advanced mathematical problem-solving at the level of the American Invitational Mathematics Examination (AIME) — the second-hardest US high school math contest after the USAMO.
+
+**Format:** 15 problems requiring multi-step reasoning, creative insight, and mathematical maturity. Topics include number theory, combinatorics, algebra, geometry, and probability. No calculator allowed.
+
+**Current SOTA**: GPT-5 (~70%), Claude 4 Opus (~65%), Gemini 2 Ultra (~58%). AIME scores have improved dramatically since 2024 (when GPT-4 scored ~12%) but still lag top human competitors (who score 95%+).
+
+**Why it matters**: Competition math tests genuine reasoning, not memorization. Each problem is novel — there's no training-data overlap. AIME scores correlate strongly with general reasoning ability and are less contaminated than any NLP benchmark.
+
+#### SWE-bench Verified / SWE-bench Pro
+
+SWE-bench is covered above. Two important generations have emerged:
+
+- **SWE-bench Verified**: A subset of 500 tasks from SWE-bench that have been independently verified for correctness of both the problem statement and the test cases. This is the standard for model card reporting in 2026.
+- **SWE-bench Pro**: A harder version with multi-file edits, cross-repository changes, and tasks that require understanding code architecture, not just fixing a single function. SOTA on SWE-bench Pro is ~25% (vs. ~60% on SWE-bench Verified).
+
+These benchmarks now have their own dedicated section in [Agent Evaluation](agent-evaluation.md).
+
+#### BFCL (Berkeley Function Calling Leaderboard)
+
+**What it tests:** The ability to select and invoke the correct tool/function from a large API catalog, with correct argument types and values.
+
+**Format:** The model is given a user request and a set of available function definitions (JSON schema). It must output the correct function call(s) — including nested calls, parallel calls, and multi-turn refinements.
+
+**Key versions:**
+- **BFCL v3**: 2,000+ test cases across simple, parallel, and multi-turn function calling
+- **BFCL v4**: Adds parallel function calling with dependencies, runtime error recovery, and hallucinated-function detection
+
+**Current SOTA (v4)**: ~85% accuracy for top models. Human baseline is ~95%.
+
+**Why it matters**: Tool calling is the foundational capability for agentic systems. A model that can't call functions correctly can't use tools, browse the web, or write to databases. BFCL score is the single best predictor of downstream agent performance.
+
+#### Chatbot Arena (Elo) and the Gaming Problem
+
+**What it tests:** Human preference — which model do users prefer in blind head-to-head comparisons across open-ended conversations?
+
+**Format:** Users chat with two anonymous models and vote for the better response. Elo scores are computed from pairwise comparison results. The Arena has collected 2M+ human votes.
+
+**Current leaders**: GPT-5 (~1350 Elo), Claude 4 Opus (~1320), Gemini 2 Ultra (~1290). The scale is calibrated so that a 100-point gap means the higher-rated model wins ~64% of head-to-head matches.
+
+**The gaming problem**: Arena Elo can be gamed. Models optimized for human preference (verbosity, sycophancy, stylistic polish) score higher than models optimized for factual accuracy. A model that never says "I don't know" and confidently hallucinates can beat a more honest, more accurate model in blind comparisons. Mitigations include:
+- **Style-controlled evaluation**: Normalize for response length and formatting
+- **Hard-task filtering**: Weight votes on difficult tasks (math, coding) higher than casual chat
+- **Adversarial voting detection**: Flag suspicious voting patterns (same user, same model family, rapid fire)
+
+Arena Elo remains the best single aggregate metric, but never read it alone — always pair with factual accuracy and coding benchmarks.
+
+#### Benchmark Landscape in 2026
+
+```mermaid
+graph TD
+    subgraph "Saturated Legacy Tier"
+        MMLU["MMLU (90%+)"]
+        GSM8K["GSM8K (96%+)"]
+        HumanEval["HumanEval (92%+)"]
+    end
+
+    subgraph "Active Frontier Tier"
+        GPQA["GPQA Diamond (~78%)"]
+        HLE["Humanity's Last Exam (~25%)"]
+        ARC["ARC-AGI-2 (~30%)"]
+        AIME["AIME Math (~70%)"]
+        SWEBench["SWE-bench Verified (~60%)"]
+        BFCL["BFCL v4 (~85%)"]
+    end
+
+    subgraph "Dynamic / Agent Tier"
+        LiveBench["LiveBench (monthly refresh)"]
+        SWEPro["SWE-bench Pro (~25%)"]
+        AgentEval["Agent Evaluations"]
+    end
+
+    MMLU --> GPQA
+    GSM8K --> AIME
+    HumanEval --> SWEBench
+```
+
+### Reading a Model Card in 2026
+
+When a lab releases a new model, the model card typically reports 6–10 benchmarks. Here's how to read them:
+
+| Benchmark | What It Measures | Saturation Status | Watch Out For |
+|-----------|-----------------|-------------------|---------------|
+| **MMLU** | Broad knowledge across 57 subjects | ✅ Saturated (90%+) | Contamination; scores are nearly identical across frontier models |
+| **GPQA Diamond** | Graduate-level science reasoning | 🔄 Active (50–80%) | Small dataset (198 questions) — variance matters |
+| **HumanEval** | Python code generation | ✅ Saturated (90%+) | Too easy; check SWE-bench instead |
+| **GSM8K** | Grade-school math | ✅ Saturated (95%+) | Ceiling effect; check MATH or AIME |
+| **AIME 2025** | Competition math | 🔄 Active (50–75%) | Harder variants (AIME 2026) keep it fresh |
+| **SWE-bench Verified** | Real-world software engineering | 🔄 Active (40–65%) | Check if it's Verified or the original (easier) version |
+| **BFCL v4** | Function calling accuracy | 🔄 Active (75–90%) | Parallel calls are harder than single calls — check breakdown |
+| **ARC-AGI-2** | Visual abstract reasoning | 🟢 Emerging (<40%) | Low scores are expected; improvement rate is the real signal |
+| **Chatbot Arena** | Human preference (Elo) | 🔄 Always active | Gaming risk; pair with factual accuracy benchmarks |
+| **HLE** | Ultra-hard reasoning | 🟢 Emerging (<30%) | Small sample (300 Qs) — wide confidence intervals |
+
+When you see a model card, ignore the saturated benchmarks. Focus on the active and emerging ones to understand where the model truly excels and where it still struggles.
 
 ### Evaluation Protocols
 
@@ -444,6 +571,7 @@ class BenchmarkSuite:
 - Understanding that benchmarks measure proxies, not the actual capability we care about
 - Awareness of Goodhart's Law: optimizing for a benchmark degrades its validity
 - Practical knowledge of evaluation protocol (few-shot, zero-shot, CoT, logit-based scoring)
+- In 2026, the best answer distinguishes saturated legacy benchmarks from active frontier benchmarks. "I'd look at GPQA Diamond and SWE-bench Verified, not MMLU and HumanEval" shows you understand the landscape has shifted.
 
 ## Common Follow-Up Questions
 
@@ -466,8 +594,8 @@ class BenchmarkSuite:
 - **[Human Evaluation](human-evaluation.md)**: Human evaluation validates benchmark scores and captures subjective quality dimensions that benchmarks miss.
 - **[Hallucination Detection](../guardrails-safety/hallucination-detection.md)**: TruthfulQA directly measures hallucination-prone behavior. Hallucination metrics are increasingly included in benchmark suites.
 - **[Chain of Thought](../prompt-engineering/chain-of-thought.md)**: Chain-of-thought prompting dramatically improves performance on reasoning benchmarks (GSM8K, BBH), making prompting technique inseparable from benchmark evaluation.
-- **[Benchmark Contamination](benchmark-contamination.md)**: MMLU is ~29% contaminated; models drop 13 points on clean tests — how to detect and mitigate contamination.
-- **[Dynamic Evaluation](dynamic-evaluation.md)**: Static benchmarks saturate and get contaminated — LiveBench, self-evolving benchmarks, and evaluation methodology best practices.
+- **[Benchmark Contamination](benchmark-contamination.md)**: MMLU is ~29% contaminated; models drop 13 points on clean tests — how to detect and mitigate contamination. Every saturated benchmark in this page's legacy tier likely has contamination contributing 5–15 points to reported scores.
+- **[Dynamic Evaluation](dynamic-evaluation.md)**: Static benchmarks saturate and get contaminated — LiveBench, self-evolving benchmarks, and evaluation methodology best practices. The 2026 frontier benchmarks (HLE, ARC-AGI-2) were designed with contamination resistance as a first-class requirement.
 
 ## Knowledge Check
 

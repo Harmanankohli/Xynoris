@@ -15,26 +15,32 @@ The definitive GenAI interview prep section — from LLM internals to production
 
 ## Recently Added
 
-- [Continuous Batching](inference-optimization/continuous-batching.md) — Iteration-level scheduling to maximize GPU utilization during LLM serving
-- [Mixture of Experts](llm-internals/mixture-of-experts.md) — Sparse MoE architecture, routing mechanisms, and load balancing
-- [GenAI Production Systems](../ml-system-design/genai-production-systems/index.md) — Full system designs for conversational AI, guardrails, multi-agent orchestration, fine-tuning platforms, and more
-- [GenAI Case Studies](../ml-system-design/genai-case-studies/index.md) — End-to-end designs for RAG enterprise search, code generation, AI agent platforms, and LLM gateways
-- [Agentic RAG](rag/agentic-rag.md) — Adaptive retrieval where an agent dynamically decides strategy per query
-- [Corrective RAG / Self-RAG](rag/corrective-rag.md) — Verification layers that grade retrieval and generation quality
-- [RAG Evaluation & Diagnostics](rag/rag-evaluation.md) — Metrics and frameworks for measuring RAG quality end-to-end
+- [Synthetic Data](synthetic-data/index.md) — Data generation, LLM labeling, self-improvement flywheels
+- [Structured Grounding](structured-grounding/index.md) — Text-to-SQL, knowledge graph grounding, API-based retrieval
+- [LLM Security](security/index.md) — Prompt injection, data/model poisoning, supply chain, red teaming
+- [Alignment](alignment/index.md) — RLHF failure modes, scalable oversight, open problems
+- [Comparisons](comparisons/index.md) — RAG vs. fine-tuning, open vs. closed models, agents vs. pipelines, and more
 
 ## Sections
 
 | Section | What It Covers | Pages |
 |---------|---------------|-------|
-| [LLM Internals](llm-internals/index.md) | What happens inside an LLM: tokenization, positional encodings, attention variants, KV-cache, decoding, context windows, MoE | 8 |
-| [Inference Optimization](inference-optimization/index.md) | Quantization, model parallelism, continuous batching, serving frameworks, GPU memory, cost optimization | 7 |
+| [LLM Internals](llm-internals/index.md) | Tokenization, positional encodings, attention variants, KV-cache, decoding, context windows, MoE, interpretability, SSMs, diffusion LMs, efficient transformers | 15 |
+| [Inference Optimization](inference-optimization/index.md) | Quantization, model parallelism, continuous batching, speculative decoding, serving frameworks, GPU memory, cost optimization, small LMs, long context, KV-cache optimization, prefix caching, hardware | 16 |
 | [Pre-training](pretraining/index.md) | Training objectives, data curation, training infrastructure, training dynamics & scaling laws | 5 |
-| [Multimodal AI](multimodal/index.md) | Vision-language models, diffusion models, text-to-image, speech, video understanding, multimodal RAG | 7 |
-| [RAG](rag/rag-fundamentals.md) | Retrieval-augmented generation: fundamentals, chunking, embeddings, vector DBs, retrieval, reranking, advanced RAG, agentic RAG, corrective RAG, conversational RAG, domain-specific RAG, CAG, streaming, federated, evaluation | 15 |
+| [Reasoning & Test-Time Compute](reasoning/index.md) | Test-time compute, latent reasoning, reasoning RL, agentic RL, reasoning distillation, reward modeling, PRMs | 8 |
+| [Post-Training](post-training/index.md) | Post-training pipeline, advanced preference optimization, model merging | 4 |
+| [Multimodal AI](multimodal/index.md) | Vision-language models, diffusion, text-to-image, speech, video, 3D, robotics, multimodal RAG, native multimodal, any-to-any generation, flow matching | 13 |
+| [RAG](rag/rag-fundamentals.md) | Fundamentals, chunking, embeddings, vector DBs, retrieval, reranking, advanced RAG, agentic RAG, corrective RAG, conversational RAG, domain-specific RAG, CAG, streaming, federated, evaluation | 15 |
+| [Structured Grounding](structured-grounding/index.md) | Text-to-SQL, knowledge graph grounding, API-based retrieval, hybrid retrieval architectures | 5 |
+| [Comparisons](comparisons/index.md) | RAG vs. fine-tuning, open vs. closed models, agents vs. pipelines, flow matching vs. diffusion, native vs. modular multimodal, prompt vs. context engineering, autoregressive vs. diffusion LMs | 8 |
 | [Prompt Engineering](prompt-engineering/prompting-techniques.md) | Prompting techniques, chain-of-thought, few-shot, prompt security | 4 |
-| [Agentic Systems](agentic-systems/tool-use.md) | Tool use, agent architectures, multi-agent orchestration, MCP/A2A protocols (with deep dives), memory & state, reflection, HITL, deterministic workflows, safety guardrails | 12 |
-| [Production Patterns](production-patterns/index.md) | Structured output, streaming, LLM observability, model routing, caching strategies, agentic RAG production | 6 |
+| [Context Engineering](context-engineering/index.md) | Context budgeting, context rot, compaction & memory, agent harness engineering | 5 |
+| [Agentic Systems](agentic-systems/tool-use.md) | Tool use, agent architectures, multi-agent orchestration, MCP/A2A protocols, memory & state, computer use, deep research, coding agents, reflection, HITL, deterministic workflows, safety guardrails | 17 |
+| [Production Patterns](production-patterns/index.md) | Structured output, streaming, LLM observability, model routing, caching strategies, agentic RAG production | 7 |
+| [AI Engineering](ai-engineering/index.md) | LLM app lifecycle, evaluation-driven development, LLMOps platforms, prompt management, production monitoring | 6 |
 | [Synthetic Data](synthetic-data/index.md) | Synthetic data generation, LLM data labeling, self-improvement & data flywheels | 4 |
-| [Guardrails & Safety](guardrails-safety/hallucination-detection.md) | Hallucination detection, content filtering, alignment, red teaming, bias, copyright, regulation | 7 |
-| [Evaluation](evaluation/llm-evaluation-frameworks.md) | LLM evaluation frameworks, human evaluation, benchmarks | 3 |
+| [Guardrails & Safety](guardrails-safety/hallucination-detection.md) | Hallucination detection, content filtering, alignment, red teaming, bias, copyright, watermarking, unlearning, regulation | 9 |
+| [LLM Security](security/index.md) | Prompt injection, data/model poisoning, supply chain security, excessive agency, RAG vector attacks, red teaming, security architecture | 8 |
+| [Alignment](alignment/index.md) | RLHF failure modes, scalable oversight, alignment open problems | 4 |
+| [Evaluation](evaluation/llm-evaluation-frameworks.md) | LLM evaluation frameworks, human evaluation, benchmarks, agent evaluation, benchmark contamination, dynamic evaluation | 6 |

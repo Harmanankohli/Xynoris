@@ -83,6 +83,10 @@ Alphabetically sorted glossary of key terms used across the Xynoris site, with l
 
 **CUPED** — A variance reduction technique using pre-experiment data as a covariate to detect smaller effects. See [ML Experimentation Deep Dive](../ml-system-design/framework/ml-experimentation-deep-dive.md).
 
+**Context Rot** — The degradation of LLM output quality as context grows, caused by lost-in-the-middle effects, attention sink, and position bias. See [Context Rot](../genai/context-engineering/context-rot.md).
+
+**Conformal Prediction** — A distribution-free framework for constructing prediction sets with finite-sample coverage guarantees. See [Uncertainty Quantification](../ml-fundamentals/uncertainty-quantification.md).
+
 ## D
 
 **Data Augmentation** — Artificially increasing training data by applying transformations (rotation, cropping, synonym replacement). See [Data Augmentation](../deep-learning/training-practices/data-augmentation.md).
@@ -92,6 +96,8 @@ Alphabetically sorted glossary of key terms used across the Xynoris site, with l
 **Decision Tree** — A model that makes predictions by recursively splitting data on feature thresholds. See [Decision Trees & Random Forests](../ml-fundamentals/supervised-learning/decision-trees-random-forests.md).
 
 **Demographic Parity** — A fairness metric requiring equal positive prediction rates across groups. See [ML Fairness and Bias](../ml-fundamentals/fairness-and-bias.md).
+
+**Diffusion Language Model (dLLM)** — A language model that generates text by iteratively denoising masked or corrupted tokens in parallel, rather than left-to-right autoregressive prediction. See [Diffusion Language Models](../genai/llm-internals/diffusion-language-models.md).
 
 **Diffusion Model** — A generative model that learns to reverse a gradual noise-addition process. See [Diffusion Models](../genai/multimodal/diffusion-models.md).
 
@@ -141,6 +147,8 @@ Alphabetically sorted glossary of key terms used across the Xynoris site, with l
 
 **GAN (Generative Adversarial Network)** — A framework with two networks (generator and discriminator) trained adversarially. See [GANs](../deep-learning/architectures/gans.md).
 
+**Gaussian Splatting (3D)** — An explicit 3D scene representation using anisotropic Gaussians rendered via differentiable rasterization, enabling real-time novel-view synthesis. See [3D & Spatial AI](../genai/multimodal/3d-and-spatial-ai.md).
+
 **GAT (Graph Attention Network)** — A GNN that uses attention coefficients over neighbors. See [Graph Neural Networks](../deep-learning/architectures/graph-neural-networks.md).
 
 **GCN (Graph Convolutional Network)** — A GNN that aggregates neighbor features using the graph Laplacian. See [Graph Neural Networks](../deep-learning/architectures/graph-neural-networks.md).
@@ -170,6 +178,8 @@ Alphabetically sorted glossary of key terms used across the Xynoris site, with l
 **Human-in-the-Loop (HITL)** — A pattern that inserts a person at decision points where an agent could make expensive or irreversible mistakes, using tiered autonomy: low-risk auto-executes, medium-risk notifies, high-risk pauses for approval. See [Human-in-the-Loop](../genai/agentic-systems/human-in-the-loop.md).
 
 **Hybrid Search** — Combining keyword (BM25) and semantic (vector) search for better retrieval. See [Hybrid Search](../ml-system-design/search-and-ranking/hybrid-search.md).
+
+**HSTU (Hierarchical Sequential Transformation Unit)** — Meta's Transformer-based architecture that replaces the entire retrieval-ranking cascade with a single sequential model for generative recommendations. See [Generative Recommenders](../ml-system-design/recommendation-systems/generative-recommenders.md).
 
 **Hypothesis Testing** — A statistical framework for deciding whether observed data supports or contradicts a hypothesis. See [Hypothesis Testing](../math-foundations/probability-statistics/hypothesis-testing.md).
 
@@ -263,6 +273,8 @@ Alphabetically sorted glossary of key terms used across the Xynoris site, with l
 
 **PagedAttention** — A memory management technique for LLM inference that allocates KV-cache in non-contiguous pages. See [Serving Frameworks Comparison](../ml-system-design/comparisons/serving-frameworks-comparison.md).
 
+**Pass^k** — A reliability metric measuring the fraction of problems solved correctly in all $k$ attempts. Unlike pass@k (capability ceiling), pass^k measures consistency for production deployment. See [Agent Evaluation](../genai/evaluation/agent-evaluation.md).
+
 **Parameters vs. Hyperparameters** — Parameters are learned from data (weights, biases). Hyperparameters are set before training (learning rate, depth). See [Hyperparameter Tuning](../ml-fundamentals/hyperparameter-tuning.md).
 
 **PCA (Principal Component Analysis)** — A dimensionality reduction technique that finds directions of maximum variance. See [Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md).
@@ -325,9 +337,13 @@ Alphabetically sorted glossary of key terms used across the Xynoris site, with l
 
 **Scaling Laws** — Empirical relationships between model size, data, compute, and performance. See [Scaling Laws](../nlp/language-models/scaling-laws.md).
 
+**Semantic IDs** — Quantized item embeddings (via RQ-VAE) that serve as tokenized item identifiers, enabling generative retrieval with beam search instead of ANN lookup. See [Generative Recommenders](../ml-system-design/recommendation-systems/generative-recommenders.md).
+
 **Semantic Search** — Search based on meaning rather than keyword matching, using dense vector representations. See [Semantic Search](../ml-system-design/search-and-ranking/semantic-search.md).
 
 **SGD (Stochastic Gradient Descent)** — Gradient descent using random mini-batches for noisy but efficient updates. See [SGD Variants](../deep-learning/optimization/sgd-variants.md).
+
+**SISA (Sharded, Isolated, Sliced, Aggregated)** — A training paradigm that shards data into independent slices, enabling efficient unlearning by retraining only the affected shard's checkpoint. See [Machine Unlearning](../genai/guardrails-safety/machine-unlearning.md).
 
 **Sigmoid** — A function mapping values to (0,1): $\sigma(x) = \frac{1}{1+e^{-x}}$. Used in binary classification. See [Activation Functions](../deep-learning/neural-network-basics/activation-functions.md).
 

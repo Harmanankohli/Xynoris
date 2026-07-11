@@ -404,6 +404,7 @@ A: Two layers. First, input filtering — detect injection attempts before they 
 - **Prompt Injection**: Input and output filtering are critical guardrails against prompt injection attacks. See [Prompt Injection Deep Dive](../security/prompt-injection-deep-dive.md).
 - **Excessive Agency**: Guardrails prevent agents from taking actions beyond their authority. See [Output Handling & Excessive Agency](../security/output-handling-excessive-agency.md).
 - **Human-in-the-Loop**: Permission escalation and approval gates depend on HITL patterns. See [Human-in-the-Loop](human-in-the-loop.md).
+- **Personal AI Assistant Case Study**: Trust tiering and Docker sandboxing in a real self-hosted multi-channel system. See [Personal AI Assistant](../../ml-system-design/genai-case-studies/personal-ai-assistant.md).
 
 ## Knowledge Check
 

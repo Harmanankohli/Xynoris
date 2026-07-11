@@ -56,7 +56,7 @@ Where to practice coding, ML problems, and system design — and how to actually
 
 ### 3. CodeSignal
 **URL:** codesignal.com
-**Cost:** Free tier available
+**Cost:** Enterprise-focused; no free individual tier (Build from $479/mo)
 **What it's for:** Coding practice in a realistic interview environment.
 
 **How to use it for ML prep:**
@@ -150,7 +150,7 @@ Where to practice coding, ML problems, and system design — and how to actually
 ## SQL Practice
 
 ### 8. StrataScratch
-**URL:** stratscratch.com
+**URL:** stratascratch.com
 **Cost:** Free tier available; Premium for full access
 **What it's for:** SQL interview questions from real companies.
 
@@ -182,7 +182,7 @@ Where to practice coding, ML problems, and system design — and how to actually
 
 ### 10. Interviewing.io
 **URL:** interviewing.io
-**Cost:** Paid (varies)
+**Cost:** Free (AI + peer); Expert from $179/session; Coaching from $2,000/3 sessions
 **What it's for:** Mock interviews with real engineers from top companies.
 
 **How to use it for ML prep:**

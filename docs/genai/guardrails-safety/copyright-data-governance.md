@@ -308,6 +308,7 @@ class MemorizationDetector:
 - **[Synthetic Data Generation](../synthetic-data/synthetic-data-generation.md)**: Synthetic data can reduce copyright risk in training, but the generator model's own training data raises the same questions.
 - **[Regulation and Compliance](regulation-compliance.md)**: The EU AI Act mandates training data transparency. Model cards and datasheets are becoming regulatory requirements, not just best practices.
 - **[Red Teaming](red-teaming.md)**: Red teaming can test for memorization by attempting to extract verbatim training content. This is both a safety and a legal concern.
+- **[Regulation & Compliance](regulation-compliance.md)**: The EU AI Act mandates training data transparency. Copyright compliance and regulatory compliance are converging — model cards must document data provenance for both.
 
 ## Knowledge Check
 

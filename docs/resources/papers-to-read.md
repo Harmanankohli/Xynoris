@@ -226,6 +226,57 @@ Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus 
 **Focus on:** Why retrieval helps, document encoding, end-to-end training vs pipeline.
 **Interview relevance:** Very high — RAG is the dominant pattern for production LLM applications.
 
+### 35. Mamba: Linear-Time Sequence Modeling with Selective State Spaces (Gu & Dao, 2023)
+**Why read:** Introduces selective SSMs that match or exceed Transformer quality with $O(n)$ inference.
+**Focus on:** The selection mechanism (discretization with input-dependent step sizes), hardware-aware parallel scan, and how SSMs compare to attention.
+**Interview relevance:** High — SSMs are a serious attention alternative in frontier models.
+
+### 36. FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness (Dao et al., 2022)
+**Why read:** The algorithmic breakthrough that made long-context LLMs practical. Core IO optimization used in every inference framework.
+**Focus on:** Tiling to SRAM, online softmax recomputation, HBM access reduction from $O(N^2 + Nd)$ to $O(N^2d^2/M)$.
+**Interview relevance:** Very high — every ML engineer interviewing at frontier labs should understand FlashAttention.
+
+### 37. DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning (DeepSeek, 2025)
+**Why read:** The open reasoning model that matched OpenAI o1. Demonstrates how RL (GRPO) on verifiable rewards produces emergent reasoning behaviors.
+**Focus on:** GRPO vs PPO, cold-start SFT phase, the aha-moment of emergent self-verification, and the distillation pipeline R1 → R1-distill.
+**Interview relevance:** Very high — RL for reasoning is the most active research area in 2025-2026.
+
+### 38. LLaDA: Large Language Diffusion with Masked Language Modeling (Nie et al., 2025)
+
+**Why read:** The open-source diffusion language model that demonstrated non-autoregressive LLMs can match AR quality. Along with Mercury and DiffusionGemma, it represents the biggest architecture story of 2026.
+**Focus on:** The masked diffusion training objective, how discrete denoising differs from continuous diffusion, parallel token generation, and the quality-throughput trade-off vs AR models.
+**Interview relevance:** High — dLLMs are the most significant new architecture since MoE, and this paper is the canonical reference.
+
+### 39. Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations (HSTU, Zhai et al., 2024)
+
+**Why read:** Meta's paper showing that a single Transformer-based sequential model (HSTU) can replace the entire retrieval-ranking cascade in production. This is the paper behind generative recommenders.
+**Focus on:** The HSTU architecture (simplified attention for RecSys), why sequential modeling beats DLRM-style approaches, and the scaling-law properties that make it production-viable.
+**Interview relevance:** Medium-High — increasingly asked at Meta/Netflix/Pinterest for recommendation system design interviews.
+
+### 40. A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification (Angelopoulos & Bates, 2021)
+
+**Why read:** The best tutorial on conformal prediction — clear, practical, and widely cited. Covers split-conformal, jackknife+, and conformalized quantile regression.
+**Focus on:** The split-conformal recipe (score function → calibration quantile → prediction set), the coverage guarantee (distribution-free, finite-sample), and how it differs from Bayesian uncertainty.
+**Interview relevance:** Medium — increasingly asked in health/finance/autonomy roles where guaranteed coverage matters more than probabilistic calibration.
+
+### 41. Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks (MAML, Finn et al., 2017)
+
+**Why read:** The canonical meta-learning paper. Introduces learning to learn via inner-loop/outer-loop optimization — the model learns initial weights that adapt quickly to new tasks.
+**Focus on:** The bi-level optimization (inner loop for task adaptation, outer loop for meta-parameter update), why MAML needs second-order gradients, and the first-order approximation (FOMAML, Reptile).
+**Interview relevance:** Medium — classic research question for research-leaning interviews, especially at DeepMind and robotics teams.
+
+### 42. Segment Anything (SAM, Kirillov et al., 2023)
+
+**Why read:** The foundation model for segmentation — promptable segmentation with zero-shot generalization. SAM-2 extended this to video. This replaced the need for task-specific segmentation models.
+**Focus on:** The promptable segmentation paradigm (point, box, mask, text prompts), the SA-1B dataset (1B masks, 11M images), and the model architecture (image encoder + prompt encoder + mask decoder).
+**Interview relevance:** High — SAM is now a household name in CV; every vision interview expects you to know what it is and how it works.
+
+### 43. 3D Gaussian Splatting for Real-Time Radiance Field Rendering (Kerbl et al., 2023)
+
+**Why read:** The paper that made 3D rendering from photos practical for real-time. Replaced NeRF's volume rendering with differentiable rasterization of anisotropic 3D Gaussians.
+**Focus on:** Why 3D Gaussians (explicit representation, fast rasterization) beat NeRF's implicit MLP + ray marching for rendering speed, the differentiable tile rasterizer, and how optimization creates high-quality scenes from multi-view images.
+**Interview relevance:** Medium — asked at Meta Reality Labs, autonomy teams, and world-model roles.
+
 ---
 
 ## Reading Order Recommendation

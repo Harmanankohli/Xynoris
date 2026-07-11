@@ -103,15 +103,24 @@ graph LR
 
 | Benchmark | Domain | Environment | Tasks | Key Metric |
 |-----------|--------|-------------|-------|------------|
-| **τ-bench** | Retail, airline, knowledge | Simulated APIs | 150+ domains | Task success, constraint adherence |
+| **τ-bench** | Retail, airline, knowledge | Simulated APIs | 350+ domains (v1.2) | Task success, constraint adherence |
 | **SWE-bench** | Software engineering | GitHub repos | 2,294 issues | Resolved issue rate |
-| **OSWorld** | Full OS (Ubuntu, Windows) | Virtual machines | 369 tasks | Task success rate |
+| **SWE-bench Pro** | Software engineering (multi-file, cross-repo) | GitHub repos | 500 tasks | Resolved issue rate (harder) |
+| **OSWorld** | Full OS (Ubuntu, Windows) | Virtual machines | 369 tasks (v2) | Task success rate |
 | **WebArena** | Web applications | Self-hosted websites | 812 tasks | Task completion |
-| **GAIA** | General assistant | Various tools | 466 questions | Accuracy (multi-step reasoning) |
+| **VisualWebArena** | Web + visual reasoning | Self-hosted websites | 910 tasks | Task completion (image-heavy) |
+| **GAIA** | General assistant | Various tools | 466 questions (v2) | Accuracy (multi-step reasoning) |
+| **BFCL v4** | Function calling | Simulated API catalog | 2,000+ test cases | Call accuracy, argument correctness |
 | **AgentBench** | OS, DB, web, game | Various | 2,346 tasks | Success rate across environments |
 | **MINT** | Multi-turn interaction | Tool use | 70 tasks | Task completion with tools |
 
-**τ-bench** (Tau-bench) is notable for testing **constraint adherence** — not just whether the agent completed the task, but whether it followed business rules (e.g., "don't offer refunds over $100 without manager approval"). This tests safety and policy compliance, not just capability.
+**τ-bench** (Tau-bench) is notable for testing **constraint adherence** — not just whether the agent completed the task, but whether it followed business rules (e.g., "don't offer refunds over $100 without manager approval"). This tests safety and policy compliance, not just capability. The current generation (τ-bench v1.2) extends constraint testing to 350+ domains with adversarial edge cases: ambiguous requests, conflicting constraints, and timeout pressure. It's the benchmark most likely to reveal safety failures that simpler agent evals miss.
+
+**BFCL v4** (Berkeley Function Calling Leaderboard v4) is the current standard for tool-use evaluation. It tests parallel function calls with inter-call dependencies, runtime error recovery (the model must retry with corrected arguments on failure), and hallucinated-function detection (the model must refuse to call a function that doesn't exist). V4 added multi-turn scenarios where earlier errors cascade — testing whether the agent recovers or compounds its mistake. A model's BFCL v4 score is the single best predictor of downstream agent task completion.
+
+**SWE-bench Pro** is the harder successor to SWE-bench Verified. Tasks require multi-file edits across a repository, understanding code architecture (not just fixing a single function), and cross-repository changes. SOTA on SWE-bench Pro is ~25% vs. ~60% on SWE-bench Verified, making it the benchmark that still separates top agent systems.
+
+**GAIA v2** adds harder multi-hop reasoning questions that require 8–15 tool calls (v1 averaged 3–5). Questions are designed to test backtracking — the agent must recognize a dead end, abandon it, and try a different approach. This maps directly to the deep research scenario explored in [Design a Deep Research System](../../ml-system-design/genai-case-studies/deep-research-system.md).
 
 ### LLM-as-Judge for Trajectories
 
@@ -459,6 +468,9 @@ Output JSON: {{"scores": {{"criterion_name": score, ...}}, "total": weighted_sum
 - **→ [Human Evaluation](human-evaluation.md)**: Human annotation remains essential for calibrating automated agent evaluators and evaluating subjective quality.
 - **→ [Benchmarks](benchmarks.md)**: General benchmark design principles apply; agent-specific benchmarks add environment simulation and trajectory evaluation.
 - **→ [Video Generation & World Models](../multimodal/video-generation-world-models.md)**: World models can serve as simulation environments for agent evaluation, providing reproducible test scenarios.
+- **→ [Deep Research System](../../ml-system-design/genai-case-studies/deep-research-system.md)**: Deep research agents (multi-hop, backtracking, parallel sub-agents) push agent evaluation beyond single-trajectory grading into rubric-based report assessment, citation verification, and comprehensiveness scoring. The evaluation methodology for deep research is a superset of standard agent evaluation — it adds fact-checking and source-credibility dimensions that most agent benchmarks don't test.
+- **→ [Reasoning RL](../reasoning/reasoning-rl.md)**: RL-trained reasoning models and agent evaluation share trajectory-level metrics — assessing multi-step decision quality, not just final answer accuracy.
+- **→ [Multi-Agent Orchestration](../agentic-systems/multi-agent-orchestration.md)**: Evaluating multi-agent systems adds coordination metrics — communication efficiency, delegation accuracy, and conflict resolution.
 
 ## Knowledge Check
 

@@ -79,6 +79,8 @@ flowchart LR
 | [LLM Gateway](llm-gateway.md) | Multi-provider abstraction, cost tracking, guardrails at scale |
 | [Code Generation](code-generation-system.md) | Context gathering, fill-in-the-middle, <200ms latency |
 | [AI Agent Platform](ai-agent-platform.md) | Multi-step tool use, memory, multi-agent orchestration |
+| [Personal AI Assistant](personal-ai-assistant.md) | Gateway control plane, channel adapters, trust tiers, sandboxing |
 | [Content Generation Pipeline](content-generation-pipeline.md) | Brand voice, personalization at scale, quality assurance |
 | [Voice AI Assistant](voice-ai-assistant.md) | Real-time streaming ASR→LLM→TTS, turn-taking, barge-in |
 | [Document Understanding](document-understanding.md) | OCR+VLM hybrid extraction, schema validation, human-in-the-loop |
+| [Deep Research System](deep-research-system.md) | Autonomous research agent with multi-step planning, tool use, citation management |

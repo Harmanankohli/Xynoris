@@ -12,7 +12,7 @@ This guide explains how to author content for Xynoris. Whether you're a human co
 
 ## Templates
 
-Every content page uses one of four templates. Find them in `docs/_templates/`:
+Every content page uses one of four templates. Find them in `../_templates/`:
 
 | Template | Use For | Sections |
 |----------|---------|----------|
@@ -123,7 +123,7 @@ To skip an equation (pure notation restatement), add on the line after `$$`:
 <!-- eli5-skip: notation restatement of previous equation -->
 ```
 
-See `_templates/STYLE.md` (ELI5 section) for the full contract and `_templates/STYLE-RUBRIC.md`
+See `../_templates/STYLE.md` (ELI5 section) for the full contract and `../_templates/STYLE-RUBRIC.md`
 (items 17–20) for the quality checklist.
 
 ### Mermaid Diagrams

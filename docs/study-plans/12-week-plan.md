@@ -100,7 +100,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | Day | Focus | Activities |
 |---|---|---|
 | **Day 25** | Regularization | [Dropout & Regularization](../deep-learning/training-practices/dropout-regularization.md), [Data Augmentation](../deep-learning/training-practices/data-augmentation.md) |
-| **Day 26** | CNNs | [CNNs](../deep-learning/architectures/cnns.md), sketch a CNN architecture for image classification |
+| **Day 26** | CNNs | [CNNs](../deep-learning/architectures/cnns.md), [Modern Vision Backbones](../deep-learning/architectures/modern-vision-backbones.md), sketch a CNN architecture for image classification |
 | **Day 27** | RNNs | [RNNs, LSTMs, GRUs](../deep-learning/architectures/rnns-lstms-grus.md), practice explaining vanishing gradients |
 | **Day 28** | Attention & Transformers | [Attention Mechanisms](../deep-learning/architectures/attention-mechanisms.md), [Transformers](../deep-learning/architectures/transformers.md) |
 | **Day 29** | Advanced Architectures | [Graph Neural Networks](../deep-learning/architectures/graph-neural-networks.md), [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md), [GANs](../deep-learning/architectures/gans.md), [State Space Models](../deep-learning/architectures/state-space-models.md) |
@@ -136,7 +136,7 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 | **Day 39** | NLP Evaluation | [Perplexity](../nlp/evaluation/perplexity.md), [BLEU & ROUGE](../nlp/evaluation/bleu-rouge.md), [LLM as Judge](../nlp/evaluation/llm-as-judge.md) |
 | **Day 40** | RAG Fundamentals | [RAG Fundamentals](../genai/rag/rag-fundamentals.md), [Chunking Strategies](../genai/rag/chunking-strategies.md), [Embedding Models](../genai/rag/embedding-models.md) |
 | **Day 41** | RAG Advanced | [Vector Databases](../genai/rag/vector-databases.md), [Retrieval Strategies](../genai/rag/retrieval-strategies.md), [Reranking](../genai/rag/reranking.md), [Advanced RAG](../genai/rag/advanced-rag.md) |
-| **Day 42** | Prompt Engineering | [Prompting Techniques](../genai/prompt-engineering/prompting-techniques.md), [Chain of Thought](../genai/prompt-engineering/chain-of-thought.md), [Few-Shot Prompting](../genai/prompt-engineering/few-shot-prompting.md), [Prompt Security](../genai/prompt-engineering/prompt-security.md) |
+| **Day 42** | Prompt & Context Engineering | [Prompting Techniques](../genai/prompt-engineering/prompting-techniques.md), [Chain of Thought](../genai/prompt-engineering/chain-of-thought.md), [Few-Shot Prompting](../genai/prompt-engineering/few-shot-prompting.md), [Prompt Security](../genai/prompt-engineering/prompt-security.md), [Context Engineering](../genai/context-engineering/index.md) |
 
 **Week 7 Checkpoint:** Can you explain when to use RAG vs fine-tuning vs prompt engineering? Can you design a basic RAG pipeline?
 
@@ -146,8 +146,8 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 |---|---|---|
 | **Day 43** | Agentic Systems | [Agent Architectures](../genai/agentic-systems/agent-architectures.md), [Tool Use](../genai/agentic-systems/tool-use.md), [MCP & A2A Protocols](../genai/agentic-systems/mcp-a2a-protocols.md) |
 | **Day 44** | Multi-Agent & Memory | [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md), [Memory & State](../genai/agentic-systems/memory-and-state.md), [Reasoning & RL](../genai/reasoning/index.md), [Multi-Armed Bandits](../deep-learning/reinforcement-learning/multi-armed-bandits.md) |
-| **Day 45** | Safety & Guardrails | [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [Alignment Techniques](../genai/guardrails-safety/alignment-techniques.md), [Knowledge Distillation](../deep-learning/training-practices/knowledge-distillation.md), [Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md) |
-| **Day 46** | GenAI Evaluation | [LLM Evaluation Frameworks](../genai/evaluation/llm-evaluation-frameworks.md), [Human Evaluation](../genai/evaluation/human-evaluation.md), [Benchmarks](../genai/evaluation/benchmarks.md), [Video Generation & World Models](../genai/multimodal/video-generation-world-models.md) |
+| **Day 45** | Safety, Guardrails & SLMs | [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [Alignment Techniques](../genai/guardrails-safety/alignment-techniques.md), [Small Language Models](../genai/inference-optimization/small-language-models.md), [Knowledge Distillation](../deep-learning/training-practices/knowledge-distillation.md), [Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md) |
+| **Day 46** | GenAI Evaluation & Benchmarks | [LLM Evaluation Frameworks](../genai/evaluation/llm-evaluation-frameworks.md), [Human Evaluation](../genai/evaluation/human-evaluation.md), [Benchmarks](../genai/evaluation/benchmarks.md), [Agent Evaluation](../genai/evaluation/agent-evaluation.md), [Video Generation & World Models](../genai/multimodal/video-generation-world-models.md) |
 | **Day 47** | DSA Trees & Graphs | [Trees](../coding/dsa-patterns/trees/index.md), [Graphs](../coding/dsa-patterns/graphs/index.md), 2 LeetCode medium problems |
 | **Day 48** | DSA DP & Patterns | [1-D DP](../coding/dsa-patterns/dynamic-programming-1d/index.md), [Pattern Cheat Sheet](../coding/dsa-patterns/cheat-sheet/pattern-cheat-sheet.md), 2 LeetCode medium problems |
 

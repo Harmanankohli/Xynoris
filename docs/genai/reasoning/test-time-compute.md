@@ -343,6 +343,10 @@ def math_verifier(question: str, answer: str) -> float:
 - **→ [Prompt Engineering](../prompt-engineering/prompting-techniques.md)**: Chain-of-thought and self-consistency are prompt engineering techniques that require no training. They're the zero-cost baseline for reasoning.
 - **→ [Inference Optimization](../inference-optimization/index.md)**: Test-time compute increases inference cost. Techniques like speculative decoding, KV-cache optimization, and batching become critical.
 - **→ [Evaluation & Benchmarks](../evaluation/llm-evaluation-frameworks.md)**: Measuring reasoning accuracy requires specific benchmarks (GSM8K, MATH, GPQA, AIME, Codeforces).
+- **→ [Attention Engineering](../inference-optimization/attention-engineering.md)**: FlashAttention and IO-aware attention kernels reduce the memory overhead of generating long reasoning chains.
+- **→ [Hardware-Aware Optimization](../inference-optimization/hardware-aware-optimization.md)**: Operator fusion and memory planning are critical for serving reasoning models that generate thousands of thinking tokens per query.
+- **→ [MCTS & Search](../../deep-learning/reinforcement-learning/mcts-and-search.md)**: Verifier-guided tree search over reasoning steps is MCTS applied to thought-space. The selection-expansion-simulation-backup loop maps directly to best-of-N and tree-of-thought search.
+- **→ [Latent Reasoning](latent-reasoning.md)**: Coconut-style continuous chain-of-thought explores whether reasoning can happen in hidden states instead of tokens, with different compute-per-thought and interpretability trade-offs.
 
 ## Knowledge Check
 

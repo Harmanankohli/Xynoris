@@ -78,6 +78,7 @@ The major neural network architectures that power modern AI. From CNNs for image
 **Pages:**
 
 - [CNNs](architectures/cnns.md) — Convolution, pooling, ResNet, EfficientNet, modern vision backbones
+- [Modern Vision Backbones](architectures/modern-vision-backbones.md) — ViT, ConvNeXt, hierarchical transformers, hybrid vision models
 - [RNNs, LSTMs, GRUs](architectures/rnns-lstms-grus.md) — Sequential processing, gating mechanisms, vanishing gradients
 - [Transformers](architectures/transformers.md) — Self-attention, positional encoding, encoder-decoder, decoder-only
 - [Attention Mechanisms](architectures/attention-mechanisms.md) — Dot-product, additive, multi-head, cross-attention, self-attention
@@ -97,6 +98,8 @@ The practical skills that separate research prototypes from production models. D
 - [Data Augmentation](training-practices/data-augmentation.md) — Image, text, and audio augmentation strategies
 - [Dropout & Regularization](training-practices/dropout-regularization.md) — Dropout, weight decay, early stopping, label smoothing
 - [Transfer Learning](training-practices/transfer-learning.md) — Pre-training, fine-tuning, feature extraction, domain adaptation
+- [Meta-Learning](training-practices/meta-learning.md) — Learning to learn, MAML, Reptile, few-shot adaptation
+- [Multi-Task Learning](training-practices/multi-task-learning.md) — Shared representations, task balancing, MMoE, gradient surgery
 - [Mixed Precision](training-practices/mixed-precision.md) — FP16, BF16, loss scaling, AMP
 - [Distributed Training](training-practices/distributed-training.md) — Data parallelism, model parallelism, FSDP, DeepSpeed
 

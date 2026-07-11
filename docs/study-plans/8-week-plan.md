@@ -94,11 +94,11 @@ Rate yourself (1-5) on each area before you begin. This helps you allocate extra
 
 | Day | Focus | Activities |
 |---|---|---|
-| **Mon** | CNNs | [CNNs](../deep-learning/architectures/cnns.md), practice designing a CNN architecture for image classification |
+| **Mon** | CNNs & Modern Vision | [CNNs](../deep-learning/architectures/cnns.md), [Modern Vision Backbones](../deep-learning/architectures/modern-vision-backbones.md), practice designing a CNN architecture for image classification |
 | **Tue** | Sequence Models | [RNNs, LSTMs, GRUs](../deep-learning/architectures/rnns-lstms-grus.md), practice explaining vanishing gradients and how LSTMs solve them |
 | **Wed** | Attention & Transformers | [Attention Mechanisms](../deep-learning/architectures/attention-mechanisms.md), [Transformers](../deep-learning/architectures/transformers.md), implement attention from scratch ([guide](../coding/implement-from-scratch/attention-mechanism.md)) |
 | **Thu** | Transformer Implementation | Implement a transformer block from scratch ([guide](../coding/implement-from-scratch/transformer-block.md)), [Graph Neural Networks](../deep-learning/architectures/graph-neural-networks.md) |
-| **Fri** | Generative Models | [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md), practice explaining the difference between autoencoders and VAEs |
+| **Fri** | Generative Models | [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md), [Modern Vision Backbones](../deep-learning/architectures/modern-vision-backbones.md), practice explaining the difference between autoencoders and VAEs |
 | **Sat** | Review & Practice | Review all deep learning topics, 4 LeetCode medium problems |
 
 **Week 4 Checkpoint:** Can you draw the transformer architecture from memory with all components labeled? Can you explain multi-head self-attention step by step? Can you compare CNNs, RNNs, and transformers for different input types?
@@ -134,10 +134,10 @@ Rate yourself (1-5) on each area before you begin. This helps you allocate extra
 | **Tue** | RLHF & Evaluation | [RLHF & DPO](../nlp/fine-tuning/rlhf-dpo.md), [Reasoning & RL](../genai/reasoning/index.md), [Perplexity](../nlp/evaluation/perplexity.md), [BLEU & ROUGE](../nlp/evaluation/bleu-rouge.md), [LLM as Judge](../nlp/evaluation/llm-as-judge.md) |
 | **Wed** | RAG — Fundamentals | [RAG Fundamentals](../genai/rag/rag-fundamentals.md), [Chunking Strategies](../genai/rag/chunking-strategies.md), [Embedding Models](../genai/rag/embedding-models.md) |
 | **Thu** | RAG — Advanced | [Vector Databases](../genai/rag/vector-databases.md), [Retrieval Strategies](../genai/rag/retrieval-strategies.md), [Reranking](../genai/rag/reranking.md), [Advanced RAG](../genai/rag/advanced-rag.md) |
-| **Fri** | Prompt Engineering & AI Engineering | [Prompting Techniques](../genai/prompt-engineering/prompting-techniques.md), [Chain of Thought](../genai/prompt-engineering/chain-of-thought.md), [Few-Shot Prompting](../genai/prompt-engineering/few-shot-prompting.md), [Prompt Security](../genai/prompt-engineering/prompt-security.md), [AI Engineering Overview](../genai/ai-engineering/index.md), [Data-Centric AI Overview](../ml-fundamentals/data-centric-ai/index.md) |
-| **Sat** | Agentic Systems & Safety | [Agent Architectures](../genai/agentic-systems/agent-architectures.md), [Tool Use](../genai/agentic-systems/tool-use.md), [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md), [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [LLM Security Overview](../genai/security/index.md), [Knowledge Distillation](../deep-learning/training-practices/knowledge-distillation.md), [Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md) |
+| **Fri** | Prompt & Context Engineering | [Prompting Techniques](../genai/prompt-engineering/prompting-techniques.md), [Chain of Thought](../genai/prompt-engineering/chain-of-thought.md), [Few-Shot Prompting](../genai/prompt-engineering/few-shot-prompting.md), [Prompt Security](../genai/prompt-engineering/prompt-security.md), [Context Engineering](../genai/context-engineering/index.md), [AI Engineering Overview](../genai/ai-engineering/index.md), [Data-Centric AI Overview](../ml-fundamentals/data-centric-ai/index.md) |
+| **Sat** | Agentic Systems, SLMs & Safety | [Agent Architectures](../genai/agentic-systems/agent-architectures.md), [Tool Use](../genai/agentic-systems/tool-use.md), [Multi-Agent Orchestration](../genai/agentic-systems/multi-agent-orchestration.md), [Small Language Models](../genai/inference-optimization/small-language-models.md), [Hallucination Detection](../genai/guardrails-safety/hallucination-detection.md), [Content Filtering](../genai/guardrails-safety/content-filtering.md), [LLM Security Overview](../genai/security/index.md), [Knowledge Distillation](../deep-learning/training-practices/knowledge-distillation.md), [Mechanistic Interpretability](../genai/llm-internals/mechanistic-interpretability.md) |
 
-**Week 6 Checkpoint:** Can you explain when to use RAG vs fine-tuning vs prompt engineering? Can you design a RAG pipeline end-to-end? Can you describe the RLHF training process?
+**Week 6 Checkpoint:** Can you explain when to use RAG vs fine-tuning vs prompt engineering? Can you design a RAG pipeline end-to-end? Can you describe the RLHF training process? When does a small language model make sense over a frontier API?
 
 ---
 

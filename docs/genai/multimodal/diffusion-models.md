@@ -238,6 +238,7 @@ def ddim_sample(model, shape, steps=50, eta=0.0, cfg_scale=7.5, cond=None):
 - **[Diffusion Sampler from Scratch](../../coding/genai-from-scratch/diffusion-sampler.md)** — Implement DDPM and DDIM sampling loops from scratch to build intuition.
 - **[Flow Matching & Rectified Flow](flow-matching.md)** — The paradigm that replaced DDPM as the default generative approach — deterministic velocity fields and 1-4 step sampling.
 - **[Flow Matching vs. Diffusion](../comparisons/flow-matching-vs-diffusion.md)** — Side-by-side comparison of training objectives, sampling speed, and when to use each.
+- **[3D & Spatial AI](3d-and-spatial-ai.md)** — Diffusion extends to 3D generation (DreamFusion, 3D Gaussian Splatting) for spatial content creation.
 
 ## Knowledge Check
 

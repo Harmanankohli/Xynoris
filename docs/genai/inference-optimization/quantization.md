@@ -262,6 +262,8 @@ output = llm("Explain quantization:", max_tokens=256)
 - **[Serving Frameworks](serving-frameworks.md)**: vLLM, TGI, and TensorRT-LLM all support quantized models natively. Framework choice determines which quantization formats are compatible.
 - **[Cost Optimization](cost-optimization.md)**: Quantization is the primary lever for fitting larger models on cheaper hardware, directly impacting serving cost.
 - **[Model Parallelism](model-parallelism.md)**: Quantization and parallelism are complementary — quantize to fit on fewer GPUs, or use parallelism when quantization alone isn't enough.
+- **[Hardware-Aware Optimization](hardware-aware-optimization.md)**: Quantization interacts with hardware-specific optimization — different GPU architectures handle INT4, INT8, and FP8 differently.
+- **[Attention Engineering](attention-engineering.md)**: INT8 quantization of attention computation (SageAttention) is specialized for inference, trading precision for throughput on the attention bottleneck.
 - **Company interview relevance**: Quantization is a core topic at [Apple](../../company-guides/apple.md) (on-device INT4/INT8 for Neural Engine) and [NVIDIA](../../company-guides/nvidia.md) (FP8 on H100, TensorRT-LLM). See each guide for company-specific quantization interview questions.
 
 ## Knowledge Check

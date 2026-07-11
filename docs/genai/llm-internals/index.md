@@ -82,3 +82,7 @@ If you can't answer 3+ of these confidently, start from the beginning and read i
 - [Decoding Strategies](decoding-strategies.md) — Greedy, beam search, top-k/p, speculative decoding
 - [Context Windows](context-windows.md) — Sliding window, sparse attention, long-context architectures
 - [Mixture of Experts](mixture-of-experts.md) — MoE architecture, routing, load balancing
+- [State Space Models](state-space-models.md) — Mamba, S4, selective SSM, hardware-aware parallel scan
+- [Efficient Transformers](efficient-transformers.md) — Sparse attention, FMMHA, Reformer, Longformer
+- [Diffusion Language Models](diffusion-language-models.md) — Masked diffusion, MDM, D3PM, SSD-LM, autoregressive equivalence
+- [Hybrid Architectures](hybrid-architectures.md) — MoE routing, grouped GEMM, expert parallelism, load balancing

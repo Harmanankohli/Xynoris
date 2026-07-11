@@ -156,6 +156,8 @@ flowchart TB
 | [Forecasting & Planning](forecasting-and-planning/index.md) | 6 | Logistics/marketplace companies |
 | [Marketplace & Matching](marketplace-and-matching/index.md) | 5 | Uber, Airbnb, LinkedIn |
 | [Health & Science](health-and-science/index.md) | 4 | Healthcare/biotech ML |
+| [Generative Recommenders](recommendation-systems/generative-recommenders.md) | 1 | Generative models for next-gen recommendations |
+| [Deep Research System](genai-case-studies/deep-research-system.md) | 1 | Autonomous deep research agent system design |
 | [GenAI Case Studies](genai-case-studies/index.md) | 8 | LLM application design |
 | [GenAI Production Systems](genai-production-systems/index.md) | 9 | LLM infrastructure/platform |
 | [Infrastructure](infrastructure/index.md) | 13 | Cross-cutting production concerns |

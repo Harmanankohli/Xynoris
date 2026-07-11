@@ -430,6 +430,8 @@ RLVR doesn't replace RLHF — they solve different problems. RLHF aligns the mod
 - **→ [Synthetic Data](../synthetic-data/index.md)**: RL-generated reasoning traces become synthetic training data for distillation and iterative SFT.
 - **→ [Reward Modeling Deep Dive](reward-modeling-deep-dive.md)**: The quality of RL training is bounded by the reward signal — deep dive into ORMs, PRMs, and automated supervision.
 - **→ [Process Reward Models](process-reward-models.md)**: Step-level verification for reasoning — PRM architectures, training, and deployment with MCTS and beam search.
+- **→ [Agent Evaluation](../evaluation/agent-evaluation.md)**: Evaluating RL-trained reasoning agents requires trajectory-level metrics beyond simple answer accuracy.
+- **→ [Multi-Agent Orchestration](../agentic-systems/multi-agent-orchestration.md)**: RL-trained reasoning models serve as the cognitive core for individual agents in multi-agent systems.
 
 ## Knowledge Check
 

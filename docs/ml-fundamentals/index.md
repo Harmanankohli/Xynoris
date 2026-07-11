@@ -26,6 +26,7 @@ Every ML interview — whether at a startup or FAANG — starts here. System des
 - [ML Fairness & Bias](fairness-and-bias.md) — Fairness definitions, bias sources, mitigation strategies
 - [Active Learning & Weak Supervision](active-learning-weak-supervision.md) — Label efficiency strategies
 - [Privacy-Preserving ML](privacy-preserving-ml.md) — Differential privacy, federated learning, secure computation
+- [Uncertainty Quantification](uncertainty-quantification.md) — Epistemic vs. aleatoric uncertainty, Bayesian methods, calibration
 
 ## Self-Assessment
 

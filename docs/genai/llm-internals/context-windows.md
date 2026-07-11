@@ -350,6 +350,7 @@ def evaluate_position_bias(model, tokenizer, fact: str, context_template: str, p
 - **→ [Mixture of Experts](mixture-of-experts.md)**: MoE doesn't directly affect context length, but combined with long context, it enables models that are both knowledge-rich (MoE) and context-rich (long window).
 - **→ [Cache-Augmented Generation](../rag/cache-augmented-generation.md)**: Long context as a RAG alternative — CAG preloads the corpus into the context window and skips retrieval entirely.
 - **→ [Long Context Engineering](../inference-optimization/long-context-engineering.md)**: Production engineering for million-token context — position encoding extensions, lost-in-the-middle mitigation, and infrastructure strategies.
+- **→ [Memory & State](../agentic-systems/memory-and-state.md)**: Agent memory architectures extend context management beyond the fixed window, using compaction, retrieval, and hierarchical storage.
 
 ## Knowledge Check
 

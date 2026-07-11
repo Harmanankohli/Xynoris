@@ -630,6 +630,7 @@ logits, kv_cache = chunked_prefill(model, long_prompt, chunk_size=16384)
 - **→ [Disaggregated Serving](disaggregated-serving.md)**: Separating prefill (encoding) and decode (generation) onto different GPUs is the architectural solution to long-context head-of-line blocking.
 - **→ [Context Windows](../llm-internals/context-windows.md)**: The conceptual foundation — what determines context window size, position encoding basics, the sliding window overview.
 - **→ [Positional Encodings](../llm-internals/positional-encodings.md)**: RoPE, ALiBi, and the underlying math that YaRN, NTK, and PI modify for context extension.
+- **→ [Memory & State](../agentic-systems/memory-and-state.md)**: Context engineering and memory management converge — long context windows provide working memory, while agent memory systems provide persistent storage.
 
 ## Knowledge Check
 

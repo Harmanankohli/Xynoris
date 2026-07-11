@@ -138,6 +138,8 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [Transfer Learning](../deep-learning/training-practices/transfer-learning.md)
 - [ ] Theory: [Mixed Precision Training](../deep-learning/training-practices/mixed-precision.md)
 - [ ] Theory: [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md)
+- [ ] Theory: [State Space Models](../genai/llm-internals/state-space-models.md) — Mamba, S4, selective SSM
+- [ ] Theory: [Modern Vision Backbones](../deep-learning/architectures/modern-vision-backbones.md) — ViT, ConvNeXt, hybrid vision models
 - [ ] Practice: Implement a transformer block — [guide](../coding/implement-from-scratch/transformer-block.md)
 
 ### Day 13 — NLP Foundations
@@ -176,6 +178,7 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [Retrieval Strategies](../genai/rag/retrieval-strategies.md)
 - [ ] Theory: [Reranking](../genai/rag/reranking.md)
 - [ ] Theory: [Advanced RAG](../genai/rag/advanced-rag.md)
+- [ ] Theory: [Context Engineering](../genai/context-engineering/index.md) — context budgeting, compaction, agent harness
 - [ ] Theory: [Prompting Techniques](../genai/prompt-engineering/prompting-techniques.md)
 - [ ] Theory: [Chain of Thought](../genai/prompt-engineering/chain-of-thought.md)
 
@@ -252,6 +255,7 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 - [ ] Theory: [Reasoning & RL](../genai/reasoning/index.md) — overview of reasoning capabilities in LLMs
 - [ ] Coding: Implement [DPO/GRPO loss](../coding/genai-from-scratch/dpo-grpo-loss.md) from scratch
 - [ ] Coding: Implement [speculative decoding](../coding/genai-from-scratch/speculative-decoding.md)
+- [ ] Coding: Implement [Flash Attention / Triton kernel](../coding/genai-from-scratch/triton-softmax-kernel.md) — forward pass in Triton
 
 ### Day 25 — Remaining System Design Cases
 

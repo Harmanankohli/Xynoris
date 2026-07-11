@@ -43,10 +43,56 @@ One-page summaries you can review in 10-15 minutes each. Print them, bookmark th
 |-------------|------------|-------------|
 | **MLP** | Tabular data, simple function approximation | — |
 | **CNN** | Image data, spatial features | ResNet, EfficientNet, ConvNeXt |
+| **Modern Vision Backbones** | Vision tasks, replacing pure CNNs | ViT, DINOv2, SAM, Swin, ConvNeXt |
 | **RNN/LSTM/GRU** | Sequential data, time series | Largely replaced by Transformers |
 | **Transformer** | NLP, vision, multi-modal, everything | BERT (encoder), GPT (decoder), T5 (encoder-decoder) |
 | **GAN** | Image generation, data augmentation | StyleGAN, conditional GAN |
 | **Diffusion Models** | High-quality generation | DDPM, Stable Diffusion, DALL-E |
+| **Diffusion Language Models (dLLMs)** | Non-autoregressive text generation | LLaDA, Mercury, DiffusionGemma |
+| **State Space Models** | Sequence modeling with linear-time inference | Mamba, Mamba-2, selective SSMs |
+| **Hybrid SSM-Attention** | Long-context with attention quality | Jamba (attention-every-N + SSM) |
+
+### Meta-Learning & Multi-Task Learning
+
+| Approach | Key Idea | When to Use |
+|----------|----------|-------------|
+| **Meta-Learning (MAML)** | Learn initial weights that adapt quickly to new tasks via inner/outer loop | Few-shot learning, robotics adaptation, cold-start personalization |
+| **Prototypical Networks** | Learn a metric space where classification = nearest prototype distance | Few-shot classification |
+| **Multi-Task Learning (MMoE)** | Shared bottom with task-specific expert gates + attention | Multi-objective ranking (CTR + CVR), shared representation across tasks |
+| **PCGrad** | Project conflicting task gradients onto each other's normals | Mitigates negative transfer in multi-task optimization |
+
+### 3D & Spatial AI
+
+| Method | Key Idea | Trade-off |
+|--------|----------|-----------|
+| **NeRF** | Implicit neural density+color field, volume rendering | High quality but slow rendering (ray marching per pixel) |
+| **3D Gaussian Splatting** | Explicit 3D Gaussians, differentiable rasterization | Real-time rendering, lower memory, higher FPS |
+| **Score Distillation (SDS)** | Distill 2D diffusion prior into 3D representation | Text/image-to-3D generation, no 3D data needed |
+
+### Safety & Privacy
+
+| Technique | What It Does | Caveat |
+|-----------|-------------|--------|
+| **Text Watermarking** | Bias logits toward green/red token lists, detect via z-test | Fragile under paraphrase/translation attacks |
+| **C2PA Provenance** | Cryptographic content credentials attached at generation | Requires ecosystem-wide adoption |
+| **Machine Unlearning (SISA)** | Shard training data, retrain from checkpoint of affected shard | Exact but expensive; requires pre-planned sharding |
+| **Machine Unlearning (GA)** | Gradient ascent on forget-set data to erase influence | Approximate; no guarantee of complete forgetting |
+
+### Legacy / Classic ML Topics (cheat-sheet only — no dedicated page)
+
+| Topic | Key Idea | When Asked |
+|-------|----------|------------|
+| **AutoML / NAS** | Automated search over architectures and hyperparameters (DARTS, ENAS, Bayesian Optimization) | Decreasing in 2026; mention as historical context for learned optimization |
+| **HMM / EM Algorithm** | Hidden Markov Models with Baum-Welch (EM) for sequential latent-state inference | Rare; may appear in speech/bioinformatics legacy roles |
+
+### Uncertainty Quantification
+
+| Method | Type | Guarantee |
+|--------|------|-----------|
+| **Softmax confidence** | Heuristic | Not calibrated — models are often overconfident |
+| **Temperature scaling** | Calibration | Improves probability alignment |
+| **MC Dropout** | Approximate Bayesian | Epistemic uncertainty estimate |
+| **Conformal Prediction** | Distribution-free | Finite-sample coverage guarantee (1-α) — no distributional assumptions |
 
 ---
 

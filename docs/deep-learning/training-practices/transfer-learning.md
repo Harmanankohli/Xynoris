@@ -255,6 +255,8 @@ def select_finetuning_strategy(target_size, source_size):
 - **Next:** [Distributed Training](./distributed-training.md), [Mixed Precision Training](./mixed-precision.md)
 - **Related (research frontier):** [Transfer Learning Theory](transfer-learning-theory.md) — deep dive into negative transfer, domain adaptation, and the foundation model adaptation continuum.
 - **Related (research frontier):** [Continual Learning](continual-learning.md) — learning new tasks without forgetting, critical for production LLMs and AI agents.
+- **Related:** [Meta-Learning](meta-learning.md) — learning to learn, where transfer happens at the algorithm level (learning a learning procedure) rather than at the feature level.
+- **Related:** [Multi-Task Learning](multi-task-learning.md) — simultaneous transfer across multiple related tasks, sharing representations through shared bottoms or expert networks.
 
 ## References
 

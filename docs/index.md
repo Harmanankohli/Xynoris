@@ -112,7 +112,7 @@ A comprehensive, open-source study platform covering everything you need to ace 
 - **120+** concepts explained with intuition, math, and code
 - **200+** interview questions with detailed answers
 - **8** ML system design case studies with architecture diagrams
-- **9** company-specific interview guides
+- **28** company-specific interview guides
 - **Interactive** quizzes and flashcards for self-assessment
 
 ---

@@ -320,6 +320,7 @@ class DiffusionPolicy(nn.Module):
 - **→ [Video Generation & World Models](video-generation-world-models.md)**: World models generate synthetic training data for VLA models via action-conditioned video prediction.
 - **→ [Agent Architectures](../agentic-systems/agent-architectures.md)**: VLA models are agents that act in the physical world; the same planning and memory concepts apply.
 - **→ [Computer-Use Agents](../agentic-systems/computer-use-agents.md)**: Computer-use agents and VLA models both map perception to actions, but in different domains (GUI vs physical).
+- **→ [Agent Architectures](../agentic-systems/agent-architectures.md)**: VLA models are agents that act in the physical world; the same planning, memory, and tool-use concepts apply.
 
 ## Knowledge Check
 

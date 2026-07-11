@@ -74,6 +74,7 @@ Each layer of the stack addresses a different bottleneck:
 | 4 | [Serving Frameworks](serving-frameworks.md) | Production infrastructure comparison |
 | 5 | [GPU Memory Management](gpu-memory-management.md) | Budget and plan GPU resources |
 | 6 | [Cost Optimization](cost-optimization.md) | Reduce spend at the application layer |
+| 7 | [Small Language Models](small-language-models.md) | Efficient model deployment, edge inference, distillation |
 
 ## Pages in This Section
 
@@ -83,3 +84,5 @@ Each layer of the stack addresses a different bottleneck:
 - [Serving Frameworks](serving-frameworks.md) — vLLM, TGI, TensorRT-LLM, Ollama, SGLang
 - [GPU Memory Management](gpu-memory-management.md) — Memory budgeting, roofline model, GPU comparison
 - [Cost Optimization](cost-optimization.md) — Token economics, caching, routing, distillation
+- [Small Language Models](small-language-models.md) — Efficient models for edge deployment, distillation, and domain-specific use cases
+- [MoE Offloading & Expert Streaming](moe-inference-offloading.md) — Running MoE models on consumer hardware via expert weight streaming from disk

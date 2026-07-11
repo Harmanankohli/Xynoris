@@ -88,6 +88,7 @@ Then proceed through the pages in this order for a progressive deepening of know
 | 5 | [Feed Ranking](feed-ranking.md) | Full pipeline in action (social media feed) |
 | 6 | [Sequential Recommendations](sequential-recommendations.md) | Session-based models (SASRec, BERT4Rec) |
 | 7 | [Cold-Start Strategies](cold-start-strategies.md) | Handling new users and items |
+| 8 | [Generative Recommenders](generative-recommenders.md) | Generative models (TIGER, ActionToken) for retrieval |
 
 ## Reference Case Study
 

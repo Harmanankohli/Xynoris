@@ -80,6 +80,10 @@ This section covers the theory and practice of reasoning models:
 
 3. **[Reasoning Distillation](reasoning-distillation.md)** — Compressing reasoning ability into smaller models via SFT on teacher traces. The R1-distill approach.
 
+4. **[Agentic Reasoning](agentic-rl.md)** — Using RL to train agents for tool use, code execution, and multi-step planning in open-ended environments.
+
+5. **[Latent Reasoning](latent-reasoning.md)** — Reasoning in continuous latent space without generating intermediate tokens, enabling faster and more efficient inference.
+
 ## Who Asks This
 
 - **ML Engineers**: "How do I add reasoning to my production model?" — needs to understand test-time compute trade-offs and distillation.
@@ -115,5 +119,7 @@ graph TD
 - **→ [Test-Time Compute](test-time-compute.md)**: The "how" — specific techniques for spending inference compute wisely.
 - **→ [Reasoning RL](reasoning-rl.md)**: The "training recipe" — how to build reasoning models from scratch.
 - **→ [Reasoning Distillation](reasoning-distillation.md)**: The "compression" — how to get reasoning into smaller models.
+- **→ [Agentic Reasoning](agentic-rl.md)**: RL for agentic behavior — tool use, code execution, multi-step planning.
+- **→ [Latent Reasoning](latent-reasoning.md)**: Reasoning without intermediate tokens — faster and more efficient.
 - **→ [RLHF & Alignment](../post-training/preference-optimization-advanced.md)**: Reasoning RL builds on the same RL infrastructure used for alignment.
 - **→ [Prompt Engineering](../prompt-engineering/prompting-techniques.md)**: Chain-of-thought prompting is the zero-training baseline for reasoning.

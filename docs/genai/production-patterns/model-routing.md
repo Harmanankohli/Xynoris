@@ -354,6 +354,8 @@ A: Run the router on a labeled dataset where you know the optimal model for each
 - **Streaming Architecture**: Route before streaming starts. Streaming + routing means committing to a model before seeing output quality.
 - **Inference Optimization**: Routing to smaller models is the biggest inference optimization. A 3B model handling 70% of queries beats optimizing the 70B model's throughput.
 - **→ [Agentic RAG Production](agentic-rag-production.md)**: Model routing applied to RAG agents — small models for query rewriting and retrieval grading, large models only for final generation.
+- **→ [Cost Optimization](../inference-optimization/cost-optimization.md)**: Routing to smaller models is the single highest-ROI cost optimization — track per-model costs to tune routing policies.
+- **→ [Small Language Models](../inference-optimization/small-language-models.md)**: The models that make routing viable — compact, efficient, and increasingly capable for high-volume simple tasks.
 
 ## Knowledge Check
 

@@ -219,6 +219,8 @@ Use LLM-generated examples (LLM-as-judge). Have the model generate candidate exa
 - **Retrieval-Augmented Generation (RAG)**: RAG systems are essentially dynamic few-shot systems where examples (documents) are retrieved at query time from a knowledge base rather than hardcoded in the prompt.
 - **In-Context Learning Theory**: The theoretical foundation for why few-shot works. Key papers: Garg et al. (2022) showed transformers can learn linear functions in-context; Akyürek et al. (2023) showed attention heads implement gradient descent implicitly.
 - **Embeddings and Vector Search**: The infrastructure layer that powers production few-shot systems. Similarity-based example selection requires fast nearest-neighbor search over embedding spaces.
+- **→ [Context Engineering](../context-engineering/index.md)**: Few-shot selection strategies intersect with context budgeting — choosing the right examples under token constraints.
+- **→ [Memory & State](../agentic-systems/memory-and-state.md)**: Dynamic example selection mirrors agent memory retrieval patterns, where past interactions serve as few-shot demonstrations for future turns.
 
 ## Knowledge Check
 

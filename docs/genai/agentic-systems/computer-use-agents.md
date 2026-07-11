@@ -344,6 +344,8 @@ class SandboxedEnvironment:
 - **→ [Vision-Language Models](../multimodal/vision-language-models.md)**: The VLM backbone provides the visual understanding that powers screenshot-based perception.
 - **→ [Agent Evaluation](../evaluation/agent-evaluation.md)**: OSWorld and WebArena are the primary benchmarks; trajectory evaluation methods apply directly.
 - **→ [VLA & Robotics](../multimodal/vla-robotics-foundation-models.md)**: Both computer-use agents and VLA models map perception to actions, but in different domains (GUI vs physical world).
+- **→ [Multi-Agent Orchestration](multi-agent-orchestration.md)**: Computer-use agents can be composed into multi-agent systems where different agents handle different applications or tasks.
+- **→ [Deep Research Agents](deep-research-agents.md)**: Deep research agents extend computer-use to the research workflow — search, read, synthesize. They share the grounding and context management challenges but add iterative query refinement and citation synthesis.
 
 ## Knowledge Check
 

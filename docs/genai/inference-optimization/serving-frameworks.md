@@ -135,6 +135,8 @@ The Docker of local LLM deployment:
 - **Model registry**: Pull models like Docker images (`ollama pull llama3`)
 - **API compatible**: OpenAI-compatible API on `localhost:11434`
 
+Beyond general frameworks, single-model specialist engines exist for specific model families. **Colibri** is a pure-C, zero-dependency engine purpose-built for GLM-5.2-class MoE models. It keeps dense layers in RAM and streams expert weights from NVMe on demand, running 700B+ models on consumer hardware with ~25 GB RAM. See [MoE Offloading & Expert Streaming](moe-inference-offloading.md) for a detailed treatment of the approach.
+
 ```bash
 ollama run llama3:70b --num-gpu 80
 # or via API

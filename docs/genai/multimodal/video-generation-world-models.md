@@ -286,6 +286,8 @@ print(f"Trajectory shape: {trajectory.shape}")  # (11, 1, 64)
 - **→ [Vision-Language Models](../multimodal/vision-language-models.md)**: CLIP/T5 provide text embeddings for conditioning video generation.
 - **→ [VLA & Robotics Foundation Models](vla-robotics-foundation-models.md)**: World models enable sim-to-real transfer for robotics by generating synthetic training data.
 - **→ [Agent Evaluation](../evaluation/agent-evaluation.md)**: Evaluating world models requires physics consistency benchmarks, similar to evaluating agents on trajectory quality.
+- **→ [Flow Matching](flow-matching.md)**: Flow matching offers deterministic 1-4 step sampling as an alternative to DDPM's iterative denoising for video generation.
+- **→ [3D & Spatial AI](3d-and-spatial-ai.md)**: Spatial understanding from 3D models informs video generation's handling of 3D scene consistency across frames.
 
 ## Knowledge Check
 

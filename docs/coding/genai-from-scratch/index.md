@@ -36,6 +36,7 @@ Coding rounds now ask candidates to implement BPE tokenizers, KV-cache, sampling
 | [Vector Search](vector-search.md) | LSH and HNSW approximate NN | Data structures, approximation algorithms |
 | [MCP Server](mcp-server.md) | MCP server with JSON-RPC over stdio | Protocol design, JSON-RPC, capability negotiation |
 | [A2A Server](a2a-server.md) | A2A agent server with SSE streaming | HTTP servers, state machines, SSE protocol |
+| [Flash Attention & Triton Kernel](triton-softmax-kernel.md) | Flash Attention forward pass in Triton | GPU programming, tiling, online softmax |
 
 ## Recommended Implementation Order
 

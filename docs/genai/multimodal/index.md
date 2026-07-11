@@ -42,6 +42,7 @@ graph TB
 - [Speech & Audio](speech-audio.md) — Whisper, TTS, audio tokens, voice AI
 - [Video Understanding](video-understanding.md) — Video LLMs, temporal reasoning, video generation
 - [Multimodal RAG](multimodal-rag.md) — Document retrieval, ColPali, visually-rich documents
+- [3D & Spatial AI](3d-and-spatial-ai.md) — NeRF, 3D Gaussian Splatting, spatial understanding, 3D generation
 
 ## Recommended Reading Order
 
@@ -53,3 +54,4 @@ graph TB
 | 4 | [Speech & Audio](speech-audio.md) | Independent modality, growing fast |
 | 5 | [Video Understanding](video-understanding.md) | Combines vision + temporal reasoning |
 | 6 | [Multimodal RAG](multimodal-rag.md) | Practical application combining all above |
+| 7 | [3D & Spatial AI](3d-and-spatial-ai.md) | 3D understanding and generation |

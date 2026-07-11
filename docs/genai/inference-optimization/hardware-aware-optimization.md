@@ -658,6 +658,8 @@ print(quantization_bandwidth_speedup(70, 16, 8, 3.35))
 - **[GPU Memory Management](gpu-memory-management.md)**: Memory planning and tensor placement decisions depend on GPU memory anatomy — HBM capacity, cache sizes, and the cost of CPU offload.
 - **[Serving Frameworks](serving-frameworks.md)**: Frameworks implement fusion, memory planning, and continuous batching. TensorRT-LLM is the most aggressive with kernel fusion; vLLM focuses on memory efficiency through PagedAttention.
 - **[Continuous Batching](continuous-batching.md)**: Batch size optimization interacts directly with continuous batching scheduling. The optimal batch size changes with every iteration as requests enter and leave.
+- **[Attention Engineering](attention-engineering.md)**: FlashAttention's tiling strategy is the canonical example of hardware-aware kernel design — operator fusion for the attention bottleneck.
+- **[MoE Offloading & Expert Streaming](moe-inference-offloading.md)**: Extends the memory hierarchy one level below HBM — expert weights live on NVMe and stream on demand. The bandwidth/capacity trade-offs from this page apply directly to the NVMe tier.
 
 ## Knowledge Check
 

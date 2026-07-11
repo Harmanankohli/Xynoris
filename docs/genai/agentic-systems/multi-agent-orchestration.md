@@ -322,6 +322,8 @@ A: Coordination failure. Agents can: (1) loop — A delegates to B, B delegates 
 - **MCP & A2A**: When agents run as separate services (not just functions in a graph), they need protocols like A2A for communication and MCP for tool access. For inter-system agent communication, see [A2A Deep Dive](a2a-deep-dive.md). For how MCP and A2A compose, see [MCP + A2A Integration](mcp-a2a-integration.md).
 - **LangGraph**: The dominant framework for multi-agent orchestration. Understanding its state graph model is essential for interviews.
 - **→ [Human-in-the-Loop](human-in-the-loop.md)**: Approval gates, escalation policies, and active learning for scenarios where multi-agent systems need human oversight.
+- **→ [Agent Evaluation](../evaluation/agent-evaluation.md)**: Evaluating multi-agent systems adds trajectory and coordination metrics beyond single-agent evaluation.
+- **→ [Reasoning RL](../reasoning/reasoning-rl.md)**: RL-trained reasoning models enable individual agents in multi-agent systems to plan and execute complex subtasks autonomously.
 
 ## Knowledge Check
 

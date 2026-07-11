@@ -191,6 +191,7 @@ nav:
       - ml-fundamentals/cross-validation.md
       - ml-fundamentals/hyperparameter-tuning.md
       - ml-fundamentals/probabilistic-foundations.md
+      - ml-fundamentals/uncertainty-quantification.md
       - Causal Inference:
         - ml-fundamentals/causal-inference/causal-inference-fundamentals.md
         - ml-fundamentals/causal-inference/uplift-modeling.md
@@ -226,6 +227,7 @@ nav:
       - deep-learning/optimization/batch-normalization.md
     - Architectures:
       - deep-learning/architectures/cnns.md
+      - deep-learning/architectures/modern-vision-backbones.md
       - deep-learning/architectures/rnns-lstms-grus.md
       - deep-learning/architectures/transformers.md
       - deep-learning/architectures/attention-mechanisms.md
@@ -245,6 +247,8 @@ nav:
       - deep-learning/training-practices/self-supervised-learning.md
       - deep-learning/training-practices/continual-learning.md
       - deep-learning/training-practices/transfer-learning-theory.md
+      - deep-learning/training-practices/meta-learning.md
+      - deep-learning/training-practices/multi-task-learning.md
     - Model Compression:
       - deep-learning/model-compression/index.md
       - deep-learning/model-compression/pruning.md
@@ -263,6 +267,7 @@ nav:
       - deep-learning/reinforcement-learning/index.md
       - deep-learning/reinforcement-learning/rl-fundamentals.md
       - deep-learning/reinforcement-learning/policy-gradient-methods.md
+      - deep-learning/reinforcement-learning/mcts-and-search.md
       - deep-learning/reinforcement-learning/multi-armed-bandits.md
     - deep-learning/debugging-dl-models.md
     - NLP:
@@ -303,6 +308,10 @@ nav:
       - genai/llm-internals/mechanistic-interpretability.md
       - genai/llm-internals/test-time-training.md
       - genai/llm-internals/byte-level-models.md
+      - genai/llm-internals/diffusion-language-models.md
+      - genai/llm-internals/hybrid-architectures.md
+      - genai/llm-internals/state-space-models.md
+      - genai/llm-internals/efficient-transformers.md
     - Inference Optimization:
       - genai/inference-optimization/index.md
       - genai/inference-optimization/quantization.md
@@ -313,12 +322,14 @@ nav:
       - genai/inference-optimization/serving-frameworks.md
       - genai/inference-optimization/gpu-memory-management.md
       - genai/inference-optimization/cost-optimization.md
+      - genai/inference-optimization/small-language-models.md
       - genai/inference-optimization/long-context-engineering.md
       - genai/inference-optimization/attention-engineering.md
       - genai/inference-optimization/kv-cache-optimization.md
       - genai/inference-optimization/prefix-caching.md
       - genai/inference-optimization/inference-hardware-landscape.md
       - genai/inference-optimization/hardware-aware-optimization.md
+      - genai/inference-optimization/moe-inference-offloading.md
     - Pre-training:
       - genai/pretraining/index.md
       - genai/pretraining/pretraining-objectives.md
@@ -328,7 +339,9 @@ nav:
     - Reasoning & Test-Time Compute:
       - genai/reasoning/index.md
       - genai/reasoning/test-time-compute.md
+      - genai/reasoning/latent-reasoning.md
       - genai/reasoning/reasoning-rl.md
+      - genai/reasoning/agentic-rl.md
       - genai/reasoning/reasoning-distillation.md
       - genai/reasoning/reward-modeling-deep-dive.md
       - genai/reasoning/process-reward-models.md
@@ -345,6 +358,7 @@ nav:
       - genai/multimodal/speech-audio.md
       - genai/multimodal/video-understanding.md
       - genai/multimodal/video-generation-world-models.md
+      - genai/multimodal/3d-and-spatial-ai.md
       - genai/multimodal/vla-robotics-foundation-models.md
       - genai/multimodal/multimodal-rag.md
       - genai/multimodal/native-multimodal-models.md
@@ -379,11 +393,19 @@ nav:
       - Agents vs. Pipelines: genai/comparisons/agents-vs-pipelines.md
       - Flow Matching vs. Diffusion: genai/comparisons/flow-matching-vs-diffusion.md
       - Native vs. Modular Multimodal: genai/comparisons/native-vs-modular-multimodal.md
+      - Prompt vs. Context Engineering: genai/comparisons/prompt-vs-context-engineering.md
+      - Autoregressive vs. Diffusion LMs: genai/comparisons/autoregressive-vs-diffusion-lms.md
     - Prompt Engineering:
       - genai/prompt-engineering/prompting-techniques.md
       - genai/prompt-engineering/chain-of-thought.md
       - genai/prompt-engineering/few-shot-prompting.md
       - genai/prompt-engineering/prompt-security.md
+    - Context Engineering:
+      - genai/context-engineering/index.md
+      - genai/context-engineering/context-budgeting.md
+      - genai/context-engineering/context-rot.md
+      - genai/context-engineering/compaction-and-memory.md
+      - genai/context-engineering/agent-harness-engineering.md
     - Agentic Systems:
       - genai/agentic-systems/tool-use.md
       - genai/agentic-systems/agent-architectures.md
@@ -396,6 +418,7 @@ nav:
       - genai/agentic-systems/memory-architectures.md
       - genai/agentic-systems/memory-frameworks.md
       - genai/agentic-systems/computer-use-agents.md
+      - genai/agentic-systems/deep-research-agents.md
       - genai/agentic-systems/coding-agents.md
       - genai/agentic-systems/reflection-patterns.md
       - genai/agentic-systems/human-in-the-loop.md
@@ -428,6 +451,8 @@ nav:
       - genai/guardrails-safety/red-teaming.md
       - genai/guardrails-safety/bias-fairness.md
       - genai/guardrails-safety/copyright-data-governance.md
+      - genai/guardrails-safety/watermarking-and-content-detection.md
+      - genai/guardrails-safety/machine-unlearning.md
       - genai/guardrails-safety/regulation-compliance.md
     - LLM Security:
       - genai/security/index.md
@@ -482,6 +507,7 @@ nav:
       - ml-system-design/recommendation-systems/two-tower-models.md
       - ml-system-design/recommendation-systems/multi-objective-ranking.md
       - ml-system-design/recommendation-systems/sequential-recommendations.md
+      - ml-system-design/recommendation-systems/generative-recommenders.md
       - ml-system-design/recommendation-systems/cold-start-strategies.md
       - ml-system-design/recommendation-systems/feed-ranking.md
       - ml-system-design/recommendation-systems/bandits-and-exploration.md
@@ -545,6 +571,8 @@ nav:
       - ml-system-design/genai-case-studies/llm-gateway.md
       - ml-system-design/genai-case-studies/code-generation-system.md
       - ml-system-design/genai-case-studies/ai-agent-platform.md
+      - ml-system-design/genai-case-studies/personal-ai-assistant.md
+      - ml-system-design/genai-case-studies/deep-research-system.md
       - ml-system-design/genai-case-studies/content-generation-pipeline.md
       - ml-system-design/genai-case-studies/voice-ai-assistant.md
       - ml-system-design/genai-case-studies/document-understanding.md
@@ -651,6 +679,7 @@ nav:
       - coding/genai-from-scratch/flow-matching-sampler.md
       - coding/genai-from-scratch/byte-level-encoder.md
       - coding/genai-from-scratch/paged-attention.md
+      - coding/genai-from-scratch/triton-softmax-kernel.md
       - coding/genai-from-scratch/process-reward-model.md
     - DSA Patterns:
       - coding/dsa-patterns/index.md

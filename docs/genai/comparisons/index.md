@@ -18,6 +18,8 @@ GenAI is full of false dichotomies. These comparison pages don't explain concept
 - [RAG vs. Fine-Tuning](rag-vs-fine-tuning.md) — When to retrieve external knowledge vs. when to modify the model's behavior. The most common GenAI architecture decision.
 - [Open vs. Closed Models](open-vs-closed-models.md) — When to use API providers (GPT-4, Claude) vs. self-hosted open-weight models (Llama, Mistral). Includes cost crossover analysis.
 - [Agents vs. Pipelines](agents-vs-pipelines.md) — When to build deterministic workflows vs. autonomous LLM-driven systems. Reliability vs. flexibility trade-offs.
+- [Autoregressive vs. Diffusion LMs](autoregressive-vs-diffusion-lms.md) — Comparing autoregressive (GPT-style) and diffusion-based (MDM, D3PM) language model architectures.
+- [Prompt vs. Context Engineering](prompt-vs-context-engineering.md) — When to engineer prompts vs. when to engineer the context window and retrieval strategy.
 
 ## How to Use These Pages
 

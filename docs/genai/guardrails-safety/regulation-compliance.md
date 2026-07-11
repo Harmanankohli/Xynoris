@@ -358,6 +358,7 @@ class ImpactAssessment:
 - **[Red Teaming](red-teaming.md)**: Adversarial testing is an EU AI Act requirement for high-impact GPAI models. Red team findings feed into risk assessments and incident reports.
 - **[Bias and Fairness](bias-fairness.md)**: Fairness assessments are part of NIST AI RMF's "Measure" function and EU AI Act's high-risk requirements. Bias evaluation results belong in model cards.
 - **[Content Filtering](content-filtering.md)**: Content filtering is a technical mitigation measure that demonstrates compliance with safety requirements. Document filter policies and effectiveness.
+- **[Copyright & Data Governance](copyright-data-governance.md)**: Training data transparency and copyright compliance are core EU AI Act requirements for GPAI models — the copyright page covers the legal analysis behind these obligations.
 
 ## Knowledge Check
 

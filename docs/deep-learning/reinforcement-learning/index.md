@@ -66,6 +66,7 @@ graph TD
 | [RL Fundamentals](rl-fundamentals.md) | MDPs, value functions, Q-learning, SARSA, DQN | High — conceptual questions at every level |
 | [Policy Gradient Methods](policy-gradient-methods.md) | REINFORCE, actor-critic, PPO, RLHF bridge | Medium — senior/Staff+ roles, LLM-adjacent teams |
 | [Multi-Armed Bandits](multi-armed-bandits.md) | Explore/exploit, UCB, Thompson sampling, contextual bandits | Very high — recsys, ads, growth teams |
+| [MCTS & Search](mcts-and-search.md) | Monte Carlo tree search, AlphaZero, search augmentation | Medium — reasoning, game-playing, planning roles |
 
 ## Honest Scoping
 

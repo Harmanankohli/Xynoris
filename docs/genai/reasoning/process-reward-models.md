@@ -508,6 +508,7 @@ if __name__ == "__main__":
 - **→ [Test-Time Compute](test-time-compute.md)**: PRMs are the enabler for advanced test-time compute scaling. Beam search with PRM and MCTS with PRM are the two dominant verifier-guided search strategies described in that page.
 - **→ [RLHF & DPO](../../nlp/fine-tuning/rlhf-dpo.md)**: PRM training extends the RLHF reward modeling paradigm to step-level supervision. DPO's preference optimization can also be applied at the step level (step-level DPO).
 - **→ [Reasoning Distillation](reasoning-distillation.md)**: PRMs can filter training data for distillation — only keep reasoning chains where every step scores above a confidence threshold.
+- **→ [Agent Evaluation](../evaluation/agent-evaluation.md)**: PRM-guided search evaluation connects to trajectory-level agent evaluation — both require step-level quality assessment beyond outcome metrics.
 
 ## Sources
 

@@ -282,7 +282,7 @@ for batch in dataloader:
 ## Common Follow-Up Questions
 
 1. **Can you combine TP, PP, and DP?** — Yes, this is standard "3D parallelism." TP within a node, PP across nodes, DP across node groups. The product of all degrees equals total GPU count.
-2. **What about expert parallelism for MoE models?** — MoE models add a fourth dimension: experts are sharded across GPUs (EP). Each token routes to 1-2 experts on specific GPUs via AllToAll communication. TP is typically reduced or eliminated for MoE layers.
+2. **What about expert parallelism for MoE models?** — MoE models add a fourth dimension: experts are sharded across GPUs (EP). Each token routes to 1-2 experts on specific GPUs via AllToAll communication. TP is typically reduced or eliminated for MoE layers. For the single-machine counterpart — paging experts from disk — see [MoE Offloading & Expert Streaming](moe-inference-offloading.md).
 3. **How does context parallelism work?** — For very long sequences (>128K tokens), the sequence dimension is split across GPUs. Each GPU processes a chunk of the sequence, and Ring Attention or similar protocols exchange KV blocks. This is orthogonal to TP/PP.
 4. **Why not always use ZeRO-3?** — Communication overhead. AllGather per layer adds latency. For inference (where you don't need gradients), simple model-parallel sharding or quantization is more efficient.
 
