@@ -125,3 +125,7 @@ def can_partition(nums: list[int]) -> bool:
 **Time:** O(n · target) | **Space:** O(target)
 
 **Key technique:** Iterate `j` in reverse to ensure each element is used at most once (0/1 knapsack).
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the key pattern for sequence DP problems (longest increasing subsequence, longest common subsequence)?", "options": ["They always use O(n²) space", "Sequence DP typically uses dp[i] to represent the best solution ending at or including element i, building solutions by considering previous elements", "Greedy always works better", "They require 2D arrays"], "correct": 1, "explanation": "Sequence DP pattern: (1) dp[i] represents the best solution (longest, maximum, count) ending at or including index i, (2) to compute dp[i], consider all previous indices j < i and check if element i can extend the solution at j, (3) longest increasing subsequence - dp[i] = max(dp[j] + 1) for all j where arr[j] < arr[i], (4) this is O(n²) but can be optimized to O(n log n) with binary search + patience sorting for LIS. The pattern: each element decides whether to extend a previous subsequence or start fresh. This differs from climbing stairs where you only look back 1-2 steps."}]'></div>

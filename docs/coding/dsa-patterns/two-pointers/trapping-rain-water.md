@@ -118,3 +118,7 @@ At position 5 (height 0): left_max=2, right_max=3, water = min(2,3) - 0 = 2
 ## ML Connection
 
 Histogram-based feature engineering: computing areas under curves, finding valleys in loss landscapes, analyzing activation distributions.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the key insight that makes trapping rain water solvable with two pointers in O(n) time?", "options": ["Using more memory", "Water trapped at position i depends on min(left_max, right_max) - by tracking max heights from both ends and moving the pointer with the smaller max, you can calculate water in one pass", "It requires dynamic programming", "Trapping rain water is not solvable in O(n)"], "correct": 1, "explanation": "The two-pointer solution relies on the insight that: (1) water trapped at index i is min(left_max, right_max) - height[i], where left_max is the tallest bar to the left and right_max is the tallest to the right, (2) by maintaining left and right pointers with their respective max heights, you can calculate water at the pointer with smaller max (because that side is the bottleneck), (3) move that pointer inward and update the water, repeating until pointers meet. This achieves O(n) time and O(1) space, versus the brute force O(n²) or the DP O(n) time + O(n) space approaches."}]'></div>

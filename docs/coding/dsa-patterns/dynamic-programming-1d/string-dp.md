@@ -120,3 +120,7 @@ def word_break(s: str, word_dict: list[str]) -> bool:
 **Time:** O(n² · L) where L = max word length | **Space:** O(n)
 
 **ML connection:** Tokenization as a word break problem — greedy BPE vs optimal segmentation.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How does DP apply to string problems like palindrome partitioning and word break?", "options": ["Strings cannot use DP", "String DP uses dp[i] to represent whether substring [0...i] satisfies the condition, checking all possible splits or extensions", "String problems always use recursion only", "DP does not work on strings"], "correct": 1, "explanation": "String DP pattern: (1) dp[i] represents whether substring s[0...i] satisfies the condition (is breakable, is palindromic), (2) word break - dp[i] = true if any j < i where dp[j] is true AND s[j+1...i] is in dictionary, checking all possible last-word splits, (3) palindrome partitioning - dp[i][j] stores if s[i...j] is palindrome, checking if s[i]==s[j] AND dp[i+1][j-1], (4) this is 1D or 2D DP depending on the problem. The pattern: try all possible splits or extensions of the string, using DP to avoid recomputing."}]'></div>

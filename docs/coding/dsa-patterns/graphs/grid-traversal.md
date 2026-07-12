@@ -182,3 +182,7 @@ def solve(board: list[list[str]]) -> None:
 **Time:** O(m·n) | **Space:** O(m·n)
 
 **Key insight:** "Not surrounded" = connected to the border. Work backwards — find what's safe, then capture everything else.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How are 2D grid traversal problems related to graph problems?", "options": ["They are unrelated", "A 2D grid is an implicit graph where each cell is a node and edges connect to adjacent cells (up/down/left/right) - grid DFS/BFS is graph traversal with implicit adjacency", "Grids are easier than graphs", "Grids cannot have cycles"], "correct": 1, "explanation": "Grids are implicit graphs: (1) each cell (r, c) is a node, (2) edges connect adjacent cells - typically 4-directional (up/down/left/right) or 8-directional (including diagonals), (3) traversal uses DFS/BFS with visited tracking (or mark grid cells as visited in-place), (4) same algorithms apply - number of islands is connected components, word search is backtracking with visited tracking, shortest path in grid is BFS. The pattern: `directions = [(0,1), (1,0), (0,-1), (-1,0)]; for dr, dc in directions: nr, nc = r+dr, c+dc; if valid: traverse(nr, nc)`. Grids make graph problems visual."}]'></div>

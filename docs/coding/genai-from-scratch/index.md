@@ -49,3 +49,7 @@ Coding rounds now ask candidates to implement BPE tokenizers, KV-cache, sampling
 7. **Vector Search** — independent, data structures focus
 8. **MCP Server** — protocol design, JSON-RPC, stdio transport
 9. **A2A Server** — HTTP servers, state machines, SSE streaming
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why implement GenAI components from scratch when production systems use libraries?", "options": ["It is required for all ML jobs", "Implementing from scratch (attention, transformers, tokenization) deepens understanding of how these components work, helps you debug issues in production, and demonstrates strong fundamentals in interviews", "Libraries are not reliable", "From-scratch coding is faster"], "correct": 1, "explanation": "From-scratch implementation serves multiple purposes: (1) deep understanding - you only truly understand attention after implementing it yourself, (2) interview signal - being able to code a transformer from scratch demonstrates you understand the architecture deeply, not just API calls, (3) debugging ability - when a production model fails, understanding the internals helps you diagnose (is this a tokenization issue? attention masking bug?), and (4) research enablement - modifying architectures requires understanding implementation details. Companies like Google, Meta, and OpenAI often ask candidates to implement transformer components from scratch in coding rounds."}]'></div>

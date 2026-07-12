@@ -229,3 +229,7 @@ New users and new marketplaces face bootstrapping challenges:
 - **Airbnb Engineering**: Airbnb Engineering & Data Science Blog (search ranking, pricing)
 - **Causal Inference**: Athey & Imbens, "The State of Applied Econometrics" (2017)
 - **Fairness in ML**: Hardt et al., "Equality of Opportunity in Supervised Learning" (2016)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the core challenge in marketplace and matching system design that differs from one-sided recommendation systems?", "options": ["They use different databases", "They must optimize for two-sided utility - matching supply and demand to satisfy both sides of the marketplace simultaneously, requiring constrained optimization and game-theoretic considerations", "They are simpler to build", "They do not need ML models"], "correct": 1, "explanation": "Marketplace systems are fundamentally two-sided - you must optimize for both supply (e.g., drivers, hosts, workers) and demand (e.g., riders, guests, employers). A greedy algorithm optimizing only for one side will fail - if you match all riders to the closest drivers without considering driver preferences or future demand, drivers may quit and supply collapses. This requires constrained optimization (ensuring supply is not exhausted), game-theoretic thinking (incentive alignment), and often real-time optimization as conditions change. One-sided recommendation systems only optimize for user satisfaction."}]'></div>

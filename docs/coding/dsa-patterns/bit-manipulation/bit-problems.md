@@ -148,3 +148,7 @@ def reverse(x: int) -> int:
 **Time:** O(log n) — number of digits | **Space:** O(1)
 
 **Common mistake:** Not checking for overflow before `result * 10`.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What are the essential bitwise operations and their common use cases in interview problems?", "options": ["Only AND and OR are used", "Essential ops: AND (&) for masking, OR (|) for setting, XOR (^) for toggling/finding unique, NOT (~) for flipping, left shift (<<) for multiplying by 2, right shift (>>) for dividing by 2", "Bit operations are not useful", "Higher-level operations are always better"], "correct": 1, "explanation": "Bitwise operations and uses: (1) AND (x & y) - masking, check if bit is set (x & (1<<i)), clear bit (x & ~(1<<i)), (2) OR (x | y) - set bit (x | (1<<i)), combine flags, (3) XOR (x ^ y) - toggle bit (x ^ (1<<i)), find unique element (a^a=0, a^0=a), swap without temp (a^=b; b^=a; a^=b), (4) NOT (~x) - flip all bits, (5) shifts - left shift (x << k) multiplies by 2^k, right shift (x >> k) divides by 2^k. Common patterns: XOR for cancellation (single number), AND for checking bits (power of two), shifts for powers of 2. These enable O(1) set operations and efficient algorithms."}]'></div>

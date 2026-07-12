@@ -104,3 +104,7 @@ def eval_rpn(tokens: list[str]) -> int:
 **Common mistake:** Operator order — `b` is popped first (right operand), then `a` (left operand). For subtraction and division, order matters: `a - b`, not `b - a`.
 
 **Note on division:** Python's `//` rounds toward negative infinity. For truncation toward zero, use `int(a / b)`.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the pattern for using a stack to solve bracket/parentheses matching problems?", "options": ["Push everything onto the stack", "For each opening bracket push onto stack; for each closing bracket pop and check if it matches the opener - if mismatch or stack empty, invalid", "Use arrays instead of stacks", "Counting brackets is sufficient"], "correct": 1, "explanation": "The bracket matching pattern is: (1) iterate through the string, (2) for opening brackets `(`, `[`, `{`, push onto stack (waiting for their matching closer), (3) for closing brackets `)`, `]`, `}`, pop from stack and check if it matches the opener - if stack is empty (no opener) or types mismatch (e.g., `[` popped but `)` encountered), return invalid, (4) after iterating, if stack is non-empty (unclosed openers), return invalid. This is LIFO - the most recent opening bracket must match the next closing bracket. The same pattern extends to HTML/XML tag matching and expression parsing."}]'></div>

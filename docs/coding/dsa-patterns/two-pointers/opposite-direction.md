@@ -135,3 +135,7 @@ def max_area(height: list[int]) -> int:
 **Time:** O(n) | **Space:** O(1)
 
 **Proof of correctness:** At each step, we've already found the best container using the shorter line (because we started with maximum width). Moving it inward is the only chance to find a taller line that compensates for the reduced width.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the key decision-making rule for opposite-direction two pointers?", "options": ["Always move both pointers", "Based on the current state (sum, area, comparison), decide which pointer to move to improve or maintain the solution - moving the pointer that limits progress", "Move pointers randomly", "Never move both pointers"], "correct": 1, "explanation": "Opposite-direction pointers require strategic movement: (1) evaluate the current state - in two sum, is sum too large or too small? in container with most water, which line is shorter?, (2) move the pointer that limits progress - if sum is too large, the right pointer (larger value) must move left; if the left line is shorter, it limits area so move it right to possibly find a taller line, and (3) do NOT move both pointers simultaneously unless the problem requires it. The pattern is: calculate → evaluate → move one pointer based on logic → repeat. Blindly moving both pointers breaks the invariant."}]'></div>

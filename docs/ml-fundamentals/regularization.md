@@ -47,7 +47,7 @@ For linear regression, the Ridge objective is:
 $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Ridge wants a model that both fits the data **‖Xw − y‖²** and keeps every weight small **λ‖w‖²**, balancing two goals at once. Its squared penalty **wⱼ²** gently squeezes each weight toward zero but never quite kills it — like a soft rubber band on every dial. The closed-form solution **w = (XᵀX + λI)⁻¹Xᵀy** is just ordinary least squares with a safety cushion **λI** added, so even perfectly correlated features no longer blow up the math.
+    Ridge closed-form solution. Dataset: n=100 samples, d=5 features. Design matrix X (100×5), target y (100×1). Unregularized OLS: w_OLS = (X^T X)^{-1} X^T y. Problem: X^T X might be singular (det ≈ 0) if features correlated. Example: feature 3 ≈ 2×feature 1 → X^T X = [[10, 0.5, 20, ...], [0.5, 8, 1, ...], [20, 1, 40, ...], ...] (row 3 ≈ 2×row 1). Det(X^T X) ≈ 0 → (X^T X)^{-1} undefined or numerically unstable (huge entries like ±10^8). Ridge fix: add λI = 0.1 × [[1,0,0,0,0], [0,1,0,0,0], ..., [0,0,0,0,1]]. New matrix: X^T X + λI = [[10.1, 0.5, 20, ...], [0.5, 8.1, 1, ...], [20, 1, 40.1, ...], ...]. Diagonal boost makes det > 0 → always invertible. Weights: w_ridge = (X^T X + 0.1I)^{-1} X^T y = [1.8, -3.2, 0.5, 2.1, -1.5] (smaller than w_OLS = [2.9, -18.3, 0.8, 15.2, -2.7]). All weights shrunk toward zero (squared penalty w_j²), but none exactly zero.
 
 **Closed-form solution**: $w = (X^TX + \lambda I)^{-1}X^Ty$
 
@@ -84,7 +84,7 @@ Combines L1 and L2:
 $$\Omega(w) = \alpha \|w\|_1 + (1 - \alpha) \|w\|_2^2$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    Elastic Net blends Lasso's flat tax **α‖w‖₁** with Ridge's rubber-band squeeze **(1−α)‖w‖₂²**. The knob **α** sets the recipe: at **α = 1** you get pure Lasso (sparse), at **α = 0** pure Ridge (no sparsity). In between, the L2 part keeps correlated features from fighting so they shrink together, while the L1 part still zeros out the truly irrelevant dials — the best of both worlds.
+    Elastic Net mixing L1 and L2. Features: f₁ and f₂ highly correlated (r=0.95), f₃ irrelevant. OLS: w = [8.3, -7.9, 0.5] (f₁ and f₂ fight, unstable). Lasso (α=1.0, λ=1.0): picks f₁ arbitrarily, drops f₂. Result: w_lasso = [3.2, 0.0, 0.0] (sparse, but lost f₂'s info). Ridge (α=0.0, λ=1.0): w_ridge = [2.1, 1.9, 0.3] (no sparsity, keeps weak f₃). Elastic Net (α=0.5, λ=1.0): penalty = 0.5×(|w₁|+|w₂|+|w₃|) + 0.5×(w₁²+w₂²+w₃²). L1 part (α=0.5) pushes toward sparsity. L2 part (1-α=0.5) groups correlated features. Result: w_elastic = [1.8, 1.6, 0.0] (f₁ and f₂ both kept with similar weights, f₃ zeroed). Best of both: grouped selection (correlated features shrink together) + sparsity (irrelevant features dropped). Tuning α: high α (→1.0) = more sparse, low α (→0.0) = more grouping.
 
 Where $\alpha \in [0, 1]$ controls the mix. $\alpha = 1$ is pure Lasso, $\alpha = 0$ is pure Ridge.
 
@@ -126,7 +126,7 @@ Where:
 $$\frac{\partial}{\partial w_j} L = 0 \implies w_j = \text{sign}(\hat{w}_j^{\text{OLS}}) \max(|\hat{w}_j^{\text{OLS}}| - \lambda, 0)$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
-    The intuition is that Lasso taxes each weight and then empties the ones that can't pay. Picture each weight as a bucket; the ordinary least-squares estimate **ŵⱼᴼᴸˢ** says how full it should be, but Lasso first notes its sign and subtracts a flat fee **λ** from the level. If the fee exceeds the water, the bucket drains to exactly zero **max(|ŵⱼᴼᴸˢ|−λ, 0)**; otherwise it keeps what remains, same sign. That soft-thresholding step is precisely why Lasso yields sparse solutions — tiny, unhelpful weights get emptied completely.
+    Soft-thresholding operator (Lasso's signature). Weight j=2: OLS estimate ŵ₂^OLS = 3.5 (unregularized). Lasso λ=1.5. Soft-threshold formula: w₂ = sign(3.5) × max(|3.5| - 1.5, 0) = (+1) × max(2.0, 0) = +2.0. Shrunk from 3.5 to 2.0 (penalty subtracted). Weight j=4: ŵ₄^OLS = 0.8. Soft-threshold: w₄ = sign(0.8) × max(0.8 - 1.5, 0) = (+1) × max(-0.7, 0) = (+1) × 0 = 0.0. Below threshold → zeroed out. Weight j=5: ŵ₅^OLS = -2.3. Soft-threshold: w₅ = sign(-2.3) × max(2.3 - 1.5, 0) = (-1) × max(0.8, 0) = -0.8. Shrunk from -2.3 to -0.8. Summary: strong weights (|ŵ^OLS| > λ) shrink but survive; weak weights (|ŵ^OLS| ≤ λ) zero out. This is coordinate descent update rule for Lasso. Compare Ridge (no zeros): w_j = ŵ_j^OLS / (1 + λ) (continuous shrinkage, no thresholding).
 
 This is the soft-thresholding operator — weights below $\lambda$ in magnitude are shrunk to exactly zero.
 

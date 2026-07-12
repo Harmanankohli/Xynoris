@@ -69,3 +69,7 @@ def kruskal(n, edges):
 
 - **Dijkstra with negative weights:** Dijkstra fails with negative edge weights — use Bellman-Ford instead
 - **Priority queue with stale entries:** Skip entries where `d > dist[u]` (already found shorter path)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What distinguishes advanced graph algorithms from basic BFS/DFS traversals?", "options": ["Advanced graphs are just larger", "Advanced algorithms solve optimization problems (shortest path with weights, minimum spanning tree, maximum flow) requiring priority queues, greedy strategies, or dynamic programming beyond simple traversal", "They are identical to basic traversals", "Advanced graphs are rarely tested"], "correct": 1, "explanation": "Advanced graph algorithms add optimization: (1) weighted shortest path - Dijkstra and Bellman-Ford find minimum-cost paths (not just any path like BFS), (2) minimum spanning tree - Prim and Kruskal find minimum-cost trees connecting all nodes, (3) maximum flow/matching - network flow problems optimize throughput, (4) these require priority queues (Dijkstra), greedy choices (Kruskal), or DP (Bellman-Ford). Basic BFS/DFS answer existence/connectivity; advanced algorithms optimize cost/weight/flow. They test deeper algorithmic thinking."}]'></div>

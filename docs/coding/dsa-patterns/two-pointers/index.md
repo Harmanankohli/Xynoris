@@ -68,3 +68,7 @@ Covered in [Linked List — Fast/Slow Pointers](../linked-list/fast-slow-pointer
 - **Forgetting to skip duplicates** in 3Sum — causes duplicate triplets
 - **Off-by-one:** `left < right` vs `left <= right` depends on the problem
 - **Not sorting first** when the input isn't guaranteed sorted
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When is the two-pointer technique applicable?", "options": ["Only for sorted arrays", "When you have a linear structure (array, linked list, string) and need to search pairs, subarrays, or subsequences - often reducing O(n²) nested loops to O(n) single pass", "Two pointers only work on small arrays", "Never use two pointers"], "correct": 1, "explanation": "Two pointers apply when: (1) you have a linear structure that supports indexing or traversal in two directions, (2) you are searching for pairs (two sum in sorted array), subarrays (container with most water), or subsequences (is subsequence), and (3) you can make progress by moving pointers based on conditions - if sum too large, move right pointer left; if too small, move left pointer right. This reduces O(n²) brute force (checking all pairs) to O(n) single pass. The pattern requires being able to make progress from both ends or with fast/slow pointers."}]'></div>

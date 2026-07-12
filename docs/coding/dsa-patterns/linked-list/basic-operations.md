@@ -136,3 +136,7 @@ def remove_nth_from_end(head: ListNode | None, n: int) -> ListNode | None:
 **Time:** O(n) single pass | **Space:** O(1)
 
 **Why dummy head?** Handles the edge case where we remove the first node (n == length of list).
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the most common mistake in linked list manipulation?", "options": ["Using the wrong variable name", "Losing references to nodes before relinking them - breaking the chain and causing nodes to become unreachable or creating null pointer errors", "Linked lists are too simple for mistakes", "Using recursion"], "correct": 1, "explanation": "The most common mistake is losing references: (1) when reversing, if you do `current.next = prev` before saving `next = current.next`, you lose the rest of the list, (2) when deleting, if you do `prev.next = current.next` without checking if current is null, you get null pointer errors, (3) when merging, failing to save a pointer before relinking breaks one of the lists. The pattern: always save next pointers BEFORE modifying them. Linked list manipulation requires careful sequencing - one wrong line breaks everything."}]'></div>

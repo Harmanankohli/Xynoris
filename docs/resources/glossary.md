@@ -407,3 +407,7 @@ Alphabetically sorted glossary of key terms used across the Xynoris site, with l
 ## X
 
 **XGBoost** — An optimized gradient boosting library known for speed and accuracy. See [Gradient Boosting Internals](../ml-fundamentals/supervised-learning/gradient-boosting-internals.md).
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why maintain an ML glossary when preparing for interviews?", "options": ["Glossaries are only for beginners", "A personal glossary helps you quickly review definitions before interviews, identify gaps in your knowledge, and ensure you can explain common terms clearly and accurately under pressure", "You can just look up terms during interviews", "Glossaries are not useful for senior roles"], "correct": 1, "explanation": "A personal glossary serves multiple purposes: (1) quick review - the night before an interview, review 50 definitions in 20 minutes rather than re-reading entire chapters, (2) gap identification - if you cannot write a clear 2-sentence definition of cross-entropy or you confuse precision and recall, you have found a gap, and (3) clarity under pressure - interviewers often start with Define [concept] - if you stumble on basic definitions, it signals weak fundamentals. Even senior engineers benefit from reviewing definitions to ensure they can explain concepts clearly without jargon."}]'></div>

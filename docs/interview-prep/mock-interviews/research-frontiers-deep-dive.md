@@ -426,3 +426,7 @@ User interaction
 - [Mixtral of Experts (Jiang et al., 2024)](https://arxiv.org/abs/2401.04088)
 - [Efficient Memory Management for LLM Serving with PagedAttention (Kwon et al., 2023)](https://arxiv.org/abs/2309.06180)
 - [Scaling on Scales (Zhai et al., 2024)](https://arxiv.org/abs/2403.17310)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What distinguishes research frontiers interviews from standard ML technical interviews?", "options": ["They are easier", "Research interviews test your ability to synthesize recent papers, identify open problems, critique methodologies, and propose novel directions - going beyond implementation to research thinking", "They only test paper memorization", "They do not require ML fundamentals"], "correct": 1, "explanation": "Research frontiers interviews test research thinking, not just engineering: (1) synthesizing recent papers (what is the key insight connecting 3 different approaches?), (2) identifying open problems (where are current methods failing?), (3) critiquing methodologies (what assumptions does this paper make that might not hold?), and (4) proposing novel directions (how would you extend this work?). These interviews assess whether you can drive research, not just implement existing techniques. They are common at research labs (Google Brain, Meta FAIR, OpenAI, Anthropic) and PhD-level roles."}]'></div>

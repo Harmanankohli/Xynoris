@@ -77,3 +77,7 @@ def decode(s: str) -> list[str]:
 **Common mistake:** Using a delimiter like `|` or `,` — breaks if the strings contain that character.
 
 **ML connection:** Serialization for distributed feature stores, tokenizer vocabulary encoding, storing embeddings metadata.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the key insight that distinguishes efficient array manipulation from brute force?", "options": ["Using more loops", "Recognizing when you can solve in a single pass with constant space, often by leveraging array properties (sorted order, index relationship, prefix sums) instead of nested loops", "Always using extra space", "Array manipulation does not need optimization"], "correct": 1, "explanation": "Efficient array manipulation relies on: (1) single-pass thinking - can I solve this with one pass instead of nested loops, often using hash maps or two pointers, (2) leveraging properties - if the array is sorted, binary search is O(log n) vs O(n); if you need subarray sums, prefix sums avoid O(n²) recalculation, (3) constant space when possible - many problems that seem to need O(n) space can be solved in O(1) with clever indexing or in-place modification, and (4) index mathematics - problems like product except self use index relationships to avoid division. Brute force uses nested loops; optimized solutions recognize structure."}]'></div>

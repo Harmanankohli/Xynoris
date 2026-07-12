@@ -142,3 +142,7 @@ def is_match(s: str, p: str) -> bool:
 **Time:** O(m·n) | **Space:** O(m·n)
 
 **Key insight:** `*` can match zero or more of the preceding character. Zero: `dp[i][j-2]`. More: if current chars match, `dp[i-1][j]` (stay at same `*` pattern).
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What makes advanced DP problems harder than basic DP?", "options": ["They use more memory", "Advanced DP requires complex state definitions (3D+ DP, bitmask DP for subsets), non-obvious recurrence relations, or combining DP with other techniques (DP + greedy, DP + graph)", "Advanced DP is unsolvable", "They just have larger inputs"], "correct": 1, "explanation": "Advanced DP adds complexity through: (1) higher dimensions - some problems need dp[i][j][k] or more (buy/sell stock with cooldown, 3-way LCS), (2) bitmask DP - use bitmask to represent subsets in O(2ⁿ) state space (traveling salesman, assignment problems), (3) state minimization - recognize that you can reduce state space (buy/sell stock seems to need many states but can be done with 2-4), (4) combining techniques - some problems need DP + monotonic deque (sliding window maximum), DP + binary search. Basic DP has clear states and recurrences; advanced DP requires creative state design and non-obvious optimizations."}]'></div>

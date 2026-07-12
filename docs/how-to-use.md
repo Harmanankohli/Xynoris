@@ -28,6 +28,20 @@ The sidebar on the left organizes all content into sections: Concepts, Study Pla
 
 Use the search bar at the top to find specific topics, algorithms, or concepts. Search indexes titles, content body, and tags. Typing "transformer" will surface attention mechanism explanations, transformer architecture deep dives, and related quiz questions.
 
+**Search Tips:**
+
+* Use specific terms: "BERT fine-tuning" vs "transformers"
+* Search by company: "google interview" or "#google"
+* Search by difficulty: "beginner gradient descent"
+* Use quotes for exact phrases: ""self-attention mechanism""
+
+**Keyboard Shortcuts:**
+
+* `/` or `S` — Focus search bar
+* `Esc` — Close search
+* `↑` `↓` — Navigate results
+* `Enter` — Open selected result
+
 ### Tags
 
 Every page includes tags at the bottom (e.g., `#deep-learning`, `#system-design`, `#google`). Click any tag to see all related content. This is useful when you want to study a specific domain across multiple content types — for example, viewing all transformer-related concepts, quizzes, and case studies together.
@@ -37,6 +51,14 @@ Every page includes tags at the bottom (e.g., `#deep-learning`, `#system-design`
 ### Active Recall
 
 Passive reading creates the illusion of knowledge. Instead, close the page and try to explain the concept aloud or write it from memory. Then check your answer. The flashcard system automates this — use it.
+
+**Example Study Session:**
+
+1. Read the attention mechanism concept page (15 min)
+2. Close the page and explain it to yourself or write it down (5 min)
+3. Check your explanation against the page — what did you miss?
+4. Do the associated quiz questions (10 min)
+5. Review tomorrow without looking at notes first
 
 ### Spaced Repetition
 
@@ -147,6 +169,56 @@ Content guidelines:
 - Be concise. Respect the reader's preparation time.
 
 If you find errors in existing content, open an issue or submit a fix. Accuracy is a shared responsibility.
+
+## Mobile & Responsive Usage
+
+Xynoris is fully optimized for mobile study:
+
+* **Navigation**: Tap the menu icon (☰) to access the sidebar on mobile
+* **Math Rendering**: Equations are responsive and scrollable on small screens
+* **Code Blocks**: Swipe horizontally to view long code lines
+* **Offline Access**: Enable your browser's offline mode to cache content for commute studying
+* **Dark Mode**: Automatically adapts to your system preferences
+
+!!! tip "Mobile Study Tips"
+    * Use portrait mode for reading concepts, landscape for code examples
+    * Pin frequently-used pages as browser bookmarks
+    * Use the "ELI5" math explanations (🧸 icon) for quick review on mobile
+
+## Troubleshooting
+
+### Common Issues
+
+**Math equations not rendering?**
+
+* Wait a few seconds for MathJax to load
+* Refresh the page if equations show as LaTeX code
+* Clear browser cache if issues persist
+
+**Search not working?**
+
+* Ensure JavaScript is enabled
+* Try closing and reopening the search with `/` key
+* Check your browser console for errors
+
+**Progress not saving?**
+
+* Progress is stored in browser localStorage
+* Don't use incognito/private browsing mode
+* Check that cookies/storage aren't blocked
+* Use the same browser consistently
+
+**Links broken or pages not loading?**
+
+* Check your internet connection
+* Try a hard refresh (Ctrl+Shift+R or Cmd+Shift+R)
+* Report persistent broken links via GitHub issues
+
+**Quiz answers not revealing?**
+
+* Click the expandable sections ("???") to reveal answers
+* Ensure JavaScript is enabled
+* Try refreshing the page
 
 ---
 

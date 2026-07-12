@@ -35,3 +35,7 @@ Operating on individual bits for O(1) space solutions. The XOR trick (`a ^ a = 0
 | "Count set bits" | Brian Kernighan's or `bin(n).count('1')` |
 | "No extra space" | Bit manipulation as O(1) storage |
 | "Power of 2" | `n & (n-1) == 0` |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why are bit manipulation problems considered high-signal in interviews despite being a small category?", "options": ["They are always easy", "Bit manipulation tests low-level understanding of binary representation and bitwise operators, revealing candidates who understand computer fundamentals beyond high-level abstractions", "Bit manipulation is not important", "They are only for systems programming roles"], "correct": 1, "explanation": "Bit manipulation signals: (1) low-level understanding - candidates who know how computers represent data in binary, not just abstract data structures, (2) efficiency - bit operations are O(1) and extremely fast, useful for optimization (bitmask DP, set operations), (3) problem-solving - bit problems require creative thinking (single number uses XOR, counting bits uses Brian Kernighan\'s algorithm), (4) these appear in systems programming, game development, embedded systems, and optimization problems. While a small category, they test fundamental CS knowledge and are common at companies with performance-critical systems."}]'></div>

@@ -84,3 +84,7 @@ flowchart LR
 | [Voice AI Assistant](voice-ai-assistant.md) | Real-time streaming ASR→LLM→TTS, turn-taking, barge-in |
 | [Document Understanding](document-understanding.md) | OCR+VLM hybrid extraction, schema validation, human-in-the-loop |
 | [Deep Research System](deep-research-system.md) | Autonomous research agent with multi-step planning, tool use, citation management |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How do GenAI case studies differ from traditional ML system design case studies?", "options": ["They use different programming languages", "GenAI case studies focus on LLM-specific patterns like RAG, prompt engineering, agent orchestration, and managing non-deterministic outputs, while traditional ML focuses on training pipelines and feature engineering", "GenAI is always simpler", "GenAI does not need evaluation"], "correct": 1, "explanation": "GenAI case studies emphasize LLM-specific challenges: (1) retrieval-augmented generation (RAG) for grounding responses in knowledge bases, (2) prompt engineering and chain-of-thought reasoning, (3) agent orchestration with tool use and multi-step planning, (4) managing non-deterministic outputs (same input can produce different outputs), and (5) cost management (token-based pricing). Traditional ML case studies emphasize labeled data pipelines, feature engineering, model training, and deterministic evaluation. The design patterns are fundamentally different."}]'></div>

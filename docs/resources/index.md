@@ -36,3 +36,7 @@ A curated collection of reference material, reading lists, and tools to accelera
 The biggest mistake in interview prep is collecting resources instead of using them. You don't need to read every paper or watch every video. Pick the resources that match your gaps, work through them actively (take notes, implement things, solve problems), and move on.
 
 The cheat sheets are your daily reference. Everything else is depth for when you need it.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How do the resources in this section differ from the main content pages?", "options": ["They are identical", "Resources provide quick-reference materials (glossaries, rapid-fire questions, external links, paper lists) for efficient review and gap-filling, while main content pages provide deep explanations and conceptual understanding", "Resources are for beginners only", "Main content is not important"], "correct": 1, "explanation": "The resources section provides quick-reference materials optimized for efficient review: (1) glossaries give 2-sentence definitions for fast pre-interview review, (2) rapid-fire question banks help you practice breadth and concise explanations, (3) external resource links point to papers, courses, and tools for deeper learning, and (4) paper lists identify must-read research. These complement main content pages, which provide deep conceptual explanations, derivations, and implementations. Use main content for learning, resources for review and gap-filling."}]'></div>

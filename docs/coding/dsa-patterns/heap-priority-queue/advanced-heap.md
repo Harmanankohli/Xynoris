@@ -129,3 +129,7 @@ class MedianFinder:
 **Key technique:** The max-heap (lower half) contains the smaller elements, the min-heap (upper half) contains the larger elements. The median is always at the tops of the two heaps.
 
 **ML connection:** Streaming median for real-time feature normalization, online statistics for anomaly detection.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How do you use two heaps to track the median of a data stream in O(1) time?", "options": ["It is impossible", "Maintain a max-heap for the lower half and a min-heap for the upper half, balancing sizes - the median is either the max-heap root (odd count) or average of both roots (even count)", "Use a single heap", "Sort the entire stream every time"], "correct": 1, "explanation": "Two-heap median tracking: (1) max-heap stores the smaller half of numbers (root is the largest of the small numbers), (2) min-heap stores the larger half (root is the smallest of the large numbers), (3) balance heaps so sizes differ by at most 1, (4) median is the middle element - if odd count, the root of the larger heap; if even count, average of both roots. Insert is O(log n) (add to heap, rebalance), median query is O(1). This beats O(n log n) full sort per insertion. The key: heaps give you access to the middle elements efficiently by splitting the data."}]'></div>

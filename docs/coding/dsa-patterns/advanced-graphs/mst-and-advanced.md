@@ -118,3 +118,7 @@ def alien_order(words: list[str]) -> str:
 **Edge cases:**
 - Cycle in ordering → return empty string
 - Prefix case: "abc" before "ab" is invalid (longer word can't come before its prefix)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is a Minimum Spanning Tree (MST) and when is it useful?", "options": ["MST is the shortest path tree", "An MST is a subset of edges that connects all nodes with minimum total weight, without cycles - useful for network design, clustering, and optimization problems requiring minimum-cost connectivity", "MST includes all edges", "MST is the same as shortest path"], "correct": 1, "explanation": "MST properties and uses: (1) an MST is a tree (V-1 edges, no cycles) that spans all V nodes with minimum total edge weight, (2) algorithms - Kruskal (sort edges, union-find to avoid cycles) and Prim (grow tree from one node using min-heap), both O(E log E) or O(E log V), (3) use cases - network cable routing (minimize cable cost while connecting all buildings), clustering (MST edges connect similar items), image segmentation, (4) interview problems - min cost to connect all points, optimize water distribution. MST ensures connectivity with minimum cost, whereas shortest path finds minimum cost between two specific nodes."}]'></div>

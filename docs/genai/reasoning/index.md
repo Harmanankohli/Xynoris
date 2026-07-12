@@ -123,3 +123,16 @@ graph TD
 - **→ [Latent Reasoning](latent-reasoning.md)**: Reasoning without intermediate tokens — faster and more efficient.
 - **→ [RLHF & Alignment](../post-training/preference-optimization-advanced.md)**: Reasoning RL builds on the same RL infrastructure used for alignment.
 - **→ [Prompt Engineering](../prompt-engineering/prompting-techniques.md)**: Chain-of-thought prompting is the zero-training baseline for reasoning.
+
+## Quick Navigation
+
+!!! tip "Where to Start"
+    **New to reasoning models?** Begin with [Test-Time Compute](test-time-compute.md) to understand the techniques, then [Reasoning RL](reasoning-rl.md) to learn training recipes.
+    
+    **Want to add reasoning to production?** Focus on [Test-Time Compute](test-time-compute.md) for inference strategies and [Reasoning Distillation](reasoning-distillation.md) for smaller models.
+    
+    **Interested in agents?** Jump to [Agentic RL](agentic-rl.md) for tool use and planning, then explore [Latent Reasoning](latent-reasoning.md) for efficiency.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the fundamental trade-off between train-time and test-time compute?", "options": ["Latency vs. throughput", "Model size and training cost vs. inference tokens per query", "Accuracy vs. cost", "Open-source vs. proprietary models"], "correct": 1, "explanation": "The core trade-off is between train-time compute (bigger model, more training FLOPs) and test-time compute (more inference tokens per query). A 7B model with 10× inference tokens can match a 70B model with 1× inference tokens on reasoning tasks — at a fraction of the training cost. This is the key insight behind reasoning models."}, {"question": "What distinguishes a reasoning model from a standard LLM with chain-of-thought prompting?", "options": ["Reasoning models are always larger", "Reasoning models are specifically trained via RL or distillation to generate effective reasoning steps, not just prompted to do so", "Reasoning models use different tokenizers", "Reasoning models can only solve math problems"], "correct": 1, "explanation": "Unlike few-shot CoT prompting, reasoning models are specifically trained (via RL with verifiable rewards like GRPO, or via distillation from teacher traces) to reason effectively. This training produces emergent behaviors like self-verification, backtracking, and strategic exploration that prompting alone cannot reliably induce."}, {"question": "According to the inference-time scaling principle, how does accuracy improve in reasoning models?", "options": ["By increasing model parameters", "By using higher temperature sampling", "By allowing more reasoning tokens (up to a ceiling) during inference", "By fine-tuning on more training data"], "correct": 2, "explanation": "Reasoning models exhibit inference-time scaling: accuracy improves as you allow more reasoning tokens during inference, up to a task-specific ceiling. This creates a variable-depth computation where each reasoning token is effectively an additional layer of processing. More tokens = more computation = better answers, until the model hits the limits of its knowledge or reasoning capability."}]'></div>

@@ -64,3 +64,7 @@ def longest_increasing_path(matrix: list[list[int]]) -> int:
 **Time:** O(m·n) — each cell computed once | **Space:** O(m·n)
 
 **Key insight:** No need for cycle detection — the strictly increasing condition guarantees a DAG (no cycles).
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the core pattern for grid DP problems (unique paths, minimum path sum)?", "options": ["Grids require BFS", "Grid DP uses dp[i][j] = function(dp[i-1][j], dp[i][j-1]) - the value at cell (i,j) depends on values from the cell above and/or left, building solutions row-by-row or column-by-column", "DFS is always better", "Greedy works for all grid problems"], "correct": 1, "explanation": "Grid DP pattern: (1) dp[i][j] represents the best solution (count, min sum, max product) to reach cell (i,j), (2) you can only reach (i,j) from (i-1,j) (from above) or (i,j-1) (from left) in typical problems, (3) unique paths - dp[i][j] = dp[i-1][j] + dp[i][j-1] (sum of ways to reach neighbors), (4) minimum path sum - dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1]) (current cell + min path to neighbors). Space can often be optimized to O(n) by only storing one row. The pattern: build solutions by combining results from reachable neighbors."}]'></div>

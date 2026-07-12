@@ -126,3 +126,7 @@ def combination_sum2(candidates: list[int], target: int) -> list[list[int]]:
 **Time:** O(2^n) | **Space:** O(n)
 
 **Key differences from Combination Sum:** `i+1` (no reuse) and duplicate skipping.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the core backtracking pattern for generating subsets and combinations?", "options": ["Use DP", "At each element, make a binary choice: include it in the current subset or skip it - recurse with this choice, then backtrack by undoing it and trying the other option", "Iteration is always better", "Greedy generates subsets"], "correct": 1, "explanation": "Subsets/combinations backtracking: (1) for each element, make a choice - include or exclude, (2) recurse with the choice added to current path, (3) when reaching the end (base case), add current path to results, (4) backtrack by removing the choice and trying the next option. Template: `def backtrack(start, path): result.append(path[:]); for i in range(start, n): path.append(nums[i]); backtrack(i+1, path); path.pop()`. This generates all 2ⁿ subsets or C(n,k) combinations. The pattern: choose → explore → unchoose (backtrack)."}]'></div>

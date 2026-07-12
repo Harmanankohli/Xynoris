@@ -98,3 +98,7 @@ Binary search works whenever there's a **monotonic condition** — not just sort
 - **Integer overflow:** Use `left + (right - left) // 2` instead of `(left + right) // 2`
 - **Infinite loop:** When `left < right` with `left = mid`, always use `left + (right - left) // 2` (floor)
 - **Off-by-one:** `left <= right` (exact match) vs `left < right` (bound search) — the template differs
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When can you apply binary search beyond the classic search in a sorted array?", "options": ["Never, binary search only works on sorted arrays", "Anytime you can define a monotonic property - a condition that changes from false to true (or vice versa) as you move through the search space, even if the array is not explicitly sorted", "Binary search requires special data structures", "Only on numeric arrays"], "correct": 1, "explanation": "Binary search applies to any monotonic search space: (1) classic - sorted array where `arr[mid] < target` is monotonic, (2) search space reduction - find minimum in rotated sorted array has a monotonic property (which half is sorted?), (3) answer space - minimum eating speed where `canFinishWithSpeed(k)` is monotonic (if speed k works, all speeds > k work), (4) matrix - search 2D matrix where rows and columns are sorted. The pattern: if you can define a boolean condition that is monotonic over the search space, you can binary search. This is why binary search solves 50+ diverse problems beyond sorted array search."}]'></div>

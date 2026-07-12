@@ -104,3 +104,7 @@ def can_complete_circuit(gas: list[int], cost: list[int]) -> int:
 **Time:** O(n) | **Space:** O(1)
 
 **Proof:** If we can't reach station `j` from station `i`, then we can't reach `j` from any station between `i` and `j` either (they'd have even less fuel).
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the common pattern in array greedy problems (jump game, gas station)?", "options": ["Always pick the maximum", "Track a running quantity (max reach, remaining gas) that represents feasibility, greedily making choices that maximize or maintain this quantity", "Greedy does not work on arrays", "DP is always needed"], "correct": 1, "explanation": "Array greedy pattern: (1) jump game - track max reachable index, for each position update max_reach = max(max_reach, i + nums[i]), check if you can reach end, (2) gas station - track running gas surplus/deficit, if total gas >= total cost there is a solution, start from first station where surplus does not go negative, (3) the pattern: maintain a running metric that represents problem feasibility, make greedy choices that optimize this metric. Greedy works when the locally best choice (max reach, first non-negative start) leads to the global solution. These are O(n) vs O(n²) or exponential for DP."}]'></div>

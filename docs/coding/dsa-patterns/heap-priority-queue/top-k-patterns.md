@@ -136,3 +136,7 @@ def find_kth_largest_qs(nums: list[int], k: int) -> int:
 ```
 
 **Trade-offs:** Heap is O(n log k) guaranteed. Quickselect is O(n) average but O(n²) worst case. In interviews, both are acceptable.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why use a min-heap of size k to find the k largest elements (seems counterintuitive)?", "options": ["It is a trick question", "A min-heap of size k maintains the k largest seen so far - when heap size exceeds k, remove the smallest (heap root), ensuring only the k largest remain", "Max-heap is always correct for k largest", "It does not work"], "correct": 1, "explanation": "The min-heap trick for k largest: (1) maintain a min-heap of size k as you iterate, (2) when you encounter an element larger than the heap\'s minimum (root), the current min is no longer in the top k - remove it and add the new element, (3) after processing all n elements, the heap contains exactly the k largest, (4) time O(n log k) vs O(n log n) for full sort. Why min-heap not max-heap? The heap\'s minimum is the threshold - elements smaller than this threshold are not in top k. For k smallest, reverse the logic and use max-heap of size k. The heap size k is the constraint, the heap type determines the threshold."}]'></div>

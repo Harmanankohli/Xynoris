@@ -171,3 +171,7 @@ flowchart TD
 | **Distillation** | Training a smaller model to mimic a larger model's behavior |
 | **Drift** | Change in input distribution or concept over time, degrading model performance |
 | **Calibration** | Adjusting model confidence scores to match actual accuracy |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What distinguishes NLP system design from general ML system design?", "options": ["NLP uses different programming languages", "NLP systems must handle text-specific challenges like tokenization, language understanding, multilinguality, and often require large pre-trained models with unique serving patterns", "NLP is always simpler", "NLP does not need data pipelines"], "correct": 1, "explanation": "NLP system design has unique challenges: (1) text-specific preprocessing (tokenization, normalization, handling multiple languages and scripts), (2) language understanding requirements (intent detection, entity extraction, coreference resolution), (3) dependence on large pre-trained models (BERT, GPT) with unique serving considerations (model size, inference cost, prompt engineering), and (4) evaluation complexity (semantic similarity, human judgment). These text-specific concerns make NLP system design distinct from general ML."}]'></div>

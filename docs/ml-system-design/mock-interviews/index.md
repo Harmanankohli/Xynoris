@@ -213,3 +213,7 @@ flowchart TB
 - **[Trust & Safety](../trust-and-safety/index.md)** — Deep dives on fraud detection, spam detection, content moderation
 - **[GenAI Production Systems](../genai-production-systems/index.md)** — Deep dives on RAG, guardrails, LLM evaluation, fine-tuning
 - **[Company Architectures](../company-architectures/index.md)** — How Netflix, Uber, Airbnb, Spotify, and others design ML systems
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the main value of mock interview walkthroughs compared to reading case studies?", "options": ["They are shorter", "Mock interviews provide timed scripts showing exactly what to say and when, helping you practice the pacing, transitions, and depth calibration required in real interviews", "They cover different topics", "They are easier to memorize"], "correct": 1, "explanation": "Mock interviews provide timed walkthroughs (30-min or 45-min formats) with exact scripts showing what to say, when to pause for questions, how to transition between sections, and how to calibrate depth based on time remaining. Reading case studies teaches concepts; practicing with timed mocks teaches interview execution - how fast to speak, when to ask clarifying questions, how to handle interruptions, and how to close strong. This execution skill is what separates candidates who know the content from those who ace the interview."}]'></div>

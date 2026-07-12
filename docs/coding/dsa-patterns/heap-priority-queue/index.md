@@ -64,3 +64,7 @@ def top_k(stream, k):
 - **Max-heap:** Python only has min-heap. Negate values: push `-val`, pop `-heapq.heappop(heap)`
 - **heapq.nlargest:** Convenient but creates a full sorted list internally — less efficient for streaming
 - **Stale heap entries:** In some designs, mark entries as deleted rather than removing them
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When is a heap/priority queue the right data structure?", "options": ["For any sorting problem", "When you need efficient access to the minimum/maximum element repeatedly (O(log n) insert/extract) - useful for top-k problems, median tracking, and scheduling problems", "Heaps are rarely useful", "Arrays are always better"], "correct": 1, "explanation": "Heaps are ideal for: (1) top-k problems - maintain k largest/smallest elements by using a min-heap (for k largest) or max-heap (for k smallest) of size k, (2) median tracking - use two heaps (max-heap for lower half, min-heap for upper half) to find median in O(1), (3) merge k sorted lists - use min-heap to always get the next smallest element across all lists, (4) scheduling - process tasks by priority or deadline. Heap provides O(log n) insert/extract-min/max, better than O(n) for unsorted arrays or O(1) access but O(n) insert for sorted arrays. If you are repeatedly getting min/max, think heap."}]'></div>

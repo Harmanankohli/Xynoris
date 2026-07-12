@@ -131,3 +131,7 @@ def is_subtree(root: TreeNode | None, sub_root: TreeNode | None) -> bool:
 **Time:** O(m·n) worst case | **Space:** O(h)
 
 **Key insight:** Check `is_same_tree` at every node of the main tree. This is a composition of two simpler problems.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the key insight that makes most tree problems solvable with recursion?", "options": ["Recursion is always easier", "A tree problem for the whole tree can usually be decomposed into solving the same problem for left and right subtrees, then combining results - this is the recursive subproblem structure", "Iteration is impossible for trees", "Trees are always small"], "correct": 1, "explanation": "Trees have natural recursive structure: (1) a tree is a node plus two subtrees (left and right), (2) most tree properties can be computed recursively - tree height = 1 + max(leftHeight, rightHeight), tree is valid BST = leftSubtree is BST AND rightSubtree is BST AND root value is between them, (3) base case is typically null node or leaf, (4) this divide-and-conquer approach reduces complex tree problems to simple recursion. The pattern: trust that recursion solves the subproblem (left subtree), then figure out how to combine it with right subtree and root. This is why tree problems are excellent for teaching recursion."}]'></div>

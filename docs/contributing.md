@@ -246,3 +246,126 @@ Every page must include a "Connections" section linking to 3–5 related pages. 
 - [ ] Internal links resolve
 - [ ] Frontmatter has title and tags
 - [ ] Content is > 100 words (not a stub)
+- [ ] ELI5 blocks follow all guidelines
+- [ ] No broken cross-references
+- [ ] Local preview tested at `http://localhost:8000`
+
+## Review Process
+
+### What Happens After You Submit
+
+1. **Automated Checks** (< 5 min): CI pipeline validates:
+   * Markdown syntax
+   * Internal link integrity
+   * Math rendering
+   * Code syntax
+   * Frontmatter completeness
+
+2. **Content Review** (1-3 days): A maintainer reviews for:
+   * Technical accuracy
+   * Interview relevance
+   * Writing clarity
+   * Template compliance
+
+3. **Feedback & Iteration**: Reviewers may request changes via PR comments. Address feedback by pushing new commits to your branch.
+
+4. **Approval & Merge**: Once approved, a maintainer merges your PR. Your content appears on the site within minutes.
+
+### Common Feedback Themes
+
+* **"Add interview angle"**: Every concept needs a section on how it's tested in interviews
+* **"Needs code example"**: Technical concepts require working Python implementations
+* **"ELI5 too technical"**: ELI5 blocks must avoid jargon and LaTeX
+* **"Missing connections"**: Link to 3-5 related pages in the Connections section
+* **"Template mismatch"**: Use the right template (concept vs question vs system design)
+
+## Local Testing
+
+### Setup
+
+```bash
+# Clone your fork
+git clone https://github.com/YOUR_USERNAME/Xynoris.git
+cd Xynoris
+
+# Install dependencies (requires uv)
+uv sync
+
+# Start local server
+uv run mkdocs serve
+```
+
+Open `http://localhost:8000` in your browser. The site auto-reloads when you save changes.
+
+### Testing Checklist
+
+Before submitting your PR:
+
+- [ ] All pages load without errors
+- [ ] Search finds your new content
+- [ ] Math equations render properly
+- [ ] Code blocks have syntax highlighting
+- [ ] All internal links work (no 404s)
+- [ ] Mobile view looks correct (test in responsive mode)
+- [ ] ELI5 blocks collapse/expand correctly
+- [ ] Progress tracking marks your page completable
+
+### Troubleshooting Local Issues
+
+**Port 8000 already in use?**
+```bash
+uv run mkdocs serve -a localhost:8001
+```
+
+**Changes not reflecting?**
+* Hard refresh: Ctrl+Shift+R (Cmd+Shift+R on Mac)
+* Clear browser cache
+* Restart mkdocs serve
+
+**Math not rendering?**
+* Check for unescaped underscores (use `\_` in text)
+* Ensure `$` blocks are on their own lines
+* Validate LaTeX syntax with an online checker
+
+**Build fails?**
+```bash
+# Validate your markdown
+uv run mkdocs build --strict
+# This shows exactly which file/line has errors
+```
+
+## Good vs Poor Examples
+
+### ✅ Good Concept Page
+
+* **Clear TL;DR**: "Attention is a weighted sum over values, where weights come from query-key similarity."
+* **Concrete analogy**: "Like a search engine scoring documents by relevance to your query."
+* **Working code**: Full implementations in scikit-learn and from-scratch
+* **Interview angle**: "Interviewers often ask: why is attention better than RNNs for long sequences?"
+* **Practical mistakes**: "Forgetting to scale by √d_k causes unstable gradients"
+
+### ❌ Poor Concept Page
+
+* **Vague TL;DR**: "Attention is an important mechanism in neural networks."
+* **No analogy**: Jumps straight into equations
+* **Incomplete code**: "# Implementation left as exercise"
+* **Missing interview angle**: No guidance on how this appears in interviews
+* **Generic mistakes**: "Make sure your code is correct"
+
+### ✅ Good Question Page
+
+* **Hint reveals partial path**: "Think about what Q, K, V represent in a retrieval system"
+* **Solution walks through reasoning**: Step 1, Step 2, Step 3 with justification
+* **Scoring rubric differentiates levels**: Great (mentions scaled dot-product + softmax), Good (mentions similarity weighting), Poor (vague "it focuses on important parts")
+* **Follow-ups build on answer**: "Now explain multi-head attention" or "How does this scale to long sequences?"
+
+### ❌ Poor Question Page
+
+* **Hint gives it away**: "The answer is scaled dot-product attention"
+* **Solution is just the answer**: "Attention(Q,K,V) = softmax(QK^T/√d_k)V" with no explanation
+* **Rubric is pass/fail**: "Either you know it or you don't"
+* **No follow-ups**: Ends abruptly after solution
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why is comprehensive coverage of ML interview topics important?", "options": ["To memorize everything", "Interviews test breadth across fundamentals, algorithms, systems, and domain-specific knowledge - gaps in any area can eliminate you regardless of strengths elsewhere", "Depth in one area is always sufficient", "Interview topics do not matter"], "correct": 1, "explanation": "Modern ML interviews are multi-dimensional: (1) ML fundamentals (supervised/unsupervised, evaluation, overfitting), (2) algorithms (DSA, DP, graphs), (3) systems (distributed training, serving, monitoring), (4) domain-specific (GenAI, RecSys, CV/NLP), and (5) communication/design. Companies use multi-round formats where each round tests different dimensions. A candidate strong in modeling but weak in coding will fail coding rounds before demonstrating ML depth. Comprehensive preparation ensures you pass all rounds, not just ones matching your strengths. The bar is AND, not OR."}]'></div>

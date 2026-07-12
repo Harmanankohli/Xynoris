@@ -86,3 +86,7 @@ def explore_grid(grid, r, c, visited):
 - **Dependency graphs:** Pipeline orchestration, feature dependency resolution
 - **Graph Neural Networks:** Message passing on graph-structured data
 - **Recommendation graphs:** User-item interactions
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How are graph problems different from tree problems?", "options": ["Graphs are just harder trees", "Graphs can have cycles, multiple paths between nodes, and disconnected components - requiring explicit visited tracking and different connectivity checks compared to trees", "They are identical", "Graphs are easier because they are more general"], "correct": 1, "explanation": "Key differences: (1) cycles - graphs can have cycles, so you MUST track visited nodes to avoid infinite loops (trees never have cycles, so no visited tracking needed), (2) multiple paths - there can be many paths between two nodes (trees have exactly one path), requiring shortest-path algorithms, (3) disconnected components - graphs can have multiple separate components (trees are always connected), requiring iteration over all nodes as starting points, (4) representation - graphs use adjacency lists/matrices (trees use left/right pointers). Graph algorithms are generalizations of tree algorithms with added complexity."}]'></div>

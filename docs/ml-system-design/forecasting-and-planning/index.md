@@ -191,3 +191,7 @@ All forecasting systems need:
 - **Operations Research**: Hillier & Lieberman, "Introduction to Operations Research"
 - **Revenue Management**: Talluri & van Ryzin, "The Theory and Practice of Revenue Management"
 - **Supply Chain**: Simchi-Levi et al., "Designing and Managing the Supply Chain"
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What makes forecasting system design different from standard ML problems?", "options": ["Forecasting uses simpler models", "Forecasting must handle temporal dependencies, future uncertainty quantification, concept drift over time, and often requires hierarchical predictions with reconciliation", "Forecasting does not need training data", "Forecasting systems do not need monitoring"], "correct": 1, "explanation": "Forecasting system design is unique because: (1) temporal dependencies - past values influence future values, requiring models that capture seasonality, trends, and autocorrelation, (2) uncertainty quantification - providing prediction intervals is as important as point forecasts for decision-making, (3) concept drift - the data distribution changes over time as market conditions evolve, requiring adaptive models, and (4) hierarchical forecasting - predictions at different granularities (SKU-level, category-level, total) must be coherent and often require reconciliation algorithms."}]'></div>

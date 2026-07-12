@@ -114,3 +114,7 @@ def is_interleave(s1: str, s2: str, s3: str) -> bool:
 ```
 
 **Time:** O(m·n) | **Space:** O(n)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the standard recurrence for comparing two sequences in DP (LCS, edit distance)?", "options": ["They always match character by character", "If characters match: dp[i][j] = dp[i-1][j-1] + 1 (or cost); if they do not match: try all options (skip from s1, skip from s2, replace) and take min/max", "Two sequence DP is unsolvable", "Use 1D DP"], "correct": 1, "explanation": "Two-sequence DP pattern: (1) dp[i][j] represents the best solution considering s1[0...i] and s2[0...j], (2) if s1[i] == s2[j], characters match - extend solution from dp[i-1][j-1] (LCS: +1, edit distance: no cost), (3) if s1[i] != s2[j], try all operations: skip s1[i] → dp[i-1][j], skip s2[j] → dp[i][j-1], replace → dp[i-1][j-1] + cost, take min for edit distance or max for LCS, (4) base cases: dp[0][j] and dp[i][0] for empty strings. This pattern solves 10+ problems: LCS, edit distance, distinct subsequences, interleaving strings, regex matching."}]'></div>

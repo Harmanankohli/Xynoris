@@ -108,3 +108,7 @@ ML compensation has a specific structure that differs from general software engi
 - **[Take-Home Assignments](take-home-assignments.md)**: What graders score, time-boxing strategy, and worked examples.
 - **[Offer Negotiation](offer-negotiation.md)**: ML comp structure, levels, and negotiation scripts.
 - **[Role-Based Tracks](../study-plans/role-based-tracks.md)**: Different roles emphasize different stages of this pipeline.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why does the career section emphasize non-technical skills alongside ML fundamentals?", "options": ["Non-technical skills are easier to teach", "Because landing and succeeding in ML roles requires negotiation skills, communication ability, resume crafting, and take-home execution - technical depth alone is not sufficient for career success", "Technical skills do not matter", "Companies do not evaluate non-technical skills"], "correct": 1, "explanation": "Technical depth is necessary but not sufficient for ML career success. You need: (1) resume and portfolio skills to get interviews (many strong candidates are filtered out due to poor resumes), (2) interview execution skills to convert technical knowledge into offers (knowing concepts vs. explaining them clearly under time pressure), (3) negotiation skills to maximize compensation (poor negotiation can cost $100K+ over 4 years), and (4) take-home execution to demonstrate autonomous work quality. The career section addresses the full lifecycle from resume to offer to success in the role."}]'></div>
