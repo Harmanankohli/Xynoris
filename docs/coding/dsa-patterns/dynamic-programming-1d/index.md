@@ -66,3 +66,7 @@ Don't jump to DP without first trying greedy or brute force. If greedy works, it
 - **Wrong base case:** Always verify base cases with small examples
 - **Off-by-one:** `dp[i]` vs `dp[i-1]` — draw the table for small inputs
 - **Not identifying overlapping subproblems:** If subproblems don't overlap, divide-and-conquer is more appropriate
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What makes dynamic programming problems recognizable?", "options": ["They always involve arrays", "DP problems exhibit optimal substructure (optimal solution contains optimal subsolutions) and overlapping subproblems (same subproblem computed multiple times in recursion)", "DP is for graph problems only", "DP problems are always easy"], "correct": 1, "explanation": "DP problem characteristics: (1) optimal substructure - the best solution for problem(n) uses best solutions for subproblems problem(n-1), problem(n-2), etc. (e.g., Fibonacci), (2) overlapping subproblems - naive recursion recomputes the same values many times (fib(5) calls fib(3) multiple times), (3) DP optimizes by storing subproblem results (memoization or tabulation), reducing exponential recursion to polynomial time. If a problem asks for optimization (minimum, maximum, count) and choices at each step affect future choices, think DP. Common keywords: minimum/maximum cost, number of ways, longest/shortest sequence."}]'></div>

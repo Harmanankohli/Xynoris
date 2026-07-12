@@ -171,3 +171,7 @@ def min_interval(intervals: list[list[int]], queries: list[int]) -> list[int]:
 ```
 
 **Time:** O((n+q) log n) | **Space:** O(n+q)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the difference between merging intervals and detecting non-overlapping intervals?", "options": ["They are identical", "Merging combines overlapping intervals into larger intervals (union operation), while detecting non-overlapping counts how many can coexist (activity selection, greedy with early end times)", "Merging is always harder", "Both require DP"], "correct": 1, "explanation": "Different goals: (1) merge intervals - input: [[1,3], [2,6], [8,10]], output: [[1,6], [8,10]] - combine overlapping ranges, sort by start and merge if overlap, (2) non-overlapping intervals (meeting rooms II, activity selection) - input: same, output: 2 (can schedule at most 2 non-overlapping) - find maximum number that can coexist, sort by end time and greedily select earliest finish, or use min-heap for meeting rooms to track concurrent meetings. Merging is union (O(n log n)), non-overlapping is greedy selection or interval count. Both use sorting but apply different logic after.'}]'></div>

@@ -320,3 +320,7 @@ Speculative decoding uses a small "draft" model to generate candidate tokens, th
 - **[Quantization](../../genai/inference-optimization/quantization.md)**: Model compression
 - **[RLHF/DPO](../../nlp/fine-tuning/rlhf-dpo.md)**: Training mechanics
 - **[Speculative Decoding](../../genai/inference-optimization/speculative-decoding.md)**: Inference optimization
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why are GenAI deep dive interviews particularly challenging compared to traditional ML interviews?", "options": ["They require different programming languages", "GenAI interviews test rapidly evolving knowledge (transformers, RAG, agents, prompt engineering) where even experienced ML engineers may lack depth, requiring continuous learning and adaptation", "GenAI is easier than traditional ML", "GenAI interviews do not test fundamentals"], "correct": 1, "explanation": "GenAI deep dives are uniquely challenging because: (1) the field evolves rapidly - techniques from 6 months ago (like basic RAG) are now outdated by multi-hop reasoning and agent orchestration, (2) many experienced ML engineers have limited GenAI production experience, unlike traditional ML where fundamentals are stable, and (3) interviews test both LLM fundamentals (attention, scaling laws) and practical production patterns (cost management, evaluation, safety). You cannot rely solely on traditional ML knowledge; GenAI requires dedicated study of recent techniques."}]'></div>

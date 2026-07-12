@@ -77,3 +77,7 @@ def next_greater(nums: list[int]) -> list[int]:
 - **Empty stack check:** Always verify stack is non-empty before popping
 - **Monotonic direction:** Increasing stack gives "next greater"; decreasing gives "next smaller"
 - **Stack stores values vs indices:** Store indices when you need position information
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When is a stack the right data structure for a problem?", "options": ["For any array problem", "When you need LIFO (Last-In-First-Out) access - problems involving matching/nesting (parentheses), recent history (undo/back button), or deferred decisions (monotonic stack for next greater element)", "Stacks are rarely useful", "Only for string problems"], "correct": 1, "explanation": "Stacks are ideal for: (1) matching/nesting - valid parentheses needs to match the most recent opening bracket (LIFO), (2) recent history - browser back button, undo operations naturally use LIFO, (3) deferred decisions - when you need to wait to make a decision until you see more data (monotonic stack waits to find next greater element), and (4) depth-first traversal - tree/graph DFS naturally uses a stack (recursive call stack or explicit stack). The key signal: if the problem involves most recent or innermost first, think stack."}]'></div>

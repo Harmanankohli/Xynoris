@@ -348,6 +348,14 @@ def math_verifier(question: str, answer: str) -> float:
 - **→ [MCTS & Search](../../deep-learning/reinforcement-learning/mcts-and-search.md)**: Verifier-guided tree search over reasoning steps is MCTS applied to thought-space. The selection-expansion-simulation-backup loop maps directly to best-of-N and tree-of-thought search.
 - **→ [Latent Reasoning](latent-reasoning.md)**: Coconut-style continuous chain-of-thought explores whether reasoning can happen in hidden states instead of tokens, with different compute-per-thought and interpretability trade-offs.
 
+!!! tip "Where to Go Next"
+    Now that you understand test-time compute techniques:
+    
+    * **Learn the training recipe** — [Reasoning RL](reasoning-rl.md) explains how to build reasoning models with GRPO and verifiable rewards
+    * **Compress into smaller models** — [Reasoning Distillation](reasoning-distillation.md) shows how to distill reasoning into 7B models
+    * **Optimize inference** — [Inference Optimization](../inference-optimization/index.md) covers serving, batching, and KV-cache optimization
+    * **Build agents** — [Agentic Systems](../agentic-systems/tool-use.md) extends reasoning to tool use and multi-step planning
+
 ## Knowledge Check
 
 ??? question "1. What is the key asymmetry that makes test-time compute scaling possible?"

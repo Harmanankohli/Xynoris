@@ -44,3 +44,35 @@ The definitive GenAI interview prep section — from LLM internals to production
 | [LLM Security](security/index.md) | Prompt injection, data/model poisoning, supply chain security, excessive agency, RAG vector attacks, red teaming, security architecture | 8 |
 | [Alignment](alignment/index.md) | RLHF failure modes, scalable oversight, alignment open problems | 4 |
 | [Evaluation](evaluation/llm-evaluation-frameworks.md) | LLM evaluation frameworks, human evaluation, benchmarks, agent evaluation, benchmark contamination, dynamic evaluation | 6 |
+
+---
+
+## Learning Paths
+
+### For Beginners (New to GenAI)
+
+1. Start: [LLM Internals](llm-internals/index.md) — understand tokenization, attention, and decoding
+2. Then: [Prompt Engineering](prompt-engineering/prompting-techniques.md) — learn to interact with LLMs effectively
+3. Next: [RAG](rag/rag-fundamentals.md) — ground LLMs in your data
+4. Finally: [Evaluation](evaluation/llm-evaluation-frameworks.md) — measure quality
+
+### For ML Engineers (Building GenAI Systems)
+
+1. [Inference Optimization](inference-optimization/index.md) — serve models efficiently
+2. [Production Patterns](production-patterns/index.md) — structured output, streaming, caching
+3. [AI Engineering](ai-engineering/index.md) — LLMOps and evaluation-driven development
+4. [Guardrails & Safety](guardrails-safety/hallucination-detection.md) — production safety
+
+### For Research Scientists (Pushing Boundaries)
+
+1. [Reasoning & Test-Time Compute](reasoning/index.md) — o1, DeepSeek-R1, inference scaling
+2. [Post-Training](post-training/index.md) — RLHF, DPO, preference optimization
+3. [Alignment](alignment/index.md) — scalable oversight, open problems
+4. [Multimodal AI](multimodal/index.md) — vision-language, diffusion, video
+
+### For Agentic AI Roles
+
+1. [Agentic Systems](agentic-systems/tool-use.md) — tool use, orchestration, memory
+2. [Context Engineering](context-engineering/index.md) — manage long contexts effectively
+3. [Structured Grounding](structured-grounding/index.md) — text-to-SQL, API retrieval
+4. [LLM Security](security/index.md) — prompt injection, data poisoning

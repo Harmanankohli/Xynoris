@@ -209,3 +209,7 @@ You can't improve what you can't measure. Track:
 | Vector DB | Pinecone, Weaviate, Qdrant, pgvector | RAG retrieval |
 | Orchestration | LangGraph, CrewAI, AutoGen | Multi-agent systems |
 | Fine-tuning | Axolotl, Unsloth, OpenAI FT | Model customization |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What distinguishes GenAI production systems from GenAI application case studies?", "options": ["Production systems are simpler", "Production systems focus on platform concerns (guardrails, evaluation pipelines, fine-tuning platforms, model gateways, observability) that enable many GenAI applications, while case studies focus on individual application designs", "They use different cloud providers", "Production systems do not need monitoring"], "correct": 1, "explanation": "GenAI production systems are platform-level infrastructure that enables many GenAI applications. Examples: (1) guardrails platforms that detect prompt injection/jailbreaks across all applications, (2) evaluation pipelines that run LLM-as-judge across all models, (3) fine-tuning platforms that let teams customize models without managing infrastructure, (4) model gateways that handle routing, rate limiting, and cost tracking. Case studies focus on individual applications (chatbot, code generator), while production systems provide shared services that 10+ teams depend on."}]'></div>

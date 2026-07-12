@@ -136,3 +136,7 @@ def largest_rectangle_area(heights: list[int]) -> int:
 **Prerequisite for:** Maximal Rectangle (2D DP problem — apply this row by row on accumulated heights).
 
 **Common mistake:** Forgetting the sentinel value — without it, remaining bars in the stack are never processed.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What problem does a monotonic stack solve that brute force cannot solve efficiently?", "options": ["Sorting problems", "Finding the next greater/smaller element for each element in O(n) time, versus O(n²) brute force nested loops", "All stack problems", "Monotonic stacks are not useful"], "correct": 1, "explanation": "Monotonic stack solves next greater/smaller element in O(n): (1) brute force is O(n²) - for each element, scan right until finding a greater element, (2) monotonic decreasing stack maintains elements in decreasing order - when you encounter a greater element, pop all smaller ones (they have found their next greater), (3) each element is pushed once and popped once → O(n) total, (4) this pattern appears in 20+ problems - daily temperatures, largest rectangle in histogram, stock span. The key: by maintaining a monotonic order, you defer decisions until the condition is met, eliminating nested loops."}]'></div>

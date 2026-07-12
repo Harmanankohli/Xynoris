@@ -83,3 +83,7 @@ def longest_consecutive(nums: list[int]) -> int:
 **Common mistake:** Sorting the array first → O(n log n). The interviewer specifically asks for O(n).
 
 **ML connection:** Finding contiguous segments in time-series data, identifying runs of consecutive predictions in sequence labeling.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When should you use a hash set vs. a hash map in interview problems?", "options": ["Always use hash maps", "Use hash sets for existence checks and deduplication (O(1) lookup without values), and hash maps when you need to store associated data like counts, indices, or mappings", "Sets and maps are identical", "Never use sets"], "correct": 1, "explanation": "Choose based on what you need to store: (1) hash set - when you only care about existence (does this element exist?), deduplication (remove duplicates), or membership checking (is this in the allowed set?). Examples: longest consecutive sequence (check if x-1 exists), contains duplicate (check if seen before). Sets use less memory than maps. (2) hash map - when you need associated data: counts (character frequency), indices (two sum stores value→index), groups (group anagrams stores signature→[words]). The rule: if you only need yes/no, use set; if you need to retrieve data, use map."}]'></div>

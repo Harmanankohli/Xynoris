@@ -113,3 +113,7 @@ class Codec:
 **Key insight:** Using an iterator over the tokens makes the recursive deserialization clean — each recursive call consumes exactly the tokens it needs.
 
 **ML connection:** Serializing model architectures (tree-structured neural networks), checkpoint formats.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What makes advanced tree problems harder than basic traversals?", "options": ["They use more nodes", "Advanced problems combine multiple techniques (DFS + backtracking, post-order + state passing), require tracking global state across recursion, or need complex condition checks at each node", "Advanced trees are unsolvable", "They just have deeper trees"], "correct": 1, "explanation": "Advanced tree problems add complexity through: (1) combining techniques - path sum III needs DFS + prefix sum tracking, serialize/deserialize needs traversal + string parsing, (2) global state - lowest common ancestor needs tracking both target nodes across recursion, (3) complex conditions - validate BST needs range passing down, diameter needs tracking both height and max path at each node, (4) post-order + state - many problems need left subtree result AND right subtree result before processing root (subtree sums, balanced tree). Basic problems test traversal; advanced problems test combining multiple concepts simultaneously."}]'></div>

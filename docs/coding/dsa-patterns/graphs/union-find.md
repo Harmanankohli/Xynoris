@@ -99,3 +99,7 @@ def find_redundant_connection(edges: list[list[int]]) -> list[int]:
 **Time:** O(n·α(n)) | **Space:** O(n)
 
 **Key insight:** The first edge where `union` returns False (nodes already connected) is the redundant edge.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What problem does Union-Find (Disjoint Set Union) solve efficiently that DFS/BFS cannot?", "options": ["DFS/BFS solve all graph problems", "Union-Find handles dynamic connectivity queries in nearly O(1) time - checking if two nodes are connected and merging components, useful when edges are added incrementally", "Union-Find is slower than DFS", "They solve different problem types entirely"], "correct": 1, "explanation": "Union-Find excels at: (1) dynamic connectivity - edges are added one-by-one, and you need to check connectivity after each addition (DFS/BFS would need to re-traverse the entire graph each time, O(n) per query), (2) Union-Find with path compression + union by rank achieves nearly O(1) per operation (amortized α(n), inverse Ackermann), (3) use cases - Kruskal\'s MST (union edges by weight, check if cycle), number of islands II (add land incrementally), redundant connection (detect the edge that creates a cycle). Pattern: `find(x)` returns root of x\'s set, `union(x,y)` merges sets. When you need many connectivity checks with edge additions, Union-Find beats DFS/BFS."}]'></div>

@@ -198,3 +198,7 @@ Where m = string length. Space: O(N * m * alphabet) worst case, but shared prefi
 - **Related:** [Stack](../stack/index.md) — DFS with explicit stack on a trie
 - **Related:** String hashing — alternative for exact match
 - **Next:** [Trie Patterns](trie-patterns.md) — advanced trie techniques
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When is a Trie (prefix tree) the right data structure?", "options": ["For any string problem", "Use Tries when you need efficient prefix-based operations - autocomplete, prefix search, or detecting words with common prefixes - providing O(m) search where m is word length", "Hash maps are always better", "Tries are rarely useful"], "correct": 1, "explanation": "Tries excel at prefix operations: (1) autocomplete - find all words starting with prefix in O(p + results) where p is prefix length, (2) word search/validation - check if word exists in O(m) where m is word length (vs O(m) hash map lookup but Trie also supports prefix queries), (3) longest common prefix - traverse Trie until branching, (4) spell check/suggestions - find words with similar prefixes. Tries use O(ALPHABET_SIZE × total_characters) space but enable prefix operations that hash maps cannot do efficiently. Use when prefix matching is core requirement."}]'></div>

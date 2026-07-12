@@ -73,3 +73,7 @@ def variable_window(arr: list[int], condition) -> int:
 - **Off-by-one on window boundaries:** `right - left + 1` is the window size
 - **Forgetting to shrink:** Variable window must have a `while` loop to contract
 - **Not tracking window state efficiently:** Use hash map/counter, not re-computing from scratch
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What type of problems is the sliding window pattern designed to solve efficiently?", "options": ["Any array problem", "Contiguous subarray/substring problems with constraints - finding max/min/longest/count that satisfies a condition, reducing O(n²) or O(n³) brute force to O(n)", "Only string problems", "Sliding window is rarely used"], "correct": 1, "explanation": "Sliding window solves contiguous subarray/substring problems: (1) the answer involves a contiguous sequence (subarray sum, substring with constraints), (2) there is a condition to satisfy (max sum with length k, longest substring with at most k distinct chars), and (3) you can maintain the condition incrementally as you expand/shrink the window. This reduces brute force checking all subarrays O(n²) or O(n³) to O(n) single pass. Key insight: instead of recalculating from scratch for each subarray, slide the window and update incrementally (add new element, remove old element)."}]'></div>

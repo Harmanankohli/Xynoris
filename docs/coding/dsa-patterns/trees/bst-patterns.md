@@ -85,3 +85,7 @@ def kth_smallest(root: TreeNode | None, k: int) -> int:
 **Time:** O(h + k) | **Space:** O(h)
 
 **Why iterative?** Can stop early at the kth element. Recursive traversal visits all nodes.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What property of Binary Search Trees makes many problems solvable more efficiently than general binary trees?", "options": ["BSTs are balanced", "The BST property (left < root < right) provides ordering - enabling O(log n) search, validation by checking ranges, and in-order traversal produces sorted output", "BSTs are smaller", "BST problems are easier"], "correct": 1, "explanation": "The BST property enables: (1) O(log n) search - compare with root and recurse left or right, no need to search both subtrees (vs O(n) in general trees), (2) range-based validation - when validating, pass valid ranges down recursively (left subtree must be < root, right must be > root), (3) in-order traversal gives sorted order - useful for kth smallest element, validate BST, (4) insert/delete operations maintain order. Many problems that are hard in general trees become efficient in BSTs by exploiting the ordering property. The pattern: use comparisons to eliminate half the search space."}]'></div>

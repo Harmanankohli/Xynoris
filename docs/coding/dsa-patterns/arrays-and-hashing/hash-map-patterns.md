@@ -176,3 +176,7 @@ def top_k_frequent_bucket(nums: list[int], k: int) -> list[int]:
 - Bucket sort: better when you need guaranteed O(n), know the max frequency
 
 **ML connection:** Top-k frequent words in NLP vocabulary building, feature selection by frequency threshold.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the most common hash map optimization pattern in interviews?", "options": ["Using hash maps for everything", "Trading O(n) space for O(1) lookup to eliminate nested loops - storing complements, frequencies, or indices in a map to reduce O(n²) brute force to O(n)", "Hash maps do not optimize solutions", "Using arrays instead of hash maps"], "correct": 1, "explanation": "The core hash map optimization is trading space for time: (1) brute force two sum is O(n²) with nested loops checking every pair, (2) optimized is O(n) by storing complements in a hash map - for each element x, check if target-x exists in O(1), (3) this pattern appears in 50+ problems - group anagrams stores signature→words, subarray sum stores prefix sum→index, longest consecutive sequence stores all elements for O(1) existence checks. The pattern is always: precompute something in a hash map to enable O(1) lookups, eliminating nested loops."}]'></div>

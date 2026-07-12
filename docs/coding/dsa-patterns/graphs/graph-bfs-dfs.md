@@ -110,3 +110,7 @@ def ladder_length(begin_word: str, end_word: str, word_list: list[str]) -> int:
 **Time:** O(n·L²) where n = wordList size, L = word length | **Space:** O(n·L)
 
 **Optimization:** Bidirectional BFS — search from both ends, meet in the middle.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the key addition to BFS/DFS when applied to graphs versus trees?", "options": ["Graphs use different languages", "Graphs require explicit visited set tracking to handle cycles - without it, BFS/DFS will loop infinitely on cyclic graphs", "BFS/DFS are identical for graphs and trees", "Graphs do not need traversal"], "correct": 1, "explanation": "The critical difference is cycle handling: (1) in trees, no cycles exist so you never revisit nodes - simple recursion works, (2) in graphs, cycles are common (A→B→C→A) - without a visited set, DFS loops infinitely, (3) pattern for graphs: `visited = set(); def dfs(node): if node in visited: return; visited.add(node); for neighbor in graph[node]: dfs(neighbor)`, (4) both BFS and DFS need visited sets in graphs. This is THE key addition from trees to graphs. Forgetting visited tracking is the most common graph bug."}]'></div>

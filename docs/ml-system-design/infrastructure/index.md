@@ -204,3 +204,7 @@ Every infrastructure topic intersects with these concerns:
 - **Reliability** — ML systems fail silently (model degradation) unlike traditional systems (errors). Monitor predictions, not just uptime.
 - **Security** — Model poisoning, data exfiltration, adversarial inputs. ML expands the attack surface.
 - **Observability** — You cannot fix what you cannot see. Invest in feature monitoring, prediction logging, and drift detection.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why is ML infrastructure considered a cross-cutting concern in system design?", "options": ["It is unrelated to ML applications", "ML infrastructure (feature platforms, experiment platforms, training pipelines, model management) serves all ML applications, enabling teams to build models faster without reinventing serving, monitoring, and experimentation", "Infrastructure is only for large companies", "Infrastructure does not affect model performance"], "correct": 1, "explanation": "ML infrastructure is cross-cutting because components like feature stores, experiment platforms, training pipelines, and model registries serve all ML applications across the company. Instead of every team building their own feature computation, A/B testing framework, or model deployment pipeline, centralized infrastructure enables teams to launch models 10x faster. Good infrastructure is the difference between teams spending 80% of time on plumbing vs. 80% on modeling."}]'></div>

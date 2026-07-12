@@ -356,3 +356,7 @@ def union(x, y):
 | Heap | — | O(n) | O(log n) | O(log n) |
 | Trie | — | O(L) | O(L) | O(L) |
 | Union Find | — | O(α(n)) | O(α(n)) | — |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How should you use a DSA pattern cheat sheet during interview preparation?", "options": ["Memorize it word-for-word", "Use it as a quick reference to identify patterns from problem descriptions and recall solution templates, practicing until pattern recognition becomes automatic", "Copy-paste solutions during interviews", "Only review it once"], "correct": 1, "explanation": "Cheat sheets are training wheels for pattern recognition: (1) during practice, when you read a problem, check the cheat sheet to identify the pattern (contiguous subarray with constraint → sliding window), (2) recall the template for that pattern and adapt it to the problem, (3) over time, pattern recognition becomes automatic - you no longer need the cheat sheet because you have internalized the patterns, and (4) the night before interviews, review the cheat sheet as a quick refresher. The goal is NOT to memorize templates blindly, but to recognize which pattern fits each problem type."}]'></div>

@@ -100,3 +100,7 @@ for item in items:
 - **Feature hashing** for high-dimensional sparse features
 - **Caching** repeated computations in inference (memoization with dict)
 - **Deduplication** of training examples (hash set)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why are arrays and hash maps considered fundamental patterns that must be mastered first?", "options": ["They are the easiest patterns", "They appear in 40%+ of interview problems either as the primary pattern or as building blocks for other patterns, and mastering O(1) lookup is critical for optimizing solutions", "They are only for junior roles", "Other patterns do not use arrays"], "correct": 1, "explanation": "Arrays and hash maps are foundational because: (1) they appear in 40%+ of interview problems directly (two sum, group anagrams, subarray sums), (2) they are building blocks for other patterns - sliding window uses arrays, graph adjacency lists use hash maps, (3) hash maps provide O(1) lookup, which is THE key optimization technique - most brute force O(n²) solutions can be optimized to O(n) using a hash map, and (4) they test fundamental programming skills - array indexing, hash collisions, edge cases. If you cannot solve hash map problems fluently, you will struggle with all advanced patterns."}]'></div>

@@ -154,3 +154,7 @@ def find_words(board: list[list[str]], words: list[str]) -> list[str]:
 **Time:** O(m·n·4^L) but trie pruning makes it practical | **Space:** O(N·L) for trie
 
 **Key optimization:** The trie allows us to stop exploring a path immediately when no word has the current prefix. This is much faster than searching for each word independently.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the implementation pattern for Trie insert and search operations?", "options": ["Tries use arrays", "Each TrieNode has a children map (char→node) and an end-of-word flag; insert walks the tree creating nodes as needed, search walks verifying all characters exist", "Tries are the same as binary trees", "Tries do not need end-of-word markers"], "correct": 1, "explanation": "Trie implementation: (1) TrieNode structure - `children: dict[char→TrieNode]`, `is_end_of_word: bool`, (2) insert - start at root, for each char: if child does not exist create it, move to child, mark final node as end-of-word, O(m) where m is word length, (3) search - start at root, for each char: if child does not exist return False, move to child, return node.is_end_of_word, O(m), (4) prefix search - same as search but do not check is_end_of_word. The end-of-word flag distinguishes prefixes from complete words (e.g., 'app' is a prefix of 'apple', both exist in Trie but only 'apple' has flag set if only 'apple' was inserted)."}]'></div>

@@ -109,3 +109,7 @@ def check_valid_string(s: str) -> bool:
 **Time:** O(n) | **Space:** O(1)
 
 **Key insight:** `lo` tracks the minimum possible open count (treating `*` as `)` or empty). `hi` tracks the maximum (treating `*` as `(`). If `hi` goes negative, too many `)`. If `lo` is 0 at the end, valid.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why does sorting often precede greedy algorithms (interval scheduling, string concatenation)?", "options": ["Sorting is always needed", "Sorting imposes an order that makes the greedy choice property visible - earliest end time for intervals, custom order for string concatenation - enabling locally optimal choices", "Sorting is unrelated to greedy", "Greedy never needs sorting"], "correct": 1, "explanation": "Sorting enables greedy: (1) interval scheduling - sorting by end time makes the greedy choice obvious (pick earliest finish, maximizing room for future intervals), random order hides this, (2) non-overlapping intervals - sort by start or end time, then greedily remove conflicts, (3) string concatenation - custom sort by comparing a+b vs b+a makes greedy order correct, (4) fractional knapsack - sort by value/weight ratio. Sorting is O(n log n) but reveals structure that makes greedy work in O(n) after. The pattern: if problem has ordering dependencies, sort first to expose the greedy structure."}]'></div>

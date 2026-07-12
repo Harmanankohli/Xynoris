@@ -91,3 +91,7 @@ def rob(nums: list[int]) -> int:
 ```
 
 **Time:** O(n) | **Space:** O(1)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the core DP pattern in climbing stairs and house robber problems?", "options": ["They are unrelated", "Both use the recurrence dp[i] = function(dp[i-1], dp[i-2]) - at each step, make a choice that depends on previous one or two steps, building up the solution incrementally", "They require 2D DP", "Greedy works better"], "correct": 1, "explanation": "Climbing stairs / house robber pattern: (1) climbing stairs - ways to reach step i = ways to reach i-1 (take 1 step) + ways to reach i-2 (take 2 steps) → dp[i] = dp[i-1] + dp[i-2], (2) house robber - max money robbing house i = max(rob i + dp[i-2], skip i + dp[i-1]) → dp[i] = max(nums[i] + dp[i-2], dp[i-1]), (3) both are 1D DP where each state depends only on previous 1-2 states, (4) space can be optimized to O(1) by only storing last 2 values. This pattern appears in 20+ problems - any time choices at step i depend on i-1 and i-2."}]'></div>

@@ -71,3 +71,7 @@ def merge_two(l1: ListNode | None, l2: ListNode | None) -> ListNode | None:
 - **Null pointer:** Check `node` and `node.next` before accessing
 - **Off-by-one:** Count carefully when finding the nth node
 - **Forgetting dummy.next:** Return `dummy.next`, not `dummy`
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why do interviewers still test linked list problems when production systems rarely use custom linked list implementations?", "options": ["To make interviews harder", "Linked lists test pointer manipulation, edge case handling (null checks, single-node lists), and algorithmic thinking without array indexing - skills that transfer to trees, graphs, and complex data structure implementations", "Linked lists are heavily used in production", "Interviewers do not test linked lists anymore"], "correct": 1, "explanation": "Linked list problems test transferable skills: (1) pointer manipulation - understanding references, null checks, and pointer reassignment is critical for trees, graphs, and any complex data structure, (2) edge cases - handling null inputs, single-node lists, cycles teaches defensive programming, (3) in-place algorithms - reversing or rearranging without extra space teaches memory-efficient thinking, and (4) algorithmic patterns - fast/slow pointers for cycle detection transfers to other domains. While production rarely uses custom linked lists, the skills tested are fundamental for systems programming and complex data structure work."}]'></div>

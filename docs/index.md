@@ -129,8 +129,24 @@ See the full [How to Use](how-to-use.md) guide for more details.
 
 ---
 
+## Key Features
+
+:material-magnify: **Smart Search** — Full-text search across all concepts, questions, and case studies
+
+:material-chart-line: **Progress Tracking** — Monitor completion, identify weak areas, and track time invested
+
+:material-cards: **Spaced Repetition** — Built-in flashcard system with intelligent review scheduling
+
+:material-devices: **Mobile-Friendly** — Study anywhere with responsive design optimized for all devices
+
+:material-lighthouse: **Interactive Quizzes** — Test yourself with 200+ interview questions and instant feedback
+
+---
+
 ## Stay Updated
 
 :material-github: [Star the repo](https://github.com/HarmananKohli/Xynoris) to get notified of new content.
 
 :material-hand-heart: [Contributing](contributing.md) — Help us build the best ML interview prep resource.
+
+:material-frequently-asked-questions: [FAQ](faq.md) — Common questions about using the platform.

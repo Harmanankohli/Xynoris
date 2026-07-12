@@ -64,3 +64,7 @@ Pruning converts exponential brute force into practical algorithms for moderate 
 - **Not copying path:** `result.append(path)` stores a reference — use `path[:]` or `list(path)`
 - **Forgetting to undo:** Every `path.append` must have a matching `path.pop`
 - **Duplicate handling:** Sort input and skip duplicates at the same recursion level
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When is backtracking the right approach versus DP or greedy?", "options": ["Backtracking is always slower", "Use backtracking when you need to explore all possible solutions (permutations, subsets, combinations) or when constraints make greedy/DP infeasible - backtracking systematically tries options and backtracks on failure", "DP always works better", "Backtracking is never needed"], "correct": 1, "explanation": "Backtracking is ideal for: (1) enumeration problems - generate all permutations, all subsets, all combinations (no single optimal solution, need all solutions), (2) constraint satisfaction - N-queens, Sudoku solver (check if any valid solution exists), (3) when greedy fails - problems where locally optimal choices do not lead to global optimum and DP state space is too large. Backtracking is exhaustive search with pruning - try an option, recursively explore, if it fails backtrack and try another. Time is often exponential but unavoidable when you truly need to explore all possibilities."}]'></div>

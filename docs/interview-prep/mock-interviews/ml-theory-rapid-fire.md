@@ -360,3 +360,7 @@ The rapid-fire ML fundamentals round tests breadth and depth across core ML conc
 - **[Regularization](../../ml-fundamentals/regularization.md)**: L1/L2 details
 - **[Cross-Validation](../../ml-fundamentals/cross-validation.md)**: Evaluation methodology
 - **[Hyperparameter Tuning](../../ml-fundamentals/hyperparameter-tuning.md)**: Model selection
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the purpose of rapid-fire ML theory interviews?", "options": ["To confuse candidates", "To efficiently test breadth of ML knowledge - can you give crisp, accurate 30-60 second answers across diverse topics, demonstrating both depth and communication skills", "To make interviews longer", "They are only used by small companies"], "correct": 1, "explanation": "Rapid-fire rounds efficiently test breadth and communication. In 20-30 minutes, interviewers can cover 15-20 topics (bias-variance, regularization, optimizers, metrics, architectures) versus 3-4 in a traditional deep-dive format. This reveals gaps and tests whether you can explain concepts crisply without rambling. It also simulates real collaboration - senior engineers often need to give quick, accurate explanations to cross-functional partners. Companies like Google, Meta, and Amazon use rapid-fire rounds to complement deep technical interviews."}]'></div>

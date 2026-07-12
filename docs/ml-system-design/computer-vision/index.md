@@ -204,3 +204,7 @@ flowchart TD
 | **GradCAM** | Gradient-weighted Class Activation Mapping — visual explanation technique |
 | **Re-ID** | Re-Identification — matching the same entity across camera views |
 | **MOT** | Multi-Object Tracking — tracking multiple entities across video frames |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What are the primary challenges unique to computer vision system design?", "options": ["CV uses different databases", "CV systems must handle large data volumes (images/video), require specialized hardware (GPUs/TPUs), deal with real-time processing constraints, and address lighting/occlusion/viewpoint variations", "CV is easier than NLP", "CV does not need feature engineering"], "correct": 1, "explanation": "Computer vision systems face unique challenges: (1) large data volumes - images/video are orders of magnitude larger than text, impacting storage and bandwidth, (2) specialized hardware requirements (GPUs/TPUs) for convolution operations, (3) real-time processing constraints for applications like autonomous driving or AR, and (4) robustness to lighting changes, occlusions, viewpoint variations, and adversarial perturbations. These visual-specific concerns differentiate CV system design."}]'></div>

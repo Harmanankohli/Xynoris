@@ -99,3 +99,7 @@ def character_replacement(s: str, k: int) -> int:
 **Key insight:** You don't need to update `max_freq` when shrinking — it only affects suboptimal windows. A suboptimal window can never produce a longer result than the optimal one, so keeping a stale `max_freq` is safe.
 
 **Common mistake:** Recomputing `max_freq` from the count dict on every iteration — unnecessary and O(26) each time.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How do you recognize whether a sliding window problem requires a fixed or variable window?", "options": ["All windows are fixed size", "Fixed window: problem specifies exact window size (max sum of k elements); Variable window: problem asks for longest/shortest satisfying a condition (longest substring with ≤k distinct characters)", "Variable windows are always harder", "Window type does not matter"], "correct": 1, "explanation": "Window type depends on problem wording: (1) Fixed window - problem gives exact size (max sum of ANY k consecutive elements, average of subarrays of size k) - you slide a k-size window across the array, (2) Variable window - problem asks for optimal length satisfying a condition (LONGEST substring with at most 2 distinct characters, SMALLEST subarray with sum ≥target) - you expand the window while valid, shrink when invalid. Fixed window has constant size; variable window expands/shrinks dynamically. Template: fixed uses `right - left + 1 == k`, variable uses `while (invalid) shrink`."}]'></div>

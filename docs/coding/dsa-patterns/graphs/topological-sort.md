@@ -136,3 +136,7 @@ def find_order(num_courses: int, prerequisites: list[list[int]]) -> list[int]:
 ```
 
 **ML connection:** DAG scheduling for ML training pipelines, feature dependency resolution, build system ordering.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When is topological sort applicable, and what does it compute?", "options": ["For any graph", "Topological sort applies to Directed Acyclic Graphs (DAGs) and produces a linear ordering where for every edge u→v, u appears before v - useful for task scheduling with dependencies", "Topological sort works on cyclic graphs", "It is the same as regular sorting"], "correct": 1, "explanation": "Topological sort is for DAGs (Directed Acyclic Graphs): (1) produces an ordering where all dependencies come before the node (e.g., if task B depends on A, A appears before B in the ordering), (2) only exists if the graph has no cycles (cannot schedule if A→B→C→A circular dependency), (3) implemented with DFS (post-order) or BFS (Kahn\'s algorithm with in-degree tracking), (4) used in course scheduling, build systems, task dependencies. Classic problems: course schedule (can you finish all courses?), course schedule II (return valid ordering). If the graph has a cycle, topological sort is impossible."}]'></div>

@@ -170,3 +170,7 @@ def solve_n_queens(n: int) -> list[list[str]]:
 **Key insight:** Track three sets — columns, diagonals (`row - col` is constant along diagonals), and anti-diagonals (`row + col` is constant). This gives O(1) conflict checking.
 
 **ML connection:** Constraint satisfaction problems, search in combinatorial spaces, hyperparameter grid search with constraints.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "How does permutation backtracking differ from subset backtracking?", "options": ["They are identical", "Permutations use all elements in different orders, requiring tracking of used elements (visited set or swap-based approach), while subsets choose which elements to include regardless of order", "Permutations are easier", "Permutations do not need backtracking"], "correct": 1, "explanation": "Permutation backtracking differences: (1) permutations use ALL n elements, just in different orders → n! solutions vs 2ⁿ subsets, (2) need to track which elements are used - use a visited set or in-place swapping, (3) template: `def backtrack(path): if len(path)==n: result.append(path[:]); for i in range(n): if not used[i]: used[i]=True; path.append(nums[i]); backtrack(path); path.pop(); used[i]=False`, (4) subsets choose elements, permutations arrange elements. Both use choose → explore → unchoose pattern, but permutations need used-tracking and generate more solutions."}]'></div>

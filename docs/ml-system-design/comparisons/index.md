@@ -28,3 +28,7 @@ Each comparison page follows the same structure:
 5. **Interview angle** — how to answer in interviews
 
 Infrastructure questions test whether you've built production systems, not just trained models. These pages give you the vocabulary and trade-off frameworks interviewers expect.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why are ML system design comparison pages valuable for interview prep?", "options": ["They provide yes/no answers", "Comparisons teach decision-making frameworks - when to choose approach A vs. B based on constraints, helping you justify design choices during interviews", "They are shorter than other content", "They eliminate the need to understand individual approaches"], "correct": 1, "explanation": "Comparison pages teach decision-making, which is what interviewers test. Questions like When would you use collaborative filtering vs. content-based recommendations? or Batch processing vs. stream processing for features? do not have a single right answer - the answer depends on constraints (data volume, latency requirements, engineering resources). Comparisons give you frameworks to reason through trade-offs and justify your choices, which is more valuable than memorizing one approach."}]'></div>

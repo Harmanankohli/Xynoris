@@ -115,3 +115,7 @@ def swim_in_water(grid: list[list[int]]) -> int:
 **Time:** O(n² log n) | **Space:** O(n²)
 
 **Key insight:** Instead of minimizing sum of edge weights, we minimize the maximum value on the path. Dijkstra still works because the "cost" is monotonic.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When should you use Dijkstra versus Bellman-Ford for shortest path problems?", "options": ["They are interchangeable", "Use Dijkstra for graphs with non-negative weights (O((V+E) log V) with priority queue); use Bellman-Ford when negative weights exist or cycle detection is needed (O(VE) but handles negatives)", "Always use Dijkstra", "BFS is always sufficient"], "correct": 1, "explanation": "Algorithm choice depends on edge weights: (1) Dijkstra - requires non-negative weights, faster O((V+E) log V) with min-heap, fails with negative weights because greedy choice becomes wrong, (2) Bellman-Ford - handles negative weights, detects negative cycles, slower O(VE) because it relaxes all edges V-1 times, (3) BFS - only for unweighted graphs (or all weights = 1), O(V+E) but does not handle weights. Most interview problems have non-negative weights → use Dijkstra. If problem mentions negative weights or cycle detection, use Bellman-Ford. The weight constraint determines the algorithm."}]'></div>

@@ -212,3 +212,7 @@ graph TD
 ---
 
 *These case studies are designed to be studied in any order. Each stands alone, but together they cover the major patterns and challenges of ML in healthcare and science.*
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What makes healthcare ML system design uniquely challenging compared to consumer applications?", "options": ["Healthcare uses older technology", "Healthcare ML must handle regulatory compliance (HIPAA, FDA), extreme precision requirements where errors have life-or-death consequences, and explainability requirements for clinical adoption", "Healthcare applications are simpler", "Healthcare does not need data"], "correct": 1, "explanation": "Healthcare ML faces unique challenges: (1) regulatory compliance - HIPAA for privacy, FDA approval for medical devices, requiring rigorous validation and documentation, (2) extreme precision requirements where false negatives can be fatal and false positives cause unnecessary procedures, requiring very high sensitivity and specificity, and (3) explainability - clinicians will not adopt black-box models, requiring interpretable features and model transparency. Consumer ML systems rarely face life-or-death stakes or regulatory approval processes."}]'></div>

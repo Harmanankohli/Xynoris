@@ -66,3 +66,7 @@ def search_matrix(matrix: list[list[int]], target: int) -> bool:
 **Time:** O(log(m·n)) | **Space:** O(1)
 
 **Alternative:** Staircase search from top-right corner — O(m+n) time. Move left if current > target, move down if current < target.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What is the most common off-by-one error in binary search implementation?", "options": ["Using wrong variable names", "Incorrect boundary updates (mid vs. mid±1) or loop conditions (while left < right vs. left ≤ right) causing infinite loops or missing the target", "Binary search has no edge cases", "Overflow is the only issue"], "correct": 1, "explanation": "Classic binary search bugs: (1) boundary updates - using `right = mid` vs `right = mid - 1` changes loop termination and whether mid is included in the next range, (2) loop condition - `while left < right` vs `while left <= right` determines whether you check the last element, (3) what to return - return `left`, `right`, or check `arr[left]`? depends on variant (exact match vs. insertion point), (4) integer overflow - `mid = (left + right) / 2` overflows if large indices; use `mid = left + (right - left) / 2`. These cause subtle bugs - code looks right but fails on edge cases like single-element arrays or target at boundaries."}]'></div>

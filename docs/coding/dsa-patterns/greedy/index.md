@@ -46,3 +46,7 @@ When greedy fails, try DP.
 - **Not proving greedy works:** Just because it "feels" right doesn't mean it is
 - **Wrong sorting criterion:** The sort order determines correctness
 - **Missing edge cases:** Empty input, single element, all same values
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When is a greedy approach correct versus requiring DP?", "options": ["Greedy always works", "Greedy works when locally optimal choices lead to globally optimal solutions (greedy choice property) - if counterexamples exist where greedy fails, DP is needed", "DP is always better", "There is no difference"], "correct": 1, "explanation": "Greedy correctness depends on the greedy choice property: (1) greedy works when the locally optimal choice at each step leads to a globally optimal solution - activity selection (pick earliest finish time), Huffman coding (merge smallest frequencies), (2) greedy fails when local choices hurt future options - 0/1 knapsack (greedy by value/weight ratio fails), many DP problems, (3) proving correctness requires exchange arguments or contradiction - show any non-greedy solution can be transformed into the greedy solution without worse result. Greedy is faster (often O(n log n)) but only works for specific problem structures. If unsure, check small examples for counterexamples."}]'></div>

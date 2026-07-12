@@ -64,3 +64,7 @@ for i in range(rows + 1):
 - **Draw the table** for small examples — it reveals the fill direction and dependencies
 - **Start with recursion + memoization**, convert to bottom-up if needed
 - **Base cases fill the first row and column** — verify with examples
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When do DP problems require 2D state space versus 1D?", "options": ["2D is always better", "Use 2D DP when the state depends on two indices (two strings, grid position, two sequences) or two parameters (knapsack: item index + remaining capacity)", "1D is always sufficient", "2D DP is rare"], "correct": 1, "explanation": "2D DP is needed when: (1) comparing two sequences - longest common subsequence needs dp[i][j] for s1[0...i] and s2[0...j], (2) grid problems - unique paths needs dp[i][j] for position (i,j), (3) two parameters - knapsack needs dp[i][capacity] for considering first i items with capacity limit, (4) interval problems - sometimes dp[i][j] represents solution for substring s[i...j]. 1D DP has one state variable (index, step); 2D has two (two indices, or index + constraint). If the problem mentions two strings, grids, or resource constraints, think 2D DP."}]'></div>

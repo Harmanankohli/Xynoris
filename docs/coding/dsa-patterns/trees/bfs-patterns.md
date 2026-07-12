@@ -109,3 +109,7 @@ def good_nodes(root: TreeNode | None) -> int:
 **Time:** O(n) | **Space:** O(h)
 
 **Key insight:** Track the maximum value on the path from root. A node is "good" if its value >= this maximum.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "When should you choose BFS over DFS for tree problems?", "options": ["BFS is always better", "Use BFS when you need level-order traversal, shortest path in unweighted trees, or processing nodes level-by-level - BFS uses a queue while DFS uses recursion/stack", "DFS is always better", "BFS and DFS are identical"], "correct": 1, "explanation": "Choose BFS when: (1) problem explicitly mentions levels (level-order traversal, level averages, zigzag traversal), (2) shortest path is needed (BFS finds shortest path in unweighted graphs/trees), (3) you need to process nodes level-by-level before going deeper, (4) right-side view or leftmost value at each level. BFS uses a queue and processes all nodes at depth d before depth d+1. DFS uses recursion/stack and goes deep first. BFS code pattern: `queue = [root]; while queue: for _ in range(len(queue)): node = queue.pop(0); process; add children to queue`."}]'></div>

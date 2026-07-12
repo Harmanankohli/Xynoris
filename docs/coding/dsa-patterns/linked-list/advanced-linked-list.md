@@ -197,3 +197,7 @@ def reverse_k_group(head: ListNode | None, k: int) -> ListNode | None:
 **Time:** O(n) | **Space:** O(n/k) recursion stack
 
 **Key technique:** Check if `k` nodes remain before reversing. If not, return the head as-is.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What distinguishes advanced linked list problems from basic ones?", "options": ["Advanced problems are unsolvable", "Advanced problems combine multiple techniques (fast-slow pointers + reversal, dummy nodes + multi-pass), or require non-obvious transformations, or involve complex pointer rewiring with many edge cases", "Advanced problems just have longer lists", "There is no difference"], "correct": 1, "explanation": "Advanced linked list problems require: (1) combining techniques - reorder list needs fast-slow to find middle + reversal of second half + merge, (2) non-obvious transformations - flatten nested lists requires recursive thinking and pointer manipulation simultaneously, (3) complex rewiring - rotate list right requires finding the new tail and reconnecting head/tail while handling edge cases, (4) careful edge case handling - problems like remove Nth from end need dummy nodes to handle removing the head. Basic problems test one technique; advanced problems combine 2-3 techniques and have 5+ edge cases."}]'></div>

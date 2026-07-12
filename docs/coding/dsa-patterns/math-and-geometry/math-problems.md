@@ -205,3 +205,7 @@ class CountSquares:
 ```
 
 **Time:** O(n) per count, O(1) per add | **Space:** O(n)
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "What are common mathematical patterns that appear repeatedly in coding interviews?", "options": ["Each problem is unique", "Common patterns: GCD/LCM (Euclidean algorithm), primality (Sieve of Eratosthenes), modular arithmetic (for large numbers), cycle detection (Floyd), factorization, powers (fast exponentiation)", "Higher mathematics like calculus is always needed", "Math problems require no patterns"], "correct": 1, "explanation": "Recurring math patterns: (1) GCD/LCM - Euclidean algorithm for greatest common divisor, LCM = (a×b)/GCD(a,b), appears in fraction problems, (2) primes - Sieve of Eratosthenes for finding primes up to n in O(n log log n), (3) modular arithmetic - (a+b) mod m = ((a mod m) + (b mod m)) mod m, prevents overflow in large number problems, (4) cycle detection - Floyd\'s algorithm for detecting cycles in sequences (happy number), (5) fast exponentiation - compute x^n in O(log n) using binary exponentiation. These patterns solve 80% of interview math problems - knowing them converts math problems from insight puzzles to pattern application."}]'></div>

@@ -259,3 +259,7 @@ When answering "Design X" questions, reference real company architectures:
 | Multi-task learning | One model predicting multiple related objectives simultaneously |
 | Shadow scoring | Running a new model in parallel without affecting decisions |
 | Cold start | Problem of making predictions for new users or items with no history |
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why study company-specific ML architectures when preparing for interviews?", "options": ["To memorize exact implementations", "To understand real production trade-offs, see how top companies solve similar problems differently, and speak knowledgeably about the target company's tech stack during interviews", "Company architectures are identical across firms", "It is not useful for interviews"], "correct": 1, "explanation": "Studying company architectures helps you: (1) understand real production trade-offs (why Netflix chose different serving infrastructure than Uber), (2) see multiple valid approaches to the same problem (recommendation systems at Netflix vs. TikTok vs. Spotify use different architectures), (3) speak knowledgeably about your target company's tech stack during interviews (if interviewing at Meta, knowing their PyTorch ecosystem and distributed training infrastructure impresses interviewers), and (4) learn from actual scale constraints and failure modes that theory does not teach. You will not memorize implementations, but learn principled decision-making."}]'></div>

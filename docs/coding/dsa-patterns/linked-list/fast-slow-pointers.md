@@ -86,3 +86,7 @@ def find_duplicate(nums: list[int]) -> int:
 **Key insight:** Converting an array problem to a linked list cycle problem. Since values are in `[1, n]` and there are `n+1` elements, by pigeonhole there must be a duplicate. The duplicate creates a cycle because two indices point to the same value.
 
 **Common mistake:** Starting `slow = nums[0]` in phase 2, not `slow = 0` — the value at index 0 is not necessarily the cycle start.
+
+## Knowledge Check
+
+<div class="quiz" data-questions='[{"question": "Why does the fast-slow pointer technique (tortoise and hare) detect cycles in linked lists?", "options": ["It uses more memory", "If a cycle exists, the fast pointer (moving 2x speed) will eventually lap the slow pointer (moving 1x speed) inside the cycle, like runners on a circular track", "Cycles cannot be detected", "It requires extra space"], "correct": 1, "explanation": "Fast-slow pointer cycle detection works like runners on a track: (1) if there is no cycle, the fast pointer reaches the end (null) first, (2) if there IS a cycle, both pointers eventually enter the cycle and never leave, (3) once in the cycle, the fast pointer (moving 2 nodes/step) closes the gap with the slow pointer (moving 1 node/step) at a rate of 1 node/step, so they must eventually meet, (4) this works in O(n) time and O(1) space versus O(n) space with hash sets. The same technique finds the middle node (when fast reaches end, slow is at middle) and detects the cycle start with clever pointer resets."}]'></div>
