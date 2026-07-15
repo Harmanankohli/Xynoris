@@ -41,3 +41,45 @@ Files: 14/14 complete
 - [x] speculative-decoding.md
 - [x] diffusion-sampler.md
 - [x] moe-router.md
+
+## DI-1.5i — Flashcard Decks (interview-behavioral-01)
+Branch: `di/flash-interview-behavioral-01`
+Files: 14/14 complete
+
+### mock-interviews
+- [x] ml-theory-rapid-fire.md
+- [x] genai-deep-dive-mock.md
+- [x] ml-fundamentals-walkthrough.md
+- [x] research-frontiers-deep-dive.md
+
+### behavioral
+- [x] star-method.md
+- [x] common-questions.md
+- [x] leadership-principles.md
+- [x] ml-specific-behavioral.md
+- [x] google.md
+- [x] meta.md
+- [x] amazon.md
+- [x] apple.md
+- [x] microsoft.md
+- [x] startups.md
+
+## DI-1.5j — Flashcard Decks (company-guides-01)
+Branch: `di/flash-company-guides-01`
+Files: 14/14 complete
+
+### company-guides
+- [x] google.md
+- [x] meta.md
+- [x] amazon.md
+- [x] apple.md
+- [x] microsoft.md
+- [x] netflix.md
+- [x] tiktok-bytedance.md
+- [x] nvidia.md
+- [x] openai.md
+- [x] anthropic.md
+- [x] deepmind.md
+- [x] xai.md
+- [x] mistral.md
+- [x] frontier-stealth-labs.md
