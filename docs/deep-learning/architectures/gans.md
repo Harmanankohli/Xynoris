@@ -339,3 +339,13 @@ for step in range(10000):
 
 ??? question "Why have diffusion models largely replaced GANs for image generation?"
     Diffusion models provide better mode coverage (no mode collapse), more stable training (single denoising objective), and scale more predictably with compute. They also support classifier-free guidance for controllable generation. The main tradeoff is slower sampling, which is being addressed by distillation (often using GANs as the distillation target).
+
+<div class="flashcard-deck" data-deck-id="gans" data-cards='[
+  {"front": "What is the minimax objective in GAN training?", "back": "The generator G tries to minimize log(1 - D(G(z))) while the discriminator D maximizes log(D(x)) + log(1 - D(G(z))). This creates an adversarial game where G learns to produce realistic samples."},
+  {"front": "What is mode collapse and why does it happen?", "back": "Mode collapse occurs when the generator learns to produce only a few realistic-looking outputs that fool the discriminator, rather than covering the full data distribution. It happens because G has no direct incentive to produce diverse outputs."},
+  {"front": "How does the Wasserstein GAN (WGAN) improve training stability?", "back": "WGAN replaces the binary classification discriminator with a critic that outputs a score, and uses the Wasserstein distance as the loss. The critic is Lipschitz-constrained (via weight clipping or gradient penalty), which provides smoother gradients."},
+  {"front": "What is the role of the latent vector z in a GAN?", "back": "The latent vector z is sampled from a prior distribution (usually N(0, I)) and provides the input noise that the generator transforms into a realistic sample. Different z values should produce different outputs, controlling the diversity of generation."},
+  {"front": "How does conditional GAN (cGAN) differ from unconditional GAN?", "back": "cGAN conditions both generator and discriminator on additional information like class labels or text, enabling controlled generation. The conditioning vector is concatenated with the input (z for G, image for D)."},
+  {"front": "Why have diffusion models largely replaced GANs for image generation?", "back": "Diffusion models provide better mode coverage (no mode collapse), more stable training (single denoising objective), and scale predictably with compute. They also support classifier-free guidance for controllable generation."},
+  {"front": "What evaluation metrics are commonly used for GANs?", "back": "FID (Frechet Inception Distance) measures the distance between real and generated feature distributions. IS (Inception Score) measures both quality and diversity. Both use a pre-trained Inception network to extract features."}
+]'></div>
