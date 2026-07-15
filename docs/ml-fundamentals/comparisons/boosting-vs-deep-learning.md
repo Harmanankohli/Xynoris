@@ -169,3 +169,14 @@ model.fit(X_hybrid, y)
     "explanation": "Boosting models provide feature importance and SHAP values that explain why each prediction was made — critical for regulated industries and stakeholder trust."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="boosting-vs-deep-learning" data-cards='[
+  {"front": "What is the default choice for tabular data and why?", "back": "Gradient boosting (XGBoost, LightGBM) is the default for tabular data. Trees handle mixed feature types naturally, are invariant to feature scaling, capture feature interactions through splits, and are more sample-efficient than neural networks."},
+  {"front": "When does deep learning win on tabular data?", "back": "Deep learning wins on very large datasets (over 1 million rows), multi-modal inputs combining text, images, and tabular data, end-to-end learning scenarios, and sequential tabular data like user behavior sequences."},
+  {"front": "What is a hybrid approach combining boosting and deep learning?", "back": "Train a neural network to learn embeddings from unstructured data like text or images, then concatenate those embeddings with tabular features and feed them into a boosting model. This combines the representation learning of neural nets with the tabular strengths of boosting."},
+  {"front": "What does Grinsztajn et al. 2022 show about tabular data?", "back": "Their research showed that tree-based models still outperform deep learning on tabular benchmarks because neural nets struggle with irregular optimization landscapes and sensitivity to uninformative features in tabular data."},
+  {"front": "What is the main advantage of boosting for business stakeholders?", "back": "Interpretability through feature importance and SHAP values allows stakeholders to understand and trust predictions. This is essential in regulated industries where decisions must be explainable."},
+  {"front": "When would you choose deep learning over gradient boosting for tabular data?", "back": "When the dataset is very large (over 1 million rows), when inputs are multi-modal (text plus tabular), for end-to-end representation learning, or for sequential tabular data like user behavior sequences."},
+  {"front": "Why do tree-based models handle mixed feature types without preprocessing?", "back": "Trees naturally handle categorical, numerical, and missing values through their split-based structure. They are invariant to feature scaling and monotonic transformations, requiring minimal preprocessing compared to neural networks."}
+]'></div>
+

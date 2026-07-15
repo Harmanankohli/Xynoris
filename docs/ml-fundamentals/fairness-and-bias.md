@@ -368,3 +368,14 @@ def train_fair_model(X, y, a, epochs=100, lambda_fair=1.0):
     "explanation": "Equal opportunity is a relaxation of equalized odds — it only requires TPR equality across groups, not FPR equality. This is often more practical because it focuses on not missing qualified candidates."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="fairness-and-bias" data-cards='[
+  {"front": "What is the impossibility theorem in ML fairness?", "back": "The impossibility theorem (Chouldechova 2017, Kleinberg et al. 2016) proves that you cannot simultaneously satisfy calibration, equal FPR, and equal FNR across groups when base rates differ. This means fairness is a choice with trade-offs, not a property you can optimize for free."},
+  {"front": "What are the three stages of fairness mitigation?", "back": "Pre-processing (fix the data through resampling and reweighting), in-processing (constrain the model through adversarial debiasing or constrained optimization), and post-processing (adjust outputs through threshold adjustment or calibrated equalized odds)."},
+  {"front": "Why does simply removing a protected attribute from training data fail to achieve fairness?", "back": "Correlated features like zip code, name, and education institution still encode the protected information. The model recovers the signal indirectly through these proxy variables, a problem known as measurement bias."},
+  {"front": "What is the difference between demographic parity and equalized odds?", "back": "Demographic parity requires equal approval rates across groups regardless of qualifications. Equalized odds requires both true positive rates and false positive rates to be equal across groups, making the model equally accurate for each group."},
+  {"front": "What is intersectional analysis in fairness evaluation?", "back": "Intersectional analysis checks fairness across combinations of protected attributes, such as gender multiplied by race. This catches compounding bias that group-level analysis alone would miss, such as Black women facing unique discrimination."},
+  {"front": "How does adversarial debiasing work?", "back": "A predictor model learns to predict the target while an adversary tries to predict the protected attribute from the predictor internal representations. The predictor is trained to maximize the adversary loss, learning representations that are useful for prediction but not for identifying the protected group."},
+  {"front": "What are the main sources of bias in ML systems?", "back": "Training data bias (historical discrimination reflected in data), label bias (missing outcomes for unobserved cases), representation bias (underrepresented groups), measurement bias (proxies for protected attributes), and aggregation bias (one model does not fit all groups)."}
+]'></div>
+

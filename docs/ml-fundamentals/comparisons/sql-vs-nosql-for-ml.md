@@ -139,3 +139,14 @@ last_reviewed: 2026-07
     "explanation": "DynamoDB is fully managed with auto-scaling and built-in persistence. Redis is faster for pure caching but requires more operational management for persistent storage."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="sql-vs-nosql-for-ml" data-cards='[
+  {"front": "What is polyglot persistence in ML systems?", "back": "Polyglot persistence means using multiple database types, each optimized for a specific workload. Most ML systems use PostgreSQL for training data, Redis for real-time feature serving, and vector databases for embedding search."},
+  {"front": "When should you use a vector database instead of PostgreSQL?", "back": "When you need similarity search on embeddings for approximate nearest neighbor search, which is critical for RAG systems and recommendation systems that match items by semantic similarity."},
+  {"front": "What database is best for real-time feature serving and why?", "back": "Redis or DynamoDB are best for real-time feature serving because they provide sub-millisecond latency for key-value lookups during online inference."},
+  {"front": "Why is PostgreSQL good for training data storage?", "back": "PostgreSQL supports complex queries, joins, aggregations, and window functions needed for feature engineering. It provides ACID guarantees for data integrity and schema enforcement for validation."},
+  {"front": "When would you choose DynamoDB over Redis for feature serving?", "back": "DynamoDB offers better persistence, auto-scaling, and managed infrastructure. Redis is faster for pure caching but requires more operational management for persistent storage."},
+  {"front": "What SQL feature is most useful for ML feature engineering?", "back": "Window functions and complex aggregations enable computing rolling averages, rank features, and other feature engineering directly in SQL, often more efficiently than processing data in Python."},
+  {"front": "What is the trade-off between SQL and NoSQL for ML systems?", "back": "SQL provides consistency and complex queries but scales vertically. NoSQL provides horizontal scaling and speed but has eventual consistency and limited query capabilities. The choice depends on the workload requirements."}
+]'></div>
+
