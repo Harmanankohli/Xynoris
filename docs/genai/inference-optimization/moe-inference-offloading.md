@@ -299,3 +299,12 @@ for cap in [4, 8, 16, 24, 32]:
     "explanation": "EP distributes expert computation across GPUs to increase throughput and reduce per-token latency in datacenter settings. Expert streaming solves the capacity problem on a single machine. A combined approach \u2014 streaming within each EP shard \u2014 is possible."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="moe-inference-offloading" data-cards='[
+  {"front": "Why must all MoE experts be loaded in memory even though only a few are active?", "back": "The router dynamically selects which experts to activate per token during inference. Any expert might be needed for any token in the batch, so all must be accessible."},
+  {"front": "What is expert parallelism and when is it used?", "back": "Expert parallelism shards experts across GPUs, using AllToAll communication to route tokens to the correct GPU. Used in datacenter settings to increase throughput."},
+  {"front": "What is expert streaming and when is it useful?", "back": "Paging experts from disk to GPU memory on demand for a single machine. Useful when GPU memory cannot fit all experts, trading latency for memory capacity."},
+  {"front": "How do expert parallelism and expert streaming complement each other?", "back": "EP distributes computation across GPUs for throughput. Streaming solves capacity on a single machine. Combined: streaming within each EP shard."},
+  {"front": "What is the key serving challenge unique to MoE models?", "back": "Memory capacity vs compute utilization imbalance. All experts must fit in GPU memory but only a fraction are active per token, wasting memory bandwidth on inactive experts."},
+  {"front": "What determines which experts are loaded for a given token?", "back": "The router network computes affinity scores for all experts and selects the top-k (typically 2). The selection depends on the token&#39;s embedding in the current context."}
+]'></div>

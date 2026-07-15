@@ -678,3 +678,12 @@ print(quantization_bandwidth_speedup(70, 16, 8, 3.35))
 - Hugging Face Optimum and ONNX Runtime — hardware-aware optimization documentation
 - llama.cpp and GGUF documentation — CPU quantization and inference optimization
 - SemiAnalysis, "The AI Inference Chip Market" (2025)
+
+<div class="flashcard-deck" data-deck-id="hardware-aware-optimization" data-cards='[
+  {"front": "Why does operator fusion improve inference throughput?", "back": "It eliminates intermediate HBM writes and kernel launch overhead by combining operations into a single kernel, keeping intermediate data in registers or SRAM."},
+  {"front": "What is the crossover batch size for H100 where inference becomes compute-bound?", "back": "~400-600. Arithmetic intensity = 2*B/bytes_per_param. Below crossover: memory-bound (latency scales with each added request). Above: throughput scales with FLOPS."},
+  {"front": "What does arithmetic intensity of 1.5 FLOP/byte tell you about a workload?", "back": "The workload is memory-bandwidth-bound. Performance improves with higher memory bandwidth, not more FLOPS. Fuse operators, increase batch size, or quantize to improve it."},
+  {"front": "Where should the KV cache reside in the memory hierarchy?", "back": "HBM is the only practical location (~1.3 GB per sequence for 70B/32K). Flash Attention keeps the currently processed tile in SRAM during computation."},
+  {"front": "What speedup does FP8 give over FP16 for decode, and why?", "back": "~2x speedup. Decode is memory-bandwidth-bound, so halving the weight transfer (FP8 = 1 byte vs FP16 = 2 bytes) directly halves time-per-token."},
+  {"front": "What is the roofline model used for?", "back": "It visualizes performance as limited by either memory bandwidth (left of ridge) or compute FLOPS (right of ridge), identifying which bottleneck to optimize."}
+]'></div>
