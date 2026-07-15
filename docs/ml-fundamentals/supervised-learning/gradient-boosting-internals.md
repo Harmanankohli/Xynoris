@@ -322,3 +322,13 @@ print(dict(zip(X.columns, model.feature_importances_)))
     "explanation": "CatBoost&#39;s ordered target statistics handle high-cardinality categoricals natively and effectively, without the memory explosion of one-hot encoding."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="gradient-boosting-internals" data-cards='[
+  {"front": "What is the main difference between level-wise and leaf-wise tree growth?", "back": "Level-wise (XGBoost default) grows all nodes at the same depth before going deeper. Leaf-wise (LightGBM) always splits the leaf with the highest loss reduction, producing deeper trees."},
+  {"front": "How does CatBoost prevent target leakage when encoding categorical features?", "back": "It uses ordered boosting: for each example, the target statistic is computed using only examples that appear before it in a random permutation."},
+  {"front": "What is GOSS (Gradient-based One-Side Sampling) in LightGBM?", "back": "It keeps all large-gradient examples (under-trained) and randomly samples small-gradient examples (well-trained), focusing training effort on the hardest cases."},
+  {"front": "What is the role of the lambda regularization parameter in XGBoost?", "back": "It adds L2 regularization to leaf weights, shrinking them toward zero and preventing any single leaf from having outsized influence on predictions."},
+  {"front": "When should you prefer CatBoost over LightGBM?", "back": "When the dataset has many high-cardinality categorical features, since CatBoost ordered target statistics handle them natively without memory explosion."},
+  {"front": "What is Exclusive Feature Bundling (EFB) in LightGBM?", "back": "It bundles mutually exclusive sparse features such as one-hot encoded categories into a single feature, reducing effective dimensionality."},
+  {"front": "In what scenarios should you NOT use gradient boosting?", "back": "For high-dimensional sparse text, images or audio data, sequential data with long-range dependencies, tiny datasets under 100 rows, or when well-calibrated probabilities are critical."}
+]'></div>
