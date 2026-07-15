@@ -354,3 +354,12 @@ for epoch in range(5):
 
 ??? question "When would you choose distillation over fine-tuning a smaller model from scratch?"
     When you have access to a high-quality teacher that captures knowledge your training data alone cannot provide, when the task is complex enough that training a small model from scratch would underperform, or when you need to compress a proprietary model's capability into an open-source model for deployment. Fine-tuning is better when you have sufficient data and compute to train the small model directly.
+
+<div class="flashcard-deck" data-deck-id="knowledge-distillation" data-cards='[
+  {"front": "Why does temperature scaling reveal dark knowledge?", "back": "Higher temperature T softens the softmax distribution, making the teacher\u2019s probability mass spread across non-target classes. This reveals inter-class relationships (which wrong classes are more plausible) that the student learns from."},
+  {"front": "Why is the KL loss multiplied by T^2 in distillation?", "back": "Temperature scaling shrinks gradient magnitudes by approximately 1/T^2. Multiplying by T^2 compensates for this, ensuring the soft label loss contributes meaningfully regardless of temperature setting."},
+  {"front": "What is the difference between logit distillation and SFT-on-outputs for LLMs?", "back": "Logit distillation matches the teacher\u2019s per-token probability distribution (more info, needs logit API access). SFT-on-outputs trains on teacher-generated responses (simpler, but suffers from distribution shift)."},
+  {"front": "Can a student outperform its teacher through distillation?", "back": "Yes. The teacher\u2019s soft labels act as implicit regularization, smoothing the loss landscape. In self-distillation (born-again networks), the student often outperforms the original teacher due to this smoother training signal."},
+  {"front": "What is on-policy distillation?", "back": "The student generates continuations and the teacher provides token-level probabilities or sequence-level scores. This avoids the distribution mismatch problem of SFT-on-outputs because the student learns from its own distributions."},
+  {"front": "What is feature distillation?", "back": "Instead of matching only final logits, feature distillation matches intermediate representations between student and teacher layers. Adaptation layers (linear projections) align dimensions before computing the L2 distance."}
+]'></div>

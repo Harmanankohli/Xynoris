@@ -349,3 +349,12 @@ SimCLR's augmentation policy (random crop + color jitter + blur + grayscale) was
 
 ??? question "How does CLIP enable zero-shot classification without task-specific training?"
     CLIP learns a shared embedding space for images and text by contrasting matching vs non-matching image-text pairs during pretraining. At inference, embed an image and text prompts ("a photo of a cat", "a photo of a dog"), then classify by cosine similarity. The model generalizes because the shared space captures semantic relationships between visual and textual concepts.
+
+<div class="flashcard-deck" data-deck-id="self-supervised-learning" data-cards='[
+  {"front": "What does the InfoNCE loss optimize?", "back": "InfoNCE maximizes a lower bound on the mutual information between positive pairs. It makes the similarity of positive pairs much higher than that of negatives. The temperature parameter controls the sharpness of the similarity distribution."},
+  {"front": "Why does SimCLR require large batch sizes while MoCo does not?", "back": "SimCLR uses in-batch negatives (all other samples are negatives), so larger batches provide better gradient signal. MoCo decouples negatives from batch size using a FIFO queue (65K+) and a momentum encoder for consistent representations."},
+  {"front": "How does BYOL avoid collapse without explicit negatives?", "back": "Three sources of asymmetry: (1) stop-gradient on the target network, (2) a predictor MLP on the online network, and (3) slow momentum updates. These make the constant-output collapse solution unstable, forcing meaningful representations."},
+  {"front": "Why are hard negatives essential for training retrieval embeddings?", "back": "Random negatives are too easy and provide weak gradient signal. Hard negatives (semantically similar but incorrect matches) force the model to learn fine-grained semantic discrimination beyond simple topical matching."},
+  {"front": "What is the role of augmentation in contrastive learning?", "back": "Augmentations define what the model should be invariant to: random crop = position invariance, color jitter = color invariance, blur = texture invariance. The policy must be strong enough to prevent shortcuts but not so strong it destroys semantic content."},
+  {"front": "How does CLIP enable zero-shot classification?", "back": "CLIP learns a shared embedding space for images and text by contrasting matched vs non-matched pairs. At inference, embed the image and text prompts for each class, then classify by cosine similarity. No task-specific training needed."}
+]'></div>
