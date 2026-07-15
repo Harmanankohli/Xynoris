@@ -403,3 +403,12 @@ if __name__ == "__main__":
 - Roofline model: Williams, Waterman, Patterson, "Roofline: An Insightful Visual Performance Model for Multicore Architectures" (CACM 2009)
 - MLPerf Inference v5.0 and v5.1 results
 - SemiAnalysis, "The AI Inference Chip Market" (2025)
+
+<div class="flashcard-deck" data-deck-id="inference-hardware-landscape" data-cards='[
+  {"front": "What is the fundamental difference between training and inference bottlenecks?", "back": "Training is FLOPS-bound. Inference is memory-bandwidth-bound, dominated by moving weights and KV cache from HBM to compute units, not by matmul arithmetic."},
+  {"front": "What is the key metric for comparing inference hardware?", "back": "Tokens/second/dollar. Raw bandwidth (HBM speed) is the primary spec that matters for inference performance."},
+  {"front": "How does H200 improve over H100 for inference?", "back": "H200 uses the same compute die but replaces HBM3 with HBM3e (4.8 vs 3.35 TB/s). The 43% higher bandwidth directly translates to ~40% more tokens/second."},
+  {"front": "When would Groq LPU be a better choice than NVIDIA GPUs?", "back": "For latency-critical applications (real-time voice, coding autocomplete) requiring sub-ms TTFT with deterministic >460 tok/s. Not cost-effective for bulk throughput."},
+  {"front": "What is the primary bottleneck preventing AMD MI300X from matching H200?", "back": "ROCm software ecosystem lags behind CUDA in optimized inference kernels. Frameworks like vLLM and TensorRT-LLM prioritize CUDA-first, causing 10-30% lower throughput on MI300X."},
+  {"front": "What hardware decision framework should you use?", "back": "Model size + latency SLO + budget determines hardware. Sub-7B: on-prem CPU with quantization works. 70B+: NVIDIA datacenter GPUs or custom ASIC at scale."}
+]'></div>

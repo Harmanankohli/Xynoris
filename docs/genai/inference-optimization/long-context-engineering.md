@@ -648,3 +648,12 @@ logits, kv_cache = chunked_prefill(model, long_prompt, chunk_size=16384)
 - Juravsky, J., et al. (2024). *LMCache: Caching Long-Context KV-Cache Across Multiple GPUs*. [arXiv:2405.14366](https://arxiv.org/abs/2405.14366)
 - Zhong, Y., et al. (2024). *Cache-Augmented Generation: Precomputing KV Caches for Zero-Latency Long-Context Inference*. [arXiv:2406.11209](https://arxiv.org/abs/2406.11209)
 - Google DeepMind. (2024). *Gemini 1.5: Unlocking Multimodal Understanding Across Millions of Tokens*. [Technical Report](https://arxiv.org/abs/2403.05530)
+
+<div class="flashcard-deck" data-deck-id="long-context-engineering" data-cards='[
+  {"front": "What three engineering problems must be solved for million-token context?", "back": "Position encoding extension (YaRN, NTK, PI), the lost-in-the-middle problem, and KV cache infrastructure (100+ GB per sequence)."},
+  {"front": "What causes the lost-in-the-middle phenomenon?", "back": "Recency bias in causal attention, training data distribution bias toward boundary positions, and position encoding resolution degradation at extreme positions."},
+  {"front": "What is Cache-Augmented Generation (CAG)?", "back": "Pre-computing the KV cache for the entire knowledge base and loading it at query time, blurring the line between retrieval and brute-force context."},
+  {"front": "How much KV cache does a 70B model need for 512K context?", "back": "~134 GB per sequence. 2 x 80 x 8 x 128 x 524288 x 2. Exceeds a single H100 (80 GB), requiring multi-GPU or aggressive compression."},
+  {"front": "What is the difference between chunked prefill and disaggregated serving?", "back": "Chunked prefill processes prompts in pieces to manage OOM. Disaggregated serving separates prefill and decode onto different GPUs to prevent head-of-line blocking."},
+  {"front": "Which major models support million-token contexts as of 2026?", "back": "Gemini 2.5 Pro (2M), Claude Sonnet 4 (1M), and GPT-5 (512K)."}
+]'></div>

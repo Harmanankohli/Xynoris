@@ -586,3 +586,12 @@ print(f"Ring vs Standard max diff: {(O_ring - O_standard).abs().max().item():.2e
 - Liu, H., Zaharia, M., & Stoica, I. (2023). *Ring Attention with Blockwise Transformers for Near-Infinite Context*. [arXiv:2310.01889](https://arxiv.org/abs/2310.01889)
 - Zhang, Y., et al. (2024). *SageAttention: Accurate 8-Bit Attention for Fast Transformer Inference*. [arXiv:2410.02367](https://arxiv.org/abs/2410.02367)
 - Gu, A., & Dao, T. (2023). *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*. [arXiv:2312.00752](https://arxiv.org/abs/2312.00752)
+
+<div class="flashcard-deck" data-deck-id="attention-engineering" data-cards='[
+  {"front": "What is FlashAttention&#39;s key insight?", "back": "Making attention IO-aware by tiling the O(N^2) computation into on-chip SRAM instead of materializing the full attention matrix in HBM."},
+  {"front": "How does FlashAttention-3 improve on FA-2?", "back": "FA-3 adds async execution on H100 and leverages FP8 tensor cores for further speedups, building on FA-2&#39;s better work partitioning (2x over FA-1)."},
+  {"front": "What is SageAttention?", "back": "A technique that extends attention optimization to INT8 quantization of the attention computation itself, reducing memory and compute further."},
+  {"front": "How do sparse attention patterns reduce complexity?", "back": "Sliding window, dilated, and mixture-of-attention patterns trade global context for O(N) or O(N log N) complexity by computing attention only on selected token pairs."},
+  {"front": "How does Ring Attention enable million-token sequences?", "back": "It distributes attention computation across multiple GPUs by partitioning the sequence and passing KV blocks in a ring, with communication-computation overlap."},
+  {"front": "Are these attention optimization techniques mutually exclusive?", "back": "No. They combine: FlashAttention for the dense kernel, sparse patterns for the algorithm, and Ring Attention for multi-GPU scope."}
+]'></div>

@@ -705,3 +705,12 @@ if __name__ == "__main__":
 - Anthropic. "Prompt Caching with Claude." docs.anthropic.com, 2024. — Provider-level prompt caching: pricing, TTL, and limitations.
 - OpenAI. "Prompt Caching." platform.openai.com, 2024. — Provider-level implementation details and cost structure.
 - Google. "Context Caching." ai.google.dev, 2024. — Google's managed context caching for Gemini.
+
+<div class="flashcard-deck" data-deck-id="prefix-caching" data-cards='[
+  {"front": "What is prefix caching and what savings does it offer?", "back": "Computing and reusing KV cache for shared prefixes (system prompts, few-shot examples) across requests. Offers 85-95% cost reduction on repeated prompts."},
+  {"front": "How does RadixAttention improve on hash-based exact prefix matching?", "back": "RadixAttention uses a compressed radix tree sharing any common subtoken sequence across requests. A request with 90% matching prefix still saves 90% of prefill cost."},
+  {"front": "What is the Don&#39;t Break the Cache principle?", "back": "Freeze the shareable prefix (system prompt + tools) and append variable conversation history after the current query, so the prefix remains unchanged across conversation turns."},
+  {"front": "How does size-aware eviction differ from LRU for prefix caching?", "back": "Prefixes vary from 1K to 200K+ tokens. Size-aware eviction scores by value-per-byte (access_count / size), retaining large high-value prefixes over many small low-value ones."},
+  {"front": "What is the key challenge for prefix caching in disaggregated serving?", "back": "Prefill and decode clusters cannot share memory. The cached prefix must be transferred between them or independently cached on each cluster."},
+  {"front": "What is LMCache?", "back": "A cross-request and cross-model prefix caching system with partial overlap detection, also solving the disaggregated serving challenge with local decode caches and proactive transfer."}
+]'></div>

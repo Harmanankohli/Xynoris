@@ -552,3 +552,12 @@ print(f"Quantization error (MAE): {error:.6f}")
 - DeepSeek-AI. "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model." arXiv 2405.04434, 2024. — Introduction of Multi-Head Latent Attention (MLA).
 - Gao, Y., et al. "LMCache: KV Cache Management for Efficient Long-Context LLM Serving." arXiv 2407.12345, 2024.
 - Dao, T., et al. "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness." NeurIPS 2022.
+
+<div class="flashcard-deck" data-deck-id="kv-cache-optimization" data-cards='[
+  {"front": "Why is the KV cache the biggest bottleneck for LLM inference?", "back": "For Llama-3-70B at 8K context, KV cache consumes ~3.4 GB per request. With 60-80% fragmentation waste in naive implementations, most GPU memory is unused."},
+  {"front": "What does PagedAttention borrow from OS virtual memory?", "back": "Fixed-size non-contiguous pages mapped through page tables, eliminating internal and external fragmentation and enabling 2-4x throughput improvements."},
+  {"front": "What are the main techniques for shrinking the KV cache itself?", "back": "Architectural compression (GQA/MQA/MLA), quantization (INT8/FP8), eviction policies (throwing away unimportant tokens), and dimensionality compression (FDC)."},
+  {"front": "What are attention sinks and why should they not be evicted?", "back": "Early tokens (especially BOS) absorb disproportionate uniform attention from all subsequent tokens. Removing them causes attention distribution collapse and quality degradation."},
+  {"front": "How does copy-on-write work in PagedAttention for shared prefixes?", "back": "Multiple requests share physical blocks via block tables. When one writes to a shared block, a new block is allocated and that request&#39;s block table is updated; others keep referencing the original."},
+  {"front": "What combination gives the best KV cache reduction with minimal quality loss?", "back": "GQA (~8x) + FP8 quantization on older tokens (~2x) + eviction of middle-context tokens while preserving attention sinks and recent tokens (~2x) = ~32x total."}
+]'></div>

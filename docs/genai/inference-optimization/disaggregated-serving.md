@@ -343,3 +343,12 @@ for bw_gbps in [10, 100, 400, 900]:
 
 ??? question "When is disaggregated serving NOT worth the complexity?"
     For workloads with uniformly short prompts and short generations (classification, short Q&A), the prefill and decode phases are both fast and the interference is minimal. The overhead of managing two fleets, KV transfer networking, and prefix cache coordination outweighs the latency benefits. Also infeasible when cross-node interconnect bandwidth is too low for practical KV transfer.
+
+<div class="flashcard-deck" data-deck-id="disaggregated-serving" data-cards='[
+  {"front": "What is disaggregated serving?", "back": "Splitting prefill (compute-bound) and decode (memory-bound) onto separate GPU fleets to eliminate phase interference and allow independent scaling of each fleet."},
+  {"front": "Why do prefill and decode interfere when sharing the same GPU?", "back": "Prefill saturates compute and delays in-flight decode requests (increasing inter-token latency). Decode&#39;s small-batch memory-bound work underutilizes the GPU during prefill."},
+  {"front": "What is the critical data dependency in disaggregated serving?", "back": "The KV cache must be transferred from prefill nodes to decode nodes efficiently. This is where prefix caching and fast interconnects become essential."},
+  {"front": "How does disaggregation enable SLO-aware routing?", "back": "Each fleet can be independently optimized for its phase&#39;s bottleneck, and requests can be routed based on latency requirements and current load on each fleet."},
+  {"front": "What happens to prefix caching in a disaggregated architecture?", "back": "The cached prefix must be transferred from prefill to decode cluster, or independently cached on each cluster. LMCache solves this with local decode caches and proactive transfer."},
+  {"front": "How does disaggregation affect cost?", "back": "Allows matching hardware to workload: fewer, compute-optimized GPUs for prefill; many, memory-bandwidth-optimized GPUs for decode. Can reduce total cost by 30-50%."}
+]'></div>
