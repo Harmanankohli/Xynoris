@@ -360,3 +360,6 @@ Compaction questions test systems thinking — you need to balance fidelity, bud
     "explanation": "The retriever uses conversation context to disambiguate queries and avoid redundant fetches. If compaction drops too much context, retrieval quality suffers, creating a feedback loop."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="compaction-and-memory" data-cards='[{"front": "What must be preserved verbatim during compaction?", "back": "File paths, IDs, user preferences, decisions, error messages, and configuration values."}, {"front": "Session summarization vs. durable memory?", "back": "Summarization is ephemeral (keeps conversation in budget). Durable writes persist insights across sessions."}, {"front": "When to trigger durable memory writes?", "back": "When LLM assigns importance > 0.7 or new fact contradicts stored fact. Not on every turn."}, {"front": "Why is compacting without a preserve list dangerous?", "back": "Critical content like paths and preferences gets discarded alongside noise."}, {"front": "How does compaction affect RAG quality?", "back": "Retriever uses conversation context. Dropping too much detail degrades retrieval, creating a negative feedback loop."}, {"front": "What is a structured scratchpad?", "back": "A formatted note section in context that tracks task status, steps, key files, and decisions."}]'></div>
+

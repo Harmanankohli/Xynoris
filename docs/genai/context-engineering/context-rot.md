@@ -268,3 +268,6 @@ Interviewers present context rot as a debugging scenario: "Agent quality drops a
     "explanation": "Models do not detect contradictions automatically. The harness must enforce a priority hierarchy (system > turn-level) and deduplicate conflicting instructions."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="context-rot" data-cards='[{"front": "What does needle-in-a-haystack fail to measure?", "back": "Multi-turn context maintenance, accumulated noise, contradictions, and active state management."}, {"front": "Which rot type causes step-function quality drops?", "back": "Poisoning: bad data enters the context and compounds across turns."}, {"front": "How to handle detected context poisoning?", "back": "Reset context to clean state and replay from the last verified turn."}, {"front": "What does gradual accuracy decline indicate?", "back": "Context distraction from accumulated irrelevant history and tool bloat."}, {"front": "How to resolve contradictory instructions?", "back": "Priority hierarchy: system-level instructions override turn-level preferences."}, {"front": "What are the four context rot types?", "back": "Poisoning, distraction, confusion, and clash. Each needs different mitigation."}]'></div>
+
