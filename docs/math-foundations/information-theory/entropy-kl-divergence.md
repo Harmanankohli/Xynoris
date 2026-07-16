@@ -12,204 +12,206 @@ last_reviewed: 2026-07
 
 Shannon entropy measures the average surprise (or information content) of a random variable. KL divergence quantifies how one probability distribution differs from another — asymmetrically. Together, they form the backbone of modern ML loss functions, variational inference, and information-theoretic reasoning about learning systems.
 
-## Intuition
+## Foundational Intuition & Formal Theory
 
-!!! tip "The Newspaper Analogy"
-    Imagine you're a newspaper editor deciding how to allocate column inches. A story about a dog biting a man is boring (low surprise — it happens all the time). A man biting a dog is *front-page news* (high surprise — it's rare). Shannon entropy is the *average newsworthiness* of your stories: if every day brings a man-bites-dog event, your newspaper is packed with information. If every day is predictable, entropy is low.
+=== "Intuition"
 
-    KL divergence then asks: "If I *thought* the world ran on distribution Q, but it actually runs on P, how many bits am I *wasting* per observation on average?" It's the cost of using the wrong map.
+    !!! tip "The Newspaper Analogy"
+        Imagine you're a newspaper editor deciding how to allocate column inches. A story about a dog biting a man is boring (low surprise — it happens all the time). A man biting a dog is *front-page news* (high surprise — it's rare). Shannon entropy is the *average newsworthiness* of your stories: if every day brings a man-bites-dog event, your newspaper is packed with information. If every day is predictable, entropy is low.
 
-## How It Works
+        KL divergence then asks: "If I *thought* the world ran on distribution Q, but it actually runs on P, how many bits am I *wasting* per observation on average?" It's the cost of using the wrong map.
 
-### Shannon Entropy
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **H(X) = −Σ p(x) log p(x)** is the average surprise built into a random source.
+        Each outcome **x** has a surprise score **−log p(x)**: rare events (small **p(x)**) carry huge
+        surprise because the log blows up; near-certain events (large **p(x)**, close to 1) carry almost
+        no surprise because log(1) = 0. Entropy **H(X)** averages those scores, weighting each outcome's
+        surprise by **p(x)** — how often it actually appears. A fair coin has **p(heads) = p(tails) = 0.5**,
+        so each flip delivers **−log(0.5) = 1 bit** of surprise and **H(X) = 1 bit**. A coin that always
+        lands heads has **p(heads) = 1**, so **−log(1) = 0** — no surprise ever, and **H(X) = 0**. The
+        more evenly spread the **p(x)** values, the higher **H(X)** climbs, peaking at **log|X|** when
+        every outcome is equally likely (uniform distribution).
 
-For a discrete random variable $X$ with probability mass function $p(x)$, the **Shannon entropy** is the expected surprise across all outcomes:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **H(X,Y) = −Σ p(x,y) log p(x,y)** is the total surprise when you observe two things at once.
+        Each pair **(x, y)** carries a surprise score **−log p(x,y)** weighted by how often that exact
+        pair occurs. Conditional entropy **H(Y|X)** asks: once you already know **X**, how much surprise
+        is left in **Y**? If **X** and **Y** are nearly the same thing, knowing **X** removes almost all
+        uncertainty, so **H(Y|X) ≈ 0**. The chain rule **H(X,Y) = H(X) + H(Y|X)** is like unpacking
+        a suitcase in two steps: first count the surprise in **X** alone, then count whatever extra surprise
+        **Y** still has after **X** is revealed. Language models exploit this: each token's surprise
+        **H(Y|X)** is small because the preceding tokens **X** already narrow the possibilities.
 
-$$H(X) = -\sum_{x \in \mathcal{X}} p(x) \log p(x)$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **H(p,q) = −Σ p(x) log q(x)** is the bits you spend encoding true outcomes **x** using your
+        model's codebook **q** instead of the true codebook **p**. The formula weights each outcome by
+        how often it really occurs, **p(x)**, then measures how expensive your model says it is, **−log q(x)**.
+        If your model **q** puts low probability on a common outcome (small **q(x)** but large **p(x)**),
+        the term **−log q(x)** is huge and you waste many bits on that outcome. The decomposition
+        **H(p,q) = H(p) + D_KL(p‖q)** says total cost = unavoidable minimum **H(p)** + wasted bits
+        **D_KL(p‖q)**. During training, **H(p)** is fixed (the labels don't change), so minimising
+        **H(p,q)** is exactly the same as minimising **D_KL(p‖q)** — pushing **q** to match **p**.
 
-Equivalently, $H(X) = \mathbb{E}_{X \sim p}[-\log p(X)]$. The quantity $-\log p(x)$ is the **surprise** (or self-information) of outcome $x$. Entropy is the *expected surprise*.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))** is the extra bits you spend per observation when you
+        encode events using model **Q** but the true source is **P**. For each outcome **x**, the log ratio
+        **log(P(x)/Q(x))** tells you how much more or less common **x** is in reality versus your model:
+        positive when **P** is more concentrated than **Q**, negative when spread out. Those log-ratios are
+        averaged using the real probabilities **P(x)** as weights — so outcomes that actually occur often
+        matter most. If **P = Q** everywhere, every ratio is 1, every log is 0, and the total is 0 — you
+        waste nothing. Asymmetry comes from who does the weighting: **D_KL(P‖Q)** punishes **Q** for being
+        sparse where **P** is dense (forward); **D_KL(Q‖P)** punishes **Q** for being dense where **P** is
+        sparse (reverse). Same math, different lens.
 
-**Units** depend on the log base:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **D_KL(P‖Q) ≥ 0** always, and the proof hinges on one step of Jensen's inequality.
+        Rewrite negative KL as **E_P[log(Q(X)/P(X))]** — an expectation of log-ratios under **P**. Now
+        log is a concave function, so Jensen says: the **average of the log ≤ the log of the average**.
+        Applying that: **E_P[log(Q/P)] ≤ log E_P[Q(X)/P(X)]**. The expectation inside is just
+        **Σ P(x)·Q(x)/P(x) = Σ Q(x) = 1** (because **Q** is a valid distribution that sums to 1).
+        So **E_P[log(Q/P)] ≤ log 1 = 0**, which means **−D_KL ≤ 0**, i.e. **D_KL ≥ 0**. Equality
+        holds only when **Q(x) = P(x)** for every **x** — the log-ratios are all zero — confirming you
+        can never do *better* than the true distribution with any approximation.
 
-| Base | Unit | Common usage |
-|------|------|--------------|
-| 2 | bits | Information theory, coding theory |
-| $e$ | nats | Machine learning, statistics |
-| 10 | hartleys | Rarely used |
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **I(X;Y) = H(X) − H(X|Y)** measures how many bits of uncertainty about **X** are erased once
+        you learn **Y**. Start with full uncertainty **H(X)**; subtract whatever uncertainty remains in **X**
+        after observing **Y**, which is **H(X|Y)**. The gap is the shared information. The alternative form
+        **I(X;Y) = D_KL(p(x,y) ‖ p(x)p(y))** gives the same number by a different route: it measures
+        how far the true joint distribution **p(x,y)** is from the independence baseline **p(x)p(y)**.
+        If **X** and **Y** really are independent, then **p(x,y) = p(x)p(y)** everywhere, the KL is zero,
+        and **I(X;Y) = 0** — knowing **Y** teaches you nothing about **X**. The larger the gap between
+        the joint and the product of marginals, the more tightly the two variables are linked.
 
-**Example — Fair coin:** $H = -\frac{1}{2}\log_2\frac{1}{2} - \frac{1}{2}\log_2\frac{1}{2} = 1$ bit. A fair coin carries exactly 1 bit of information per flip.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **D_JS(P‖Q)** fixes KL's two biggest flaws by routing both distributions through a shared
+        midpoint **M = (P+Q)/2**. First, asymmetry: **D_KL(P‖Q) ≠ D_KL(Q‖P)**, but
+        **D_JS = ½ D_KL(P‖M) + ½ D_KL(Q‖M)** treats **P** and **Q** symmetrically — each is
+        compared to the same midpoint **M**, and you average the two results. Second, blow-ups: raw
+        **D_KL** can hit infinity if **Q(x) = 0** somewhere **P(x) > 0**, because the log ratio
+        **log(P(x)/Q(x)) → ∞**. The midpoint **M = (P+Q)/2** is never zero unless both **P** and
+        **Q** are zero there, so neither **D_KL(P‖M)** nor **D_KL(Q‖M)** can blow up. The result
+        stays in **[0, log 2]** no matter what — that bounded, symmetric behaviour made **D_JS** the
+        loss function in the original GAN paper, though Wasserstein distance is now usually preferred
+        for smoother gradients.
 
-**Example — Biased coin** ($p = 0.9$): $H = -0.9\log_2 0.9 - 0.1\log_2 0.1 \approx 0.469$ bits. The biased coin is more predictable, so it carries less information.
+=== "Formal"
 
-**Key properties:**
-- $H(X) \geq 0$ with equality iff $X$ is deterministic
-- $H(X) \leq \log|\mathcal{X}|$ with equality iff $X$ is uniform (maximum entropy principle)
+    ### Shannon Entropy
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **H(X) = −Σ p(x) log p(x)** is the average surprise built into a random source.
-    Each outcome **x** has a surprise score **−log p(x)**: rare events (small **p(x)**) carry huge
-    surprise because the log blows up; near-certain events (large **p(x)**, close to 1) carry almost
-    no surprise because log(1) = 0. Entropy **H(X)** averages those scores, weighting each outcome's
-    surprise by **p(x)** — how often it actually appears. A fair coin has **p(heads) = p(tails) = 0.5**,
-    so each flip delivers **−log(0.5) = 1 bit** of surprise and **H(X) = 1 bit**. A coin that always
-    lands heads has **p(heads) = 1**, so **−log(1) = 0** — no surprise ever, and **H(X) = 0**. The
-    more evenly spread the **p(x)** values, the higher **H(X)** climbs, peaking at **log|X|** when
-    every outcome is equally likely (uniform distribution).
+    For a discrete random variable $X$ with probability mass function $p(x)$, the **Shannon entropy** is the expected surprise across all outcomes:
 
-### Joint and Conditional Entropy
+    $$H(X) = -\sum_{x \in \mathcal{X}} p(x) \log p(x)$$
 
-For joint distribution $p(x, y)$:
+    Equivalently, $H(X) = \mathbb{E}_{X \sim p}[-\log p(X)]$. The quantity $-\log p(x)$ is the **surprise** (or self-information) of outcome $x$. Entropy is the *expected surprise*.
 
-$$H(X, Y) = -\sum_{x,y} p(x,y) \log p(x,y)$$
+    **Units** depend on the log base:
 
-Conditional entropy — the remaining uncertainty about $Y$ after observing $X$:
+    | Base | Unit | Common usage |
+    |------|------|--------------|
+    | 2 | bits | Information theory, coding theory |
+    | $e$ | nats | Machine learning, statistics |
+    | 10 | hartleys | Rarely used |
 
-$$H(Y|X) = \sum_x p(x) H(Y|X=x) = -\sum_{x,y} p(x,y) \log p(y|x)$$
+    **Example — Fair coin:** $H = -\frac{1}{2}\log_2\frac{1}{2} - \frac{1}{2}\log_2\frac{1}{2} = 1$ bit. A fair coin carries exactly 1 bit of information per flip.
 
-**Chain rule for entropy:**
+    **Example — Biased coin** ($p = 0.9$): $H = -0.9\log_2 0.9 - 0.1\log_2 0.1 \approx 0.469$ bits. The biased coin is more predictable, so it carries less information.
 
-$$H(X, Y) = H(X) + H(Y|X) = H(Y) + H(X|Y)$$
+    **Key properties:**
+    - $H(X) \geq 0$ with equality iff $X$ is deterministic
+    - $H(X) \leq \log|\mathcal{X}|$ with equality iff $X$ is uniform (maximum entropy principle)
 
-The joint uncertainty equals the uncertainty of one variable plus the remaining uncertainty of the other given the first.
+    ### Joint and Conditional Entropy
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **H(X,Y) = −Σ p(x,y) log p(x,y)** is the total surprise when you observe two things at once.
-    Each pair **(x, y)** carries a surprise score **−log p(x,y)** weighted by how often that exact
-    pair occurs. Conditional entropy **H(Y|X)** asks: once you already know **X**, how much surprise
-    is left in **Y**? If **X** and **Y** are nearly the same thing, knowing **X** removes almost all
-    uncertainty, so **H(Y|X) ≈ 0**. The chain rule **H(X,Y) = H(X) + H(Y|X)** is like unpacking
-    a suitcase in two steps: first count the surprise in **X** alone, then count whatever extra surprise
-    **Y** still has after **X** is revealed. Language models exploit this: each token's surprise
-    **H(Y|X)** is small because the preceding tokens **X** already narrow the possibilities.
+    For joint distribution $p(x, y)$:
 
-### Cross-Entropy
+    $$H(X, Y) = -\sum_{x,y} p(x,y) \log p(x,y)$$
 
-The **cross-entropy** between true distribution $p$ and approximating distribution $q$ is:
+    Conditional entropy — the remaining uncertainty about $Y$ after observing $X$:
 
-$$H(p, q) = -\sum_x p(x) \log q(x) = \mathbb{E}_{X \sim p}[-\log q(X)]$$
+    $$H(Y|X) = \sum_x p(x) H(Y|X=x) = -\sum_{x,y} p(x,y) \log p(y|x)$$
 
-This measures the average number of bits needed to encode data drawn from $p$ when using an optimal code designed for $q$. When $q = p$, cross-entropy equals entropy. The gap is exactly KL divergence:
+    **Chain rule for entropy:**
 
-$$H(p, q) = H(p) + D_{\text{KL}}(p \| q)$$
+    $$H(X, Y) = H(X) + H(Y|X) = H(Y) + H(X|Y)$$
 
-**Why it's a loss function:** In classification, $p$ is the one-hot label and $q$ is the predicted softmax. Minimizing cross-entropy pushes $q$ toward $p$, and since $H(p)$ is constant, this is equivalent to minimizing KL divergence.
+    The joint uncertainty equals the uncertainty of one variable plus the remaining uncertainty of the other given the first.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **H(p,q) = −Σ p(x) log q(x)** is the bits you spend encoding true outcomes **x** using your
-    model's codebook **q** instead of the true codebook **p**. The formula weights each outcome by
-    how often it really occurs, **p(x)**, then measures how expensive your model says it is, **−log q(x)**.
-    If your model **q** puts low probability on a common outcome (small **q(x)** but large **p(x)**),
-    the term **−log q(x)** is huge and you waste many bits on that outcome. The decomposition
-    **H(p,q) = H(p) + D_KL(p‖q)** says total cost = unavoidable minimum **H(p)** + wasted bits
-    **D_KL(p‖q)**. During training, **H(p)** is fixed (the labels don't change), so minimising
-    **H(p,q)** is exactly the same as minimising **D_KL(p‖q)** — pushing **q** to match **p**.
+    ### Cross-Entropy
 
-### KL Divergence
+    The **cross-entropy** between true distribution $p$ and approximating distribution $q$ is:
 
-The **Kullback-Leibler divergence** (relative entropy) from $Q$ to $P$ measures the extra information needed when using $Q$ instead of $P$:
+    $$H(p, q) = -\sum_x p(x) \log q(x) = \mathbb{E}_{X \sim p}[-\log q(X)]$$
 
-$$D_{\text{KL}}(P \| Q) = \sum_x P(x) \log \frac{P(x)}{Q(x)} = \mathbb{E}_{X \sim P}\left[\log \frac{P(X)}{Q(X)}\right]$$
+    This measures the average number of bits needed to encode data drawn from $p$ when using an optimal code designed for $q$. When $q = p$, cross-entropy equals entropy. The gap is exactly KL divergence:
 
-For continuous distributions:
+    $$H(p, q) = H(p) + D_{\text{KL}}(p \| q)$$
 
-$$D_{\text{KL}}(P \| Q) = \int p(x) \log \frac{p(x)}{q(x)} \, dx$$
+    **Why it's a loss function:** In classification, $p$ is the one-hot label and $q$ is the predicted softmax. Minimizing cross-entropy pushes $q$ toward $p$, and since $H(p)$ is constant, this is equivalent to minimizing KL divergence.
 
-**KL divergence is asymmetric:**
+    ### KL Divergence
 
-$$D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P) \quad \text{(in general)}$$
+    The **Kullback-Leibler divergence** (relative entropy) from $Q$ to $P$ measures the extra information needed when using $Q$ instead of $P$:
 
-Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$. Then $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$ because the expectations are computed under different distributions.
+    $$D_{\text{KL}}(P \| Q) = \sum_x P(x) \log \frac{P(x)}{Q(x)} = \mathbb{E}_{X \sim P}\left[\log \frac{P(X)}{Q(X)}\right]$$
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **D_KL(P‖Q) = Σ P(x) log(P(x)/Q(x))** is the extra bits you spend per observation when you
-    encode events using model **Q** but the true source is **P**. For each outcome **x**, the log ratio
-    **log(P(x)/Q(x))** tells you how much more or less common **x** is in reality versus your model:
-    positive when **P** is more concentrated than **Q**, negative when spread out. Those log-ratios are
-    averaged using the real probabilities **P(x)** as weights — so outcomes that actually occur often
-    matter most. If **P = Q** everywhere, every ratio is 1, every log is 0, and the total is 0 — you
-    waste nothing. Asymmetry comes from who does the weighting: **D_KL(P‖Q)** punishes **Q** for being
-    sparse where **P** is dense (forward); **D_KL(Q‖P)** punishes **Q** for being dense where **P** is
-    sparse (reverse). Same math, different lens.
+    For continuous distributions:
 
-**Non-negativity (Gibbs' inequality):** $D_{\text{KL}}(P \| Q) \geq 0$ with equality iff $P = Q$ a.e.
+    $$D_{\text{KL}}(P \| Q) = \int p(x) \log \frac{p(x)}{q(x)} \, dx$$
 
-*Proof sketch:* Apply Jensen's inequality to the concave function $\log$:
+    **KL divergence is asymmetric:**
 
-$$-D_{\text{KL}}(P \| Q) = \mathbb{E}_{P}\left[\log \frac{Q(X)}{P(X)}\right] \leq \log \mathbb{E}_{P}\left[\frac{Q(X)}{P(X)}\right] = \log \sum_x Q(x) = \log 1 = 0$$
+    $$D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P) \quad \text{(in general)}$$
 
-The distinction between forward and reverse KL determines whether an approximation spreads out to cover all modes or collapses onto one — a key design choice in variational methods.
+    Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$. Then $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$ because the expectations are computed under different distributions.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **D_KL(P‖Q) ≥ 0** always, and the proof hinges on one step of Jensen's inequality.
-    Rewrite negative KL as **E_P[log(Q(X)/P(X))]** — an expectation of log-ratios under **P**. Now
-    log is a concave function, so Jensen says: the **average of the log ≤ the log of the average**.
-    Applying that: **E_P[log(Q/P)] ≤ log E_P[Q(X)/P(X)]**. The expectation inside is just
-    **Σ P(x)·Q(x)/P(x) = Σ Q(x) = 1** (because **Q** is a valid distribution that sums to 1).
-    So **E_P[log(Q/P)] ≤ log 1 = 0**, which means **−D_KL ≤ 0**, i.e. **D_KL ≥ 0**. Equality
-    holds only when **Q(x) = P(x)** for every **x** — the log-ratios are all zero — confirming you
-    can never do *better* than the true distribution with any approximation.
+    **Non-negativity (Gibbs' inequality):** $D_{\text{KL}}(P \| Q) \geq 0$ with equality iff $P = Q$ a.e.
 
-### Forward vs Reverse KL
+    *Proof sketch:* Apply Jensen's inequality to the concave function $\log$:
 
-This is one of the most important distinctions in variational inference.
+    $$-D_{\text{KL}}(P \| Q) = \mathbb{E}_{P}\left[\log \frac{Q(X)}{P(X)}\right] \leq \log \mathbb{E}_{P}\left[\frac{Q(X)}{P(X)}\right] = \log \sum_x Q(x) = \log 1 = 0$$
 
-**Forward KL (I-projection):** $D_{\text{KL}}(P \| Q)$ — "How well does Q cover P?"
+    The distinction between forward and reverse KL determines whether an approximation spreads out to cover all modes or collapses onto one — a key design choice in variational methods.
 
-- **Mode-covering**: Q assigns probability wherever P does
-- Penalizes Q heavily for missing mass where P has mass
-- $Q$ tends to spread out to cover all modes of $P$
-- Used in: maximum likelihood estimation, expectation propagation
+    ### Forward vs Reverse KL
 
-**Reverse KL (M-projection):** $D_{\text{KL}}(Q \| P)$ — "How well does Q fit within P?"
+    This is one of the most important distinctions in variational inference.
 
-- **Mode-seeking**: Q concentrates on a single mode of P
-- Penalizes Q for placing mass where P has none
-- $Q$ tends to collapse to a single peak of $P$
-- Used in: variational inference, mean-field approximations
+    **Forward KL (I-projection):** $D_{\text{KL}}(P \| Q)$ — "How well does Q cover P?"
 
-### Mutual Information
+    - **Mode-covering**: Q assigns probability wherever P does
+    - Penalizes Q heavily for missing mass where P has mass
+    - $Q$ tends to spread out to cover all modes of $P$
+    - Used in: maximum likelihood estimation, expectation propagation
 
-The **mutual information** between $X$ and $Y$ measures how much knowing one reduces uncertainty about the other:
+    **Reverse KL (M-projection):** $D_{\text{KL}}(Q \| P)$ — "How well does Q fit within P?"
 
-$$I(X; Y) = H(X) - H(X|Y) = H(Y) - H(Y|X) = D_{\text{KL}}(p(x,y) \| p(x)p(y))$$
+    - **Mode-seeking**: Q concentrates on a single mode of P
+    - Penalizes Q for placing mass where P has none
+    - $Q$ tends to collapse to a single peak of $P$
+    - Used in: variational inference, mean-field approximations
 
-Equivalently: $I(X; Y) = \sum_{x,y} p(x,y) \log \frac{p(x,y)}{p(x)p(y)}$.
+    ### Mutual Information
 
-- $I(X; Y) = 0$ iff $X$ and $Y$ are independent
-- $I(X; Y) \leq \min(H(X), H(Y))$
+    The **mutual information** between $X$ and $Y$ measures how much knowing one reduces uncertainty about the other:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **I(X;Y) = H(X) − H(X|Y)** measures how many bits of uncertainty about **X** are erased once
-    you learn **Y**. Start with full uncertainty **H(X)**; subtract whatever uncertainty remains in **X**
-    after observing **Y**, which is **H(X|Y)**. The gap is the shared information. The alternative form
-    **I(X;Y) = D_KL(p(x,y) ‖ p(x)p(y))** gives the same number by a different route: it measures
-    how far the true joint distribution **p(x,y)** is from the independence baseline **p(x)p(y)**.
-    If **X** and **Y** really are independent, then **p(x,y) = p(x)p(y)** everywhere, the KL is zero,
-    and **I(X;Y) = 0** — knowing **Y** teaches you nothing about **X**. The larger the gap between
-    the joint and the product of marginals, the more tightly the two variables are linked.
+    $$I(X; Y) = H(X) - H(X|Y) = H(Y) - H(Y|X) = D_{\text{KL}}(p(x,y) \| p(x)p(y))$$
 
-### Jensen-Shannon Divergence
+    Equivalently: $I(X; Y) = \sum_{x,y} p(x,y) \log \frac{p(x,y)}{p(x)p(y)}$.
 
-The **JS divergence** symmetrizes KL:
+    - $I(X; Y) = 0$ iff $X$ and $Y$ are independent
+    - $I(X; Y) \leq \min(H(X), H(Y))$
 
-$$D_{\text{JS}}(P \| Q) = \frac{1}{2} D_{\text{KL}}\left(P \| \frac{P+Q}{2}\right) + \frac{1}{2} D_{\text{KL}}\left(Q \| \frac{P+Q}{2}\right)$$
+    ### Jensen-Shannon Divergence
 
-Properties:
-- $0 \leq D_{\text{JS}}(P \| Q) \leq \log 2$ (bounded, unlike KL)
-- Symmetric: $D_{\text{JS}}(P \| Q) = D_{\text{JS}}(Q \| P)$
-- Used in GANs (Jensen-Shannon GAN objective) and as a distance metric
+    The **JS divergence** symmetrizes KL:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **D_JS(P‖Q)** fixes KL's two biggest flaws by routing both distributions through a shared
-    midpoint **M = (P+Q)/2**. First, asymmetry: **D_KL(P‖Q) ≠ D_KL(Q‖P)**, but
-    **D_JS = ½ D_KL(P‖M) + ½ D_KL(Q‖M)** treats **P** and **Q** symmetrically — each is
-    compared to the same midpoint **M**, and you average the two results. Second, blow-ups: raw
-    **D_KL** can hit infinity if **Q(x) = 0** somewhere **P(x) > 0**, because the log ratio
-    **log(P(x)/Q(x)) → ∞**. The midpoint **M = (P+Q)/2** is never zero unless both **P** and
-    **Q** are zero there, so neither **D_KL(P‖M)** nor **D_KL(Q‖M)** can blow up. The result
-    stays in **[0, log 2]** no matter what — that bounded, symmetric behaviour made **D_JS** the
-    loss function in the original GAN paper, though Wasserstein distance is now usually preferred
-    for smoother gradients.
+    $$D_{\text{JS}}(P \| Q) = \frac{1}{2} D_{\text{KL}}\left(P \| \frac{P+Q}{2}\right) + \frac{1}{2} D_{\text{KL}}\left(Q \| \frac{P+Q}{2}\right)$$
+
+    Properties:
+    - $0 \leq D_{\text{JS}}(P \| Q) \leq \log 2$ (bounded, unlike KL)
+    - Symmetric: $D_{\text{JS}}(P \| Q) = D_{\text{JS}}(Q \| P)$
+    - Used in GANs (Jensen-Shannon GAN objective) and as a distance metric
 
 ## Visual Explanation
 
@@ -283,7 +285,6 @@ def entropy(p: np.ndarray, base: float = 2) -> float:
     p = p[p > 0]  # avoid log(0)
     return -np.sum(p * np.log(p) / np.log(base))
 
-
 def kl_divergence(p: np.ndarray, q: np.ndarray, base: float = 2) -> float:
     """Compute KL divergence D_KL(P || Q) for discrete distributions.
     
@@ -297,12 +298,10 @@ def kl_divergence(p: np.ndarray, q: np.ndarray, base: float = 2) -> float:
     mask = (p > 0) & (q > 0)
     return np.sum(p[mask] * np.log(p[mask] / q[mask]) / np.log(base))
 
-
 def cross_entropy(p: np.ndarray, q: np.ndarray, base: float = 2) -> float:
     """Compute cross-entropy H(p, q)."""
     q = np.clip(q, 1e-15, 1.0)  # numerical stability
     return -np.sum(p * np.log(q) / np.log(base))
-
 
 def mutual_information(joint: np.ndarray) -> float:
     """Compute mutual information from a joint distribution table.
@@ -318,7 +317,6 @@ def mutual_information(joint: np.ndarray) -> float:
     
     mask = (joint > 0) & (outer > 0)
     return np.sum(joint[mask] * np.log2(joint[mask] / outer[mask]))
-
 
 def visualize_forward_vs_reverse_kl():
     """Visualize mode-covering (forward KL) vs mode-seeking (reverse KL)."""
@@ -362,7 +360,6 @@ def visualize_forward_vs_reverse_kl():
     plt.tight_layout()
     plt.savefig('kl_directions.png', dpi=150, bbox_inches='tight')
     plt.show()
-
 
 # --- Demo ---
 if __name__ == "__main__":

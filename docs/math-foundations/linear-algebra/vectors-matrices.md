@@ -12,184 +12,186 @@ last_reviewed: 2026-07
 
 Vectors and matrices are the fundamental data structures of machine learning. A vector is a point in $n$-dimensional space; a matrix is a linear transformation that maps vectors between spaces. Understanding vector spaces, linear independence, matrix operations, and norms gives you the vocabulary to reason about every major ML algorithm — from linear regression to neural networks.
 
-## Intuition
+## Foundational Intuition & Formal Theory
 
-!!! tip "The Spreadsheet Analogy"
-    Think of a matrix as a spreadsheet where each row is a data sample and each column is a feature. A vector is a single row (or column) of that spreadsheet. Matrix multiplication chains transformations: rotate, scale, shear — all in one operation. When you train a neural network, you're finding the right matrix (weight) that transforms inputs into useful outputs.
+=== "Intuition"
 
-A vector $\mathbf{v} \in \mathbb{R}^n$ is an ordered list of $n$ real numbers. Geometrically, it's an arrow from the origin to a point in $n$-dimensional space. A matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ is a rectangular array of numbers that defines a linear map $\mathbb{R}^n \to \mathbb{R}^m$.
+    !!! tip "The Spreadsheet Analogy"
+        Think of a matrix as a spreadsheet where each row is a data sample and each column is a feature. A vector is a single row (or column) of that spreadsheet. Matrix multiplication chains transformations: rotate, scale, shear — all in one operation. When you train a neural network, you're finding the right matrix (weight) that transforms inputs into useful outputs.
 
-## How It Works
+    A vector $\mathbf{v} \in \mathbb{R}^n$ is an ordered list of $n$ real numbers. Geometrically, it's an arrow from the origin to a point in $n$-dimensional space. A matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ is a rectangular array of numbers that defines a linear map $\mathbb{R}^n \to \mathbb{R}^m$.
 
-### Vector Spaces and Subspaces
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **Linear independence** checks whether any of your arrows is secretly a copy of the others.
+        The test **c₁v₁ + … + cₖvₖ = 0** asks: can a mixture of them cancel back to the origin? If
+        the *only* way is to use all-zero mixing weights, they're independent; if some non-zero mix
+        lands at the origin, one arrow is just riding on the shoulders of the rest, so they're
+        dependent. The **span** is every point you can reach by stretching and adding your arrows —
+        "what territory can I cover with just these directions?" A **basis** is the smallest
+        independent set that can reach every corner of the space.
 
-A **vector space** $V$ over $\mathbb{R}$ is a set closed under addition and scalar multiplication. A **subspace** is a subset of $V$ that is itself a vector space.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Matrix multiplication combines two rectangular tables into a third by threading paths
+        through a shared middle dimension. Think of **A** as routes from **k** hubs to **m**
+        cities and **B** as routes from **n** towns to those same **k** hubs; then entry
+        **(AB)ᵢⱼ** tallies every way to travel from town **j** to city **i** via one hub
+        **ℓ**. The recipe **(AB)ᵢⱼ = Σ Aᵢℓ B_ℓⱼ** says: for each hub, multiply the two legs and
+        add them up. That "sum over paths" pattern is exactly why matrix multiplication is the
+        workhorse of ML — each neural-network layer is one big weighted sum over many
+        intermediate connections.
 
-**Linear independence**: A set of vectors is independent if none of them is a combination of the others. Formally, vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent when the only weighted sum that gives the zero vector is the all-zeros weighting:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A norm is just a ruler for measuring how "big" a vector or matrix is, and different norms
+        use different rulers. **L1** (Manhattan) adds absolute values — total blocks walked in a
+        grid city, ignoring direction. **L2** (Euclidean) is the ordinary straight-line length —
+        square each part, sum, square-root. For matrices, the **Frobenius norm** unrolls the table
+        into one long vector and takes its L2 length, i.e. the total "energy" of all entries. The
+        **Lp norm** generalizes this by raising to power **p** then taking the **p**-th root, and
+        the **spectral norm** (largest singular value) measures the most any single direction can
+        be stretched. In ML, L1 regularization drives unimportant weights all the way to zero
+        (feature selection) while L2 shrinks them evenly (weight decay) — the norm you pick
+        defines what "small" means for your model.
 
-$$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Projection answers a simple question: for a point **y** floating in space, what's the
+        closest point that actually lies on a given flat surface (the column space of **A**)?
+        The formula **ŷ = A(AᵀA)⁻¹Aᵀy** drops a perpendicular from **y** onto that surface — the
+        spot on the floor directly under a hanging light. The projection matrix **P** is
+        idempotent: project twice and nothing changes, because once you're on the floor, another
+        perpendicular keeps you put. The leftover **y − ŷ** dangles at a right angle to the
+        surface, just like the string from the light to its shadow. That's the geometry behind
+        least squares: the best prediction is exactly the foot of the perpendicular from the
+        observed point onto the column space.
 
-Here $c_1, \dots, c_k$ are scalars (real numbers). If any non-trivial combination yields zero, the vectors are **linearly dependent** — one can be written as a combination of the others. For example, $\mathbf{v}_1 = [1, 0]$, $\mathbf{v}_2 = [2, 0]$ are dependent because $2\mathbf{v}_1 - \mathbf{v}_2 = \mathbf{0}$.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A matrix is positive semi-definite (PSD) when *every* weighted blend of its entries comes
+        out non-negative. The covariance matrix **Σ** is always PSD because it measures how data
+        spreads. Its definition **Σ = E[(X − μ)(X − μ)ᵀ]** takes each point **X**, subtracts the
+        average **μ**, multiplies the deviation by itself (outer product), and averages. The
+        quadratic form **aᵀΣa = Var(aᵀX)** asks: "project the data onto direction **a** — what's
+        the variance?" Variance can't be negative — data can't be "negatively spread out" — so the
+        answer is always ≥ 0, which proves **Σ** is PSD. That's useful because PSD matrices behave
+        nicely: all eigenvalues are non-negative, PCA works cleanly, and optimization over them
+        stays well-behaved.
 
-**Span**: The span of $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ is the set of all points reachable by linear combinations:
+=== "Formal"
 
-$$\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_k) = \left\{ \sum_{i=1}^k c_i \mathbf{v}_i \;\middle|\; c_i \in \mathbb{R} \right\}$$
+    ### Vector Spaces and Subspaces
 
-Read this as: slide the scalars $c_i$ over all real numbers, and collect every point you can land on. If the vectors span the whole space, you can reach anywhere.
+    A **vector space** $V$ over $\mathbb{R}$ is a set closed under addition and scalar multiplication. A **subspace** is a subset of $V$ that is itself a vector space.
 
-**Basis**: A basis is a linearly independent set that spans the entire space. Every basis of $\mathbb{R}^n$ has exactly $n$ vectors.
+    **Linear independence**: A set of vectors is independent if none of them is a combination of the others. Formally, vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent when the only weighted sum that gives the zero vector is the all-zeros weighting:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **Linear independence** checks whether any of your arrows is secretly a copy of the others.
-    The test **c₁v₁ + … + cₖvₖ = 0** asks: can a mixture of them cancel back to the origin? If
-    the *only* way is to use all-zero mixing weights, they're independent; if some non-zero mix
-    lands at the origin, one arrow is just riding on the shoulders of the rest, so they're
-    dependent. The **span** is every point you can reach by stretching and adding your arrows —
-    "what territory can I cover with just these directions?" A **basis** is the smallest
-    independent set that can reach every corner of the space.
+    $$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
 
-### Matrix Operations
+    Here $c_1, \dots, c_k$ are scalars (real numbers). If any non-trivial combination yields zero, the vectors are **linearly dependent** — one can be written as a combination of the others. For example, $\mathbf{v}_1 = [1, 0]$, $\mathbf{v}_2 = [2, 0]$ are dependent because $2\mathbf{v}_1 - \mathbf{v}_2 = \mathbf{0}$.
 
-**Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, each entry of the product is a dot product between a row of $\mathbf{A}$ and a column of $\mathbf{B}$:
+    **Span**: The span of $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ is the set of all points reachable by linear combinations:
 
-$$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
+    $$\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_k) = \left\{ \sum_{i=1}^k c_i \mathbf{v}_i \;\middle|\; c_i \in \mathbb{R} \right\}$$
 
-Operationally, the entry at position $(i,j)$ multiplies row $i$ of $\mathbf{A}$ against column $j$ of $\mathbf{B}$ term-by-term and sums them up. The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
+    Read this as: slide the scalars $c_i$ over all real numbers, and collect every point you can land on. If the vectors span the whole space, you can reach anywhere.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Matrix multiplication combines two rectangular tables into a third by threading paths
-    through a shared middle dimension. Think of **A** as routes from **k** hubs to **m**
-    cities and **B** as routes from **n** towns to those same **k** hubs; then entry
-    **(AB)ᵢⱼ** tallies every way to travel from town **j** to city **i** via one hub
-    **ℓ**. The recipe **(AB)ᵢⱼ = Σ Aᵢℓ B_ℓⱼ** says: for each hub, multiply the two legs and
-    add them up. That "sum over paths" pattern is exactly why matrix multiplication is the
-    workhorse of ML — each neural-network layer is one big weighted sum over many
-    intermediate connections.
+    **Basis**: A basis is a linearly independent set that spans the entire space. Every basis of $\mathbb{R}^n$ has exactly $n$ vectors.
 
-**Transpose**: $(\mathbf{A}^\top)_{ij} = A_{ji}$. Key properties:
+    ### Matrix Operations
 
-- $(\mathbf{AB})^\top = \mathbf{B}^\top \mathbf{A}^\top$
-- $(\mathbf{A}^\top)^\top = \mathbf{A}$
+    **Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, each entry of the product is a dot product between a row of $\mathbf{A}$ and a column of $\mathbf{B}$:
 
-**Inverse**: A square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is invertible if there exists $\mathbf{A}^{-1}$ such that $\mathbf{A}\mathbf{A}^{-1} = \mathbf{A}^{-1}\mathbf{A} = \mathbf{I}$. A matrix is invertible if and only if $\det(\mathbf{A}) \neq 0$.
+    $$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
 
-**Rank**: The rank of a matrix is the dimension of its column space (equivalently, its row space). It equals the number of linearly independent columns. For $\mathbf{A} \in \mathbb{R}^{m \times n}$, $\text{rank}(\mathbf{A}) \leq \min(m, n)$.
+    Operationally, the entry at position $(i,j)$ multiplies row $i$ of $\mathbf{A}$ against column $j$ of $\mathbf{B}$ term-by-term and sums them up. The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
 
-### Norms
+    **Transpose**: $(\mathbf{A}^\top)_{ij} = A_{ji}$. Key properties:
 
-Norms measure the "size" of vectors and matrices. The choice of norm encodes what "small" means — and different choices produce different regularization behavior.
+    - $(\mathbf{AB})^\top = \mathbf{B}^\top \mathbf{A}^\top$
+    - $(\mathbf{A}^\top)^\top = \mathbf{A}$
 
-**L1 norm** (Manhattan distance) — sum of absolute values:
+    **Inverse**: A square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is invertible if there exists $\mathbf{A}^{-1}$ such that $\mathbf{A}\mathbf{A}^{-1} = \mathbf{A}^{-1}\mathbf{A} = \mathbf{I}$. A matrix is invertible if and only if $\det(\mathbf{A}) \neq 0$.
 
-$$\|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **Rank**: The rank of a matrix is the dimension of its column space (equivalently, its row space). It equals the number of linearly independent columns. For $\mathbf{A} \in \mathbb{R}^{m \times n}$, $\text{rank}(\mathbf{A}) \leq \min(m, n)$.
 
-What this means in practice: the L1 norm adds up the absolute values of each component, ignoring sign. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_1 = 7$.
+    ### Norms
 
-**L2 norm** (Euclidean distance) — square root of sum of squares:
+    Norms measure the "size" of vectors and matrices. The choice of norm encodes what "small" means — and different choices produce different regularization behavior.
 
-$$\|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **L1 norm** (Manhattan distance) — sum of absolute values:
 
-This is the familiar Pythagorean distance. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_2 = 5$.
+    $$\|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-**Frobenius norm** (for matrices) — treats the matrix like a vector of all its entries:
+    What this means in practice: the L1 norm adds up the absolute values of each component, ignoring sign. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_1 = 7$.
 
-$$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2} = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **L2 norm** (Euclidean distance) — square root of sum of squares:
 
-**$\ell_p$ norm** (general form) — unifies all vector $p$-norms:
+    $$\|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    This is the familiar Pythagorean distance. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_2 = 5$.
 
-**Spectral norm** (for matrices) — the largest singular value:
+    **Frobenius norm** (for matrices) — treats the matrix like a vector of all its entries:
 
-$$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2} = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-In ML, L1 norms encourage sparsity (used in Lasso), while L2 norms discourage large weights (used in Ridge regularization). The choice of norm encodes your prior about what "small" means for model parameters.
+    **$\ell_p$ norm** (general form) — unifies all vector $p$-norms:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A norm is just a ruler for measuring how "big" a vector or matrix is, and different norms
-    use different rulers. **L1** (Manhattan) adds absolute values — total blocks walked in a
-    grid city, ignoring direction. **L2** (Euclidean) is the ordinary straight-line length —
-    square each part, sum, square-root. For matrices, the **Frobenius norm** unrolls the table
-    into one long vector and takes its L2 length, i.e. the total "energy" of all entries. The
-    **Lp norm** generalizes this by raising to power **p** then taking the **p**-th root, and
-    the **spectral norm** (largest singular value) measures the most any single direction can
-    be stretched. In ML, L1 regularization drives unimportant weights all the way to zero
-    (feature selection) while L2 shrinks them evenly (weight decay) — the norm you pick
-    defines what "small" means for your model.
+    $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-### Dot Product and Outer Product
+    **Spectral norm** (for matrices) — the largest singular value:
 
-The **dot product** $\mathbf{u}^\top \mathbf{v} = \sum_i u_i v_i = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta$ measures alignment between vectors. It is the foundation of similarity metrics, attention mechanisms, and kernel methods.
+    $$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-The **outer product** $\mathbf{u} \mathbf{v}^\top \in \mathbb{R}^{m \times n}$ produces a rank-1 matrix. It appears in:
-- The covariance matrix: $\boldsymbol{\Sigma} = \frac{1}{n}\sum_{i=1}^n (\mathbf{x}_i - \boldsymbol{\mu})(\mathbf{x}_i - \boldsymbol{\mu})^\top$
-- Rank-1 updates: $\mathbf{A} + \mathbf{u}\mathbf{v}^\top$
-- The attention mechanism: $\text{softmax}(\mathbf{q}\mathbf{k}^\top / \sqrt{d})\mathbf{v}$
+    In ML, L1 norms encourage sparsity (used in Lasso), while L2 norms discourage large weights (used in Ridge regularization). The choice of norm encodes your prior about what "small" means for model parameters.
 
-### Orthogonality and Projections
+    ### Dot Product and Outer Product
 
-Two vectors are **orthogonal** if $\mathbf{u}^\top \mathbf{v} = 0$. An **orthogonal matrix** $\mathbf{Q}$ satisfies $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$, meaning its columns form an orthonormal set. Orthogonal matrices preserve lengths and angles — they represent rotations and reflections.
+    The **dot product** $\mathbf{u}^\top \mathbf{v} = \sum_i u_i v_i = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta$ measures alignment between vectors. It is the foundation of similarity metrics, attention mechanisms, and kernel methods.
 
-The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is the closest point in that column space to $\mathbf{y}$. That closest point comes from solving a linear system:
+    The **outer product** $\mathbf{u} \mathbf{v}^\top \in \mathbb{R}^{m \times n}$ produces a rank-1 matrix. It appears in:
+    - The covariance matrix: $\boldsymbol{\Sigma} = \frac{1}{n}\sum_{i=1}^n (\mathbf{x}_i - \boldsymbol{\mu})(\mathbf{x}_i - \boldsymbol{\mu})^\top$
+    - Rank-1 updates: $\mathbf{A} + \mathbf{u}\mathbf{v}^\top$
+    - The attention mechanism: $\text{softmax}(\mathbf{q}\mathbf{k}^\top / \sqrt{d})\mathbf{v}$
 
-$$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{y}$$
+    ### Orthogonality and Projections
 
-The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix** — it is symmetric ($\mathbf{P} = \mathbf{P}^\top$) and idempotent ($\mathbf{P}^2 = \mathbf{P}$). Projection is fundamental to least squares: the residual $\mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to the column space of $\mathbf{A}$.
+    Two vectors are **orthogonal** if $\mathbf{u}^\top \mathbf{v} = 0$. An **orthogonal matrix** $\mathbf{Q}$ satisfies $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$, meaning its columns form an orthonormal set. Orthogonal matrices preserve lengths and angles — they represent rotations and reflections.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Projection answers a simple question: for a point **y** floating in space, what's the
-    closest point that actually lies on a given flat surface (the column space of **A**)?
-    The formula **ŷ = A(AᵀA)⁻¹Aᵀy** drops a perpendicular from **y** onto that surface — the
-    spot on the floor directly under a hanging light. The projection matrix **P** is
-    idempotent: project twice and nothing changes, because once you're on the floor, another
-    perpendicular keeps you put. The leftover **y − ŷ** dangles at a right angle to the
-    surface, just like the string from the light to its shadow. That's the geometry behind
-    least squares: the best prediction is exactly the foot of the perpendicular from the
-    observed point onto the column space.
+    The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is the closest point in that column space to $\mathbf{y}$. That closest point comes from solving a linear system:
 
-### Matrix Decompositions Overview
+    $$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{y}$$
 
-Matrix decompositions factor a matrix into products of simpler matrices, each revealing different structure:
+    The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix** — it is symmetric ($\mathbf{P} = \mathbf{P}^\top$) and idempotent ($\mathbf{P}^2 = \mathbf{P}$). Projection is fundamental to least squares: the residual $\mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to the column space of $\mathbf{A}$.
 
-| Decomposition | Form | Requirements | Reveals |
-|---|---|---|---|
-| LU | $\mathbf{A} = \mathbf{L}\mathbf{U}$ | Square, invertible | Solving linear systems |
-| QR | $\mathbf{A} = \mathbf{Q}\mathbf{R}$ | Full column rank | Numerically stable least squares |
-| Eigendecomposition | $\mathbf{A} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^{-1}$ | Square, diagonalizable | Eigenstructure |
-| SVD | $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ | Any matrix | Rank, low-rank approximation |
+    ### Matrix Decompositions Overview
 
-### Positive Definite and Semi-Definite Matrices
+    Matrix decompositions factor a matrix into products of simpler matrices, each revealing different structure:
 
-A symmetric matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is:
+    | Decomposition | Form | Requirements | Reveals |
+    |---|---|---|---|
+    | LU | $\mathbf{A} = \mathbf{L}\mathbf{U}$ | Square, invertible | Solving linear systems |
+    | QR | $\mathbf{A} = \mathbf{Q}\mathbf{R}$ | Full column rank | Numerically stable least squares |
+    | Eigendecomposition | $\mathbf{A} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^{-1}$ | Square, diagonalizable | Eigenstructure |
+    | SVD | $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ | Any matrix | Rank, low-rank approximation |
 
-- **Positive definite (PD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} > 0$ for all $\mathbf{x} \neq \mathbf{0}$.
-- **Positive semi-definite (PSD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0$ for all $\mathbf{x}$.
+    ### Positive Definite and Semi-Definite Matrices
 
-**Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as the expected outer product of the centered data:
+    A symmetric matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is:
 
-$$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
+    - **Positive definite (PD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} > 0$ for all $\mathbf{x} \neq \mathbf{0}$.
+    - **Positive semi-definite (PSD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0$ for all $\mathbf{x}$.
 
-For any vector $\mathbf{a}$, the quadratic form $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the projected random variable $\mathbf{a}^\top \mathbf{X}$. Since variance is always non-negative, the quadratic form is non-negative:
+    **Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as the expected outer product of the centered data:
 
-$$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (\mathbf{X} - \boldsymbol{\mu}))^2] = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
+    $$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
 
-A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction. For example, if $\mathbf{X}$ has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = [[4, 2],[2, 9]]$, and for $\mathbf{a} = [1, -1]^\top$ we get $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = 4 - 2 - 2 + 9 = 9 \geq 0$.
+    For any vector $\mathbf{a}$, the quadratic form $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the projected random variable $\mathbf{a}^\top \mathbf{X}$. Since variance is always non-negative, the quadratic form is non-negative:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A matrix is positive semi-definite (PSD) when *every* weighted blend of its entries comes
-    out non-negative. The covariance matrix **Σ** is always PSD because it measures how data
-    spreads. Its definition **Σ = E[(X − μ)(X − μ)ᵀ]** takes each point **X**, subtracts the
-    average **μ**, multiplies the deviation by itself (outer product), and averages. The
-    quadratic form **aᵀΣa = Var(aᵀX)** asks: "project the data onto direction **a** — what's
-    the variance?" Variance can't be negative — data can't be "negatively spread out" — so the
-    answer is always ≥ 0, which proves **Σ** is PSD. That's useful because PSD matrices behave
-    nicely: all eigenvalues are non-negative, PCA works cleanly, and optimization over them
-    stays well-behaved.
+    $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (\mathbf{X} - \boldsymbol{\mu}))^2] = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
+
+    A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction. For example, if $\mathbf{X}$ has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = [[4, 2],[2, 9]]$, and for $\mathbf{a} = [1, -1]^\top$ we get $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = 4 - 2 - 2 + 9 = 9 \geq 0$.
 
 ## Visual Explanation
 

@@ -12,106 +12,108 @@ last_reviewed: 2026-07
 
 Singular Value Decomposition (SVD) factors any $m \times n$ matrix into $\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$, where $\mathbf{U}$ and $\mathbf{V}$ are orthogonal and $\boldsymbol{\Sigma}$ is diagonal with non-negative entries. It is the most important matrix factorization in ML — powering PCA, recommender systems, image compression, and low-rank approximation.
 
-## Intuition
+## Foundational Intuition & Formal Theory
 
-!!! tip "The Rotation-Stretch-Rotation Analogy"
-    Any linear transformation can be decomposed into three steps: (1) rotate/reflect the input space ($\mathbf{V}^\top$), (2) scale along coordinate axes ($\boldsymbol{\Sigma}$), (3) rotate/reflect into the output space ($\mathbf{U}$). The singular values in $\boldsymbol{\Sigma}$ tell you how much stretching happens in each direction. Small singular values mean "that direction doesn't matter much" — drop them for compression.
+=== "Intuition"
 
-SVD works for **any** matrix — rectangular, singular, non-symmetric — unlike eigendecomposition which requires a square matrix.
+    !!! tip "The Rotation-Stretch-Rotation Analogy"
+        Any linear transformation can be decomposed into three steps: (1) rotate/reflect the input space ($\mathbf{V}^\top$), (2) scale along coordinate axes ($\boldsymbol{\Sigma}$), (3) rotate/reflect into the output space ($\mathbf{U}$). The singular values in $\boldsymbol{\Sigma}$ tell you how much stretching happens in each direction. Small singular values mean "that direction doesn't matter much" — drop them for compression.
 
-## How It Works
+    SVD works for **any** matrix — rectangular, singular, non-symmetric — unlike eigendecomposition which requires a square matrix.
 
-### The SVD Factorization
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        SVD breaks *any* matrix into three simple building blocks. **U** holds the output
+        directions — the natural axes of where the matrix sends things. **Vᵀ** holds the input
+        directions — the natural axes of where things come in. **Σ** (Sigma) is a diagonal list
+        of stretch factors, the singular values, saying how much each input direction gets
+        amplified on the way through. Read it as a three-step recipe: rotate the input onto its
+        natural axes (**Vᵀ**), stretch each axis by its factor (**Σ**), then rotate into the
+        output space (**U**). Because it works for rectangular or singular matrices too, SVD is
+        the most universally useful factorization in linear algebra.
 
-For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$, the SVD factors it into three matrices that reveal its geometric action:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Low-rank approximation says: if some singular values are tiny, tossing them away loses
+        almost nothing. **A_k = Σ σᵢ uᵢ vᵢᵀ** rebuilds the matrix from just the top **k** singular
+        triplets. The error formulas tell you precisely what's lost: in the Frobenius norm (all
+        entries squared), the error is the square root of the sum of squares of the dropped
+        singular values — the total "mass" of discarded information; in the spectral norm
+        (worst-case direction), it's simply the first dropped singular value, the biggest stretch
+        you threw away. The theorem guarantees no other rank-**k** approximation can beat SVD for
+        compression, which is why image compression, recommender systems, and PCA all lean on it.
 
-$$\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+=== "Formal"
 
-where:
-- $\mathbf{U} \in \mathbb{R}^{m \times m}$ is orthogonal ($\mathbf{U}^\top \mathbf{U} = \mathbf{I}_m$). Columns are **left singular vectors**.
-- $\boldsymbol{\Sigma} \in \mathbb{R}^{m \times n}$ is diagonal with $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0$ and $\sigma_{r+1} = \cdots = 0$. The $\sigma_i$ are **singular values**.
-- $\mathbf{V} \in \mathbb{R}^{n \times n}$ is orthogonal ($\mathbf{V}^\top \mathbf{V} = \mathbf{I}_n$). Columns are **right singular vectors**.
+    ### The SVD Factorization
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    SVD breaks *any* matrix into three simple building blocks. **U** holds the output
-    directions — the natural axes of where the matrix sends things. **Vᵀ** holds the input
-    directions — the natural axes of where things come in. **Σ** (Sigma) is a diagonal list
-    of stretch factors, the singular values, saying how much each input direction gets
-    amplified on the way through. Read it as a three-step recipe: rotate the input onto its
-    natural axes (**Vᵀ**), stretch each axis by its factor (**Σ**), then rotate into the
-    output space (**U**). Because it works for rectangular or singular matrices too, SVD is
-    the most universally useful factorization in linear algebra.
+    For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$, the SVD factors it into three matrices that reveal its geometric action:
 
-### Geometric Interpretation
+    $$\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-The matrix $\mathbf{A}$ maps the unit sphere in $\mathbb{R}^n$ to a hyperellipse in $\mathbb{R}^m$:
-- The right singular vectors $\mathbf{v}_i$ are the principal axes of the input (orthogonal directions in $\mathbb{R}^n$).
-- The left singular vectors $\mathbf{u}_i$ are the principal axes of the output (orthogonal directions in $\mathbb{R}^m$).
-- The singular values $\sigma_i$ are the semi-axis lengths of the hyperellipse.
+    where:
+    - $\mathbf{U} \in \mathbb{R}^{m \times m}$ is orthogonal ($\mathbf{U}^\top \mathbf{U} = \mathbf{I}_m$). Columns are **left singular vectors**.
+    - $\boldsymbol{\Sigma} \in \mathbb{R}^{m \times n}$ is diagonal with $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0$ and $\sigma_{r+1} = \cdots = 0$. The $\sigma_i$ are **singular values**.
+    - $\mathbf{V} \in \mathbb{R}^{n \times n}$ is orthogonal ($\mathbf{V}^\top \mathbf{V} = \mathbf{I}_n$). Columns are **right singular vectors**.
 
-### Low-Rank Approximation (Eckart-Young Theorem)
+    ### Geometric Interpretation
 
-The **best rank-$k$ approximation** to $\mathbf{A}$ (in both Frobenius and spectral norms) keeps only the top $k$ singular triplets:
+    The matrix $\mathbf{A}$ maps the unit sphere in $\mathbb{R}^n$ to a hyperellipse in $\mathbb{R}^m$:
+    - The right singular vectors $\mathbf{v}_i$ are the principal axes of the input (orthogonal directions in $\mathbb{R}^n$).
+    - The left singular vectors $\mathbf{u}_i$ are the principal axes of the output (orthogonal directions in $\mathbb{R}^m$).
+    - The singular values $\sigma_i$ are the semi-axis lengths of the hyperellipse.
 
-$$\mathbf{A}_k = \sum_{i=1}^{k} \sigma_i \mathbf{u}_i \mathbf{v}_i^\top = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ### Low-Rank Approximation (Eckart-Young Theorem)
 
-The approximation error is:
+    The **best rank-$k$ approximation** to $\mathbf{A}$ (in both Frobenius and spectral norms) keeps only the top $k$ singular triplets:
 
-$$\|\mathbf{A} - \mathbf{A}_k\|_F = \sqrt{\sigma_{k+1}^2 + \sigma_{k+2}^2 + \cdots + \sigma_r^2}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\mathbf{A}_k = \sum_{i=1}^{k} \sigma_i \mathbf{u}_i \mathbf{v}_i^\top = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-In the spectral norm, the error is just the first dropped singular value:
+    The approximation error is:
 
-$$\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\|\mathbf{A} - \mathbf{A}_k\|_F = \sqrt{\sigma_{k+1}^2 + \sigma_{k+2}^2 + \cdots + \sigma_r^2}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation. For a $4 \times 3$ matrix with singular values $[25.46, 1.72, 0]$, a rank-1 approximation captures most of the information, and the approximation error in Frobenius norm is exactly $\sqrt{1.72^2 + 0^2} = 1.72$.
+    In the spectral norm, the error is just the first dropped singular value:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Low-rank approximation says: if some singular values are tiny, tossing them away loses
-    almost nothing. **A_k = Σ σᵢ uᵢ vᵢᵀ** rebuilds the matrix from just the top **k** singular
-    triplets. The error formulas tell you precisely what's lost: in the Frobenius norm (all
-    entries squared), the error is the square root of the sum of squares of the dropped
-    singular values — the total "mass" of discarded information; in the spectral norm
-    (worst-case direction), it's simply the first dropped singular value, the biggest stretch
-    you threw away. The theorem guarantees no other rank-**k** approximation can beat SVD for
-    compression, which is why image compression, recommender systems, and PCA all lean on it.
+    $$\|\mathbf{A} - \mathbf{A}_k\|_2 = \sigma_{k+1}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-### Relationship to Eigendecomposition
+    This is the **Eckart-Young theorem**: truncating SVD gives the provably optimal low-rank approximation. For a $4 \times 3$ matrix with singular values $[25.46, 1.72, 0]$, a rank-1 approximation captures most of the information, and the approximation error in Frobenius norm is exactly $\sqrt{1.72^2 + 0^2} = 1.72$.
 
-SVD and eigendecomposition are intimately connected:
+    ### Relationship to Eigendecomposition
 
-- $\mathbf{A}^\top \mathbf{A} = \mathbf{V} \boldsymbol{\Sigma}^2 \mathbf{V}^\top$ — right singular vectors are eigenvectors of $\mathbf{A}^\top \mathbf{A}$, and $\sigma_i^2 = \lambda_i(\mathbf{A}^\top \mathbf{A})$
-- $\mathbf{A}\mathbf{A}^\top = \mathbf{U} \boldsymbol{\Sigma}^2 \mathbf{U}^\top$ — left singular vectors are eigenvectors of $\mathbf{A}\mathbf{A}^\top$
+    SVD and eigendecomposition are intimately connected:
 
-For a symmetric PSD matrix $\mathbf{A}$, SVD and eigendecomposition coincide: $\mathbf{U} = \mathbf{V}$ and singular values equal eigenvalues.
+    - $\mathbf{A}^\top \mathbf{A} = \mathbf{V} \boldsymbol{\Sigma}^2 \mathbf{V}^\top$ — right singular vectors are eigenvectors of $\mathbf{A}^\top \mathbf{A}$, and $\sigma_i^2 = \lambda_i(\mathbf{A}^\top \mathbf{A})$
+    - $\mathbf{A}\mathbf{A}^\top = \mathbf{U} \boldsymbol{\Sigma}^2 \mathbf{U}^\top$ — left singular vectors are eigenvectors of $\mathbf{A}\mathbf{A}^\top$
 
-### Thin vs. Full SVD
+    For a symmetric PSD matrix $\mathbf{A}$, SVD and eigendecomposition coincide: $\mathbf{U} = \mathbf{V}$ and singular values equal eigenvalues.
 
-For $\mathbf{A} \in \mathbb{R}^{m \times n}$ with $m > n$, the **thin (compact) SVD** computes only the $n$ relevant singular vectors:
+    ### Thin vs. Full SVD
 
-$$\mathbf{A} = \mathbf{U}_n \boldsymbol{\Sigma}_n \mathbf{V}^\top$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    For $\mathbf{A} \in \mathbb{R}^{m \times n}$ with $m > n$, the **thin (compact) SVD** computes only the $n$ relevant singular vectors:
 
-where $\mathbf{U}_n \in \mathbb{R}^{m \times n}$ and $\boldsymbol{\Sigma}_n \in \mathbb{R}^{n \times n}$. This is more efficient than the full SVD when $m \gg n$, which is common in ML (many samples, moderate features).
+    $$\mathbf{A} = \mathbf{U}_n \boldsymbol{\Sigma}_n \mathbf{V}^\top$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-### Randomized SVD
+    where $\mathbf{U}_n \in \mathbb{R}^{m \times n}$ and $\boldsymbol{\Sigma}_n \in \mathbb{R}^{n \times n}$. This is more efficient than the full SVD when $m \gg n$, which is common in ML (many samples, moderate features).
 
-For large matrices, computing the full SVD is expensive. **Randomized SVD** uses random projections to approximate the top-$k$ singular triplets in $O(mn \log k)$ time instead of $O(mn \min(m, n))$. The key idea: multiply $\mathbf{A}$ by a random matrix $\boldsymbol{\Omega} \in \mathbb{R}^{n \times (k+p)}$ (with $p$ oversampling columns) to capture the column space, then compute SVD of the smaller projected matrix.
+    ### Randomized SVD
 
-This is the algorithm behind `sklearn.decomposition.TruncatedSVD` and is essential for PCA on datasets with millions of features.
+    For large matrices, computing the full SVD is expensive. **Randomized SVD** uses random projections to approximate the top-$k$ singular triplets in $O(mn \log k)$ time instead of $O(mn \min(m, n))$. The key idea: multiply $\mathbf{A}$ by a random matrix $\boldsymbol{\Omega} \in \mathbb{R}^{n \times (k+p)}$ (with $p$ oversampling columns) to capture the column space, then compute SVD of the smaller projected matrix.
 
-### Applications
+    This is the algorithm behind `sklearn.decomposition.TruncatedSVD` and is essential for PCA on datasets with millions of features.
 
-**Dimensionality reduction (PCA)**: Given centered data $\mathbf{X} \in \mathbb{R}^{n \times d}$, compute the SVD: $\mathbf{X} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$. The principal components are the columns of $\mathbf{V}$, and the projected data is $\mathbf{U}_k \boldsymbol{\Sigma}_k$. This is numerically more stable than eigendecomposing $\mathbf{X}^\top \mathbf{X}$.
+    ### Applications
 
-**Recommender systems**: The user-item matrix $\mathbf{R}$ is sparse and low-rank. SVD decomposes it into latent user factors ($\mathbf{U}$), latent strength ($\boldsymbol{\Sigma}$), and latent item factors ($\mathbf{V}$). Predicted ratings: $\hat{\mathbf{R}} = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$. Netflix Prize winners used SVD-based methods.
+    **Dimensionality reduction (PCA)**: Given centered data $\mathbf{X} \in \mathbb{R}^{n \times d}$, compute the SVD: $\mathbf{X} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$. The principal components are the columns of $\mathbf{V}$, and the projected data is $\mathbf{U}_k \boldsymbol{\Sigma}_k$. This is numerically more stable than eigendecomposing $\mathbf{X}^\top \mathbf{X}$.
 
-**Image compression**: An image is a matrix of pixel values. Keeping only the top-$k$ singular values compresses the image while preserving the most visually significant information. A $512 \times 512$ image with rank $k = 50$ needs only $50 \times (512 + 512 + 1) \approx 3.8\%$ of the original storage.
+    **Recommender systems**: The user-item matrix $\mathbf{R}$ is sparse and low-rank. SVD decomposes it into latent user factors ($\mathbf{U}$), latent strength ($\boldsymbol{\Sigma}$), and latent item factors ($\mathbf{V}$). Predicted ratings: $\hat{\mathbf{R}} = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$. Netflix Prize winners used SVD-based methods.
 
-**Pseudoinverse**: The Moore-Penrose pseudoinverse is $\mathbf{A}^+ = \mathbf{V} \boldsymbol{\Sigma}^+ \mathbf{U}^\top$, where $\boldsymbol{\Sigma}^+$ inverts the non-zero singular values. This solves least-squares problems even for rank-deficient matrices.
+    **Image compression**: An image is a matrix of pixel values. Keeping only the top-$k$ singular values compresses the image while preserving the most visually significant information. A $512 \times 512$ image with rank $k = 50$ needs only $50 \times (512 + 512 + 1) \approx 3.8\%$ of the original storage.
+
+    **Pseudoinverse**: The Moore-Penrose pseudoinverse is $\mathbf{A}^+ = \mathbf{V} \boldsymbol{\Sigma}^+ \mathbf{U}^\top$, where $\boldsymbol{\Sigma}^+$ inverts the non-zero singular values. This solves least-squares problems even for rank-deficient matrices.
 
 ## Visual Explanation
 
