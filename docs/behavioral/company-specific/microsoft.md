@@ -17,6 +17,34 @@ Microsoft's behavioral interview is shaped by its cultural transformation under 
 
 ---
 
+## Core Values
+
+```mermaid
+mindmap
+  root(("Microsoft Values"))
+    Growth Mindset
+      Learning
+      Feedback
+      Adaptability
+    Customer Obsession
+      Enterprise
+      Empathy
+      Needs
+    Diversity & Inclusion
+      Belonging
+      Perspective
+    One Microsoft
+      Collaboration
+      Cross-team
+      Silos
+    Making a Difference
+      Impact
+      Purpose
+    Accountability
+      Ownership
+      Transparency
+```
+
 ## What Microsoft Looks For
 
 | Dimension | What It Means |

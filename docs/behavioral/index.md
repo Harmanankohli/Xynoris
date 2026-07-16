@@ -16,6 +16,33 @@ ML engineers face unique challenges that pure software engineers don't: ambiguou
 
 A candidate who aces the system design round but gives vague, unstructured behavioral answers will likely be rejected. Conversely, a candidate with strong behavioral performance can compensate for a weaker technical round — hiring committees often weigh "Would I want to work with this person?" heavily.
 
+## Who Evaluates What
+
+```mermaid
+mindmap
+  root(("Behavioral Evaluation"))
+    Communication
+      Technical
+      Non-technical
+      Stakeholder
+    Collaboration
+      Conflict
+      Influence
+      Trust
+    Ownership
+      Initiative
+      Accountability
+      Long-term
+    Judgment
+      Tradeoffs
+      Uncertainty
+      Prioritization
+    Growth
+      Failure
+      Feedback
+      Learning
+```
+
 ## What Interviewers Are Evaluating
 
 Behavioral interviews assess competencies that fall into a few major categories:

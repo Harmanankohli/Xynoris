@@ -14,6 +14,31 @@ Top tech companies evaluate candidates against leadership principles and cultura
 ???+ eli5 "🧸 Explain Like I'm 5"
     Companies like Amazon write down the rules of how they want everyone to act — like a team's playbook. "Always put the customer first" or "own your mistakes." In interviews, they ask you stories to check if you already act that way naturally. If you know the playbook before you walk in, you can pick your best real stories that show you already live by those rules — instead of scrambling to think on the spot.
 
+## Company Values Map
+
+```mermaid
+flowchart TB
+    subgraph Amazon["Amazon LPs"]
+        Customer["Customer Obsession"]
+        Ownership["Ownership"]
+        Action["Bias for Action"]
+        Deep["Dive Deep"]
+        Backbone["Disagree & Commit"]
+    end
+    subgraph Google["Google Attributes"]
+        Cognitive["Cognitive Ability"]
+        Knowledge["Role Knowledge"]
+        Lead["Leadership"]
+        Googley["Googleyness"]
+    end
+    subgraph Meta["Meta Values"]
+        Fast["Move Fast"]
+        Bold["Be Bold"]
+        Impact["Long-term Impact"]
+        Build["Build Awesome"]
+    end
+```
+
 ## Amazon Leadership Principles
 
 Amazon's LPs are the most well-known framework. Every interviewer in your loop will be assigned 2-3 LPs to evaluate, and your answers must clearly demonstrate those principles. Here are the LPs most relevant to ML roles, with sample answers.

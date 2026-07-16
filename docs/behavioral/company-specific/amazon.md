@@ -17,6 +17,21 @@ Amazon's behavioral interview is the most structured of any big tech company. Ev
 
 ---
 
+## Core Leadership Principles
+
+```mermaid
+mindmap
+  root(("Amazon LPs"))
+    Customer Obsession
+    Ownership
+    Bias for Action
+    Dive Deep
+    Earn Trust
+    Have Backbone
+    Deliver Results
+    Learn and Be Curious
+```
+
 ## What Amazon Looks For
 
 Amazon's 16 Leadership Principles are the backbone of every behavioral question. The ones that come up most frequently for ML engineers:
