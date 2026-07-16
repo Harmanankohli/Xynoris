@@ -18,6 +18,27 @@ Memorizing 150 solutions is futile. Recognizing the **underlying pattern** behin
 
 **18 pattern categories · 150 curated problems · reusable code templates · ML connections**
 
+```mermaid
+mindmap
+  root(DSA Patterns)
+    Fundamentals
+      Arrays & Hashing
+      Two Pointers
+      Sliding Window
+    Core
+      Binary Search
+      Trees
+      Graphs
+    Advanced
+      Dynamic Programming
+      Backtracking
+      Greedy
+    Specialized
+      Intervals
+      Bit Manipulation
+      Math & Geometry
+```
+
 ## Pattern Roadmap
 
 ```mermaid

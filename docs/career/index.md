@@ -94,6 +94,22 @@ ML compensation has a specific structure that differs from general software engi
 
 ---
 
+```mermaid
+mindmap
+  root(Career Endgame)
+    Resume & Portfolio
+      Impact Bullets
+      Project Selection
+    Take-Home Assignments
+      Problem Framing
+      Code Quality
+      Documentation
+    Offer Negotiation
+      Base Salary
+      RSUs
+      Competing Offers
+```
+
 ## Common Mistakes
 
 - **Applying to one company at a time.** Run multiple processes in parallel. It takes the same effort per application but gives you leverage.

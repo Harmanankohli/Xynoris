@@ -47,6 +47,29 @@ Can you answer these confidently? If yes, you may only need targeted review:
 5. **What's the difference between K-Means and DBSCAN? When would you pick one over the other?**
    → [Clustering](unsupervised-learning/clustering.md)
 
+```mermaid
+mindmap
+  root(ML Fundamentals)
+    Supervised Learning
+      Regression
+      Classification
+      Ensemble Methods
+    Unsupervised Learning
+      Clustering
+      Dimensionality Reduction
+    Evaluation Metrics
+      Classification
+      Regression
+      Ranking
+    Feature Engineering
+      Selection
+      Transformation
+    Core Concepts
+      Bias-Variance
+      Regularization
+      Cross-Validation
+```
+
 ## Subsections
 
 ### [:material-school: Supervised Learning](supervised-learning/linear-regression.md)

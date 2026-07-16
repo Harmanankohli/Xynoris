@@ -9,6 +9,21 @@ last_reviewed: 2026-07
 
 A curated collection of reference material, reading lists, and tools to accelerate your ML interview preparation. Each page is designed to be practical — skip the noise, focus on what actually moves the needle.
 
+```mermaid
+mindmap
+  root(Resources)
+    Quick Reference
+      Cheat Sheets
+      Glossary
+      Rapid-Fire Questions
+    Reading
+      Papers to Read
+      Recommended Books
+    Practice
+      Practice Platforms
+      YouTube Channels
+```
+
 ## What's Here
 
 | Page | What It Covers |

@@ -19,6 +19,24 @@ last_reviewed: 2026-07
 
 ---
 
+```mermaid
+mindmap
+  root(ML Theory Rapid-Fire)
+    Session A Breadth
+      Overfitting
+      Precision Recall
+      Bias-Variance
+      Cross-Validation
+    Session B Depth
+      Core Theory
+      Derivations
+      VC Dimension
+    Session C Applied
+      Judgment Calls
+      Error Analysis
+      Production Issues
+```
+
 ## Format Description
 
 The rapid-fire ML fundamentals round tests breadth and depth across core ML concepts. You'll face 15–20 questions in 30 minutes, with 2–3 minutes per answer. The interviewer wants to see if you can explain concepts clearly, connect theory to practice, and make judgment calls under time pressure.
