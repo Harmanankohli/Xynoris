@@ -164,6 +164,21 @@ class DecisionTreeClassifier:
         return np.array([self._predict_one(x, self.tree) for x in X])
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Data["Training Data X, y"] --> Check["Stopping Condition?"]
+    Check -->|Yes| Leaf["Create Leaf Node"]
+    Check -->|No| Best["Find Best Split"]
+    Best --> Partition["Partition Data"]
+    Partition --> Left["Left Subtree"]
+    Partition --> Right["Right Subtree"]
+    Left --> Check
+    Right --> Check
+    Leaf --> Tree["Decision Tree"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. Entropy Calculation

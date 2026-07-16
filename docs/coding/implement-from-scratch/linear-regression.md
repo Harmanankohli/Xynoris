@@ -86,6 +86,19 @@ class LinearRegression:
         return X.dot(self.weights) + self.bias
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Init["Initialize w, b"] --> Forward["Forward Pass ŷ = X·w + b"]
+    Forward --> Loss["Compute MSE Loss"]
+    Loss --> Grad["Compute Gradients"]
+    Grad --> Update["Update w, b"]
+    Update --> Done["Converged?"]
+    Done -->|No| Forward
+    Done -->|Yes| Predict["Predictions"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. Parameter Initialization

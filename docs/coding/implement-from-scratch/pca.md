@@ -314,6 +314,21 @@ if __name__ == "__main__":
     print("\nAll PCA tests passed!")
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Data["Raw Data X"] --> Center["Center Data"]
+    Center --> Method{"Method?"}
+    Method -->|Eigendecomposition| Cov["Compute Covariance"]
+    Cov --> Eig["Eigendecomposition"]
+    Method -->|SVD| SVD["SVD of X_centered"]
+    Eig --> Top["Select Top-k"]
+    SVD --> Top
+    Top --> Proj["Project Data"]
+    Proj --> Ratio["Explained Variance"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. Centering

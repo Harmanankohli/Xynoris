@@ -110,6 +110,20 @@ class LogisticRegression:
         return (self.predict_proba(X) >= threshold).astype(int)
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Init["Initialize w, b"] --> Forward["Forward z = X·w + b"]
+    Forward --> Sigmoid["Sigmoid ŷ = σ(z)"]
+    Sigmoid --> Loss["Binary Cross-Entropy"]
+    Loss --> Grad["Gradients dW, db"]
+    Grad --> Update["Update w, b"]
+    Update --> Done["Converged?"]
+    Done -->|No| Forward
+    Done -->|Yes| Proba["Predict Probabilities"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. The Sigmoid Function

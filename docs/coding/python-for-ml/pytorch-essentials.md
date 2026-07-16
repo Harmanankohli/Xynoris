@@ -15,6 +15,17 @@ Cheat-sheet for ML interviews: tensors, autograd, building models, training loop
 ???+ eli5 "🧸 Explain Like I'm 5"
     PyTorch is like a very smart calculator that also keeps a receipt of every math step it took. You build a model by stacking layers like LEGO bricks. When the model makes a mistake, PyTorch reads the receipt backwards and tells every brick exactly how much to adjust — that's the backpropagation step. The GPU runs thousands of those calculations at the same time, so training finishes in hours instead of years.
 
+## Data Transformation Pipeline
+
+```mermaid
+graph LR
+    Data["Data"] --> Tensor["Tensor Creation"]
+    Tensor --> Device["Device Setup"]
+    Device --> Model["Build Model"]
+    Model --> Train["Training Loop"]
+    Train --> Eval["Evaluation"]
+```
+
 ## Tensor Creation
 
 ```python

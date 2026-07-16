@@ -175,6 +175,19 @@ class TransformerBlock:
         return X
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    X["Input X"] --> LN1["LayerNorm"]
+    LN1 --> Attn["Multi-Head Attention"]
+    Attn --> Res1["Residual +"]
+    Res1 --> LN2["LayerNorm"]
+    LN2 --> FFN["FeedForward"]
+    FFN --> Res2["Residual +"]
+    Res2 --> Out["Output"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. Layer Normalization

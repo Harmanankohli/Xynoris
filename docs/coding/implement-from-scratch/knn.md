@@ -352,6 +352,17 @@ if __name__ == "__main__":
     print("\nAll KNN tests passed!")
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Train["Store Training Data"] --> Pred["For Each Test Point"]
+    Pred --> Dist["Compute Distances"]
+    Dist --> Neighbors["Find k Nearest"]
+    Neighbors --> Vote["Majority Vote"]
+    Vote --> Result["Predicted Class"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. Vectorized Distance Computation

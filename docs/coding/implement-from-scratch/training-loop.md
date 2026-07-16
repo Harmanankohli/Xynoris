@@ -260,6 +260,23 @@ def demo():
     print(f"Final val loss:   {history['val_loss'][-1]:.4f}")
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Epoch["For Each Epoch"] --> Shuffle["Shuffle Data"]
+    Shuffle --> Batch["For Each Mini-Batch"]
+    Batch --> Forward["Forward Pass"]
+    Forward --> Loss["Compute Loss"]
+    Loss --> Backward["Backward Pass"]
+    Backward --> Update["Update Parameters"]
+    Update --> Batch
+    Batch --> Val["Validation Phase"]
+    Val --> Early["Early Stopping?"]
+    Early -->|No| Epoch
+    Early -->|Yes| Done["Best Model"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. Mini-Batch Creation

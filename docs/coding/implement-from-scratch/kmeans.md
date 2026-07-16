@@ -167,6 +167,19 @@ class KMeans:
         return labels
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Init["K-Means++ Initialization"] --> Assign["Assignment Step"]
+    Assign --> Update["Update Centroids"]
+    Update --> Converge["Converged?"]
+    Converge -->|No| Assign
+    Converge -->|Yes| Done["Final Clusters"]
+    Done --> Multi["n_init Runs"]
+    Multi --> Best["Best Inertia"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. K-Means++ Initialization

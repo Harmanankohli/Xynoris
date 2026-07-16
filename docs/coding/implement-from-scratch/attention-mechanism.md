@@ -183,6 +183,23 @@ class MultiHeadAttention:
         return output
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    X["Input X (seq_len, d_model)"] --> QKV["Linear Projections"]
+    QKV --> Q["Q = X·W_Q"]
+    QKV --> K["K = X·W_K"]
+    QKV --> V["V = X·W_V"]
+    Q --> Split["Split into n_heads"]
+    K --> Split
+    V --> Split
+    Split --> SDPA["Scaled Dot-Product Attention"]
+    SDPA --> Merge["Merge Heads"]
+    Merge --> W_O["Output Projection W_O"]
+    W_O --> Out["Attention Output"]
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. Projection to Q, K, V

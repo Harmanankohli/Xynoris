@@ -201,6 +201,25 @@ class NeuralNetwork:
         return np.argmax(A2, axis=1)
 ```
 
+## Computational Flow
+
+```mermaid
+flowchart TD
+    Init["He Weight Init"] --> Forward["Forward Pass"]
+    Forward --> Z1["Z₁ = X·W₁ + b₁"]
+    Z1 --> A1["A₁ = ReLU(Z₁)"]
+    A1 --> Z2["Z₂ = A₁·W₂ + b₂"]
+    Z2 --> A2["A₂ = Softmax(Z₂)"]
+    A2 --> Loss["Cross-Entropy Loss"]
+    Loss --> Backward["Backward Pass"]
+    Backward --> dZ2["dZ₂ = A₂ - Y"]
+    dZ2 --> dW2["Update W₂"]
+    dZ2 --> dZ1["dZ₁ via Chain Rule"]
+    dZ1 --> dW1["Update W₁"]
+    dW2 --> Epoch["Next Epoch"]
+    dW1 --> Epoch
+```
+
 ## Step-by-Step Walkthrough
 
 ### 1. He Initialization
