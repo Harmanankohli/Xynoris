@@ -198,6 +198,23 @@ Retrieval strategy is a key architectural decision in ML system design:
 - Tune $\alpha$ via grid search (typically 0.5-0.7 for dense is optimal).
 - For production: log retrieval method scores per query to detect drift.
 
+## Walkthrough
+
+???+ example "Step 1: Sparse Retrieval — BM25 and Exact Keyword Match"
+    BM25 is a term-frequency-based scoring function that ranks documents by how often query terms appear, weighted by term rarity (IDF) and document length normalization. Parameters: k₁=1.2 controls term frequency saturation, b=0.75 controls length normalization. BM25 requires no embedding model, uses an inverted index, and runs in milliseconds. It excels at exact keyword matches: product codes, proper nouns, rare terms, and phrases where the exact wording matters. Its fundamental weakness: vocabulary mismatch — it cannot match synonyms or paraphrases. "Canine companions" will never match "dog training" because the tokens don't overlap.
+
+??? example "Step 2: Dense Retrieval — Semantic Understanding"
+    Dense retrieval embeds the query and all documents into a shared vector space using a bi-encoder embedding model, then finds the k nearest neighbors by cosine similarity or dot product. It captures semantic relationships: synonyms, paraphrases, and conceptual similarity. "Canine companions" and "dog training" are close in embedding space even with zero token overlap. Weaknesses: it misses exact keyword matches (a rare product code may not be well-represented in embedding space), requires an embedding model and vector database, and the bi-encoder's independent encoding loses the fine-grained interaction between query and document tokens.
+
+??? example "Step 3: Hybrid Retrieval & Reciprocal Rank Fusion"
+    Hybrid retrieval runs BM25 and dense search in parallel, then merges results. Reciprocal Rank Fusion (RRF) scores each document as Σ 1/(k + rankᵣ(d)) across all retrieval methods, where k=60 is a smoothing constant. RRF avoids the need for score normalization since BM25 and dense scores are on different scales. The typical α=0.5–0.7 for dense weight in linear combination. Hybrid is the production default because it covers both failure modes: dense handles semantics, sparse handles exact match. The ~10ms added latency (parallel execution + RRF merge) pays for a 5–15% recall improvement.
+
+??? example "Step 4: Learned Fusion — SPLADE and ColBERT"
+    Beyond combining independent systems, learned fusion trains a model that produces both sparse and dense representations. SPLADE learns sparse term weights (like neural BM25) that can be indexed in an inverted index — it combines the efficiency of sparse retrieval with learned relevance signals. ColBERT uses late interaction: it encodes query and document tokens independently, then computes similarity as the sum of max-similarity scores per query token (MaxSim). This is faster than a cross-encoder (document token embeddings can be pre-computed) but more accurate than a bi-encoder. ColBERT fills the gap between bi-encoder speed and cross-encoder accuracy.
+
+??? example "Step 5: Production Tuning & Evaluation"
+    Start with hybrid retrieval using RRF (α=0.6 dense, BM25 as fallback). Tune α via grid search on a labeled retrieval dataset — the optimal α depends on your query distribution. Segment evaluation by query type: dense excels on paraphrased queries, BM25 on keyword queries. Log which retrieval method contributed each result to detect distribution drift. For production infrastructure: run BM25 in Elasticsearch, dense in Qdrant/Pinecone, and merge at the application layer. Monitor per-query latency — if dense retrieval becomes slow (index growth), consider sharding the vector DB. The highest-ROI upgrade to retrieval is almost always adding a second retrieval method (hybrid) rather than optimizing a single method.
+
 ## Connections
 
 - **→ [RAG Fundamentals](rag-fundamentals.md)**: Retrieval is the core step that RAG augments generation with.

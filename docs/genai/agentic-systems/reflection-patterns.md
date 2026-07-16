@@ -268,6 +268,23 @@ A: A smaller, cheaper model works surprisingly well for evaluation. GPT-4o-mini 
 
 ---
 
+## Walkthrough
+
+???+ example "Step 1: Simple Reflection — Self-Review in One Context"
+    The most basic pattern: the same model generates output, then evaluates and revises its own work in a single context window. Prompt: "Generate an answer" → "What's wrong with this?" → revise. Simple reflection is cheap (one model, one context) but prone to rubber-stamping — the model tends to agree with itself. Studies show self-reflection often makes factual answers *worse* because the model hallucinates errors that weren't there. Use for creative writing and brainstorming where a quick polish helps. Avoid for factual questions, code correctness, or any task where the model's knowledge is the limiting factor.
+
+??? example "Step 2: Critique-Revise Loop — Separate Critic Prompt"
+    Separate the critic from the generator. The critic gets a different prompt with specific evaluation criteria and approaches the output cold, preventing rubber-stamping. The critic returns structured evaluation (JSON with scores, issues, suggestions). The generator incorporates feedback, and the loop repeats until the score passes a threshold or max iterations is hit. Structured critique is key — JSON makes it parseable for automated scoring. Always set max iterations (3–5) or costs explode. For code generation, the strongest critic is not another LLM but test execution — use actual test results as the evaluation signal.
+
+??? example "Step 3: Evaluator-Optimizer — Independent Agent Specialists"
+    Two completely separate agent instances with different system prompts, rubrics, and chat histories. The Evaluator has its own specialized prompt focusing only on evaluation criteria; the Optimizer focuses only on generation. This is the Critique-Revise loop taken to its logical conclusion. The critical difference from simple reflection: the evaluator doesn't know the original instructions — it only knows what "good" looks like. You can use different models for each role: a small cheap model (GPT-4o-mini) as the Evaluator, a large capable model (GPT-4o) as the Optimizer. Use for production systems where quality criteria are well-defined and bad output is costly.
+
+??? example "Step 4: Multi-Perspective & Debate Critique"
+    Evaluate output from multiple angles, each with a separate prompt focusing on one dimension: factual accuracy, completeness, clarity, legal compliance, tone. Each perspective catches different kinds of errors because it has a focused lens. Synthesize the critiques into a single revision plan. More expensive than a single critic but catches a wider range of issues. The Debate/Adversarial pattern has two LLMs argue opposite sides of a question, surfacing weaknesses in both positions, with a Judge synthesizing the strongest answer. Use for questions with genuine ambiguity, ethical decisions, and strategic analysis where considering opposing views produces more robust conclusions.
+
+??? example "Step 5: Constitutional AI & The Self-Correction Paradox"
+    Instead of a free-form critic, check output against a fixed set of rules or principles — a "constitution." After generation, the model checks its output against each rule. Any violation triggers a targeted revision. The constitution constrains what the critic checks, making it predictable and auditable. Use for safety guidelines, brand voice rules, and regulatory compliance. The Self-Correction Paradox: LLMs consistently make answers *worse* through self-reflection on factual and reasoning tasks without external grounding. The fix: don't ask the model to self-correct from memory. Give it external signals — test execution results, retrieved documents, human feedback, tool outputs. Reflection should be grounded, not navel-gazing.
+
 ## Connections
 
 - **Deep Agent architecture**: Reflection is the self-feedback loop that makes Deep Agents autonomous. See [Agent Architectures](agent-architectures.md).

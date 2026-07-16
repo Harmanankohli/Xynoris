@@ -170,6 +170,23 @@ Key design decisions to discuss:
 
 A strong answer structures the system as: **Ingestion Pipeline → Vector Store → Query Service → LLM Gateway → Evaluation/Observability**.
 
+## Walkthrough
+
+???+ example "Step 1: Understand the RAG Pipeline — Index, Retrieve, Augment, Generate"
+    RAG transforms an LLM from closed-book to open-book. The pipeline has five stages: **Indexing** (offline) splits documents into chunks, embeds them, and stores vectors in a vector DB. **Query Processing** embeds the user's question. **Retrieval** finds top-k similar chunks via cosine similarity. **Augmentation** concatenates the retrieved chunks with the query into a structured prompt. **Generation** produces an answer grounded in the retrieved context. Each stage has distinct offline vs. online latency characteristics — indexing happens once per document, retrieval and generation happen per query.
+
+??? example "Step 2: Indexing — Chunk, Embed, Store"
+    Indexing converts raw documents into a searchable vector index. First, split documents into chunks of 256–1024 tokens with 10–20% overlap to preserve boundary content. Second, embed each chunk using a model like `text-embedding-3-small` to produce a dense vector. Third, store the vectors in a vector database (Chroma, Pinecone, Qdrant) alongside metadata (source, page number, timestamp). The embedding dimension determines storage cost — 1536 dimensions cost 4x more than 384 dimensions. For production, batch-process documents through a pipeline: parse → chunk → embed → index.
+
+??? example "Step 3: Retrieval — Finding the Right Context"
+    At query time, embed the user's question with the same embedding model used during indexing. Perform a similarity search (cosine, dot product, or L2) to find the top-k most relevant chunks. For normalized embeddings, cosine similarity and dot product are equivalent. The choice of k balances recall vs. noise — k=3-5 is typical for most applications. Production systems add a relevance threshold: if the top result scores below some cutoff, return "I don't know" instead of hallucinating. Common retrieval failure modes: embedding mismatch (query differs from document domain), vocabulary gap (rare terms not captured), and chunk boundary splits.
+
+??? example "Step 4: Augmentation & Generation — Grounding the Answer"
+    The augmentation stage builds a prompt that combines the retrieved chunks with the user's query. A typical template: "Context: {chunks}\n\nQuestion: {query}\n\nAnswer based only on the context above." The generation stage passes this prompt to the LLM. Key design choices: temperature (0.0 for factual extraction, higher for creative synthesis), instruction to cite sources, and a fallback response when the context is insufficient. The generation model must respect the retrieved context even when it contradicts the model's parametric knowledge — this is the core of RAG's value proposition.
+
+??? example "Step 5: Evaluation & Optimization"
+    Evaluate retrieval and generation separately. For retrieval, measure Recall@k (did the right doc get retrieved?) and Precision@k (are the retrieved docs relevant?). For generation, measure faithfulness (is the answer grounded in the context?) and answer relevancy (does the answer address the question?). The RAGAS framework provides standardized metrics. A/B test embedding models, chunk sizes, retrieval strategies, and prompt templates. Log retrieval scores and generation confidence to detect drift. The highest-ROI improvements are usually: (1) better chunking with overlap, (2) hybrid retrieval (dense + BM25), and (3) reranking the retrieved candidates.
+
 ## Connections
 
 - **→ [Chunking Strategies](chunking-strategies.md)**: How you split documents directly affects retrieval quality.

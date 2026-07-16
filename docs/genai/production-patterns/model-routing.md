@@ -346,6 +346,23 @@ A: Run the router on a labeled dataset where you know the optimal model for each
 
 ---
 
+## Walkthrough
+
+???+ example "Step 1: Routing Strategies — Rule-Based, Classifier, LLM-as-Router"
+    Three approaches to decide which model handles each query. **Rule-based**: deterministic rules based on query length, keywords, user metadata — zero latency, fully explainable, but brittle and doesn't generalize. **Classifier-based**: a lightweight model (BERT-small, distilled) trained to predict query complexity — learns from data, ~10ms inference, but needs labeled training data. **LLM-as-Router**: uses a cheap model (GPT-4o-mini) to classify — understands semantics and handles nuance, but adds 200–500ms latency and per-routing cost. The latency budget constraint: router_latency + cheap_model_latency ≤ expensive_model_latency. If routing adds more latency than it saves, it degrades the user experience.
+
+??? example "Step 2: Cascading & Fallback Chains"
+    Cascading starts with the cheapest model and escalates to more capable ones on low confidence or failure. Pattern: gpt-4o-mini → gpt-4o → claude-sonnet → fallback. Each level has retry configuration. Confidence checks decide when to cascade: hedging language ("I think", "maybe"), low structured output confidence, or explicit error signals. Implement with retry logic (exponential backoff) and circuit breakers — if a provider fails 3x in 60s, skip it for the next 5 minutes. Cascading is reactive quality assurance, complementary to proactive routing. The optimal production strategy combines both: route optimistically to save cost, cascade on low confidence to maintain quality.
+
+??? example "Step 3: Multi-Provider Routing — Cost and Reliability"
+    Route across providers for both cost optimization and reliability. Each provider has different strengths: OpenAI (GPT-4o) for general reasoning, Anthropic (Claude) for code, Google (Gemini) for long context. Multi-provider routing lets you use the best model for each query type while maintaining fallbacks when one provider is down. The LLM Gateway pattern (LiteLLM, Portkey, OpenRouter) abstracts provider specifics — your application calls a single API, the gateway handles routing, fallback, caching, rate limiting, and observability. Gateway features include load balancing across API keys, transparent failover, and unified billing.
+
+??? example "Step 4: LLM Gateway Pattern — The Unified Interface"
+    An LLM Gateway sits between your application and LLM providers, providing routing, caching, rate limiting, auth/billing, and observability as a single service. LiteLLM is the most popular open-source gateway: it supports 100+ providers with a unified API, configurable routing strategies (simple-shuffle, latency-based, cost-based), and automatic fallbacks. Portkey adds guardrails and analytics. The gateway pattern lets you change model providers without changing application code, implement canary deployments (route 5% of traffic to a new model), and track per-model cost and latency centrally. In production, run the gateway as a separate service that scales independently of your application.
+
+??? example "Step 5: Evaluating Router Quality & Continuous Optimization"
+    Measure routing effectiveness on three axes: **cost savings** vs. always-expensive baseline (target 40–70% reduction), **quality delta** (compare cheap vs. expensive model outputs on the same queries), and **routing accuracy** (did the router pick the right model?). Run the router on a labeled dataset where you know the optimal model for each query. Build a feedback loop: log every routing decision, per-model cost, and quality score. Periodically audit a sample of cheap-model outputs to ensure they meet quality standards. The router itself needs monitoring — if the query distribution shifts, a classifier trained on last year's data may misroute today's queries. Re-train or update thresholds quarterly.
+
 ## Connections
 
 - **Caching Strategies**: Cache results per model. If you route a query to GPT-4o-mini and cache the result, a future identical query skips both routing and inference.

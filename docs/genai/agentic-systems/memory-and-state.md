@@ -398,6 +398,23 @@ A: Three patterns: (1) shared state object (LangGraph) — all agents read/write
 
 ---
 
+## Walkthrough
+
+???+ example "Step 1: Short-Term Memory — Conversation Context"
+    The simplest memory: pass the full conversation history to the LLM each turn. This works until the context window fills up (8K–200K tokens). Three solutions for overflow: **sliding window** keeps the last N messages, dropping the oldest — simple but loses earlier context. **Summary compression** uses an LLM to summarize old messages, keeping the summary + recent messages — preserves key facts but adds an LLM call. **Hierarchical** keeps full detail for recent turns and summaries for older ones. In production, combine all three: sliding window as safety net, summarization for compression, and retrieval for recall of specific past details.
+
+??? example "Step 2: Long-Term Memory — Vector Store Retrieval"
+    Store past interactions in a vector database for retrieval when needed. At each turn, embed the current query, retrieve relevant memories (top-k), and inject them into context. After each turn, store the interaction. Three memory types: **episodic** (past conversation turns — "user asked about Python decorators on Jan 5"), **semantic** (facts and preferences — "user prefers TypeScript"), **procedural** (learned patterns — "when user says 'fix this', check error logs first"). The key challenge is relevance: only inject memories above a similarity threshold, prefer recent ones, and periodically consolidate to merge duplicates and discard noise.
+
+??? example "Step 3: Structured State — Task Progress & Decisions"
+    Beyond raw conversation, agents need structured state to track progress: "Step 3 of 7 complete, waiting for step 4 approval." Use TypedDict or Pydantic models that agents read/write. LangGraph's state graph is the standard approach — each node reads and modifies a shared typed state. Include: task status, current step, completed results, decisions made, errors encountered, and a scratchpad for intermediate reasoning. Structured state is critical for Plan-and-Execute and Supervisor patterns where agents must coordinate. The schema must be versioned and validated — silent state corruption from schema drift is a common production failure.
+
+??? example "Step 4: Memory Management Patterns — Write-Through and Consolidation"
+    **Write-through memory** stores every interaction in real time: read relevant memories at the start of each turn, generate a response, store the interaction. This ensures the agent always has access to recent context but can be noisy — not every interaction is worth remembering. **Memory consolidation** periodically batch-processes stored interactions to extract user preferences, key facts, decision patterns, and discard noise. Run consolidation as a background job (hourly or daily) using an LLM to summarize, merge, and prune. Implement importance scoring: store decisions, preferences, and key facts; discard small talk and routine confirmations.
+
+??? example "Step 5: Production Considerations — Privacy, Freshness, and Scale"
+    Four production concerns. **Privacy**: implement data retention policies, let users delete memories, encrypt sensitive memories, and auto-redact PII before storage. **Freshness**: tag memories with timestamps and prefer recent ones when relevance scores are similar — old preferences may be outdated. **Scale**: externalize all state (Redis for short-term, vector DB for long-term, relational DB for structured state) so agent processes remain stateless and horizontally scalable. **Multi-agent state**: shared state object (LangGraph) is most common, but require strict typed schemas validated at every boundary to prevent silent data corruption. Measure retrieval precision and downstream task improvement to evaluate memory quality.
+
 ## Connections
 
 - **Tool Use**: Memory retrieval can be implemented as a tool (`search_memory(query)`). The agent decides when to recall, just like any other tool.

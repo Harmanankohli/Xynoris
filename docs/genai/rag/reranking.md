@@ -198,6 +198,23 @@ Reranking is a critical layer in the retrieval pipeline:
 
 **Architecture**: Deploy the reranker as a separate microservice (or co-locate with the vector DB if latency is critical). Cache reranker scores for repeated queries.
 
+## Walkthrough
+
+???+ example "Step 1: Bi-Encoder vs. Cross-Encoder — The Core Distinction"
+    The bi-encoder encodes query and document independently into separate vectors, then compares them with cosine similarity or dot product. It's fast (document vectors pre-computed) but loses the interaction between query and document tokens — it never sees them together. The cross-encoder concatenates query and document into a single input: `[CLS] query [SEP] document [SEP]` and processes them jointly with full cross-attention, producing a single relevance score. This is far more accurate but requires one forward pass per (query, document) pair, making it too slow for corpus-wide search. The bi-encoder is for candidate retrieval; the cross-encoder is for reranking a small candidate set.
+
+??? example "Step 2: The Two-Stage Retrieval Pattern"
+    The standard production pattern: retrieve top-20 to top-50 candidates with a fast bi-encoder (or hybrid BM25 + dense), then rerank with a cross-encoder to top-3 to top-5. The bi-encoder stage is recall-oriented (cast a wide net), the cross-encoder stage is precision-oriented (select the best). This two-stage pattern balances speed and accuracy: the bi-encoder searches millions of documents in milliseconds, the cross-encoder evaluates only 20–50 pairs in ~100ms. The reranked order determines which documents appear at the top of the LLM's context window, directly influencing generation quality.
+
+??? example "Step 3: Cross-Encoder Reranking in Practice"
+    Use a cross-encoder model like `cross-encoder/ms-marco-MiniLM-L-6-v2` (fast, open-source, ~5ms/pair) or `bge-reranker-v2-m3` (multilingual, stronger). Score all (query, candidate) pairs, sort by score, and keep the top results. Batch inference processes all candidates in a single forward pass for efficiency. The reranker's score also serves as a retrieval quality signal — a low top score suggests the initial retrieval may have missed relevant documents. For production, deploy the reranker as a stateless microservice on GPU. Self-hosted cost: ~$0.001 per query; API reranker (Cohere): ~$0.002 per query.
+
+??? example "Step 4: ColBERT and Late Interaction — A Middle Ground"
+    ColBERT's late interaction computes similarity as the sum of max-similarity scores per query token: each query token finds its best-matching document token, and those individual match scores sum up. This is more nuanced than bi-encoder cosine similarity (which treats the whole vector as a single blob) but faster than full cross-attention (document token embeddings can be pre-computed). Performance: ~2ms/pair vs. ~5ms for a cross-encoder. ColBERT is increasingly popular as a faster reranker for latency-sensitive applications where even 100ms of cross-encoder time is too expensive.
+
+??? example "Step 5: Production Reranking — When and How"
+    Add reranking when retrieval precision is the bottleneck — typically when Recall@5 < 90% with the bi-encoder alone. The ~100ms latency cost is usually acceptable because LLM generation (1–3s) dominates end-to-end latency. Skip reranking when: latency budget is extremely tight (<500ms total), the candidate set is already small (<5 documents), or the bi-encoder already achieves >95% Recall@5. Reranking also helps mitigate the "lost-in-the-middle" problem by ensuring the most relevant documents are at the top of the context. Always measure the lift: compare Recall@5 before and after reranking on a held-out test set.
+
 ## Connections
 
 - **→ [RAG Fundamentals](rag-fundamentals.md)**: Reranking is a post-retrieval enhancement to the RAG pipeline.
