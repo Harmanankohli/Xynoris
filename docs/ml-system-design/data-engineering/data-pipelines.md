@@ -25,6 +25,41 @@ Data pipelines are the circulatory system of every ML platform. Without reliable
 
 ---
 
+```mermaid
+erDiagram
+    SOURCE ||--o{ INGESTION_STAGE : feeds
+    INGESTION_STAGE ||--|| TRANSFORMATION_STAGE : processes
+    TRANSFORMATION_STAGE ||--|| VALIDATION_STAGE : checks
+    VALIDATION_STAGE ||--|| STORAGE_STAGE : writes_to
+    STORAGE_STAGE ||--o{ ML_CONSUMER : serves
+    SOURCE {
+        string type
+        string name
+        string format
+    }
+    INGESTION_STAGE {
+        string id PK
+        string source_name FK
+        string method
+        string schedule
+    }
+    TRANSFORMATION_STAGE {
+        string id PK
+        string logic
+        string framework
+    }
+    VALIDATION_STAGE {
+        string id PK
+        string expectation_suite
+        string action_on_failure
+    }
+    STORAGE_STAGE {
+        string id PK
+        string destination
+        string partition_key
+    }
+```
+
 ## How It Works
 
 ### Pipeline Architecture Patterns

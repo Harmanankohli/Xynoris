@@ -441,6 +441,41 @@ We'd run A/B tests to compare the new model against the old one. If the new mode
 
 7. **Monitor everything**: Feature drift, model staleness, prediction distribution, and business metrics all need automated monitoring and alerts.
 
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Streaming platform with 250M+ subscribers, 15K+ titles, 80M DAU (~50K+ QPS). P99 latency <150ms. Three surfaces: homepage rows, "Because You Watched," post-play autoplay. Implicit feedback only (watch time, completion rate, thumbs, add-to-list). Cold start for new users (no watch history) and new titles (no interactions). Editorial overrides and franchise promotions must be supported. Multi-objective: engagement depth, not just clicks.
+
+??? example "Step 2: Metrics"
+
+    **Offline:** NDCG@K, Recall@K, Hit Rate@10, AUC. **Online:** CTR, average watch time, session length, browse-to-play conversion, diversity (intra-list distance, category spread). **Business:** monthly retention, subscriber growth, content utilization (long-tail surfacing). Guardrail: if diversity drops below threshold, experiment fails regardless of CTR. Key insight: retention cohorts (30/60/90-day) measure long-term satisfaction; short-term CTR can be gamed by clickbait.
+
+??? example "Step 3: Data & Features"
+
+    **Sources:** watch history (title, duration, completion %, timestamps), explicit feedback (thumbs, add-to-list), browse behavior (impressions, scroll depth), user profile (age, country, device, tier), content metadata (genre, cast, director, year, duration), content embeddings (plot NLP + thumbnail visual). **User features:** watch_history_sequence (last 50), genre_distribution (exponential decay), avg_session_length (7d rolling), completion_rate_by_genre, time_of_day_pattern. **Item features:** popularity_7d, avg_completion_rate, genre_embedding, content_embedding, freshness_days. **Cross features:** user_genre_affinity (dot product), user_similar_items_cf, recency_interaction.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User] --> B[Two-Tower<br/>Candidate Generation]
+        B --> C[ANN Search<br/>FAISS IVF-PQ]
+        C --> D[500 Candidates]
+        D --> E[DCN-V2<br/>Multi-Objective Ranker]
+        E --> F[Re-Ranking<br/>Diversity + Business Rules]
+        F --> G[Top 20 Recommendations]
+        H[User Features] --> E
+        I[Item Features] --> B
+        I --> E
+    ```
+
+    **Stage 1 — Candidate Generation:** Two-tower model. User tower: TransformerEncoder (2-layer, d=128) over watch sequence + demographic MLP. Item tower: metadata MLP + content encoder. Trained with softmax loss (in-batch negatives) and temperature scaling. ANN retrieval via FAISS IVF-PQ over 15K items (~5ms). **Stage 2 — Ranking:** DCN-V2 with multi-task heads (P(click), P(complete), P(thumbs_up)). Cross network + deep MLP. Multi-objective score = w1·P(click) + w2·P(complete) + w3·P(thumbs_up). Weights tuned via A/B. **Stage 3 — Re-ranking:** diversity injection, editorial overrides, freshness boost. Total ~30ms.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Pipeline: API gateway → feature store (Redis, ~5ms) → ANN candidate gen (~5ms) → feature assembly (~3ms) → DCN-V2 ONNX inference (~15ms) → post-processing (~2ms) → total ~30ms (within 150ms budget). **Caching:** two-layer — CDN for static assets, Redis for popular-user recommendations (top 20 % users = 80 % traffic). **Fallback:** popularity-based recommendations (computed hourly, stored in Redis) if model service down. **Infrastructure:** FAISS IVF-PQ index, Redis cluster, Triton Inference Server for model serving. **Monitoring:** feature drift (PSI >0.2), model staleness (>7 days alert), prediction distribution shifts, latency (p99 >150ms). Temporal train/test split. Gradual rollout: 5 % → 20 % → 50 % → 100 % with automated rollback.
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the two-stage architecture for movie recommendations and why is it necessary?", "options": ["Single model scoring all 15K titles", "Candidate generation (fast ANN search, ~5ms) narrows 15K to ~500, then ranking (rich model, ~15ms) scores the 500 — a single model scoring all items per user is too expensive", "Pre-compute all recommendations offline", "Use only collaborative filtering"], "correct": 1, "explanation": "At 80M DAU and 15K items, scoring all items for every request requires 15K forward passes — too expensive for real-time. Two-stage: cheap candidate gen via ANN search (~5ms), then expensive ranking on 500 candidates (~15ms). This is the standard pattern for recommendation at scale."}, {"question": "What is a two-tower model for candidate generation?", "options": ["A model with two separate databases", "User tower and item tower produce embeddings independently; retrieval is done via ANN search over pre-computed item embeddings", "A model that processes two types of data sequentially", "A model with two output heads"], "correct": 1, "explanation": "Two-tower models learn user and item embeddings jointly. At serving time, the user tower encodes the user, and ANN search finds the nearest item embeddings. This supports sub-millisecond retrieval over millions of items because item embeddings are pre-computed."}, {"question": "Why should recommendation systems use temporal train/test splits instead of random splits?", "options": ["Temporal splits are faster", "Random splits leak future information — the model sees items the user will watch next week during training, producing overly optimistic results", "Temporal splits require less data", "Random splits always produce worse models"], "correct": 1, "explanation": "For temporal data, random splits let the model see future interactions during training. A user watches movie A on day 1 and movie B on day 7 — a random split might put B in training and A in test, letting the model \\\"cheat\\\" by knowing the future. Temporal splits (train on weeks 1-3, test on week 4) prevent this."}, {"question": "What is the graceful degradation strategy when the recommendation model service is down?", "options": ["Return an error to the user", "Serve cached recommendations → fall back to popularity-based model computed hourly → return pre-computed static list", "Wait for the service to recover", "Show random items"], "correct": 1, "explanation": "Graceful degradation ensures users always see recommendations: (1) serve cached recommendations (~60% hit rate), (2) fall back to popularity-based model stored in Redis, (3) if Redis is also down, return a pre-computed static list. The user should never see an empty page."}, {"question": "What guardrail metric should kill an experiment even if CTR improves?", "options": ["None — CTR is always the primary metric", "Diversity dropping below a threshold — filter bubbles reduce long-term retention even when short-term CTR increases", "Server latency increasing", "Number of recommendations served"], "correct": 1, "explanation": "Diversity is a critical guardrail. An experiment that improves CTR by showing only popular content creates filter bubbles that harm long-term retention. If the Herfindahl index of content categories drops below a threshold, the experiment fails regardless of CTR gains."}]'></div>

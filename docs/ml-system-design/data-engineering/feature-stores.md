@@ -25,6 +25,43 @@ Training-serving skew is the silent killer of production ML models — and the f
 
 ---
 
+```mermaid
+erDiagram
+    OFFLINE_STORE ||--o{ FEATURE_DEFINITION : defines
+    FEATURE_DEFINITION ||--|| ONLINE_STORE : materializes_to
+    FEATURE_DEFINITION }o--|| ENTITY : computed_for
+    ONLINE_STORE ||--o{ FEATURE_VALUE : stores
+    OFFLINE_STORE {
+        string id PK
+        string name
+        string backend
+        bigint row_count
+    }
+    FEATURE_DEFINITION {
+        string name PK
+        string entity_type FK
+        string transformation
+        bool online
+        string owner
+    }
+    ONLINE_STORE {
+        string id PK
+        string backend
+        float p99_latency_ms
+    }
+    FEATURE_VALUE {
+        string feature_name FK
+        string entity_key
+        timestamp as_of
+        float value
+    }
+    ENTITY {
+        string entity_type PK
+        string id_field
+        string timestamp_field
+    }
+```
+
 ## How It Works
 
 ### Core Architecture

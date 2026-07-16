@@ -14,6 +14,38 @@ last_reviewed: 2026-07
 
 Vector databases make approximate nearest neighbor search fast enough for production RAG — you can search millions of vectors in milliseconds. The choice between Pinecone, Weaviate, Qdrant, pgvector, and FAISS depends on your latency, cost, filtering, and operational complexity constraints. There's no single best option; the right choice depends on your team's infrastructure and scaling needs.
 
+```mermaid
+erDiagram
+    VECTOR_STORE ||--o{ COLLECTION : contains
+    COLLECTION ||--o{ DOCUMENT : has
+    DOCUMENT ||--|| EMBEDDING : encoded_as
+    DOCUMENT }o--|| METADATA : has
+    COLLECTION {
+        string id PK
+        string name
+        int vector_dimension
+        string distance_metric
+    }
+    DOCUMENT {
+        string id PK
+        string collection_id FK
+        string text
+        timestamp created_at
+    }
+    EMBEDDING {
+        string doc_id PK FK
+        float_array vector
+        string model_name
+    }
+    METADATA {
+        string doc_id PK FK
+        string source
+        string author
+        date publish_date
+        float relevance_score
+    }
+```
+
 ## Intuition
 
 A vector database is like a library organized by meaning rather than alphabetically. In a regular library (SQL database), you find books by exact title or author. In a vector library, you walk in and say "I'm looking for something like *this*" — and the librarian shows you the closest matches. The challenge is doing this fast when the library has millions of books in a 1536-dimensional space. Vector databases use clever indexing tricks (like locality-sensitive hashing or graph-based search) to avoid checking every single book.

@@ -34,6 +34,50 @@ The desk has finite space. The archive grows without bound. The card catalog nee
 
 ---
 
+```mermaid
+classDiagram
+    class WorkingMemory {
+        +List~Message~ conversation
+        +Dict~str, any~ task_state
+        +int context_window_limit
+        +read()
+        +write()
+        +evict()
+    }
+    class EpisodicMemory {
+        +List~Episode~ episodes
+        +int max_episodes
+        +retrieve(query)
+        +record(episode)
+        +summarize()
+    }
+    class SemanticMemory {
+        +Graph~Fact~ knowledge_base
+        +query(relation)
+        +extract_fact(text)
+        +resolve_contradiction()
+    }
+    class ProceduralMemory {
+        +Dict~str, Procedure~ procedures
+        +load_procedure(name)
+        +store_procedure(procedure)
+        +verify_integrity()
+    }
+    class MemoryManager {
+        +WorkingMemory working
+        +EpisodicMemory episodic
+        +SemanticMemory semantic
+        +ProceduralMemory procedural
+        +route(query)
+        +prioritize()
+        +consolidate()
+    }
+    MemoryManager "1" --> "1" WorkingMemory
+    MemoryManager "1" --> "1" EpisodicMemory
+    MemoryManager "1" --> "1" SemanticMemory
+    MemoryManager "1" --> "1" ProceduralMemory
+```
+
 ## How It Works
 
 ### 1. Memory Taxonomy

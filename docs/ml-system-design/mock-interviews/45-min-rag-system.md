@@ -628,6 +628,44 @@ We'd track user ratings (thumbs up/down) and monitor response time. If ratings d
 
 7. **Cost optimization matters**: LLM calls are expensive. Cache aggressively, route simple queries to smaller models, and compress prompts to reduce token usage.
 
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Enterprise with 10M+ internal documents (Confluence, Google Docs, PDFs, emails, Slack). 1K concurrent users. Latency: first token <2s, full response <10s. Document-level access control (~30 % of docs restricted). Multi-hop reasoning required ("Compare Q3 targets vs actuals across product lines"). Hallucination unacceptable — system must refuse when context is insufficient. Daily re-indexing acceptable. Self-hosted LLM required for data security (internal documents cannot leave the network).
+
+??? example "Step 2: Metrics"
+
+    **Retrieval:** Recall@10 (>0.90), MRR (>0.70), nDCG@10 (>0.80), Context Precision (>0.70). **Generation (RAGAS):** Faithfulness (>0.95), Answer Relevance (>0.85), Context Relevance (>0.75), Hallucination Rate (<2 %). **UX:** Thumbs up/down (>80 % positive), task completion rate (>70 %), time-to-answer (<10s), source click-through (track don't optimize), refusal rate (5–15 % — too low = hallucinating, too high = not useful). Key insight: refusal rate is a critical diagnostic signal.
+
+??? example "Step 3: Data & Indexing"
+
+    **Document processing:** connectors for each source system → parser (PyMuPDF for PDF, BeautifulSoup for Confluence, thread reconstruction for Slack, MIME for email) → metadata extractor (title, author, date, department, ACL). **Chunking — recursive:** split by H2 → H3 → paragraph boundaries; target 512 tokens with 50-token overlap. Special handling: tables intact, code blocks intact, FAQ pairs as single chunks. **Metadata per chunk:** chunk_id, source_id, source_type, title, section_path, author, last_updated, ACL, chunk_index, total_chunks. **Embedding:** start with text-embedding-3-large (3072-d), then fine-tune smaller model on internal data for 5–15 % retrieval improvement. **Vector DB:** Weaviate or Milvus (self-hosted) for hybrid search (vector + keyword + metadata filtering). 10M+ chunks.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User Query] --> B[Query Understanding<br/>Intent + Decomposition]
+        B --> C[BM25<br/>Elasticsearch]
+        B --> D[Vector Search<br/>Weaviate/Milvus]
+        C --> E[RRF Merge<br/>Top-50]
+        D --> E
+        E --> F[Cross-Encoder<br/>Re-Rank Top-10]
+        F --> G[Context Assembly<br/>Dedup + Order + Cite]
+        G --> H[LLM Generation<br/>Llama-3.1-70B]
+        H --> I[Faithfulness Check<br/>NLI-based]
+        I --> J{Pass?}
+        J -->|Yes| K[Response + Citations]
+        J -->|No| L[Refuse / Flag for Review]
+    ```
+
+    **Stage 1 — Query Understanding:** classify query type (factual/multi-hop/informational), decompose into sub-queries for multi-hop cases, expand with synonyms. **Stage 2 — Hybrid Retrieval:** BM25 (exact keyword match) + vector ANN (semantic match) with ACL pre-filter. RRF merge → top-50. **Stage 3 — Re-Ranking:** cross-encoder (MiniLM or similar) on top-50 → top-10 most relevant chunks. **Stage 4 — Generation:** Llama-3.1-70B (self-hosted) with strict prompt: "Answer ONLY from context, cite sources [Source: doc, section], refuse if insufficient." Multi-hop: iterative retrieval up to 3 rounds. **Stage 5 — Faithfulness Check:** post-generation NLI-based verification — each claim checked against retrieved context. Unsupported claims trigger refusal or flag for review.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Architecture: API gateway → query service (intent + ACL check) → retrieval service (BM25 + vector search + RRF ~30ms) → re-ranking (~15ms) → context assembly (~5ms) → LLM inference (first token <2s, full response <10s, streaming) → faithfulness check (async, ~500ms) → response. **Caching:** full response for exact-match queries (1h TTL, ~20 % hit rate), query embeddings (24h, ~40 %), retrieval results (30min, ~30 %), document chunks (1h, ~60 %). **Cost optimization:** route simple factual queries to Llama-8B (fast/cheap), complex reasoning to Llama-70B. Cache common queries (~20 % LLM call reduction). Prompt compression to reduce token usage. **Monitoring:** faithfulness score (<95 % alert), hallucination rate (>2 %), retrieval recall (WoW drop >5 %), refusal rate (>20 % or <3 %), latency (first token >3s, full >15s), cost per query (>$0.05), ACL violations (any occurrence), document staleness (>7 days). Weekly human eval of 100 queries (correctness, completeness, faithfulness, citation quality). Feedback loop: downvoted answers → failure mode analysis → training data → A/B test → deploy.
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What chunking strategy is recommended for enterprise RAG and why?", "options": ["Fixed-size 512-token chunks with no overlap", "Recursive chunking respecting document structure (H2 → H3 → paragraphs) with 50-token overlap and special handling for tables and code", "Split by sentence boundaries", "Process entire documents in a single chunk"], "correct": 1, "explanation": "Recursive chunking respects document structure — splitting by headers first preserves semantic boundaries. 50-token overlap maintains context continuity. Tables and code blocks stay intact. This produces higher-quality chunks than fixed-size splitting, which breaks context mid-sentence."}, {"question": "Why must access control be enforced as a pre-filter in vector DB queries, not a post-filter?", "options": ["Pre-filters are faster", "Pre-filtering ensures restricted chunks are never returned to the LLM context — post-filtering is a security risk because the embedding index might leak information about restricted documents", "Post-filters don&#39;t work with vector databases", "Pre-filters are required by the vector DB API"], "correct": 1, "explanation": "Post-filtering retrieves restricted chunks and then removes them, but the embedding index has already revealed that restricted documents exist and are similar to the query. Pre-filtering ensures restricted chunks are never retrieved, preventing information leakage at the vector search level."}, {"question": "What is the RAGAS framework and which metric is most critical for production RAG?", "options": ["A retrieval benchmark — Recall@10 is most critical", "A RAG evaluation framework measuring faithfulness, answer relevance, and context relevance — faithfulness (> 0.95) is most critical as it detects hallucinations", "A caching framework — hit rate is most critical", "A chunking framework — chunk quality is most critical"], "correct": 1, "explanation": "RAGAS evaluates three dimensions: faithfulness (is the answer grounded in context?), answer relevance (does it address the question?), and context relevance (is retrieved context relevant?). Faithfulness is most critical — it directly measures hallucination, which is the #1 production risk."}, {"question": "What is a healthy refusal rate for a RAG knowledge assistant?", "options": ["0% — the system should always answer", "5-15% — too low means hallucinating, too high means not useful", "50% — most questions can&#39;t be answered", "100% — always refuse to be safe"], "correct": 1, "explanation": "A system that never says \\\"I don&#39;t know\\\" is hallucinating (making up answers from insufficient context). A system that says it too often isn&#39;t useful. The 5-15% sweet spot indicates the system appropriately recognizes when context is insufficient and refuses rather than confabulate."}, {"question": "Why is hybrid search (BM25 + semantic) essential for enterprise RAG?", "options": ["BM25 is always better than semantic search", "BM25 catches exact keyword matches (names, acronyms, technical terms) while semantic search catches conceptual matches — neither alone is sufficient for enterprise content", "Semantic search is always better than BM25", "Using both doubles the cost without benefit"], "correct": 1, "explanation": "Enterprise content has both exact terms (\\\"Q4 roadmap\\\", \\\"VP of Engineering\\\") and conceptual queries (\\\"quarterly engineering plans\\\"). BM25 excels at the former, semantic search at the latter. Reciprocal Rank Fusion merges both ranked lists, catching matches that either method alone would miss."}]'></div>

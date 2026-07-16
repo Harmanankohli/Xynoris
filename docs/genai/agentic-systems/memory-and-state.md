@@ -40,6 +40,38 @@ An agent's memory system mirrors this: a context window (whiteboard), a vector s
 
 ---
 
+```mermaid
+classDiagram
+    class ShortTermMemory {
+        +List~Message~ context_window
+        +int max_tokens
+        +summarize()
+        +truncate()
+    }
+    class LongTermMemory {
+        +VectorStore store
+        +retrieve(query)
+        +store(key, value)
+        +update(key, value)
+    }
+    class StructuredState {
+        +Dict~str, Task~ tasks
+        +Dict~str, any~ variables
+        +update_state(task_id)
+        +get_progress()
+    }
+    class MemoryManager {
+        +ShortTermMemory short_term
+        +LongTermMemory long_term
+        +StructuredState state
+        +get_context(query)
+        +consolidate()
+    }
+    MemoryManager "1" --> "1" ShortTermMemory
+    MemoryManager "1" --> "1" LongTermMemory
+    MemoryManager "1" --> "1" StructuredState
+```
+
 ## How It Works
 
 ### 1. Short-Term Memory (Conversation Context)
