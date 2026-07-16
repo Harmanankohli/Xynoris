@@ -641,6 +641,16 @@ if __name__ == "__main__":
   }
 ]'></div>
 
+<div class="flashcard-deck" data-deck-id="continual-learning" data-cards='[
+  {"front": "What causes catastrophic forgetting in neural networks?", "back": "Gradient descent updates all parameters to minimize the new task\u2019s loss, overwriting weights important for previous tasks. Neural networks use distributed representations where the same parameters participate in multiple tasks."},
+  {"front": "How does EWC protect old knowledge?", "back": "EWC adds a quadratic penalty F_i * (theta_i - theta_A*)^2 weighted by Fisher information. High Fisher means the parameter was critical for the old task and changes to it are heavily penalized."},
+  {"front": "What are the three families of continual learning strategies?", "back": "Regularization-based (EWC, SI: penalize weight changes), replay-based (experience replay, generative replay: mix old and new data), and architecture-based (LoRA, progressive nets: isolate parameters per task)."},
+  {"front": "What does backward transfer (BWT) measure?", "back": "BWT measures how learning new tasks affects performance on previously learned tasks. Negative BWT indicates catastrophic forgetting. Zero BWT means perfect retention. This is the primary metric for continual learning."},
+  {"front": "How do you prevent forgetting when fine-tuning LLMs for a new domain?", "back": "Three complementary techniques: (1) data replay mixing 10-20% of pre-training data, (2) KL regularization against the original model\u2019s output distribution, (3) LoRA adapters that keep the base model frozen."},
+  {"front": "What is spurious forgetting in LLMs?", "back": "Losing capabilities that were not the target of fine-tuning (e.g., losing coding ability after fine-tuning on medical QA). Dangerous because capabilities are interdependent and losses can cascade. Always test on a broad benchmark after any update."},
+  {"front": "Why is external memory (Mem0, Letta) preferred over weight-based continual learning for agents?", "back": "External memory stores knowledge in a database without modifying model weights, eliminating interference and forgetting entirely. It is more interpretable, scalable, and practical for storing episodic knowledge rather than general capabilities."}
+]'></div>
+
 ## Sources
 
 - Kirkpatrick, J., et al. (2017). Overcoming catastrophic forgetting in neural networks. *PNAS*.

@@ -594,6 +594,16 @@ def train_dann(
   }
 ]'></div>
 
+<div class="flashcard-deck" data-deck-id="transfer-learning-theory" data-cards='[
+  {"front": "Why do early layers transfer better than later layers?", "back": "Early layers learn general-purpose features like edge detectors and color blobs useful across most tasks in a domain. Later layers learn task-specific combinations like object parts and class boundaries that rarely transfer."},
+  {"front": "How do you detect negative transfer?", "back": "Compare fine-tuned model accuracy against a from-scratch baseline. If the transferred model underperforms the scratch model, you have negative transfer caused by domain gap or distribution mismatch."},
+  {"front": "What is the role of the gradient reversal layer in DANN?", "back": "It is identity during forward pass but multiplies gradients by -lambda during backward pass, making the feature extractor maximize domain classification loss to learn domain-invariant features."},
+  {"front": "What is the difference between covariate shift and label shift?", "back": "Covariate shift means P(X) changes while P(Y|X) stays the same (input distribution changes). Label shift means P(Y) changes while P(X|Y) stays the same (class distribution changes)."},
+  {"front": "When would you use feature extraction vs. full fine-tuning?", "back": "Feature extraction (freeze backbone) when the target dataset is small and domain is similar. Full fine-tuning when the target dataset is large or the domain differs significantly from the source."},
+  {"front": "What are the three types of distribution mismatch that cause negative transfer?", "back": "Covariate shift (input distribution changes), label shift (class distribution changes), and concept shift (the input-to-label mapping changes, which is the most damaging)."},
+  {"front": "How does LoRA balance expressivity and forgetting risk in transfer learning?", "back": "LoRA updates only 0.1-1% of parameters via low-rank adapters on attention weights, offering medium-high expressivity with low forgetting risk, making it the sweet spot for most production systems."}
+]'></div>
+
 ## Sources
 
 - Yosinski, J., Clune, J., Bengio, Y., & Lipson, H. (2014). How transferable are features in deep neural networks? *NeurIPS*.

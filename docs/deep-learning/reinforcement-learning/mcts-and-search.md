@@ -434,3 +434,13 @@ This implementation uses uniform priors (no policy network) and random rollouts 
 
 ??? question "How does MCTS over reasoning steps relate to chain-of-thought prompting?"
     Chain-of-thought is greedy MCTS with one simulation (no branching, no backtracking, no exploration). MCTS over thoughts does the principled search version: branching at each step, scoring branches with a PRM, backtracking from unpromising paths, and exploring multiple reasoning trajectories. The cost is 10-100× more compute per problem, but the accuracy gain grows with problem difficulty.
+
+<div class="flashcard-deck" data-deck-id="mcts-and-search" data-cards='[
+  {"front": "What are the four phases of the MCTS loop in order?", "back": "Selection (navigate to most promising leaf), Expansion (add child nodes), Simulation (roll out to terminal or use value network), Backup (propagate results up the tree)."},
+  {"front": "How does UCT balance exploration and exploitation?", "back": "UCT has two additive terms: Q(s,a) for exploitation and c_puct times P(s,a) times sqrt(N(s))/(1+N(s,a)) for exploration, which shrinks as the action is visited more."},
+  {"front": "What is the key difference between AlphaGo, AlphaZero, and MuZero?", "back": "AlphaGo used supervised learning from human games. AlphaZero removed human data with pure self-play. MuZero removed the game rules by learning a dynamics model in latent space."},
+  {"front": "Why does MCTS use visit counts rather than average Q for action selection?", "back": "Visit counts integrate both exploration and exploitation through UCT. A high-Q child with few visits might be lucky, while visit counts are more robust after many simulations."},
+  {"front": "How does MCTS over reasoning steps relate to chain-of-thought prompting?", "back": "Chain-of-thought is greedy MCTS with one simulation. MCTS over thoughts does principled multi-path search with branching, PRM scoring, and backtracking."},
+  {"front": "What is the role of the exploration constant c_puct?", "back": "It controls the explore-exploit tradeoff. High values force broader exploration; low values cause early convergence on the first promising path."},
+  {"front": "How does MuZero learned dynamics model enable planning without known rules?", "back": "MuZero learns a dynamics function in latent space that predicts future hidden states, rewards, and termination, enabling planning in domains where rules are unknown."}
+]'></div>
