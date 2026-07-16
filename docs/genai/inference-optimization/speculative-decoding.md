@@ -313,3 +313,12 @@ for alpha in [0.5, 0.6, 0.7, 0.8, 0.9]:
 
 ??? question "How does EAGLE achieve higher acceptance rates than Medusa?"
     EAGLE's draft head is autoregressive — it conditions on its own previous predictions when drafting the next token. Medusa's heads are parallel and independent, so head $i+1$ cannot condition on head $i$'s prediction. This autoregressive structure in EAGLE better matches the target model's sequential nature.
+
+<div class="flashcard-deck" data-deck-id="speculative-decoding" data-cards='[
+  {"front": "How does speculative decoding work?", "back": "A small draft model proposes k tokens. The large target model verifies all k in one parallel forward pass. Accepted tokens are kept; rejected ones are resampled for an identical output distribution."},
+  {"front": "Can speculative decoding hurt throughput?", "back": "Yes. If the draft model has low agreement with the target (low acceptance rate), the overhead of running both models can reduce throughput compared to using the target alone."},
+  {"front": "What makes speculative decoding mathematically lossless?", "back": "A rejection sampling scheme guarantees the output distribution is exactly identical to the target model alone. It is a speedup technique, not an approximation."},
+  {"front": "Why can the target model verify k tokens in a single forward pass?", "back": "The target model processes all k proposed positions in parallel, similar to prefill. Verifying k tokens costs roughly the same as generating one autoregressive token."},
+  {"front": "What is the ideal acceptance rate for speculative decoding?", "back": "Acceptance rate should exceed 70% for effective speedup. Below that, the draft model is a poor match for the target and speedup diminishes."},
+  {"front": "How does speculative decoding interact with the KV cache?", "back": "The draft and target models typically share the same KV cache structure. The draft&#39;s proposed tokens are verified by the target, and the KV cache is updated with the final accepted tokens."}
+]'></div>
