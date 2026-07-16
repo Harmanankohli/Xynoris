@@ -85,164 +85,166 @@ graph TD
     F --> I[Nonlinear, preserves local neighborhoods]
 ```
 
-## Key Equations
+## Math & Code
 
-### PCA: Covariance and Projection
+=== "Math"
 
-PCA finds eigenvectors of the covariance matrix — directions that maximize captured variance:
+    ### PCA: Covariance and Projection
 
-$$\Sigma = \frac{1}{n-1} X^T X, \quad \Sigma w = \lambda w$$
+    PCA finds eigenvectors of the covariance matrix — directions that maximize captured variance:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **Σ = X^T X / (n−1)** measures how much every pair of features varies together — a large off-diagonal entry means two features move in sync. The eigenvector equation **Σw = λw** finds directions **w** in feature space that the data 'stretches along' without rotating. The eigenvalue **λ** tells you how much variance lives along that direction — bigger **λ** means more information, so you keep the eigenvectors with the largest **λ** values.
+    $$\Sigma = \frac{1}{n-1} X^T X, \quad \Sigma w = \lambda w$$
 
-- $X$: centered data matrix ($n \times d$)
-- $\Sigma$: covariance matrix ($d \times d$)
-- $w$: eigenvector (principal component direction)
-- $\lambda$: eigenvalue (variance captured along $w$)
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **Σ = X^T X / (n−1)** measures how much every pair of features varies together — a large off-diagonal entry means two features move in sync. The eigenvector equation **Σw = λw** finds directions **w** in feature space that the data 'stretches along' without rotating. The eigenvalue **λ** tells you how much variance lives along that direction — bigger **λ** means more information, so you keep the eigenvectors with the largest **λ** values.
 
-Projection onto top $d$ components:
+    - $X$: centered data matrix ($n \times d$)
+    - $\Sigma$: covariance matrix ($d \times d$)
+    - $w$: eigenvector (principal component direction)
+    - $\lambda$: eigenvalue (variance captured along $w$)
 
-$$Z = X W_d$$
+    Projection onto top $d$ components:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **Z = X W_d** projects all **n** data points onto the top **d'** principal components. Each column of **W_d** is an eigenvector — a new axis in the compressed space. Multiplying **X** by **W_d** rotates the data into this new coordinate system, keeping the directions of greatest variance and discarding the rest. The result **Z** has far fewer dimensions than **X** but retains as much information as possible.
+    $$Z = X W_d$$
 
-- $W_d$: matrix whose columns are the top $d$ eigenvectors ($d \times d'$, where $d' < d$)
-- $Z$: reduced data ($n \times d'$)
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **Z = X W_d** projects all **n** data points onto the top **d'** principal components. Each column of **W_d** is an eigenvector — a new axis in the compressed space. Multiplying **X** by **W_d** rotates the data into this new coordinate system, keeping the directions of greatest variance and discarding the rest. The result **Z** has far fewer dimensions than **X** but retains as much information as possible.
 
-The number of components to keep depends on how much variance you want to retain.
+    - $W_d$: matrix whose columns are the top $d$ eigenvectors ($d \times d'$, where $d' < d$)
+    - $Z$: reduced data ($n \times d'$)
 
-### Variance Explained
+    The number of components to keep depends on how much variance you want to retain.
 
-Each component's eigenvalue as a fraction of the total tells you how much variance it captures:
+    ### Variance Explained
 
-$$\text{Explained Variance Ratio}_i = \frac{\lambda_i}{\sum_{j=1}^{d} \lambda_j}$$
+    Each component's eigenvalue as a fraction of the total tells you how much variance it captures:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Each principal component's eigenvalue **λᵢ** tells you the raw variance it captures. Dividing by the total **Σ λⱼ** converts it into a fraction — the proportion of all variance explained by component **i**. Plotting the cumulative version and reading off where it first crosses 95% (or wherever you set the threshold) tells you exactly how many components **d'** to keep without discarding important information.
+    $$\text{Explained Variance Ratio}_i = \frac{\lambda_i}{\sum_{j=1}^{d} \lambda_j}$$
 
-The cumulative explained variance plot helps choose $d'$ — look for the elbow where adding more components yields diminishing returns.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Each principal component's eigenvalue **λᵢ** tells you the raw variance it captures. Dividing by the total **Σ λⱼ** converts it into a fraction — the proportion of all variance explained by component **i**. Plotting the cumulative version and reading off where it first crosses 95% (or wherever you set the threshold) tells you exactly how many components **d'** to keep without discarding important information.
 
-### t-SNE: Perplexity
+    The cumulative explained variance plot helps choose $d'$ — look for the elbow where adding more components yields diminishing returns.
 
-Perplexity sets the effective number of neighbors for each point by tuning the Gaussian bandwidth:
+    ### t-SNE: Perplexity
 
-$$\text{Perp}(P_i) = 2^{H(P_i)}, \quad H(P_i) = -\sum_j p_{j|i} \log_2 p_{j|i}$$
+    Perplexity sets the effective number of neighbors for each point by tuning the Gaussian bandwidth:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Perplexity is the effective number of neighbors each point 'cares about.' The entropy **H(Pᵢ) = −Σ p_{j|i} log₂ p_{j|i}** measures how spread the neighborhood probability is: if all weight concentrates on one neighbor, entropy is 0; if spread equally across many, entropy is high. Setting **Perp(Pᵢ) = 2^{H(Pᵢ)}** converts that entropy into a neighbor count. A higher perplexity means each point considers more neighbors — good for large datasets with global structure; lower perplexity reveals tight local clusters.
+    $$\text{Perp}(P_i) = 2^{H(P_i)}, \quad H(P_i) = -\sum_j p_{j|i} \log_2 p_{j|i}$$
 
-Typical range: 5–50. It indirectly sets $\sigma_i$ for each point.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Perplexity is the effective number of neighbors each point 'cares about.' The entropy **H(Pᵢ) = −Σ p_{j|i} log₂ p_{j|i}** measures how spread the neighborhood probability is: if all weight concentrates on one neighbor, entropy is 0; if spread equally across many, entropy is high. Setting **Perp(Pᵢ) = 2^{H(Pᵢ)}** converts that entropy into a neighbor count. A higher perplexity means each point considers more neighbors — good for large datasets with global structure; lower perplexity reveals tight local clusters.
 
-### t-SNE: KL Divergence Objective
+    Typical range: 5–50. It indirectly sets $\sigma_i$ for each point.
 
-t-SNE minimizes the KL divergence between high-dimensional and low-dimensional similarity distributions:
+    ### t-SNE: KL Divergence Objective
 
-$$KL(P \| Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$$
+    t-SNE minimizes the KL divergence between high-dimensional and low-dimensional similarity distributions:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **KL(P‖Q)** measures how poorly the low-D layout **Q** represents the high-D structure **P**. Each term **pᵢⱼ log(pᵢⱼ/qᵢⱼ)** is large when two points are close in high-D (**pᵢⱼ** large) but far in low-D (**qᵢⱼ** small). The asymmetry means t-SNE is severely penalized for splitting neighbors apart but only mildly penalized for placing distant points too close — which is why t-SNE faithfully preserves local neighborhoods at the expense of global distances.
+    $$KL(P \| Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$$
 
-This is asymmetric: it penalizes placing far-apart high-D points close in low-D (via the $p_{ij} \log(p_{ij}/q_{ij})$ term) more heavily than the reverse.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **KL(P‖Q)** measures how poorly the low-D layout **Q** represents the high-D structure **P**. Each term **pᵢⱼ log(pᵢⱼ/qᵢⱼ)** is large when two points are close in high-D (**pᵢⱼ** large) but far in low-D (**qᵢⱼ** small). The asymmetry means t-SNE is severely penalized for splitting neighbors apart but only mildly penalized for placing distant points too close — which is why t-SNE faithfully preserves local neighborhoods at the expense of global distances.
 
-### UMAP: Cross-Entropy Loss
+    This is asymmetric: it penalizes placing far-apart high-D points close in low-D (via the $p_{ij} \log(p_{ij}/q_{ij})$ term) more heavily than the reverse.
 
-UMAP optimizes a cross-entropy loss between the high-dimensional graph weights and the low-dimensional similarities.
+    ### UMAP: Cross-Entropy Loss
 
-$$\text{CE} = \sum_{(i,j)} \left[ w_{ij} \log \frac{w_{ij}}{q_{ij}} + (1 - w_{ij}) \log \frac{1 - w_{ij}}{1 - q_{ij}} \right]$$
+    UMAP optimizes a cross-entropy loss between the high-dimensional graph weights and the low-dimensional similarities.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    UMAP treats each edge in the high-D neighbor graph as a binary signal: **wᵢⱼ** is the probability that points **i** and **j** are connected (1 = close neighbors, 0 = strangers). **qᵢⱼ** is the corresponding similarity in the 2D embedding. The cross-entropy penalizes two failures: placing strangers too close (**wᵢⱼ ≈ 0** but **qᵢⱼ** large) and placing neighbors too far (**wᵢⱼ ≈ 1** but **qᵢⱼ** small). Minimizing the cross-entropy pulls connected pairs together and pushes unconnected pairs apart.
+    $$\text{CE} = \sum_{(i,j)} \left[ w_{ij} \log \frac{w_{ij}}{q_{ij}} + (1 - w_{ij}) \log \frac{1 - w_{ij}}{1 - q_{ij}} \right]$$
 
-- $w_{ij}$: edge weight in the high-D graph
-- $q_{ij}$: similarity in the low-D embedding (uses a logistic curve, not a t-distribution)
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        UMAP treats each edge in the high-D neighbor graph as a binary signal: **wᵢⱼ** is the probability that points **i** and **j** are connected (1 = close neighbors, 0 = strangers). **qᵢⱼ** is the corresponding similarity in the 2D embedding. The cross-entropy penalizes two failures: placing strangers too close (**wᵢⱼ ≈ 0** but **qᵢⱼ** large) and placing neighbors too far (**wᵢⱼ ≈ 1** but **qᵢⱼ** small). Minimizing the cross-entropy pulls connected pairs together and pushes unconnected pairs apart.
 
-## Code Implementation
+    - $w_{ij}$: edge weight in the high-D graph
+    - $q_{ij}$: similarity in the low-D embedding (uses a logistic curve, not a t-distribution)
 
-### Scikit-Learn (PCA)
+=== "Code"
 
-```python
-from sklearn.decomposition import PCA
-from sklearn.datasets import load_digits
-from sklearn.preprocessing import StandardScaler
+    ### Scikit-Learn (PCA)
 
-digits = load_digits()
-X = StandardScaler().fit_transform(digits.data)  # 64 dimensions
+    ```python
+    from sklearn.decomposition import PCA
+    from sklearn.datasets import load_digits
+    from sklearn.preprocessing import StandardScaler
 
-# PCA to 2D
-pca = PCA(n_components=2)
-X_pca = pca.fit_transform(X)
-print(f"Explained variance ratio: {pca.explained_variance_ratio_}")  # e.g., [0.12, 0.09]
+    digits = load_digits()
+    X = StandardScaler().fit_transform(digits.data)  # 64 dimensions
 
-# Cumulative variance to choose d
-import numpy as np
-pca_full = PCA().fit(X)
-cumvar = np.cumsum(pca_full.explained_variance_ratio_)
-d_95 = np.argmax(cumvar >= 0.95) + 1
-print(f"Components for 95% variance: {d_95}")
-```
+    # PCA to 2D
+    pca = PCA(n_components=2)
+    X_pca = pca.fit_transform(X)
+    print(f"Explained variance ratio: {pca.explained_variance_ratio_}")  # e.g., [0.12, 0.09]
 
-### t-SNE and UMAP
+    # Cumulative variance to choose d
+    import numpy as np
+    pca_full = PCA().fit(X)
+    cumvar = np.cumsum(pca_full.explained_variance_ratio_)
+    d_95 = np.argmax(cumvar >= 0.95) + 1
+    print(f"Components for 95% variance: {d_95}")
+    ```
 
-```python
-from sklearn.manifold import TSNE
+    ### t-SNE and UMAP
 
-# t-SNE (sklearn)
-tsne = TSNE(n_components=2, perplexity=30, learning_rate="auto", init="pca", random_state=42)
-X_tsne = tsne.fit_transform(X)
+    ```python
+    from sklearn.manifold import TSNE
 
-# UMAP (requires: pip install umap-learn)
-import umap
-reducer = umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.1, random_state=42)
-X_umap = reducer.fit_transform(X)
-```
+    # t-SNE (sklearn)
+    tsne = TSNE(n_components=2, perplexity=30, learning_rate="auto", init="pca", random_state=42)
+    X_tsne = tsne.fit_transform(X)
 
-### From Scratch (PCA)
+    # UMAP (requires: pip install umap-learn)
+    import umap
+    reducer = umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.1, random_state=42)
+    X_umap = reducer.fit_transform(X)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (PCA)
 
-def pca(X, n_components):
-    """PCA via eigendecomposition of the covariance matrix."""
-    # Center
-    mean = X.mean(axis=0)
-    X_centered = X - mean
+    ```python
+    import numpy as np
 
-    # Covariance matrix
-    cov = np.cov(X_centered, rowvar=False)  # (d, d)
+    def pca(X, n_components):
+        """PCA via eigendecomposition of the covariance matrix."""
+        # Center
+        mean = X.mean(axis=0)
+        X_centered = X - mean
 
-    # Eigendecomposition
-    eigenvalues, eigenvectors = np.linalg.eigh(cov)
+        # Covariance matrix
+        cov = np.cov(X_centered, rowvar=False)  # (d, d)
 
-    # Sort by decreasing eigenvalue
-    idx = np.argsort(eigenvalues)[::-1]
-    eigenvalues = eigenvalues[idx]
-    eigenvectors = eigenvectors[:, idx]
+        # Eigendecomposition
+        eigenvalues, eigenvectors = np.linalg.eigh(cov)
 
-    # Project
-    W = eigenvectors[:, :n_components]
-    Z = X_centered @ W
+        # Sort by decreasing eigenvalue
+        idx = np.argsort(eigenvalues)[::-1]
+        eigenvalues = eigenvalues[idx]
+        eigenvectors = eigenvectors[:, idx]
 
-    explained_var_ratio = eigenvalues[:n_components] / eigenvalues.sum()
-    return Z, explained_var_ratio
+        # Project
+        W = eigenvectors[:, :n_components]
+        Z = X_centered @ W
 
-Z, var_ratio = pca(X, n_components=2)
-```
+        explained_var_ratio = eigenvalues[:n_components] / eigenvalues.sum()
+        return Z, explained_var_ratio
 
-### From Scratch (PCA via SVD — numerically preferred)
+    Z, var_ratio = pca(X, n_components=2)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (PCA via SVD — numerically preferred)
 
-def pca_svd(X, n_components):
-    """PCA via SVD — more numerically stable than eigendecomposition."""
-    X_centered = X - X.mean(axis=0)
-    U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
-    Z = U[:, :n_components] * S[:n_components]  # = X_centered @ Vt[:n_components].T
-    explained_var_ratio = (S[:n_components] ** 2) / (S ** 2).sum()
-    return Z, explained_var_ratio
-```
+    ```python
+    import numpy as np
+
+    def pca_svd(X, n_components):
+        """PCA via SVD — more numerically stable than eigendecomposition."""
+        X_centered = X - X.mean(axis=0)
+        U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+        Z = U[:, :n_components] * S[:n_components]  # = X_centered @ Vt[:n_components].T
+        explained_var_ratio = (S[:n_components] ** 2) / (S ** 2).sum()
+        return Z, explained_var_ratio
+    ```
 
 ## Interview Angle
 

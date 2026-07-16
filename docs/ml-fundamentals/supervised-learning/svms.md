@@ -94,176 +94,178 @@ graph TD
     C --> D[Decision Boundary<br/>in Original Space]
 ```
 
-## Key Equations
+## Math & Code
 
-| Equation | Name | Variables |
-|----------|------|-----------|
-| $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$ | Margin Constraint | $y$: label ($\pm 1$) |
-| $\text{margin} = \frac{2}{\|\mathbf{w}\|}$ | Geometric Margin | $\|\mathbf{w}\|$: weight norm |
-| $f(\mathbf{x}) = \text{sign}\left(\sum \alpha_i y_i K(\mathbf{x}_i, \mathbf{x}) + b\right)$ | Dual Prediction | $\alpha_i$: Lagrange multipliers |
-| $K_{\text{RBF}}(\mathbf{x}_i, \mathbf{x}_j) = e^{-\gamma\|\mathbf{x}_i - \mathbf{x}_j\|^2}$ | RBF Kernel | $\gamma$: kernel width |
-| $H = \frac{2}{\|\mathbf{w}\|}$ | Margin Width | Maximized by SVM |
+=== "Math"
 
-## Code Implementation
+    | Equation | Name | Variables |
+    |----------|------|-----------|
+    | $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$ | Margin Constraint | $y$: label ($\pm 1$) |
+    | $\text{margin} = \frac{2}{\|\mathbf{w}\|}$ | Geometric Margin | $\|\mathbf{w}\|$: weight norm |
+    | $f(\mathbf{x}) = \text{sign}\left(\sum \alpha_i y_i K(\mathbf{x}_i, \mathbf{x}) + b\right)$ | Dual Prediction | $\alpha_i$: Lagrange multipliers |
+    | $K_{\text{RBF}}(\mathbf{x}_i, \mathbf{x}_j) = e^{-\gamma\|\mathbf{x}_i - \mathbf{x}_j\|^2}$ | RBF Kernel | $\gamma$: kernel width |
+    | $H = \frac{2}{\|\mathbf{w}\|}$ | Margin Width | Maximized by SVM |
 
-### Scikit-Learn
+=== "Code"
 
-```python
-from sklearn.svm import SVC, SVR
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import Pipeline
-from sklearn.model_selection import GridSearchCV, train_test_split
-from sklearn.datasets import make_classification
-import numpy as np
+    ### Scikit-Learn
 
-# Generate data
-X, y = make_classification(n_samples=500, n_features=10, n_informative=5,
-                           n_classes=2, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+    ```python
+    from sklearn.svm import SVC, SVR
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.pipeline import Pipeline
+    from sklearn.model_selection import GridSearchCV, train_test_split
+    from sklearn.datasets import make_classification
+    import numpy as np
 
-# SVM with RBF kernel (always scale features for SVM!)
-svm_pipeline = Pipeline([
-    ('scaler', StandardScaler()),
-    ('svm', SVC(kernel='rbf', C=1.0, gamma='scale', probability=True))
-])
-svm_pipeline.fit(X_train, y_train)
-print(f"SVM Accuracy: {svm_pipeline.score(X_test, y_test):.4f}")
+    # Generate data
+    X, y = make_classification(n_samples=500, n_features=10, n_informative=5,
+                               n_classes=2, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
 
-# Support vectors
-svm_model = svm_pipeline.named_steps['svm']
-print(f"Number of support vectors: {svm_model.n_support_}")
-print(f"Support vector indices: {svm_model.support_}")
+    # SVM with RBF kernel (always scale features for SVM!)
+    svm_pipeline = Pipeline([
+        ('scaler', StandardScaler()),
+        ('svm', SVC(kernel='rbf', C=1.0, gamma='scale', probability=True))
+    ])
+    svm_pipeline.fit(X_train, y_train)
+    print(f"SVM Accuracy: {svm_pipeline.score(X_test, y_test):.4f}")
 
-# Hyperparameter tuning
-param_grid = {
-    'svm__C': [0.1, 1, 10, 100],
-    'svm__gamma': ['scale', 'auto', 0.01, 0.1],
-    'svm__kernel': ['rbf', 'linear']
-}
-grid = GridSearchCV(svm_pipeline, param_grid, cv=5, scoring='accuracy', n_jobs=-1)
-grid.fit(X_train, y_train)
-print(f"Best params: {grid.best_params_}")
-print(f"Best CV score: {grid.best_score_:.4f}")
+    # Support vectors
+    svm_model = svm_pipeline.named_steps['svm']
+    print(f"Number of support vectors: {svm_model.n_support_}")
+    print(f"Support vector indices: {svm_model.support_}")
 
-# Linear SVM
-linear_svm = Pipeline([
-    ('scaler', StandardScaler()),
-    ('svm', SVC(kernel='linear', C=1.0))
-])
-linear_svm.fit(X_train, y_train)
-print(f"Linear SVM Accuracy: {linear_svm.score(X_test, y_test):.4f}")
-```
+    # Hyperparameter tuning
+    param_grid = {
+        'svm__C': [0.1, 1, 10, 100],
+        'svm__gamma': ['scale', 'auto', 0.01, 0.1],
+        'svm__kernel': ['rbf', 'linear']
+    }
+    grid = GridSearchCV(svm_pipeline, param_grid, cv=5, scoring='accuracy', n_jobs=-1)
+    grid.fit(X_train, y_train)
+    print(f"Best params: {grid.best_params_}")
+    print(f"Best CV score: {grid.best_score_:.4f}")
 
-### From Scratch (Simplified SMO)
+    # Linear SVM
+    linear_svm = Pipeline([
+        ('scaler', StandardScaler()),
+        ('svm', SVC(kernel='linear', C=1.0))
+    ])
+    linear_svm.fit(X_train, y_train)
+    print(f"Linear SVM Accuracy: {linear_svm.score(X_test, y_test):.4f}")
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (Simplified SMO)
 
-class SVMScratch:
-    def __init__(self, C=1.0, kernel='linear', gamma=0.1, n_iters=1000, tol=1e-3):
-        self.C = C
-        self.kernel = kernel
-        self.gamma = gamma
-        self.n_iters = n_iters
-        self.tol = tol
+    ```python
+    import numpy as np
 
-    def _kernel_func(self, x1, x2):
-        if self.kernel == 'linear':
+    class SVMScratch:
+        def __init__(self, C=1.0, kernel='linear', gamma=0.1, n_iters=1000, tol=1e-3):
+            self.C = C
+            self.kernel = kernel
+            self.gamma = gamma
+            self.n_iters = n_iters
+            self.tol = tol
+
+        def _kernel_func(self, x1, x2):
+            if self.kernel == 'linear':
+                return x1 @ x2
+            elif self.kernel == 'rbf':
+                return np.exp(-self.gamma * np.linalg.norm(x1 - x2) ** 2)
             return x1 @ x2
-        elif self.kernel == 'rbf':
-            return np.exp(-self.gamma * np.linalg.norm(x1 - x2) ** 2)
-        return x1 @ x2
 
-    def _compute_kernel_matrix(self, X):
-        m = len(X)
-        K = np.zeros((m, m))
-        for i in range(m):
-            for j in range(m):
-                K[i, j] = self._kernel_func(X[i], X[j])
-        return K
-
-    def fit(self, X, y):
-        m, n = X.shape
-        y = y.astype(float)
-        y[y == 0] = -1  # ensure labels are -1/+1
-
-        K = self._compute_kernel_matrix(X)
-        self.alpha = np.zeros(m)
-        self.b = 0
-
-        # Simplified SMO (Sequential Minimal Optimization)
-        for _ in range(self.n_iters):
+        def _compute_kernel_matrix(self, X):
+            m = len(X)
+            K = np.zeros((m, m))
             for i in range(m):
-                # Prediction for sample i
-                f_i = np.sum(self.alpha * y * K[i]) + self.b
-                E_i = f_i - y[i]
+                for j in range(m):
+                    K[i, j] = self._kernel_func(X[i], X[j])
+            return K
 
-                # Check KKT conditions
-                if (y[i] * E_i < -self.tol and self.alpha[i] < self.C) or \
-                   (y[i] * E_i > self.tol and self.alpha[i] > 0):
-                    # Select j != i
-                    j = i
-                    while j == i:
-                        j = np.random.randint(0, m)
+        def fit(self, X, y):
+            m, n = X.shape
+            y = y.astype(float)
+            y[y == 0] = -1  # ensure labels are -1/+1
 
-                    f_j = np.sum(self.alpha * y * K[j]) + self.b
-                    E_j = f_j - y[j]
+            K = self._compute_kernel_matrix(X)
+            self.alpha = np.zeros(m)
+            self.b = 0
 
-                    alpha_i_old = self.alpha[i]
-                    alpha_j_old = self.alpha[j]
+            # Simplified SMO (Sequential Minimal Optimization)
+            for _ in range(self.n_iters):
+                for i in range(m):
+                    # Prediction for sample i
+                    f_i = np.sum(self.alpha * y * K[i]) + self.b
+                    E_i = f_i - y[i]
 
-                    # Compute bounds L, H
-                    if y[i] != y[j]:
-                        L = max(0, self.alpha[j] - self.alpha[i])
-                        H = min(self.C, self.C + self.alpha[j] - self.alpha[i])
-                    else:
-                        L = max(0, self.alpha[i] + self.alpha[j] - self.C)
-                        H = min(self.C, self.alpha[i] + self.alpha[j])
+                    # Check KKT conditions
+                    if (y[i] * E_i < -self.tol and self.alpha[i] < self.C) or \
+                       (y[i] * E_i > self.tol and self.alpha[i] > 0):
+                        # Select j != i
+                        j = i
+                        while j == i:
+                            j = np.random.randint(0, m)
 
-                    if L == H:
-                        continue
+                        f_j = np.sum(self.alpha * y * K[j]) + self.b
+                        E_j = f_j - y[j]
 
-                    # Compute eta
-                    eta = 2 * K[i, j] - K[i, i] - K[j, j]
-                    if eta >= 0:
-                        continue
+                        alpha_i_old = self.alpha[i]
+                        alpha_j_old = self.alpha[j]
 
-                    # Update alpha_j
-                    self.alpha[j] -= y[j] * (E_i - E_j) / eta
-                    self.alpha[j] = np.clip(self.alpha[j], L, H)
+                        # Compute bounds L, H
+                        if y[i] != y[j]:
+                            L = max(0, self.alpha[j] - self.alpha[i])
+                            H = min(self.C, self.C + self.alpha[j] - self.alpha[i])
+                        else:
+                            L = max(0, self.alpha[i] + self.alpha[j] - self.C)
+                            H = min(self.C, self.alpha[i] + self.alpha[j])
 
-                    if abs(self.alpha[j] - alpha_j_old) < 1e-5:
-                        continue
+                        if L == H:
+                            continue
 
-                    # Update alpha_i
-                    self.alpha[i] += y[i] * y[j] * (alpha_j_old - self.alpha[j])
+                        # Compute eta
+                        eta = 2 * K[i, j] - K[i, i] - K[j, j]
+                        if eta >= 0:
+                            continue
 
-                    # Update bias
-                    b1 = self.b - E_i - y[i] * (self.alpha[i] - alpha_i_old) * K[i, i] \
-                         - y[j] * (self.alpha[j] - alpha_j_old) * K[i, j]
-                    b2 = self.b - E_j - y[i] * (self.alpha[i] - alpha_i_old) * K[i, j] \
-                         - y[j] * (self.alpha[j] - alpha_j_old) * K[j, j]
+                        # Update alpha_j
+                        self.alpha[j] -= y[j] * (E_i - E_j) / eta
+                        self.alpha[j] = np.clip(self.alpha[j], L, H)
 
-                    if 0 < self.alpha[i] < self.C:
-                        self.b = b1
-                    elif 0 < self.alpha[j] < self.C:
-                        self.b = b2
-                    else:
-                        self.b = (b1 + b2) / 2
+                        if abs(self.alpha[j] - alpha_j_old) < 1e-5:
+                            continue
 
-        self.X_sv = X[self.alpha > 1e-6]
-        self.y_sv = y[self.alpha > 1e-6]
-        self.alpha_sv = self.alpha[self.alpha > 1e-6]
+                        # Update alpha_i
+                        self.alpha[i] += y[i] * y[j] * (alpha_j_old - self.alpha[j])
 
-    def predict(self, X):
-        predictions = []
-        for x in X:
-            s = 0
-            for a, y_sv, x_sv in zip(self.alpha_sv, self.y_sv, self.X_sv):
-                s += a * y_sv * self._kernel_func(x_sv, x)
-            predictions.append(np.sign(s + self.b))
-        return np.array(predictions).astype(int)
-```
+                        # Update bias
+                        b1 = self.b - E_i - y[i] * (self.alpha[i] - alpha_i_old) * K[i, i] \
+                             - y[j] * (self.alpha[j] - alpha_j_old) * K[i, j]
+                        b2 = self.b - E_j - y[i] * (self.alpha[i] - alpha_i_old) * K[i, j] \
+                             - y[j] * (self.alpha[j] - alpha_j_old) * K[j, j]
+
+                        if 0 < self.alpha[i] < self.C:
+                            self.b = b1
+                        elif 0 < self.alpha[j] < self.C:
+                            self.b = b2
+                        else:
+                            self.b = (b1 + b2) / 2
+
+            self.X_sv = X[self.alpha > 1e-6]
+            self.y_sv = y[self.alpha > 1e-6]
+            self.alpha_sv = self.alpha[self.alpha > 1e-6]
+
+        def predict(self, X):
+            predictions = []
+            for x in X:
+                s = 0
+                for a, y_sv, x_sv in zip(self.alpha_sv, self.y_sv, self.X_sv):
+                    s += a * y_sv * self._kernel_func(x_sv, x)
+                predictions.append(np.sign(s + self.b))
+            return np.array(predictions).astype(int)
+    ```
 
 ## Interview Angle
 

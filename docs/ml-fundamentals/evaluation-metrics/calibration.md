@@ -97,165 +97,167 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 - **Platt scaling / temperature scaling**: when you need calibrated probabilities from a neural network or SVM.
 - **Isotonic regression**: when Platt scaling is too restrictive (non-parametric alternative).
 
-## Key Equations
+## Math & Code
 
-**Brier Score**
+=== "Math"
 
-$$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
+    **Brier Score**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    For each prediction **p̂ᵢ ∈ [0, 1]**, the model's confidence, and the actual outcome **yᵢ ∈ {0, 1}**, the squared gap **(p̂ᵢ − yᵢ)²** is the penalty. If you said 0.9 confidence but the event didn't happen (**yᵢ = 0**), you're penalized (0.9)² = 0.81 — a steep price for overconfidence. If you said 0.5, the penalty is only 0.25. The Brier Score averages these penalties over all **n** examples: lower is better, 0 is perfect, and predicting 0.5 always gives a score of 0.25 (the random-guess baseline).
+    $$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
 
-where $\hat{p}_i \in [0, 1]$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For each prediction **p̂ᵢ ∈ [0, 1]**, the model's confidence, and the actual outcome **yᵢ ∈ {0, 1}**, the squared gap **(p̂ᵢ − yᵢ)²** is the penalty. If you said 0.9 confidence but the event didn't happen (**yᵢ = 0**), you're penalized (0.9)² = 0.81 — a steep price for overconfidence. If you said 0.5, the penalty is only 0.25. The Brier Score averages these penalties over all **n** examples: lower is better, 0 is perfect, and predicting 0.5 always gives a score of 0.25 (the random-guess baseline).
 
-**Brier Score Decomposition**
+    where $\hat{p}_i \in [0, 1]$ is the predicted probability and $y_i \in \{0, 1\}$ is the actual outcome.
 
-$$\text{BS} = \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \text{conf}(B_m))^2}_{\text{Reliability (calibration)}} - \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \bar{y})^2}_{\text{Resolution (refinement)}} + \underbrace{\bar{y}(1 - \bar{y})}_{\text{Uncertainty}}$$
+    **Brier Score Decomposition**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The Brier Score decomposes into three named pieces. **Reliability** — **(acc(Bₘ) − conf(Bₘ))²** per bin — measures calibration: how far the actual accuracy **acc(Bₘ)** in each confidence bucket **Bₘ** departs from the predicted confidence **conf(Bₘ)**. High reliability → high Brier Score, which is bad. **Resolution** — **(acc(Bₘ) − ȳ)²** per bin — measures how much the model's predictions vary from the base rate **ȳ**: a model that always predicts **ȳ** has zero resolution. Resolution is *subtracted* because more variability is good — it means the model discriminates. **Uncertainty** — **ȳ(1 − ȳ)** — is irreducible, set by the task's base rate. You can't do better than this term alone.
+    $$\text{BS} = \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \text{conf}(B_m))^2}_{\text{Reliability (calibration)}} - \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \bar{y})^2}_{\text{Resolution (refinement)}} + \underbrace{\bar{y}(1 - \bar{y})}_{\text{Uncertainty}}$$
 
-where $\bar{y}$ is the overall base rate of positive outcomes.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The Brier Score decomposes into three named pieces. **Reliability** — **(acc(Bₘ) − conf(Bₘ))²** per bin — measures calibration: how far the actual accuracy **acc(Bₘ)** in each confidence bucket **Bₘ** departs from the predicted confidence **conf(Bₘ)**. High reliability → high Brier Score, which is bad. **Resolution** — **(acc(Bₘ) − ȳ)²** per bin — measures how much the model's predictions vary from the base rate **ȳ**: a model that always predicts **ȳ** has zero resolution. Resolution is *subtracted* because more variability is good — it means the model discriminates. **Uncertainty** — **ȳ(1 − ȳ)** — is irreducible, set by the task's base rate. You can't do better than this term alone.
 
-**Expected Calibration Error (ECE)**
+    where $\bar{y}$ is the overall base rate of positive outcomes.
 
-ECE measures the average gap between confidence and accuracy across bins:
+    **Expected Calibration Error (ECE)**
 
-$$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
+    ECE measures the average gap between confidence and accuracy across bins:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Group predictions into **M** confidence buckets (bins). In each bin **Bₘ**, compare the average confidence **conf(Bₘ)** against the actual fraction of positives **acc(Bₘ)**. ECE weights each bin's gap by how many samples fall in it — **|Bₘ|/n** — so a huge gap in a sparsely populated bin barely affects the score, while a modest gap in a common confidence range matters a lot. A perfectly calibrated model has **acc(Bₘ) = conf(Bₘ)** in every bin, giving ECE = 0.
+    $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
-**Maximum Calibration Error (MCE)**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Group predictions into **M** confidence buckets (bins). In each bin **Bₘ**, compare the average confidence **conf(Bₘ)** against the actual fraction of positives **acc(Bₘ)**. ECE weights each bin's gap by how many samples fall in it — **|Bₘ|/n** — so a huge gap in a sparsely populated bin barely affects the score, while a modest gap in a common confidence range matters a lot. A perfectly calibrated model has **acc(Bₘ) = conf(Bₘ)** in every bin, giving ECE = 0.
 
-MCE captures the worst-case calibration error across bins:
+    **Maximum Calibration Error (MCE)**
 
-$$\text{MCE} = \max_{m \in \{1, \ldots, M\}} |\text{acc}(B_m) - \text{conf}(B_m)|$$
+    MCE captures the worst-case calibration error across bins:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    MCE looks at all **M** bins and reports only the single worst **|acc(Bₘ) − conf(Bₘ)|** gap. While ECE averages calibration error across all bins (weighted by size), MCE asks: "What's the worst confidence region where we're badly wrong?" It matters most in safety-critical settings — if you tell a doctor the model is 95% confident and it's actually right only 60% of the time in that range, that single bin can cause serious harm even if ECE looks fine overall.
+    $$\text{MCE} = \max_{m \in \{1, \ldots, M\}} |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
-**Temperature Scaling**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        MCE looks at all **M** bins and reports only the single worst **|acc(Bₘ) − conf(Bₘ)|** gap. While ECE averages calibration error across all bins (weighted by size), MCE asks: "What's the worst confidence region where we're badly wrong?" It matters most in safety-critical settings — if you tell a doctor the model is 95% confident and it's actually right only 60% of the time in that range, that single bin can cause serious harm even if ECE looks fine overall.
 
-Temperature scaling divides logits by a learned parameter before softmax:
+    **Temperature Scaling**
 
-$$\hat{p}_i = \sigma\left(\frac{z_i}{T}\right)$$
+    Temperature scaling divides logits by a learned parameter before softmax:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The raw logit **zᵢ** is the model's unscaled confidence — before sigmoid. Temperature scaling simply divides it by **T** before applying **σ**: dividing by **T > 1** shrinks the logit, making **p̂ᵢ** softer and closer to 0.5 (less confident). Dividing by **T < 1** amplifies it, making predictions more extreme. Only **T** is learned on a held-out calibration set — the ranking of predictions stays exactly the same, so AUC-ROC doesn't change, only the probability magnitudes.
+    $$\hat{p}_i = \sigma\left(\frac{z_i}{T}\right)$$
 
-where $z_i$ is the logit output, $T > 0$ is the learned temperature, and $\sigma$ is the sigmoid function. $T > 1$ softens predictions (reduces overconfidence); $T < 1$ sharpens them.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The raw logit **zᵢ** is the model's unscaled confidence — before sigmoid. Temperature scaling simply divides it by **T** before applying **σ**: dividing by **T > 1** shrinks the logit, making **p̂ᵢ** softer and closer to 0.5 (less confident). Dividing by **T < 1** amplifies it, making predictions more extreme. Only **T** is learned on a held-out calibration set — the ranking of predictions stays exactly the same, so AUC-ROC doesn't change, only the probability magnitudes.
 
-**Platt Scaling**
+    where $z_i$ is the logit output, $T > 0$ is the learned temperature, and $\sigma$ is the sigmoid function. $T > 1$ softens predictions (reduces overconfidence); $T < 1$ sharpens them.
 
-$$\hat{p}_i = \sigma(a \cdot z_i + b)$$
+    **Platt Scaling**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Platt scaling is a mini logistic regression fitted on top of the logit **zᵢ**. The learned weight **a** rescales the logit (like temperature) and the bias **b** shifts it (adjusting the base rate). Both **a** and **b** are learned from a held-out calibration set. This gives Platt scaling more flexibility than temperature scaling (two parameters instead of one), which helps when the model is both miscalibrated and biased toward one class.
+    $$\hat{p}_i = \sigma(a \cdot z_i + b)$$
 
-where $z_i$ is the logit and $a, b$ are parameters learned on a held-out calibration set via logistic regression.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Platt scaling is a mini logistic regression fitted on top of the logit **zᵢ**. The learned weight **a** rescales the logit (like temperature) and the bias **b** shifts it (adjusting the base rate). Both **a** and **b** are learned from a held-out calibration set. This gives Platt scaling more flexibility than temperature scaling (two parameters instead of one), which helps when the model is both miscalibrated and biased toward one class.
 
-## Code Implementation
+    where $z_i$ is the logit and $a, b$ are parameters learned on a held-out calibration set via logistic regression.
 
-### Scikit-Learn
+=== "Code"
 
-```python
-import numpy as np
-from sklearn.calibration import calibration_curve, CalibratedClassifierCV
-from sklearn.metrics import brier_score_loss
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.datasets import make_classification
+    ### Scikit-Learn
 
-# Generate data
-X, y = make_classification(n_samples=1000, n_features=20, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+    ```python
+    import numpy as np
+    from sklearn.calibration import calibration_curve, CalibratedClassifierCV
+    from sklearn.metrics import brier_score_loss
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.model_selection import train_test_split
+    from sklearn.datasets import make_classification
 
-# Train a model (notoriously poorly calibrated)
-rf = RandomForestClassifier(n_estimators=100, random_state=42)
-rf.fit(X_train, y_train)
-y_prob = rf.predict_proba(X_test)[:, 1]
+    # Generate data
+    X, y = make_classification(n_samples=1000, n_features=20, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
 
-# Reliability diagram data
-fraction_of_positives, mean_predicted_value = calibration_curve(
-    y_test, y_prob, n_bins=10, strategy='uniform'
-)
+    # Train a model (notoriously poorly calibrated)
+    rf = RandomForestClassifier(n_estimators=100, random_state=42)
+    rf.fit(X_train, y_train)
+    y_prob = rf.predict_proba(X_test)[:, 1]
 
-# Brier score
-print(f"Brier Score: {brier_score_loss(y_test, y_prob):.4f}")
+    # Reliability diagram data
+    fraction_of_positives, mean_predicted_value = calibration_curve(
+        y_test, y_prob, n_bins=10, strategy='uniform'
+    )
 
-# Expected Calibration Error (manual)
-def expected_calibration_error(y_true, y_prob, n_bins=10):
-    bins = np.linspace(0, 1, n_bins + 1)
-    ece = 0.0
-    for i in range(n_bins):
-        mask = (y_prob >= bins[i]) & (y_prob < bins[i + 1])
-        if np.sum(mask) > 0:
-            acc = np.mean(y_true[mask])
-            conf = np.mean(y_prob[mask])
-            ece += np.sum(mask) / len(y_true) * np.abs(acc - conf)
-    return ece
+    # Brier score
+    print(f"Brier Score: {brier_score_loss(y_test, y_prob):.4f}")
 
-print(f"ECE: {expected_calibration_error(y_test, y_prob):.4f}")
+    # Expected Calibration Error (manual)
+    def expected_calibration_error(y_true, y_prob, n_bins=10):
+        bins = np.linspace(0, 1, n_bins + 1)
+        ece = 0.0
+        for i in range(n_bins):
+            mask = (y_prob >= bins[i]) & (y_prob < bins[i + 1])
+            if np.sum(mask) > 0:
+                acc = np.mean(y_true[mask])
+                conf = np.mean(y_prob[mask])
+                ece += np.sum(mask) / len(y_true) * np.abs(acc - conf)
+        return ece
 
-# Post-hoc calibration with Platt scaling
-calibrated = CalibratedClassifierCV(rf, method='sigmoid', cv=5)
-calibrated.fit(X_train, y_train)
-y_prob_cal = calibrated.predict_proba(X_test)[:, 1]
-print(f"Brier Score (calibrated): {brier_score_loss(y_test, y_prob_cal):.4f}")
-```
+    print(f"ECE: {expected_calibration_error(y_test, y_prob):.4f}")
 
-### From Scratch
+    # Post-hoc calibration with Platt scaling
+    calibrated = CalibratedClassifierCV(rf, method='sigmoid', cv=5)
+    calibrated.fit(X_train, y_train)
+    y_prob_cal = calibrated.predict_proba(X_test)[:, 1]
+    print(f"Brier Score (calibrated): {brier_score_loss(y_test, y_prob_cal):.4f}")
+    ```
 
-```python
-import numpy as np
+    ### From Scratch
 
-def brier_score(y_true, y_prob):
-    """Compute Brier score (mean squared error of probabilities)."""
-    y_true = np.asarray(y_true, dtype=float)
-    y_prob = np.asarray(y_prob, dtype=float)
-    return np.mean((y_prob - y_true) ** 2)
+    ```python
+    import numpy as np
 
-def reliability_diagram_data(y_true, y_prob, n_bins=10):
-    """
-    Compute bin statistics for a reliability diagram.
-    Returns: mean predicted probability, observed frequency, and bin counts.
-    """
-    y_true = np.asarray(y_true, dtype=float)
-    y_prob = np.asarray(y_prob, dtype=float)
-    bins = np.linspace(0, 1, n_bins + 1)
-    bin_means = []
-    bin_accs = []
-    bin_counts = []
-    for i in range(n_bins):
-        mask = (y_prob >= bins[i]) & (y_prob < bins[i + 1])
-        if np.sum(mask) > 0:
-            bin_means.append(np.mean(y_prob[mask]))
-            bin_accs.append(np.mean(y_true[mask]))
-            bin_counts.append(np.sum(mask))
-    return np.array(bin_means), np.array(bin_accs), np.array(bin_counts)
+    def brier_score(y_true, y_prob):
+        """Compute Brier score (mean squared error of probabilities)."""
+        y_true = np.asarray(y_true, dtype=float)
+        y_prob = np.asarray(y_prob, dtype=float)
+        return np.mean((y_prob - y_true) ** 2)
 
-def expected_calibration_error(y_true, y_prob, n_bins=10):
-    """Compute ECE from binned calibration data."""
-    bin_means, bin_accs, bin_counts = reliability_diagram_data(y_true, y_prob, n_bins)
-    total = np.sum(bin_counts)
-    return np.sum(bin_counts / total * np.abs(bin_accs - bin_means))
+    def reliability_diagram_data(y_true, y_prob, n_bins=10):
+        """
+        Compute bin statistics for a reliability diagram.
+        Returns: mean predicted probability, observed frequency, and bin counts.
+        """
+        y_true = np.asarray(y_true, dtype=float)
+        y_prob = np.asarray(y_prob, dtype=float)
+        bins = np.linspace(0, 1, n_bins + 1)
+        bin_means = []
+        bin_accs = []
+        bin_counts = []
+        for i in range(n_bins):
+            mask = (y_prob >= bins[i]) & (y_prob < bins[i + 1])
+            if np.sum(mask) > 0:
+                bin_means.append(np.mean(y_prob[mask]))
+                bin_accs.append(np.mean(y_true[mask]))
+                bin_counts.append(np.sum(mask))
+        return np.array(bin_means), np.array(bin_accs), np.array(bin_counts)
 
-def temperature_scale(y_logits, temperature):
-    """Apply temperature scaling to logits."""
-    return 1.0 / (1.0 + np.exp(-y_logits / temperature))
+    def expected_calibration_error(y_true, y_prob, n_bins=10):
+        """Compute ECE from binned calibration data."""
+        bin_means, bin_accs, bin_counts = reliability_diagram_data(y_true, y_prob, n_bins)
+        total = np.sum(bin_counts)
+        return np.sum(bin_counts / total * np.abs(bin_accs - bin_means))
 
-def learn_temperature(y_logits, y_true, lr=0.01, epochs=1000):
-    """Learn optimal temperature via gradient descent on NLL."""
-    T = 1.0
-    for _ in range(epochs):
-        p = temperature_scale(y_logits, T)
-        # Gradient of NLL w.r.t. T
-        grad = np.mean((p - y_true) * y_logits / (T ** 2))
-        T -= lr * grad
-        T = max(T, 0.01)  # Prevent degenerate values
-    return T
-```
+    def temperature_scale(y_logits, temperature):
+        """Apply temperature scaling to logits."""
+        return 1.0 / (1.0 + np.exp(-y_logits / temperature))
+
+    def learn_temperature(y_logits, y_true, lr=0.01, epochs=1000):
+        """Learn optimal temperature via gradient descent on NLL."""
+        T = 1.0
+        for _ in range(epochs):
+            p = temperature_scale(y_logits, T)
+            # Gradient of NLL w.r.t. T
+            grad = np.mean((p - y_true) * y_logits / (T ** 2))
+            T -= lr * grad
+            T = max(T, 0.01)  # Prevent degenerate values
+        return T
+    ```
 
 ## Interview Angle
 

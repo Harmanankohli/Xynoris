@@ -86,141 +86,143 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
 - **MRR**: question answering, conversational search, or any task where one correct answer exists and position matters for user experience.
 - **Precision@k / Recall@k**: simple baselines when you need a quick evaluation without positional weighting.
 
-## Key Equations
+## Math & Code
 
-**Discounted Cumulative Gain (DCG@k)**
+=== "Math"
 
-$$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
+    **Discounted Cumulative Gain (DCG@k)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **rᵢ** is the relevance of the item at position **i** (e.g., 0 = irrelevant, 1 = somewhat, 2 = highly). Dividing by **log₂(i + 1)** applies a position discount: position 1 keeps full relevance, position 2 is divided by log₂(3) ≈ 1.58, position 10 by log₂(11) ≈ 3.46. Adding up all discounted relevances gives DCG@k — a single number where a highly relevant result at position 1 contributes far more than the same result at position 10.
+    $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
 
-where $r_i$ is the relevance score of the item at position $i$.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **rᵢ** is the relevance of the item at position **i** (e.g., 0 = irrelevant, 1 = somewhat, 2 = highly). Dividing by **log₂(i + 1)** applies a position discount: position 1 keeps full relevance, position 2 is divided by log₂(3) ≈ 1.58, position 10 by log₂(11) ≈ 3.46. Adding up all discounted relevances gives DCG@k — a single number where a highly relevant result at position 1 contributes far more than the same result at position 10.
 
-**Ideal DCG (IDCG@k)**
+    where $r_i$ is the relevance score of the item at position $i$.
 
-$$\text{IDCG@k} = \sum_{i=1}^{k} \frac{r_i^*}{\log_2(i + 1)}$$
+    **Ideal DCG (IDCG@k)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **IDCG@k** is DCG@k computed on the best possible ranking — all relevant items sorted from highest **rᵢ*** to lowest and placed at the top **k** positions. It serves as the denominator when computing NDCG: it's the ceiling your actual ranking can never exceed. Two queries with different numbers of relevant documents produce very different IDCG values, which is exactly why NDCG (which divides by IDCG) is comparable across queries.
+    $$\text{IDCG@k} = \sum_{i=1}^{k} \frac{r_i^*}{\log_2(i + 1)}$$
 
-where $r_i^*$ is the relevance score in the ideal (perfect) ranking.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **IDCG@k** is DCG@k computed on the best possible ranking — all relevant items sorted from highest **rᵢ*** to lowest and placed at the top **k** positions. It serves as the denominator when computing NDCG: it's the ceiling your actual ranking can never exceed. Two queries with different numbers of relevant documents produce very different IDCG values, which is exactly why NDCG (which divides by IDCG) is comparable across queries.
 
-**Normalized DCG (NDCG@k)**
+    where $r_i^*$ is the relevance score in the ideal (perfect) ranking.
 
-$$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}$$
+    **Normalized DCG (NDCG@k)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **DCG@k** measures quality of your actual ranking; **IDCG@k** is the quality of the perfect ranking. Their ratio **NDCG@k** is your score as a fraction of the best achievable — 1.0 means you achieved the ideal ordering, 0 means your top-k contains nothing relevant. Because both numerator and denominator use the same discount formula, the normalization cancels out query-level differences, making NDCG comparable across queries with wildly different numbers of relevant results.
+    $$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}$$
 
-**Average Precision (AP)**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **DCG@k** measures quality of your actual ranking; **IDCG@k** is the quality of the perfect ranking. Their ratio **NDCG@k** is your score as a fraction of the best achievable — 1.0 means you achieved the ideal ordering, 0 means your top-k contains nothing relevant. Because both numerator and denominator use the same discount formula, the normalization cancels out query-level differences, making NDCG comparable across queries with wildly different numbers of relevant results.
 
-$$\text{AP} = \frac{1}{R} \sum_{k=1}^{n} P(k) \cdot \text{rel}(k)$$
+    **Average Precision (AP)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **rel(k) ∈ {0, 1}** is 1 only at positions where a relevant document appears — so this sum only fires at relevant positions. At each such position **k**, **P(k)** is precision at that rank (how many of the top-k results are relevant). Averaging those precision snapshots over all **R** relevant documents rewards ranking systems that put all relevant documents near the top: finding them early gives high **P(k)** values at every trigger point.
+    $$\text{AP} = \frac{1}{R} \sum_{k=1}^{n} P(k) \cdot \text{rel}(k)$$
 
-where $R$ is the total number of relevant documents, $P(k)$ is precision at rank $k$, and $\text{rel}(k) \in \{0, 1\}$.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **rel(k) ∈ {0, 1}** is 1 only at positions where a relevant document appears — so this sum only fires at relevant positions. At each such position **k**, **P(k)** is precision at that rank (how many of the top-k results are relevant). Averaging those precision snapshots over all **R** relevant documents rewards ranking systems that put all relevant documents near the top: finding them early gives high **P(k)** values at every trigger point.
 
-**Mean Average Precision (MAP)**
+    where $R$ is the total number of relevant documents, $P(k)$ is precision at rank $k$, and $\text{rel}(k) \in \{0, 1\}$.
 
-$$\text{MAP} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \text{AP}(q)$$
+    **Mean Average Precision (MAP)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **AP(q)** is the average precision for a single query **q** (described above). **MAP** simply averages **AP** over all **|Q|** queries in the evaluation set. This collapses performance across a whole test suite into one number. A system that consistently surfaces relevant documents early across all queries will have high **MAP**; a system that does well on some queries but fails badly on others will be penalized.
+    $$\text{MAP} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \text{AP}(q)$$
 
-**Mean Reciprocal Rank (MRR)**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **AP(q)** is the average precision for a single query **q** (described above). **MAP** simply averages **AP** over all **|Q|** queries in the evaluation set. This collapses performance across a whole test suite into one number. A system that consistently surfaces relevant documents early across all queries will have high **MAP**; a system that does well on some queries but fails badly on others will be penalized.
 
-$$\text{MRR} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$
+    **Mean Reciprocal Rank (MRR)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    For each query **q**, **rank_q** is the position of the first relevant result. Its reciprocal **1/rank_q** is the reward: position 1 → 1.0, position 2 → 0.5, position 5 → 0.2. Averaging over **|Q|** queries gives MRR. MRR ignores everything after the first relevant hit — it only cares how fast you find *something* useful. This makes it ideal for question answering or navigational search where one correct answer exists.
+    $$\text{MRR} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$
 
-**Precision@k**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For each query **q**, **rank_q** is the position of the first relevant result. Its reciprocal **1/rank_q** is the reward: position 1 → 1.0, position 2 → 0.5, position 5 → 0.2. Averaging over **|Q|** queries gives MRR. MRR ignores everything after the first relevant hit — it only cares how fast you find *something* useful. This makes it ideal for question answering or navigational search where one correct answer exists.
 
-$$P@k = \frac{\text{number of relevant docs in top } k}{k}$$
+    **Precision@k**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **P@k** counts how many of the top-**k** returned items are relevant, then divides by **k**. If 3 of the top 5 results are relevant, P@5 = 0.6. Simple and intuitive — but it ignores position within the top-k (a relevant item at rank 1 and rank 5 contribute equally) and doesn't penalize systems that retrieve many relevant documents below rank **k**.
+    $$P@k = \frac{\text{number of relevant docs in top } k}{k}$$
 
-These metrics form the standard toolkit for evaluating ranked results.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **P@k** counts how many of the top-**k** returned items are relevant, then divides by **k**. If 3 of the top 5 results are relevant, P@5 = 0.6. Simple and intuitive — but it ignores position within the top-k (a relevant item at rank 1 and rank 5 contribute equally) and doesn't penalize systems that retrieve many relevant documents below rank **k**.
 
-## Code Implementation
+    These metrics form the standard toolkit for evaluating ranked results.
 
-### Scikit-Learn
+=== "Code"
 
-```python
-import numpy as np
+    ### Scikit-Learn
 
-# scikit-learn doesn't have built-in ranking metrics,
-# but it provides label_ranking_average_precision_score
-# and ndcg_score in sklearn.metrics
+    ```python
+    import numpy as np
 
-from sklearn.metrics import ndcg_score, label_ranking_average_precision_score
+    # scikit-learn doesn't have built-in ranking metrics,
+    # but it provides label_ranking_average_precision_score
+    # and ndcg_score in sklearn.metrics
 
-# NDCG: each row is a query, columns are documents
-# relevance_true: ground truth relevance scores
-# relevance_pred: predicted scores
-relevance_true = np.array([[3, 2, 1, 0, 0]])
-relevance_pred = np.array([[0.9, 0.95, 0.8, 0.3, 0.1]])
+    from sklearn.metrics import ndcg_score, label_ranking_average_precision_score
 
-print(f"NDCG@5: {ndcg_score(relevance_true, relevance_pred, k=5):.4f}")
-```
+    # NDCG: each row is a query, columns are documents
+    # relevance_true: ground truth relevance scores
+    # relevance_pred: predicted scores
+    relevance_true = np.array([[3, 2, 1, 0, 0]])
+    relevance_pred = np.array([[0.9, 0.95, 0.8, 0.3, 0.1]])
 
-### From Scratch
+    print(f"NDCG@5: {ndcg_score(relevance_true, relevance_pred, k=5):.4f}")
+    ```
 
-```python
-import numpy as np
+    ### From Scratch
 
-def dcg(relevance_scores, k=None):
-    """Compute DCG@k for a single ranked list."""
-    if k is not None:
-        relevance_scores = relevance_scores[:k]
-    return np.sum(relevance_scores / np.log2(np.arange(2, len(relevance_scores) + 2)))
+    ```python
+    import numpy as np
 
-def ndcg(relevance_scores, k=None):
-    """Compute NDCG@k for a single query."""
-    k = k or len(relevance_scores)
-    dcg_val = dcg(relevance_scores, k)
-    # Ideal ranking: sort by relevance descending
-    ideal = np.sort(relevance_scores)[::-1]
-    idcg_val = dcg(ideal, k)
-    return dcg_val / idcg_val if idcg_val > 0 else 0.0
+    def dcg(relevance_scores, k=None):
+        """Compute DCG@k for a single ranked list."""
+        if k is not None:
+            relevance_scores = relevance_scores[:k]
+        return np.sum(relevance_scores / np.log2(np.arange(2, len(relevance_scores) + 2)))
 
-def average_precision(y_true_relevance, k=None):
-    """
-    Compute Average Precision for a single query.
-    y_true_relevance: array where 1 = relevant, 0 = not relevant,
-    ordered by the model's predicted ranking.
-    """
-    y_true_relevance = np.asarray(y_true_relevance)
-    if k is not None:
-        y_true_relevance = y_true_relevance[:k]
-    n_relevant = np.sum(y_true_relevance)
-    if n_relevant == 0:
-        return 0.0
-    precisions = []
-    for i in range(len(y_true_relevance)):
-        if y_true_relevance[i] == 1:
-            precisions.append(np.sum(y_true_relevance[:i + 1]) / (i + 1))
-    return np.mean(precisions) if precisions else 0.0
+    def ndcg(relevance_scores, k=None):
+        """Compute NDCG@k for a single query."""
+        k = k or len(relevance_scores)
+        dcg_val = dcg(relevance_scores, k)
+        # Ideal ranking: sort by relevance descending
+        ideal = np.sort(relevance_scores)[::-1]
+        idcg_val = dcg(ideal, k)
+        return dcg_val / idcg_val if idcg_val > 0 else 0.0
 
-def mean_reciprocal_rank(lists_of_relevance):
-    """
-    Compute MRR across multiple queries.
-    Each element in lists_of_relevance is an array of binary relevance
-    (1 = relevant, 0 = not) in the model's predicted order.
-    """
-    reciprocal_ranks = []
-    for relevance in lists_of_relevance:
-        relevance = np.asarray(relevance)
-        first_relevant = np.where(relevance == 1)[0]
-        if len(first_relevant) > 0:
-            reciprocal_ranks.append(1.0 / (first_relevant[0] + 1))
-        else:
-            reciprocal_ranks.append(0.0)
-    return np.mean(reciprocal_ranks)
-```
+    def average_precision(y_true_relevance, k=None):
+        """
+        Compute Average Precision for a single query.
+        y_true_relevance: array where 1 = relevant, 0 = not relevant,
+        ordered by the model's predicted ranking.
+        """
+        y_true_relevance = np.asarray(y_true_relevance)
+        if k is not None:
+            y_true_relevance = y_true_relevance[:k]
+        n_relevant = np.sum(y_true_relevance)
+        if n_relevant == 0:
+            return 0.0
+        precisions = []
+        for i in range(len(y_true_relevance)):
+            if y_true_relevance[i] == 1:
+                precisions.append(np.sum(y_true_relevance[:i + 1]) / (i + 1))
+        return np.mean(precisions) if precisions else 0.0
+
+    def mean_reciprocal_rank(lists_of_relevance):
+        """
+        Compute MRR across multiple queries.
+        Each element in lists_of_relevance is an array of binary relevance
+        (1 = relevant, 0 = not) in the model's predicted order.
+        """
+        reciprocal_ranks = []
+        for relevance in lists_of_relevance:
+            relevance = np.asarray(relevance)
+            first_relevant = np.where(relevance == 1)[0]
+            if len(first_relevant) > 0:
+                reciprocal_ranks.append(1.0 / (first_relevant[0] + 1))
+            else:
+                reciprocal_ranks.append(0.0)
+        return np.mean(reciprocal_ranks)
+    ```
 
 ## Interview Angle
 

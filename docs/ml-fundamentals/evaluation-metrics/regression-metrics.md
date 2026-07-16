@@ -55,119 +55,121 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 - **MAPE**: you need a scale-independent percentage error, and your target values are strictly positive and bounded away from zero.
 - **Huber loss**: a hybrid — quadratic for small errors (like MSE), linear for large errors (like MAE). Use when you want differentiability plus outlier robustness.
 
-## Key Equations
+## Math & Code
 
-**Mean Squared Error (MSE)**
+=== "Math"
 
-$$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+    **Mean Squared Error (MSE)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    For each example, **(yᵢ − ŷᵢ)** is the raw prediction error. Squaring it does two things: negatives can't cancel positives, and large errors are punished disproportionately — a miss of 10 contributes 100 while a miss of 1 contributes only 1. MSE averages those squared penalties over all **n** examples. The squaring is also why MSE is differentiable everywhere, making it the default training loss for gradient-based optimization.
+    $$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
 
-**Root Mean Squared Error (RMSE)**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        For each example, **(yᵢ − ŷᵢ)** is the raw prediction error. Squaring it does two things: negatives can't cancel positives, and large errors are punished disproportionately — a miss of 10 contributes 100 while a miss of 1 contributes only 1. MSE averages those squared penalties over all **n** examples. The squaring is also why MSE is differentiable everywhere, making it the default training loss for gradient-based optimization.
 
-$$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
+    **Root Mean Squared Error (RMSE)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    RMSE is MSE with a square root applied at the end, bringing the error back to the same units as **yᵢ** and **ŷᵢ**. If you're predicting house prices in dollars, MSE is in dollars-squared (hard to interpret), but RMSE is in dollars. Everything else is identical to MSE — same sensitivity to large **(yᵢ − ŷᵢ)** errors, same gradient behavior during training.
+    $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
 
-**Mean Absolute Error (MAE)**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        RMSE is MSE with a square root applied at the end, bringing the error back to the same units as **yᵢ** and **ŷᵢ**. If you're predicting house prices in dollars, MSE is in dollars-squared (hard to interpret), but RMSE is in dollars. Everything else is identical to MSE — same sensitivity to large **(yᵢ − ŷᵢ)** errors, same gradient behavior during training.
 
-$$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
+    **Mean Absolute Error (MAE)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **|yᵢ − ŷᵢ|** takes the absolute value of each error instead of squaring it, so a miss of 10 is exactly twice as bad as a miss of 5 — no superlinear punishment. Averaging these over **n** examples gives MAE. The tradeoff: MAE is more robust to outliers (one extreme miss won't dominate), but it's not differentiable at zero, which complicates gradient-based training. This is why MAE is preferred for evaluation and reporting but MSE is preferred as a training loss.
+    $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
 
-**R-squared (Coefficient of Determination)**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **|yᵢ − ŷᵢ|** takes the absolute value of each error instead of squaring it, so a miss of 10 is exactly twice as bad as a miss of 5 — no superlinear punishment. Averaging these over **n** examples gives MAE. The tradeoff: MAE is more robust to outliers (one extreme miss won't dominate), but it's not differentiable at zero, which complicates gradient-based training. This is why MAE is preferred for evaluation and reporting but MSE is preferred as a training loss.
 
-$$R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = 1 - \frac{\text{SS}_{\text{res}}}{\text{SS}_{\text{tot}}}$$
+    **R-squared (Coefficient of Determination)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **SS_res = Σ(yᵢ − ŷᵢ)²** is the variance your model failed to explain — its residual errors. **SS_tot = Σ(yᵢ − ȳ)²** is the total variance in the data, which is the error a model that always predicts the mean **ȳ** would make. **R²= 1 − SS_res / SS_tot** compares your model against that lazy baseline: at 1.0 your model is perfect; at 0 you're no better than the mean; below 0 the mean actually beats your model.
+    $$R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = 1 - \frac{\text{SS}_{\text{res}}}{\text{SS}_{\text{tot}}}$$
 
-where $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i$ is the mean of the true values.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **SS_res = Σ(yᵢ − ŷᵢ)²** is the variance your model failed to explain — its residual errors. **SS_tot = Σ(yᵢ − ȳ)²** is the total variance in the data, which is the error a model that always predicts the mean **ȳ** would make. **R²= 1 − SS_res / SS_tot** compares your model against that lazy baseline: at 1.0 your model is perfect; at 0 you're no better than the mean; below 0 the mean actually beats your model.
 
-**Mean Absolute Percentage Error (MAPE)**
+    where $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i$ is the mean of the true values.
 
-$$\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|$$
+    **Mean Absolute Percentage Error (MAPE)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    MAPE divides each error **(yᵢ − ŷᵢ)** by the true value **yᵢ** before taking the absolute value, turning it into a percentage error. A \$10k miss on a \$100k prediction (10%) and a \$10k miss on a \$1M prediction (1%) are treated very differently — which is the whole point. MAPE's fatal flaw: when any **yᵢ = 0**, you're dividing by zero and the metric explodes. Use SMAPE or MSLE instead when targets can be zero or near-zero.
+    $$\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|$$
 
-**Huber Loss**
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        MAPE divides each error **(yᵢ − ŷᵢ)** by the true value **yᵢ** before taking the absolute value, turning it into a percentage error. A \$10k miss on a \$100k prediction (10%) and a \$10k miss on a \$1M prediction (1%) are treated very differently — which is the whole point. MAPE's fatal flaw: when any **yᵢ = 0**, you're dividing by zero and the metric explodes. Use SMAPE or MSLE instead when targets can be zero or near-zero.
 
-$$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
+    **Huber Loss**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **a = yᵢ − ŷᵢ** is the raw error for one prediction. For small errors (**|a| ≤ δ**) the loss is **½a²** — smooth and quadratic like MSE, giving clean gradients. For large errors (**|a| > δ**) it switches to a linear penalty **δ(|a| − ½δ)**, so one massive outlier contributes only proportionally rather than quadratically. The threshold **δ** is the knob: high **δ** behaves mostly like MSE, low **δ** behaves mostly like MAE.
+    $$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
 
-where $a = y_i - \hat{y}_i$ and $\delta$ is the threshold at which the loss transitions from quadratic to linear.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **a = yᵢ − ŷᵢ** is the raw error for one prediction. For small errors (**|a| ≤ δ**) the loss is **½a²** — smooth and quadratic like MSE, giving clean gradients. For large errors (**|a| > δ**) it switches to a linear penalty **δ(|a| − ½δ)**, so one massive outlier contributes only proportionally rather than quadratically. The threshold **δ** is the knob: high **δ** behaves mostly like MSE, low **δ** behaves mostly like MAE.
 
-**Mean Squared Logarithmic Error (MSLE)**
+    where $a = y_i - \hat{y}_i$ and $\delta$ is the threshold at which the loss transitions from quadratic to linear.
 
-$$\text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} (\log(1 + y_i) - \log(1 + \hat{y}_i))^2$$
+    **Mean Squared Logarithmic Error (MSLE)**
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    MSLE applies MSE to the log-transformed values. The **+1** inside **log(1 + yᵢ)** prevents log-of-zero when **yᵢ = 0**. Because log compresses large values and stretches small ones, predicting 900 instead of 1000 and predicting 9 instead of 10 produce similar MSLE penalties — both are 10% errors. This makes MSLE the right choice when your targets span orders of magnitude (e.g., revenue from $10 to $10M) and relative accuracy matters more than absolute accuracy.
+    $$\text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} (\log(1 + y_i) - \log(1 + \hat{y}_i))^2$$
 
-Useful when you care about relative rather than absolute errors and targets span several orders of magnitude.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        MSLE applies MSE to the log-transformed values. The **+1** inside **log(1 + yᵢ)** prevents log-of-zero when **yᵢ = 0**. Because log compresses large values and stretches small ones, predicting 900 instead of 1000 and predicting 9 instead of 10 produce similar MSLE penalties — both are 10% errors. This makes MSLE the right choice when your targets span orders of magnitude (e.g., revenue from $10 to $10M) and relative accuracy matters more than absolute accuracy.
 
-## Code Implementation
+    Useful when you care about relative rather than absolute errors and targets span several orders of magnitude.
 
-### Scikit-Learn
+=== "Code"
 
-```python
-from sklearn.metrics import (
-    mean_squared_error, mean_absolute_error, r2_score,
-    mean_absolute_percentage_error
-)
+    ### Scikit-Learn
 
-y_true = [3.0, -0.5, 2.0, 7.0, 4.5, 8.0, -1.0, 0.5]
-y_pred = [2.5, 0.0, 2.1, 7.8, 4.2, 7.5, -0.8, 0.3]
+    ```python
+    from sklearn.metrics import (
+        mean_squared_error, mean_absolute_error, r2_score,
+        mean_absolute_percentage_error
+    )
 
-print(f"MSE:   {mean_squared_error(y_true, y_pred):.4f}")
-print(f"RMSE:  {mean_squared_error(y_true, y_pred, squared=False):.4f}")
-print(f"MAE:   {mean_absolute_error(y_true, y_pred):.4f}")
-print(f"R²:    {r2_score(y_true, y_pred):.4f}")
-print(f"MAPE:  {mean_absolute_percentage_error(y_true, y_pred):.4f}")
-```
+    y_true = [3.0, -0.5, 2.0, 7.0, 4.5, 8.0, -1.0, 0.5]
+    y_pred = [2.5, 0.0, 2.1, 7.8, 4.2, 7.5, -0.8, 0.3]
 
-### From Scratch
+    print(f"MSE:   {mean_squared_error(y_true, y_pred):.4f}")
+    print(f"RMSE:  {mean_squared_error(y_true, y_pred, squared=False):.4f}")
+    print(f"MAE:   {mean_absolute_error(y_true, y_pred):.4f}")
+    print(f"R²:    {r2_score(y_true, y_pred):.4f}")
+    print(f"MAPE:  {mean_absolute_percentage_error(y_true, y_pred):.4f}")
+    ```
 
-```python
-import numpy as np
+    ### From Scratch
 
-def mse(y_true, y_pred):
-    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
-    return np.mean((y_true - y_pred) ** 2)
+    ```python
+    import numpy as np
 
-def rmse(y_true, y_pred):
-    return np.sqrt(mse(y_true, y_pred))
+    def mse(y_true, y_pred):
+        y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+        return np.mean((y_true - y_pred) ** 2)
 
-def mae(y_true, y_pred):
-    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
-    return np.mean(np.abs(y_true - y_pred))
+    def rmse(y_true, y_pred):
+        return np.sqrt(mse(y_true, y_pred))
 
-def r_squared(y_true, y_pred):
-    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
-    ss_res = np.sum((y_true - y_pred) ** 2)
-    ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)
-    return 1 - ss_res / ss_tot if ss_tot > 0 else 0.0
+    def mae(y_true, y_pred):
+        y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+        return np.mean(np.abs(y_true - y_pred))
 
-def mape(y_true, y_pred):
-    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
-    nonzero = y_true != 0
-    return np.mean(np.abs((y_true[nonzero] - y_pred[nonzero]) / y_true[nonzero])) * 100
+    def r_squared(y_true, y_pred):
+        y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+        ss_res = np.sum((y_true - y_pred) ** 2)
+        ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)
+        return 1 - ss_res / ss_tot if ss_tot > 0 else 0.0
 
-def huber_loss(y_true, y_pred, delta=1.0):
-    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
-    a = y_true - y_pred
-    return np.mean(np.where(
-        np.abs(a) <= delta,
-        0.5 * a ** 2,
-        delta * (np.abs(a) - 0.5 * delta)
-    ))
-```
+    def mape(y_true, y_pred):
+        y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+        nonzero = y_true != 0
+        return np.mean(np.abs((y_true[nonzero] - y_pred[nonzero]) / y_true[nonzero])) * 100
+
+    def huber_loss(y_true, y_pred, delta=1.0):
+        y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+        a = y_true - y_pred
+        return np.mean(np.where(
+            np.abs(a) <= delta,
+            0.5 * a ** 2,
+            delta * (np.abs(a) - 0.5 * delta)
+        ))
+    ```
 
 ## Interview Angle
 

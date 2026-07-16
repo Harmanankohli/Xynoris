@@ -107,127 +107,129 @@ graph TD
     E -->|Yes| F[Final Model<br/>Sum of all trees]
 ```
 
-## Key Equations
+## Math & Code
 
-| Equation | Name | Variables |
-|----------|------|-----------|
-| $F_t = F_{t-1} + \eta h_t$ | Ensemble Update | $\eta$: learning rate, $h_t$: new tree |
-| $r_i = -\frac{\partial L}{\partial F(\mathbf{x}_i)}$ | Pseudo-Residual | Gradient of loss w.r.t. predictions |
-| $\Omega = \gamma T + \frac{\lambda}{2}\sum w_j^2$ | Regularization | $T$: leaves, $w_j$: leaf weights |
-| $\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right] - \gamma$ | Split Gain | $G$: gradient sum, $H$: hessian sum |
-| $\hat{y} = \sum_{t=1}^T \eta \cdot f_t(\mathbf{x})$ | Final Prediction | $T$: number of boosting rounds |
+=== "Math"
 
-## Code Implementation
+    | Equation | Name | Variables |
+    |----------|------|-----------|
+    | $F_t = F_{t-1} + \eta h_t$ | Ensemble Update | $\eta$: learning rate, $h_t$: new tree |
+    | $r_i = -\frac{\partial L}{\partial F(\mathbf{x}_i)}$ | Pseudo-Residual | Gradient of loss w.r.t. predictions |
+    | $\Omega = \gamma T + \frac{\lambda}{2}\sum w_j^2$ | Regularization | $T$: leaves, $w_j$: leaf weights |
+    | $\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right] - \gamma$ | Split Gain | $G$: gradient sum, $H$: hessian sum |
+    | $\hat{y} = \sum_{t=1}^T \eta \cdot f_t(\mathbf{x})$ | Final Prediction | $T$: number of boosting rounds |
 
-### Scikit-Learn
+=== "Code"
 
-```python
-from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
-from sklearn.model_selection import train_test_split, cross_val_score
-from sklearn.datasets import make_classification
-import numpy as np
+    ### Scikit-Learn
 
-# Generate data
-X, y = make_classification(n_samples=1000, n_features=20, n_informative=10,
-                           n_classes=2, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+    ```python
+    from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
+    from sklearn.model_selection import train_test_split, cross_val_score
+    from sklearn.datasets import make_classification
+    import numpy as np
 
-# Scikit-Learn Gradient Boosting
-gb = GradientBoostingClassifier(
-    n_estimators=200, learning_rate=0.1, max_depth=3,
-    subsample=0.8, min_samples_split=10, random_state=42
-)
-gb.fit(X_train, y_train)
-print(f"GB Accuracy: {gb.score(X_test, y_test):.4f}")
+    # Generate data
+    X, y = make_classification(n_samples=1000, n_features=20, n_informative=10,
+                               n_classes=2, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
 
-# Feature importance
-print(f"Feature importances: {gb.feature_importances_}")
+    # Scikit-Learn Gradient Boosting
+    gb = GradientBoostingClassifier(
+        n_estimators=200, learning_rate=0.1, max_depth=3,
+        subsample=0.8, min_samples_split=10, random_state=42
+    )
+    gb.fit(X_train, y_train)
+    print(f"GB Accuracy: {gb.score(X_test, y_test):.4f}")
 
-# Staged predictions (loss at each iteration)
-train_losses = list(gb.staged_predict_proba(X_train))
-```
+    # Feature importance
+    print(f"Feature importances: {gb.feature_importances_}")
 
-### XGBoost
+    # Staged predictions (loss at each iteration)
+    train_losses = list(gb.staged_predict_proba(X_train))
+    ```
 
-```python
-import xgboost as xgb
-from sklearn.metrics import accuracy_score
+    ### XGBoost
 
-# XGBoost Classifier
-xgb_model = xgb.XGBClassifier(
-    n_estimators=200, learning_rate=0.1, max_depth=3,
-    subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
-    use_label_encoder=False, eval_metric='logloss', random_state=42
-)
-xgb_model.fit(X_train, y_train, eval_set=[(X_test, y_test)], verbose=False)
-print(f"XGBoost Accuracy: {xgb_model.score(X_test, y_test):.4f}")
+    ```python
+    import xgboost as xgb
+    from sklearn.metrics import accuracy_score
 
-# Native API for more control
-dtrain = xgb.DMatrix(X_train, label=y_train)
-dtest = xgb.DMatrix(X_test, label=y_test)
-params = {'max_depth': 3, 'eta': 0.1, 'objective': 'binary:logistic',
-          'lambda': 1.0, 'alpha': 0.1, 'eval_metric': 'logloss'}
-bst = xgb.train(params, dtrain, num_boost_round=200,
-                evals=[(dtest, 'test')], early_stopping_rounds=20, verbose_eval=False)
-print(f"XGBoost (native) Accuracy: {accuracy_score(y_test, (bst.predict(dtest) > 0.5).astype(int)):.4f}")
-```
+    # XGBoost Classifier
+    xgb_model = xgb.XGBClassifier(
+        n_estimators=200, learning_rate=0.1, max_depth=3,
+        subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
+        use_label_encoder=False, eval_metric='logloss', random_state=42
+    )
+    xgb_model.fit(X_train, y_train, eval_set=[(X_test, y_test)], verbose=False)
+    print(f"XGBoost Accuracy: {xgb_model.score(X_test, y_test):.4f}")
 
-### LightGBM
+    # Native API for more control
+    dtrain = xgb.DMatrix(X_train, label=y_train)
+    dtest = xgb.DMatrix(X_test, label=y_test)
+    params = {'max_depth': 3, 'eta': 0.1, 'objective': 'binary:logistic',
+              'lambda': 1.0, 'alpha': 0.1, 'eval_metric': 'logloss'}
+    bst = xgb.train(params, dtrain, num_boost_round=200,
+                    evals=[(dtest, 'test')], early_stopping_rounds=20, verbose_eval=False)
+    print(f"XGBoost (native) Accuracy: {accuracy_score(y_test, (bst.predict(dtest) > 0.5).astype(int)):.4f}")
+    ```
 
-```python
-import lightgbm as lgb
+    ### LightGBM
 
-lgb_model = lgb.LGBMClassifier(
-    n_estimators=200, learning_rate=0.1, max_depth=-1, num_leaves=31,
-    subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
-    random_state=42, verbose=-1
-)
-lgb_model.fit(X_train, y_train, eval_set=[(X_test, y_test)],
-              callbacks=[lgb.early_stopping(20, verbose=False)])
-print(f"LightGBM Accuracy: {lgb_model.score(X_test, y_test):.4f}")
+    ```python
+    import lightgbm as lgb
 
-# Feature importance (split vs gain)
-print(f"Split importance: {lgb_model.feature_importances_}")
-```
+    lgb_model = lgb.LGBMClassifier(
+        n_estimators=200, learning_rate=0.1, max_depth=-1, num_leaves=31,
+        subsample=0.8, colsample_bytree=0.8, reg_alpha=0.1, reg_lambda=1.0,
+        random_state=42, verbose=-1
+    )
+    lgb_model.fit(X_train, y_train, eval_set=[(X_test, y_test)],
+                  callbacks=[lgb.early_stopping(20, verbose=False)])
+    print(f"LightGBM Accuracy: {lgb_model.score(X_test, y_test):.4f}")
 
-### From Scratch (Simplified)
+    # Feature importance (split vs gain)
+    print(f"Split importance: {lgb_model.feature_importances_}")
+    ```
 
-```python
-import numpy as np
-from sklearn.tree import DecisionTreeRegressor
+    ### From Scratch (Simplified)
 
-class GradientBoostingScratch:
-    def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3):
-        self.n_estimators = n_estimators
-        self.lr = learning_rate
-        self.max_depth = max_depth
+    ```python
+    import numpy as np
+    from sklearn.tree import DecisionTreeRegressor
 
-    def fit(self, X, y):
-        self.trees = []
-        # Initial prediction: log-odds for classification, mean for regression
-        self.init_pred = np.log(np.mean(y) / (1 - np.mean(y))) if set(y) == {0, 1} else np.mean(y)
-        F = np.full(len(y), self.init_pred)
+    class GradientBoostingScratch:
+        def __init__(self, n_estimators=100, learning_rate=0.1, max_depth=3):
+            self.n_estimators = n_estimators
+            self.lr = learning_rate
+            self.max_depth = max_depth
 
-        for _ in range(self.n_estimators):
-            # Pseudo-residuals for log-loss
-            p = 1 / (1 + np.exp(-F))
-            residuals = y - p
+        def fit(self, X, y):
+            self.trees = []
+            # Initial prediction: log-odds for classification, mean for regression
+            self.init_pred = np.log(np.mean(y) / (1 - np.mean(y))) if set(y) == {0, 1} else np.mean(y)
+            F = np.full(len(y), self.init_pred)
 
-            tree = DecisionTreeRegressor(max_depth=self.max_depth)
-            tree.fit(X, residuals)
-            self.trees.append(tree)
+            for _ in range(self.n_estimators):
+                # Pseudo-residuals for log-loss
+                p = 1 / (1 + np.exp(-F))
+                residuals = y - p
 
-            F += self.lr * tree.predict(X)
+                tree = DecisionTreeRegressor(max_depth=self.max_depth)
+                tree.fit(X, residuals)
+                self.trees.append(tree)
 
-    def predict_proba(self, X):
-        F = np.full(len(X), self.init_pred)
-        for tree in self.trees:
-            F += self.lr * tree.predict(X)
-        return 1 / (1 + np.exp(-F))
+                F += self.lr * tree.predict(X)
 
-    def predict(self, X, threshold=0.5):
-        return (self.predict_proba(X) >= threshold).astype(int)
-```
+        def predict_proba(self, X):
+            F = np.full(len(X), self.init_pred)
+            for tree in self.trees:
+                F += self.lr * tree.predict(X)
+            return 1 / (1 + np.exp(-F))
+
+        def predict(self, X, threshold=0.5):
+            return (self.predict_proba(X) >= threshold).astype(int)
+    ```
 
 ## Interview Angle
 

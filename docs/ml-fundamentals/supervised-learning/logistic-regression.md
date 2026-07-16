@@ -96,102 +96,104 @@ graph LR
     D -->|No| F[Class 0]
 ```
 
-## Key Equations
+## Math & Code
 
-| Equation | Name | Variables |
-|----------|------|-----------|
-| $\sigma(z) = \frac{1}{1 + e^{-z}}$ | Sigmoid | $z$: linear score |
-| $\hat{p} = \sigma(\mathbf{w}^T\mathbf{x} + b)$ | Probability Output | $\mathbf{w}$: weights, $b$: bias |
-| $J = -\frac{1}{m}\sum[y\log\hat{p} + (1-y)\log(1-\hat{p})]$ | Binary Cross-Entropy | $m$: samples |
-| $\text{odds} = \frac{p}{1-p}$ | Odds | $p$: probability |
-| $\log\left(\frac{p}{1-p}\right) = \mathbf{w}^T\mathbf{x} + b$ | Log-Odds (Logit) | Logit is the link function |
+=== "Math"
 
-## Code Implementation
+    | Equation | Name | Variables |
+    |----------|------|-----------|
+    | $\sigma(z) = \frac{1}{1 + e^{-z}}$ | Sigmoid | $z$: linear score |
+    | $\hat{p} = \sigma(\mathbf{w}^T\mathbf{x} + b)$ | Probability Output | $\mathbf{w}$: weights, $b$: bias |
+    | $J = -\frac{1}{m}\sum[y\log\hat{p} + (1-y)\log(1-\hat{p})]$ | Binary Cross-Entropy | $m$: samples |
+    | $\text{odds} = \frac{p}{1-p}$ | Odds | $p$: probability |
+    | $\log\left(\frac{p}{1-p}\right) = \mathbf{w}^T\mathbf{x} + b$ | Log-Odds (Logit) | Logit is the link function |
 
-### Scikit-Learn
+=== "Code"
 
-```python
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, classification_report, roc_auc_score
-from sklearn.datasets import make_classification
-import numpy as np
+    ### Scikit-Learn
 
-# Generate binary classification data
-X, y = make_classification(n_samples=1000, n_features=10, n_informative=5,
-                           n_classes=2, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+    ```python
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import train_test_split
+    from sklearn.metrics import accuracy_score, classification_report, roc_auc_score
+    from sklearn.datasets import make_classification
+    import numpy as np
 
-# Binary Logistic Regression
-model = LogisticRegression(C=1.0, penalty='l2', solver='lbfgs', max_iter=1000)
-model.fit(X_train, y_train)
+    # Generate binary classification data
+    X, y = make_classification(n_samples=1000, n_features=10, n_informative=5,
+                               n_classes=2, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
 
-y_pred = model.predict(X_test)
-y_prob = model.predict_proba(X_test)[:, 1]
+    # Binary Logistic Regression
+    model = LogisticRegression(C=1.0, penalty='l2', solver='lbfgs', max_iter=1000)
+    model.fit(X_train, y_train)
 
-print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
-print(f"ROC-AUC: {roc_auc_score(y_test, y_prob):.4f}")
-print(f"Coefficients: {model.coef_}")
-print(f"Intercept: {model.intercept_}")
+    y_pred = model.predict(X_test)
+    y_prob = model.predict_proba(X_test)[:, 1]
 
-# Multi-class (Softmax)
-X_multi, y_multi = make_classification(n_samples=1000, n_features=10,
-                                        n_informative=5, n_classes=3, n_clusters_per_class=1)
-multi_model = LogisticRegression(multi_class='multinomial', solver='lbfgs', max_iter=1000)
-multi_model.fit(X_multi, y_multi)
-print(f"Multi-class accuracy: {multi_model.score(X_multi, y_multi):.4f}")
-```
+    print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
+    print(f"ROC-AUC: {roc_auc_score(y_test, y_prob):.4f}")
+    print(f"Coefficients: {model.coef_}")
+    print(f"Intercept: {model.intercept_}")
 
-### From Scratch
+    # Multi-class (Softmax)
+    X_multi, y_multi = make_classification(n_samples=1000, n_features=10,
+                                            n_informative=5, n_classes=3, n_clusters_per_class=1)
+    multi_model = LogisticRegression(multi_class='multinomial', solver='lbfgs', max_iter=1000)
+    multi_model.fit(X_multi, y_multi)
+    print(f"Multi-class accuracy: {multi_model.score(X_multi, y_multi):.4f}")
+    ```
 
-```python
-import numpy as np
+    ### From Scratch
 
-class LogisticRegressionScratch:
-    def __init__(self, lr=0.01, n_iters=1000, reg=None, alpha=0.01):
-        self.lr = lr
-        self.n_iters = n_iters
-        self.reg = reg
-        self.alpha = alpha
+    ```python
+    import numpy as np
 
-    def _sigmoid(self, z):
-        return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+    class LogisticRegressionScratch:
+        def __init__(self, lr=0.01, n_iters=1000, reg=None, alpha=0.01):
+            self.lr = lr
+            self.n_iters = n_iters
+            self.reg = reg
+            self.alpha = alpha
 
-    def fit(self, X, y):
-        m, n = X.shape
-        self.w = np.zeros(n)
-        self.b = 0
+        def _sigmoid(self, z):
+            return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
 
-        for _ in range(self.n_iters):
-            z = X @ self.w + self.b
-            p = self._sigmoid(z)
-            error = p - y
+        def fit(self, X, y):
+            m, n = X.shape
+            self.w = np.zeros(n)
+            self.b = 0
 
-            dw = (1 / m) * (X.T @ error)
-            db = (1 / m) * np.sum(error)
+            for _ in range(self.n_iters):
+                z = X @ self.w + self.b
+                p = self._sigmoid(z)
+                error = p - y
 
-            if self.reg == 'l2':
-                dw += (self.alpha / m) * self.w
-            elif self.reg == 'l1':
-                dw += (self.alpha / m) * np.sign(self.w)
+                dw = (1 / m) * (X.T @ error)
+                db = (1 / m) * np.sum(error)
 
-            self.w -= self.lr * dw
-            self.b -= self.lr * db
+                if self.reg == 'l2':
+                    dw += (self.alpha / m) * self.w
+                elif self.reg == 'l1':
+                    dw += (self.alpha / m) * np.sign(self.w)
 
-    def predict_proba(self, X):
-        return self._sigmoid(X @ self.w + self.b)
+                self.w -= self.lr * dw
+                self.b -= self.lr * db
 
-    def predict(self, X, threshold=0.5):
-        return (self.predict_proba(X) >= threshold).astype(int)
+        def predict_proba(self, X):
+            return self._sigmoid(X @ self.w + self.b)
 
-    def score(self, X, y):
-        return np.mean(self.predict(X) == y)
+        def predict(self, X, threshold=0.5):
+            return (self.predict_proba(X) >= threshold).astype(int)
 
-# Usage
-model = LogisticRegressionScratch(lr=0.1, n_iters=2000)
-model.fit(X_train, y_train)
-print(f"Accuracy: {model.score(X_test, y_test):.4f}")
-```
+        def score(self, X, y):
+            return np.mean(self.predict(X) == y)
+
+    # Usage
+    model = LogisticRegressionScratch(lr=0.1, n_iters=2000)
+    model.fit(X_train, y_train)
+    print(f"Accuracy: {model.score(X_test, y_test):.4f}")
+    ```
 
 ## Interview Angle
 

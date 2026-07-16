@@ -118,145 +118,146 @@ graph LR
     G --> H[Predicted Class]
 ```
 
-## Key Equations
+## Math & Code
 
-| Equation | Name | Variables |
-|----------|------|-----------|
-| $P(C_k \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid C_k)P(C_k)}{P(\mathbf{x})}$ | Bayes' Theorem | $C_k$: class, $\mathbf{x}$: features |
-| $P(\mathbf{x} \mid C_k) = \prod_j P(x_j \mid C_k)$ | Independence Assumption | $x_j$: individual feature |
-| $\hat{y} = \arg\max_{C_k} \log P(C_k) + \sum_j \log P(x_j \mid C_k)$ | Log-Likelihood Decision | Avoids underflow |
-| $P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \alpha n}$ | Laplace Smoothing | $\alpha$: smoothing parameter, $n$: vocab size |
+=== "Math"
 
-## Code Implementation
+    | Equation | Name | Variables |
+    |----------|------|-----------|
+    | $P(C_k \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid C_k)P(C_k)}{P(\mathbf{x})}$ | Bayes' Theorem | $C_k$: class, $\mathbf{x}$: features |
+    | $P(\mathbf{x} \mid C_k) = \prod_j P(x_j \mid C_k)$ | Independence Assumption | $x_j$: individual feature |
+    | $\hat{y} = \arg\max_{C_k} \log P(C_k) + \sum_j \log P(x_j \mid C_k)$ | Log-Likelihood Decision | Avoids underflow |
+    | $P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \alpha n}$ | Laplace Smoothing | $\alpha$: smoothing parameter, $n$: vocab size |
 
-### Scikit-Learn
+=== "Code"
 
-```python
-from sklearn.naive_bayes import GaussianNB, MultinomialNB, BernoulliNB
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, classification_report
-from sklearn.datasets import make_classification
-import numpy as np
+    ### Scikit-Learn
 
-# --- Gaussian NB (continuous features) ---
-X, y = make_classification(n_samples=1000, n_features=10, n_informative=5,
-                           n_classes=2, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+    ```python
+    from sklearn.naive_bayes import GaussianNB, MultinomialNB, BernoulliNB
+    from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+    from sklearn.model_selection import train_test_split
+    from sklearn.metrics import accuracy_score, classification_report
+    from sklearn.datasets import make_classification
+    import numpy as np
 
-gnb = GaussianNB()
-gnb.fit(X_train, y_train)
-print(f"Gaussian NB Accuracy: {gnb.score(X_test, y_test):.4f}")
-print(f"Class priors: {gnb.class_prior_}")
-print(f"Means per class:\n{gnb.theta_}")
+    # --- Gaussian NB (continuous features) ---
+    X, y = make_classification(n_samples=1000, n_features=10, n_informative=5,
+                               n_classes=2, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
 
-# --- Multinomial NB (text classification) ---
-texts = [
-    "buy cheap viagra now", "limited time offer click here",
-    "meeting tomorrow at 3pm", "project deadline next week",
-    "free money click here", "earn cash fast",
-    "team lunch on friday", "quarterly review attached",
-]
-labels = [1, 1, 0, 0, 1, 1, 0, 0]  # 1=spam, 0=not spam
+    gnb = GaussianNB()
+    gnb.fit(X_train, y_train)
+    print(f"Gaussian NB Accuracy: {gnb.score(X_test, y_test):.4f}")
+    print(f"Class priors: {gnb.class_prior_}")
+    print(f"Means per class:\n{gnb.theta_}")
 
-vectorizer = CountVectorizer()
-X_text = vectorizer.fit_transform(texts)
+    # --- Multinomial NB (text classification) ---
+    texts = [
+        "buy cheap viagra now", "limited time offer click here",
+        "meeting tomorrow at 3pm", "project deadline next week",
+        "free money click here", "earn cash fast",
+        "team lunch on friday", "quarterly review attached",
+    ]
+    labels = [1, 1, 0, 0, 1, 1, 0, 0]  # 1=spam, 0=not spam
 
-mnb = MultinomialNB(alpha=1.0)  # Laplace smoothing
-mnb.fit(X_text, labels)
-test_emails = ["free cash offer", "meeting with team"]
-test_vec = vectorizer.transform(test_emails)
-print(f"Predictions: {mnb.predict(test_vec)}")
-print(f"Probabilities:\n{mnb.predict_proba(test_vec)}")
+    vectorizer = CountVectorizer()
+    X_text = vectorizer.fit_transform(texts)
 
-# --- Bernoulli NB (binary features) ---
-bnb = BernoulliNB(alpha=1.0)
-bnb.fit(X_text.sign(), labels)  # binary presence
-print(f"Bernoulli NB predictions: {bnb.predict(test_vec.sign())}")
-```
+    mnb = MultinomialNB(alpha=1.0)  # Laplace smoothing
+    mnb.fit(X_text, labels)
+    test_emails = ["free cash offer", "meeting with team"]
+    test_vec = vectorizer.transform(test_emails)
+    print(f"Predictions: {mnb.predict(test_vec)}")
+    print(f"Probabilities:\n{mnb.predict_proba(test_vec)}")
 
-### From Scratch
+    # --- Bernoulli NB (binary features) ---
+    bnb = BernoulliNB(alpha=1.0)
+    bnb.fit(X_text.sign(), labels)  # binary presence
+    print(f"Bernoulli NB predictions: {bnb.predict(test_vec.sign())}")
+    ```
 
-```python
-import numpy as np
+    ### From Scratch
 
-class GaussianNBScratch:
-    def fit(self, X, y):
-        self.classes = np.unique(y)
-        self.priors = {}
-        self.mean = {}
-        self.var = {}
+    ```python
+    import numpy as np
 
-        for c in self.classes:
-            X_c = X[y == c]
-            self.priors[c] = len(X_c) / len(X)
-            self.mean[c] = X_c.mean(axis=0)
-            self.var[c] = X_c.var(axis=0) + 1e-9  # smoothing
+    class GaussianNBScratch:
+        def fit(self, X, y):
+            self.classes = np.unique(y)
+            self.priors = {}
+            self.mean = {}
+            self.var = {}
 
-    def _log_likelihood(self, x, c):
-        return -0.5 * np.sum(np.log(2 * np.pi * self.var[c]) +
-                             (x - self.mean[c]) ** 2 / self.var[c])
-
-    def predict(self, X):
-        predictions = []
-        for x in X:
-            log_posteriors = {}
             for c in self.classes:
-                log_posteriors[c] = np.log(self.priors[c]) + self._log_likelihood(x, c)
-            predictions.append(max(log_posteriors, key=log_posteriors.get))
-        return np.array(predictions)
+                X_c = X[y == c]
+                self.priors[c] = len(X_c) / len(X)
+                self.mean[c] = X_c.mean(axis=0)
+                self.var[c] = X_c.var(axis=0) + 1e-9  # smoothing
 
-    def predict_proba(self, X):
-        probas = []
-        for x in X:
-            log_posts = {}
+        def _log_likelihood(self, x, c):
+            return -0.5 * np.sum(np.log(2 * np.pi * self.var[c]) +
+                                 (x - self.mean[c]) ** 2 / self.var[c])
+
+        def predict(self, X):
+            predictions = []
+            for x in X:
+                log_posteriors = {}
+                for c in self.classes:
+                    log_posteriors[c] = np.log(self.priors[c]) + self._log_likelihood(x, c)
+                predictions.append(max(log_posteriors, key=log_posteriors.get))
+            return np.array(predictions)
+
+        def predict_proba(self, X):
+            probas = []
+            for x in X:
+                log_posts = {}
+                for c in self.classes:
+                    log_posts[c] = np.log(self.priors[c]) + self._log_likelihood(x, c)
+                # Convert to probabilities via softmax
+                max_log = max(log_posts.values())
+                exp_posts = {c: np.exp(lp - max_log) for c, lp in log_posts.items()}
+                total = sum(exp_posts.values())
+                probas.append([exp_posts[c] / total for c in self.classes])
+            return np.array(probas)
+
+    class MultinomialNBScratch:
+        def __init__(self, alpha=1.0):
+            self.alpha = alpha
+
+        def fit(self, X, y):
+            self.classes = np.unique(y)
+            self.class_count = {}
+            self.feature_count = {}
+            self.priors = {}
+
             for c in self.classes:
-                log_posts[c] = np.log(self.priors[c]) + self._log_likelihood(x, c)
-            # Convert to probabilities via softmax
-            max_log = max(log_posts.values())
-            exp_posts = {c: np.exp(lp - max_log) for c, lp in log_posts.items()}
-            total = sum(exp_posts.values())
-            probas.append([exp_posts[c] / total for c in self.classes])
-        return np.array(probas)
+                X_c = X[y == c]
+                self.class_count[c] = X_c.sum(axis=0)
+                self.feature_count[c] = self.class_count[c].sum()
+                self.priors[c] = len(X_c) / len(X)
 
+            self.vocab_size = X.shape[1]
 
-class MultinomialNBScratch:
-    def __init__(self, alpha=1.0):
-        self.alpha = alpha
+        def _log_likelihood(self, x, c):
+            numerator = self.class_count[c] + self.alpha
+            denominator = self.feature_count[c] + self.alpha * self.vocab_size
+            return np.sum(x * np.log(numerator / denominator))
 
-    def fit(self, X, y):
-        self.classes = np.unique(y)
-        self.class_count = {}
-        self.feature_count = {}
-        self.priors = {}
+        def predict(self, X):
+            predictions = []
+            for x in X:
+                log_posts = {}
+                for c in self.classes:
+                    log_posts[c] = np.log(self.priors[c]) + self._log_likelihood(x, c)
+                predictions.append(max(log_posts, key=log_posts.get))
+            return np.array(predictions)
 
-        for c in self.classes:
-            X_c = X[y == c]
-            self.class_count[c] = X_c.sum(axis=0)
-            self.feature_count[c] = self.class_count[c].sum()
-            self.priors[c] = len(X_c) / len(X)
-
-        self.vocab_size = X.shape[1]
-
-    def _log_likelihood(self, x, c):
-        numerator = self.class_count[c] + self.alpha
-        denominator = self.feature_count[c] + self.alpha * self.vocab_size
-        return np.sum(x * np.log(numerator / denominator))
-
-    def predict(self, X):
-        predictions = []
-        for x in X:
-            log_posts = {}
-            for c in self.classes:
-                log_posts[c] = np.log(self.priors[c]) + self._log_likelihood(x, c)
-            predictions.append(max(log_posts, key=log_posts.get))
-        return np.array(predictions)
-
-# Usage
-gnb_scratch = GaussianNBScratch()
-gnb_scratch.fit(X_train, y_train)
-print(f"Gaussian NB (scratch) Accuracy: {np.mean(gnb_scratch.predict(X_test) == y_test):.4f}")
-```
+    # Usage
+    gnb_scratch = GaussianNBScratch()
+    gnb_scratch.fit(X_train, y_train)
+    print(f"Gaussian NB (scratch) Accuracy: {np.mean(gnb_scratch.predict(X_test) == y_test):.4f}")
+    ```
 
 ## Interview Angle
 
