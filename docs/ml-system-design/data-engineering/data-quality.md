@@ -25,6 +25,45 @@ No amount of architecture tuning compensates for bad data. Data quality is the s
 
 ---
 
+```mermaid
+erDiagram
+    DATASET ||--o{ EXPECTATION : has
+    EXPECTATION ||--|| VALIDATION_RUN : produces
+    VALIDATION_RUN ||--o{ RESULT : contains
+    RESULT ||--|| ACTION : triggers
+    DATASET {
+        string id PK
+        string name
+        string source
+        int row_count
+    }
+    EXPECTATION {
+        string id PK
+        string dataset_id FK
+        string type
+        string column
+        any expected_value
+    }
+    VALIDATION_RUN {
+        string id PK
+        timestamp run_at
+        string status
+    }
+    RESULT {
+        string id PK
+        string run_id FK
+        string expectation_id FK
+        bool passed
+        float observed_value
+    }
+    ACTION {
+        string id PK
+        string result_id FK
+        string action_type
+        string description
+    }
+```
+
 ## How It Works
 
 ### The Dimensions of Data Quality

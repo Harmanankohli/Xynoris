@@ -25,6 +25,50 @@ Building an LLM app is like building a house: you start with a sketch (prototype
 
 ---
 
+```mermaid
+classDiagram
+    class DiscoveryPhase {
+        +string prototype_prompt
+        +List~string~ use_cases
+        +validate_feasibility()
+    }
+    class EvalPhase {
+        +Dataset golden_set
+        +Dataset edge_cases
+        +Scoring rubric
+        +evaluate()
+    }
+    class HardeningPhase {
+        +Guardrails guardrails
+        +FallbackHandlers fallbacks
+        +PerformanceTest perf
+        +stress_test()
+    }
+    class DeploymentPhase {
+        +string model_provider
+        +string serving_endpoint
+        +MonitoringConfig monitoring
+        +deploy()
+    }
+    class MonitoringPhase {
+        +Metrics latency
+        +Metrics cost
+        +Metrics quality
+        +alert_on_drift()
+    }
+    class IterationPhase {
+        +FeedbackLoop feedback
+        +ABTest experiment
+        +update_prompt()
+    }
+    DiscoveryPhase --> EvalPhase : transitions_to
+    EvalPhase --> HardeningPhase : transitions_to
+    HardeningPhase --> DeploymentPhase : transitions_to
+    DeploymentPhase --> MonitoringPhase : transitions_to
+    MonitoringPhase --> IterationPhase : transitions_to
+    IterationPhase --> EvalPhase : loops_back
+```
+
 ## How It Works
 
 ### The Six Phases

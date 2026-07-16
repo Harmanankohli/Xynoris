@@ -20,6 +20,42 @@ In production, every LLM response feeds into code — a database insert, an API 
 
 ---
 
+```mermaid
+classDiagram
+    class OutputSchema {
+        +string name
+        +List~Field~ fields
+        +validate(json)
+    }
+    class Field {
+        +string name
+        +FieldType type
+        +bool required
+        +any default
+        +validate(value)
+    }
+    class JSONMode {
+        +string provider
+        +str guarantee_level
+        +generate(schema)
+    }
+    class ConstrainedDecoding {
+        +Grammar grammar
+        +Tokenizer tokenizer
+        +mask_invalid_tokens()
+    }
+    class StructuredOutput {
+        +OutputSchema schema
+        +JSONMode mode
+        +ConstrainedDecoding decoder
+        +parse(response)
+    }
+    StructuredOutput "1" --> "1" OutputSchema
+    OutputSchema "1" --> "*" Field : contains
+    StructuredOutput "1" --> "1" JSONMode
+    StructuredOutput "1" --> "1" ConstrainedDecoding
+```
+
 ## How It Works
 
 ### 1. Prompt-Level Approaches

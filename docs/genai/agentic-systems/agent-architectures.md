@@ -35,6 +35,51 @@ Think of different ways to run a kitchen:
 
 ---
 
+```mermaid
+classDiagram
+    class Agent {
+        +string name
+        +List~Tool~ tools
+        +Memory memory
+        +act()
+        +observe()
+        +reflect()
+    }
+    class ReActAgent {
+        +interleave_reasoning()
+        +execute_action()
+        +process_observation()
+    }
+    class PlanExecuteAgent {
+        +decompose_plan()
+        +execute_step()
+        +verify_completion()
+    }
+    class SupervisorAgent {
+        +List~Agent~ sub_agents
+        +delegate_task()
+        +aggregate_results()
+        +handle_failure()
+    }
+    class DeepAgent {
+        +int max_iterations
+        +self_critique()
+        +explore_alternatives()
+        +converge()
+    }
+    class Tool {
+        +string name
+        +string description
+        +call(params)
+    }
+    Agent <|-- ReActAgent
+    Agent <|-- PlanExecuteAgent
+    Agent <|-- SupervisorAgent
+    Agent <|-- DeepAgent
+    Agent "1" --> "*" Tool : uses
+    SupervisorAgent "1" --> "*" Agent : manages
+```
+
 ## How It Works
 
 ### 1. ReAct (Reasoning + Acting)

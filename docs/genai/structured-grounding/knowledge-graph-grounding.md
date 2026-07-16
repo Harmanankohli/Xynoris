@@ -29,6 +29,31 @@ The graph is the pinboard. Entities are the photos. Relationships are the string
 
 ---
 
+```mermaid
+erDiagram
+    ENTITY ||--o{ RELATIONSHIP : participates
+    RELATIONSHIP ||--|| ENTITY : connects_to
+    RELATIONSHIP ||--o{ PROPERTY : has
+    ENTITY {
+        string id PK
+        string label
+        string type
+    }
+    RELATIONSHIP {
+        string id PK
+        string subject_id FK
+        string predicate
+        string object_id FK
+        float weight
+    }
+    PROPERTY {
+        string id PK
+        string relation_id FK
+        string key
+        string value
+    }
+```
+
 ## How It Works
 
 ### 1. Knowledge Graph Structure

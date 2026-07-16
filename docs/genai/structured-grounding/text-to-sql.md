@@ -29,6 +29,39 @@ The schema is the filing system. The LLM is the translator. The database is the 
 
 ---
 
+```mermaid
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : listed_in
+    CUSTOMER {
+        int customer_id PK
+        string name
+        string email
+        date signup_date
+    }
+    ORDER {
+        int order_id PK
+        int customer_id FK
+        date order_date
+        decimal total_amount
+        string status
+    }
+    ORDER_ITEM {
+        int item_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal unit_price
+    }
+    PRODUCT {
+        int product_id PK
+        string name
+        string category
+        decimal price
+    }
+```
+
 ## How It Works
 
 ### 1. Schema Representation
