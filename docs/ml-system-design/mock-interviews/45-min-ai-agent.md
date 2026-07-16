@@ -641,6 +641,47 @@ We'd track CSAT and resolution rate. If CSAT drops, we'd investigate. We'd do A/
 
 7. **Compliance is not optional**: PCI-DSS, GDPR, and AI disclosure requirements must be built in from the start, not added as an afterthought.
 
-## Knowledge Check
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    E-commerce platform with 50M+ customers, 100K+ support tickets/day (chat, email, phone). Target 60 %+ autonomous resolution rate; CSAT must not drop below human-agent baseline (4.2/5). Agent can take actions autonomously: refunds up to $100, order updates, shipping changes. Escalation triggers: customer requests human, issue out of scope, 3 failed turns, very negative sentiment, action exceeds authority, low confidence. Latency: first token <2s, full response <5s for chat. PCI-DSS, GDPR compliance required. AI disclosure mandatory.
+
+??? example "Step 2: Metrics"
+
+    **Effectiveness:** autonomous resolution rate (>60 %), containment rate (>75 %), first-contact resolution (>70 %), action success rate (>98 %). **Quality:** CSAT (≥4.2), customer effort score, response accuracy (>95 %), tone appropriateness (>95 %). **Efficiency:** avg resolution time (<5 min chat), avg turns to resolution (<5), cost per resolution (<$0.50), human agent deflection (>50 %). **Safety:** hallucination rate (<1 %), appropriate escalation rate (>80 %), inappropriate refund rate (<0.5 %), PII leakage (zero tolerance). Business: support cost reduction, customer retention impact, agent productivity (tickets/human/day).
+
+??? example "Step 3: Data & Features"
+
+    **Knowledge base:** 10K+ articles across FAQs (5K), policies (2K), product info (2K), troubleshooting (1K). Indexed via vector (semantic) + keyword (Elasticsearch) + category. **Training data:** 1M+ historical support conversations → quality filter (remove low-CSAT and PII) → intent/action annotation → multi-turn chunking → fine-tuning dataset. **Customer data:** order history, previous interactions, account details. **Action APIs:** refund, cancel, update, escalate. Access control: agent only sees data relevant to current issue; PCI-DSS compliance for payment data.
+
+??? example "Step 4: Agent Architecture"
+
+    ```mermaid
+    graph LR
+        A[Customer Message] --> B[Conversation Manager]
+        B --> C[Intent Classifier]
+        B --> D[Context Assembler]
+        D --> E[Knowledge Retrieval<br/>RAG]
+        D --> F[Customer Data<br/>API]
+        C --> G[Agent Core<br/>LLM]
+        E --> G
+        F --> G
+        G --> H{Decision}
+        H -->|Answer| I[Response Generator]
+        H -->|Act| J[Action Executor]
+        H -->|Escalate| K[Human Handoff]
+        J --> L[Guardrails<br/>Validation + Duplicate Check]
+        L --> M[API Call]
+        M --> I
+        K --> N[Conversation Summary]
+        N --> O[Human Agent Queue]
+    ```
+
+    **LLM Core:** fine-tuned Llama-3-70B (self-hosted for data security) with chain-of-thought reasoning. System prompt enforces empathy, factuality, and escalation rules. **Tool Use:** 5 tools — lookup_order, issue_refund (requires approval if >$100), update_shipping, search_knowledge, escalate_to_human. Each tool call has parameter validation, duplicate detection, and audit logging. **Memory:** conversation buffer (last 10 turns), customer memory (order history retrieved per session), knowledge memory (RAG-retrieved per query), action memory (per-session). **Guardrails — pre-action:** validate action type/params/duplicates/identity, log for audit. **Guardrails — post-response:** hallucination check (NLI-based), PII check, tone check, accuracy check. **Escalation:** generate summary → route to appropriate queue (billing/technical/complaints) → transfer full context.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Architecture: WebSocket Gateway (chat) + Email Processor + Phone (STT → agent → TTS) → Conversation Service → Session Manager → Context Assembler (customer API + knowledge retrieval: ~200ms) → LLM inference (first token: ~500ms, full response: 2–3s) → tool execution (~300ms) → guardrail check (~100ms) → total first token ~800ms, full response ~3–4s. **Scaling:** 5K concurrent conversations, ~200 LLM QPS, GPU cluster with auto-scaling. **Fallback:** switch to smaller backup model (Llama-8B) if primary down; route all to human agents if both down. **Monitoring:** resolution rate (drop >5 % alert), CSAT (<4.0 alert), escalation rate (spike >20 %), hallucination rate (>1 %), action failure rate (>2 %), cost per resolution (>$1.00), PII exposure (zero tolerance), conversation abandonment (>15 %). Continuous improvement: identify failures from low-CSAT/hallucinations → create targeted training examples → A/B test → deploy → monitor.
 
 <div class="quiz" data-questions='[{"question": "What is the key differentiator between a customer service AI agent and a simple chatbot?", "options": ["Agents use larger language models", "Agents take actions (issue refunds, update orders) via tool use with guardrails, not just answer questions", "Agents are always more accurate", "Agents don&#39;t need a knowledge base"], "correct": 1, "explanation": "The key differentiator is tool use — agents call APIs to issue refunds, update orders, and take actions. Each tool call has validation (parameter checking, duplicate detection, amount limits) and guardrails. A chatbot only answers questions; an agent gets things done."}, {"question": "What guardrails should validate every agent action before execution?", "options": ["Only check if the action is permitted", "Validate action type, verify parameters (order exists, amount within limits), check for duplicates, verify customer identity, and log for audit", "Only log the action for later review", "Let the LLM decide if the action is safe"], "correct": 1, "explanation": "Pre-action guardrails form a defense layer: (1) validate action type is permitted, (2) verify parameters are valid (order exists, amount < $100), (3) check for duplicates (has this refund already been issued?), (4) verify customer identity, (5) log for audit. Without these, agents are a liability."}, {"question": "When should an AI agent escalate to a human?", "options": ["Never — agents should handle everything", "Customer requests human, issue outside scope, agent fails after 3 turns, very negative sentiment, action exceeds authority, or agent confidence is low", "Only when the customer explicitly asks", "After every 10th interaction"], "correct": 1, "explanation": "Escalation triggers include: (1) explicit human request, (2) out-of-scope issues (legal, security), (3) failed resolution after 3 turns, (4) very negative sentiment, (5) actions exceeding authority (refund > $100), (6) low confidence. The handoff must include full conversation context."}, {"question": "What is the layered defense against hallucination in customer service agents?", "options": ["Only prompt engineering", "Prompt engineering (no hallucination instruction) + context-only instruction + faithfulness verification + confidence scoring + citation verification", "Only using a more powerful model", "Relying on the knowledge base alone"], "correct": 1, "explanation": "Layered defense: (1) system prompt instructs no hallucination, (2) context-only instruction (don&#39;t use parametric knowledge), (3) post-generation faithfulness check against knowledge base, (4) confidence scoring with refusal threshold, (5) citation verification. No single layer is sufficient."}, {"question": "What is the expected autonomous resolution rate target for an AI customer service agent?", "options": ["100% of all tickets", "60%+ autonomous resolution with CSAT not dropping below human baseline of 4.2", "20% — most tickets need humans", "90% — only edge cases need humans"], "correct": 1, "explanation": "The target is 60%+ autonomous resolution while maintaining customer satisfaction at or above the human baseline (4.2/5 CSAT). This means the agent handles 60K of 100K daily tickets, reducing human agent load by 60% while maintaining quality. Over-automating hurts CSAT."}]'></div>

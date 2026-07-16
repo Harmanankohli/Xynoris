@@ -586,6 +586,42 @@ We'd run A/B tests comparing the new model to the old one. If CTR and conversion
 
 7. **Cache aggressively**: Head queries are highly cacheable. At 50K QPS, caching can absorb 30%+ of traffic and significantly reduce infrastructure costs.
 
-## Knowledge Check
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    E-commerce platform with 500M+ products, 200M MAU, 1B+ search queries/day (12K QPS avg, 50K peak). P99 latency <200ms. Query types: navigational (brand-specific), product (specific intent), attribute (filtered), informational (research). Personalization based on user purchase history and session context. Sponsored results at positions 1, 4, 8. New products appear within 15 minutes. Semantic understanding required beyond BM25.
+
+??? example "Step 2: Metrics"
+
+    **Offline ranking:** NDCG@10, MRR, Precision@K, Recall@K. **Online:** CTR (position-debiased via IPW), add-to-cart rate, purchase rate, search abandonment (<30 %), zero-result rate (<1 %). **Business:** revenue per search, long-tail coverage, seller satisfaction. Position bias addressed via inverse propensity weighting and interleaving experiments. Segment-level evaluation: head vs tail queries, navigational vs product vs informational, new vs returning users.
+
+??? example "Step 3: Data & Features"
+
+    1B queries/day, ~5B click events/day, ~50M purchase events/day. Product catalog: 500M products with title, description, attributes, category, price, reviews, seller rating. **Label generation:** signal hierarchy — purchase > add-to-cart > long dwell (>30s) > click > impression (no click). Position-debiased via IPW. Human judgments on 4-point scale for evaluation. **Query features:** tokens, length, intent (navigational/product/attribute/informational), popularity (log-scaled), predicted category, brand, is_spell_corrected, is_refined. **Product features:** BM25, embedding similarity, rating, review_count, sales_velocity, price_normalized, seller_rating, is_prime, image_quality, product_age. **Cross features:** historical CTR (debiased), category/brand/attribute match, price_match, semantic_similarity. **User features:** purchase_history (category/brand), price_sensitivity, brand_loyalty, session_context, device, location.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User Query] --> B[Query Understanding<br/>Spell + Expansion + Intent]
+        B --> C[BM25<br/>Elasticsearch]
+        B --> D[Dense Retrieval<br/>Bi-Encoder ANN]
+        C --> E[RRF Merge]
+        D --> E
+        E --> F[1000 Candidates]
+        F --> G[Pre-Ranking<br/>Lightweight GBDT]
+        G --> H[200 Candidates]
+        H --> I[LambdaMART<br/>2000 trees, 200 features]
+        I --> J[Neural Re-Ranker<br/>Top-50 Cross-Encoder]
+        J --> K[Re-Ranking<br/>Sponsored + Diversity]
+        K --> L[Top 40 Results]
+    ```
+
+    **Stage 1 — Query Understanding:** spell correction (edit distance + context-aware), synonym expansion, intent classification (~5ms). **Stage 2 — Retrieval:** BM25 (Elasticsearch, top-500) + dense bi-encoder ANN (E5-Large/BGE-Large, ScaNN 512 shards, top-500). RRF fusion → top-1000 (~20ms). **Stage 3 — Pre-Ranking:** lightweight GBDT on ~50 features; filters to top-200 (~10ms). **Stage 4 — Ranking:** LambdaMART (2000 trees, depth 8, 200+ features). Pairwise loss directly optimizes NDCG via LambdaRank gradient. Fast (~1ms for 200 candidates). Optionally: cross-encoder (BERT-style) on top-50 for semantic precision (~20ms). **Stage 5 — Re-Ranking:** insert sponsored at positions 1/4/8, diversity (multi-brand), freshness boost, business rules (~5ms). Total: ~75ms (within 200ms budget).
+
+??? example "Step 5: Serving & Monitoring"
+
+    Pipeline: query understanding (~5ms) → BM25 (10ms) + ANN (10ms) → RRF fusion (~2ms) → feature assembly from Redis (~5ms) → pre-ranking (~10ms) → LambdaMART scoring (~30ms) → neural re-ranker (~20ms) → re-ranking (~5ms) → total ~75ms p50, ~150ms p99. **Cache:** query results for head queries (15min TTL, ~30 % hit rate), query embeddings (1h, ~50 %), user features (5min, ~80 %), product metadata (1h, ~90 %). **Graceful degradation:** ANN down → BM25 only; ranker down → pre-ranking scores; feature store down → defaults; everything down → raw BM25 results. **Monitoring:** zero-result rate (<1 % alert), search abandonment (<30 %), position-weighted CTR (drop >10 % WoW), long-tail coverage, per-stage latency (p99 >200ms alert), feature freshness, model staleness (>3 days alert). Temporal train/test split. Interleaving for fast ranking comparisons. A/B with gradual rollout and automated rollback.
 
 <div class="quiz" data-questions='[{"question": "Why is position bias a problem for training search ranking models?", "options": ["Position bias doesn&#39;t affect search", "Items in position 1 get clicked more regardless of relevance — using raw clicks as labels teaches the model to reinforce position rather than true relevance", "Position bias only affects ads", "Position bias is too small to matter"], "correct": 1, "explanation": "Position bias means CTR is driven by position, not just relevance. Items in position 1 get clicked more regardless of quality. Using raw clicks as labels creates a feedback loop. Inverse propensity weighting (weight clicks by 1/P(examine position)) debiases training labels."}, {"question": "What is the four-stage pipeline for e-commerce search ranking?", "options": ["BM25 → return results", "Query understanding → retrieval (BM25 + semantic) → pre-ranking (lightweight filter) → ranking (full model) → re-ranking (business rules)", "Single neural model scoring all products", "Random sampling with A/B testing"], "correct": 1, "explanation": "Each stage trades latency for model complexity: query understanding (~5ms, spell correction, intent), retrieval (~20ms, BM25 + ANN → 1000 candidates), pre-ranking (~10ms, lightweight GBDT → 200), ranking (~30ms, LambdaMART), re-ranking (~5ms, sponsored, diversity, business rules). Total ~75ms."}, {"question": "What is Reciprocal Rank Fusion (RRF) and why is it used in search retrieval?", "options": ["A ranking algorithm that replaces BM25", "A method to merge ranked lists from multiple retrieval paths (BM25 + semantic) by combining reciprocal ranks — neither method alone is sufficient", "A caching strategy for search results", "A way to rank products by price"], "correct": 1, "explanation": "RRF merges ranked lists by computing RRF_score(d) = Σ 1/(k + rank_i(d)) for each retrieval path. This combines BM25 (exact keyword matches) and semantic search (conceptual matches) without requiring score normalization between different retrieval methods."}, {"question": "Why should head and tail queries be evaluated separately in search?", "options": ["They shouldn&#39;t — aggregate metrics are sufficient", "Aggregate metrics hide regressions in specific segments — head queries are easy and high-volume, tail queries are harder and often more important for specific user intent", "Tail queries don&#39;t matter for business", "Head queries are the only ones that matter"], "correct": 1, "explanation": "Aggregate NDCG can hide poor performance on tail queries. Head queries (\\\"Nike shoes\\\") are easy and high-volume. Tail queries (\\\"waterproof trail running shoes size 10\") are harder but represent specific purchase intent. Report NDCG separately for each segment to catch regressions."}, {"question": "What is interleaving and why is it faster than A/B testing for search ranking comparison?", "options": ["Interleaving is a type of caching", "Interleaving mixes results from two rankers in the same SERP and measures relative clicks — it converges 10x faster than A/B tests because each user directly compares both rankers", "Interleaving is a preprocessing step", "Interleaving replaces the need for metrics"], "correct": 1, "explanation": "Interleaving presents results from both rankers in a single search page. Users implicitly compare by clicking. Since each user sees both rankers, per-user variance is eliminated, converging 10x faster than A/B tests where each user only sees one ranker."}]'></div>
