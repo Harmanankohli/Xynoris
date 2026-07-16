@@ -16,6 +16,17 @@ Safe Superintelligence Inc. (SSI) and Thinking Machines Lab represent the most s
 ???+ eli5 "🧸 Explain Like I'm 5"
     SSI and Thinking Machines are tiny, secret AI labs with no public products — they're pure research missions. Getting in is less like applying for a job and more like being invited into an exclusive club: almost every hire comes from a personal referral, and the founders interview you themselves. The best preparation is having a track record that speaks for itself before you even apply.
 
+## Interview Pipeline
+
+```mermaid
+flowchart LR
+    Referral["Referral/Invite"] --> Loop["Founder Interviews"]
+    Loop --> Research["Research Depth"]
+    Loop --> Coding["Technical"]
+    Loop --> Mission["Mission Alignment"]
+    Loop --> Offer["Offer"]
+```
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

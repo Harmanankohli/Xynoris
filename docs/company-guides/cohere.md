@@ -14,6 +14,17 @@ Cohere is an enterprise-focused LLM lab headquartered in Toronto, building the C
 ???+ eli5 "🧸 Explain Like I'm 5"
     Cohere sells LLMs to businesses that can't send sensitive data to a cloud API — banks, hospitals, governments. Their engineers need to understand transformers at the tensor level, not just call an API. Think of it as the difference between driving a car and knowing how to rebuild the engine: Cohere interviews test the latter, asking you to implement attention mechanisms and explain architectural tradeoffs from first principles.
 
+## Interview Pipeline
+
+```mermaid
+flowchart LR
+    Apply["Apply"] --> Screen["Screen"]
+    Screen --> Coding["PyTorch Coding"]
+    Coding --> ML["ML Architecture"]
+    ML --> System["System Design"]
+    System --> Offer["Offer"]
+```
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

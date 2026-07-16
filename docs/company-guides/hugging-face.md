@@ -14,6 +14,21 @@ Hugging Face is the open-source ML platform behind the Transformers library, the
 ???+ eli5 "🧸 Explain Like I'm 5"
     Hugging Face is GitHub for AI models — you upload a trained model, anyone in the world can download and use it. Their team is fully remote and async, so they hire people who communicate well in writing and contribute publicly. Unlike other companies that hide their work, HF actually looks at your GitHub and Hub profile before they even schedule a call: your public contributions are your resume.
 
+## Interview Pipeline
+
+```mermaid
+flowchart LR
+    Apply["Apply"] --> OSS["OSS Footprint Review"]
+    OSS --> Screen["Screen"]
+    Screen --> Async["Async Technical"]
+    Async --> Loop["Virtual Onsite"]
+    Loop --> Coding["Coding"]
+    Loop --> OSS2["OSS Contribution"]
+
+    Loop --> Culture["Culture Fit"]
+    Loop --> Offer["Offer"]
+```
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |

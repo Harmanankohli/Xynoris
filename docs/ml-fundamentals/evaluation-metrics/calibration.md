@@ -301,6 +301,64 @@ Calibration questions test whether you understand that probabilities are not jus
 - Explore [Regression Metrics](regression-metrics.md)
 - See [Model Explainability & Debugging](../model-explainability.md)
 
+## Walkthrough
+
+???+ example "Step 1: Model predictions and binning"
+    
+    Random forest classifier on **500 test samples**. Collect predicted probabilities $\hat{p}$ and actual outcomes $y \in \{0, 1\}$.
+    
+    Divide [0, 1] into **10 bins** of width 0.1:
+    
+    | Bin | Range | Samples | Mean Predicted | Actual Fraction Positive |
+    |-----|-------|---------|---------------|------------------------|
+    | 1 | 0.0–0.1 | 48 | 0.04 | 0.06 |
+    | 2 | 0.1–0.2 | 52 | 0.15 | 0.12 |
+    | 3 | 0.2–0.3 | 55 | 0.25 | 0.20 |
+    | 4 | 0.3–0.4 | 50 | 0.35 | 0.38 |
+    | 5 | 0.4–0.5 | 47 | 0.45 | 0.51 |
+    | 6 | 0.5–0.6 | 53 | 0.55 | 0.60 |
+    | 7 | 0.6–0.7 | 49 | 0.64 | 0.71 |
+    | 8 | 0.7–0.8 | 51 | 0.74 | 0.82 |
+    | 9 | 0.8–0.9 | 48 | 0.86 | 0.79 |
+    | 10 | 0.9–1.0 | 47 | 0.94 | 0.91 |
+
+??? example "Step 2: Reliability diagram analysis"
+    
+    Plot each bin's mean predicted probability (x-axis) vs actual fraction positive (y-axis).
+    
+    Observations:
+    - Bins 0.4–0.7: Under-confident (predictions too low: 0.45 vs 0.51, 0.55 vs 0.60, 0.64 vs 0.71)
+    - Bin 0.7–0.8: Over-confident (0.74 vs 0.82 — model says 74% but actual is 82%)
+    - Bin 0.8–0.9: Over-confident (0.86 vs 0.79 — model says 86% but actual is 79%)
+    
+    Overall: model is **over-confident at high probabilities** — a common RF failure mode.
+
+??? example "Step 3: Expected Calibration Error (ECE)"
+    
+    ECE = $\sum_{b=1}^{10} \frac{n_b}{500} |\text{acc}_b - \text{conf}_b|$
+    
+    Bin 1: $\frac{48}{500} \times |0.06 - 0.04| = 0.096 \times 0.02 = 0.00192$
+    Bin 8: $\frac{51}{500} \times |0.82 - 0.74| = 0.102 \times 0.08 = 0.00816$
+    Bin 9: $\frac{48}{500} \times |0.79 - 0.86| = 0.096 \times 0.07 = 0.00672$
+    
+    ECE = 0.0019 + 0.0029 + 0.0030 + 0.0030 + 0.0057 + 0.0053 + 0.0068 + 0.0082 + 0.0067 + 0.0038 = **0.047** (4.7% calibration error).
+
+??? example "Step 4: Temperature scaling"
+    
+    Learn temperature $T$ on validation set (200 samples) to minimize NLL.
+    
+    Before scaling: NLL = 0.42, ECE = 0.047
+    
+    Optimal $T = 1.35$ (learned via gradient descent, 500 iterations, $\text{lr} = 0.01$).
+    
+    After scaling:
+    - Bin 8: mean pred = 0.76, actual = 0.82 (reduced from 0.74)
+    - Bin 9: mean pred = 0.83, actual = 0.79 (reduced from 0.86)
+    - ECE after: **0.022** (53% reduction)
+    - NLL after: **0.33** (21% reduction)
+    - AUC unchanged (temperature scaling preserves ranking).
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What does it mean for a model to be well-calibrated?", "options": ["The model has high accuracy on the test set", "The model&#39;s predicted probabilities match observed frequencies (e.g., 70% predictions are correct ~70% of the time)", "The model ranks positives above negatives", "The model has low Brier score"], "correct": 1, "explanation": "Calibration means the predicted probabilities reflect true likelihoods. A well-calibrated model saying \"70% chance\" should be right about 70% of the time for those predictions. This is independent of discrimination — a model can rank well (high AUC) but have meaningless probability magnitudes."}, {"question": "Can a model have perfect discrimination (AUC = 1.0) but poor calibration?", "options": ["No, perfect AUC implies perfect calibration", "Yes — a model can perfectly rank positives above negatives while producing poorly calibrated probability magnitudes", "Only if the model overfits the training data", "Only for neural networks, not for logistic regression"], "correct": 1, "explanation": "AUC measures ranking (can the model separate positives from negatives?) while calibration measures probability accuracy (do the numbers match reality?). A model can perfectly rank all positives above negatives (AUC = 1.0) but assign probabilities of 0.51 and 0.52 instead of meaningful magnitudes. These are independent properties."}, {"question": "What is temperature scaling and why does it preserve the model&#39;s ranking?", "options": ["It multiplies all probabilities by a constant T; ranking is preserved because all scores shift equally", "It divides logits by a learned temperature T before softmax; ranking is preserved because dividing by T is a monotonic transformation", "It clips probabilities to [0, 1]; ranking is preserved because extreme values are removed", "It adds a constant to all logits; ranking is preserved because relative order doesn&#39;t change"], "correct": 1, "explanation": "Temperature scaling applies σ(z_i/T) where z_i are logits and T is learned on a validation set. Since dividing by T > 0 is a monotonic transformation, the ordering of logits (and thus predictions) is preserved. T > 1 softens overconfident predictions; T < 1 sharpens underconfident ones."}, {"question": "What are the three components of the Brier score decomposition?", "options": ["Precision, recall, and F1", "Reliability (calibration), resolution (refinement), and uncertainty", "Bias, variance, and noise", "Accuracy, AUC, and log-loss"], "correct": 1, "explanation": "BS = Reliability - Resolution + Uncertainty. Reliability measures calibration quality (zero for perfect calibration), resolution measures discrimination quality (higher is better — bins have different positive rates), and uncertainty is the inherent task difficulty (base rate × (1 - base rate)). A good model minimizes reliability and maximizes resolution."}, {"question": "Why must calibration parameters (temperature, Platt scaling) be learned on a held-out set, not the training set?", "options": ["Training sets are too small for calibration", "The training set doesn&#39;t have enough class diversity", "Learning calibration on training data leads to overconfident calibration because the model is already overfitted to that data", "Held-out sets have different distributions than training sets"], "correct": 2, "explanation": "A model trained on the training set is already optimized to fit that data, so its predictions on training data are artificially confident. Learning calibration parameters on the same data would reinforce this overconfidence. A held-out calibration set provides an unbiased estimate of the model&#39;s true calibration behavior."}]'></div>

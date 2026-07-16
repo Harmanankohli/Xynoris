@@ -569,6 +569,70 @@ if __name__ == "__main__":
 - Explore [A/B Testing at Scale](../../ml-system-design/model-serving/ab-testing.md)
 - See [Experimental Design](../../ml-system-design/framework/evaluation-and-experimentation.md)
 
+## Walkthrough
+
+???+ example "Step 1: A/B test setup"
+    
+    E-commerce A/B test: new checkout flow (B) vs current (A).
+    
+    Metric: conversion rate (purchase / visit).
+    
+    $H_0$: No difference in conversion rates ($p_A = p_B$).
+    $H_1$: New flow improves conversion ($p_B > p_A$).
+    
+    Sample size: **1,000 users per group** (calculated for $\alpha = 0.05$, power = 0.80, MDE = 3%).
+
+??? example "Step 2: Collect data and compute test statistic"
+    
+    Results:
+    - Group A: 85 conversions out of 1,000 ($\hat{p}_A = 0.085$)
+    - Group B: 112 conversions out of 1,000 ($\hat{p}_B = 0.112$)
+    
+    Pooled proportion: $\hat{p} = \frac{85 + 112}{2000} = 0.0985$
+    
+    Standard error: $SE = \sqrt{\hat{p}(1-\hat{p})(\frac{1}{n_A} + \frac{1}{n_B})} = \sqrt{0.0985 \times 0.9015 \times 0.002} = 0.0133$
+    
+    Z-statistic: $z = \frac{\hat{p}_B - \hat{p}_A}{SE} = \frac{0.027}{0.0133} = 2.03$
+
+??? example "Step 3: Compute p-value"
+    
+    One-sided test: $p = P(Z \geq 2.03 \mid H_0)$
+    
+    Using standard normal CDF: $p = 1 - \Phi(2.03) = 1 - 0.9788 = 0.0212$
+    
+    At $\alpha = 0.05$: $p = 0.021 < 0.05$ → **Reject $H_0$**.
+    
+    Interpretation: if the null were true, there's only a 2.12% chance of observing a difference this extreme or more.
+    
+    BUT: also compute effect size. Difference = 2.7 percentage points. Practical significance matters too.
+
+??? example "Step 4: Confidence interval"
+    
+    95% CI for the true difference $(p_B - p_A)$:
+    $$\text{CI} = (\hat{p}_B - \hat{p}_A) \pm z_{0.975} \times SE = 0.027 \pm 1.96 \times 0.0133 = [0.001, 0.053]$$
+    
+    The interval does NOT contain 0, consistent with the significant p-value.
+    
+    But the lower bound is very close to 0 — the effect might be as small as 0.1%. Consider running a larger experiment.
+
+??? example "Step 5: Multiple testing correction"
+    
+    Test **5 metrics** simultaneously: conversion, click-through, revenue, session duration, bounce rate.
+    
+    Bonferroni correction: $\alpha' = 0.05 / 5 = 0.01$.
+    
+    Only conversion ($p = 0.021$) and click-through ($p = 0.008$) are significant after Bonferroni.
+    
+    Benjamini-Hochberg (FDR = 0.05):
+    ```
+    Sorted p-values: 0.008, 0.021, 0.310, 0.450, 0.720
+    BH thresholds:    0.010, 0.020, 0.030, 0.040, 0.050
+    Reject:          ✓      ✓      ✗      ✗      ✗
+    ```
+    
+    BH rejects 2 hypotheses (conversion + click-through) — less conservative than Bonferroni (which rejects only click-through).
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "A p-value of 0.03 means which of the following?", "options": ["There is a 3% probability that the null hypothesis is true", "If H₀ were true, there is a 3% chance of seeing data this extreme or more extreme", "There is a 97% probability that the alternative hypothesis is true", "The effect size is 3% of the standard deviation"], "correct": 1, "explanation": "The p-value is P(data | H₀), not P(H₀ | data). It measures how surprising the observed data would be if the null hypothesis were true. A small p-value means the evidence is inconsistent with H₀, but it does NOT tell you the probability that H₀ is true — that requires Bayes&#39; theorem and a prior."}, {"question": "What is the difference between the Benjamini-Hochberg procedure and Bonferroni correction?", "options": ["BH controls FWER while Bonferroni controls FDR", "Bonferroni controls FWER while BH controls FDR, making BH less conservative for large-scale testing", "They are identical procedures with different names", "BH requires independence while Bonferroni does not"], "correct": 1, "explanation": "Bonferroni controls the family-wise error rate (FWER) by using α/m per test, which is very conservative. BH controls the false discovery rate (FDR) — the expected fraction of false rejections among all rejections. BH is less conservative and more appropriate for large-scale testing like genomics or feature selection."}, {"question": "When would you use a permutation test instead of a t-test?", "options": ["When you have a very large sample size", "When sample sizes are small, distributions are non-normal, or you want exact inference without distributional assumptions", "When you need to control for multiple comparisons", "When the data has missing values"], "correct": 1, "explanation": "Permutation tests are non-parametric and make no distributional assumptions. They work by randomly permuting group labels to build a null distribution for the test statistic. This makes them exact for any sample size and distribution, ideal when t-test assumptions (normality, equal variance) are questionable."}, {"question": "What is the correct interpretation of a 95% confidence interval?", "options": ["There is a 95% probability that the true parameter lies in this interval", "95% of intervals constructed this way from repeated experiments would contain the true parameter", "The interval contains 95% of the data", "There is a 95% chance the interval was computed correctly"], "correct": 1, "explanation": "In frequentist statistics, the parameter is fixed (not random), and the interval is random. The 95% refers to the coverage probability of the procedure over repeated experiments: if you compute 100 such intervals from 100 independent experiments, about 95 will contain the true parameter. Once computed, a specific interval either contains θ or it doesn&#39;t — no probability attached."}]'></div>

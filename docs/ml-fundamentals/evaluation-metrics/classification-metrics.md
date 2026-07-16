@@ -238,6 +238,66 @@ Interviewers typically probe three areas:
 - Explore [Ranking Metrics](ranking-metrics.md)
 - For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
 
+## Walkthrough
+
+???+ example "Step 1: Confusion matrix for 200 test samples"
+    
+    Binary classifier on 200 test samples: 120 actual positives, 80 actual negatives.
+    
+    Predictions:
+    ```
+                   Predicted Pos   Predicted Neg
+    Actual Pos:        95 (TP)         25 (FN)
+    Actual Neg:        10 (FP)         70 (TN)
+    ```
+    
+    Total: 200. TP = 95, FN = 25, FP = 10, TN = 70.
+
+??? example "Step 2: Compute basic metrics"
+    
+    Accuracy: $(95 + 70) / 200 = 0.825$ (82.5%)
+    
+    Precision: $95 / (95 + 10) = 0.905$ (90.5%) — when model says "positive", it's right 90.5% of the time.
+    
+    Recall (Sensitivity): $95 / (95 + 25) = 0.792$ (79.2%) — model finds 79.2% of actual positives.
+    
+    Specificity: $70 / (70 + 10) = 0.875$ (87.5%) — model correctly identifies 87.5% of negatives.
+    
+    F1 Score: $2 \times \frac{0.905 \times 0.792}{0.905 + 0.792} = 0.845$
+    
+    Note: accuracy is artificially high because model skews toward majority class (60% positive).
+
+??? example "Step 3: ROC curve computation"
+    
+    Sort 200 predictions by confidence score, sweep threshold from 1.0 to 0.0:
+    
+    | Threshold | TP | FP | TPR | FPR |
+    |-----------|----|----|-----|-----|
+    | 0.9 | 30 | 1 | 0.250 | 0.012 |
+    | 0.7 | 68 | 4 | 0.567 | 0.050 |
+    | 0.5 | 95 | 10 | 0.792 | 0.125 |
+    | 0.3 | 108 | 25 | 0.900 | 0.312 |
+    | 0.1 | 117 | 55 | 0.975 | 0.688 |
+    
+    AUC-ROC = 0.89 — 89% chance that a random positive is ranked above a random negative.
+
+??? example "Step 4: Precision-Recall curve"
+    
+    Same thresholds on imbalanced data:
+    
+    | Threshold | Precision | Recall |
+    |-----------|-----------|--------|
+    | 0.9 | 0.968 | 0.250 |
+    | 0.7 | 0.944 | 0.567 |
+    | 0.5 | 0.905 | 0.792 |
+    | 0.3 | 0.812 | 0.900 |
+    | 0.1 | 0.680 | 0.975 |
+    
+    Average Precision (AP): **0.87**. PR-AUC is more informative than ROC-AUC when positives are rare.
+    
+    F1 at threshold 0.5: 0.845. Optimal F1 at threshold 0.42: **0.861**.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why is accuracy misleading on imbalanced datasets?", "options": ["Accuracy requires balanced classes by definition", "A model predicting the majority class for every input can achieve very high accuracy while completely failing to detect the minority class", "Accuracy is only valid for multiclass problems, not binary", "Accuracy overweights false negatives in its calculation"], "correct": 1, "explanation": "If 99% of samples are negative, a trivial all-negative model achieves 99% accuracy. This masks the model&#39;s complete inability to detect positives. For imbalanced data, use precision, recall, F1, or PR-AUC which focus on the minority class."}, {"question": "What does AUC-ROC measure, and what score indicates a random classifier?", "options": ["AUC-ROC measures accuracy at the optimal threshold; a random classifier scores 0", "AUC-ROC measures the probability that the model ranks a random positive higher than a random negative; a random classifier scores 0.5", "AUC-ROC measures precision at 100% recall; a random classifier scores 0.1", "AUC-ROC measures the area under the PR curve; a random classifier scores 0.25"], "correct": 1, "explanation": "AUC-ROC = P(f(x⁺) > f(x⁻)), the probability that a randomly chosen positive gets a higher score than a randomly chosen negative. A random model has no discriminative ability, so this probability is 0.5. A perfect model scores 1.0."}, {"question": "When should you prefer PR-AUC over ROC-AUC?", "options": ["PR-AUC is always preferred over ROC-AUC", "When the positive class is rare and the dataset is heavily imbalanced — ROC curves can look deceptively good because the FPR denominator (FP + TN) is huge", "PR-AUC should only be used for multiclass problems", "ROC-AUC is deprecated in favor of PR-AUC in all scenarios"], "correct": 1, "explanation": "On imbalanced data, even a poor model can have low FPR (because TN is huge), making the ROC curve look optimistic. PR-AUC focuses only on precision and recall of the positive class, giving a more honest picture when positives are rare."}, {"question": "Why is F1 the harmonic mean of precision and recall rather than the arithmetic mean?", "options": ["The harmonic mean is easier to compute than the arithmetic mean", "The harmonic mean heavily penalizes extreme imbalances — if either precision or recall is near zero, F1 collapses, making it a more conservative measure", "The arithmetic mean always equals 0.5 for any precision-recall pair", "The harmonic mean is used purely for historical convention with no mathematical advantage"], "correct": 1, "explanation": "The harmonic mean of two numbers is always ≤ their arithmetic mean, with equality only when they are equal. It drops sharply when one value is much smaller than the other, ensuring that a model must have both reasonable precision AND recall to get a good F1 score."}, {"question": "What is the F-beta score, and how does beta affect the metric?", "options": ["F-beta is the arithmetic mean of precision and recall weighted by beta", "F-beta generalizes F1: beta > 1 favors recall (penalizes missed positives more), beta < 1 favors precision (penalizes false alarms more), and beta = 1 recovers F1", "F-beta controls the threshold for converting probabilities to predictions", "F-beta is the same as F1 but normalized to [0, 1]"], "correct": 1, "explanation": "F_β = (1+β²) · (Precision · Recall) / (β² · Precision + Recall). When β > 1, recall is weighted more heavily (useful for disease screening). When β < 1, precision is weighted more (useful for spam filtering). β = 1 gives equal weight to both."}]'></div>

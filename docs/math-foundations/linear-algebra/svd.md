@@ -291,6 +291,62 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 - Explore [PCA & Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)
 - See [Matrix Factorization for Recommendations](../../ml-system-design/recommendation-systems/collaborative-filtering-at-scale.md)
 
+## Walkthrough
+
+???+ example "Step 1: Small matrix SVD"
+    
+    $$A = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \in \mathbb{R}^{2 \times 3}$$
+    
+    Full SVD: $A = U \Sigma V^T$
+    - $U \in \mathbb{R}^{2 \times 2}$: left singular vectors (orthogonal)
+    - $\Sigma \in \mathbb{R}^{2 \times 3}$: singular values on diagonal
+    - $V^T \in \mathbb{R}^{3 \times 3}$: right singular vectors (orthogonal)
+
+??? example "Step 2: Compute $A A^T$ and find $U$"
+    
+    $$A A^T = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \begin{bmatrix} 3 & -1 \\ 1 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 11 & 1 \\ 1 & 11 \end{bmatrix}$$
+    
+    Eigendecomposition of $A A^T$:
+    $$\lambda_1 = 12, \quad \mathbf{u}_1 = [\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^T$$
+    $$\lambda_2 = 10, \quad \mathbf{u}_2 = [\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}]^T$$
+    
+    $$U = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix}$$
+    
+    Singular values: $\sigma_1 = \sqrt{12} \approx 3.464$, $\sigma_2 = \sqrt{10} \approx 3.162$.
+
+??? example "Step 3: Compute $V$ from $A^T A$"
+    
+    $$A^T A = \begin{bmatrix} 10 & 0 & 2 \\ 0 & 10 & 2 \\ 2 & 2 & 2 \end{bmatrix}$$
+    
+    Eigendecomposition. For $\lambda = 12$ (same as $\sigma_1^2$):
+    $$\mathbf{v}_1 = [0.707, 0.707, 0]^T$$
+    
+    For $\lambda = 10$ ($\sigma_2^2$): $\mathbf{v}_2 = [-0.707, 0.707, 0]^T$
+    For $\lambda = 0$: $\mathbf{v}_3 = [0, 0, 1]^T$
+    
+    $$\Sigma = \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix}, \quad V^T = \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+
+??? example "Step 4: Verify the decomposition"
+    
+    $$U \Sigma V^T = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix} \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+    
+    $$= \begin{bmatrix} 2.449 & 2.449 & 0 \\ 2.449 & -2.449 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} = A$$
+    
+    ✓ Verified. Rank of $A$ is 2 (two non-zero singular values).
+
+??? example "Step 5: Low-rank approximation (rank-1)"
+    
+    Best rank-1 approximation: $A_1 = \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T$
+    
+    $$A_1 = 3.464 \times \begin{bmatrix} 0.707 \\ 0.707 \end{bmatrix} \times [0.707, 0.707, 0] = \begin{bmatrix} 1.73 & 1.73 & 0 \\ 1.73 & 1.73 & 0 \end{bmatrix}$$
+    
+    Frobenius norm error: $\|A - A_1\|_F = \sigma_2 = 3.162$
+    
+    Percentage variance explained: $\frac{\sigma_1^2}{\sigma_1^2 + \sigma_2^2} = \frac{12}{22} = 54.5\%$
+    
+    Rank-2 would capture 100% (exact reconstruction since $A$ is rank-2).
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What are the dimensions of the matrices in a full SVD of a matrix A ∈ R^(m×n) where m > n?", "options": ["U ∈ R^(m×m), Σ ∈ R^(m×n), V ∈ R^(n×n)", "U ∈ R^(m×n), Σ ∈ R^(n×n), V ∈ R^(n×n)", "U ∈ R^(n×n), Σ ∈ R^(m×n), V ∈ R^(m×m)", "U ∈ R^(m×m), Σ ∈ R^(n×n), V ∈ R^(m×m)"], "correct": 0, "explanation": "In a full SVD, U is m×m orthogonal, Σ is m×n diagonal, and V is n×n orthogonal. The thin SVD computes only the n relevant columns of U, making it more efficient when m >> n."}, {"question": "According to the Eckart-Young theorem, what is the spectral norm approximation error of the best rank-k approximation A_k to a matrix A?", "options": ["σ_k", "σ_(k+1)", "√(σ_(k+1)² + ... + σ_r²)", "Σ_(i=k+1)^r σ_i"], "correct": 1, "explanation": "The spectral norm error ||A - A_k||_2 = σ_(k+1), the (k+1)-th singular value. The Frobenius norm error is √(σ_(k+1)² + ... + σ_r²). This guarantees that truncated SVD gives the provably optimal low-rank approximation."}, {"question": "Why is computing PCA via SVD preferred over eigendecomposing X^T X?", "options": ["SVD is always faster than eigendecomposition", "SVD avoids squaring the condition number, which amplifies numerical errors", "SVD produces more principal components than eigendecomposition", "Eigendecomposition cannot handle rectangular matrices"], "correct": 1, "explanation": "Computing X^T X squares the condition number, amplifying numerical errors from floating-point arithmetic. SVD of X directly provides singular vectors without forming X^T X, making it more numerically stable. This is the standard recommendation in practice."}, {"question": "In a recommender system using SVD, what do the columns of V represent?", "options": ["User preference vectors for each movie", "Latent dimensions in item space (e.g., genre-like features)", "Singular values measuring prediction confidence", "The sparse rating matrix entries"], "correct": 1, "explanation": "The right singular vectors (columns of V) represent latent dimensions in item space — abstract features inferred from the rating patterns. The columns of U represent users&#39; preferences along these latent dimensions. The singular values Σ scale each dimension by its importance."}]'>

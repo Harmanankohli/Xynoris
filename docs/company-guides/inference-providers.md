@@ -14,6 +14,17 @@ The AI inference infrastructure layer — Together AI, Fireworks AI, Groq, and B
 ???+ eli5 "🧸 Explain Like I'm 5"
     These companies are the highways that carry AI responses to your app — their whole job is making models respond faster and cheaper. If OpenAI is the car manufacturer, these companies build the autobahn. Their interviews test whether you know how GPUs work at a low level: memory bandwidth, kernel fusion, batching strategies. The question they're really asking is: "Can you shave 10 milliseconds off a model response at scale?"
 
+## Interview Pipeline
+
+```mermaid
+flowchart LR
+    Apply["Apply"] --> Screen["Screen"]
+    Screen --> Coding["Systems Coding"]
+    Coding --> ML["ML Serving Design"]
+    ML --> GPU["GPU/Kernel Deep Dive"]
+    GPU --> Offer["Offer"]
+```
+
 ## Interview Process
 
 | Stage | Format | Duration | Focus |
