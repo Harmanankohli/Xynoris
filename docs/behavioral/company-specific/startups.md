@@ -17,6 +17,33 @@ Startup behavioral interviews are fundamentally different from big tech. There's
 
 ---
 
+## Core Values
+
+```mermaid
+mindmap
+  root(("Startup Values"))
+    Ownership Mentality
+      Founder mindset
+      Proactive
+      No task too small
+    Speed
+      Ship fast
+      v0 quickly
+      Iterate
+    Ambiguity
+      No spec
+      Define problems
+      Adapt
+    Generalist
+      ML + backend
+      Infrastructure
+      Customer
+    Scrappiness
+      80-20 rule
+      Resourceful
+      Creative
+```
+
 ## What Startups Look For
 
 | Dimension | What It Means |

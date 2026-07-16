@@ -17,6 +17,30 @@ Apple's behavioral interview reflects the company's core DNA: **secrecy, craft, 
 
 ---
 
+## Core Values
+
+```mermaid
+mindmap
+  root(("Apple Values"))
+    Detail & Craft
+      Quality
+      Polish
+      Perfection
+    Collaboration
+      Cross-team
+      Hardware-Software
+      Design
+    Secrecy
+      Discretion
+      Trust
+    Simplicity
+      Clean design
+      Intuitive UX
+    Innovation
+      Constraints
+      Creativity
+```
+
 ## What Apple Looks For
 
 | Dimension | What It Means |

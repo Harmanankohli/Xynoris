@@ -17,6 +17,32 @@ Meta's behavioral interview is built around four core values: **Move Fast**, **B
 
 ---
 
+## Core Values
+
+```mermaid
+mindmap
+  root(("Meta Values"))
+    Move Fast
+      Iterate
+      Ship
+      Learn
+    Be Bold
+      Risk
+      Ambition
+      Innovation
+    Long-term Impact
+      Compounding
+      Sustainability
+    Build Awesome
+      Craft
+      Quality
+      Pride
+    Meta-mates
+      Support
+      Feedback
+      Inclusion
+```
+
 ## What Meta Looks For
 
 | Dimension | What It Means |

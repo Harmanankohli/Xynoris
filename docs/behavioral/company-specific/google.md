@@ -17,6 +17,32 @@ Google's behavioral interview evaluates **Googleyness** — a combination of int
 
 ---
 
+## Core Attributes
+
+```mermaid
+mindmap
+  root(("Google Attributes"))
+    Googleyness
+      Humility
+      Collaboration
+      Ethics
+    Cognitive Ability
+      Problem solving
+      Structure
+      Novelty
+    Leadership
+      Emergent
+      Influence
+      Initiative
+    Role Knowledge
+      ML depth
+      Systems
+      Impact
+    Bias to Action
+      Speed
+      Decisions
+```
+
 ## What Google Looks For
 
 | Dimension | What It Means |

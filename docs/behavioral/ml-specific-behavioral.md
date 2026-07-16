@@ -14,6 +14,33 @@ ML roles have behavioral questions that don't appear in generic software enginee
 ???+ eli5 "🧸 Explain Like I'm 5"
     Regular software usually either works or it doesn't — but ML models can quietly fail by learning the wrong thing from bad data. Interviewers for ML jobs want to know how you handle those sneaky failures. Did you figure out why the model was wrong? Did you catch a data problem before it hurt users? They ask stories about past projects because that tells them whether you'll handle the next weird failure gracefully or panic and hide it.
 
+## ML Behavioral Topics
+
+```mermaid
+mindmap
+  root(("ML Behavioral"))
+    Failed Projects
+      Model didn't work
+      Production issues
+      Data problems
+    Technical Disagreements
+      Architecture choice
+      Algorithm selection
+      Tradeoff debates
+    Ethics & Bias
+      Fairness
+      Privacy
+      Safety
+    Data Quality
+      Pipelines
+      Monitoring
+      Leakage
+    Stakeholders
+      Explaining ML
+      Managing expectations
+      Cross-functional
+```
+
 ## Explaining Failed Projects
 
 ML projects fail more often than traditional software projects. Interviewers expect you to have experienced failure and to have learned from it. The key is being honest about what went wrong while showing you extracted value from the experience.

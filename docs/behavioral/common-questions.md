@@ -14,6 +14,33 @@ These are the questions that come up in nearly every behavioral interview loop. 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Behavioral interviews are like a game of show-don't-tell. The interviewer asks "tell me about a time you fixed a big problem" and you answer with a real story from your past. They're not testing trivia — they're watching how you think, own mistakes, and work with people. Every company uses different words for what they want, but the underlying questions are the same handful. Knowing them in advance means you can walk in with your best stories already polished.
 
+## Question Categories
+
+```mermaid
+mindmap
+  root(("Behavioral Questions"))
+    Failure & Learning
+      Failed model
+      Missed deadline
+      Bad decision
+    Conflict
+      Disagreement
+      Pushback
+      Difficult stakeholder
+    Leadership
+      Initiative
+      Influence
+      Ownership
+    Pressure
+      Outage
+      Deadline
+      Ambiguity
+    Growth
+      New skill
+      Feedback
+      Adaptability
+```
+
 ## 1. Tell Me About a Time You Failed
 
 **What they're evaluating:** Self-awareness, accountability, ability to learn and adapt.
