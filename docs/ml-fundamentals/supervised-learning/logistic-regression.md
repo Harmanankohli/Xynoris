@@ -295,6 +295,60 @@ print(f"Accuracy: {model.score(X_test, y_test):.4f}")
     The log-odds threshold $\mathbf{w}^T\mathbf{x} + b = 0$ defines the decision boundary.
 
 
+## Walkthrough
+
+???+ example "Step 1: Binary classification dataset"
+    
+    Spam detection on **m = 2,000** emails, **n = 5** features (word frequencies for 'offer', 'free', 'winner', 'meeting', 'urgent').
+    Labels: $y \in \{0, 1\}$ (0 = not spam, 1 = spam).
+    
+    200 spam examples, 1,800 non-spam (imbalanced 10:90).
+    Initialize $\mathbf{w} = \mathbf{0}$, $b = 0$, $\alpha = 0.1$.
+
+??? example "Step 2: Compute linear scores and sigmoid"
+    
+    For the first email — word counts: [0.8, 0.3, 0.0, 0.1, 0.0], label: spam (1):
+    
+    $$z = \mathbf{w}^T\mathbf{x} + b = 0 \quad\Rightarrow\quad \hat{p} = \sigma(0) = 0.5$$
+    
+    After initialization, every prediction is $\hat{p} = 0.5$ — maximally uncertain.
+    Cross-entropy loss: $J = -\frac{1}{2000}\sum\left[y\log\hat{p} + (1-y)\log(1-\hat{p})\right]$
+    For $\hat{p}=0.5$ everywhere: $J = 0.693$ (baseline).
+
+??? example "Step 3: Gradient computation"
+    
+    Gradient for weight $w_j$: $\frac{\partial J}{\partial w_j} = \frac{1}{2000} \sum_{i=1}^{2000} (\hat{p}^{(i)} - y^{(i)}) \cdot x_j^{(i)}$
+    
+    First-email contribution to gradient: $(0.5 - 1) \cdot [0.8, 0.3, 0.0, 0.1, 0.0] = [-0.40, -0.15, 0.00, -0.05, 0.00]$
+    
+    Full-batch gradients: $\nabla_w J = [-0.31, -0.18, -0.22, -0.09, -0.14]$, $\nabla_b J = -0.10$
+
+??? example "Step 4: Gradient descent update"
+    
+    $$\mathbf{w} := \mathbf{w} - \alpha \cdot \nabla_w J = \mathbf{0} - 0.1 \cdot [-0.31, -0.18, -0.22, -0.09, -0.14]$$
+    
+    After update:
+    ```
+    w = [0.031, 0.018, 0.022, 0.009, 0.014]
+    b = 0.010
+    Loss: 0.693 → 0.652
+    ```
+
+??? example "Step 5: Monitor convergence"
+    
+    After **500 epochs** ($\alpha = 0.1$):
+    
+    | Epoch | Loss | Accuracy | Precision | Recall | AUC-ROC |
+    |-------|------|----------|-----------|--------|--------|
+    | 0     | 0.693 | 50.0% | — | — | 0.500 |
+    | 50    | 0.241 | 89.7% | 72.3% | 81.0% | 0.923 |
+    | 200   | 0.152 | 93.5% | 78.9% | 87.5% | 0.971 |
+    | 500   | 0.118 | 95.2% | 82.1% | 91.0% | 0.986 |
+    
+    Final weights: [0.42, 0.31, 0.53, 0.18, 0.37], $b = -2.14$.
+    The log-odds threshold $\mathbf{w}^T\mathbf{x} + b = 0$ defines the decision boundary.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why is cross-entropy (log-loss) used instead of mean squared error for logistic regression?", "options": ["Cross-entropy is computationally cheaper to compute", "MSE creates a non-convex loss surface for logistic regression, while cross-entropy is convex and guarantees convergence to a global minimum", "MSE cannot handle binary targets", "Cross-entropy always produces higher accuracy than MSE"], "correct": 1, "explanation": "When combined with the sigmoid function, MSE produces a non-convex loss surface with many local minima, making optimization difficult. Cross-entropy (binary log-loss) is convex for logistic regression, guaranteeing that gradient descent finds the global minimum."}, {"question": "What does a coefficient w_j = 2.3 in logistic regression represent?", "options": ["A one-unit increase in x_j increases the probability of the positive class by 2.3", "A one-unit increase in x_j increases the log-odds by 2.3, or equivalently multiplies the odds by e^2.3 ≈ 10.0", "A one-unit increase in x_j increases the predicted probability by 0.23", "The feature x_j contributes 2.3 to the raw linear score without any probabilistic interpretation"], "correct": 1, "explanation": "In logistic regression, the log-odds (logit) is modeled as a linear function: log(p/(1-p)) = w^Tx + b. So a one-unit increase in x_j changes the log-odds by w_j. Exponentiating gives the odds ratio: e^{2.3} ≈ 10.0, meaning the odds of the positive class are multiplied by 10."}, {"question": "What is the relationship between logistic regression and a single-layer neural network?", "options": ["They are completely different models with different loss functions", "Logistic regression IS a single-layer neural network with a sigmoid activation function and binary cross-entropy loss", "A neural network can learn non-linear boundaries while logistic regression cannot — this is their only difference", "Logistic regression uses gradient descent while neural networks use backpropagation"], "correct": 1, "explanation": "Logistic regression computes z = w^Tx + b, then applies σ(z). This is exactly a single neuron with sigmoid activation trained with binary cross-entropy loss. They are mathematically identical; the only difference is naming convention."}, {"question": "In logistic regression, what does the regularization parameter C control?", "options": ["C is the number of training iterations; higher C means more iterations", "C = 1/λ, so small C means strong regularization (simpler model) and large C means weak regularization", "C controls the decision threshold for classification", "C is the number of classes in multi-class settings"], "correct": 1, "explanation": "In scikit-learn, C is the inverse of regularization strength: C = 1/λ. Small C applies a strong penalty (simpler model, more bias, less variance). Large C applies a weak penalty, allowing the model to fit training data more closely."}, {"question": "Why might a model with 99% accuracy on an imbalanced dataset (95% negative) be useless?", "options": ["Accuracy is not a valid metric for binary classification", "The model could predict the majority class for every input and achieve 99% accuracy without learning anything meaningful about the positive class", "High accuracy always indicates overfitting on imbalanced data", "The dataset is too small to be statistically significant"], "correct": 1, "explanation": "If 95% of samples are negative, a model that always predicts negative achieves 99% accuracy (4% false positive rate on 95% + 0% true positive on 5% ≈ 96%). Wait — actually a trivial all-negative model gets 95% accuracy. Either way, accuracy masks the model&#39;s failure to detect the minority class. Use precision, recall, F1, or PR-AUC instead."}]'></div>

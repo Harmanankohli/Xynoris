@@ -338,6 +338,72 @@ def nested_cv(X, y, model_class, param_grid, outer_k=5, inner_k=5, scoring='accu
     CV gives **more stable and reliable** performance estimate.
 
 
+## Walkthrough
+
+???+ example "Step 1: Dataset and setup"
+    
+    **m = 200** samples, binary classification. Class distribution: 140 class 0 (70%), 60 class 1 (30%).
+    
+    Goal: estimate generalization performance of a logistic regression classifier.
+    
+    Use **$k = 5$** fold cross-validation. Shuffle data to randomize order.
+
+??? example "Step 2: Split data into 5 folds"
+    
+    Divide 200 samples into 5 equal folds of **40 samples each**:
+    
+    | Fold | Sample Indices | Class 0 Count | Class 1 Count |
+    |------|---------------|---------------|---------------|
+    | 1 | 0–39 | 28 (70%) | 12 (30%) |
+    | 2 | 40–79 | 28 (70%) | 12 (30%) |
+    | 3 | 80–119 | 28 (70%) | 12 (30%) |
+    | 4 | 120–159 | 28 (70%) | 12 (30%) |
+    | 5 | 160–199 | 28 (70%) | 12 (30%) |
+    
+    Standard k-fold preserves class proportions by chance here.
+    For imbalanced data, use **stratified k-fold** to guarantee proportions.
+
+??? example "Step 3: Iteration 1 — train on folds 2–5, validate on fold 1"
+    
+    Train set: samples 40–199 (160 samples). Validation set: samples 0–39 (40 samples).
+    
+    Train logistic regression on 160 samples. Evaluate on fold 1:
+    - Accuracy: **87.5%** (35/40 correct)
+    - Precision: **81.8%** (9/11 predicted class 1 correct)
+    - Recall: **75.0%** (9/12 actual class 1 found)
+    - F1: **0.783**
+
+??? example "Step 4: Complete all 5 folds"
+    
+    | Iteration | Validation Fold | Accuracy | Precision | Recall | F1 |
+    |-----------|----------------|----------|-----------|--------|-----|
+    | 1 | Fold 1 | 87.5% | 81.8% | 75.0% | 0.783 |
+    | 2 | Fold 2 | 85.0% | 77.8% | 58.3% | 0.667 |
+    | 3 | Fold 3 | 90.0% | 84.6% | 91.7% | 0.880 |
+    | 4 | Fold 4 | 82.5% | 72.7% | 66.7% | 0.696 |
+    | 5 | Fold 5 | 87.5% | 80.0% | 66.7% | 0.727 |
+    
+    Mean accuracy: **86.5%** $\pm$ 2.7%
+    Mean F1: **0.751** $\pm$ 0.072
+    
+    Note: fold 3 has unusually high performance, fold 4 lower — this variance is expected.
+
+??? example "Step 5: Compare with single train/test split"
+    
+    Single 80/20 split (160 train, 40 test), 5 different random seeds:
+    
+    | Seed | Test Accuracy | vs CV Mean |
+    |------|--------------|------------|
+    | 42 | 90.0% | +3.5% |
+    | 123 | 82.5% | -4.0% |
+    | 256 | 87.5% | +1.0% |
+    | 789 | 80.0% | -6.5% |
+    | 1024 | 85.0% | -1.5% |
+    
+    Single split range: [80.0%, 90.0%] — much wider than CV estimate.
+    CV gives **more stable and reliable** performance estimate.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why is k-fold cross-validation preferred over a single train/test split?", "options": ["K-fold is always faster than a single split", "K-fold uses every data point for both training and validation across different folds, giving a more reliable and lower-variance estimate of generalization performance", "K-fold eliminates the need for a test set entirely", "A single split always overestimates performance while k-fold always underestimates it"], "correct": 1, "explanation": "In k-fold CV, each observation serves as validation exactly once. The final estimate averages k evaluations, reducing the variance that comes from a single arbitrary split. This is especially valuable for small datasets where a single split would leave very few validation samples."}, {"question": "When should you use stratified k-fold instead of standard k-fold?", "options": ["Always — stratified k-fold is strictly better than standard k-fold", "For imbalanced classification problems, to ensure each fold has approximately the same class distribution as the full dataset", "For regression problems with continuous targets", "Only when the dataset has fewer than 100 samples"], "correct": 1, "explanation": "Standard k-fold can produce folds with very different class proportions by chance, especially with imbalanced data. Stratified k-fold preserves the class ratio in each fold, giving more reliable performance estimates. For regression or balanced classification, standard k-fold is fine."}, {"question": "What is nested cross-validation and when is it needed?", "options": ["Running k-fold CV twice on the same data to double-check results", "Using an outer loop to estimate generalization error and an inner loop to select hyperparameters — needed when you must both tune and evaluate to avoid optimistic bias", "Splitting data into k² folds instead of k folds", "Cross-validation applied to time-series data"], "correct": 1, "explanation": "If you use the same CV procedure for both hyperparameter tuning and performance estimation, you get an optimistically biased estimate (you&#39;re effectively fitting to the CV folds). Nested CV separates these: the inner loop selects the best hyperparameters, and the outer loop evaluates them on truly held-out data."}, {"question": "Why can&#39;t you use standard k-fold cross-validation for time-series data?", "options": ["Time-series data is always too small for k-fold", "Standard k-fold randomly shuffles data, which leaks future information into the training set — use TimeSeriesSplit which always trains on past and validates on future", "K-fold is too slow for time-series models", "Time-series data requires leave-one-out cross-validation instead"], "correct": 1, "explanation": "Standard k-fold randomly assigns samples to folds, so a model could be trained on future data to predict past data — an unrealistic scenario that inflates performance estimates. TimeSeriesSplit uses expanding or sliding windows, always training on past observations and validating on future ones."}, {"question": "What is a common source of data leakage in cross-validation?", "options": ["Using too many folds in k-fold CV", "Fitting a scaler or feature selector on the entire dataset before splitting into folds — each fold&#39;s preprocessing must be fit only on the training portion", "Using stratified k-fold for classification problems", "Reporting the mean CV score instead of the median"], "correct": 1, "explanation": "If you standardize or select features using the full dataset before CV, the test fold&#39;s statistics leak into the training process. The scaler must be fit only on each fold&#39;s training set and applied to the test set. In scikit-learn, use Pipeline to encapsulate preprocessing within CV correctly."}]'></div>

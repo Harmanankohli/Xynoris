@@ -307,6 +307,83 @@ class SGDMomentum:
     Adam converges faster but can find sharper minima.
 
 
+## Walkthrough
+
+???+ example "Step 1: Loss landscape setup"
+    
+    2D loss function $J(w_1, w_2) = 0.5w_1^2 + 5w_2^2$ (an elongated valley, condition number $\kappa = 10$).
+    
+    Global minimum at $(0, 0)$. Start at $\mathbf{w}_0 = (3.0, 1.0)$.
+    
+    Gradient: $\nabla J = [w_1, 10w_2]$. At start: $\nabla J(3, 1) = [3, 10]$.
+    
+    The $w_2$ direction has **10× steeper curvature** than $w_1$ — vanilla SGD will oscillate.
+
+??? example "Step 2: Vanilla SGD — oscillation"
+    
+    Learning rate $\alpha = 0.1$:
+    $$w_1 := 3.0 - 0.1 \times 3.0 = 2.7$$
+    $$w_2 := 1.0 - 0.1 \times 10.0 = 0.0$$
+    
+    At next step from (2.7, 0.0): $\nabla J = [2.7, 0]$
+    $$w_1 := 2.7 - 0.27 = 2.43$$
+    $$w_2 := 0.0 - 0.0 = 0.0$$
+    
+    After **50** iterations with $\alpha = 0.1$:
+    
+    | Iteration | $w_1$ | $w_2$ | Loss |
+    |-----------|-------|-------|------|
+    | 0 | 3.000 | 1.000 | 9.500 |
+    | 10 | 0.349 | 0.006 | 0.061 |
+    | 25 | 0.035 | 0.000 | 0.001 |
+    | 50 | 0.000 | 0.000 | 0.000 |
+    
+    Note: $w_2$ overshoots to 0.0 immediately and stays there — wasted update.
+
+??? example "Step 3: SGD with momentum ($\beta = 0.9$)"
+    
+    Velocity update: $\mathbf{v}_{t} = \beta \mathbf{v}_{t-1} + \nabla J(\mathbf{w}_t)$
+    Parameter update: $\mathbf{w}_{t+1} = \mathbf{w}_t - \alpha \mathbf{v}_t$
+    
+    With $\alpha = 0.1$, $\beta = 0.9$, initial $\mathbf{v}_0 = \mathbf{0}$:
+    
+    Iteration 1: $\mathbf{v}_1 = 0.9 \cdot \mathbf{0} + [3, 10] = [3, 10]$
+    $$\mathbf{w}_1 = (3.0, 1.0) - 0.1 \cdot [3, 10] = (2.7, 0.0)$$
+    
+    Iteration 2: $\mathbf{v}_2 = 0.9 \cdot [3, 10] + [2.7, 0] = [5.4, 9.0]$
+    $$\mathbf{w}_2 = (2.7, 0.0) - 0.1 \cdot [5.4, 9.0] = (2.16, -0.90)$$
+    
+    Momentum accumulates velocity in $w_1$ direction while damping $w_2$ oscillations.
+    Convergence in **15 iterations** (vs 50 for vanilla SGD).
+
+??? example "Step 4: Adam optimizer"
+    
+    Adam combines momentum + per-parameter adaptive learning rates.
+    $\beta_1 = 0.9$ (momentum), $\beta_2 = 0.999$ (RMS), $\alpha = 0.01$.
+    
+    First moment (momentum estimate): $\mathbf{m}_t = \beta_1\mathbf{m}_{t-1} + (1-\beta_1)\nabla J$
+    Second moment (RMS estimate): $\mathbf{v}_t = \beta_2\mathbf{v}_{t-1} + (1-\beta_2)(\nabla J)^2$
+    
+    After bias correction at iteration 1:
+    $$\hat{m}_1 = \frac{[3, 10]}{1 - 0.9} = [3, 10], \quad \hat{v}_1 = \frac{[9, 100]}{1 - 0.999} = [9000, 100000]$$
+    
+    Update: $\mathbf{w}_1 = (3, 1) - 0.01 \cdot \frac{[3, 10]}{\sqrt{[9000, 100000]} + 10^{-8}} \approx (2.997, 0.997)$
+    
+    Very conservative step initially (high $v$ dampens the update). Adam reaches $(0,0)$ in **8 iterations**.
+
+??? example "Step 5: Comparison summary"
+    
+    | Optimizer | Iterations to Converge | Final Loss | Oscillations | Per-Iter Cost |
+    |-----------|----------------------|------------|-------------|--------------|
+    | Vanilla SGD | 50 | $10^{-6}$ | Severe | Low |
+    | SGD + Momentum | 15 | $10^{-6}$ | Moderate | Low |
+    | NAG | 12 | $10^{-6}$ | Low | Low |
+    | Adam | 8 | $10^{-6}$ | Minimal | Medium |
+    
+    Key insight: SGD+momentum may converge to flatter minima (better generalization).
+    Adam converges faster but can find sharper minima.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "How does momentum reduce oscillations in narrow valleys of the loss landscape?", "options": ["It projects the gradient onto the principal eigenvectors of the Hessian", "It accumulates gradients that point in the same direction while canceling gradients that flip sign each step, since the across-wall component oscillates while the along-floor component accumulates", "It adds noise to the gradient that smooths out sharp curvature", "It clips gradients that exceed a threshold, preventing large steps in high-curvature directions"], "correct": 1, "explanation": "In a narrow valley, the gradient component along the valley floor points consistently in the same direction and accumulates in the velocity vector. The component across the valley walls flips sign each step as the optimizer bounces between walls, so these oscillating gradients cancel out in the exponentially decaying average, leaving net movement along the valley floor."}, {"question": "What is the fundamental difference between Nesterov Accelerated Gradient and standard momentum?", "options": ["NAG uses a larger momentum coefficient beta than standard momentum", "NAG evaluates the gradient at the lookahead position theta - eta*beta*v_{t-1} rather than at the current position theta", "NAG applies momentum to the gradient magnitude but not its direction", "NAG uses two separate velocity vectors instead of one"], "correct": 1, "explanation": "Standard momentum computes the gradient at the current position and then applies the accumulated velocity. NAG first takes a tentative step using the current velocity to reach a lookahead position, then computes the gradient there. If the velocity would overshoot past the optimum, the lookahead gradient provides a corrective pull back, yielding provably faster convergence on convex functions."}, {"question": "If you use SGD with momentum beta=0.9 and base learning rate eta=0.01, what is the effective learning rate and why does this matter?", "options": ["The effective rate is 0.001 because momentum dampens the step size", "The effective rate is 0.1 because the accumulated velocity amplifies the step by a factor of 1/(1-beta)", "The effective rate is 0.01 because momentum does not change the learning rate magnitude", "The effective rate is 0.09 because only 90% of the velocity is applied each step"], "correct": 1, "explanation": "The velocity in momentum SGD is an exponential moving average of gradients. In steady state, this accumulates to approximately 1/(1-beta) times the current gradient. With beta=0.9, that factor is 10, so the effective learning rate is 0.01 * 10 = 0.1. Many practitioners set eta without accounting for this amplification, leading to unexpectedly large steps."}, {"question": "Why does the linear scaling rule (eta proportional to batch size) break down for very large batch sizes?", "options": ["Large batches cause integer overflow in gradient accumulation", "The gradient noise that provides implicit regularization is eliminated, and the optimization landscape becomes too smooth to escape sharp minima", "The linear scaling rule was derived only for convex problems and does not apply to deep networks", "GPU memory constraints prevent effective use of large learning rates with large batches"], "correct": 1, "explanation": "Mini-batch gradient noise acts as implicit regularization, helping the optimizer escape sharp minima and find flatter, more generalizable solutions. Very large batches dramatically reduce this noise, and proportionally scaling up the learning rate can push the optimizer into sharp minima that generalize poorly. The linear scaling rule works well for moderate batch sizes but degrades for very large ones."}, {"question": "In the PyTorch implementation of Nesterov momentum, the update is computed as params -= lr * (momentum * velocity + grad) rather than params -= lr * velocity. Why?", "options": ["This is a bug in PyTorch that approximates the true Nesterov update", "This simplified form achieves the lookahead correction effect without requiring a separate forward pass at the lookahead position", "The true Nesterov formulation requires second-order gradient information that PyTorch cannot compute", "This form is mathematically equivalent to standard momentum but runs faster"], "correct": 1, "explanation": "The original Nesterov formulation evaluates the gradient at the lookahead position theta - eta*beta*v, which requires an extra forward pass. The PyTorch-style implementation instead combines the current gradient with the updated velocity (beta*v_t + grad) to approximate the lookahead correction. This is computationally cheaper and works well in practice, though it is an approximation of the original formulation."}]'></div>

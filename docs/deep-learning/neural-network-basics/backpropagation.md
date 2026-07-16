@@ -462,6 +462,68 @@ print(f"Loss: {loss:.4f}")
     After 1000 iterations: $\hat{y} \to 0.798$, Loss $\to 2.1 \times 10^{-5}$ (near-perfect fit).
 
 
+## Walkthrough
+
+???+ example "Step 1: Tiny network setup"
+    
+    2-layer network: input (2) → hidden (2, ReLU) → output (1, linear).
+    
+    Input: $\mathbf{x} = [1.0, -0.5]^T$, target: $y = 0.8$.
+    
+    Initial weights and biases:
+    $$W^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix}, \quad \mathbf{b}^{(1)} = [0.1, -0.1]$$
+    $$W^{(2)} = [0.5, -0.3], \quad b^{(2)} = 0.2$$
+    
+    Loss: MSE $\mathcal{L} = \frac{1}{2}(\hat{y} - y)^2$.
+
+??? example "Step 2: Forward pass"
+    
+    Layer 1 (hidden):
+    $$\mathbf{z}^{(1)} = W^{(1)} \mathbf{x} + \mathbf{b}^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix} + \begin{bmatrix} 0.1 \\ -0.1 \end{bmatrix} = \begin{bmatrix} 0.3 \\ -0.1 \end{bmatrix}$$
+    $$\mathbf{a}^{(1)} = \text{ReLU}(\mathbf{z}^{(1)}) = [0.3, 0.0]$$
+    
+    Layer 2 (output):
+    $$z^{(2)} = W^{(2)} \mathbf{a}^{(1)} + b^{(2)} = 0.5 \cdot 0.3 + (-0.3) \cdot 0.0 + 0.2 = 0.35$$
+    $$\hat{y} = a^{(2)} = z^{(2)} = 0.35$$
+    
+    Loss: $\mathcal{L} = \frac{1}{2}(0.35 - 0.8)^2 = 0.10125$
+
+??? example "Step 3: Backward pass — output layer"
+    
+    Gradient of loss w.r.t. output: $\frac{\partial \mathcal{L}}{\partial \hat{y}} = \hat{y} - y = 0.35 - 0.8 = -0.45$
+    
+    At output layer (linear, $\sigma'(z) = 1$):
+    $$\delta^{(2)} = \frac{\partial \mathcal{L}}{\partial z^{(2)}} = \frac{\partial \mathcal{L}}{\partial \hat{y}} \cdot 1 = -0.45$$
+    
+    Parameter gradients:
+    $$\frac{\partial \mathcal{L}}{\partial W^{(2)}} = \delta^{(2)} \cdot \mathbf{a}^{(1)} = [-0.45 \cdot 0.3, -0.45 \cdot 0.0] = [-0.135, 0.0]$$
+    $$\frac{\partial \mathcal{L}}{\partial b^{(2)}} = \delta^{(2)} = -0.45$$
+
+??? example "Step 4: Backward pass — hidden layer"
+    
+    ReLU derivative: $\sigma'(z) = 1$ if $z > 0$, else $0$.
+    $$\sigma'(\mathbf{z}^{(1)}) = [\text{ReLU}'(0.3), \text{ReLU}'(-0.1)] = [1, 0]$$
+    
+    Error signal:
+    $$\boldsymbol{\delta}^{(1)} = (W^{(2)})^T \delta^{(2)} \odot \sigma'(\mathbf{z}^{(1)}) = \begin{bmatrix} 0.5 \\ -0.3 \end{bmatrix} \cdot (-0.45) \odot \begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix}$$
+    
+    Parameter gradients:
+    $$\frac{\partial \mathcal{L}}{\partial W^{(1)}} = \boldsymbol{\delta}^{(1)} \mathbf{x}^T = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix} [1.0, -0.5] = \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix}$$
+    $$\frac{\partial \mathcal{L}}{\partial \mathbf{b}^{(1)}} = \boldsymbol{\delta}^{(1)} = [-0.225, 0]$$
+
+??? example "Step 5: Parameter update and result"
+    
+    With learning rate $\alpha = 0.1$:
+    
+    $$W^{(2)} := [0.5, -0.3] - 0.1 \cdot [-0.135, 0.0] = [0.5135, -0.3]$$
+    $$b^{(2)} := 0.2 - 0.1 \cdot (-0.45) = 0.245$$
+    $$W^{(1)} := \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} - 0.1 \cdot \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0.3225 & -0.21125 \\ 0.1 & 0.4 \end{bmatrix}$$
+    
+    After update, new forward pass: $\hat{y} = 0.378$, Loss = $0.089$ — loss decreased by 12.1% in one step.
+    
+    After 1000 iterations: $\hat{y} \to 0.798$, Loss $\to 2.1 \times 10^{-5}$ (near-perfect fit).
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why are activations cached during the forward pass in backpropagation?", "options": ["To reduce memory usage during the backward pass", "Because the backward pass needs them to compute local derivatives via the chain rule", "To enable parallel computation across layers", "To serve as a checkpoint for resuming training"], "correct": 1, "explanation": "The backward pass computes gradients using the chain rule, which requires the local derivatives at each layer. These local derivatives depend on the pre-activation values z^(l) and activations a^(l) computed during the forward pass. Without caching them, we would need to recompute the entire forward pass for each layer."}, {"question": "What is the time complexity of backpropagation compared to the forward pass?", "options": ["It is O(n) while the forward pass is O(n²)", "It is the same order as the forward pass — O(number of connections)", "It is twice as expensive as the forward pass", "It is logarithmic in the number of parameters"], "correct": 1, "explanation": "Both the forward and backward passes are dominated by matrix multiplications at each layer, making them the same order of complexity — O(number of connections). The backward pass requires roughly the same amount of computation as the forward pass."}, {"question": "What happens to gradients when using sigmoid activations in very deep networks?", "options": ["They grow exponentially large (exploding gradients)", "They remain stable regardless of depth", "They shrink exponentially toward zero (vanishing gradients) because sigmoid derivatives are always ≤ 0.25", "They oscillate randomly between positive and negative values"], "correct": 2, "explanation": "The sigmoid derivative σ(z)(1-σ(z)) has a maximum value of 0.25. When gradients are multiplied through many layers via the chain rule, multiplying by values ≤ 0.25 repeatedly causes the gradient to shrink exponentially, eventually becoming too small for effective learning."}, {"question": "Why does PyTorch accumulate gradients by default instead of overwriting them?", "options": ["It is a bug that was never fixed", "Accumulation is useful for RNNs and gradient accumulation across micro-batches, saving memory", "Overwriting gradients would cause numerical overflow", "It is required for the chain rule to work correctly"], "correct": 1, "explanation": "Gradient accumulation allows gradients from multiple forward passes to be summed, which is useful for training with effective batch sizes larger than GPU memory allows, and for RNNs where gradients from multiple timesteps need to be combined. Without zero_grad(), old gradients would incorrectly add to new ones."}, {"question": "How does automatic differentiation differ from numerical differentiation?", "options": ["Autodiff is less accurate but faster", "Autodiff computes exact gradients in one backward pass at the same cost as one forward pass; numerical differentiation requires one forward pass per parameter", "Numerical differentiation is always preferred in practice", "They are identical in both cost and accuracy"], "correct": 1, "explanation": "Numerical differentiation uses finite differences (f(x+ε) - f(x))/ε, requiring a separate forward pass for each parameter — prohibitively expensive for millions of parameters. Autodiff decomposes derivatives via the chain rule, computing exact gradients for all parameters in a single backward pass at the cost of roughly one forward pass."}]'></div>

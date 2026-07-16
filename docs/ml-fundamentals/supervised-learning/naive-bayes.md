@@ -377,6 +377,78 @@ print(f"Gaussian NB (scratch) Accuracy: {np.mean(gnb_scratch.predict(X_test) == 
     Logistic regression on same data: 93.5% — comparable performance with simpler model.
 
 
+## Walkthrough
+
+???+ example "Step 1: Text classification with bag-of-words"
+    
+    Email spam classification with **m = 500** emails, vocabulary size **V = 10,000** words.
+    
+    Two classes: spam ($C_1$) and not-spam ($C_0$). 150 spam, 350 not-spam.
+    
+    Priors:
+    $$P(C_1) = \frac{150}{500} = 0.30, \quad P(C_0) = \frac{350}{500} = 0.70$$
+    
+    Representation: each email is a count vector $\mathbf{x} \in \mathbb{R}^{10,000}$.
+    e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
+
+??? example "Step 2: Compute class-conditional probabilities"
+    
+    For Multinomial Naive Bayes with Laplace smoothing ($\alpha = 1$):
+    
+    $$P(x_j \mid C_k) = \frac{N_{kj} + \alpha}{N_k + \alpha \cdot V}$$
+    
+    Word 'offer' appears in 120 spam emails (total 450 spam word occurrences) and 30 not-spam emails (total 2,400 not-spam occurrences):
+    
+    $$P(\text{'offer'} \mid \text{spam}) = \frac{120 + 1}{450 + 10,000} = 0.0117$$
+    $$P(\text{'offer'} \mid \text{not-spam}) = \frac{30 + 1}{2,400 + 10,000} = 0.0022$$
+    
+    'offer' is **5.3× more likely** in spam.
+
+??? example "Step 3: Classify a new email"
+    
+    New email contains: 'offer'(×1), 'free'(×2), 'winner'(×1), 'meeting'(×0).
+    
+    Compute log-probabilities for spam:
+    $$
+    \log P(C_1 \mid \mathbf{x}) \propto \log P(C_1) + \sum_j x_j \log P(x_j \mid C_1)
+    $$
+    
+    Spam score:
+    $$\log(0.30) + 1\cdot\log(0.0117) + 2\cdot\log(0.0094) + 1\cdot\log(0.0063) + 0 + \dots$$
+    $$= -1.204 + (-4.449) + 2\cdot(-4.667) + (-5.067) = -20.054$$
+    
+    Not-spam score:
+    $$\log(0.70) + 1\cdot\log(0.0022) + 2\cdot\log(0.0018) + 1\cdot\log(0.0005) = -24.832$$
+    
+    Spam score is higher ($-20.05 > -24.83$) → predict **spam**.
+
+??? example "Step 4: Additive smoothing effect"
+    
+    Without Laplace smoothing ($\alpha = 0$):
+    If 'winner' never appeared in not-spam training, $P(\text{'winner'} \mid \text{not-spam}) = 0$ → entire product becomes 0.
+    
+    With $\alpha = 1$:
+    $$P(\text{'winner'} \mid \text{spam}) = \frac{45 + 1}{450 + 10,000} = 0.0044$$
+    $$P(\text{'winner'} \mid \text{not-spam}) = \frac{0 + 1}{2,400 + 10,000} = 0.00008$$
+    
+    The smoothing ensures no zero probabilities while barely affecting well-estimated frequencies.
+
+??? example "Step 5: Cross-validation results"
+    
+    5-fold cross-validation on 500 emails:
+    
+    | Fold | Accuracy | Precision | Recall | F1 |
+    |------|----------|-----------|--------|-----|
+    | 1    | 93.0% | 85.7% | 90.0% | 0.878 |
+    | 2    | 91.0% | 82.6% | 86.7% | 0.846 |
+    | 3    | 94.0% | 88.0% | 93.3% | 0.906 |
+    | 4    | 92.0% | 84.0% | 90.0% | 0.869 |
+    | 5    | 90.0% | 80.8% | 83.3% | 0.820 |
+    
+    Mean: 92.0% accuracy, F1 = 0.864.
+    Logistic regression on same data: 93.5% — comparable performance with simpler model.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why does Naive Bayes work well for text classification despite the independence assumption being clearly violated?", "options": ["Text features are actually independent, so the assumption holds", "Classification only requires correct ranking of probabilities, not accurate values — dependencies that are similar across classes cancel out in the argmax", "The independence assumption is automatically relaxed when using Laplace smoothing", "Naive Bayes uses a neural network internally to learn feature dependencies"], "correct": 1, "explanation": "For classification, we only need the argmax to select the correct class, not accurate probability estimates. When feature dependencies are similar across classes (e.g., words &#39;San&#39; and &#39;Francisco&#39; co-occur regardless of class), they cancel out in the comparison. The independence assumption acts as a strong regularizer, which helps with small datasets."}, {"question": "What problem does Laplace smoothing solve in Multinomial Naive Bayes, and how does it work?", "options": ["It prevents overfitting by reducing model complexity — it removes rare features", "It prevents zero probabilities for unseen feature-class combinations by adding a small count alpha to every feature", "It normalizes the feature counts to sum to 1 for each class", "It converts count features to TF-IDF weights for better performance"], "correct": 1, "explanation": "If a feature never appears with a class in training data, its probability is zero, which zeros out the entire product regardless of other features. Laplace smoothing (alpha=1) adds a small pseudo-count to every feature-class combination, ensuring no probability is exactly zero while barely affecting well-estimated probabilities."}, {"question": "What is the key difference between Multinomial Naive Bayes and Bernoulli Naive Bayes?", "options": ["Multinomial handles continuous features; Bernoulli handles categorical features", "Multinomial uses word counts/frequencies; Bernoulli uses binary presence/absence of features", "Multinomial requires Gaussian-distributed features; Bernoulli does not", "Multinomial is a generative model; Bernoulli is a discriminative model"], "correct": 1, "explanation": "Multinomial NB models feature counts (e.g., how many times each word appears in a document), making it suitable for text with frequency information. Bernoulli NB models binary presence/absence (whether each word appears at all), which penalizes absence of features and can hurt performance on long documents."}, {"question": "Is Naive Bayes a generative or discriminative model, and what does that mean in practice?", "options": ["Discriminative — it directly models P(C|x) like logistic regression", "Generative — it models P(x|C) and P(C), then derives P(C|x) via Bayes&#39; theorem", "It is both generative and discriminative depending on the variant used", "Neither — it is a non-parametric model like decision trees"], "correct": 1, "explanation": "Naive Bayes is generative because it models the likelihood P(x|C) and prior P(C), then uses Bayes&#39; theorem to compute the posterior P(C|x). Logistic regression is discriminative — it directly models P(C|x). With infinite data, discriminative models typically win, but generative models like Naive Bayes can be competitive with limited data."}, {"question": "Why are Naive Bayes probability estimates often poorly calibrated?", "options": ["The model is too simple to learn accurate probabilities", "The independence assumption causes the product of probabilities to be pushed toward 0 or 1, exaggerating confidence", "Laplace smoothing corrupts the probability estimates", "Naive Bayes only outputs binary predictions, not probabilities"], "correct": 1, "explanation": "When features are multiplied together under the independence assumption, even small individual probabilities compound to push posteriors toward extreme values (near 0 or 1). This makes Naive Bayes overconfident in its predictions. If you need reliable probabilities, use Platt scaling or isotonic regression to recalibrate."}]'></div>

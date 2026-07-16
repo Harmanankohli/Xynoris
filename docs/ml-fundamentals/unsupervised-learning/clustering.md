@@ -350,6 +350,67 @@ labels_db = dbscan(X, eps=0.5, min_pts=5)
     Elbow at $K=3$ (diminishing returns beyond). Silhouette score confirms $K=3$ is best (0.58).
 
 
+## Walkthrough
+
+???+ example "Step 1: 2D customer data with $K=3$"
+    
+    Customer segmentation with **m = 100** customers, 2 features: annual spending ($x_1$) and visit frequency ($x_2$).
+    
+    Data (first 5): [(2.1, 3.5), (8.3, 7.2), (4.5, 5.1), (9.1, 8.0), (1.8, 2.9)] normalized to [0,10].
+    
+    Choose $K = 3$ clusters. Initialize centroids randomly: $\mu_1 = (2.0, 3.0)$, $\mu_2 = (8.0, 7.0)$, $\mu_3 = (5.0, 5.0)$.
+
+??? example "Step 2: Assignment step"
+    
+    Each point assigned to nearest centroid (Euclidean distance):
+    
+    Point (2.1, 3.5):
+    $$d(\mu_1) = \sqrt{(2.1-2.0)^2 + (3.5-3.0)^2} = 0.51$$
+    $$d(\mu_2) = \sqrt{(2.1-8.0)^2 + (3.5-7.0)^2} = 7.11$$
+    $$d(\mu_3) = \sqrt{(2.1-5.0)^2 + (3.5-5.0)^2} = 3.29$$
+    → Assigned to cluster 1.
+    
+    After full assignment: cluster 1 has 35 points, cluster 2 has 38 points, cluster 3 has 27 points.
+    Total inertia (within-cluster sum of squares): **287.3**
+
+??? example "Step 3: Update centroids"
+    
+    New centroid = mean of assigned points:
+    
+    $$\mu_1^{(new)} = \frac{1}{35}\sum_{i \in C_1} \mathbf{x}^{(i)} = (2.3, 3.2)$$
+    $$\mu_2^{(new)} = \frac{1}{38}\sum_{i \in C_2} \mathbf{x}^{(i)} = (7.8, 7.5)$$
+    $$\mu_3^{(new)} = \frac{1}{27}\sum_{i \in C_3} \mathbf{x}^{(i)} = (4.8, 4.9)$$
+    
+    Centroids shifted by: $\Delta\mu_1 = 0.36$, $\Delta\mu_2 = 0.54$, $\Delta\mu_3 = 0.22$.
+
+??? example "Step 4: Iterate until convergence"
+    
+    | Iteration | Inertia | $\Delta\mu_1$ | $\Delta\mu_2$ | $\Delta\mu_3$ | Cluster Sizes |
+    |-----------|---------|---------------|---------------|---------------|----------------|
+    | 1 | 287.3 | 0.36 | 0.54 | 0.22 | 35, 38, 27 |
+    | 2 | 194.8 | 0.21 | 0.18 | 0.09 | 38, 36, 26 |
+    | 3 | 162.5 | 0.08 | 0.06 | 0.03 | 40, 34, 26 |
+    | 4 | 148.2 | 0.02 | 0.01 | 0.01 | 40, 34, 26 |
+    | 5 | 146.1 | 0.00 | 0.00 | 0.00 | 40, 34, 26 |
+    
+    Converged at iteration 5 (centroid shift < 0.001 threshold).
+    Final inertia: **146.1** (49.1% reduction from initialization).
+
+??? example "Step 5: Elbow method for $K$ selection"
+    
+    Run K-Means with different $K$ values:
+    
+    | $K$ | Inertia | Silhouette Score |
+    |-----|---------|-----------------|
+    | 1 | 612.0 | — |
+    | 2 | 312.5 | 0.42 |
+    | 3 | 146.1 | 0.58 |
+    | 4 | 118.3 | 0.51 |
+    | 5 | 104.2 | 0.47 |
+    
+    Elbow at $K=3$ (diminishing returns beyond). Silhouette score confirms $K=3$ is best (0.58).
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "When would K-Means clustering fail?", "options": ["When clusters are spherical and equally sized", "When clusters are non-spherical, have varying densities, or outliers pull centroids away from true cluster centers", "When the number of data points is larger than the number of features", "When the data has been standardized before clustering"], "correct": 1, "explanation": "K-Means minimizes within-cluster sum of squared distances, which implicitly assumes spherical, equally-sized clusters. It struggles with elongated shapes, varying densities, and outliers because a single outlier can pull a centroid far from the cluster&#39;s true center."}, {"question": "How does DBSCAN determine the optimal number of clusters?", "options": ["You must specify k as a hyperparameter", "DBSCAN automatically determines clusters based on density connectivity using eps and minPts — no k is needed", "It uses the elbow method on the distance matrix", "It runs K-Means internally with different values of k"], "correct": 1, "explanation": "DBSCAN does not require specifying k. It discovers clusters by finding core points (those with at least minPts neighbors within eps) and connecting density-reachable points. The number of clusters emerges naturally from the data&#39;s density structure."}, {"question": "What does a silhouette score of -0.2 for a data point indicate?", "options": ["The point is well-clustered and close to its cluster centroid", "The point is on the boundary between two clusters", "The point is likely assigned to the wrong cluster — it is closer to a neighboring cluster than its own", "The point is a noise outlier not belonging to any cluster"], "correct": 2, "explanation": "Silhouette score s(i) = (b(i) - a(i)) / max(a(i), b(i)), where a(i) is intra-cluster distance and b(i) is distance to the nearest other cluster. A negative value means a(i) > b(i) — the point is, on average, closer to another cluster than to its own, suggesting misassignment."}, {"question": "Why does K-Means always converge but may find a suboptimal solution?", "options": ["K-Means uses gradient descent which can get stuck in local minima", "Each iteration monotonically decreases the inertia objective, and there are finitely many possible assignments, so convergence is guaranteed — but the non-convex objective means it converges to a local minimum depending on initialization", "The algorithm terminates when the centroids stop moving, which always corresponds to the global optimum", "K-Means converges to the optimal solution only when clusters are spherical"], "correct": 1, "explanation": "K-Means decreases inertia (sum of squared distances) at every step, and since there are finitely many partition assignments (k^n), it must converge. However, the objective is non-convex, so the result depends on initialization. K-Means++ mitigates this by choosing well-separated initial centroids."}, {"question": "What is the main limitation of DBSCAN when clusters have significantly different densities?", "options": ["DBSCAN cannot detect clusters with fewer than minPts points", "A single eps value cannot simultaneously capture dense and sparse regions; HDBSCAN addresses this by building a hierarchy over varying densities", "DBSCAN always merges clusters of different densities into one", "DBSCAN requires the number of clusters to be specified in advance when densities vary"], "correct": 1, "explanation": "DBSCAN uses a global eps parameter, so a value that works for dense clusters will treat sparse clusters as noise, and a value for sparse clusters will merge dense clusters together. HDBSCAN builds a hierarchy over multiple density levels and extracts the most stable clusters."}]'></div>

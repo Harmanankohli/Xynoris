@@ -311,6 +311,79 @@ output = mlp.forward(X)       # shape: (1, 32)
     But depth is more parameter-efficient — a 4-layer network needs fewer total neurons than a 1-layer one.
 
 
+## Walkthrough
+
+???+ example "Step 1: Single perceptron definition"
+    
+    Perceptron with **n = 3** binary inputs $x_1, x_2, x_3 \in \{0, 1\}$.
+    
+    Weights: $\mathbf{w} = [0.5, -0.3, 0.8]^T$, bias $b = -0.2$.
+    
+    Activation: step function $f(z) = 1$ if $z \geq 0$, else $0$.
+    
+    $$z = \sum_{j=1}^{3} w_j x_j + b = 0.5x_1 - 0.3x_2 + 0.8x_3 - 0.2$$
+
+??? example "Step 2: AND gate with perceptron"
+    
+    AND gate: output 1 only if ALL inputs are 1.
+    
+    Set weights $\mathbf{w} = [0.5, 0.5]$, $b = -0.8$:
+    
+    | $x_1$ | $x_2$ | $z = 0.5x_1 + 0.5x_2 - 0.8$ | Output |
+    |-------|-------|-----------------------------|--------|
+    | 0 | 0 | $-0.8$ | 0 |
+    | 0 | 1 | $-0.3$ | 0 |
+    | 1 | 0 | $-0.3$ | 0 |
+    | 1 | 1 | $0.2$ | **1** |
+    
+    Perceptron correctly implements AND (100% accuracy on all 4 patterns).
+
+??? example "Step 3: XOR failure — perceptron limitation"
+    
+    XOR: output 1 if inputs differ.
+    
+    | $x_1$ | $x_2$ | Desired |
+    |-------|-------|--------|
+    | 0 | 0 | 0 |
+    | 0 | 1 | 1 |
+    | 1 | 0 | 1 |
+    | 1 | 1 | 0 |
+    
+    XOR is not linearly separable — no single line can separate the 4 points.
+    Prove: any $\mathbf{w}, b$ that gives $0.5$ for $(0,1)$ and $(1,0)$ also gives $>0$ for $(0,0)$ or $(1,1)$.
+    
+    Perceptron convergence theorem: if data is linearly separable, algorithm converges in finite steps.
+    XOR violates this → perceptron oscillates forever.
+
+??? example "Step 4: MLP solves XOR"
+    
+    2-layer MLP: input(2) → hidden(2, ReLU) → output(1, sigmoid).
+    
+    $$W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}, \quad \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}, \quad W^{(2)} = [1, -2], \quad b^{(2)} = 0$$
+    
+    Forward pass for $(x_1, x_2) = (1, 0)$:
+    $$\mathbf{z}^{(1)} = [1, 0], \quad \mathbf{a}^{(1)} = \text{ReLU}([1, 0]) = [1, 0]$$
+    $$z^{(2)} = 1 \cdot 1 + (-2) \cdot 0 = 1, \quad \hat{y} = \sigma(1) = 0.731$$
+    
+    All 4 XOR patterns classified correctly.
+
+??? example "Step 5: Parameter count in deeper MLPs"
+    
+    MLP: 100 inputs → 256 → 128 → 64 → 10 outputs.
+    
+    Parameter count:
+    ```
+    Layer 1: 100 × 256 + 256 bias = 25,856
+    Layer 2: 256 × 128 + 128 bias = 32,896
+    Layer 3: 128 × 64  + 64  bias = 8,256
+    Layer 4: 64 × 10   + 10  bias = 650
+    Total: 67,658 parameters
+    ```
+    
+    Universal Approximation Theorem: 1 hidden layer with enough neurons can approximate any continuous function.
+    But depth is more parameter-efficient — a 4-layer network needs fewer total neurons than a 1-layer one.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why can a single perceptron not solve the XOR problem?", "options": ["XOR requires more input features than a perceptron supports", "XOR is not linearly separable, and a single perceptron can only produce a linear decision boundary", "XOR outputs are not in the range [0, 1]", "The perceptron learning algorithm diverges on XOR"], "correct": 1, "explanation": "A single perceptron computes a weighted sum plus bias and applies an activation, producing a hyperplane decision boundary. XOR requires a nonlinear boundary — specifically, the union of two half-planes — which cannot be represented by a single hyperplane."}, {"question": "What happens to an MLP if all activation functions are replaced with the identity function?", "options": ["The network becomes more expressive because linear layers compose freely", "The network collapses into a single linear transformation regardless of depth", "The network can still approximate any continuous function via the universal approximation theorem", "Training converges faster but with lower final accuracy"], "correct": 1, "explanation": "Composing multiple linear transformations yields another linear transformation. Without nonlinear activations between layers, the entire network reduces to y = Wx + b for some combined W and b, regardless of how many layers are stacked."}, {"question": "An MLP has input dimension 100, two hidden layers of sizes 256 and 128, and output dimension 10. How many trainable parameters does it have (including biases)?", "options": ["59,786", "60,042", "60,298", "62,474"], "correct": 1, "explanation": "Using the formula sum of (n_{l-1} * n_l + n_l): Layer 1: 100*256 + 256 = 25,856. Layer 2: 256*128 + 128 = 32,896. Layer 3 (output): 128*10 + 10 = 1,290. Total = 25,856 + 32,896 + 1,290 = 60,042."}, {"question": "According to the universal approximation theorem, what is the key limitation that the theorem does NOT guarantee?", "options": ["The function to be approximated must be differentiable", "The required number of neurons may be exponentially large", "Gradient descent will find the correct weights to approximate the function", "The input space must be bounded"], "correct": 2, "explanation": "The universal approximation theorem is an existence result — it guarantees that a set of weights exists that can approximate any continuous function to arbitrary precision. It says nothing about whether gradient-based optimization will actually find those weights in practice."}, {"question": "Why are deeper MLPs generally more parameter-efficient than a single wide hidden layer for approximating the same function?", "options": ["Deeper networks use fewer activation functions overall", "Deeper networks build hierarchical feature representations, composing simple features into complex ones with fewer total parameters", "Wide layers suffer from the curse of dimensionality while deep layers do not", "The universal approximation theorem only applies to networks with 2+ hidden layers"], "correct": 1, "explanation": "Depth enables hierarchical composition — each layer transforms the representation from the previous layer, building complex functions from simpler building blocks. A single wide layer must memorize the function directly, requiring exponentially more neurons to achieve the same approximation quality."}]'></div>

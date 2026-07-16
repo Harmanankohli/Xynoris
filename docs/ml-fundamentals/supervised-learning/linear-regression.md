@@ -295,6 +295,69 @@ print(f"Bias: {bias:.3f}, Weights: {weights}")
     - 95% of residuals fall within $\pm 2 \times \text{RMSE} = \pm 1.33$
 
 
+## Walkthrough
+
+???+ example "Step 1: Set up a concrete dataset"
+    
+    We use the California housing dataset: **m = 1,000** samples, **n = 3** features (median income, house age, rooms per household).
+    
+    $$X \in \mathbb{R}^{1000 \times 3}, \quad y \in \mathbb{R}^{1000}$$
+    
+    Initialize weights $\mathbf{w} = [0, 0, 0]^T$, bias $b = 0$, learning rate $\alpha = 0.01$.
+
+??? example "Step 2: Forward pass — compute predictions"
+    
+    For each sample $i$, compute $\hat{y}^{(i)} = \mathbf{w}^T \mathbf{x}^{(i)} + b$.
+    
+    First 5 predictions (all zeros initially): $\hat{y} = [0, 0, 0, 0, 0]$
+    True values: $y = [2.54, 3.12, 1.87, 2.95, 3.45]$
+    
+    MSE loss: $J = \frac{1}{1000} \sum_{i=1}^{1000} (y^{(i)} - \hat{y}^{(i)})^2 = 7.82$
+
+??? example "Step 3: Compute gradients"
+    
+    Gradient for each weight $w_j$: $\frac{\partial J}{\partial w_j} = \frac{2}{1000} \sum_{i=1}^{1000} (\hat{y}^{(i)} - y^{(i)}) \cdot x_j^{(i)}$
+    
+    Computed gradients after first pass:
+    - $\frac{\partial J}{\partial w_1} = -1.43$  (income feature)
+    - $\frac{\partial J}{\partial w_2} = -0.67$  (age feature)
+    - $\frac{\partial J}{\partial w_3} = -0.31$  (rooms feature)
+    - $\frac{\partial J}{\partial b} = -2.79$
+
+??? example "Step 4: Update weights"
+    
+    Gradient descent update: $w_j := w_j - \alpha \cdot \frac{\partial J}{\partial w_j}$
+    
+    After first update ($\alpha = 0.01$):
+    ```
+    w1:  0.0000 → 0.0143
+    w2:  0.0000 → 0.0067
+    w3:  0.0000 → 0.0031
+    b:   0.0000 → 0.0279
+    Loss: 7.82 → 7.15
+    ```
+
+??? example "Step 5: Iterate until convergence"
+    
+    Repeat steps 2–4 for **100 epochs**:
+    
+    | Epoch | Loss | $w_1$ | $w_2$ | $w_3$ | $b$ |
+    |-------|------|-------|-------|-------|-----|
+    | 0     | 7.82 | 0.000 | 0.000 | 0.000 | 0.000 |
+    | 10    | 2.41 | 0.089 | 0.041 | 0.019 | 0.172 |
+    | 50    | 0.73 | 0.152 | 0.070 | 0.033 | 0.296 |
+    | 100   | 0.42 | 0.176 | 0.082 | 0.038 | 0.343 |
+    
+    Loss decreased by **94.6%** from 7.82 to 0.42.
+
+??? example "Step 6: Evaluate on test set"
+    
+    Hold-out test set (200 samples):
+    - Test MSE: **0.44**
+    - $R^2$ score: **0.87** (87% of variance explained by the 3 features)
+    - 95% of residuals fall within $\pm 2 \times \text{RMSE} = \pm 1.33$
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What are the five key assumptions of Ordinary Least Squares (OLS) linear regression?", "options": ["Linearity, independence, homoscedasticity, normality of residuals, no multicollinearity", "Linearity, stationarity, normality of features, equal class sizes, no outliers", "Independence, feature scaling, zero mean, unit variance, no missing values", "Linearity, monotonicity, homoscedasticity, feature orthogonality, Gaussian features"], "correct": 0, "explanation": "The five OLS assumptions are: (1) linear relationship between features and target, (2) independent observations, (3) constant variance of residuals (homoscedasticity), (4) normally distributed errors (for inference), and (5) no multicollinearity among features."}, {"question": "When would you prefer the normal equation over gradient descent for solving linear regression?", "options": ["When the number of features is very large (millions)", "When the feature matrix X^TX is singular", "When the dataset is small enough that matrix inversion is computationally feasible", "When you need L1 regularization"], "correct": 2, "explanation": "The normal equation computes w* = (X^TX)^{-1}X^Ty in one step with O(n^3) complexity for matrix inversion. It works well when n (features) is small to moderate. For very large feature sets, gradient descent is preferred since it scales better."}, {"question": "Why does Lasso regression perform feature selection while Ridge does not?", "options": ["Lasso uses a larger regularization parameter by default", "The L1 penalty&#39;s diamond-shaped constraint region has corners on the axes, so the optimal solution often lands exactly on an axis, setting some weights to zero", "Ridge has a mathematical guarantee of producing non-zero weights", "Lasso applies regularization to features individually while Ridge applies it globally"], "correct": 1, "explanation": "The L1 constraint region is a diamond (cross-polytope) with corners on the coordinate axes. The optimization objective&#39;s contours are most likely to intersect the constraint region at a corner, where one or more weights are exactly zero. Ridge&#39;s smooth spherical constraint has no corners."}, {"question": "What does an R-squared value of 0.85 mean?", "options": ["The model is 85% accurate in its predictions", "85% of the predictions are within one standard deviation of the true values", "85% of the variance in the target variable is explained by the model", "The model has a correlation of 0.85 with the true values"], "correct": 2, "explanation": "R² = 1 - (SS_res / SS_tot) represents the proportion of variance in the target that is explained by the model. An R² of 0.85 means the model accounts for 85% of the variability in y. Note: R² always increases with more features, so use adjusted R² for fair comparison."}, {"question": "What happens to the coefficient estimates when multicollinearity is present among features in OLS regression?", "options": ["The coefficients become biased but have lower variance", "The coefficients remain unbiased but have inflated variance, making them unstable", "The model automatically regularizes to handle the correlation", "The coefficient of determination (R²) decreases significantly"], "correct": 1, "explanation": "Under multicollinearity, OLS estimates remain unbiased (the Gauss-Markov theorem still holds) but their variance becomes very large. This makes coefficient estimates unstable — small changes in data cause large swings in the weights. Ridge regression addresses this by adding λI to X^TX, making it invertible."}]'></div>

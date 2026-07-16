@@ -365,6 +365,63 @@ class RMSNorm:
     Without running averages, a single sample would use its own mean (itself) → zero output → broken prediction.
 
 
+## Walkthrough
+
+???+ example "Step 1: Mini-batch activation values"
+    
+    Batch size **N = 4**, layer has **D = 3** neurons.
+    
+    Pre-activations $z$ for the batch (output of a linear layer before activation):
+    $$Z = \begin{bmatrix} 1.2 & -0.5 & 3.1 \\ -0.8 & 2.3 & 1.5 \\ 0.4 & -1.1 & -0.7 \\ 2.1 & 0.8 & -2.3 \end{bmatrix}$$
+    
+    Each row = one sample, each column = one feature/channel.
+
+??? example "Step 2: Compute batch statistics"
+    
+    Per-feature mean $\mu$ and variance $\sigma^2$ across the batch:
+    
+    $$\mu = \frac{1}{4} \sum_{i=1}^{4} z_i = [0.725, 0.375, 0.400]$$
+    $$\sigma^2 = \frac{1}{4} \sum_{i=1}^{4} (z_i - \mu)^2 = [1.022, 1.522, 3.850]$$
+    
+    Feature 3 has highest variance (3.85), feature 2 has highest mean (0.375 but large spread).
+
+??? example "Step 3: Normalize"
+    
+    $$\hat{z}_i = \frac{z_i - \mu}{\sqrt{\sigma^2 + \epsilon}}, \quad \epsilon = 10^{-5}$$
+    
+    For sample 1, feature 1: $\hat{z}_{11} = \frac{1.2 - 0.725}{\sqrt{1.022 + 10^{-5}}} = 0.470$
+    
+    Normalized batch:
+    $$\hat{Z} = \begin{bmatrix} 0.470 & -0.709 & 1.377 \\ -1.508 & 1.560 & 0.561 \\ -0.322 & -1.194 & -0.561 \\ 1.360 & 0.344 & -1.377 \end{bmatrix}$$
+    
+    Each feature now has $\mu \approx 0$, $\sigma^2 \approx 1$.
+
+??? example "Step 4: Scale and shift"
+    
+    Learnable parameters: $\gamma = [1.5, 0.8, 2.0]$, $\beta = [0.2, -0.1, 0.5]$.
+    
+    $$y_i = \gamma \odot \hat{z}_i + \beta$$
+    
+    Sample 1 output: $[1.5 \times 0.470 + 0.2, 0.8 \times (-0.709) - 0.1, 2.0 \times 1.377 + 0.5]$
+    $$= [0.905, -0.667, 3.254]$$
+    
+    The network can learn to undo normalization ($\gamma = \sigma$, $\beta = \mu$ for identity mapping).
+
+??? example "Step 5: Inference with running averages"
+    
+    During training, maintain running statistics (momentum = 0.9):
+    
+    $$\mu_{\text{run}} \leftarrow 0.9 \times \mu_{\text{run}} + 0.1 \times \mu_{\text{batch}}$$
+    
+    After 100 batches: $\mu_{\text{run}} = [0.68, 0.41, 0.52]$, $\sigma^2_{\text{run}} = [1.12, 1.38, 3.21]$
+    
+    At inference (single sample $z = [0.5, 1.2, -0.8]$):
+    $$y = \gamma \odot \frac{z - \mu_{\text{run}}}{\sqrt{\sigma^2_{\text{run}} + \epsilon}} + \beta$$
+    $$= [1.5 \cdot (-0.170) + 0.2, 0.8 \cdot 0.672 - 0.1, 2.0 \cdot (-0.737) + 0.5] = [-0.055, 0.438, -0.974]$$
+    
+    Without running averages, a single sample would use its own mean (itself) → zero output → broken prediction.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "According to modern understanding, what is the primary mechanism by which batch normalization improves training?", "options": ["It reduces internal covariate shift by stabilizing activation distributions", "It smooths the loss landscape, making the optimization more Lipschitz smooth and enabling larger learning rates", "It decorrelates activations across neurons, reducing redundancy", "It acts as a strong regularizer similar to dropout, preventing overfitting"], "correct": 1, "explanation": "Santurkar et al. (2018) showed that the internal covariate shift hypothesis is largely incorrect. BatchNorm&#39;s main benefit is smoothing the loss landscape — making the loss function more Lipschitz smooth — which allows the optimizer to take larger steps more reliably."}, {"question": "Why must you call model.eval() at inference time when using batch normalization?", "options": ["To disable the learnable gamma and beta parameters", "To switch from using batch statistics (mean/var) to using the running averages accumulated during training", "To prevent gradient computation and save memory", "To change the momentum of the exponential moving average"], "correct": 1, "explanation": "During training, BatchNorm normalizes using the current mini-batch&#39;s mean and variance. At inference, it must use the running averages computed during training to produce deterministic, batch-independent outputs. Forgetting model.eval() causes the model to use batch statistics, leading to different outputs for the same input depending on what else is in the batch."}, {"question": "RMSNorm removes the mean-centering step from LayerNorm. Why is this a valid simplification in modern deep residual networks?", "options": ["Mean centering was proven to have no mathematical effect on normalization", "In well-initialized deep residual networks, activations are already approximately zero-mean, so the re-centering step provides minimal benefit while adding computational cost", "RMSNorm adds a different compensation mechanism that replaces mean centering", "Mean centering causes gradient instability in networks deeper than 20 layers"], "correct": 1, "explanation": "With proper weight initialization and residual connections, activations in deep networks tend to be approximately zero-centered. The mean-subtraction step in LayerNorm therefore contributes little while adding ~10-15% computational overhead. RMSNorm preserves activation direction while only normalizing magnitude."}, {"question": "In a transformer, why is LayerNorm preferred over BatchNorm?", "options": ["LayerNorm has fewer parameters than BatchNorm", "LayerNorm is computationally faster than BatchNorm", "LayerNorm computes statistics per sample over features, making it independent of batch size and compatible with variable-length sequences and attention masks", "BatchNorm cannot be placed before attention layers due to architectural constraints"], "correct": 2, "explanation": "BatchNorm normalizes across the batch dimension for each feature, which requires consistent batch composition and breaks with variable-length sequences and attention masks. LayerNorm normalizes across features for each sample independently, making it batch-size-agnostic and compatible with the variable-length, masked nature of transformer inputs."}, {"question": "What is the relationship between GroupNorm with G=1, G=C, and LayerNorm/InstanceNorm?", "options": ["G=1 is equivalent to InstanceNorm and G=C is equivalent to LayerNorm", "G=1 is equivalent to LayerNorm and G=C is equivalent to InstanceNorm", "Both G=1 and G=C produce identical results to each other but differ from both LayerNorm and InstanceNorm", "GroupNorm with any value of G is mathematically distinct from both LayerNorm and InstanceNorm"], "correct": 1, "explanation": "When G=1, all channels are in one group and normalization is computed over all channels plus spatial dims for each sample — this is LayerNorm. When G=C, each channel is its own group and normalization is per-channel per-sample — this is InstanceNorm. GroupNorm generalizes both as special cases."}]'></div>
