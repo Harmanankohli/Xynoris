@@ -104,6 +104,26 @@ sequenceDiagram
 ```
 
 ```mermaid
+sequenceDiagram
+    participant U as User
+    participant LLM as LLM
+    participant RT as Runtime
+    participant T1 as Tool A
+    participant T2 as Tool B
+
+    U->>LLM: Complex request
+    LLM->>RT: tool_call: search(query)
+    RT->>T1: Execute search
+    T1-->>RT: Results
+    RT-->>LLM: tool_result
+    LLM->>RT: tool_call: compute(data)
+    RT->>T2: Execute compute
+    T2-->>RT: Computed value
+    RT-->>LLM: tool_result
+    LLM->>U: Final answer
+```
+
+```mermaid
 flowchart LR
     A[User Message] --> B{LLM Decision}
     B -->|No tool needed| C[Text Response]

@@ -86,6 +86,32 @@ Start with the cheapest option that might work. Score confidence. If confidence 
 | 3 | RAG Fusion (3 query variants) | +3 LLM calls + 3 retrievals | ~5s | Score > 0.75 → return |
 | 4 | Multi-hop RAG (up to 3 hops) | +2-3 retrieval cycles | ~8s | Always return (max hops) |
 
+### Agentic Query Routing
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant C as Classifier
+    participant R as Retriever
+    participant L as LLM
+    participant W as Web Search
+
+    U->>C: Query
+    C->>C: Classify complexity
+    alt Simple
+        C->>R: Single-shot retrieval
+        R-->>L: Top docs
+        L-->>U: Answer
+    else Complex
+        C->>L: Multi-hop plan
+        L->>R: Iterative retrieval
+        R-->>L: Partial results
+        L->>W: Web fallback
+        W-->>L: Fresh data
+        L-->>U: Synthesized answer
+    end
+```
+
 ### RAG Fusion
 
 RAG Fusion replaces one query with many. Take the user's query, ask the LLM to generate 3-5 reformulations, retrieve for each independently, then merge results via Reciprocal Rank Fusion (RRF).

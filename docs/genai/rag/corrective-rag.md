@@ -96,6 +96,33 @@ flowchart TD
     RFA --> Out
 ```
 
+### Corrective Retrieval Flow
+
+```mermaid
+sequenceDiagram
+    participant Q as Query
+    participant R as Retriever
+    participant E as Evaluator
+    participant L as LLM
+    participant W as Web Search
+
+    Q->>R: Retrieve documents
+    R->>E: Score relevance
+    alt Score high
+        E->>L: Generate answer
+        L-->>Q: Response
+    else Score medium
+        E->>Q: Decompose query
+        Q->>R: Re-retrieve
+        R->>L: Generate
+        L-->>Q: Response
+    else Score low
+        E->>W: Web fallback
+        W-->>L: Fresh results
+        L-->>Q: Response
+    end
+```
+
 ### Speculative RAG
 
 A more recent pattern from 2024. Speculative RAG uses two models:

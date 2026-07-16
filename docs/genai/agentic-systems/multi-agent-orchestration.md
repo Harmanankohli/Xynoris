@@ -104,6 +104,28 @@ flowchart TD
 
 **Use case**: Customer support, multi-domain assistants, tool selection.
 
+### Supervisor-Worker Interaction
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant S as Supervisor
+    participant W1 as Worker A
+    participant W2 as Worker B
+    participant W3 as Worker C
+
+    U->>S: Complex task
+    S->>S: Decompose task
+    S->>W1: Subtask 1
+    S->>W2: Subtask 2
+    S->>W3: Subtask 3
+    W1-->>S: Result A
+    W2-->>S: Result B
+    W3-->>S: Result C
+    S->>S: Synthesize results
+    S-->>U: Final output
+```
+
 ### 5. Collaborative / Debate Pattern
 
 Agents argue different positions and a judge synthesizes the best answer.

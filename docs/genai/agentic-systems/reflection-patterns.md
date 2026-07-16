@@ -66,6 +66,27 @@ flowchart TD
     R --> G
 ```
 
+```mermaid
+sequenceDiagram
+    participant G as Generator
+    participant C as Critic
+    participant J as Judge
+
+    G->>C: Generated output
+    C->>C: Score against rubric
+    alt Score >= threshold
+        C-->>G: Accept
+        G->>J: Final output
+    else Score < threshold
+        C-->>G: Critique + suggestions
+        G->>G: Revise
+        G->>C: Revised output
+        C->>C: Re-evaluate
+        C-->>G: Final verdict
+        G->>J: Final output
+    end
+```
+
 The critic returns a structured evaluation — JSON with scores per criterion, specific issues found, and suggested fixes. The generator incorporates this feedback. The loop repeats until the score passes the threshold or max iterations is hit.
 
 ```python
