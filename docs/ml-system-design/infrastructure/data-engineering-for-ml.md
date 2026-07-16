@@ -26,6 +26,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Before a model can learn anything, someone has to collect and clean the raw data, transform it into useful numbers, and pipe it reliably into training. That's data engineering — the plumbing of ML. The reason it takes 80% of the effort is that real data is messy: missing values, wrong formats, late-arriving events, and subtle differences between how features are computed at training time versus prediction time. Getting that wrong silently degrades your model.
 
+```mermaid
+sequenceDiagram
+    participant S as Source Systems
+    participant P as Pipeline (Spark)
+    participant O as Orchestrator
+    participant F as Feature Store
+    participant M as Model Training
+
+    S->>P: Raw events
+    P->>P: Transform & clean
+    P->>F: Write features
+    O->>P: Schedule trigger
+    O->>F: Freshness check
+    F->>M: Serve training features
+    M-->>S: Schema feedback
+```
+
 ## Intuition
 
 Building an ML model is like cooking a meal. The model is the recipe, but the data is the ingredients. If your ingredients are spoiled (bad data quality), inconsistently prepared (training-serving skew), or missing (pipeline failures), even the best recipe produces garbage. Data engineering is the kitchen infrastructure — the prep stations, storage, and delivery systems that ensure ingredients arrive fresh and consistent.

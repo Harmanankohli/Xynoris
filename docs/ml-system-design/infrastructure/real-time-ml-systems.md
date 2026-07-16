@@ -19,6 +19,24 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A real-time ML system makes predictions within milliseconds of an event happening — like detecting fraud the instant a credit card is swiped, not an hour later in a batch job. The engineering challenge is that you need features computed in real time (what has this card done in the last 5 minutes?) and a model that can serve predictions fast enough to fit inside a payment transaction's timeout budget. Batch processing is easy; real-time is hard because every component in the pipeline must be low-latency.
 
+```mermaid
+sequenceDiagram
+    participant E as Event Source
+    participant S as Stream Processor
+    participant F as Feature Store
+    participant M as Model Server
+    participant A as Application
+
+    E->>S: User event
+    S->>S: Window aggregate
+    S->>F: Update feature
+    A->>M: Prediction request
+    M->>F: Fetch features
+    F-->>M: Real-time values
+    M->>M: Run inference
+    M-->>A: Prediction
+```
+
 ## Why Real-Time ML
 
 Some ML use cases require predictions within milliseconds, using features derived from events that happened seconds ago:

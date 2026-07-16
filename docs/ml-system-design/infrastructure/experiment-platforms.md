@@ -19,6 +19,26 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     An experiment platform is a shared tool that lets every data scientist run A/B tests and track results without colliding with each other. Without it, teams manually log hyperparameters in spreadsheets, lose track of which model version produced which result, and can't reproduce experiments six months later. The platform automatically records every run's parameters, metrics, and code version — so "which experiment produced that 2% accuracy gain?" is a database query, not a two-hour archaeology dig.
 
+```mermaid
+sequenceDiagram
+    participant S as Data Scientist
+    participant P as Experiment Platform
+    participant T as Traffic Router
+    participant M1 as Model A
+    participant M2 as Model B
+    participant L as Logger
+
+    S->>P: Configure experiment
+    P->>T: Set routing rules
+    T->>M1: 90% traffic
+    T->>M2: 10% traffic
+    M1-->>L: Log metrics
+    M2-->>L: Log metrics
+    P->>L: Query results
+    L-->>P: Compare stats
+    P-->>S: Significance report
+```
+
 ## Why Build an Experiment Platform
 
 Every ML model change carries risk. An experiment platform provides the infrastructure to measure impact rigorously before full rollout:

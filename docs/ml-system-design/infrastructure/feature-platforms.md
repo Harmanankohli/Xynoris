@@ -19,6 +19,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A feature platform is a shared library of computed signals that every model team can reuse: "user's purchase count in the last 30 days," "item's average rating," "time since last login." Without it, each team recomputes the same features differently, wasting engineering time and introducing subtle inconsistencies that cause training-serving skew. The platform computes each feature once, stores it reliably, and serves the identical value to both training pipelines and live prediction requests.
 
+```mermaid
+sequenceDiagram
+    participant D as Data Engineer
+    participant R as Feature Registry
+    participant F as Feature Store
+    participant T as Training Pipeline
+    participant S as Serving System
+
+    D->>R: Define feature spec
+    R->>F: Materialize offline
+    R->>F: Materialize online
+    T->>F: Batch read features
+    S->>F: Real-time lookup
+    F-->>T: Training dataset
+    F-->>S: Live feature values
+```
+
 ## Why Feature Platforms Exist
 
 Feature platforms (also called feature stores) solve three fundamental problems in production ML:

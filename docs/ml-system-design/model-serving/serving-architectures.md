@@ -24,6 +24,23 @@ No architecture is universally best. A fraud detection model must score every tr
 
 ## How It Works
 
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant LB as Load Balancer
+    participant MS as Model Server
+    participant FS as Feature Store
+    participant M as Model
+
+    C->>LB: Prediction request
+    LB->>MS: Route to replica
+    MS->>FS: Fetch features
+    FS-->>MS: Feature vector
+    MS->>M: Run inference
+    M-->>MS: Prediction
+    MS-->>C: Response
+```
+
 ### Batch Serving
 
 Predictions are pre-computed on a schedule (e.g., hourly, daily) and stored in a lookup table or feature store. At request time, the application reads the pre-computed result.

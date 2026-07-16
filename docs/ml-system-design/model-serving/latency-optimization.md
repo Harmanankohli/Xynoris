@@ -24,6 +24,27 @@ Each technique has a cost: quantization may reduce accuracy, distillation requir
 
 ## How It Works
 
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant P as Proxy Cache
+    participant Q as Quantized Model
+    participant D as Distilled Model
+
+    C->>P: Request
+    alt Cache hit
+        P-->>C: Cached result
+    else Cache miss
+        P->>Q: Fast inference
+        Q->>Q: INT8 compute
+        alt Needs accuracy
+            Q->>D: Fallback
+            D-->>P: High-quality
+        end
+        P-->>C: Response
+    end
+```
+
 ### Quantization
 
 Reduce the precision of model weights from 32-bit floats (FP32) to 16-bit (FP16), 8-bit integers (INT8), or even 4-bit. Lower precision means less memory, fewer bytes to move, and faster arithmetic.

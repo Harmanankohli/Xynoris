@@ -26,6 +26,28 @@ The ML twist: unlike UI changes (which affect every user the same way), model ch
 
 ### Core Mechanism
 
+```mermaid
+sequenceDiagram
+    participant U as User Request
+    participant R as Router
+    participant A as Model A
+    participant B as Model B
+    participant L as Logger
+    participant S as Stats Engine
+
+    U->>R: Incoming request
+    R->>R: Hash user_id
+    alt 90% traffic
+        R->>A: Route to control
+        A-->>L: Log prediction
+    else 10% traffic
+        R->>B: Route to treatment
+        B-->>L: Log prediction
+    end
+    L->>S: Accumulate metrics
+    S->>S: Hypothesis test
+```
+
 1. **Define the experiment**: Control group (current model A) vs. treatment group (new model B).
 2. **Random assignment**: Each incoming request is deterministically assigned to a group (hash of user ID or request ID).
 3. **Serve predictions**: Each group's model runs independently.
