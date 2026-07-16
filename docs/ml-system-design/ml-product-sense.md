@@ -217,3 +217,12 @@ Counter-metrics are metrics that could *improve* on paper but represent a negati
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is ML product sense and why does it matter in system design interviews?", "options": ["It means knowing the latest ML models", "ML product sense is the ability to identify where ML adds value, define success metrics that align with business goals, and make product/engineering trade-offs - it separates engineers who build requested features from those who drive product direction", "It is only relevant for product managers", "It means implementing features quickly"], "correct": 1, "explanation": "ML product sense is the ability to: (1) identify where ML adds value vs. where rules/heuristics suffice, (2) define success metrics that align with business goals (not just model metrics), (3) make product/engineering trade-offs (accuracy vs. latency, complexity vs. maintainability), and (4) anticipate second-order effects (how will optimizing for clicks affect long-term retention?). Engineers with strong product sense drive product direction, not just execute requests. This is tested in system design through questions like What metric would you optimize? and What could go wrong with this approach?"}]'></div>
+
+<div class="flashcard-deck" data-deck-id="ml-product-sense" data-cards='[
+  {"front": "How does ML product sense differ from ML system design?", "back": "System design tests how to build it; product sense tests whether to build it, how to measure it, and when to ship."},
+  {"front": "What is a metric tree and why is it important?", "back": "A metric tree decomposes the high-level business goal into measurable components, showing how model metrics connect to business outcomes."},
+  {"front": "What is the MVP approach for an ML feature?", "back": "Start with a rule-based heuristic, then simple ML, then deep learning, then advanced models -- each step delivers measurable value."},
+  {"front": "What are counter-metrics and why do they matter?", "back": "Counter-metrics measure the opposite of the primary metric to catch cases where optimizing one metric causes negative side effects."},
+  {"front": "What is the correct structure for an ML feature hypothesis?", "back": "We believe that [ML intervention] will improve [user outcome] because [mechanism]."},
+  {"front": "What five elements should be defined before launching an ML feature?", "back": "Minimum detectable effect, experiment design, kill criteria, rollout strategy, and post-launch monitoring plan."}
+]'></div>
