@@ -24,6 +24,23 @@ The challenge is that "harmful" is context-dependent. A medical chatbot discussi
 
 ## How It Works
 
+```mermaid
+stateDiagram-v2
+    [*] --> InputFilter: User message
+    InputFilter --> Blocked: Rule match
+    InputFilter --> LLMGeneration: Passes filter
+    InputFilter --> MLReview: Uncertain
+    MLReview --> LLMGeneration: Approved
+    MLReview --> Blocked: Flagged
+    LLMGeneration --> OutputFilter: Generated text
+    OutputFilter --> Response: Clean output
+    OutputFilter --> Regenerate: Violation found
+    OutputFilter --> HumanReview: Edge case
+    Regenerate --> OutputFilter: Retry
+    Response --> [*]: Delivered
+    Blocked --> [*]: Refused
+```
+
 ### The Filtering Pipeline
 
 ```mermaid

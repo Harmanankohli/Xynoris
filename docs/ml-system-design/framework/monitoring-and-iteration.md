@@ -17,6 +17,21 @@ Step 8 of the ML system design framework. Anticipating what can go wrong, detect
 
 ---
 
+```mermaid
+stateDiagram-v2
+    [*] --> Healthy: Deployed model
+    Healthy --> DataDrift: Input distribution change
+    Healthy --> ConceptDrift: Label relationship change
+    DataDrift --> Degraded: Accuracy drops
+    ConceptDrift --> Degraded: Accuracy drops
+    Degraded --> Investigation: Root cause analysis
+    Investigation --> Retrain: Fix identified
+    Investigation --> Rollback: Revert to stable
+    Retrain --> Staging: New version
+    Staging --> Healthy: Deploy fix
+    Healthy --> [*]: Retirement
+```
+
 ## Why ML Models Degrade
 
 Unlike traditional software, ML models degrade silently over time because the world changes but the model doesn't (until you retrain it).

@@ -25,6 +25,20 @@ last_reviewed: 2026-07
 
 ---
 
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: Notebook exploration
+    Draft --> Running: Execute training
+    Running --> Completed: Training finishes
+    Running --> Failed: Error or timeout
+    Completed --> Registered: Best metrics
+    Completed --> Archived: Poor result
+    Registered --> Deployed: Promoted to prod
+    Deployed --> Monitored: Track live metrics
+    Monitored --> Archived: Retired
+    Archived --> [*]: End of life
+```
+
 ## How It Works
 
 ### What to Track

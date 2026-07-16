@@ -25,6 +25,24 @@ ML CI/CD is harder than software CI/CD because you're testing three things that 
 
 ---
 
+```mermaid
+stateDiagram-v2
+    [*] --> CodeChange: Git push
+    [*] --> DataChange: New data version
+    [*] --> Schedule: Cron trigger
+    CodeChange --> DataValidation
+    DataChange --> DataValidation
+    Schedule --> DataValidation
+    DataValidation --> ModelTraining: Data passes
+    DataValidation --> Failed: Data quality fails
+    ModelTraining --> ModelEvaluation: Training completes
+    ModelEvaluation --> Staging: Metrics pass
+    ModelEvaluation --> Failed: Below threshold
+    Staging --> Production: Manual approval
+    Production --> [*]: Serving live
+    Failed --> [*]: Alert sent
+```
+
 ## How It Works
 
 ### The Three Triggers

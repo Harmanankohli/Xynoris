@@ -24,6 +24,18 @@ A model trained on ImageNet has learned to detect edges, textures, shapes, and o
 !!! tip "Analogy"
     Transfer learning is like hiring an experienced employee and training them on your company's specifics, instead of hiring someone with no work experience and teaching them everything from scratch.
 
+```mermaid
+stateDiagram-v2
+    [*] --> Pretrained: Train on source domain
+    Pretrained --> Frozen: Freeze backbone layers
+    Frozen --> NewHead: Replace classifier head
+    NewHead --> FineTuned: Train new head
+    FineTuned --> FullFT: Unfreeze all layers
+    FullFT --> Adapted: Fine-tune entire model
+    Adapted --> [*]: Deploy to target task
+    NewHead --> [*]: Direct deployment
+```
+
 ## How It Works
 
 ### Step 1: Choose a Pre-trained Model

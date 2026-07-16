@@ -24,6 +24,19 @@ You learn a new phone number. Congratulations — you've forgotten the old one. 
 
 The goal of continual learning: be like a musician who learns jazz without forgetting classical. Each new piece adds to the repertoire; nothing gets erased. The network needs a way to protect old knowledge while accommodating new information — and it needs to do this without storing all historical training data forever.
 
+```mermaid
+stateDiagram-v2
+    [*] --> TaskA: Train on task A
+    TaskA --> TaskB: New task arrives
+    TaskB --> TaskA: Forgetting old task
+    TaskB --> RetainA: Regularization protects A
+    TaskB --> ReplayA: Replay buffer refreshes A
+    RetainA --> TaskC: Add task C
+    ReplayA --> TaskC: Add task C
+    TaskC --> RetainAll: Hybrid strategy
+    RetainAll --> [*]: All tasks preserved
+```
+
 ## The Stability-Plasticity Dilemma
 
 Every continual learning method navigates this fundamental tension:
