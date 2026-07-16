@@ -15,6 +15,17 @@ Cheat-sheet for ML interviews: array creation, indexing, broadcasting, linear al
 ???+ eli5 "🧸 Explain Like I'm 5"
     NumPy is a spreadsheet on steroids for Python. Instead of looping over numbers one by one like regular Python, NumPy stores whole rows and columns as a single "array" object and does math on all of them at once — like flipping every card in a deck simultaneously instead of one by one. That makes it thousands of times faster for the kinds of number-crunching ML needs.
 
+## Data Transformation Pipeline
+
+```mermaid
+graph LR
+    Raw["Raw Data"] --> Create["Array Creation"]
+    Create --> Reshape["Shape & Reshape"]
+    Reshape --> Index["Indexing & Slicing"]
+    Index --> Compute["Vectorized Ops"]
+    Compute --> Result["ML-Ready Arrays"]
+```
+
 ## Array Creation
 
 ```python

@@ -15,6 +15,17 @@ Cheat-sheet for ML interviews: DataFrames, indexing, groupby, merging, and data 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Pandas turns a CSV file into an interactive table you can slice, filter, and reshape with one line of code. Think of it as Excel inside Python — you can say "give me all rows where age > 30" or "add up sales grouped by city" without manually scanning every row. That's why almost every ML pipeline starts by loading data into a Pandas DataFrame to clean and explore it.
 
+## Data Transformation Pipeline
+
+```mermaid
+graph LR
+    CSV["CSV / Sources"] --> DF["DataFrame"]
+    DF --> Clean["Clean & Impute"]
+    Clean --> Transform["GroupBy / Agg"]
+    Transform --> Widen["Pivot / Reshape"]
+    Widen --> ML["ML Pipeline"]
+```
+
 ## Creating DataFrames
 
 ```python

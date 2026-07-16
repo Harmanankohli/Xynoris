@@ -15,6 +15,17 @@ Cheat-sheet for ML interviews: the estimator API, pipelines, model selection, ev
 ???+ eli5 "🧸 Explain Like I'm 5"
     Scikit-learn is a toy box of ready-made ML algorithms. Every toy works the same way: `fit(data)` teaches it, `predict(new_data)` uses it. You don't have to write the math — you just pick the right toy and plug in your data. The best part is a Pipeline that chains multiple toys together (clean data → scale → train model) so you can retrain the whole chain on new data with one command.
 
+## Data Transformation Pipeline
+
+```mermaid
+graph LR
+    Raw["Raw Data"] --> Split["Train/Test Split"]
+    Split --> Preproc["Preprocessing"]
+    Preproc --> Pipe["Pipeline"]
+    Pipe --> Model["Model Training"]
+    Model --> Eval["Evaluation"]
+```
+
 ## The Estimator API — Everything Follows One Pattern
 
 ```python
