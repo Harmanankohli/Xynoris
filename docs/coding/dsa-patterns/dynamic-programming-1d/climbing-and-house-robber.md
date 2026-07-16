@@ -14,6 +14,16 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     **Climbing stairs**: You can take 1 or 2 steps at a time. To reach step 10, you must come from either step 8 (then jump +2) or step 9 (then jump +1). So ways(10) = ways(8) + ways(9). Write down the answer for each step once, then just look it up — no recalculating. **House robber**: Houses in a row, each with cash. Rob neighbors and the alarm goes off. At house 5: either (1) rob it + take the max from 2 houses back, or (2) skip it + take the max from 1 house back. Pick the bigger option. Write it down. Move to house 6. Same logic, but now you look up house 5 and 4. The pattern: current decision depends only on the last 1-2 results.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Base["dp[0]=1, dp[1]=1"] --> Loop["i from 2 to n"]
+    Loop --> Recur["dp[i] = dp[i-1] + dp[i-2]"]
+    Recur --> Loop
+    Loop --> Result["Return dp[n]"]
+```
+
 ## 1. Climbing Stairs (Easy)
 
 **Problem:** You can climb 1 or 2 steps. How many distinct ways to reach step n?

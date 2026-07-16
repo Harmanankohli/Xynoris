@@ -16,6 +16,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Topological sort is like figuring out the order to put on clothes: socks before shoes, underwear before pants. Each item is a node; each "must come before" rule is a directed edge. You repeatedly pick whichever item has no remaining "prerequisites" and put it on. Course scheduling — "complete Math before taking Physics" — is the classic application. If you can't finish the sort, there's a cycle (impossible dependency).
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Graph["Directed Graph"] --> InDegree["Compute In-Degrees"]
+    InDegree --> Queue["Queue Nodes with 0 In-Degree"]
+    Queue --> Process["Pop Node"]
+    Process --> Reduce["Decrement Neighbors' In-Degree"]
+    Reduce --> Check{"Neighbor<br>In-Degree == 0?"}
+    Check -->|Yes| Enqueue["Add to Queue"]
+    Check -->|No| Process
+    Enqueue --> Process
+    Process --> Done{"All Processed?"}
+    Done -->|No| Process
+    Done -->|Yes| Order["Return Topological Order"]
+```
+
 ## Kahn's Algorithm (BFS)
 
 ```python

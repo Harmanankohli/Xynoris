@@ -14,6 +14,20 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Two-sequence DP compares two strings by filling a 2D grid where rows represent one string and columns represent the other. Each cell answers "what's the best answer considering the first i characters of string A and the first j characters of string B?" To find the longest common subsequence of "ABCDE" and "ACE," you fill the grid left-to-right, top-to-bottom, and read the final answer from the bottom-right corner.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    S1["String A"], S2["String B"] --> Table["Build 2D Table"]
+    Table --> Loop["i from 1..m, j from 1..n"]
+    Loop --> Match{"A[i-1]==B[j-1]?"}
+    Match -->|Yes| Diag["dp[i][j]=dp[i-1][j-1]+1"]
+    Match -->|No| Max["dp[i][j]=max(dp[i-1][j], dp[i][j-1])"]
+    Diag --> Loop
+    Max --> Loop
+    Loop --> Result["Return dp[m][n]"]
+```
+
 ## 3. Longest Common Subsequence (Medium)
 
 **Problem:** Find the length of the longest common subsequence of two strings.

@@ -13,6 +13,21 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Interval greedy problems ask how to schedule or merge overlapping intervals. The trick: sort by start (or end) time, then process them in order, making a greedy decision at each step — "does this interval overlap the last one? If yes, merge; if no, start a new group." String greedy problems are similar: process characters left to right and make the locally best choice each step — the kind of choice that's provably safe to commit to without looking ahead.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Hand["Card Hand"] --> Freq["Frequency Counter"]
+    Freq --> Sort["Sort Unique Cards"]
+    Sort --> Loop["For Each Card"]
+    Loop --> Form["Form Group of Size W"]
+    Form --> Check{"Enough Cards?"}
+    Check -->|No| False["Return False"]
+    Check -->|Yes| Continue["Continue"]
+    Continue --> Loop
+    Loop -->|All Done| True["Return True"]
+```
+
 ## 5. Hand of Straights (Medium)
 
 **Problem:** Determine if a hand of cards can be rearranged into groups of consecutive cards of size W.

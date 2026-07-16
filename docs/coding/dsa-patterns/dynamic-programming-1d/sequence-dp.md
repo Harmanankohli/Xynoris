@@ -13,6 +13,17 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Sequence DP problems find the best way to make up a total from smaller pieces. Coin change: what is the fewest coins to make $11? You fill a table — "best way to make $0, $1, $2, ... $11" — by building on smaller solved totals. Each new total just checks "which coin can I add to a smaller solved total to land here cheaply?" The answer to the big question pops out of the final cell in the table.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Init["dp[0]=0, rest=inf"] --> Loop["For amount 1..target"]
+    Loop --> Try["Try Each Coin"]
+    Try --> Min["dp[a] = min(dp[a], dp[a-c]+1)"]
+    Min --> Loop
+    Loop --> Result["Return dp[target]"]
+```
+
 ## 9. Coin Change (Medium)
 
 **Problem:** Find the fewest coins to make up an amount. Each coin can be used unlimited times.
