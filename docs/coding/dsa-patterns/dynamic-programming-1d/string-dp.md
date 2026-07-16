@@ -14,6 +14,19 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     String DP problems answer questions like "what is the longest palindrome hiding inside this word?" by checking every possible substring. The trick is: instead of re-checking from scratch each time, you build a table of "is the substring from position i to j a palindrome?" and fill it in from short substrings to long ones. By the time you reach the full string, all the smaller answers are already in the table.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    S["String s"] --> Loop["For Each Center"]
+    Loop --> Expand["Expand While Palindrome"]
+    Expand --> Check{"Longer than Max?"}
+    Check -->|Yes| Update["Update Max"]
+    Check -->|No| Loop
+    Update --> Loop
+    Loop --> Result["Return Longest"]
+```
+
 ## 5. Longest Palindromic Substring (Medium)
 
 **Problem:** Find the longest palindromic substring.

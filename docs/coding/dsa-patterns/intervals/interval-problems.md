@@ -15,6 +15,16 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Interval problems work with time ranges like meetings on a calendar. "Do any meetings overlap?" — sort them by start time, then walk through the list comparing each meeting's start to the previous one's end. "Merge all overlapping meetings" — sort, then extend the current interval's end whenever the next one starts before it ends. The key is always: sort by start time first, then one linear scan handles everything.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Intervals["Sorted Intervals"] --> Before["Add Non-Overlapping Before"]
+    Before --> Merge["Merge Overlapping"]
+    Merge --> After["Add Non-Overlapping After"]
+    After --> Result["Return Merged"]
+```
+
 ## 1. Insert Interval (Medium)
 
 **Problem:** Insert a new interval into a sorted list of non-overlapping intervals, merging if necessary.

@@ -16,6 +16,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Union-Find tracks groups of connected things. Think of kids at a school: each kid starts in their own group. When two kids become friends, you merge their groups. To find if two kids are in the same group, you trace up to the group's leader. Path compression makes that trace faster next time by pointing everyone directly to the leader. It answers "are these two connected?" in nearly O(1) time regardless of how many merges happened.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Init["Init: Each Node Own Parent"] --> Union{"Union(u, v)?"}
+    Union -->|Yes| FindU["Find(u)"]
+    Union -->|Yes| FindV["Find(v)"]
+    FindU --> PathU["Path Compression"]
+    FindV --> PathV["Path Compression"]
+    PathU --> Rank{"Same Rank?"}
+    PathV --> Rank
+    Rank -->|Equal| Attach["Attach Under One<br>Rank++"]
+    Rank -->|Not Equal| AttachSmall["Attach Smaller<br>Under Larger"]
+    Attach --> Done["Connected"]
+    AttachSmall --> Done
+```
+
 ## Template
 
 ```python

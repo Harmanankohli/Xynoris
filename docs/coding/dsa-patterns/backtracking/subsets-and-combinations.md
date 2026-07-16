@@ -13,6 +13,20 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Subsets and combinations are like deciding which toppings to put on a pizza. For subsets, you either include each topping or you don't — you explore every possible yes/no choice. For combinations, you pick exactly k toppings without repeating any. The code builds a tree of decisions: at each step it either includes the next item and recurses, or skips it and recurses. No loops through all possibilities — just a smart recursive branching.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Start["idx=0, path=[]"] --> Decision{"Include nums[idx]?"}
+    Decision -->|Yes| Add["path + nums[idx]"]
+    Decision -->|No| Skip["Skip"]
+    Add --> Recurse["Recurse idx+1"]
+    Skip --> Recurse
+    Recurse --> Done{"idx == len(nums)?"}
+    Done -->|Yes| Save["Save path copy"]
+    Done -->|No| Decision
+```
+
 ## 1. Subsets (Medium)
 
 **Problem:** Return all possible subsets (the power set) of a set of distinct integers.

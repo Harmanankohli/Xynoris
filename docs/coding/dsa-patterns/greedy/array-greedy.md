@@ -13,6 +13,17 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Greedy algorithms make the locally best choice at each step without reconsidering earlier choices. "Maximum subarray" — Kadane's algorithm: walk through the array, and at each number, decide "should I extend the existing sum or start fresh?" If the running sum goes negative, throw it away and start fresh. The key insight is that the locally best choice (keep or restart) always leads to the globally best answer — no backtracking needed.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Init["curr_sum = max_sum = nums[0]"] --> Loop["For Each num in nums[1:]"]
+    Loop --> Decision["curr_sum = max(num, curr_sum+num)"]
+    Decision --> Update["max_sum = max(max_sum, curr_sum)"]
+    Update --> Loop
+    Loop --> Result["Return max_sum"]
+```
+
 ## 1. Maximum Subarray (Medium)
 
 **Problem:** Find the contiguous subarray with the largest sum.
