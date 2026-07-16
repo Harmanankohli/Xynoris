@@ -17,6 +17,14 @@ Reverse-chronological list of content additions and major updates to Xynoris.
 !!! tip "Stay Updated"
     Subscribe to updates by [watching the GitHub repo](https://github.com/HarmananKohli/Xynoris) → Watch → Releases.
 
+```mermaid
+timeline
+    title Content Release Timeline
+    May 2026 : Initial Launch
+    June 2026 : ML System Design, GenAI, DSA Patterns
+    July 2026 : RAG, Agentic Systems, Advanced Topics
+```
+
 ## July 2026
 
 ### New Content

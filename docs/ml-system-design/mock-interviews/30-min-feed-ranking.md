@@ -499,6 +499,55 @@ We'd run A/B tests and measure CTR. If CTR goes up, the new model is better. We'
 
 7. **Measure long-term retention, not just CTR**: Short-term engagement gains can lead to long-term user churn. Use 30-day retention as the ultimate metric.
 
-## Knowledge Check
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Social media platform with 500M+ MAU, 100M+ DAU, ~1B feed requests/day (12K QPS avg, 50K peak). P99 latency <100ms. Must balance engagement with user well-being — guardrails against doomscrolling, misinformation, outrage content. Content types: text, images, video/reels, links, stories. Posts must appear within 30 seconds of creation. Creator ecosystem health: new creators need visibility, not just mega-influencers. Multi-objective scoring with negative signal heads.
+
+??? example "Step 2: Metrics"
+
+    **Engagement:** impressions, CTR, like rate, comment rate, share rate, dwell time, session length. **Negative signals:** hide rate, report rate, "see less" rate, scroll-past rate, unfollow rate. **Creator metrics:** creator reach, new creator visibility (<1K followers), content diversity, creator retention. **Well-being guardrails:** consecutive negative content <3 in a row, viewpoint diversity, session recaps (survey-based), time limit nudges. Key insight: maximize positive engagement while minimizing negative signals — score = w1·P(like) + w2·P(comment) − w3·P(hide) − w4·P(report).
+
+??? example "Step 3: Data & Features"
+
+    **User features:** user_id_embedding (128-d), follower_count, interest_categories, activity_level (posts/week, comments/week), session_patterns, content_preferences (by type), negative_signal_rate (historical hide/report). **Content features:** content_type, content_embedding (multimodal text+image), creator_embedding, creator_follower_count, content_age (seconds), engagement_rate, sentiment_score, toxicity_score. **Interaction features:** user_creator_affinity, user_content_similarity (embedding dot product), social_proof (friend engagement count), recency_decay (exponential), position_in_session. **Context features:** time_of_day, day_of_week, device_type, network_type, session_depth. Real-time aggregation via Kafka → Flink: user_engagement_rate_1h, trending_content, creator_velocity.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User + Context] --> B[Candidate Generation]
+        B --> C[Followee Content<br/>~300 candidates]
+        B --> D[Social Graph<br/>~100 candidates]
+        B --> E[Interest Discovery<br/>~100 candidates]
+        C --> F[Lightweight Ranking<br/>50 features]
+        D --> F
+        E --> F
+        F --> G[200 candidates]
+        G --> H[Multi-Task DNN<br/>~200 features]
+        H --> I[Click head]
+        H --> J[Like head]
+        H --> K[Comment head]
+        H --> L[Share head]
+        H --> M[Long dwell head]
+        H --> N[Hide head]
+        H --> O[Report head]
+        I --> P[Multi-Objective Score]
+        J --> P
+        K --> P
+        L --> P
+        M --> P
+        N --> P
+        O --> P
+        P --> Q[Re-Ranking<br/>Diversity + Well-being]
+        Q --> R[Top 50 Posts]
+    ```
+
+    **Stage 1 — Candidate Generation:** three sources — followee content (pre-computed pool, updated on new post), social graph expansion (friends-of-friends), interest-based discovery. Merged → ~500 candidates. **Stage 2 — Lightweight Ranking:** small GBDT or logistic regression on ~50 features; filters to ~200 candidates. **Stage 3 — Multi-Task DNN:** shared 3-layer backbone (512→256→128) with 7 task-specific heads (click, like, comment, share, dwell>30s as positives; hide, report as negatives). Multi-objective score = Σ(w_positive × P(positive)) − Σ(w_negative × P(negative)). Weights tuned via A/B with long-term retention as ultimate metric. **Stage 4 — Re-Ranking:** diversity (max 3 consecutive from same creator), exploration slots (10 %), new creator boost, well-being guardrail (max 2 consecutive negative-impact posts), ad insertion, freshness boost.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Pipeline: fetch pre-computed candidates (~5ms) → real-time features from Redis (~5ms) → lightweight ranking (~5ms) → multi-task DNN inference (~15ms) → re-ranking (~3ms) → total ~33ms (within 100ms budget). **Caching:** pre-ranked feed for active users (5min TTL, ~60 % hit rate), user features (15min TTL, ~90 %), content features (5min TTL, ~80 %), social proof (15min TTL, ~70 %). **Freshness:** 30-second content ingestion SLA; new posts from close friends bypass cache. **Monitoring:** engagement rates, negative signals (hide/report rate >20 % increase alert), feed diversity (Herfindahl index), new creator reach, latency (p99 >100ms alert). Long-term holdout: 1 % of users see old ranking for 30+ days to measure retention impact. Gradual rollout with automated rollback on guardrail breaches.
 
 <div class="quiz" data-questions='[{"question": "Why must social media feed ranking optimize for multi-objective scores rather than just engagement?", "options": ["Engagement metrics are too expensive to compute", "Pure engagement maximization creates filter bubbles, promotes outrage content, and leads to user burnout and churn", "Engagement is not a useful metric", "Multi-objective is simpler to implement"], "correct": 1, "explanation": "Single-objective engagement optimization creates filter bubbles, promotes outrage (high CTR but harmful), and leads to user burnout. Multi-objective scoring with negative signal heads (P(hide), P(report)) ensures optimization for positive engagement, not just any engagement."}, {"question": "What negative signals should be included as heads in the ranking model?", "options": ["Only report rate", "Hide rate, report rate, and unfollow rate — these actively penalize harmful content in the ranking score", "No negative signals needed", "Only scroll-past rate"], "correct": 1, "explanation": "The multi-objective score subtracts negative signals: S = w1*P(click) + w2*P(like) + w3*P(comment) + w4*P(share) + w5*P(long_dwell) - w6*P(hide) - w7*P(report). A post with high CTR but high hide rate is clickbait, not good content."}, {"question": "How should new creators get visibility in the feed?", "options": ["They shouldn&#39;t — only popular content should be shown", "Exploration slots (10% of feed for non-followed creators) and new creator boost (slight uprank for creators with fewer than 1000 followers)", "Show new creators to everyone simultaneously", "Wait until they have enough followers"], "correct": 1, "explanation": "Without exploration slots and new creator boosts, the \\\"rich get richer\\\" problem makes the platform unusable for new creators. Reserving 10% of feed for discovery and boosting new creators prevents this while maintaining overall feed quality."}, {"question": "What is the latency budget breakdown for a social media feed at 50K QPS?", "options": ["All 100ms for model inference", "~5ms candidate fetch, ~5ms real-time features, ~5ms lightweight ranking, ~15ms full ranking, ~3ms re-ranking = ~33ms total", "100ms for database queries only", "50ms for each component sequentially"], "correct": 1, "explanation": "The pipeline breaks down: fetch pre-computed candidates (~5ms), fetch real-time features from Redis (~5ms), lightweight ranking to filter 500→200 (~5ms), full multi-objective ranking of 200 candidates (~15ms), re-ranking with diversity and business rules (~3ms). Total ~33ms, well within 100ms."}, {"question": "What is the ultimate metric for evaluating social media feed quality beyond CTR?", "options": ["Page views per session", "30-day retention — short-term CTR gains can lead to long-term user churn if the experience is harmful", "Number of posts shown", "Time to first click"], "correct": 1, "explanation": "CTR can be gamed with clickbait. 30-day retention measures whether users keep coming back because they had a positive experience. A feed that maximizes CTR but makes users feel bad will have high short-term engagement but poor long-term retention."}]'></div>

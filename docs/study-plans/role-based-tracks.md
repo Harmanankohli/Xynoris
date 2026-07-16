@@ -27,6 +27,15 @@ Use this to focus your preparation — do not try to study everything equally. T
 | Research Engineer | Research Engineer, Scientist | Frontier labs (OpenAI, Anthropic, DeepMind, xAI) | ML research depth, from-scratch coding, reasoning/RL |
 | AI Engineer | AI Engineer, Full-Stack AI | Startups, GenAI companies | Agents, RAG, evals, production patterns, practical coding |
 
+```mermaid
+timeline
+    title Interview Process by Track
+    ML Engineer : System Design, Coding, ML Fundamentals
+    Applied Scientist : Math, Experimentation, Causal Inference
+    Research Engineer : ML Research, From-Scratch Coding
+    AI Engineer : Agents, RAG, Production Patterns
+```
+
 ---
 
 ## Track 1: ML Engineer (Product ML)

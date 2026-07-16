@@ -213,6 +213,47 @@ User Request (100K QPS)
 | 24-27 min | Evaluation & Iteration | NDCG@K offline, A/B tests with guardrails, monitoring drift |
 | 27-30 min | Edge Cases & Scale | Cold start (users + items), fairness, popularity feedback loop |
 
-## Knowledge Check
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    E-commerce platform with 500M+ MAU and 500M+ products. Serves 100K QPS peak with end-to-end latency <200ms p99. Two-stage pipeline required — no single model can score 500M items per request. Multi-objective optimization: purchase probability, expected revenue, and engagement. Cold start for new users (no history) and new products (no interactions). Must handle position bias, popularity feedback loops, and fairness across seller sizes.
+
+??? example "Step 2: Metrics"
+
+    | Layer | Metric | Purpose |
+    |-------|--------|---------|
+    | Offline | NDCG@20, Recall@50, AUC-ROC | Ranking quality, coverage |
+    | Online | CTR, conversion rate, revenue/session | Business impact |
+    | Coverage | % of catalog recommended | Long-tail health |
+    | Diversity | Intra-list distance, category spread | Filter bubble prevention |
+
+    Guardrail metrics: page load time, recommendation latency, bounce rate. Position-debiased evaluation using inverse propensity weighting.
+
+??? example "Step 3: Data & Features"
+
+    50B events/day from click streams, add-to-carts, purchases, wish-lists. Product catalog with title, description, category, price, brand, images, seller rating. **User features:** 30/60/90-day purchase count, average order value, preferred categories (rolling 30d), session count per week. **Item features:** popularity (7d rolling), conversion rate, avg rating, review count, price percentile, image quality. **Cross features:** user-category affinity (exponential decay), user-brand affinity, user-price-range preference. **Sequential features:** last 50 interactions as embedding sequence. Negative sampling: 4–10 negatives per positive, hard negatives weighted higher.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User Request] --> B[Candidate Generation]
+        B --> C[Two-Tower ANN<br/>Faiss/ScaNN]
+        B --> D[ALS Matrix<br/>Factorization]
+        B --> E[Trending /<br/>Rule-Based]
+        C --> F[~500 candidates]
+        D --> F
+        E --> F
+        F --> G[Ranking<br/>DCN-V2 Multi-Task]
+        G --> H[Re-Ranking<br/>Diversity, Business Rules]
+        H --> I[Top 20-50 Items]
+    ```
+
+    **Stage 1 — Recall:** Two-Tower DNN (user/item → 128-d embeddings, softmax loss with batch negatives) + ALS matrix factorization + trending/rule-based. Each returns ~500 candidates; total ~1500 merged. ANN via Faiss/ScaNN over 500M item embeddings (128 shards, 4 GB each). **Stage 2 — Ranking:** DCN-V2 multi-task (purchase, click, revenue prediction), ~50M params, cross network + 5-layer MLP shared bottom. Training on 50B events, distributed on 8× A100 GPUs, daily retrain. **Stage 3 — Re-ranking:** diversity (MMR), freshness boost, business rules.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Pipeline: user feature fetch from Redis (<5ms) → 3 parallel recall sources (<30ms) → feature join → DCN-V2 ONNX inference (~50ms for 500 items) → re-ranking (~10ms) → total <200ms p99. Feature store: Redis (30 nodes, 2 TB) for hot features, DynamoDB fallback. **Caching:** user feature vectors + recall results (60s TTL), popular item rankings (5min TTL). **Monitoring:** NDCG on 7-day holdout, daily AUC, data drift (KS test on key features), prediction score distribution. A/B tests run 7+ days with automated rollback on guardrail breaches. Cold start: bandit exploration for new users (3–5 interactions to personalize), content-based item bootstrapping + 10–20 % visibility boost for new items.
 
 <div class="quiz" data-questions='[{"question": "Why does the recommendation system use a two-stage pipeline (candidate generation + ranking) instead of ranking all 500M items directly?", "options": ["Two-stage pipelines are easier to debug", "Ranking all 500M items with a complex model is computationally infeasible at 100K QPS; the fast recall stage narrows candidates to ~500, making full ranking tractable within latency budgets", "Two-stage pipelines always produce better recommendations", "The ranking model cannot accept more than 500 items as input"], "correct": 1, "explanation": "With 500M items and 100K QPS, scoring every item with the full ranking model would require 50 trillion inferences per second. Candidate generation (Two-Tower ANN, collaborative filtering, trending) rapidly narrows the pool to ~500 items in ~30ms, after which the expensive ranking model scores them in ~50ms."}, {"question": "Why is inverse propensity weighting (position debiasing) important when training on click data?", "options": ["It makes the training data smaller and faster to process", "Users click higher-ranked results regardless of true relevance, so without debiasing the model learns to replicate position bias rather than learning actual relevance signals", "It increases the number of positive training examples", "It prevents the model from overfitting to popular items"], "correct": 1, "explanation": "Position bias means items shown first get more clicks even if they are less relevant than lower-ranked items. Without debiasing, the model learns that high-ranked items are always better, creating a feedback loop. Inverse propensity weighting down-weights clicks on high-ranked items to counteract this bias."}, {"question": "What is the primary risk of optimizing only for CTR in a recommendation system?", "options": ["CTR is too expensive to compute at scale", "Users may click on clickbait but purchase elsewhere, so high CTR does not translate to revenue; optimizing for purchase or revenue aligns model objectives with business outcomes", "CTR cannot be measured in real-time", "CTR optimization requires too many negative samples"], "correct": 1, "explanation": "CTR measures engagement, not value. A sensational or misleading product title may drive clicks but not purchases. By optimizing for purchase probability or expected revenue, the system learns to recommend items that drive actual business outcomes rather than mere curiosity clicks."}, {"question": "Why does the system use a content-based model for new items (no interaction data) rather than waiting for engagement data to accumulate?", "options": ["Content-based models are more accurate than collaborative filtering", "New items have zero interactions so collaborative filtering has no signal; content-based features (title embeddings, category, price) allow finding nearest neighbors in the existing item embedding space to bootstrap recommendations", "Waiting for engagement data is illegal under consumer protection laws", "Content-based models require less infrastructure"], "correct": 1, "explanation": "Collaborative filtering and embedding-based recall depend on interaction data that new items lack entirely. Content-based features (title, category, price, brand) allow the system to represent new items in the same embedding space as existing items by finding semantically similar products, enabling immediate recommendation while engagement data accumulates."}, {"question": "Why is a diversity mechanism like Maximal Marginal Relevance (MMR) necessary in the re-ranking stage?", "options": ["MMR reduces the computational cost of ranking", "Pure relevance optimization creates filter bubbles where users see repetitive recommendations; MMR penalizes items too similar to already-selected ones, promoting variety and long-term engagement", "MMR is required by the learning-to-rank loss function", "MMR increases click-through rate on every request"], "correct": 3, "explanation": "Without diversity constraints, the ranking model tends to select very similar items (e.g., five nearly identical blue shirts) because they all score highly on relevance. MMR adds a penalty for similarity to already-selected items, ensuring the final list covers different categories, brands, and price points — improving user satisfaction and long-term engagement."}]'></div>

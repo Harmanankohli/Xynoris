@@ -295,6 +295,48 @@ Personalization request (80K QPS peak)
 | 23-27 min | Serving & Scale | Redis feature store, ONNX inference, 30ms p99, auto-scaling |
 | 27-30 min | Edge Cases | Cold start (users + content), filter bubbles, notification fatigue |
 
-## Knowledge Check
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Platform with 200M+ active users, 80K QPS peak, personalization latency <50ms p99. Personalizes homepage layout, content ordering, notification timing, email content, and in-app messaging. Real-time signals (last click, current session) must reflect in <1s. Must balance exploitation (known preferences) with exploration (new content discovery) — 10–15 % exploration budget. Cross-channel consistency across web, app, and notifications.
+
+??? example "Step 2: Metrics"
+
+    | Component | Offline | Online |
+    |-----------|---------|--------|
+    | Content ranking | NDCG@20, Recall@50 | CTR, engagement rate, time on platform |
+    | Notification timing | AUC for open prediction | Open rate, unsubscribe rate (<0.5 %) |
+    | Layout policy | Simulated engagement | Page-level engagement, scroll depth |
+    | Exploration | Regret analysis | Long-term engagement growth, discovery rate |
+
+    Guardrail: bounce rate, session duration (must not decrease). Long-term holdout: 5 % of users get non-personalized experience to measure filter bubble effects.
+
+??? example "Step 3: Data & Features"
+
+    100B+ behavioral events/day (views, clicks, scrolls, purchases, plays). **Real-time features** (Flink, <1s freshness): last 10 interacted items, session engagement score, current category affinity. **Session features:** depth, engagement trajectory, primary category. **User features:** 7-day engagement distribution, preferred content types, average session duration, notification responsiveness by hour. **Cross features:** user-category-time affinity, user-device preference, user-recency preference. Implicit labels with multi-label hierarchy (click weak, dwell >30s medium, save/share strong).
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User + Context] --> B{DCN-V2 Ranker}
+        A --> C[LightGBM<br/>Notification Timing]
+        A --> D[Contextual Bandit<br/>Layout Policy]
+        B --> E[200 candidates → scores]
+        C --> F[Optimal send time]
+        D --> G[Template selection]
+        E --> H[Decision Engine]
+        F --> H
+        G --> H
+        H --> I[Thompson Sampling<br/>Exploration]
+        I --> J[Personalized Response]
+    ```
+
+    **Content ranking:** DCN-V2 with multi-task heads (click, engagement, conversion), ~80M params, cross network (4 layers) + deep MLP (1024→512→256→128→64). **Notification timing:** LightGBM (~500 trees, depth 6) predicting P(open | user, message, send_time). Scores 24×7 = 168 time slots per user. **Layout policy:** contextual bandit with 3-layer MLP policy over 50 pre-defined layout templates. **Exploration:** Thompson Sampling with Beta(α, β) posterior over click probabilities. 10–15 % traffic dedicated to exploration.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Pipeline: context assembly (Redis fetches, ~6ms) → model routing — DCN-V2 ONNX (~5ms for 200 candidates), LightGBM (~1ms), layout policy (~2ms) → Thompson Sampling (~1ms) → decision assembly (~2ms) → total ~30ms p99. Feature store: Redis cluster (30 nodes, 3 TB). Flink streaming jobs maintain real-time features. **Monitoring:** NDCG on daily eval set (alert if drop >0.5 %), feature distribution drift (top-20 features), personalization coverage (alert if <95 %), long-term retention cohorts. A/B platform supports 50+ concurrent experiments.
 
 <div class="quiz" data-questions='[{"question": "Why does the system use Thompson Sampling rather than epsilon-greedy as its primary exploration strategy?", "options": ["Thompson Sampling is simpler to implement", "Thompson Sampling automatically adjusts exploration intensity based on uncertainty — items with wider confidence intervals get sampled more, providing a principled balance between exploration and exploitation", "Thompson Sampling always converges faster than epsilon-greedy", "Epsilon-greedy cannot be used with real-time features"], "correct": 1, "explanation": "Thompson Sampling maintains a posterior distribution (Beta distribution) over each item&#39;s click probability. Items with high uncertainty naturally get explored more because their sampled values can be high, while well-known high-performing items exploit reliably. This is more adaptive than epsilon-greedy&#39;s fixed random exploration rate."}, {"question": "What is the primary reason the layout policy model uses predefined templates (50 options) instead of generating free-form layouts?", "options": ["Templates load faster on the client", "Free-form layout optimization has a combinatorially large action space that makes learning intractable; templates reduce it to 50 discrete options", "Templates are more visually appealing", "Free-form layouts require more GPU memory during training"], "correct": 1, "explanation": "The number of possible arrangements of 8-12 content modules is factorial, making direct optimization infeasible. By constraining the action space to 50 pre-defined templates, the policy network can output a probability distribution over a manageable set of options, making REINFORCE-style training tractable."}, {"question": "Why must the system run long-term holdout experiments (5% of users getting non-personalized experience) in addition to standard A/B tests?", "options": ["Standard A/B tests cannot measure click-through rate", "Short-term engagement metrics miss filter bubble effects and habit formation that only manifest over weeks of sustained personalization", "Holdout experiments are required by GDPR regulations", "Long-term experiments are cheaper to run than standard A/B tests"], "correct": 1, "explanation": "Pure relevance optimization can create filter bubbles where users only see similar content, potentially eroding long-term engagement. Short-term A/B tests (1-2 weeks) miss these effects. Long-running holdout experiments measure sustained impact on return rates, content discovery, and subscription retention over weeks or months."}, {"question": "Why are real-time features (last 5 clicks, current session score) described as 10x more predictive than daily aggregates?", "options": ["Daily aggregates contain more noise than real-time features", "Real-time features capture the user&#39;s immediate intent within the current session, which is the strongest signal for what they want to engage with right now", "Daily aggregates are too large to fit in memory", "Real-time features are always more recent and recency is the only factor that matters"], "correct": 2, "explanation": "A user&#39;s behavior in the current session (e.g., clicking on tech articles, browsing electronics) reveals immediate intent that daily or weekly aggregates cannot capture. The last few interactions are the strongest predictor of what the user wants next, making sub-second feature freshness critical."}, {"question": "In the notification timing model, why is the reward function defined as `reward = opened * value - frequency_penalty` rather than simply maximizing open rate?", "options": ["Maximizing open rate alone would send notifications at inopportune times", "Maximizing open rate alone would encourage sending as many notifications as possible, causing user fatigue and unsubscribes; the frequency penalty explicitly trades off engagement against notification overload", "The frequency penalty is required by the CAN-SPAM Act", "Open rate cannot be measured reliably in real-time"], "correct": 1, "explanation": "Without a frequency penalty, the model would learn to send more notifications since each additional send has some probability of being opened. The penalty term explicitly models the cost of notification fatigue — excessive sends cause unsubscribes and long-term engagement loss, so the model must balance immediate opens against overall user satisfaction."}]'></div>

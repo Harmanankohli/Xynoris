@@ -27,6 +27,15 @@ A 4-week guided study plan for OpenAI Research Engineer / Member of Technical St
 | System Design | ML system design | 45 min | Scale, trade-offs |
 | Culture Fit | Values + motivation | 45 min | Ambition, urgency, alignment with mission |
 
+```mermaid
+timeline
+    title OpenAI 4-Week Plan
+    Week 1 : LLM Internals & Pre-Training
+    Week 2 : RLHF & Inference
+    Week 3 : System Design & Coding
+    Week 4 : Multimodal & Behavioral
+```
+
 ## Week 1 — LLM Internals + Pre-Training
 
 **Goal:** Deep LLM knowledge — OpenAI's core domain.

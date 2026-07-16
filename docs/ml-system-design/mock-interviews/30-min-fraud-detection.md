@@ -458,6 +458,42 @@ We'd track precision and recall daily. If recall drops, we retrain the model. We
 
 7. **Temporal evaluation only**: Fraud patterns are temporal. Never use random train/test splits — always split by time to avoid data leakage.
 
-## Knowledge Check
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Payments platform processing 500M+ transactions/day (~5,800 TPS) with 3× peak multiplier. P99 latency <100ms. Fraud rate ~0.1 %, false positive rate <0.1 %. Must handle adversarial fraudsters who adapt within days. Regulatory requirement for explainability — pure black-box models ruled out. Decision tiers: auto-block, review queue, approve+log, auto-approve. Cost asymmetry: FP ~$50, FN ~$200.
+
+??? example "Step 2: Metrics"
+
+    Primary: Precision@Recall=0.90 (target >0.85), AUC-PR (>0.95), F2-Score (recall weighted 2×). Hard constraint: FPR <0.1 %. Decision framework: score >0.95 auto-block (~0.05 % volume), 0.70–0.95 review queue (~0.5 %), 0.30–0.70 approve+log (~5 %), <0.30 auto-approve (~94.5 %). Business metrics: fraud loss rate ($), customer complaint rate, review queue volume, time-to-detection, model adaptation speed (days).
+
+??? example "Step 3: Data & Features"
+
+    Three feature categories: **transaction** (amount_log, merchant_category, is_international, is_recurring, time_since_last_txn), **behavioral** (txn_count_1h/24h, unique_merchants_24h, amount_zscore vs 90d mean, distance_from_last_txn, device_age, is_new_device), **graph** (shared_devices_with_other_accounts, merchant_chargeback_rate, card_velocity, ip_reputation_score). ~80 features total. Streaming aggregation via Kafka → Flink; Redis feature store for sub-ms reads. Labels from chargebacks (30–120 day lag) and manual review.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[Transaction] --> B[Rule Engine<br/>Hard Rules]
+        A --> C[Feature Store]
+        C --> D[LightGBM<br/>1000 trees]
+        C --> E[Graph Features<br/>Secondary Model]
+        B --> F[Decision Combiner]
+        D --> F
+        E --> F
+        F --> G[Weighted Score<br/>0.7*LightGBM + 0.3*Graph]
+        G --> H[Threshold Layer]
+        H --> I{Auto-Block}
+        H --> J{Review Queue}
+        H --> K{Auto-Approve}
+    ```
+
+    **Layer 1 — Rules engine:** auto-block on stolen card match, velocity >10 in 5min, amount >$10K from new account, known fraudulent device; auto-approve for trusted users (account >2yr, zero fraud history). Handles ~30 % of transactions with zero ML latency. **Layer 2 — LightGBM:** 1000 trees, max_depth=8, learning_rate=0.05. Scale_pos_weight=1000 for class imbalance. SHAP values for regulatory explainability (top features: new device +0.15, amount 3× above avg +0.12, international +0.08). **Handling imbalance:** class weights (1000×), focal loss, SMOTE (carefully — risk of overfit), stratified mini-batches. Daily retrain; online learning for emerging patterns within hours.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Pipeline: payment gateway → transaction enrichment (Redis user/merchant fetches ~3ms + real-time feature computation ~3ms) → rules engine (~1ms) → LightGBM ONNX inference (~5ms) → SHAP computation for flagged transactions (~5ms) → decision logic (~1ms) → total ~13–18ms (well within 100ms budget). **Fallback:** ML down → rules engine only; Redis down → cached features or defaults; Flink lag → batch-computed features. Circuit breaker: if latency >50ms, bypass ML model for 30s then retry. **Monitoring:** fraud catch rate (WoW drop >5 % alert), FPR (>0.15 % alert), review queue volume (spike >2× baseline), feature drift (PSI >0.2), latency (p99 >50ms). Adversarial monitoring by fraud type/geography/merchant. Shadow mode → 5 % canary → 100 % rollout with automated rollback.
 
 <div class="quiz" data-questions='[{"question": "Why is AUC-ROC misleading for fraud detection and what should be used instead?", "options": ["AUC-ROC is too expensive to compute", "With 0.1% fraud rate, even a random model gets AUC-ROC > 0.99 — AUC-PR focuses on the minority class that actually matters", "AUC-ROC requires too much data", "AUC-PR is always better than AUC-ROC"], "correct": 1, "explanation": "With 0.1% fraud rate, a model predicting \\\"not fraud\\\" for everything gets 99.9% accuracy and high AUC-ROC. AUC-PR (precision-recall) is sensitive to class imbalance — it focuses on how well the model identifies the rare fraud cases that matter most."}, {"question": "Why use gradient boosted trees (XGBoost/LightGBM) over deep learning for fraud detection?", "options": ["Deep learning is always better", "GBTs dominate on structured tabular data, provide SHAP interpretability for regulators, train in minutes for rapid adversarial adaptation, and handle missing values robustly", "GBTs are cheaper to deploy", "Deep learning can&#39;t handle fraud data"], "correct": 1, "explanation": "For tabular fraud data, GBTs consistently outperform deep learning. They provide SHAP values for regulatory explainability, train in minutes (critical when fraudsters adapt and you need daily retraining), automatically capture feature interactions, and are robust to missing values."}, {"question": "What is the tiered decision framework for fraud detection and why not just approve/block?", "options": ["Only approve/block is needed", "Auto-block (score > 0.95), review queue (0.70-0.95), approve+log (0.30-0.70), auto-approve (< 0.30) — the review queue reduces false positives and generates high-quality training data", "All transactions should be reviewed by humans", "All transactions should be auto-approved"], "correct": 1, "explanation": "Binary approve/block is too aggressive — false positives cost $50 in support costs. The review queue for borderline cases reduces false positives, generates high-quality labeled data from human reviewers, and catches cases where the model is uncertain."}, {"question": "What latency budget breakdown achieves sub-100ms fraud scoring?", "options": ["100ms for model inference alone", "3ms feature fetch (Redis), 3ms real-time computation (Flink), 1ms rules engine, 5ms ML inference (LightGBM), 1ms decision logic = ~13ms total", "50ms for database, 50ms for model", "100ms for each component"], "correct": 1, "explanation": "The pipeline is highly optimized: Redis multi-get for features (~3ms), pre-aggregated streaming features (~3ms), compiled rules engine (~1ms), single LightGBM forward pass (~5ms), simple thresholding (~1ms). Total ~13ms, well within 100ms budget, leaving room for SHAP computation on flagged transactions."}, {"question": "Why is adversarial monitoring essential for fraud detection systems?", "options": ["It&#39;s not essential — monitoring accuracy is sufficient", "Fraudsters adapt within days — monitor for shifts in fraud patterns by type, geography, and merchant category, not just aggregate metrics", "Adversarial monitoring is too expensive", "Fraud patterns never change"], "correct": 1, "explanation": "Fraud is adversarial — attackers adapt to model updates within days. Monitoring aggregate metrics misses pattern shifts. Track fraud rates by type (card testing, account takeover), geography, and merchant category. Sudden shifts indicate adaptation and trigger model retraining."}]'></div>

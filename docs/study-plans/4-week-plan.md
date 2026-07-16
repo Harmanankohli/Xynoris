@@ -36,6 +36,15 @@ Rate yourself (1-5) on each area. Focus extra time on anything rated 3 or below.
 
 ---
 
+```mermaid
+timeline
+    title 4-Week Intensive Plan
+    Week 1 : ML Fundamentals & Coding
+    Week 2 : Deep Learning & NLP
+    Week 3 : GenAI & System Design
+    Week 4 : Behavioral & Mock Interviews
+```
+
 ## Week 1: ML Fundamentals + Coding Foundations
 
 **Goal:** Lock down core ML concepts and build coding fluency.

@@ -263,6 +263,47 @@ Ad request (10B+ /day ≈ 120K QPS peak)
 | 25-28 min | Evaluation | AUC + calibration error, A/B with RPM, calibration monitoring |
 | 28-30 min | Edge Cases | Cold start (ads + users), calibration drift, position bias |
 
-## Knowledge Check
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    The system serves 10B+ ad impressions/day with 120K QPS peak. Inference must complete in under 10ms p99 for each candidate, scoring 100–500 candidates per request. Calibration is critical — miscalibrated CTR predictions skew auction outcomes and overcharge advertisers. The system must handle cold start for new ads (no impression history) and new users (no behavioral history), and maintain 400+ sparse and dense features per (user, ad) pair.
+
+??? example "Step 2: Metrics"
+
+    | Layer | Metric | Target |
+    |-------|--------|--------|
+    | Discrimination | AUC-ROC | > 0.78 (display), > 0.85 (search) |
+    | Calibration | ECE | < 0.01 |
+    | Online | RPM, actual CTR, advertiser ROAS | Monitor vs baseline |
+    | Segment | Per-ad-format AUC, per-user-segment AUC | No segment below 0.70 |
+
+    Log-loss and calibration curves are tracked daily; a ratio of predicted-to-actual CTR deviating more than 5 % triggers investigation.
+
+??? example "Step 3: Data & Features"
+
+    **Sources:** 10B+ impression logs/day, user behavioral stream (searches, clicks, purchases), ad creative metadata, contextual signals (page, device, time). **Feature counts:** user (200+), ad (100+), context (50+), cross (100+). Real-time features (last 5 clicks, session velocity) are computed via Flink and served from Redis with sub-second freshness. Labeling uses click/no-click with position-aware inverse propensity weighting.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User Features] --> B[Embedding Layer<br/>16-64 dim]
+        C[Ad Features] --> B
+        D[Context Features] --> B
+        B --> E[Cross Network<br/>4 layers]
+        B --> F[Deep Network<br/>1024-512-256-128-64]
+        E --> G[Concat]
+        F --> G
+        G --> H[CTR Head<br/>Sigmoid]
+        G --> I[Conversion Head]
+        G --> J[Engagement Head]
+    ```
+
+    Primary model is DCN-V2 (~100M params, 10M embedding entries). Cross network learns explicit polynomial feature interactions up to order 4; deep network captures higher-order patterns. Multi-task heads share the bottom layers. Trained on 300B examples across 32 A100 GPUs with Adam optimizer. Retrained daily with incremental fine-tuning. Calibration via temperature scaling post-inference.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Inference runs on ONNX Runtime with INT8 quantization — ~5ms for 500 candidates. Feature store is a 50-node Redis cluster (5 TB) updated via Flink streams. **Monitoring:** AUC-ROC on daily eval set (alert if drop > 0.5 %), feature distribution drift (PSI on top-20 features), per-advertiser calibration drift. **Cold start:** new ads use advertiser-level CTR priors + similar-ad retrieval + Thompson sampling; new users rely on contextual features and population-level priors until 5+ interactions accumulated. A/B tests run concurrently (10–20 experiments) with proper traffic isolation.
 
 <div class="quiz" data-questions='[{"question": "Why is calibration especially critical in an ad CTR prediction system that feeds into an auction?", "options": ["Calibration improves AUC-ROC which is the only metric that matters", "Miscalibrated predictions cause suboptimal auction outcomes and incorrect advertiser billing, as bid ranking uses predicted CTR directly", "Calibration reduces model serving latency", "Regulatory requirements mandate calibrated predictions"], "correct": 1, "explanation": "The auction ranks ads by bid x predicted CTR and charges based on predicted CTR. A model predicting 5% CTR for ads that actually get 2% means advertisers are overcharged by 2.5x, breaking auction fairness and eroding trust."}, {"question": "What model architecture does the case study recommend as the primary model, and why?", "options": ["Wide & Deep because it is the simplest architecture", "DeepFM because it eliminates all manual feature engineering", "DCN-V2 because cross layers explicitly model feature interactions up to high order while maintaining a deep network for higher-order interactions, and it is an industry standard", "DIN because it captures sequential user behavior for all ad types"], "correct": 2, "explanation": "DCN-V2 is recommended because it combines explicit polynomial feature interactions via cross layers with a deep network for higher-order interactions. It handles 400+ sparse and dense features efficiently and is used at Google, Microsoft, and Meta."}, {"question": "How does the system handle cold start for new ads with no impression history?", "options": ["It ignores new ads until they accumulate sufficient impressions", "It uses advertiser-level historical CTR, creative features, similar ad retrieval, and exploration strategies like Thompson sampling", "It assigns a random CTR score to new ads", "It requires advertisers to provide their own CTR estimates"], "correct": 1, "explanation": "New ads are bootstrapped using the advertiser historical CTR as a prior, creative features (image quality, text sentiment) to predict initial CTR, and similar ad retrieval for warm-start scores. Thompson sampling explores to gather initial data."}, {"question": "What is the typical latency budget breakdown for CTR model inference serving 100-500 candidates per request?", "options": ["Feature lookup 50ms, model inference 200ms, total ~300ms", "Feature lookup 2-3ms, feature preprocessing 1ms, model inference 2-3ms, calibration <1ms, total <10ms", "All operations complete in under 1ms total", "Model inference takes 50ms and feature lookup is negligible"], "correct": 1, "explanation": "The serving pipeline is tightly budgeted: feature lookup from Redis takes 2-3ms, preprocessing takes 1ms, batched ONNX model inference for 500 candidates takes 2-3ms, calibration is sub-millisecond, with total under 10ms p99."}, {"question": "What is the risk of not addressing position bias in CTR training data?", "options": ["Position bias has no effect on model quality", "The model learns to associate position with relevance, so ads shown at the top get inflated predicted CTR regardless of actual quality, biasing the auction", "Position bias only affects search ads, not display ads", "Ignoring position bias improves model calibration"], "correct": 1, "explanation": "Ads at the top of the page receive more clicks regardless of relevance. Without position-aware features during training, the model conflates position-driven clicks with relevance, inflating predicted CTR for top-positioned ads and biasing auction outcomes."}]'></div>

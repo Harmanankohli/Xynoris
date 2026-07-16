@@ -36,6 +36,19 @@ Rate yourself (1-5) on each area before you begin. This helps you allocate extra
 
 ---
 
+```mermaid
+timeline
+    title 8-Week Standard Plan
+    Week 1 : ML Fundamentals
+    Week 2 : Unsupervised & Coding
+    Week 3 : Deep Learning Fundamentals
+    Week 4 : DL Architectures
+    Week 5 : NLP & Language Models
+    Week 6 : Fine-Tuning & GenAI
+    Week 7 : System Design
+    Week 8 : Behavioral & Mock Interviews
+```
+
 ## Week 1: ML Fundamentals — Supervised Learning
 
 **Goal:** Build a solid foundation in classical ML algorithms.

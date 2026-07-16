@@ -27,6 +27,15 @@ A 4-week guided study plan for Amazon Applied Scientist / MLE interviews (L5–L
 | System Design | ML system design | 60 min | Scale, cost, trade-offs |
 | Behavioral (2x) | Leadership Principles | 45 min each | STAR stories for all16 LPs |
 
+```mermaid
+timeline
+    title Amazon MLE 4-Week Plan
+    Week 1 : ML Depth
+    Week 2 : System Design & Data
+    Week 3 : GenAI & Coding
+    Week 4 : Leadership Principles
+```
+
 ## Week 1 — ML Depth
 
 **Goal:** Deep knowledge of core ML algorithms.

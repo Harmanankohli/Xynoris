@@ -27,6 +27,15 @@ A 4-week guided study plan for Meta Machine Learning Engineer interviews (E4–E
 | Behavioral / Leadership | Leadership, impact | 45 min | Structured stories (STAR), impact metrics |
 | DSA Coding | Algorithms & data structures | 45 min | Medium-hard LeetCode, optimal solutions |
 
+```mermaid
+timeline
+    title Meta MLE 4-Week Plan
+    Week 1 : ML Fundamentals & Coding
+    Week 2 : Deep Learning & GenAI
+    Week 3 : System Design
+    Week 4 : Behavioral & Company Prep
+```
+
 ## Week 1 — ML Fundamentals & Coding
 
 **Goal:** Solidify core ML knowledge and DSA skills.

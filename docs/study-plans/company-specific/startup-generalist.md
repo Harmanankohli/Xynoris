@@ -28,6 +28,14 @@ A 3-week guided study plan for ML/AI roles at Series A–C startups and AI-nativ
 | Differentiator | Depth in one area | Breadth across the stack |
 | Portfolio | Nice to have | Critical differentiator |
 
+```mermaid
+timeline
+    title Startup 3-Week Plan
+    Week 1 : Breadth & GenAI
+    Week 2 : Build & Ship
+    Week 3 : Company-Specific Depth
+```
+
 ## Week 1 — Breadth (Startups Want Generalists)
 
 **Goal:** Cover the essential ML and GenAI breadth.
