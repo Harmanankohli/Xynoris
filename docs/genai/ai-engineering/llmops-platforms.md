@@ -145,3 +145,13 @@ class LLMTracer:
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the primary value of distributed tracing for LLM applications?", "options": ["Reducing API costs", "Following the full request path through preprocessing, retrieval, generation, and postprocessing to identify bottlenecks and failures", "Improving model accuracy", "Reducing code complexity"], "correct": 1, "explanation": "Distributed tracing shows the complete request path: user input → preprocessing → retrieval → generation → postprocessing → response. This lets you identify where latency comes from, which step failed, and where costs accumulate — essential for debugging production issues."}]'</div>
+
+<div class="flashcard-deck" data-deck-id="llmops-platforms" data-cards='[
+  {"front": "What are the five categories of LLMOps platforms?", "back": "Tracing and observability, evaluation platforms, prompt management, gateway/router, and fine-tuning platforms. Most teams adopt too early."},
+  {"front": "What should teams start with before reaching for an LLMOps platform?", "back": "Structured JSON logs and git. These are simple, free, and have no vendor lock-in. Add platforms only when you need distributed tracing or team collaboration."},
+  {"front": "What are the four categories of key production metrics?", "back": "Quality metrics (eval pass rate, user satisfaction), performance metrics (P50/P95 latency, TTFT), cost metrics (cost per query, cost per successful task), and reliability metrics (error rate, timeout rate)."},
+  {"front": "When is a commercial LLMOps platform appropriate?", "back": "When you have a growing team in production and need managed, feature-rich tooling for collaboration. The trade-off is cost and vendor lock-in."},
+  {"front": "What is the purpose of distributed tracing for LLM apps?", "back": "Following the full request path through preprocessing, retrieval, generation, and postprocessing to identify bottlenecks, failures, and cost accumulation points."},
+  {"front": "What are the open-source LLMOps options mentioned?", "back": "Langfuse and Phoenix are mentioned as free, customizable options that require self-hosting and maintenance. They bridge the gap between basic logging and commercial platforms."},
+  {"front": "What cost metrics matter most in production LLM apps?", "back": "Cost per query, cost per successful task, and cost attribution by feature. These help identify which features are expensive and where to optimize spending."}
+]'></div>

@@ -157,3 +157,13 @@ When switching models:
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why should prompts be version-controlled like code?", "options": ["Prompts are written in Python", "Version control enables tracking changes, rolling back failures, A/B testing variants, and team collaboration — the same benefits as for code", "Prompts need to be compiled", "Version control improves prompt quality"], "correct": 1, "explanation": "Prompts are critical production artifacts that change frequently. Without version control: you can\'t track who changed what, can\'t roll back failed changes, can\'t A/B test variants, and team members overwrite each other\'s work. Git solves all these problems."}]'</div>
+
+<div class="flashcard-deck" data-deck-id="prompt-management" data-cards='[
+  {"front": "What is the core principle of prompt management?", "back": "Prompts are code and must be treated that way with version control, review, tests, and deployment pipelines. Most prompt failures are about architecture, not wording."},
+  {"front": "What are the three prompt architecture patterns?", "back": "System/user separation, modular composition, and template systems. These patterns keep prompts maintainable across a team with multiple contributors."},
+  {"front": "What causes most prompt failures in production?", "back": "Formatting sensitivity, instruction degradation on long contexts, and drift when model providers roll new versions. These are architecture problems, not wording problems."},
+  {"front": "How should you migrate between different models?", "back": "Run evals on the new model with existing prompts, identify failures, adjust prompts for the new model strengths, A/B test old vs new, and gradually migrate traffic."},
+  {"front": "What is instruction degradation and how do you fix it?", "back": "As the context grows, models follow instructions less reliably. Move critical instructions to the end of the prompt or use the system prompt to maintain instruction adherence."},
+  {"front": "What does a prompt registry provide for engineering teams?", "back": "Version-controlled prompt management with the ability to register prompts by name and version, retrieve latest or specific versions, and rollback to a previous version."},
+  {"front": "What is the chain-of-thought prompting hierarchy?", "back": "Zero-shot CoT with let us think step by step, few-shot CoT with examples and reasoning chains, and structured CoT that enforces output format like numbered steps or JSON."}
+]'></div>
