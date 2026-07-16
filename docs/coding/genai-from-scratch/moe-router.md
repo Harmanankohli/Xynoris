@@ -27,6 +27,21 @@ In a dense transformer, every token passes through the same FFN. MoE says: diffe
 
 The challenge: without careful balancing, the router collapses to always picking the same 1-2 experts ("rich get richer"). Load-balancing loss and capacity factors prevent this.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Token["Input Token"] --> Router["Router/Gate"]
+    Router --> Expert1["Expert 1"]
+    Router --> Expert2["Expert 2"]
+    Router --> ExpertN["Expert N"]
+    Expert1 --> Combine["Weighted Sum"]
+    Expert2 --> Combine
+    ExpertN --> Combine
+    Combine --> Output["Output"]
+    Note["Top-k selection<br>k=2 typical"] -.-> Router
+```
+
 ## Key Components
 
 ### Top-k Gating

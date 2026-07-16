@@ -29,6 +29,18 @@ Think of A2A as a universal job ticket system for AI agents. A client agent send
 !!! tip "Why A2A Matters"
     Without a standard protocol, every agent framework is an island. A LangChain agent can't talk to an AutoGen agent. A2A is the HTTP of agent communication — a shared contract that lets any two agents interoperate.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["Client Agent"] -->|JSON-RPC| Server["A2A Server"]
+    Server --> Card["Agent Card<br>/.well-known/agent.json"]
+    Server --> Tasks["Task Manager"]
+    Tasks --> State["State Machine<br>submitted→working→completed"]
+    Tasks --> SSE["SSE Streaming"]
+    Client -->|Discover| Card
+```
+
 ## How It Works
 
 ### 1. Agent Discovery

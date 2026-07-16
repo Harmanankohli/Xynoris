@@ -27,6 +27,19 @@ To train an embedding model, you need positive pairs (matching query-document) a
 
 The in-batch negatives trick reuses every other item in the batch as negatives — so a batch of 32 pairs gives 32 positives and $31 \times 32 = 992$ negative comparisons, for free.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Q["Query"] --> EncQ["Query Encoder"]
+    D["Document"] --> EncD["Doc Encoder"]
+    EncQ --> Sim["Similarity Matrix"]
+    EncD --> Sim
+    Sim --> Loss["InfoNCE Loss"]
+    Loss --> Grad["Gradient Update"]
+    Note["In-Batch Negatives"] -.-> Sim
+```
+
 ## How It Works
 
 ### InfoNCE Loss

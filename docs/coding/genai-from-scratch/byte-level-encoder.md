@@ -30,6 +30,18 @@ Dynamic patching says: instead of learning a fixed vocabulary, compute the **inf
 
 The encoder then maps each variable-length patch to a fixed-size embedding using an MLP or small transformer.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Bytes["Byte Sequence"] --> Entropy["Per-Byte Entropy"]
+    Entropy --> Delta["ΔH Detection"]
+    Delta --> Patches["Variable-Length Patches"]
+    Patches --> Pool["Mean Pool"]
+    Pool --> MLP["Projection MLP"]
+    MLP --> Embed["Fixed Embeddings"]
+```
+
 ## Key Concepts
 
 ### Per-Byte Entropy

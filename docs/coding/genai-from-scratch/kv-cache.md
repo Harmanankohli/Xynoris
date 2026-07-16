@@ -25,6 +25,19 @@ When generating text one token at a time, each new token needs to attend to all 
 !!! tip "Analogy"
     Imagine reading a book and taking notes on each page. Without a notebook (no cache), you'd re-read every previous page each time you turn to a new one. With a notebook (KV cache), you just glance at your notes and read the new page.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Input["Input Tokens"] --> Attn["Self-Attention"]
+    Attn --> KV["K, V Tensors"]
+    KV --> Cache["KV Cache<br>(Store K, V)"]
+    Cache --> Cache
+    Next["Next Token"] --> AttnNew["Attention"]
+    Next --> Cache
+    AttnNew --> Result["Output<br>O(T) per token"]
+```
+
 ## How It Works
 
 ### Prefill Phase

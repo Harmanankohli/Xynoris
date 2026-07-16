@@ -25,6 +25,21 @@ Greedy search picks the best token at each step but can miss globally optimal se
 !!! tip "Analogy"
     Imagine exploring a maze. Greedy always takes the most promising door. Exhaustive tries every path. Beam search keeps a leaderboard of the $B$ most promising partial paths and extends all of them in parallel.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    Start["BOS Token"] --> Beams["B Beams"]
+    Beams --> Expand["Expand Each Beam"]
+    Expand --> Score["Score B×V Candidates"]
+    Score --> Prune["Keep Top B"]
+    Prune --> Check["All Finished?"]
+    Check -->|No| Expand
+    Check -->|Yes| Output["Top Sequences"]
+    Note1["Length Normalization"] -.-> Score
+    Note2["N-gram Blocking"] -.-> Expand
+```
+
 ## How It Works
 
 ### Basic Algorithm

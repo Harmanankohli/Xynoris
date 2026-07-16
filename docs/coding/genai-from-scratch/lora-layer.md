@@ -25,6 +25,18 @@ When fine-tuning a pre-trained model, the weight updates tend to lie in a low-di
 !!! tip "Analogy"
     Imagine you want to adjust a 1000x1000 matrix (1M parameters). LoRA says: instead of changing all 1M entries, learn two thin matrices — a 1000x4 and a 4x1000 — whose product approximates the change. That's only 8K parameters, a 125x reduction.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Input["Input x"] --> Base["Base Weight W₀<br>(Frozen)"]
+    Input --> LoRA["LoRA ΔW = BA<br>(Trainable)"]
+    Base --> Sum["h = W₀x + BAx"]
+    LoRA --> Sum
+    Sum --> Output["Output h"]
+    Note["r ≪ min(d, k)<br>100-1000x fewer params"] -.-> LoRA
+```
+
 ## How It Works
 
 ### The LoRA Decomposition
