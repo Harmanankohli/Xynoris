@@ -372,3 +372,12 @@ def math_verifier(question: str, answer: str) -> float:
 
 ??? question "5. What is budget forcing and why is it needed?"
     Budget forcing constrains the number of thinking tokens — setting both minimum (to prevent premature answers on hard problems) and maximum (to prevent overthinking on easy problems). Without it, reasoning models waste compute on simple problems or fail to think hard enough on complex ones.
+
+<div class="flashcard-deck" data-deck-id="test-time-compute" data-cards='[
+  {"front": "What is test-time compute scaling?", "back": "Spending more computation during inference (more tokens, more samples, or search) can substitute for model size. Train a 7B model and let it think 10x longer instead of a 70B model."},
+  {"front": "Why does self-consistency voting improve accuracy?", "back": "Correct answers are consistent across samples; errors are diverse. Majority voting amplifies the consistent signal and averages out the diverse noise."},
+  {"front": "What is the advantage of a PRM over an ORM?", "back": "A PRM scores each reasoning step, enabling early pruning and better credit assignment. An ORM only scores the final answer, unable to distinguish lucky guesses."},
+  {"front": "When can self-correction make answers worse?", "back": "Without an external verifier, the model&#39;s internal critic is the same model that made the error. Self-correction without external feedback often flips correct answers to incorrect."},
+  {"front": "What is budget forcing in reasoning models?", "back": "Constraining the number of thinking tokens: minimum to prevent premature answers on hard problems, maximum to prevent overthinking on easy ones."},
+  {"front": "What is the key asymmetry enabling test-time compute scaling?", "back": "Verification is easier than generation. It&#39;s hard to solve a math problem but easy to check if a solution is correct, enabling generate-then-select strategies."}
+]'></div>
