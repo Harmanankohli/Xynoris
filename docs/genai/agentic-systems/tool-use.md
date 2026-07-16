@@ -10,6 +10,25 @@ last_reviewed: 2026-07
 
 # Tool Use & Function Calling
 
+## Agent Architecture
+
+```mermaid
+flowchart LR
+    User["User"] --> LLM["LLM Agent"]
+    LLM --> Reason["Reason & Plan"]
+    Reason --> Tool["Choose Tool"]
+    Tool --> API["API Call"]
+    Tool --> Code["Code Exec"]
+    Tool --> Search["Web Search"]
+    Tool --> DB["Database"]
+    API --> Result["Observe Result"]
+    Code --> Result
+    Search --> Result
+    DB --> Result
+    Result --> LLM
+    LLM --> User
+```
+
 ## TL;DR
 
 Tool use is the primitive every agentic system builds on — the bridge between language understanding and real-world action. Instead of generating answers from parametric knowledge alone, the model outputs structured function calls (name + arguments), the runtime executes them, and results feed back into the context. ReAct, multi-agent orchestration, and MCP all build on this foundation.

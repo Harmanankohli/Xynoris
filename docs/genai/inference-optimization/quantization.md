@@ -14,6 +14,18 @@ last_reviewed: 2026-07
 
 Reducing the numerical precision of model weights and activations to shrink memory footprint and accelerate inference — the single highest-impact optimization for deploying LLMs on consumer and enterprise hardware.
 
+## LLM Quantization
+
+```mermaid
+flowchart LR
+    Model["FP16 Model"] --> PTQ["Post-Training"]
+    Model --> QAT["Quant-Aware Train"]
+    PTQ --> GPTQ["GPTQ<br/>Weight-only"]
+    PTQ --> AWQ["AWQ<br/>Activation-aware"]
+    PTQ --> Smooth["SmoothQuant<br/>W8A8"]
+    QAT --> LLM_QAT["LLM-QAT<br/>Best accuracy"]
+```
+
 ## TL;DR
 
 Quantization maps high-precision floating-point values (FP32/FP16/BF16) to lower-precision representations (INT8, INT4, FP8) using a scale factor and zero-point. **Post-Training Quantization (PTQ)** calibrates on a small dataset after training; **Quantization-Aware Training (QAT)** simulates quantization during training. For LLMs, **GPTQ** (layer-wise PTQ with Hessian-based rounding) and **AWQ** (activation-aware weight quantization) are the dominant INT4 methods. **SmoothQuant** migrates quantization difficulty from activations to weights for INT8 inference. Quality loss is minimal at INT8, noticeable-but-acceptable at INT4 for most tasks, and FP8 (on H100+) offers near-FP16 quality at INT8-like speed.

@@ -6,6 +6,46 @@ tags:
 last_reviewed: 2026-07
 ---
 
+## GenAI Landscape
+
+```mermaid
+mindmap
+  root(("Generative AI"))
+    LLM Internals
+      Tokenization
+      Attention
+      KV-Cache
+      Decoding
+    Inference
+      Quantization
+      Parallelism
+      Speculative Decoding
+    Pre-training
+      Data Curation
+      Objectives
+      Scaling Laws
+    Post-Training
+      RLHF
+      DPO
+      Model Merging
+    RAG & Grounding
+      Retrieval
+      Agentic RAG
+      Text-to-SQL
+    Agentic Systems
+      Tool Use
+      Multi-Agent
+      MCP / A2A
+    Multimodal
+      Vision-Language
+      Diffusion
+      Speech
+    Safety & Security
+      Guardrails
+      Alignment
+      Red Teaming
+```
+
 # Generative AI
 
 The definitive GenAI interview prep section — from LLM internals to production systems.
