@@ -29,344 +29,450 @@ Principal Component Analysis projects data onto the directions of maximum varian
 4. (Optional) compute explained variance ratio
 ```
 
-## Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
-
-
-class PCA:
-    """
-    Principal Component Analysis via eigendecomposition or SVD.
-
-    Parameters
-    ----------
-    n_components : int
-        Number of principal components to keep.
-    method : str
-        'eig' for eigendecomposition of covariance matrix,
-        'svd' for SVD of centered data (preferred).
-    """
-
-    def __init__(self, n_components: int, method: str = "svd"):
-        assert method in ("eig", "svd"), f"Unknown method: {method}"
-        self.n_components = n_components
-        self.method = method
-        self.mean_ = None
-        self.components_ = None       # (n_components, n_features)
-        self.eigenvalues_ = None      # (n_components,)
-        self.explained_variance_ratio_ = None
-
-    def fit(self, X: np.ndarray) -> "PCA":
+    ```python
+    import numpy as np
+    
+    
+    class PCA:
         """
-        Fit PCA on training data.
-
+        Principal Component Analysis via eigendecomposition or SVD.
+    
         Parameters
         ----------
-        X : np.ndarray of shape (n_samples, n_features)
-
-        Returns
-        -------
-        self
+        n_components : int
+            Number of principal components to keep.
+        method : str
+            'eig' for eigendecomposition of covariance matrix,
+            'svd' for SVD of centered data (preferred).
         """
-        n_samples, n_features = X.shape
-        assert self.n_components <= min(n_samples, n_features), (
-            f"n_components={self.n_components} exceeds "
-            f"min(n_samples, n_features)={min(n_samples, n_features)}"
+    
+        def __init__(self, n_components: int, method: str = "svd"):
+            assert method in ("eig", "svd"), f"Unknown method: {method}"
+            self.n_components = n_components
+            self.method = method
+            self.mean_ = None
+            self.components_ = None       # (n_components, n_features)
+            self.eigenvalues_ = None      # (n_components,)
+            self.explained_variance_ratio_ = None
+    
+        def fit(self, X: np.ndarray) -> "PCA":
+            """
+            Fit PCA on training data.
+    
+            Parameters
+            ----------
+            X : np.ndarray of shape (n_samples, n_features)
+    
+            Returns
+            -------
+            self
+            """
+            n_samples, n_features = X.shape
+            assert self.n_components <= min(n_samples, n_features), (
+                f"n_components={self.n_components} exceeds "
+                f"min(n_samples, n_features)={min(n_samples, n_features)}"
+            )
+    
+            # Step 1: Center the data
+            self.mean_ = X.mean(axis=0)
+            X_centered = X - self.mean_
+    
+            if self.method == "eig":
+                self._fit_eig(X_centered, n_samples)
+            else:
+                self._fit_svd(X_centered)
+    
+            # Compute explained variance ratio
+            total_var = self.eigenvalues_.sum()
+            self.explained_variance_ratio_ = self.eigenvalues_ / total_var
+    
+            return self
+    
+        def _fit_eig(self, X_centered: np.ndarray, n_samples: int):
+            """
+            Fit via eigendecomposition of the covariance matrix.
+    
+            Cov = X^T X / (n - 1)
+            Eigenvectors of Cov are the principal directions.
+            """
+            # Compute covariance matrix: (n_features, n_features)
+            cov = (X_centered.T @ X_centered) / (n_samples - 1)
+    
+            # Eigendecomposition
+            eigenvalues, eigenvectors = np.linalg.eigh(cov)
+    
+            # eigh returns eigenvalues in ascending order — reverse for top-k
+            idx = np.argsort(eigenvalues)[::-1]
+            eigenvalues = eigenvalues[idx]
+            eigenvectors = eigenvectors[:, idx]
+    
+            # Take top-k components (columns → rows for components_)
+            self.eigenvalues_ = eigenvalues[: self.n_components]
+            self.components_ = eigenvectors[:, : self.n_components].T
+    
+        def _fit_svd(self, X_centered: np.ndarray):
+            """
+            Fit via SVD of the centered data matrix.
+    
+            X_centered = U @ diag(S) @ V^T
+            Singular values: S_i = sqrt((n-1) * eigenvalue_i)
+            Principal directions: rows of V^T (= V in numpy's return)
+            """
+            # Full SVD — we only need the first k components
+            U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+    
+            # Eigenvalues from singular values: λ_i = S_i^2 / (n - 1)
+            n_samples = X_centered.shape[0]
+            eigenvalues = (S ** 2) / (n_samples - 1)
+    
+            self.eigenvalues_ = eigenvalues[: self.n_components]
+            self.components_ = Vt[: self.n_components]
+    
+        def transform(self, X: np.ndarray) -> np.ndarray:
+            """
+            Project X onto the principal components.
+    
+            Parameters
+            ----------
+            X : np.ndarray of shape (n_samples, n_features)
+    
+            Returns
+            -------
+            X_proj : np.ndarray of shape (n_samples, n_components)
+            """
+            X_centered = X - self.mean_
+            return X_centered @ self.components_.T
+    
+        def fit_transform(self, X: np.ndarray) -> np.ndarray:
+            """Fit and transform in one step."""
+            self.fit(X)
+            return self.transform(X)
+    
+        def inverse_transform(self, X_proj: np.ndarray) -> np.ndarray:
+            """
+            Reconstruct data from projected representation.
+    
+            Parameters
+            ----------
+            X_proj : np.ndarray of shape (n_samples, n_components)
+    
+            Returns
+            -------
+            X_reconstructed : np.ndarray of shape (n_samples, n_features)
+            """
+            return (X_proj @ self.components_) + self.mean_
+    
+    
+    class PCAWhitening(PCA):
+        """
+        PCA with whitening: decorrelates and normalizes each component
+        to unit variance.
+    
+        After whitening, each feature has mean 0 and variance 1,
+        and all features are uncorrelated.
+        """
+    
+        def transform(self, X: np.ndarray) -> np.ndarray:
+            """
+            Project and whiten: divide each component by sqrt(eigenvalue).
+    
+            X_white = X_proj @ diag(1 / sqrt(λ))
+            """
+            X_proj = super().transform(X)
+            # Avoid division by zero for degenerate components
+            scale = np.where(self.eigenvalues_ > 1e-10,
+                             1.0 / np.sqrt(self.eigenvalues_), 0.0)
+            return X_proj * scale
+    
+    
+    # ─── Tests ────────────────────────────────────────────────────────────
+    
+    
+    def test_pca_eig_vs_svd():
+        """Both methods should produce equivalent results."""
+        np.random.seed(42)
+        X = np.random.randn(200, 10)
+    
+        pca_eig = PCA(n_components=3, method="eig").fit(X)
+        pca_svd = PCA(n_components=3, method="svd").fit(X)
+    
+        # Eigenvalues should match
+        np.testing.assert_allclose(
+            pca_eig.eigenvalues_, pca_svd.eigenvalues_, atol=1e-10
         )
-
-        # Step 1: Center the data
-        self.mean_ = X.mean(axis=0)
-        X_centered = X - self.mean_
-
-        if self.method == "eig":
-            self._fit_eig(X_centered, n_samples)
-        else:
-            self._fit_svd(X_centered)
-
-        # Compute explained variance ratio
-        total_var = self.eigenvalues_.sum()
-        self.explained_variance_ratio_ = self.eigenvalues_ / total_var
-
-        return self
-
-    def _fit_eig(self, X_centered: np.ndarray, n_samples: int):
+    
+        # Components may differ by sign (eigenvectors are unique up to sign)
+        for i in range(3):
+            diff = np.abs(np.abs(pca_eig.components_[i] @ pca_svd.components_[i]))
+            assert diff > 0.999, f"Component {i} direction mismatch: dot={diff}"
+    
+        # Transformed data should match up to sign flip
+        X_eig = pca_eig.transform(X)
+        X_svd = pca_svd.transform(X)
+        for i in range(3):
+            corr = np.abs(np.corrcoef(X_eig[:, i], X_svd[:, i])[0, 1])
+            assert corr > 0.999, f"Component {i} correlation: {corr}"
+    
+        print("PASS: eig vs svd")
+    
+    
+    def test_against_sklearn():
+        """Verify our implementation matches sklearn."""
+        from sklearn.decomposition import PCA as SklearnPCA
+    
+        np.random.seed(42)
+        X = np.random.randn(100, 5)
+    
+        our_pca = PCA(n_components=2, method="svd").fit(X)
+        sk_pca = SklearnPCA(n_components=2).fit(X)
+    
+        # Explained variance should match
+        np.testing.assert_allclose(
+            our_pca.explained_variance_ratio_,
+            sk_pca.explained_variance_ratio_,
+            atol=1e-10,
+        )
+    
+        # Transformed data should match up to sign
+        our_proj = our_pca.transform(X)
+        sk_proj = sk_pca.transform(X)
+        for i in range(2):
+            corr = np.abs(np.corrcoef(our_proj[:, i], sk_proj[:, i])[0, 1])
+            assert corr > 0.999, f"Component {i} sklearn correlation: {corr}"
+    
+        print("PASS: sklearn comparison")
+    
+    
+    def test_inverse_transform():
+        """Reconstruction from all components should recover original data."""
+        np.random.seed(42)
+        X = np.random.randn(50, 5)
+    
+        pca = PCA(n_components=5, method="svd").fit(X)
+        X_proj = pca.transform(X)
+        X_recon = pca.inverse_transform(X_proj)
+    
+        np.testing.assert_allclose(X, X_recon, atol=1e-10)
+        print("PASS: inverse_transform")
+    
+    
+    def test_explained_variance_sums_to_one():
+        """All components together should explain 100% of variance."""
+        np.random.seed(42)
+        X = np.random.randn(100, 8)
+    
+        pca = PCA(n_components=8, method="svd").fit(X)
+        ratio_sum = pca.explained_variance_ratio_.sum()
+        np.testing.assert_allclose(ratio_sum, 1.0, atol=1e-10)
+        print("PASS: explained variance sums to 1")
+    
+    
+    def test_whitening():
+        """Whitened data should have unit variance per feature."""
+        np.random.seed(42)
+        X = np.random.randn(500, 5) @ np.random.randn(5, 3)  # rank-3 data
+    
+        pca_w = PCAWhitening(n_components=3, method="svd").fit(X)
+        X_white = pca_w.transform(X)
+    
+        # Each whitened feature should have variance ≈ 1
+        variances = X_white.var(axis=0)
+        np.testing.assert_allclose(variances, 1.0, atol=0.1)
+        print(f"PASS: whitening (variances={variances})")
+    
+    
+    def test_centering_pitfall():
         """
-        Fit via eigendecomposition of the covariance matrix.
-
-        Cov = X^T X / (n - 1)
-        Eigenvectors of Cov are the principal directions.
+        Demonstrate that PCA without centering gives wrong results.
         """
-        # Compute covariance matrix: (n_features, n_features)
-        cov = (X_centered.T @ X_centered) / (n_samples - 1)
+        np.random.seed(42)
+        X = np.random.randn(100, 3) + 100  # shifted data
+    
+        # Correct: center first
+        pca_correct = PCA(n_components=2, method="svd").fit(X)
+        # Wrong: don't center (we'll do this manually)
+        X_wrong = X.copy()
+        cov_wrong = (X_wrong.T @ X_wrong) / (len(X_wrong) - 1)
+        eigenvalues_wrong = np.linalg.eigvalsh(cov_wrong)[::-1]
+    
+        # The wrong eigenvalues will be inflated by the mean offset
+        assert eigenvalues_wrong[0] > pca_correct.eigenvalues_[0] * 10, (
+            "Centering pitfall: uncentered eigenvalues are much larger"
+        )
+        print("PASS: centering pitfall demonstration")
+    
+    
+    if __name__ == "__main__":
+        test_pca_eig_vs_svd()
+        test_against_sklearn()
+        test_inverse_transform()
+        test_explained_variance_sums_to_one()
+        test_whitening()
+        test_centering_pitfall()
+        print("\nAll PCA tests passed!")
+    
+    ```
 
-        # Eigendecomposition
-        eigenvalues, eigenvectors = np.linalg.eigh(cov)
+=== "Step-by-Step"
 
-        # eigh returns eigenvalues in ascending order — reverse for top-k
-        idx = np.argsort(eigenvalues)[::-1]
-        eigenvalues = eigenvalues[idx]
-        eigenvectors = eigenvectors[:, idx]
+    ### 1. Centering
 
-        # Take top-k components (columns → rows for components_)
-        self.eigenvalues_ = eigenvalues[: self.n_components]
-        self.components_ = eigenvectors[:, : self.n_components].T
+    PCA finds directions of maximum variance. If the data isn't centered, the "variance" includes the squared mean, which shifts the principal directions toward the origin rather than capturing the true spread. Always subtract the mean computed from the training set; apply the same mean during transform.
 
-    def _fit_svd(self, X_centered: np.ndarray):
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        PCA hunts for the directions where your data spreads out the most, and it must first move the data so its average sits at the origin. If you skip that, the spread gets contaminated by how far the whole dataset happened to be from zero to begin with. Subtracting the mean **μ** recenters every point around the data's true middle. Now each measurement describes real variation — how far a point strays from the center — instead of where the data happened to be located. Skipping this step is the single most common PCA bug.
+
+    ```python
+    def test_centering_pitfall():
         """
-        Fit via SVD of the centered data matrix.
-
-        X_centered = U @ diag(S) @ V^T
-        Singular values: S_i = sqrt((n-1) * eigenvalue_i)
-        Principal directions: rows of V^T (= V in numpy's return)
+        Demonstrate that PCA without centering gives wrong results.
         """
-        # Full SVD — we only need the first k components
-        U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
-
-        # Eigenvalues from singular values: λ_i = S_i^2 / (n - 1)
-        n_samples = X_centered.shape[0]
-        eigenvalues = (S ** 2) / (n_samples - 1)
-
-        self.eigenvalues_ = eigenvalues[: self.n_components]
-        self.components_ = Vt[: self.n_components]
-
-    def transform(self, X: np.ndarray) -> np.ndarray:
-        """
-        Project X onto the principal components.
-
-        Parameters
-        ----------
-        X : np.ndarray of shape (n_samples, n_features)
-
-        Returns
-        -------
-        X_proj : np.ndarray of shape (n_samples, n_components)
-        """
-        X_centered = X - self.mean_
-        return X_centered @ self.components_.T
-
-    def fit_transform(self, X: np.ndarray) -> np.ndarray:
-        """Fit and transform in one step."""
-        self.fit(X)
-        return self.transform(X)
-
-    def inverse_transform(self, X_proj: np.ndarray) -> np.ndarray:
-        """
-        Reconstruct data from projected representation.
-
-        Parameters
-        ----------
-        X_proj : np.ndarray of shape (n_samples, n_components)
-
-        Returns
-        -------
-        X_reconstructed : np.ndarray of shape (n_samples, n_features)
-        """
-        return (X_proj @ self.components_) + self.mean_
-
-
-class PCAWhitening(PCA):
-    """
-    PCA with whitening: decorrelates and normalizes each component
-    to unit variance.
-
-    After whitening, each feature has mean 0 and variance 1,
-    and all features are uncorrelated.
-    """
-
-    def transform(self, X: np.ndarray) -> np.ndarray:
-        """
-        Project and whiten: divide each component by sqrt(eigenvalue).
-
-        X_white = X_proj @ diag(1 / sqrt(λ))
-        """
-        X_proj = super().transform(X)
-        # Avoid division by zero for degenerate components
-        scale = np.where(self.eigenvalues_ > 1e-10,
-                         1.0 / np.sqrt(self.eigenvalues_), 0.0)
-        return X_proj * scale
-
-
-# ─── Tests ────────────────────────────────────────────────────────────
-
-
-def test_pca_eig_vs_svd():
-    """Both methods should produce equivalent results."""
-    np.random.seed(42)
-    X = np.random.randn(200, 10)
-
-    pca_eig = PCA(n_components=3, method="eig").fit(X)
-    pca_svd = PCA(n_components=3, method="svd").fit(X)
-
-    # Eigenvalues should match
-    np.testing.assert_allclose(
-        pca_eig.eigenvalues_, pca_svd.eigenvalues_, atol=1e-10
-    )
-
-    # Components may differ by sign (eigenvectors are unique up to sign)
-    for i in range(3):
-        diff = np.abs(np.abs(pca_eig.components_[i] @ pca_svd.components_[i]))
-        assert diff > 0.999, f"Component {i} direction mismatch: dot={diff}"
-
-    # Transformed data should match up to sign flip
-    X_eig = pca_eig.transform(X)
-    X_svd = pca_svd.transform(X)
-    for i in range(3):
-        corr = np.abs(np.corrcoef(X_eig[:, i], X_svd[:, i])[0, 1])
-        assert corr > 0.999, f"Component {i} correlation: {corr}"
-
-    print("PASS: eig vs svd")
-
-
-def test_against_sklearn():
-    """Verify our implementation matches sklearn."""
-    from sklearn.decomposition import PCA as SklearnPCA
-
-    np.random.seed(42)
-    X = np.random.randn(100, 5)
-
-    our_pca = PCA(n_components=2, method="svd").fit(X)
-    sk_pca = SklearnPCA(n_components=2).fit(X)
-
-    # Explained variance should match
-    np.testing.assert_allclose(
-        our_pca.explained_variance_ratio_,
-        sk_pca.explained_variance_ratio_,
-        atol=1e-10,
-    )
-
-    # Transformed data should match up to sign
-    our_proj = our_pca.transform(X)
-    sk_proj = sk_pca.transform(X)
-    for i in range(2):
-        corr = np.abs(np.corrcoef(our_proj[:, i], sk_proj[:, i])[0, 1])
-        assert corr > 0.999, f"Component {i} sklearn correlation: {corr}"
-
-    print("PASS: sklearn comparison")
-
-
-def test_inverse_transform():
-    """Reconstruction from all components should recover original data."""
-    np.random.seed(42)
-    X = np.random.randn(50, 5)
-
-    pca = PCA(n_components=5, method="svd").fit(X)
-    X_proj = pca.transform(X)
-    X_recon = pca.inverse_transform(X_proj)
-
-    np.testing.assert_allclose(X, X_recon, atol=1e-10)
-    print("PASS: inverse_transform")
-
-
-def test_explained_variance_sums_to_one():
-    """All components together should explain 100% of variance."""
-    np.random.seed(42)
-    X = np.random.randn(100, 8)
-
-    pca = PCA(n_components=8, method="svd").fit(X)
-    ratio_sum = pca.explained_variance_ratio_.sum()
-    np.testing.assert_allclose(ratio_sum, 1.0, atol=1e-10)
-    print("PASS: explained variance sums to 1")
-
-
-def test_whitening():
-    """Whitened data should have unit variance per feature."""
-    np.random.seed(42)
-    X = np.random.randn(500, 5) @ np.random.randn(5, 3)  # rank-3 data
-
-    pca_w = PCAWhitening(n_components=3, method="svd").fit(X)
-    X_white = pca_w.transform(X)
-
-    # Each whitened feature should have variance ≈ 1
-    variances = X_white.var(axis=0)
-    np.testing.assert_allclose(variances, 1.0, atol=0.1)
-    print(f"PASS: whitening (variances={variances})")
-
-
-def test_centering_pitfall():
-    """
-    Demonstrate that PCA without centering gives wrong results.
-    """
-    np.random.seed(42)
-    X = np.random.randn(100, 3) + 100  # shifted data
-
-    # Correct: center first
-    pca_correct = PCA(n_components=2, method="svd").fit(X)
-    # Wrong: don't center (we'll do this manually)
-    X_wrong = X.copy()
-    cov_wrong = (X_wrong.T @ X_wrong) / (len(X_wrong) - 1)
-    eigenvalues_wrong = np.linalg.eigvalsh(cov_wrong)[::-1]
-
-    # The wrong eigenvalues will be inflated by the mean offset
-    assert eigenvalues_wrong[0] > pca_correct.eigenvalues_[0] * 10, (
-        "Centering pitfall: uncentered eigenvalues are much larger"
-    )
-    print("PASS: centering pitfall demonstration")
-
-
-if __name__ == "__main__":
-    test_pca_eig_vs_svd()
-    test_against_sklearn()
-    test_inverse_transform()
-    test_explained_variance_sums_to_one()
-    test_whitening()
-    test_centering_pitfall()
-    print("\nAll PCA tests passed!")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Centering
-
-PCA finds directions of maximum variance. If the data isn't centered, the "variance" includes the squared mean, which shifts the principal directions toward the origin rather than capturing the true spread. Always subtract the mean computed from the training set; apply the same mean during transform.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    PCA hunts for the directions where your data spreads out the most, and it must first move the data so its average sits at the origin. If you skip that, the spread gets contaminated by how far the whole dataset happened to be from zero to begin with. Subtracting the mean **μ** recenters every point around the data's true middle. Now each measurement describes real variation — how far a point strays from the center — instead of where the data happened to be located. Skipping this step is the single most common PCA bug.
-
-### 2. Eigendecomposition Method
-
-The covariance matrix $\text{Cov} = \frac{1}{n-1} X^T X$ is symmetric positive semi-definite. Its eigenvectors are the principal directions, and its eigenvalues are the variances along those directions. `np.linalg.eigh` exploits symmetry for numerical stability and returns eigenvalues in ascending order — we reverse to get the largest first.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    A covariance matrix **Cov** is a compact summary of how your data stretches along every pair of directions. Its **eigenvectors** are the special directions where that stretch is pure — the data only spreads, never shears diagonally. The matching **eigenvalues** tell you how much spread happens along each such direction. The largest eigenvalue therefore flags the axis of maximum variance, which becomes the first principal component. Sorting the eigenvalues from biggest to smallest and keeping the top **k** gives you the compressed representation.
-
-### 3. SVD Method
-
-The SVD of the centered data $X = U \Sigma V^T$ gives us:
-- Columns of $V$ = principal directions (same as eigenvectors of $X^T X$)
-- Singular values $\sigma_i$ relate to eigenvalues: $\lambda_i = \sigma_i^2 / (n-1)$
-
-SVD avoids forming the $d \times d$ covariance matrix explicitly, which matters when $d$ is large.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    **SVD** skips building the big covariance matrix and breaks the centered data **X** straight into three pieces: **U** (how samples relate to components), **Σ** (how important each component is), and **V^T** (the component directions). The singular values in **Σ** connect to eigenvalues through **λ_i = σ_i² / (n−1)**. Working on **X** directly avoids forming **X^T X**, which would square the matrix's numerical fragility and amplify rounding errors. For large or high-dimensional data that difference is why SVD is the safer, faster choice.
-
-### 4. Why SVD Over Eigendecomposition
-
-| Concern | Eigendecomposition | SVD |
-|---------|-------------------|-----|
-| Numerical stability | Computes $X^T X$, squaring condition number | Works on $X$ directly |
-| Memory | Forms $d \times d$ matrix | No explicit covariance matrix |
-| Speed for $n < d$ | Eigendecomposition is $O(d^3)$ | Thin SVD is $O(nd^2)$ |
-| Speed for $n > d$ | Same $O(d^3)$ | Thin SVD is $O(n d^2)$ |
-
-The key insight: forming $X^T X$ squares the condition number. If $X$ has singular values spanning $10^{-4}$ to $10^4$, the covariance matrix spans $10^{-8}$ to $10^8$ — pushing near the limits of float32 precision. SVD avoids this squaring.
-
-### 5. Explained Variance Ratio
-
-The explained variance ratio tells you how much of the total variance each component captures:
-
-$$\text{ratio}_i = \frac{\lambda_i}{\sum_j \lambda_j}$$
-
-This guides the choice of $k$: pick enough components to capture 95% or 99% of variance.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    The **explained variance ratio** **ratio_i** answers one question: what fraction of the total spread lives along component *i*? You get it by dividing that component's eigenvalue **λ_i** by the sum of all eigenvalues **Σ λ_j**. Adding the ratios from the top down until they reach 95% or 99% tells you how many components **k** to keep. It is your compression dial: keep fewer and the data shrinks, but some signal is lost.
-
-### 6. Whitening
-
-Standard PCA decorrelates the data but doesn't normalize the variance of each component. Whitening divides each projected feature by $\sqrt{\lambda_i}$, producing features with unit variance. This is useful before feeding into models sensitive to feature scales (e.g., k-means, neural networks).
-
+        np.random.seed(42)
+        X = np.random.randn(100, 3) + 100  # shifted data
+        # Correct: center first
+        pca_correct = PCA(n_components=2, method="svd").fit(X)
+        # Wrong: don't center (we'll do this manually)
+        X_wrong = X.copy()
+        cov_wrong = (X_wrong.T @ X_wrong) / (len(X_wrong) - 1)
+        eigenvalues_wrong = np.linalg.eigvalsh(cov_wrong)[::-1]
+        # The wrong eigenvalues will be inflated by the mean offset
+        assert eigenvalues_wrong[0] > pca_correct.eigenvalues_[0] * 10, (
+            "Centering pitfall: uncentered eigenvalues are much larger"
+        )
+        print("PASS: centering pitfall demonstration")
+    if __name__ == "__main__":
+        test_pca_eig_vs_svd()
+        test_against_sklearn()
+        test_inverse_transform()
+        test_explained_variance_sums_to_one()
+        test_whitening()
+        test_centering_pitfall()
+        print("\nAll PCA tests passed!")
+    ```
+
+    ### 2. Eigendecomposition Method
+
+    The covariance matrix $\text{Cov} = \frac{1}{n-1} X^T X$ is symmetric positive semi-definite. Its eigenvectors are the principal directions, and its eigenvalues are the variances along those directions. `np.linalg.eigh` exploits symmetry for numerical stability and returns eigenvalues in ascending order — we reverse to get the largest first.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A covariance matrix **Cov** is a compact summary of how your data stretches along every pair of directions. Its **eigenvectors** are the special directions where that stretch is pure — the data only spreads, never shears diagonally. The matching **eigenvalues** tell you how much spread happens along each such direction. The largest eigenvalue therefore flags the axis of maximum variance, which becomes the first principal component. Sorting the eigenvalues from biggest to smallest and keeping the top **k** gives you the compressed representation.
+
+    ```python
+        def _fit_eig(self, X_centered: np.ndarray, n_samples: int):
+            """
+            Fit via eigendecomposition of the covariance matrix.
+            Cov = X^T X / (n - 1)
+            Eigenvectors of Cov are the principal directions.
+            """
+            # Compute covariance matrix: (n_features, n_features)
+            cov = (X_centered.T @ X_centered) / (n_samples - 1)
+            # Eigendecomposition
+            eigenvalues, eigenvectors = np.linalg.eigh(cov)
+            # eigh returns eigenvalues in ascending order — reverse for top-k
+            idx = np.argsort(eigenvalues)[::-1]
+            eigenvalues = eigenvalues[idx]
+            eigenvectors = eigenvectors[:, idx]
+            # Take top-k components (columns → rows for components_)
+            self.eigenvalues_ = eigenvalues[: self.n_components]
+            self.components_ = eigenvectors[:, : self.n_components].T
+    ```
+
+    ### 3. SVD Method
+
+    The SVD of the centered data $X = U \Sigma V^T$ gives us:
+    - Columns of $V$ = principal directions (same as eigenvectors of $X^T X$)
+    - Singular values $\sigma_i$ relate to eigenvalues: $\lambda_i = \sigma_i^2 / (n-1)$
+
+    SVD avoids forming the $d \times d$ covariance matrix explicitly, which matters when $d$ is large.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **SVD** skips building the big covariance matrix and breaks the centered data **X** straight into three pieces: **U** (how samples relate to components), **Σ** (how important each component is), and **V^T** (the component directions). The singular values in **Σ** connect to eigenvalues through **λ_i = σ_i² / (n−1)**. Working on **X** directly avoids forming **X^T X**, which would square the matrix's numerical fragility and amplify rounding errors. For large or high-dimensional data that difference is why SVD is the safer, faster choice.
+
+    ```python
+        def _fit_svd(self, X_centered: np.ndarray):
+            """
+            Fit via SVD of the centered data matrix.
+            X_centered = U @ diag(S) @ V^T
+            Singular values: S_i = sqrt((n-1) * eigenvalue_i)
+            Principal directions: rows of V^T (= V in numpy's return)
+            """
+            # Full SVD — we only need the first k components
+            U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+            # Eigenvalues from singular values: λ_i = S_i^2 / (n - 1)
+            n_samples = X_centered.shape[0]
+            eigenvalues = (S ** 2) / (n_samples - 1)
+            self.eigenvalues_ = eigenvalues[: self.n_components]
+            self.components_ = Vt[: self.n_components]
+    ```
+
+    ### 4. Why SVD Over Eigendecomposition
+
+    | Concern | Eigendecomposition | SVD |
+    |---------|-------------------|-----|
+    | Numerical stability | Computes $X^T X$, squaring condition number | Works on $X$ directly |
+    | Memory | Forms $d \times d$ matrix | No explicit covariance matrix |
+    | Speed for $n < d$ | Eigendecomposition is $O(d^3)$ | Thin SVD is $O(nd^2)$ |
+    | Speed for $n > d$ | Same $O(d^3)$ | Thin SVD is $O(n d^2)$ |
+
+    The key insight: forming $X^T X$ squares the condition number. If $X$ has singular values spanning $10^{-4}$ to $10^4$, the covariance matrix spans $10^{-8}$ to $10^8$ — pushing near the limits of float32 precision. SVD avoids this squaring.
+
+    ```python
+        def _fit_svd(self, X_centered: np.ndarray):
+            """
+            Fit via SVD of the centered data matrix.
+            X_centered = U @ diag(S) @ V^T
+            Singular values: S_i = sqrt((n-1) * eigenvalue_i)
+            Principal directions: rows of V^T (= V in numpy's return)
+            """
+            # Full SVD — we only need the first k components
+            U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+            # Eigenvalues from singular values: λ_i = S_i^2 / (n - 1)
+            n_samples = X_centered.shape[0]
+            eigenvalues = (S ** 2) / (n_samples - 1)
+            self.eigenvalues_ = eigenvalues[: self.n_components]
+            self.components_ = Vt[: self.n_components]
+    ```
+
+    ### 5. Explained Variance Ratio
+
+    The explained variance ratio tells you how much of the total variance each component captures:
+
+    $$\text{ratio}_i = \frac{\lambda_i}{\sum_j \lambda_j}$$
+
+    This guides the choice of $k$: pick enough components to capture 95% or 99% of variance.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The **explained variance ratio** **ratio_i** answers one question: what fraction of the total spread lives along component *i*? You get it by dividing that component's eigenvalue **λ_i** by the sum of all eigenvalues **Σ λ_j**. Adding the ratios from the top down until they reach 95% or 99% tells you how many components **k** to keep. It is your compression dial: keep fewer and the data shrinks, but some signal is lost.
+
+    ```python
+    def test_explained_variance_sums_to_one():
+        """All components together should explain 100% of variance."""
+        np.random.seed(42)
+        X = np.random.randn(100, 8)
+        pca = PCA(n_components=8, method="svd").fit(X)
+        ratio_sum = pca.explained_variance_ratio_.sum()
+        np.testing.assert_allclose(ratio_sum, 1.0, atol=1e-10)
+        print("PASS: explained variance sums to 1")
+    ```
+
+    ### 6. Whitening
+
+    Standard PCA decorrelates the data but doesn't normalize the variance of each component. Whitening divides each projected feature by $\sqrt{\lambda_i}$, producing features with unit variance. This is useful before feeding into models sensitive to feature scales (e.g., k-means, neural networks).
+
+    ```python
+    def test_whitening():
+        """Whitened data should have unit variance per feature."""
+        np.random.seed(42)
+        X = np.random.randn(500, 5) @ np.random.randn(5, 3)  # rank-3 data
+        pca_w = PCAWhitening(n_components=3, method="svd").fit(X)
+        X_white = pca_w.transform(X)
+        # Each whitened feature should have variance ≈ 1
+        variances = X_white.var(axis=0)
+        np.testing.assert_allclose(variances, 1.0, atol=0.1)
+        print(f"PASS: whitening (variances={variances})")
+    ```
 ## Complexity Analysis
 
 | Operation | Time | Space |

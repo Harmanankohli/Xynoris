@@ -41,170 +41,226 @@ head_i = Attention(X·W_Qᵢ, X·W_Kᵢ, X·W_Vᵢ)
 MultiHead(X) = Concat(head_1, ..., head_h) · W_O
 ```
 
-## Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
-
-def softmax(x, axis=-1):
-    """Numerically stable softmax along given axis."""
-    shifted = x - np.max(x, axis=axis, keepdims=True)
-    exp_x = np.exp(shifted)
-    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
-
-def scaled_dot_product_attention(Q, K, V, mask=None):
-    """
-    Compute scaled dot-product attention.
-
-    Q: (seq_len_q, d_k) -- queries
-    K: (seq_len_k, d_k) -- keys
-    V: (seq_len_k, d_v) -- values
-    mask: optional (seq_len_q, seq_len_k) boolean mask.
-          True positions are masked (set to -inf before softmax).
-
-    Returns: (seq_len_q, d_v) -- attention output
-             (seq_len_q, seq_len_k) -- attention weights
-    """
-    d_k = Q.shape[-1]
-
-    # Attention scores: how much each query attends to each key
-    # (seq_len_q, d_k) @ (d_k, seq_len_k) = (seq_len_q, seq_len_k)
-    scores = Q.dot(K.T) / np.sqrt(d_k)
-
-    # Apply mask (for causal/padding masking)
-    if mask is not None:
-        scores = np.where(mask, -1e9, scores)
-
-    # Softmax over the key dimension: each row sums to 1
-    weights = softmax(scores, axis=-1)  # (seq_len_q, seq_len_k)
-
-    # Weighted sum of values
-    output = weights.dot(V)  # (seq_len_q, d_v)
-
-    return output, weights
-
-
-class MultiHeadAttention:
-    """
-    Multi-head attention with h parallel attention heads.
-
-    Each head projects Q, K, V into a lower-dimensional space (d_k = d_model/h),
-    computes attention independently, then concatenates and projects.
-    """
-
-    def __init__(self, d_model, n_heads):
-        assert d_model % n_heads == 0, \
-            "d_model must be divisible by n_heads"
-
-        self.d_model = d_model
-        self.n_heads = n_heads
-        self.d_k = d_model // n_heads  # dimension per head
-
-        # Projection matrices for Q, K, V (shared across heads conceptually,
-        # but implemented as one big matrix for efficiency)
-        scale = np.sqrt(2.0 / d_model)  # He-like init
-        self.W_Q = np.random.randn(d_model, d_model) * scale
-        self.W_K = np.random.randn(d_model, d_model) * scale
-        self.W_V = np.random.randn(d_model, d_model) * scale
-
-        # Output projection
-        self.W_O = np.random.randn(d_model, d_model) * scale
-
-        # Cache for backward pass
-        self._cache = {}
-
-    def _split_heads(self, X):
+    ```python
+    import numpy as np
+    
+    def softmax(x, axis=-1):
+        """Numerically stable softmax along given axis."""
+        shifted = x - np.max(x, axis=axis, keepdims=True)
+        exp_x = np.exp(shifted)
+        return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+    
+    def scaled_dot_product_attention(Q, K, V, mask=None):
         """
-        Reshape (seq_len, d_model) into (n_heads, seq_len, d_k).
-
-        This lets each head attend independently.
+        Compute scaled dot-product attention.
+    
+        Q: (seq_len_q, d_k) -- queries
+        K: (seq_len_k, d_k) -- keys
+        V: (seq_len_k, d_v) -- values
+        mask: optional (seq_len_q, seq_len_k) boolean mask.
+              True positions are masked (set to -inf before softmax).
+    
+        Returns: (seq_len_q, d_v) -- attention output
+                 (seq_len_q, seq_len_k) -- attention weights
         """
-        seq_len = X.shape[0]
-        # Reshape to (seq_len, n_heads, d_k)
-        X = X.reshape(seq_len, self.n_heads, self.d_k)
-        # Transpose to (n_heads, seq_len, d_k) so each "slice" is one head
-        return X.transpose(1, 0, 2)
-
-    def _merge_heads(self, X):
+        d_k = Q.shape[-1]
+    
+        # Attention scores: how much each query attends to each key
+        # (seq_len_q, d_k) @ (d_k, seq_len_k) = (seq_len_q, seq_len_k)
+        scores = Q.dot(K.T) / np.sqrt(d_k)
+    
+        # Apply mask (for causal/padding masking)
+        if mask is not None:
+            scores = np.where(mask, -1e9, scores)
+    
+        # Softmax over the key dimension: each row sums to 1
+        weights = softmax(scores, axis=-1)  # (seq_len_q, seq_len_k)
+    
+        # Weighted sum of values
+        output = weights.dot(V)  # (seq_len_q, d_v)
+    
+        return output, weights
+    
+    
+    class MultiHeadAttention:
         """
-        Reshape (n_heads, seq_len, d_k) back to (seq_len, d_model).
+        Multi-head attention with h parallel attention heads.
+    
+        Each head projects Q, K, V into a lower-dimensional space (d_k = d_model/h),
+        computes attention independently, then concatenates and projects.
         """
-        # Transpose to (seq_len, n_heads, d_k)
-        X = X.transpose(1, 0, 2)
-        seq_len = X.shape[0]
-        # Flatten last two dimensions
-        return X.reshape(seq_len, self.d_model)
+    
+        def __init__(self, d_model, n_heads):
+            assert d_model % n_heads == 0, \
+                "d_model must be divisible by n_heads"
+    
+            self.d_model = d_model
+            self.n_heads = n_heads
+            self.d_k = d_model // n_heads  # dimension per head
+    
+            # Projection matrices for Q, K, V (shared across heads conceptually,
+            # but implemented as one big matrix for efficiency)
+            scale = np.sqrt(2.0 / d_model)  # He-like init
+            self.W_Q = np.random.randn(d_model, d_model) * scale
+            self.W_K = np.random.randn(d_model, d_model) * scale
+            self.W_V = np.random.randn(d_model, d_model) * scale
+    
+            # Output projection
+            self.W_O = np.random.randn(d_model, d_model) * scale
+    
+            # Cache for backward pass
+            self._cache = {}
+    
+        def _split_heads(self, X):
+            """
+            Reshape (seq_len, d_model) into (n_heads, seq_len, d_k).
+    
+            This lets each head attend independently.
+            """
+            seq_len = X.shape[0]
+            # Reshape to (seq_len, n_heads, d_k)
+            X = X.reshape(seq_len, self.n_heads, self.d_k)
+            # Transpose to (n_heads, seq_len, d_k) so each "slice" is one head
+            return X.transpose(1, 0, 2)
+    
+        def _merge_heads(self, X):
+            """
+            Reshape (n_heads, seq_len, d_k) back to (seq_len, d_model).
+            """
+            # Transpose to (seq_len, n_heads, d_k)
+            X = X.transpose(1, 0, 2)
+            seq_len = X.shape[0]
+            # Flatten last two dimensions
+            return X.reshape(seq_len, self.d_model)
+    
+        def forward(self, X, mask=None):
+            """
+            Compute multi-head attention.
+    
+            X: (seq_len, d_model) -- input sequence
+            mask: optional (seq_len, seq_len) mask
+    
+            Returns: (seq_len, d_model) -- attention output
+            """
+            seq_len = X.shape[0]
+    
+            # Project inputs to Q, K, V
+            Q = X.dot(self.W_Q)  # (seq_len, d_model)
+            K = X.dot(self.W_K)
+            V = X.dot(self.W_V)
+    
+            # Split into multiple heads
+            Q_heads = self._split_heads(Q)  # (n_heads, seq_len, d_k)
+            K_heads = self._split_heads(K)
+            V_heads = self._split_heads(V)
+    
+            # Compute attention for each head independently
+            head_outputs = []
+            all_weights = []
+            for i in range(self.n_heads):
+                out, weights = scaled_dot_product_attention(
+                    Q_heads[i], K_heads[i], V_heads[i], mask
+                )
+                head_outputs.append(out)
+                all_weights.append(weights)
+    
+            # Concatenate heads: (n_heads, seq_len, d_k) -> (seq_len, d_model)
+            concat = np.stack(head_outputs, axis=0)  # (n_heads, seq_len, d_k)
+            concat = self._merge_heads(concat)         # (seq_len, d_model)
+    
+            # Final linear projection
+            output = concat.dot(self.W_O)  # (seq_len, d_model)
+    
+            # Cache for potential backward pass
+            self._cache = {
+                'X': X, 'Q': Q, 'K': K, 'V': V,
+                'Q_heads': Q_heads, 'K_heads': K_heads, 'V_heads': V_heads,
+                'weights': all_weights, 'concat': concat
+            }
+    
+            return output
+    
+    ```
 
-    def forward(self, X, mask=None):
+=== "Step-by-Step"
+
+    ### 1. Projection to Q, K, V
+
+    The input `X` is projected through three learned weight matrices to produce queries, keys, and values. Intuitively: queries ask "what am I looking for?", keys say "what do I contain?", values say "what do I provide if selected?". The shapes remain `(seq_len, d_model)` at this stage.
+
+    ### 2. Head Splitting
+
+    `_split_heads` reshapes the `(seq_len, d_model)` matrix into `(n_heads, seq_len, d_k)` where `d_k = d_model / n_heads`. This lets each head learn different attention patterns -- one head might attend to adjacent tokens while another attends to semantically similar tokens far away.
+
+    ```python
+        def _split_heads(self, X):
+            """
+            Reshape (seq_len, d_model) into (n_heads, seq_len, d_k).
+            This lets each head attend independently.
+            """
+            seq_len = X.shape[0]
+            # Reshape to (seq_len, n_heads, d_k)
+            X = X.reshape(seq_len, self.n_heads, self.d_k)
+            # Transpose to (n_heads, seq_len, d_k) so each "slice" is one head
+            return X.transpose(1, 0, 2)
+    ```
+
+    ### 3. Scaled Dot-Product Attention
+
+    For each head:
+    1. `scores = Q·Kᵀ / √d_k` computes pairwise compatibility. Shape: `(seq_len, seq_len)`.
+    2. The scaling by `1/√d_k` is critical: without it, large dot products push softmax into saturation, where gradients vanish.
+    3. Optional masking sets certain positions to -inf (e.g., future tokens in causal decoding).
+    4. `softmax` normalizes scores to a probability distribution over keys.
+    5. `weights·V` computes the weighted sum of values.
+
+    ```python
+    def scaled_dot_product_attention(Q, K, V, mask=None):
         """
-        Compute multi-head attention.
-
-        X: (seq_len, d_model) -- input sequence
-        mask: optional (seq_len, seq_len) mask
-
-        Returns: (seq_len, d_model) -- attention output
+        Compute scaled dot-product attention.
+        Q: (seq_len_q, d_k) -- queries
+        K: (seq_len_k, d_k) -- keys
+        V: (seq_len_k, d_v) -- values
+        mask: optional (seq_len_q, seq_len_k) boolean mask.
+              True positions are masked (set to -inf before softmax).
+        Returns: (seq_len_q, d_v) -- attention output
+                 (seq_len_q, seq_len_k) -- attention weights
         """
-        seq_len = X.shape[0]
+        d_k = Q.shape[-1]
+        # Attention scores: how much each query attends to each key
+        # (seq_len_q, d_k) @ (d_k, seq_len_k) = (seq_len_q, seq_len_k)
+        scores = Q.dot(K.T) / np.sqrt(d_k)
+        # Apply mask (for causal/padding masking)
+        if mask is not None:
+            scores = np.where(mask, -1e9, scores)
+        # Softmax over the key dimension: each row sums to 1
+        weights = softmax(scores, axis=-1)  # (seq_len_q, seq_len_k)
+        # Weighted sum of values
+        output = weights.dot(V)  # (seq_len_q, d_v)
+        return output, weights
+    ```
 
-        # Project inputs to Q, K, V
-        Q = X.dot(self.W_Q)  # (seq_len, d_model)
-        K = X.dot(self.W_K)
-        V = X.dot(self.W_V)
+    ### 4. Head Concatenation and Output Projection
 
-        # Split into multiple heads
-        Q_heads = self._split_heads(Q)  # (n_heads, seq_len, d_k)
-        K_heads = self._split_heads(K)
-        V_heads = self._split_heads(V)
+    `_merge_heads` reshapes back to `(seq_len, d_model)`. The output projection `W_O` mixes information across heads, allowing the model to combine different attention patterns.
 
-        # Compute attention for each head independently
-        head_outputs = []
-        all_weights = []
-        for i in range(self.n_heads):
-            out, weights = scaled_dot_product_attention(
-                Q_heads[i], K_heads[i], V_heads[i], mask
-            )
-            head_outputs.append(out)
-            all_weights.append(weights)
+    ```python
+        def _merge_heads(self, X):
+            """
+            Reshape (n_heads, seq_len, d_k) back to (seq_len, d_model).
+            """
+            # Transpose to (seq_len, n_heads, d_k)
+            X = X.transpose(1, 0, 2)
+            seq_len = X.shape[0]
+            # Flatten last two dimensions
+            return X.reshape(seq_len, self.d_model)
+    ```
 
-        # Concatenate heads: (n_heads, seq_len, d_k) -> (seq_len, d_model)
-        concat = np.stack(head_outputs, axis=0)  # (n_heads, seq_len, d_k)
-        concat = self._merge_heads(concat)         # (seq_len, d_model)
+    ### 5. Self-Attention vs. Cross-Attention
 
-        # Final linear projection
-        output = concat.dot(self.W_O)  # (seq_len, d_model)
-
-        # Cache for potential backward pass
-        self._cache = {
-            'X': X, 'Q': Q, 'K': K, 'V': V,
-            'Q_heads': Q_heads, 'K_heads': K_heads, 'V_heads': V_heads,
-            'weights': all_weights, 'concat': concat
-        }
-
-        return output
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Projection to Q, K, V
-The input `X` is projected through three learned weight matrices to produce queries, keys, and values. Intuitively: queries ask "what am I looking for?", keys say "what do I contain?", values say "what do I provide if selected?". The shapes remain `(seq_len, d_model)` at this stage.
-
-### 2. Head Splitting
-`_split_heads` reshapes the `(seq_len, d_model)` matrix into `(n_heads, seq_len, d_k)` where `d_k = d_model / n_heads`. This lets each head learn different attention patterns -- one head might attend to adjacent tokens while another attends to semantically similar tokens far away.
-
-### 3. Scaled Dot-Product Attention
-For each head:
-1. `scores = Q·Kᵀ / √d_k` computes pairwise compatibility. Shape: `(seq_len, seq_len)`.
-2. The scaling by `1/√d_k` is critical: without it, large dot products push softmax into saturation, where gradients vanish.
-3. Optional masking sets certain positions to -inf (e.g., future tokens in causal decoding).
-4. `softmax` normalizes scores to a probability distribution over keys.
-5. `weights·V` computes the weighted sum of values.
-
-### 4. Head Concatenation and Output Projection
-`_merge_heads` reshapes back to `(seq_len, d_model)`. The output projection `W_O` mixes information across heads, allowing the model to combine different attention patterns.
-
-### 5. Self-Attention vs. Cross-Attention
-This implementation is self-attention (Q, K, V all come from the same X). For cross-attention (e.g., in a decoder attending to encoder output), Q comes from the decoder and K, V come from the encoder.
-
+    This implementation is self-attention (Q, K, V all come from the same X). For cross-attention (e.g., in a decoder attending to encoder output), Q comes from the decoder and K, V come from the encoder.
 ## Complexity Analysis
 
 | Operation | Time | Space |

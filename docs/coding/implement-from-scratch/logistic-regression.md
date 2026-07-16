@@ -37,96 +37,140 @@ Gradients (surprisingly clean):
 
 The gradient has the same form as linear regression -- this is not a coincidence. It comes from the specific choice of sigmoid + log loss.
 
-## Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
+    ```python
+    import numpy as np
+    
+    class LogisticRegression:
+        """Binary classifier trained with gradient descent."""
+    
+        def __init__(self, learning_rate=0.01, n_iterations=1000):
+            self.lr = learning_rate
+            self.n_iterations = n_iterations
+            self.weights = None
+            self.bias = None
+            self.loss_history = []
+    
+        @staticmethod
+        def _sigmoid(z):
+            """
+            Numerically stable sigmoid.
+            For large negative z, e^z overflows, so we use two formulas:
+              z >= 0: 1 / (1 + e^-z)
+              z < 0:  e^z / (1 + e^z)
+            """
+            result = np.where(
+                z >= 0,
+                1 / (1 + np.exp(-z)),
+                np.exp(z) / (1 + np.exp(z))
+            )
+            return result
+    
+        def fit(self, X, y):
+            """
+            Train the model via gradient descent.
+    
+            X: shape (m, n)
+            y: shape (m,) with values in {0, 1}
+            """
+            m, n = X.shape
+            self.weights = np.zeros(n)
+            self.bias = 0.0
+    
+            for _ in range(self.n_iterations):
+                # --- Forward pass ---
+                z = X.dot(self.weights) + self.bias  # shape (m,)
+                y_pred = self._sigmoid(z)             # shape (m,)
+    
+                # --- Binary cross-entropy loss ---
+                # Clip predictions to avoid log(0)
+                eps = 1e-15
+                y_pred_safe = np.clip(y_pred, eps, 1 - eps)
+                loss = -np.mean(y * np.log(y_pred_safe) +
+                               (1 - y) * np.log(1 - y_pred_safe))
+                self.loss_history.append(loss)
+    
+                # --- Gradients ---
+                error = y_pred - y  # shape (m,)
+                dw = X.T.dot(error) / m  # shape (n,)
+                db = np.sum(error) / m   # scalar
+    
+                # --- Update ---
+                self.weights -= self.lr * dw
+                self.bias -= self.lr * db
+    
+        def predict_proba(self, X):
+            """Return probability of class 1."""
+            z = X.dot(self.weights) + self.bias
+            return self._sigmoid(z)
+    
+        def predict(self, X, threshold=0.5):
+            """Return binary predictions."""
+            return (self.predict_proba(X) >= threshold).astype(int)
+    
+    ```
 
-class LogisticRegression:
-    """Binary classifier trained with gradient descent."""
+=== "Step-by-Step"
 
-    def __init__(self, learning_rate=0.01, n_iterations=1000):
-        self.lr = learning_rate
-        self.n_iterations = n_iterations
-        self.weights = None
-        self.bias = None
-        self.loss_history = []
+    ### 1. The Sigmoid Function
 
-    @staticmethod
-    def _sigmoid(z):
-        """
-        Numerically stable sigmoid.
-        For large negative z, e^z overflows, so we use two formulas:
-          z >= 0: 1 / (1 + e^-z)
-          z < 0:  e^z / (1 + e^z)
-        """
-        result = np.where(
-            z >= 0,
-            1 / (1 + np.exp(-z)),
-            np.exp(z) / (1 + np.exp(z))
-        )
-        return result
+    `σ(z) = 1/(1+e⁻ᶻ)` squashes any real number to (0, 1), interpretable as probability. The `np.where` version handles numerical stability: when z is very negative, `e⁻ᶻ` overflows, so we use the equivalent form `eᶻ/(1+eᶻ)` for those values. This is a detail interviewers watch for.
 
-    def fit(self, X, y):
-        """
-        Train the model via gradient descent.
+    ```python
+        def _sigmoid(z):
+            """
+            Numerically stable sigmoid.
+            For large negative z, e^z overflows, so we use two formulas:
+              z >= 0: 1 / (1 + e^-z)
+              z < 0:  e^z / (1 + e^z)
+            """
+            result = np.where(
+                z >= 0,
+                1 / (1 + np.exp(-z)),
+                np.exp(z) / (1 + np.exp(z))
+            )
+            return result
+    ```
 
-        X: shape (m, n)
-        y: shape (m,) with values in {0, 1}
-        """
-        m, n = X.shape
-        self.weights = np.zeros(n)
-        self.bias = 0.0
+    ### 2. Forward Pass
 
-        for _ in range(self.n_iterations):
-            # --- Forward pass ---
-            z = X.dot(self.weights) + self.bias  # shape (m,)
-            y_pred = self._sigmoid(z)             # shape (m,)
+    Same as linear regression: compute `z = X·w + b`. Then apply sigmoid to get probabilities. The shape is `(m,)` -- one probability per sample.
 
-            # --- Binary cross-entropy loss ---
-            # Clip predictions to avoid log(0)
-            eps = 1e-15
-            y_pred_safe = np.clip(y_pred, eps, 1 - eps)
-            loss = -np.mean(y * np.log(y_pred_safe) +
-                           (1 - y) * np.log(1 - y_pred_safe))
-            self.loss_history.append(loss)
+    ```python
+                # --- Forward pass ---
+                z = X.dot(self.weights) + self.bias  # shape (m,)
+                y_pred = self._sigmoid(z)             # shape (m,)
+    ```
 
-            # --- Gradients ---
-            error = y_pred - y  # shape (m,)
-            dw = X.T.dot(error) / m  # shape (n,)
-            db = np.sum(error) / m   # scalar
+    ### 3. Binary Cross-Entropy Loss
 
-            # --- Update ---
-            self.weights -= self.lr * dw
-            self.bias -= self.lr * db
+    For a single sample: `-[y·log(ŷ) + (1-y)·log(1-ŷ)]`. When y=1, only the first term survives: `-log(ŷ)`, which penalizes confident wrong predictions heavily. When y=0, only the second term: `-log(1-ŷ)`. We `np.clip` to avoid `log(0) = -inf`.
 
-    def predict_proba(self, X):
-        """Return probability of class 1."""
-        z = X.dot(self.weights) + self.bias
-        return self._sigmoid(z)
+    ```python
+                # --- Binary cross-entropy loss ---
+                # Clip predictions to avoid log(0)
+                eps = 1e-15
+                y_pred_safe = np.clip(y_pred, eps, 1 - eps)
+                loss = -np.mean(y * np.log(y_pred_safe) +
+                               (1 - y) * np.log(1 - y_pred_safe))
+                self.loss_history.append(loss)
+    ```
 
-    def predict(self, X, threshold=0.5):
-        """Return binary predictions."""
-        return (self.predict_proba(X) >= threshold).astype(int)
-```
+    ### 4. Gradient Computation
 
-## Step-by-Step Walkthrough
+    `error = y_pred - y` is the probability residual. The gradient formula `X.T.dot(error)/m` is identical to linear regression's gradient. This elegant result comes from the derivative of the sigmoid canceling with terms from the log loss.
 
-### 1. The Sigmoid Function
-`σ(z) = 1/(1+e⁻ᶻ)` squashes any real number to (0, 1), interpretable as probability. The `np.where` version handles numerical stability: when z is very negative, `e⁻ᶻ` overflows, so we use the equivalent form `eᶻ/(1+eᶻ)` for those values. This is a detail interviewers watch for.
+    ```python
+                # --- Gradients ---
+                error = y_pred - y  # shape (m,)
+                dw = X.T.dot(error) / m  # shape (n,)
+                db = np.sum(error) / m   # scalar
+    ```
 
-### 2. Forward Pass
-Same as linear regression: compute `z = X·w + b`. Then apply sigmoid to get probabilities. The shape is `(m,)` -- one probability per sample.
+    ### 5. Decision Boundary
 
-### 3. Binary Cross-Entropy Loss
-For a single sample: `-[y·log(ŷ) + (1-y)·log(1-ŷ)]`. When y=1, only the first term survives: `-log(ŷ)`, which penalizes confident wrong predictions heavily. When y=0, only the second term: `-log(1-ŷ)`. We `np.clip` to avoid `log(0) = -inf`.
-
-### 4. Gradient Computation
-`error = y_pred - y` is the probability residual. The gradient formula `X.T.dot(error)/m` is identical to linear regression's gradient. This elegant result comes from the derivative of the sigmoid canceling with terms from the log loss.
-
-### 5. Decision Boundary
-`predict()` applies a threshold (default 0.5) to the probability. The decision boundary is the hyperplane where `σ(X·w + b) = 0.5`, which is where `X·w + b = 0`.
-
+    `predict()` applies a threshold (default 0.5) to the probability. The decision boundary is the hyperplane where `σ(X·w + b) = 0.5`, which is where `X·w + b = 0`.
 ## Complexity Analysis
 
 | Operation | Time | Space |

@@ -35,74 +35,112 @@ Gradients:
 ∂Loss/∂b = (1/m) Σ(ŷ - y)
 ```
 
-## Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
+    ```python
+    import numpy as np
+    
+    class LinearRegression:
+        """Linear regression trained with batch gradient descent."""
+    
+        def __init__(self, learning_rate=0.01, n_iterations=1000):
+            self.lr = learning_rate
+            self.n_iterations = n_iterations
+            self.weights = None
+            self.bias = None
+            self.loss_history = []  # track loss at each step for debugging
+    
+        def fit(self, X, y):
+            """
+            Train the model.
+    
+            X: numpy array of shape (m, n) -- m samples, n features
+            y: numpy array of shape (m,) -- target values
+            """
+            m, n = X.shape
+    
+            # Initialize weights to zeros (small random also works,
+            # but zero-init is fine for a convex problem like this)
+            self.weights = np.zeros(n)
+            self.bias = 0.0
+    
+            for _ in range(self.n_iterations):
+                # --- Forward pass ---
+                y_pred = X.dot(self.weights) + self.bias  # shape (m,)
+    
+                # --- Compute loss (MSE with 1/2 for clean gradient) ---
+                error = y_pred - y
+                loss = np.mean(error ** 2) / 2
+                self.loss_history.append(loss)
+    
+                # --- Compute gradients ---
+                dw = X.T.dot(error) / m   # shape (n,)
+                db = np.sum(error) / m     # scalar
+    
+                # --- Update parameters ---
+                self.weights -= self.lr * dw
+                self.bias -= self.lr * db
+    
+        def predict(self, X):
+            """Return predictions for X."""
+            return X.dot(self.weights) + self.bias
+    
+    ```
 
-class LinearRegression:
-    """Linear regression trained with batch gradient descent."""
+=== "Step-by-Step"
 
-    def __init__(self, learning_rate=0.01, n_iterations=1000):
-        self.lr = learning_rate
-        self.n_iterations = n_iterations
-        self.weights = None
-        self.bias = None
-        self.loss_history = []  # track loss at each step for debugging
+    ### 1. Parameter Initialization
 
-    def fit(self, X, y):
-        """
-        Train the model.
+    We set `weights` to a zero vector of length n and `bias` to 0. Linear regression has a convex loss surface, so initialization doesn't affect the final solution (only convergence speed). For non-convex problems (neural nets), initialization matters much more.
 
-        X: numpy array of shape (m, n) -- m samples, n features
-        y: numpy array of shape (m,) -- target values
-        """
-        m, n = X.shape
+    ```python
+        def __init__(self, learning_rate=0.01, n_iterations=1000):
+            self.lr = learning_rate
+            self.n_iterations = n_iterations
+            self.weights = None
+            self.bias = None
+            self.loss_history = []  # track loss at each step for debugging
+    ```
 
-        # Initialize weights to zeros (small random also works,
-        # but zero-init is fine for a convex problem like this)
-        self.weights = np.zeros(n)
-        self.bias = 0.0
+    ### 2. Forward Pass
 
-        for _ in range(self.n_iterations):
-            # --- Forward pass ---
-            y_pred = X.dot(self.weights) + self.bias  # shape (m,)
+    `y_pred = X.dot(self.weights) + self.bias` computes the predicted output for every training sample in one matrix operation. `X.dot(self.weights)` is shape `(m, n) @ (n,) = (m,)`, and adding the bias broadcasts across all samples.
 
-            # --- Compute loss (MSE with 1/2 for clean gradient) ---
-            error = y_pred - y
-            loss = np.mean(error ** 2) / 2
-            self.loss_history.append(loss)
+    ```python
+                # --- Forward pass ---
+                y_pred = X.dot(self.weights) + self.bias  # shape (m,)
+    ```
 
-            # --- Compute gradients ---
-            dw = X.T.dot(error) / m   # shape (n,)
-            db = np.sum(error) / m     # scalar
+    ### 3. Error and Loss
 
-            # --- Update parameters ---
-            self.weights -= self.lr * dw
-            self.bias -= self.lr * db
+    `error = y_pred - y` gives the residual for each sample. The loss `np.mean(error**2) / 2` is the mean squared error with a 1/2 factor. This factor cancels when we differentiate, giving a cleaner gradient. We store the loss to verify convergence.
 
-    def predict(self, X):
-        """Return predictions for X."""
-        return X.dot(self.weights) + self.bias
-```
+    ```python
+                # --- Compute loss (MSE with 1/2 for clean gradient) ---
+                error = y_pred - y
+                loss = np.mean(error ** 2) / 2
+                self.loss_history.append(loss)
+    ```
 
-## Step-by-Step Walkthrough
+    ### 4. Gradient Computation
 
-### 1. Parameter Initialization
-We set `weights` to a zero vector of length n and `bias` to 0. Linear regression has a convex loss surface, so initialization doesn't affect the final solution (only convergence speed). For non-convex problems (neural nets), initialization matters much more.
+    `dw = X.T.dot(error) / m` is the key line. `X.T` is shape `(n, m)`, `error` is shape `(m,)`, so the result is shape `(n,)` -- one gradient per weight. This is the vectorized form of `Σ xᵢ(y̅ᵢ - yᵢ)`. `db = np.sum(error) / m` is the average residual.
 
-### 2. Forward Pass
-`y_pred = X.dot(self.weights) + self.bias` computes the predicted output for every training sample in one matrix operation. `X.dot(self.weights)` is shape `(m, n) @ (n,) = (m,)`, and adding the bias broadcasts across all samples.
+    ```python
+                # --- Compute gradients ---
+                dw = X.T.dot(error) / m   # shape (n,)
+                db = np.sum(error) / m     # scalar
+    ```
 
-### 3. Error and Loss
-`error = y_pred - y` gives the residual for each sample. The loss `np.mean(error**2) / 2` is the mean squared error with a 1/2 factor. This factor cancels when we differentiate, giving a cleaner gradient. We store the loss to verify convergence.
+    ### 5. Parameter Update
 
-### 4. Gradient Computation
-`dw = X.T.dot(error) / m` is the key line. `X.T` is shape `(n, m)`, `error` is shape `(m,)`, so the result is shape `(n,)` -- one gradient per weight. This is the vectorized form of `Σ xᵢ(y̅ᵢ - yᵢ)`. `db = np.sum(error) / m` is the average residual.
+    Subtract `lr * gradient` from each parameter. This is vanilla gradient descent. The learning rate controls step size: too large and you overshoot; too small and convergence is slow.
 
-### 5. Parameter Update
-Subtract `lr * gradient` from each parameter. This is vanilla gradient descent. The learning rate controls step size: too large and you overshoot; too small and convergence is slow.
-
+    ```python
+                # --- Update parameters ---
+                self.weights -= self.lr * dw
+                self.bias -= self.lr * db
+    ```
 ## Complexity Analysis
 
 | Operation | Time | Space |

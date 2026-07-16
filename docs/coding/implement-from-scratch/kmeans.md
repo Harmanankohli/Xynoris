@@ -41,149 +41,232 @@ J = Σᵢ ||xᵢ - μ_{cᵢ}||²
 
 The algorithm converges because each step decreases (or maintains) J.
 
-## Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
-
-class KMeans:
-    """
-    K-Means clustering.
-
-    Uses k-means++ initialization for better starting centroids.
-    """
-
-    def __init__(self, n_clusters=3, max_iter=300, tol=1e-4, n_init=10):
-        self.n_clusters = n_clusters
-        self.max_iter = max_iter
-        self.tol = tol          # convergence threshold for centroid shift
-        self.n_init = n_init    # run n_init times, keep best
-        self.centroids = None
-        self.labels = None
-        self.inertia = None     # sum of squared distances to nearest centroid
-
-    def _init_centroids_kmeanspp(self, X):
+    ```python
+    import numpy as np
+    
+    class KMeans:
         """
-        K-Means++ initialization: pick centroids that are spread apart.
-
-        1. Pick first centroid randomly.
-        2. For each subsequent centroid, pick with probability proportional
-           to distance² from the nearest existing centroid.
+        K-Means clustering.
+    
+        Uses k-means++ initialization for better starting centroids.
         """
-        m, n = X.shape
-        centroids = np.empty((self.n_clusters, n))
+    
+        def __init__(self, n_clusters=3, max_iter=300, tol=1e-4, n_init=10):
+            self.n_clusters = n_clusters
+            self.max_iter = max_iter
+            self.tol = tol          # convergence threshold for centroid shift
+            self.n_init = n_init    # run n_init times, keep best
+            self.centroids = None
+            self.labels = None
+            self.inertia = None     # sum of squared distances to nearest centroid
+    
+        def _init_centroids_kmeanspp(self, X):
+            """
+            K-Means++ initialization: pick centroids that are spread apart.
+    
+            1. Pick first centroid randomly.
+            2. For each subsequent centroid, pick with probability proportional
+               to distance² from the nearest existing centroid.
+            """
+            m, n = X.shape
+            centroids = np.empty((self.n_clusters, n))
+    
+            # First centroid: random data point
+            idx = np.random.randint(m)
+            centroids[0] = X[idx]
+    
+            for k in range(1, self.n_clusters):
+                # Distance from each point to the nearest existing centroid
+                dists = np.array([
+                    min(np.sum((X[i] - centroids[j]) ** 2)
+                        for j in range(k))
+                    for i in range(m)
+                ])
+    
+                # Convert distances to probabilities
+                probs = dists / dists.sum()
+    
+                # Sample next centroid proportional to distance²
+                idx = np.random.choice(m, p=probs)
+                centroids[k] = X[idx]
+    
+            return centroids
+    
+        def _assign_clusters(self, X, centroids):
+            """
+            Assign each point to the nearest centroid.
+    
+            Returns labels (shape m) and total inertia.
+            """
+            # Compute squared distances: (m, K)
+            # ||x - c||² = ||x||² - 2x·c + ||c||²
+            # Broadcasting: X is (m,n), centroids is (K,n)
+            dists = np.sum((X[:, np.newaxis] - centroids[np.newaxis, :]) ** 2,
+                           axis=2)
+            labels = np.argmin(dists, axis=1)
+            inertia = np.sum(dists[np.arange(len(labels)), labels])
+            return labels, inertia
+    
+        def _update_centroids(self, X, labels):
+            """
+            Recompute centroids as cluster means.
+            Empty clusters keep their previous centroid.
+            """
+            centroids = np.empty((self.n_clusters, X.shape[1]))
+            for k in range(self.n_clusters):
+                members = X[labels == k]
+                if len(members) > 0:
+                    centroids[k] = members.mean(axis=0)
+                else:
+                    # Empty cluster: reinitialize to a random data point
+                    centroids[k] = X[np.random.randint(len(X))]
+            return centroids
+    
+        def _fit_single(self, X):
+            """One full run of K-Means from initialization to convergence."""
+            centroids = self._init_centroids_kmeanspp(X)
+    
+            for iteration in range(self.max_iter):
+                old_centroids = centroids.copy()
+    
+                # Assign points to nearest centroid
+                labels, inertia = self._assign_clusters(X, centroids)
+    
+                # Recompute centroids
+                centroids = self._update_centroids(X, labels)
+    
+                # Check convergence: centroid shift below tolerance
+                shift = np.sum((centroids - old_centroids) ** 2)
+                if shift < self.tol:
+                    break
+    
+            return centroids, labels, inertia
+    
+        def fit(self, X):
+            """
+            Run K-Means n_init times and keep the best result.
+    
+            X: shape (m, n)
+            """
+            X = np.array(X)
+            best_inertia = np.inf
+    
+            for _ in range(self.n_init):
+                centroids, labels, inertia = self._fit_single(X)
+                if inertia < best_inertia:
+                    best_inertia = inertia
+                    self.centroids = centroids
+                    self.labels = labels
+                    self.inertia = inertia
+    
+        def predict(self, X):
+            """Assign new points to the nearest learned centroid."""
+            labels, _ = self._assign_clusters(np.array(X), self.centroids)
+            return labels
+    
+    ```
 
-        # First centroid: random data point
-        idx = np.random.randint(m)
-        centroids[0] = X[idx]
+=== "Step-by-Step"
 
-        for k in range(1, self.n_clusters):
-            # Distance from each point to the nearest existing centroid
-            dists = np.array([
-                min(np.sum((X[i] - centroids[j]) ** 2)
-                    for j in range(k))
-                for i in range(m)
-            ])
+    ### 1. K-Means++ Initialization
 
-            # Convert distances to probabilities
-            probs = dists / dists.sum()
+    Random initialization can place all centroids in the same region, producing poor clusters. K-Means++ fixes this: the first centroid is random, and each subsequent centroid is chosen with probability proportional to its squared distance from the nearest existing centroid. This spreads centroids apart and provably gives an O(log K)-competitive approximation.
 
-            # Sample next centroid proportional to distance²
-            idx = np.random.choice(m, p=probs)
-            centroids[k] = X[idx]
+    ```python
+        def __init__(self, n_clusters=3, max_iter=300, tol=1e-4, n_init=10):
+            self.n_clusters = n_clusters
+            self.max_iter = max_iter
+            self.tol = tol          # convergence threshold for centroid shift
+            self.n_init = n_init    # run n_init times, keep best
+            self.centroids = None
+            self.labels = None
+            self.inertia = None     # sum of squared distances to nearest centroid
+    ```
 
-        return centroids
+    ### 2. Assignment Step
 
-    def _assign_clusters(self, X, centroids):
-        """
-        Assign each point to the nearest centroid.
+    For each point, compute the squared distance to all K centroids and pick the nearest. The vectorized computation `X[:, np.newaxis] - centroids[np.newaxis, :]` uses broadcasting to avoid Python loops. Shape: `(m, 1, n) - (1, K, n) = (m, K, n)`, then sum over the feature axis to get `(m, K)` distances.
 
-        Returns labels (shape m) and total inertia.
-        """
-        # Compute squared distances: (m, K)
-        # ||x - c||² = ||x||² - 2x·c + ||c||²
-        # Broadcasting: X is (m,n), centroids is (K,n)
-        dists = np.sum((X[:, np.newaxis] - centroids[np.newaxis, :]) ** 2,
-                       axis=2)
-        labels = np.argmin(dists, axis=1)
-        inertia = np.sum(dists[np.arange(len(labels)), labels])
-        return labels, inertia
+    ```python
+        def _assign_clusters(self, X, centroids):
+            """
+            Assign each point to the nearest centroid.
+            Returns labels (shape m) and total inertia.
+            """
+            # Compute squared distances: (m, K)
+            # ||x - c||² = ||x||² - 2x·c + ||c||²
+            # Broadcasting: X is (m,n), centroids is (K,n)
+            dists = np.sum((X[:, np.newaxis] - centroids[np.newaxis, :]) ** 2,
+                           axis=2)
+            labels = np.argmin(dists, axis=1)
+            inertia = np.sum(dists[np.arange(len(labels)), labels])
+            return labels, inertia
+    ```
 
-    def _update_centroids(self, X, labels):
-        """
-        Recompute centroids as cluster means.
-        Empty clusters keep their previous centroid.
-        """
-        centroids = np.empty((self.n_clusters, X.shape[1]))
-        for k in range(self.n_clusters):
-            members = X[labels == k]
-            if len(members) > 0:
-                centroids[k] = members.mean(axis=0)
-            else:
-                # Empty cluster: reinitialize to a random data point
-                centroids[k] = X[np.random.randint(len(X))]
-        return centroids
+    ### 3. Update Step
 
-    def _fit_single(self, X):
-        """One full run of K-Means from initialization to convergence."""
-        centroids = self._init_centroids_kmeanspp(X)
+    Each new centroid is the mean of all points assigned to its cluster. The `np.mean(axis=0)` computes the average across samples for each feature. Empty clusters (no points assigned) are reinitialized randomly -- this prevents NaN propagation.
 
-        for iteration in range(self.max_iter):
-            old_centroids = centroids.copy()
+    ```python
+        def _update_centroids(self, X, labels):
+            """
+            Recompute centroids as cluster means.
+            Empty clusters keep their previous centroid.
+            """
+            centroids = np.empty((self.n_clusters, X.shape[1]))
+            for k in range(self.n_clusters):
+                members = X[labels == k]
+                if len(members) > 0:
+                    centroids[k] = members.mean(axis=0)
+                else:
+                    # Empty cluster: reinitialize to a random data point
+                    centroids[k] = X[np.random.randint(len(X))]
+            return centroids
+    ```
 
-            # Assign points to nearest centroid
-            labels, inertia = self._assign_clusters(X, centroids)
+    ### 4. Convergence Check
 
-            # Recompute centroids
-            centroids = self._update_centroids(X, labels)
+    We compute the total centroid shift `Σ(μ_new - μ_old)²`. When this drops below `tol`, the algorithm has converged. K-Means always converges (the objective is bounded below and non-increasing), but it may converge to a local minimum.
 
-            # Check convergence: centroid shift below tolerance
-            shift = np.sum((centroids - old_centroids) ** 2)
-            if shift < self.tol:
-                break
+    ```python
+        def _fit_single(self, X):
+            """One full run of K-Means from initialization to convergence."""
+            centroids = self._init_centroids_kmeanspp(X)
+            for iteration in range(self.max_iter):
+                old_centroids = centroids.copy()
+                # Assign points to nearest centroid
+                labels, inertia = self._assign_clusters(X, centroids)
+                # Recompute centroids
+                centroids = self._update_centroids(X, labels)
+                # Check convergence: centroid shift below tolerance
+                shift = np.sum((centroids - old_centroids) ** 2)
+                if shift < self.tol:
+                    break
+            return centroids, labels, inertia
+    ```
 
-        return centroids, labels, inertia
+    ### 5. Multiple Restarts
 
-    def fit(self, X):
-        """
-        Run K-Means n_init times and keep the best result.
+    K-Means is sensitive to initialization. Running `n_init` times and keeping the lowest-inertia result reduces the chance of getting stuck in a bad local minimum.
 
-        X: shape (m, n)
-        """
-        X = np.array(X)
-        best_inertia = np.inf
-
-        for _ in range(self.n_init):
-            centroids, labels, inertia = self._fit_single(X)
-            if inertia < best_inertia:
-                best_inertia = inertia
-                self.centroids = centroids
-                self.labels = labels
-                self.inertia = inertia
-
-    def predict(self, X):
-        """Assign new points to the nearest learned centroid."""
-        labels, _ = self._assign_clusters(np.array(X), self.centroids)
-        return labels
-```
-
-## Step-by-Step Walkthrough
-
-### 1. K-Means++ Initialization
-Random initialization can place all centroids in the same region, producing poor clusters. K-Means++ fixes this: the first centroid is random, and each subsequent centroid is chosen with probability proportional to its squared distance from the nearest existing centroid. This spreads centroids apart and provably gives an O(log K)-competitive approximation.
-
-### 2. Assignment Step
-For each point, compute the squared distance to all K centroids and pick the nearest. The vectorized computation `X[:, np.newaxis] - centroids[np.newaxis, :]` uses broadcasting to avoid Python loops. Shape: `(m, 1, n) - (1, K, n) = (m, K, n)`, then sum over the feature axis to get `(m, K)` distances.
-
-### 3. Update Step
-Each new centroid is the mean of all points assigned to its cluster. The `np.mean(axis=0)` computes the average across samples for each feature. Empty clusters (no points assigned) are reinitialized randomly -- this prevents NaN propagation.
-
-### 4. Convergence Check
-We compute the total centroid shift `Σ(μ_new - μ_old)²`. When this drops below `tol`, the algorithm has converged. K-Means always converges (the objective is bounded below and non-increasing), but it may converge to a local minimum.
-
-### 5. Multiple Restarts
-K-Means is sensitive to initialization. Running `n_init` times and keeping the lowest-inertia result reduces the chance of getting stuck in a bad local minimum.
-
+    ```python
+        def _fit_single(self, X):
+            """One full run of K-Means from initialization to convergence."""
+            centroids = self._init_centroids_kmeanspp(X)
+            for iteration in range(self.max_iter):
+                old_centroids = centroids.copy()
+                # Assign points to nearest centroid
+                labels, inertia = self._assign_clusters(X, centroids)
+                # Recompute centroids
+                centroids = self._update_centroids(X, labels)
+                # Check convergence: centroid shift below tolerance
+                shift = np.sum((centroids - old_centroids) ** 2)
+                if shift < self.tol:
+                    break
+            return centroids, labels, inertia
+    ```
 ## Complexity Analysis
 
 | Operation | Time | Space |
