@@ -9,6 +9,18 @@ last_reviewed: 2026-07
 
 # Data-Centric AI Methodology
 
+## Data-Centric Flow
+
+```mermaid
+flowchart LR
+    Data["Raw Data"] --> Quality["Data Quality"]
+    Quality --> Label["Labeling"]
+    Label --> Train["Train Model"]
+    Train --> Errors["Error Analysis"]
+    Errors --> Data
+    Train --> Deploy["Deploy"]
+```
+
 ## TL;DR
 
 Data-centric AI is the paradigm shift from "fix the model" to "fix the data." For most practical ML problems, systematic data improvements yield more consistent gains than model architecture changes. Core principles: systematic fit (representativeness + coverage), consistency (annotation reliability), iterative feedback (model surfaces data weaknesses), and human-in-the-loop governance. This is the implicit philosophy behind the most common open-ended ML interview question: "your model underperforms, what do you do first?"

@@ -8,6 +8,36 @@ last_reviewed: 2026-07
 
 # ML Fundamentals
 
+## Section Map
+
+```mermaid
+mindmap
+  root(("ML Fundamentals"))
+    Supervised Learning
+      Linear & Logistic Regression
+      Decision Trees & Ensembles
+      SVMs & Naive Bayes
+    Unsupervised Learning
+      Clustering
+      Dimensionality Reduction
+      Anomaly Detection
+    Evaluation Metrics
+      Classification
+      Regression
+      Ranking
+      Calibration
+    Feature Engineering
+      Selection
+      Transformation
+      Missing Data
+      Encoding
+    Core Concepts
+      Bias-Variance
+      Regularization
+      Cross-Validation
+      Hyperparameter Tuning
+```
+
 ## TL;DR
 
 The core building blocks of machine learning — the algorithms, concepts, and evaluation techniques that underpin every ML system. This section covers supervised learning, unsupervised learning, evaluation metrics, feature engineering, and the foundational concepts (bias-variance, regularization, cross-validation) that interviewers expect you to know cold.

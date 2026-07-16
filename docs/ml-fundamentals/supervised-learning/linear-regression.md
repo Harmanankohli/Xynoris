@@ -10,6 +10,17 @@ last_reviewed: 2026-07
 
 # Linear Regression
 
+## Model Types
+
+```mermaid
+flowchart LR
+    OLS["Ordinary Least Squares<br/>Closed Form"] --> Simple["Small n, p"]
+    OLS --> Exact["Exact solution"]
+    GD["Gradient Descent<br/>Iterative"] --> Large["Large n or p"]
+    GD --> Online["Online/streaming"]
+    GD --> NonLin["Non-linear extensions"]
+```
+
 ## TL;DR
 
 Linear Regression is the simplest algorithm that actually works — fit a line (or hyperplane) that minimizes squared prediction errors. Despite being the starting point for ML education, it remains widely used in production for its interpretability, speed, and well-understood statistical properties. The key insight: the same least-squares solution powers everything from simple trend lines to the final layer of neural networks.

@@ -7,6 +7,25 @@ tags:
 last_reviewed: 2026-07
 ---
 
+## Comparisons Map
+
+```mermaid
+mindmap
+  root(("ML Comparisons"))
+    Boosting vs Deep Learning
+      Tabular vs Unstructured
+      Training cost
+      Interpretability
+    Batch vs Online Learning
+      Full data vs Stream
+      Update frequency
+      Stability vs Adaptability
+    SQL vs NoSQL
+      Structured vs Flexible
+      Joins vs Denormalized
+      Consistency vs Scale
+```
+
 # ML Fundamentals Comparisons
 
 Decision-oriented pages comparing key ML trade-offs. These pages help you choose between approaches when both are viable — the kind of judgment interviewers test.

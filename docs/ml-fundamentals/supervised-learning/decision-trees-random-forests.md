@@ -10,6 +10,16 @@ last_reviewed: 2026-07
 
 # Decision Trees & Random Forests
 
+## Tree Family
+
+```mermaid
+flowchart LR
+    Tree["Decision Tree"] --> RF["Random Forest<br/>Bagging"]
+    Tree --> GB["Gradient Boosting<br/>Boosting"]
+    RF --> LowVar["Low Variance"]
+    GB --> HighAcc["High Accuracy"]
+```
+
 ## TL;DR
 
 A single decision tree is interpretable but noisy — it overfits to whatever data it saw first. Random Forests fix this by averaging hundreds of trees, each trained on a random subset of data and features, exploiting the wisdom-of-crowds principle. Together they form one of the most practical model families in ML: they handle mixed data types, require minimal preprocessing, and deliver strong out-of-the-box performance.

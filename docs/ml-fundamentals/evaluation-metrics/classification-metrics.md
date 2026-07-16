@@ -10,6 +10,16 @@ last_reviewed: 2026-07
 
 # Classification Metrics
 
+## Metric Selection
+
+```mermaid
+flowchart LR
+    Imbalanced["Imbalanced?"] --> Yes["Use PR-AUC"]
+    Imbalanced --> No["Use AUC-ROC"]
+    Yes --> F1["Also check F1"]
+    No --> Threshold["Tune Threshold"]
+```
+
 ## TL;DR
 
 Accuracy lies. On imbalanced datasets — fraud detection, rare disease diagnosis, churn prediction — a model that always predicts "no" can achieve 99% accuracy while being completely useless. Precision, recall, and F1 reveal the real trade-off between false positives and false negatives. AUC-ROC summarizes performance across all thresholds, making it the default for model comparison when the operating point isn't fixed.

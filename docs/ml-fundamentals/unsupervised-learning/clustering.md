@@ -10,6 +10,18 @@ last_reviewed: 2026-07
 
 # Clustering
 
+## Algorithm Selection
+
+```mermaid
+flowchart LR
+    Question["Know k?"] --> YesK["Yes"] --> KMeans["K-Means<br/>Fast, spherical"]
+    Question --> NoK["No"] --> DBSCAN["DBSCAN<br/>Arbitrary shapes"]
+    DBSCAN --> Hier["Hierarchical<br/>Tree structure"]
+    KMeans --> Assess["Evaluate<br/>Silhouette, Inertia"]
+    DBSCAN --> Assess
+    Hier --> Assess
+```
+
 ## TL;DR
 
 Clustering groups unlabeled data points into distinct subsets (clusters) based on similarity. The three most tested algorithms are **K-Means** (centroid-based, fast, assumes spherical clusters), **DBSCAN** (density-based, handles arbitrary shapes and noise), and **Hierarchical Clustering** (builds a tree of merges or splits). Knowing when to pick each — and their failure modes — is a staple of ML interviews.
