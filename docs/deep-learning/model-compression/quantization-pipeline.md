@@ -10,6 +10,19 @@ last_reviewed: 2026-07
 
 # Quantization Pipeline
 
+## Quantization Methods
+
+```mermaid
+flowchart LR
+    Model["Trained Model"] --> PTQ["PTQ<br/>Calibration Data"]
+    Model --> QAT["QAT<br/>Fake Quant Nodes"]
+    PTQ --> Fast["Fast, Good Accuracy"]
+    QAT --> Best["Best Accuracy"]
+    QAT --> Cost["More Compute"]
+    PTQ --> Deploy["Deploy INT8/INT4"]
+    QAT --> Deploy
+```
+
 ## TL;DR
 
 Quantization reduces model precision from FP32 to lower-bit representations (INT8, INT4, FP8), achieving 2–8× compression with minimal accuracy loss. **Post-Training Quantization (PTQ)** applies quantization after training using calibration data — fast and simple. **Quantization-Aware Training (QAT)** simulates quantization during training using fake quantization nodes and straight-through estimators — better accuracy at the cost of training compute. **Mixed-precision quantization** assigns different precision levels per layer based on sensitivity analysis. This page covers the end-to-end pipeline from model analysis through hardware-specific deployment, complementing the existing [LLM quantization](../../genai/inference-optimization/quantization.md) page which focuses on serving-specific methods (GPTQ, AWQ, SmoothQuant).

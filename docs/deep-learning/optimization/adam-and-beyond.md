@@ -10,6 +10,17 @@ last_reviewed: 2026-07
 
 # Adam & Beyond
 
+## Optimizer Evolution
+
+```mermaid
+flowchart LR
+    SGD["SGD"] --> Momentum["SGD + Momentum"]
+    Momentum --> Adam["Adam<br/>Adaptive LR"]
+    Adam --> AdamW["AdamW<br/>Decoupled Decay"]
+    AdamW --> LAMB["LAMB<br/>Large Batch"]
+    AdamW --> AdaFactor["AdaFactor<br/>Memory Efficient"]
+```
+
 ## TL;DR
 
 Adam combines momentum (first moment) with per-parameter adaptive learning rates (second moment) to create an optimizer that works well out of the box on most problems. AdamW fixes Adam's incorrect weight decay implementation, and LAMB enables large-batch training for transformers. These adaptive methods trade generalization ability for faster convergence compared to plain SGD.

@@ -8,6 +8,39 @@ last_reviewed: 2026-07
 
 # Deep Learning
 
+## Section Map
+
+```mermaid
+mindmap
+  root(("Deep Learning"))
+    Neural Network Basics
+      Perceptrons
+      Backpropagation
+      Activation Functions
+      Loss Functions
+      Weight Init
+    Optimization
+      SGD Variants
+      Adam & Beyond
+      LR Schedules
+      Normalization
+    Architectures
+      CNNs
+      RNNs
+      Transformers
+      GNNs
+      VAEs
+    Training Practices
+      Data Augmentation
+      Transfer Learning
+      Distributed Training
+      Mixed Precision
+    Debugging
+      Convergence
+      Gradient Flow
+      Overfitting
+```
+
 ## TL;DR
 
 Neural network architectures, optimization techniques, and training practices — from perceptrons to transformers to distributed training. This section covers everything you need to understand, implement, and debug deep learning models in interviews and production.
