@@ -125,137 +125,137 @@ No $\beta$ (bias), no mean subtraction. This is ~10-15% faster than LayerNorm be
 
 Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
-## Key Equations
+## Math & Code
 
-**BatchNorm (per feature, over batch):**
-$$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
+=== "Math"
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **x_i** is one element of the activation for sample **i**. **μ_B** and **σ_B²** are the mean and variance of that feature computed across the current mini-batch. Subtracting **μ_B** and dividing by **√(σ_B² + ε)** normalizes to zero mean, unit variance. **ε** prevents division by zero. Then **γ** (scale) and **β** (shift) are learned parameters that let the network undo the normalization if needed — so the layer can express "actually, a mean of 2 is better here."
+    **BatchNorm (per feature, over batch):**
+    $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
 
-**LayerNorm (per sample, over features):**
-$$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}, \quad y_{i,d} = \gamma_d \hat{x}_{i,d} + \beta_d$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **x_i** is one element of the activation for sample **i**. **μ_B** and **σ_B²** are the mean and variance of that feature computed across the current mini-batch. Subtracting **μ_B** and dividing by **√(σ_B² + ε)** normalizes to zero mean, unit variance. **ε** prevents division by zero. Then **γ** (scale) and **β** (shift) are learned parameters that let the network undo the normalization if needed — so the layer can express "actually, a mean of 2 is better here."
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Unlike BatchNorm, LayerNorm normalizes across features **d** within a single sample **i**, not across the batch. **μ_i** and **σ_i²** are computed from all **D** features of sample **i** alone — so the statistics depend only on the current sample. **x_{i,d}** is feature **d** of sample **i**; after normalization, **ŷ_{i,d} = γ_d x̂_{i,d} + β_d** applies per-feature learned scale and shift. This works for variable-length sequences (Transformers) where batch statistics would be ill-defined.
+    **LayerNorm (per sample, over features):**
+    $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}, \quad y_{i,d} = \gamma_d \hat{x}_{i,d} + \beta_d$$
 
-**GroupNorm (per sample, over channel groups):**
-$$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad y_{i,c} = \gamma_c \hat{x}_{i,c} + \beta_c$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Unlike BatchNorm, LayerNorm normalizes across features **d** within a single sample **i**, not across the batch. **μ_i** and **σ_i²** are computed from all **D** features of sample **i** alone — so the statistics depend only on the current sample. **x_{i,d}** is feature **d** of sample **i**; after normalization, **ŷ_{i,d} = γ_d x̂_{i,d} + β_d** applies per-feature learned scale and shift. This works for variable-length sequences (Transformers) where batch statistics would be ill-defined.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    GroupNorm divides the **C** channels into **G** groups and normalizes within each group independently. **x_{i,c}** is channel **c** of sample **i**. **μ_g** and **σ_g²** are the mean and variance over all channels in group **g** for sample **i** — computed per-sample (like LayerNorm) but only over a subset of channels (like InstanceNorm). This lets normalization work well with small batch sizes (where BatchNorm's batch statistics are noisy), making it popular in object detection and segmentation.
+    **GroupNorm (per sample, over channel groups):**
+    $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad y_{i,c} = \gamma_c \hat{x}_{i,c} + \beta_c$$
 
-**RMSNorm (per sample, over features):**
-$$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d, \quad \text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^D x_d^2}$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        GroupNorm divides the **C** channels into **G** groups and normalizes within each group independently. **x_{i,c}** is channel **c** of sample **i**. **μ_g** and **σ_g²** are the mean and variance over all channels in group **g** for sample **i** — computed per-sample (like LayerNorm) but only over a subset of channels (like InstanceNorm). This lets normalization work well with small batch sizes (where BatchNorm's batch statistics are noisy), making it popular in object detection and segmentation.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **RMS(x) = √(1/D Σ x_d²)** is the root-mean-square of all **D** feature values — a measure of their overall scale. Dividing each feature **x_d** by **RMS(x)** normalizes the activation to unit RMS without subtracting the mean (no centering). **γ_d** is a per-feature learned scale (no **β** bias term). RMSNorm is simpler than LayerNorm (fewer operations, no mean subtraction) and has become preferred in modern LLMs (LLaMA, Gemma) because it matches LayerNorm's performance at lower cost.
+    **RMSNorm (per sample, over features):**
+    $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d, \quad \text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^D x_d^2}$$
 
-Each normalization variant serves a different purpose depending on the architecture and batch size:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **RMS(x) = √(1/D Σ x_d²)** is the root-mean-square of all **D** feature values — a measure of their overall scale. Dividing each feature **x_d** by **RMS(x)** normalizes the activation to unit RMS without subtracting the mean (no centering). **γ_d** is a per-feature learned scale (no **β** bias term). RMSNorm is simpler than LayerNorm (fewer operations, no mean subtraction) and has become preferred in modern LLMs (LLaMA, Gemma) because it matches LayerNorm's performance at lower cost.
 
-## Code Implementation
+    Each normalization variant serves a different purpose depending on the architecture and batch size:
 
-### PyTorch
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### PyTorch
 
-# BatchNorm (for CNNs)
-# Input: (N, C, H, W) for 2D or (N, C) for 1D
-bn = nn.BatchNorm2d(num_features=64, eps=1e-5, momentum=0.1, affine=True)
+    ```python
+    import torch
+    import torch.nn as nn
 
-# LayerNorm (for transformers)
-# Input: (*, D) where D is the last dimension
-ln = nn.LayerNorm(normalized_shape=768, eps=1e-5, elementwise_affine=True)
+    # BatchNorm (for CNNs)
+    # Input: (N, C, H, W) for 2D or (N, C) for 1D
+    bn = nn.BatchNorm2d(num_features=64, eps=1e-5, momentum=0.1, affine=True)
 
-# GroupNorm
-# Input: (N, C, H, W)
-gn = nn.GroupNorm(num_groups=32, num_channels=64, eps=1e-5, affine=True)
+    # LayerNorm (for transformers)
+    # Input: (*, D) where D is the last dimension
+    ln = nn.LayerNorm(normalized_shape=768, eps=1e-5, elementwise_affine=True)
 
-# RMSNorm (PyTorch 2.4+)
-rmsn = nn.RMSNorm(normalized_shape=768, eps=1e-5)
+    # GroupNorm
+    # Input: (N, C, H, W)
+    gn = nn.GroupNorm(num_groups=32, num_channels=64, eps=1e-5, affine=True)
 
-# Transformer block example
-class TransformerBlock(nn.Module):
-    def __init__(self, d_model=768, nhead=12, dropout=0.1):
-        super().__init__()
-        self.norm1 = nn.LayerNorm(d_model)
-        self.attn = nn.MultiheadAttention(d_model, nhead, batch_first=True)
-        self.norm2 = nn.LayerNorm(d_model)
-        self.ffn = nn.Sequential(
-            nn.Linear(d_model, d_model * 4),
-            nn.GELU(),
-            nn.Linear(d_model * 4, d_model),
-        )
-        self.dropout = nn.Dropout(dropout)
+    # RMSNorm (PyTorch 2.4+)
+    rmsn = nn.RMSNorm(normalized_shape=768, eps=1e-5)
 
-    def forward(self, x):
-        # Pre-norm architecture (modern transformers)
-        h = self.norm1(x)
-        h, _ = self.attn(h, h, h)
-        x = x + self.dropout(h)
-        h = self.norm2(x)
-        h = self.ffn(h)
-        x = x + self.dropout(h)
-        return x
-```
-
-### From Scratch (Python + NumPy)
-
-```python
-import numpy as np
-
-class BatchNorm:
-    def __init__(self, num_features, eps=1e-5, momentum=0.1):
-        self.eps = eps
-        self.momentum = momentum
-        self.gamma = np.ones(num_features)
-        self.beta = np.zeros(num_features)
-        self.running_mean = np.zeros(num_features)
-        self.running_var = np.ones(num_features)
-        self.training = True
-
-    def forward(self, x):
-        if self.training:
-            mu = x.mean(axis=0)
-            var = x.var(axis=0)
-            self.running_mean = (
-                (1 - self.momentum) * self.running_mean + self.momentum * mu
+    # Transformer block example
+    class TransformerBlock(nn.Module):
+        def __init__(self, d_model=768, nhead=12, dropout=0.1):
+            super().__init__()
+            self.norm1 = nn.LayerNorm(d_model)
+            self.attn = nn.MultiheadAttention(d_model, nhead, batch_first=True)
+            self.norm2 = nn.LayerNorm(d_model)
+            self.ffn = nn.Sequential(
+                nn.Linear(d_model, d_model * 4),
+                nn.GELU(),
+                nn.Linear(d_model * 4, d_model),
             )
-            self.running_var = (
-                (1 - self.momentum) * self.running_var + self.momentum * var
-            )
-        else:
-            mu = self.running_mean
-            var = self.running_var
+            self.dropout = nn.Dropout(dropout)
 
-        x_hat = (x - mu) / np.sqrt(var + self.eps)
-        return self.gamma * x_hat + self.beta
+        def forward(self, x):
+            # Pre-norm architecture (modern transformers)
+            h = self.norm1(x)
+            h, _ = self.attn(h, h, h)
+            x = x + self.dropout(h)
+            h = self.norm2(x)
+            h = self.ffn(h)
+            x = x + self.dropout(h)
+            return x
+    ```
 
+    ### From Scratch (Python + NumPy)
 
-class LayerNorm:
-    def __init__(self, d_model, eps=1e-5):
-        self.eps = eps
-        self.gamma = np.ones(d_model)
-        self.beta = np.zeros(d_model)
+    ```python
+    import numpy as np
 
-    def forward(self, x):
-        mu = x.mean(axis=-1, keepdims=True)
-        var = x.var(axis=-1, keepdims=True)
-        x_hat = (x - mu) / np.sqrt(var + self.eps)
-        return self.gamma * x_hat + self.beta
+    class BatchNorm:
+        def __init__(self, num_features, eps=1e-5, momentum=0.1):
+            self.eps = eps
+            self.momentum = momentum
+            self.gamma = np.ones(num_features)
+            self.beta = np.zeros(num_features)
+            self.running_mean = np.zeros(num_features)
+            self.running_var = np.ones(num_features)
+            self.training = True
 
+        def forward(self, x):
+            if self.training:
+                mu = x.mean(axis=0)
+                var = x.var(axis=0)
+                self.running_mean = (
+                    (1 - self.momentum) * self.running_mean + self.momentum * mu
+                )
+                self.running_var = (
+                    (1 - self.momentum) * self.running_var + self.momentum * var
+                )
+            else:
+                mu = self.running_mean
+                var = self.running_var
 
-class RMSNorm:
-    def __init__(self, d_model, eps=1e-5):
-        self.eps = eps
-        self.gamma = np.ones(d_model)
+            x_hat = (x - mu) / np.sqrt(var + self.eps)
+            return self.gamma * x_hat + self.beta
 
-    def forward(self, x):
-        rms = np.sqrt(np.mean(x ** 2, axis=-1, keepdims=True) + self.eps)
-        return self.gamma * (x / rms)
-```
+    class LayerNorm:
+        def __init__(self, d_model, eps=1e-5):
+            self.eps = eps
+            self.gamma = np.ones(d_model)
+            self.beta = np.zeros(d_model)
+
+        def forward(self, x):
+            mu = x.mean(axis=-1, keepdims=True)
+            var = x.var(axis=-1, keepdims=True)
+            x_hat = (x - mu) / np.sqrt(var + self.eps)
+            return self.gamma * x_hat + self.beta
+
+    class RMSNorm:
+        def __init__(self, d_model, eps=1e-5):
+            self.eps = eps
+            self.gamma = np.ones(d_model)
+
+        def forward(self, x):
+            rms = np.sqrt(np.mean(x ** 2, axis=-1, keepdims=True) + self.eps)
+            return self.gamma * (x / rms)
+    ```
 
 ## Interview Angle
 

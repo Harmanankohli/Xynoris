@@ -88,126 +88,128 @@ Initializes weight matrices as orthogonal (or semi-orthogonal) matrices. Preserv
 
 **Layer-sequential unit-variance (LSUV):** After initializing randomly, do a forward pass on a batch, measure the variance of each layer's output, and rescale weights to achieve unit variance. Data-dependent but requires one extra pass.
 
-## Key Equations
+## Math & Code
 
-1. **Xavier (Glorot) uniform:** $W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}, \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]$
-   - $n_{\text{in}}$: number of input units (fan-in)
-   - $n_{\text{out}}$: number of output units (fan-out)
+=== "Math"
 
-2. **He (Kaiming) normal:** $W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$
-   - For ReLU: compensates for zeroing half the activations
+    1. **Xavier (Glorot) uniform:** $W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}, \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]$
+       - $n_{\text{in}}$: number of input units (fan-in)
+       - $n_{\text{out}}$: number of output units (fan-out)
 
-3. **Variance preservation (forward):** $\text{Var}(a^{(l)}) \approx \text{Var}(a^{(l-1)})$
-   - The core design principle: each layer preserves signal magnitude
+    2. **He (Kaiming) normal:** $W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$
+       - For ReLU: compensates for zeroing half the activations
 
-4. **Variance preservation (backward):** $\text{Var}\left(\frac{\partial \mathcal{L}}{\partial z^{(l)}}\right) \approx \text{Var}\left(\frac{\partial \mathcal{L}}{\partial z^{(l+1)}}\right)$
-   - Gradients should neither vanish nor explode
+    3. **Variance preservation (forward):** $\text{Var}(a^{(l)}) \approx \text{Var}(a^{(l-1)})$
+       - The core design principle: each layer preserves signal magnitude
 
-5. **Fan-in vs. fan-out:** Xavier uses both ($\frac{2}{n_{\text{in}} + n_{\text{out}}}$), He uses fan-in only ($\frac{2}{n_{\text{in}}}$)
+    4. **Variance preservation (backward):** $\text{Var}\left(\frac{\partial \mathcal{L}}{\partial z^{(l)}}\right) \approx \text{Var}\left(\frac{\partial \mathcal{L}}{\partial z^{(l+1)}}\right)$
+       - Gradients should neither vanish nor explode
 
-## Code Implementation
+    5. **Fan-in vs. fan-out:** Xavier uses both ($\frac{2}{n_{\text{in}} + n_{\text{out}}}$), He uses fan-in only ($\frac{2}{n_{\text{in}}}$)
 
-### Using PyTorch
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### Using PyTorch
 
-# Built-in initializers
-model = nn.Sequential(
-    nn.Linear(784, 256),
-    nn.ReLU(),
-    nn.Linear(256, 128),
-    nn.ReLU(),
-    nn.Linear(128, 10)
-)
+    ```python
+    import torch
+    import torch.nn as nn
 
-# Xavier (for sigmoid/tanh layers)
-nn.init.xavier_uniform_(model[0].weight)
-nn.init.xavier_normal_(model[0].weight)
+    # Built-in initializers
+    model = nn.Sequential(
+        nn.Linear(784, 256),
+        nn.ReLU(),
+        nn.Linear(256, 128),
+        nn.ReLU(),
+        nn.Linear(128, 10)
+    )
 
-# He (for ReLU layers) — most common for modern networks
-nn.init.kaiming_normal_(model[0].weight, mode='fan_in', nonlinearity='relu')
-nn.init.kaiming_uniform_(model[0].weight, mode='fan_in', nonlinearity='relu')
+    # Xavier (for sigmoid/tanh layers)
+    nn.init.xavier_uniform_(model[0].weight)
+    nn.init.xavier_normal_(model[0].weight)
 
-# Apply He initialization to all ReLU layers
-for layer in model:
-    if isinstance(layer, nn.Linear):
-        nn.init.kaiming_normal_(layer.weight, mode='fan_in', nonlinearity='relu')
-        nn.init.zeros_(layer.bias)
+    # He (for ReLU layers) — most common for modern networks
+    nn.init.kaiming_normal_(model[0].weight, mode='fan_in', nonlinearity='relu')
+    nn.init.kaiming_uniform_(model[0].weight, mode='fan_in', nonlinearity='relu')
 
-# Orthogonal (for RNNs)
-rnn_layer = nn.Linear(128, 128)
-nn.init.orthogonal_(rnn_layer.weight)
-```
+    # Apply He initialization to all ReLU layers
+    for layer in model:
+        if isinstance(layer, nn.Linear):
+            nn.init.kaiming_normal_(layer.weight, mode='fan_in', nonlinearity='relu')
+            nn.init.zeros_(layer.bias)
 
-### From Scratch (NumPy)
+    # Orthogonal (for RNNs)
+    rnn_layer = nn.Linear(128, 128)
+    nn.init.orthogonal_(rnn_layer.weight)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (NumPy)
 
-class Initializers:
-    @staticmethod
-    def zeros(shape):
-        return np.zeros(shape)
+    ```python
+    import numpy as np
 
-    @staticmethod
-    def random_normal(shape, scale=0.01):
-        return np.random.randn(*shape) * scale
+    class Initializers:
+        @staticmethod
+        def zeros(shape):
+            return np.zeros(shape)
 
-    @staticmethod
-    def xavier_uniform(shape):
-        """shape: (n_out, n_in)"""
-        n_in, n_out = shape[1], shape[0]
-        limit = np.sqrt(6.0 / (n_in + n_out))
-        return np.random.uniform(-limit, limit, shape)
+        @staticmethod
+        def random_normal(shape, scale=0.01):
+            return np.random.randn(*shape) * scale
 
-    @staticmethod
-    def xavier_normal(shape):
-        n_in, n_out = shape[1], shape[0]
-        std = np.sqrt(2.0 / (n_in + n_out))
-        return np.random.randn(*shape) * std
+        @staticmethod
+        def xavier_uniform(shape):
+            """shape: (n_out, n_in)"""
+            n_in, n_out = shape[1], shape[0]
+            limit = np.sqrt(6.0 / (n_in + n_out))
+            return np.random.uniform(-limit, limit, shape)
 
-    @staticmethod
-    def he_normal(shape):
-        """For ReLU layers. shape: (n_out, n_in)"""
-        n_in = shape[1]
-        std = np.sqrt(2.0 / n_in)
-        return np.random.randn(*shape) * std
+        @staticmethod
+        def xavier_normal(shape):
+            n_in, n_out = shape[1], shape[0]
+            std = np.sqrt(2.0 / (n_in + n_out))
+            return np.random.randn(*shape) * std
 
-    @staticmethod
-    def he_uniform(shape):
-        n_in = shape[1]
-        limit = np.sqrt(6.0 / n_in)
-        return np.random.uniform(-limit, limit, shape)
+        @staticmethod
+        def he_normal(shape):
+            """For ReLU layers. shape: (n_out, n_in)"""
+            n_in = shape[1]
+            std = np.sqrt(2.0 / n_in)
+            return np.random.randn(*shape) * std
 
-    @staticmethod
-    def orthogonal(shape):
-        """For square or near-square matrices (RNNs)"""
-        n_rows, n_cols = shape
-        flat = np.random.randn(n_rows, n_cols)
-        q, r = np.linalg.qr(flat)
-        # Make it a "semi-orthogonal" matrix
-        d = np.diag(r)
-        ph = np.sign(d)
-        q *= ph
-        if n_rows < n_cols:
-            q = q.T
-        return q[:n_rows, :n_cols]
+        @staticmethod
+        def he_uniform(shape):
+            n_in = shape[1]
+            limit = np.sqrt(6.0 / n_in)
+            return np.random.uniform(-limit, limit, shape)
 
-# Usage
-w1 = Initializers.he_normal((256, 784))  # layer 1: 784 -> 256, ReLU
-w2 = Initializers.he_normal((128, 256))  # layer 2: 256 -> 128, ReLU
-w3 = Initializers.xavier_normal((10, 128))  # output: 128 -> 10, linear
+        @staticmethod
+        def orthogonal(shape):
+            """For square or near-square matrices (RNNs)"""
+            n_rows, n_cols = shape
+            flat = np.random.randn(n_rows, n_cols)
+            q, r = np.linalg.qr(flat)
+            # Make it a "semi-orthogonal" matrix
+            d = np.diag(r)
+            ph = np.sign(d)
+            q *= ph
+            if n_rows < n_cols:
+                q = q.T
+            return q[:n_rows, :n_cols]
 
-# Verify variance preservation
-x = np.random.randn(784, 32)  # 32 samples
-h1 = np.maximum(0, w1 @ x)     # ReLU
-h2 = np.maximum(0, w2 @ h1)    # ReLU
-print(f"Input variance:  {np.var(x):.4f}")
-print(f"Layer 1 variance: {np.var(h1):.4f}")
-print(f"Layer 2 variance: {np.var(h2):.4f}")
-```
+    # Usage
+    w1 = Initializers.he_normal((256, 784))  # layer 1: 784 -> 256, ReLU
+    w2 = Initializers.he_normal((128, 256))  # layer 2: 256 -> 128, ReLU
+    w3 = Initializers.xavier_normal((10, 128))  # output: 128 -> 10, linear
+
+    # Verify variance preservation
+    x = np.random.randn(784, 32)  # 32 samples
+    h1 = np.maximum(0, w1 @ x)     # ReLU
+    h2 = np.maximum(0, w2 @ h1)    # ReLU
+    print(f"Input variance:  {np.var(x):.4f}")
+    print(f"Layer 1 variance: {np.var(h1):.4f}")
+    print(f"Layer 2 variance: {np.var(h2):.4f}")
+    ```
 
 ## Interview Angle
 

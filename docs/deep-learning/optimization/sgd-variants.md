@@ -80,109 +80,111 @@ $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(
 
 The noise in this estimate acts as implicit regularization but also means the learning rate and batch size interact: larger batches → less noise → you can (and should) use a larger learning rate. The linear scaling rule suggests $\eta \propto B$ for small batches, though this breaks down for very large batches.
 
-## Key Equations
+## Math & Code
 
-**SGD update:**
-$$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
+=== "Math"
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **θ_t** are the model parameters at step **t**. **η** is the learning rate — how big a step to take. **∇_θ J(θ_t)** is the gradient of the loss with respect to the parameters — the direction of steepest increase. Subtracting the gradient moves the parameters downhill (toward lower loss). Each step is independent; there is no memory of previous gradients.
+    **SGD update:**
+    $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 
-- $\theta$: model parameters
-- $\eta$: learning rate
-- $\nabla_\theta J(\theta_t)$: gradient of loss at step $t$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **θ_t** are the model parameters at step **t**. **η** is the learning rate — how big a step to take. **∇_θ J(θ_t)** is the gradient of the loss with respect to the parameters — the direction of steepest increase. Subtracting the gradient moves the parameters downhill (toward lower loss). Each step is independent; there is no memory of previous gradients.
 
-**Momentum update:**
-$$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
+    - $\theta$: model parameters
+    - $\eta$: learning rate
+    - $\nabla_\theta J(\theta_t)$: gradient of loss at step $t$
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **v_t** is the velocity — a running weighted sum of gradients. **β** (typically 0.9) decays the old velocity; **∇_θ J(θ_t)** adds the new gradient. The old velocity **βv_{t-1}** contributes 0.9× each step, so a consistent gradient direction accumulates into a large velocity while noise from opposing gradients cancels out.
+    **Momentum update:**
+    $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
 
-The velocity then drives the parameter update:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **v_t** is the velocity — a running weighted sum of gradients. **β** (typically 0.9) decays the old velocity; **∇_θ J(θ_t)** adds the new gradient. The old velocity **βv_{t-1}** contributes 0.9× each step, so a consistent gradient direction accumulates into a large velocity while noise from opposing gradients cancels out.
 
-$$\theta_{t+1} = \theta_t - \eta v_t$$
+    The velocity then drives the parameter update:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **θ_{t+1} = θ_t − η v_t** uses the accumulated velocity **v_t** (not the raw gradient) to update parameters. If the gradient has consistently pointed the same direction for 10 steps, **v_t** is roughly 10× that gradient, so the step is proportionally larger — momentum speeds up convergence in consistent directions. **η** controls the overall scale of the step.
+    $$\theta_{t+1} = \theta_t - \eta v_t$$
 
-- $v_t$: velocity (momentum buffer)
-- $\beta$: momentum coefficient (typically 0.9)
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **θ_{t+1} = θ_t − η v_t** uses the accumulated velocity **v_t** (not the raw gradient) to update parameters. If the gradient has consistently pointed the same direction for 10 steps, **v_t** is roughly 10× that gradient, so the step is proportionally larger — momentum speeds up convergence in consistent directions. **η** controls the overall scale of the step.
 
-**Nesterov update:**
-$$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
+    - $v_t$: velocity (momentum buffer)
+    - $\beta$: momentum coefficient (typically 0.9)
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Nesterov's trick: before computing the gradient, take a peek one momentum-step ahead. **θ_t − η β v_{t-1}** is the "lookahead" position — where you'd end up if you just continued the current momentum. The gradient **∇J(·)** is evaluated there rather than at **θ_t**. This means the gradient "sees" where it's going, correcting early if momentum would overshoot. The same parameter update formula **θ_{t+1} = θ_t − η v_t** applies, but now **v_t** is built from a more accurate (lookahead) gradient.
+    **Nesterov update:**
+    $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
 
-The lookahead gradient then updates the parameters:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Nesterov's trick: before computing the gradient, take a peek one momentum-step ahead. **θ_t − η β v_{t-1}** is the "lookahead" position — where you'd end up if you just continued the current momentum. The gradient **∇J(·)** is evaluated there rather than at **θ_t**. This means the gradient "sees" where it's going, correcting early if momentum would overshoot. The same parameter update formula **θ_{t+1} = θ_t − η v_t** applies, but now **v_t** is built from a more accurate (lookahead) gradient.
 
-$$\theta_{t+1} = \theta_t - \eta v_t$$
+    The lookahead gradient then updates the parameters:
 
-**Mini-batch gradient:**
-$$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
+    $$\theta_{t+1} = \theta_t - \eta v_t$$
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Instead of summing gradients over the entire dataset, you average over a small batch of **B** examples. **ℓ(θ; xᵢ, yᵢ)** is the loss on a single example **(xᵢ, yᵢ)**. **∇_θ ℓ** is that example's gradient contribution. Averaging over **B** examples gives an estimate of the full-dataset gradient — noisy but much cheaper. The **1/B** normalization keeps the gradient scale independent of batch size (so you don't have to rescale the learning rate every time you change **B**).
+    **Mini-batch gradient:**
+    $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
 
-- $B$: batch size
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Instead of summing gradients over the entire dataset, you average over a small batch of **B** examples. **ℓ(θ; xᵢ, yᵢ)** is the loss on a single example **(xᵢ, yᵢ)**. **∇_θ ℓ** is that example's gradient contribution. Averaging over **B** examples gives an estimate of the full-dataset gradient — noisy but much cheaper. The **1/B** normalization keeps the gradient scale independent of batch size (so you don't have to rescale the learning rate every time you change **B**).
 
-## Code Implementation
+    - $B$: batch size
 
-### PyTorch
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### PyTorch
 
-# Vanilla SGD
-optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    ```python
+    import torch
+    import torch.nn as nn
 
-# SGD with Momentum
-optimizer = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
+    # Vanilla SGD
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
 
-# SGD with Nesterov Momentum
-optimizer = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9, nesterov=True)
+    # SGD with Momentum
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
 
-# Training loop
-for epoch in range(num_epochs):
-    for batch_x, batch_y in dataloader:
-        optimizer.zero_grad()
-        loss = loss_fn(model(batch_x), batch_y)
-        loss.backward()
-        optimizer.step()
-```
+    # SGD with Nesterov Momentum
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9, nesterov=True)
 
-### From Scratch (Python + NumPy)
+    # Training loop
+    for epoch in range(num_epochs):
+        for batch_x, batch_y in dataloader:
+            optimizer.zero_grad()
+            loss = loss_fn(model(batch_x), batch_y)
+            loss.backward()
+            optimizer.step()
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (Python + NumPy)
 
-class SGDMomentum:
-    def __init__(self, lr=0.1, momentum=0.9, nesterov=False):
-        self.lr = lr
-        self.momentum = momentum
-        self.nesterov = nesterov
-        self.velocity = {}
+    ```python
+    import numpy as np
 
-    def step(self, params, grads):
-        for key in params:
-            if key not in self.velocity:
-                self.velocity[key] = np.zeros_like(params[key])
+    class SGDMomentum:
+        def __init__(self, lr=0.1, momentum=0.9, nesterov=False):
+            self.lr = lr
+            self.momentum = momentum
+            self.nesterov = nesterov
+            self.velocity = {}
 
-            v_prev = self.velocity[key]
-            self.velocity[key] = self.momentum * v_prev + grads[key]
+        def step(self, params, grads):
+            for key in params:
+                if key not in self.velocity:
+                    self.velocity[key] = np.zeros_like(params[key])
 
-            if self.nesterov:
-                # Lookahead gradient: use current grad but apply
-                # momentum-corrected velocity
-                params[key] -= self.lr * (
-                    self.momentum * self.velocity[key] + grads[key]
-                )
-            else:
-                params[key] -= self.lr * self.velocity[key]
-```
+                v_prev = self.velocity[key]
+                self.velocity[key] = self.momentum * v_prev + grads[key]
 
-> **Note on NAG implementation**: The PyTorch-style NAG above applies the "lookahead" via a modified velocity combination. The original formulation evaluates the gradient at the lookahead position $\theta - \eta\beta v_{t-1}$, which requires a separate forward pass. In practice, the simplified form (applying $\beta v_t + \nabla J$ instead of just $v_t$) is a common approximation that works well.
+                if self.nesterov:
+                    # Lookahead gradient: use current grad but apply
+                    # momentum-corrected velocity
+                    params[key] -= self.lr * (
+                        self.momentum * self.velocity[key] + grads[key]
+                    )
+                else:
+                    params[key] -= self.lr * self.velocity[key]
+    ```
+
+    > **Note on NAG implementation**: The PyTorch-style NAG above applies the "lookahead" via a modified velocity combination. The original formulation evaluates the gradient at the lookahead position $\theta - \eta\beta v_{t-1}$, which requires a separate forward pass. In practice, the simplified form (applying $\beta v_t + \nabla J$ instead of just $v_t$) is a common approximation that works well.
 
 ## Interview Angle
 

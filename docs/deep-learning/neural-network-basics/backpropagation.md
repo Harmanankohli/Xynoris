@@ -226,126 +226,128 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     A single update barely dents the prediction, but run this same cycle thousands of times on
     thousands of examples and the network settles into near-perfect predictions.
 
-## Key Equations
+## Math & Code
 
-1. **Chain rule:** $\frac{\partial \mathcal{L}}{\partial w} = \frac{\partial \mathcal{L}}{\partial z} \cdot \frac{\partial z}{\partial w}$
-   - Decomposes complex derivatives into local, computable pieces
+=== "Math"
 
-2. **Error signal:** $\delta^{(l)} = \frac{\partial \mathcal{L}}{\partial z^{(l)}}$
-   - For output layer: $\delta^{(L)} = \nabla_{a^{(L)}} \mathcal{L} \odot \sigma'(z^{(L)})$
-   - For hidden layers: $\delta^{(l)} = (W^{(l+1)})^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
+    1. **Chain rule:** $\frac{\partial \mathcal{L}}{\partial w} = \frac{\partial \mathcal{L}}{\partial z} \cdot \frac{\partial z}{\partial w}$
+       - Decomposes complex derivatives into local, computable pieces
 
-3. **Weight gradient:** $\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} (a^{(l-1)})^T$
-   - Outer product of error signal and previous activation
+    2. **Error signal:** $\delta^{(l)} = \frac{\partial \mathcal{L}}{\partial z^{(l)}}$
+       - For output layer: $\delta^{(L)} = \nabla_{a^{(L)}} \mathcal{L} \odot \sigma'(z^{(L)})$
+       - For hidden layers: $\delta^{(l)} = (W^{(l+1)})^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$
 
-4. **Bias gradient:** $\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$
-   - Averaged over the batch in practice
+    3. **Weight gradient:** $\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} (a^{(l-1)})^T$
+       - Outer product of error signal and previous activation
 
-5. **Weight update:** $W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$
-   - $\alpha$: learning rate
+    4. **Bias gradient:** $\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$
+       - Averaged over the batch in practice
 
-## Code Implementation
+    5. **Weight update:** $W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$
+       - $\alpha$: learning rate
 
-### Using PyTorch (Automatic Differentiation)
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### Using PyTorch (Automatic Differentiation)
 
-# PyTorch handles backprop automatically via autograd
-model = nn.Sequential(
-    nn.Linear(10, 64),
-    nn.ReLU(),
-    nn.Linear(64, 1)
-)
-optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
-loss_fn = nn.MSELoss()
+    ```python
+    import torch
+    import torch.nn as nn
 
-x = torch.randn(32, 10)
-y = torch.randn(32, 1)
+    # PyTorch handles backprop automatically via autograd
+    model = nn.Sequential(
+        nn.Linear(10, 64),
+        nn.ReLU(),
+        nn.Linear(64, 1)
+    )
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    loss_fn = nn.MSELoss()
 
-# Forward
-y_hat = model(x)
-loss = loss_fn(y_hat, y)
+    x = torch.randn(32, 10)
+    y = torch.randn(32, 1)
 
-# Backward — one line does all of backprop
-loss.backward()  # gradients stored in .grad attributes
+    # Forward
+    y_hat = model(x)
+    loss = loss_fn(y_hat, y)
 
-# Inspect gradients
-for name, param in model.named_parameters():
-    print(f"{name}: grad norm = {param.grad.norm():.4f}")
+    # Backward — one line does all of backprop
+    loss.backward()  # gradients stored in .grad attributes
 
-# Update
-optimizer.step()
-optimizer.zero_grad()
-```
+    # Inspect gradients
+    for name, param in model.named_parameters():
+        print(f"{name}: grad norm = {param.grad.norm():.4f}")
 
-### From Scratch (NumPy)
+    # Update
+    optimizer.step()
+    optimizer.zero_grad()
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (NumPy)
 
-class MLPBackprop:
-    def __init__(self, layer_dims):
-        self.weights = []
-        self.biases = []
-        for i in range(len(layer_dims) - 1):
-            w = np.random.randn(layer_dims[i+1], layer_dims[i]) * np.sqrt(2.0 / layer_dims[i])
-            b = np.zeros((layer_dims[i+1], 1))
-            self.weights.append(w)
-            self.biases.append(b)
+    ```python
+    import numpy as np
 
-    def _relu(self, z):
-        return np.maximum(0, z)
+    class MLPBackprop:
+        def __init__(self, layer_dims):
+            self.weights = []
+            self.biases = []
+            for i in range(len(layer_dims) - 1):
+                w = np.random.randn(layer_dims[i+1], layer_dims[i]) * np.sqrt(2.0 / layer_dims[i])
+                b = np.zeros((layer_dims[i+1], 1))
+                self.weights.append(w)
+                self.biases.append(b)
 
-    def _relu_deriv(self, z):
-        return (z > 0).astype(float)
+        def _relu(self, z):
+            return np.maximum(0, z)
 
-    def forward(self, X):
-        self.Z = []
-        self.A = [X]
-        for i, (w, b) in enumerate(zip(self.weights, self.biases)):
-            z = w @ self.A[-1] + b
-            self.Z.append(z)
-            if i < len(self.weights) - 1:
-                self.A.append(self._relu(z))
-            else:
-                self.A.append(z)  # linear output for regression
-        return self.A[-1]
+        def _relu_deriv(self, z):
+            return (z > 0).astype(float)
 
-    def backward(self, y, lr=0.01):
-        m = y.shape[1]  # batch size
-        n_layers = len(self.weights)
+        def forward(self, X):
+            self.Z = []
+            self.A = [X]
+            for i, (w, b) in enumerate(zip(self.weights, self.biases)):
+                z = w @ self.A[-1] + b
+                self.Z.append(z)
+                if i < len(self.weights) - 1:
+                    self.A.append(self._relu(z))
+                else:
+                    self.A.append(z)  # linear output for regression
+            return self.A[-1]
 
-        # Output layer gradient (MSE loss)
-        delta = (self.A[-1] - y) / m  # (n_out, m)
+        def backward(self, y, lr=0.01):
+            m = y.shape[1]  # batch size
+            n_layers = len(self.weights)
 
-        for i in reversed(range(n_layers)):
-            # Weight and bias gradients
-            dW = delta @ self.A[i].T
-            db = np.sum(delta, axis=1, keepdims=True)
+            # Output layer gradient (MSE loss)
+            delta = (self.A[-1] - y) / m  # (n_out, m)
 
-            # Propagate error to previous layer
-            if i > 0:
-                delta = (self.weights[i].T @ delta) * self._relu_deriv(self.Z[i-1])
+            for i in reversed(range(n_layers)):
+                # Weight and bias gradients
+                dW = delta @ self.A[i].T
+                db = np.sum(delta, axis=1, keepdims=True)
 
-            # Update
-            self.weights[i] -= lr * dW
-            self.biases[i] -= lr * db
+                # Propagate error to previous layer
+                if i > 0:
+                    delta = (self.weights[i].T @ delta) * self._relu_deriv(self.Z[i-1])
 
-    def train_step(self, X, y, lr=0.01):
-        y_hat = self.forward(X)
-        loss = np.mean((y_hat - y) ** 2) / 2
-        self.backward(y, lr)
-        return loss
+                # Update
+                self.weights[i] -= lr * dW
+                self.biases[i] -= lr * db
 
-# Usage
-mlp = MLPBackprop([10, 64, 32, 1])
-X = np.random.randn(10, 32)
-y = np.random.randn(1, 32)
-loss = mlp.train_step(X, y, lr=0.001)
-print(f"Loss: {loss:.4f}")
-```
+        def train_step(self, X, y, lr=0.01):
+            y_hat = self.forward(X)
+            loss = np.mean((y_hat - y) ** 2) / 2
+            self.backward(y, lr)
+            return loss
+
+    # Usage
+    mlp = MLPBackprop([10, 64, 32, 1])
+    X = np.random.randn(10, 32)
+    y = np.random.randn(1, 32)
+    loss = mlp.train_step(X, y, lr=0.001)
+    print(f"Loss: {loss:.4f}")
+    ```
 
 ## Interview Angle
 
