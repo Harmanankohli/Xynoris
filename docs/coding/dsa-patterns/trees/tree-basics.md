@@ -14,6 +14,19 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A binary tree is like a family tree where each person has at most two children. Most tree problems are solved by recursion: you trust that your function works correctly for smaller trees, then describe what to do at the current node using those results. "Invert a tree" — swap the left and right children, then recursively invert each subtree. That single recursive insight handles trees of any size.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Root["Root Node"] --> Check{"Empty?"}
+    Check -->|Yes| Return["Return None"]
+    Check -->|No| Swap["Swap Left ↔ Right"]
+    Swap --> RecurseL["Recurse Left"]
+    Swap --> RecurseR["Recurse Right"]
+    RecurseL --> Done["Return Root"]
+    RecurseR --> Done
+```
+
 ## 1. Invert Binary Tree (Easy)
 
 **Problem:** Mirror a binary tree — swap left and right children at every node.

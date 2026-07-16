@@ -14,6 +14,20 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A Binary Search Tree keeps a sorted order baked into the tree shape: everything in the left subtree is smaller, everything in the right subtree is larger. That guarantee lets you search, insert, or find an ancestor in O(log n) without sorting. "Lowest Common Ancestor" — start at the root and ask: if both target nodes are smaller, go left; if both are larger, go right; if they split, the current node is their ancestor.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Root["Root"] --> Loop{"Node Exists?"}
+    Loop -->|Yes| Cmp{"p, q vs root.val"}
+    Cmp -->|Both Smaller| Left["Go Left"]
+    Cmp -->|Both Larger| Right["Go Right"]
+    Cmp -->|Split| Found["Return Root (LCA)"]
+    Left --> Loop
+    Right --> Loop
+    Loop -->|No| NotFound["Return None"]
+```
+
 ## 10. Lowest Common Ancestor of a BST (Medium)
 
 **Problem:** Find the lowest common ancestor of two nodes in a BST.

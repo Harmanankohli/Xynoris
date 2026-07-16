@@ -15,6 +15,19 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Finding the top-K elements would naively require sorting everything — O(n log n). A heap shortcut: maintain a bucket of only K items. When a new number arrives, compare it to the smallest in the bucket. If it's bigger, swap them out. The bucket always holds the K largest numbers seen so far, and you never need to sort the whole list. This runs in O(n log k) — much faster when k is small.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Stream["Data Stream"] --> Heap["Min-Heap of Size k"]
+    Heap --> Cmp{"New Val > Heap[0]?"}
+    Cmp -->|Yes| Pop["Pop Smallest"]
+    Pop --> Push["Push New Value"]
+    Cmp -->|No| Skip["Skip"]
+    Push --> Top["Heap[0] = kth Largest"]
+    Skip --> Top
+```
+
 ## 1. Kth Largest Element in a Stream (Easy)
 
 **Problem:** Design a class that finds the kth largest element in a stream.
