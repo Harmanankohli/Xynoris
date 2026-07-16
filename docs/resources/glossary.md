@@ -7,6 +7,33 @@ tags:
 last_reviewed: 2026-07
 ---
 
+## Categories
+
+```mermaid
+mindmap
+  root(("Glossary"))
+    ML Basics
+      Algorithms
+      Metrics
+      Regularization
+    Deep Learning
+      Architectures
+      Optimizers
+      Regularization
+    GenAI
+      LLM
+      RAG
+      Agents
+    System Design
+      Serving
+      Data
+      Infrastructure
+    Math
+      Linear Algebra
+      Calculus
+      Probability
+```
+
 # Glossary
 
 Alphabetically sorted glossary of key terms used across the Xynoris site, with links to the relevant pages for deeper reading.

@@ -6,6 +6,29 @@ tags:
   - "difficulty: beginner"
 last_reviewed: 2026-07
 ---
+## Platform Categories
+
+```mermaid
+mindmap
+  root(("Practice Platforms"))
+    Coding
+      LeetCode
+      HackerRank
+      CodeSignal
+    ML Design
+      ML System Design
+      Interview Query
+      PrepVector
+    Mock Interviews
+      Pramp
+      Interviewing.io
+      MeetAPro
+    AI Practice
+      Agora
+      Shortcut
+      Build Space
+```
+
 # Practice Platforms
 
 Where to practice coding, ML problems, and system design — and how to actually use each platform effectively. A platform is only useful if you use it with a strategy.

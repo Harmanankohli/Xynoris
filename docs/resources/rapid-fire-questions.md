@@ -7,6 +7,33 @@ tags:
 last_reviewed: 2026-07
 ---
 
+## Question Categories
+
+```mermaid
+mindmap
+  root(("Rapid Fire"))
+    ML Fundamentals
+      Bias-Variance
+      Regularization
+      Metrics
+    Deep Learning
+      Backprop
+      Transformers
+      Training
+    GenAI
+      LLM
+      RAG
+      Agents
+    System Design
+      Architecture
+      Serving
+      Monitoring
+    Coding
+      Python
+      NumPy
+      DSA
+```
+
 # Rapid-Fire Questions
 
 Night-before review: ~168 one-liner Q&A pairs grouped by section. Each answer is 3 sentences or fewer. Use this page for quick recall testing — if any answer feels shaky, follow the "Go deeper" link to study the full page.

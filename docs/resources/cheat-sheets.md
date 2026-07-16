@@ -6,6 +6,33 @@ tags:
   - "difficulty: beginner"
 last_reviewed: 2026-07
 ---
+## Topics Overview
+
+```mermaid
+mindmap
+  root(("Cheat Sheets"))
+    ML Algorithms
+      Supervised
+      Unsupervised
+      Ensemble
+    Evaluation Metrics
+      Classification
+      Regression
+      Ranking
+    Deep Learning
+      Architectures
+      Activation Functions
+      Optimizers
+    System Design
+      Serving
+      Feature Stores
+      Monitoring
+    Python Patterns
+      NumPy
+      Pandas
+      PyTorch
+```
+
 # Cheat Sheets
 
 One-page summaries you can review in 10-15 minutes each. Print them, bookmark them, or copy them into your notes — these are meant for rapid recall, not deep study.

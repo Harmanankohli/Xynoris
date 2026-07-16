@@ -6,6 +6,30 @@ tags:
   - "difficulty: intermediate"
 last_reviewed: 2026-07
 ---
+## Paper Categories
+
+```mermaid
+mindmap
+  root(("Must-Read Papers"))
+    Foundational ML
+      Domingos
+      ESL
+      Probabilistic ML
+    Deep Learning
+      Backprop
+      ImageNet
+      Attention
+    GenAI & LLM
+      Transformer
+      GPT
+      RLHF
+      BERT
+    Systems & Scaling
+      Scaling Laws
+      Sparse MoE
+      Distillation
+```
+
 # Papers to Read
 
 Annotated list of 30+ must-read ML/AI papers. Each entry includes what to focus on and why it matters for interviews. You don't need to read every paper cover-to-cover — the notes tell you what to extract.

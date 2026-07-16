@@ -7,6 +7,17 @@ tags:
 last_reviewed: 2026-07
 ---
 
+## Timeline
+
+```mermaid
+timeline
+    title What's New
+    July 2026 : RAG & Agentic pages : Advanced topics : Company guides : DSA Patterns
+    June 2026 : Phase 9 content : Interview prep : Pillar pages
+    May 2026 : GenAI expansion : System design : Coding
+    April 2026 : Math foundations : ML fundamentals
+```
+
 # What's New
 
 Reverse-chronological list of content additions and major updates to Xynoris.

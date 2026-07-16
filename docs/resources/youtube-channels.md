@@ -6,6 +6,28 @@ tags:
   - "difficulty: beginner"
 last_reviewed: 2026-07
 ---
+## Channel Tiers
+
+```mermaid
+mindmap
+  root(("YouTube Channels"))
+    Tier 1 - Essential
+      3Blue1Brown
+      Karpathy
+      StatQuest
+    Tier 2 - Deep Learning
+      Yannic Kilcher
+      AI Coffee Break
+      The AI Epiphany
+    Tier 3 - GenAI
+      AI Explained
+      Sam Witteveen
+      AssemblyAI
+    Tier 4 - System Design
+      System Design
+      CodeKarle
+```
+
 # YouTube Channels
 
 10+ channels for ML education, ranked by usefulness for interview preparation. Not all channels are equal — some teach concepts well but aren't interview-focused. The notes below tell you what each channel is good for.
