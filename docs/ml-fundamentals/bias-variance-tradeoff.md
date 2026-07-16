@@ -9,6 +9,18 @@ last_reviewed: 2026-07
 
 # Bias-Variance Tradeoff
 
+## Error Decomposition
+
+```mermaid
+flowchart LR
+    Error["Total Error"] --> Bias["Bias²<br/>Underfitting"]
+    Error --> Variance["Variance<br/>Overfitting"]
+    Error --> Noise["Irreducible Noise"]
+    Bias <--> Tradeoff["Tradeoff"]
+    Variance <--> Tradeoff
+    Tradeoff --> Sweet["Sweet Spot<br/>Min Total Error"]
+```
+
 ## TL;DR
 
 Every model's error decomposes into bias (systematic error from wrong assumptions), variance (sensitivity to training data noise), and irreducible noise. Reducing bias typically increases variance and vice versa — the art of ML is finding the sweet spot that minimizes total error.

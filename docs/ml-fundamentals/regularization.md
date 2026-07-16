@@ -9,6 +9,16 @@ last_reviewed: 2026-07
 
 # Regularization
 
+## Regularization Comparison
+
+```mermaid
+flowchart LR
+    Overfit["Overfitting?"] --> L1["L1 Lasso<br/>Sparsity"]
+    Overfit --> L2["L2 Ridge<br/>Shrinkage"]
+    Overfit --> Drop["Dropout<br/>NN only"]
+    Overfit --> Early["Early Stopping"]
+```
+
 ## TL;DR
 
 L1 regularization (Lasso) forces some weights to exactly zero, L2 (Ridge) shrinks all weights toward zero but never eliminates them. Both trade a controlled increase in bias for a larger reduction in variance — the core mechanism for improving generalization. Elastic Net combines both strategies, handling cases L1 alone struggles with.

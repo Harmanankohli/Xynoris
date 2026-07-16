@@ -9,6 +9,20 @@ last_reviewed: 2026-07
 
 # Cross-Validation
 
+## CV Methods
+
+```mermaid
+flowchart LR
+    Data["Training Data"] --> KFold["K-Fold CV"]
+    Data --> Strat["Stratified CV"]
+    Data --> Time["Time-Series CV"]
+    Data --> Nested["Nested CV"]
+    KFold --> Estimate["Generalization Estimate"]
+    Strat --> Estimate
+    Time --> Estimate
+    Nested --> Estimate
+```
+
 ## TL;DR
 
 Cross-validation is the standard technique for estimating how well a model generalizes to unseen data by systematically partitioning your dataset into training and validation folds. K-fold CV is the most common variant, but stratified, leave-one-out, and time-series CV each serve specific data scenarios.

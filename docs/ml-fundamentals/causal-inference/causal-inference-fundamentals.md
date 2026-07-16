@@ -9,6 +9,21 @@ last_reviewed: 2026-07
 
 # Causal Inference Fundamentals
 
+## Causal vs Correlation
+
+```mermaid
+flowchart LR
+    subgraph Observed["Observed Data"]
+        X["Feature X"] --> Y["Outcome Y"]
+        C["Confounder C"] --> X
+        C --> Y
+    end
+    subgraph Causal["What We Want"]
+        X2["Intervention X"] --> Y2["Outcome Y"]
+    end
+    Observed -- "Confounded" --> Causal
+```
+
 ## TL;DR
 
 Correlation doesn't imply causation — and in ML systems, confusing the two leads to wrong decisions. If users who engage with a feature churn less, should you push that feature to everyone? Maybe not — heavy users both engage with features *and* churn less, and the feature might have zero causal effect. Causal inference provides the tools to estimate causal effects from observational data through the potential outcomes framework, which defines a causal effect as the difference between what happened and what would have happened. Propensity score methods, difference-in-differences, instrumental variables, and regression discontinuity are the workhorses for estimating causal effects when you can't run experiments. DAGs (directed acyclic graphs) formalize confounders, colliders, and mediators.
