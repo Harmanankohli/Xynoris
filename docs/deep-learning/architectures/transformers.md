@@ -406,6 +406,124 @@ Contrast this with an RNN, where information from position 1 must pass through e
 
 <div class="topic-nav" data-graph='{"current":{"id":"transformers","label":"Transformers","url":"./"},"next":[{"id":"attention-mechanisms","label":"Attention Mechanisms","url":"attention-mechanisms.md","desc":"Types of attention with matrix dimension walkthroughs"},{"id":"attention-variants","label":"Attention Variants","url":"../../genai/llm-internals/attention-variants.md","desc":"MHA, MQA, GQA, Flash Attention"},{"id":"llm-internals","label":"LLM Internals","url":"../../genai/llm-internals/index.md","desc":"KV-cache, decoding, MoE, context windows"}],"related":[{"id":"rnns","label":"RNNs/LSTMs/GRUs","url":"rnns-lstms-grus.md","desc":"Predecessor architectures"},{"id":"cnns","label":"CNNs","url":"cnns.md","desc":"Vision Transformers (ViT)"},{"id":"distributed-training","label":"Distributed Training","url":"../training-practices/distributed-training.md","desc":"Model parallelism for large Transformers"},{"id":"ssm","label":"State Space Models","url":"state-space-models.md","desc":"Linear attention alternative, O(n) scaling"}]}'></div>
 
+## Walkthrough
+
+???+ example "Step 1: Setup — single attention head"
+    
+    Sequence length **n = 4** tokens, embedding dimension **d = 8**, single head.
+    
+    Input $X \in \mathbb{R}^{4 \times 8}$.
+    
+    $$X = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\ 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 \end{bmatrix}$$
+    
+    Weight matrices $W_Q, W_K, W_V \in \mathbb{R}^{8 \times 8}$ initialized as identity.
+
+??? example "Step 2: Compute Q, K, V matrices"
+    
+    $$Q = X W_Q = X, \quad K = X W_K = X, \quad V = X W_V = X$$
+    
+    Attention scores: $S = \frac{Q K^T}{\sqrt{d_k}} = \frac{X X^T}{\sqrt{8}}$
+    
+    $$X X^T = \begin{bmatrix} 4 & 0 & 4 & 0 \\ 0 & 4 & 2 & 2 \\ 4 & 2 & 4 & 2 \\ 0 & 2 & 2 & 4 \end{bmatrix}, \quad S = \frac{1}{2.828} X X^T = \begin{bmatrix} 1.41 & 0 & 1.41 & 0 \\ 0 & 1.41 & 0.71 & 0.71 \\ 1.41 & 0.71 & 1.41 & 0.71 \\ 0 & 0.71 & 0.71 & 1.41 \end{bmatrix}$$
+
+??? example "Step 3: Softmax attention weights"
+    
+    Row-wise softmax: $A_{ij} = \frac{\exp(S_{ij})}{\sum_k \exp(S_{ik})}$
+    
+    Row 1: $\exp([1.41, 0, 1.41, 0]) = [4.10, 1.0, 4.10, 1.0]$, sum = 10.20
+    $A_{1,:} = [0.402, 0.098, 0.402, 0.098]$
+    
+    Full attention matrix:
+    $$A = \begin{bmatrix} 0.402 & 0.098 & 0.402 & 0.098 \\ 0.109 & 0.391 & 0.195 & 0.305 \\ 0.302 & 0.151 & 0.302 & 0.245 \\ 0.098 & 0.195 & 0.195 & 0.512 \end{bmatrix}$$
+    
+    Token 1 attends mostly to itself and token 3 (weights 0.402 each).
+
+??? example "Step 4: Multi-head attention (2 heads)"
+    
+    Split $d=8$ into 2 heads of $d_k=4$ each.
+    
+    Head 1 processes first 4 dimensions, Head 2 processes last 4 dimensions.
+    
+    Head 1 attention output: $Z_1 = A^{(1)} V^{(1)} \in \mathbb{R}^{4 \times 4}$
+    
+    Concatenate heads: $Z = [Z_1, Z_2] \in \mathbb{R}^{4 \times 8}$
+    Project with $W_O \in \mathbb{R}^{8 \times 8}$: $\text{Output} = Z W_O$
+    
+    Multi-head allows each head to specialize (e.g., Head 1 on semantics, Head 2 on position).
+
+??? example "Step 5: Full encoder block dimensions"
+    
+    Through one encoder block: $\mathbb{R}^{4 \times 8} \to \mathbb{R}^{4 \times 8}$ (residual connections preserve shape).
+    
+    | Component | Input Shape | Output Shape | Parameters |
+    |-----------|-------------|--------------|------------|
+    | MHA ($h=2$) | $4\times8$ | $4\times8$ | $3 \times 8 \times 8 + 8 \times 8 = 256$ |
+    | Add & Norm | $4\times8$ | $4\times8$ | $2 \times 8 = 16$ |
+    | FFN (8→32→8) | $4\times8$ | $4\times8$ | $8\times32 + 32 + 32\times8 + 8 = 552$ |
+    | Add & Norm | $4\times8$ | $4\times8$ | 16 |
+    
+    Total: **840 parameters** per encoder block. A 12-layer encoder (BERT-base): $12 \times 840 = 10,080$ per dimension group.
+
+
+## Walkthrough
+
+???+ example "Step 1: Setup — single attention head"
+    
+    Sequence length **n = 4** tokens, embedding dimension **d = 8**, single head.
+    
+    Input $X \in \mathbb{R}^{4 \times 8}$.
+    
+    $$X = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\ 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 \end{bmatrix}$$
+    
+    Weight matrices $W_Q, W_K, W_V \in \mathbb{R}^{8 \times 8}$ initialized as identity.
+
+??? example "Step 2: Compute Q, K, V matrices"
+    
+    $$Q = X W_Q = X, \quad K = X W_K = X, \quad V = X W_V = X$$
+    
+    Attention scores: $S = \frac{Q K^T}{\sqrt{d_k}} = \frac{X X^T}{\sqrt{8}}$
+    
+    $$X X^T = \begin{bmatrix} 4 & 0 & 4 & 0 \\ 0 & 4 & 2 & 2 \\ 4 & 2 & 4 & 2 \\ 0 & 2 & 2 & 4 \end{bmatrix}, \quad S = \frac{1}{2.828} X X^T = \begin{bmatrix} 1.41 & 0 & 1.41 & 0 \\ 0 & 1.41 & 0.71 & 0.71 \\ 1.41 & 0.71 & 1.41 & 0.71 \\ 0 & 0.71 & 0.71 & 1.41 \end{bmatrix}$$
+
+??? example "Step 3: Softmax attention weights"
+    
+    Row-wise softmax: $A_{ij} = \frac{\exp(S_{ij})}{\sum_k \exp(S_{ik})}$
+    
+    Row 1: $\exp([1.41, 0, 1.41, 0]) = [4.10, 1.0, 4.10, 1.0]$, sum = 10.20
+    $A_{1,:} = [0.402, 0.098, 0.402, 0.098]$
+    
+    Full attention matrix:
+    $$A = \begin{bmatrix} 0.402 & 0.098 & 0.402 & 0.098 \\ 0.109 & 0.391 & 0.195 & 0.305 \\ 0.302 & 0.151 & 0.302 & 0.245 \\ 0.098 & 0.195 & 0.195 & 0.512 \end{bmatrix}$$
+    
+    Token 1 attends mostly to itself and token 3 (weights 0.402 each).
+
+??? example "Step 4: Multi-head attention (2 heads)"
+    
+    Split $d=8$ into 2 heads of $d_k=4$ each.
+    
+    Head 1 processes first 4 dimensions, Head 2 processes last 4 dimensions.
+    
+    Head 1 attention output: $Z_1 = A^{(1)} V^{(1)} \in \mathbb{R}^{4 \times 4}$
+    
+    Concatenate heads: $Z = [Z_1, Z_2] \in \mathbb{R}^{4 \times 8}$
+    Project with $W_O \in \mathbb{R}^{8 \times 8}$: $\text{Output} = Z W_O$
+    
+    Multi-head allows each head to specialize (e.g., Head 1 on semantics, Head 2 on position).
+
+??? example "Step 5: Full encoder block dimensions"
+    
+    Through one encoder block: $\mathbb{R}^{4 \times 8} \to \mathbb{R}^{4 \times 8}$ (residual connections preserve shape).
+    
+    | Component | Input Shape | Output Shape | Parameters |
+    |-----------|-------------|--------------|------------|
+    | MHA ($h=2$) | $4\times8$ | $4\times8$ | $3 \times 8 \times 8 + 8 \times 8 = 256$ |
+    | Add & Norm | $4\times8$ | $4\times8$ | $2 \times 8 = 16$ |
+    | FFN (8→32→8) | $4\times8$ | $4\times8$ | $8\times32 + 32 + 32\times8 + 8 = 552$ |
+    | Add & Norm | $4\times8$ | $4\times8$ | 16 |
+    
+    Total: **840 parameters** per encoder block. A 12-layer encoder (BERT-base): $12 \times 840 = 10,080$ per dimension group.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why is the dot-product attention scaled by √d_k?", "options": ["To reduce memory usage during computation", "To prevent softmax from saturating due to large dot-product magnitudes", "To normalize the output values to the range [0,1]", "To make the attention weights sum to 1"], "correct": 1, "explanation": "Without scaling, when d_k is large, the dot products grow in magnitude, pushing softmax into regions with extremely small gradients. Dividing by √d_k keeps the variance of the dot products at approximately 1, ensuring useful gradient flow during training."}, {"question": "What is the time complexity of self-attention with respect to sequence length n?", "options": ["O(n)", "O(n log n)", "O(n²·d)", "O(n·d²)"], "correct": 2, "explanation": "Self-attention computes QK^T, which is an (n×d) @ (d×n) matrix multiplication producing an n×n attention matrix. This makes it O(n²·d) in time, quadratic in sequence length. This is the main bottleneck that motivates efficient attention variants."}, {"question": "In the Transformer decoder, what does the causal mask do?", "options": ["Prevents the model from attending to padding tokens", "Sets attention scores to -∞ for future positions so they get zero weight after softmax", "Removes the positional encoding from future tokens", "Drops out attention connections randomly during training"], "correct": 1, "explanation": "The causal mask adds -∞ to attention scores where i < j (future positions). After softmax, these positions receive zero weight, preventing information leakage during autoregressive generation. This ensures each token can only attend to itself and previous tokens."}, {"question": "What is the purpose of the KV-cache during Transformer inference?", "options": ["It stores the loss gradients from previous tokens for faster backpropagation", "It caches previously computed keys and values so each new token only computes its own Q, K, V", "It compresses the attention matrix to reduce memory usage", "It stores the positional encodings to avoid recomputation"], "correct": 1, "explanation": "During autoregressive generation, re-computing keys and values for all previous tokens at each step is wasteful. The KV-cache stores previously computed K and V tensors, reducing per-token inference from O(n²) to O(n) by avoiding redundant computation."}, {"question": "What is the difference between pre-norm and post-norm Transformers?", "options": ["Pre-norm applies LayerNorm before the sub-layer input; post-norm applies it after the residual connection", "Pre-norm uses BatchNorm instead of LayerNorm", "Pre-norm removes residual connections entirely", "There is no meaningful difference between the two"], "correct": 0, "explanation": "Post-norm (original Transformer) computes LayerNorm(x + SubLayer(x)), while pre-norm computes x + SubLayer(LayerNorm(x)). Pre-norm stabilizes training for very deep models because gradients flow directly through the residual path without passing through LayerNorm first."}]'></div>

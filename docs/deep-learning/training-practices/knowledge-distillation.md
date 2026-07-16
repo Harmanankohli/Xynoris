@@ -338,6 +338,118 @@ for epoch in range(5):
 - Explore [Transfer Learning](transfer-learning.md)
 - See [Serving Frameworks](../../genai/inference-optimization/serving-frameworks.md)
 
+## Walkthrough
+
+???+ example "Step 1: Teacher and student setup"
+    
+    Teacher: ResNet-152 (60.2M params, 78.5% top-1 accuracy on ImageNet).
+    Student: ResNet-18 (11.7M params, 69.8% baseline accuracy).
+    
+    Goal: distill teacher's knowledge into student to close the gap.
+    
+    Temperature $T = 4$, loss weight $\alpha = 0.3$ (0.3× CE on hard labels + 0.7× KL on soft labels).
+    
+    Dataset: 100,000 ImageNet validation samples for distillation (no ground truth needed for soft labels).
+
+??? example "Step 2: Forward pass with temperature"
+    
+    For a single image of a golden retriever, teacher outputs logits $\mathbf{z}_t$:
+    ```
+    golden retriever: 8.2,  labrador: 5.3,  poodle: 4.1,
+    car tire: -1.2,  tennis ball: 0.5, ... (1000 classes)
+    ```
+    
+    Softened probabilities at $T=4$:
+    $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
+    
+    Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$
+    
+    At $T=1$ (hard): Golden retriever = 0.89, Lab = 0.08, Poodle = 0.02 — almost no dark knowledge.
+    At $T=4$: "dog-likeness" is revealed — labrador is more dog-like than car tire.
+
+??? example "Step 3: KL divergence loss"
+    
+    Student logits for same image: $\mathbf{z}_s = [5.1, 3.2, 2.8, -0.5, ...]$
+    
+    Softened student probs at $T=4$: $p_s = [0.41, 0.18, 0.14, 0.008, ...]$
+    
+    KL divergence: $\mathcal{L}_{KL} = \sum_i p_t^{(i)} \log\frac{p_t^{(i)}}{p_s^{(i)}}$
+    
+    For dog classes: $0.52 \times \log(0.52/0.41) + 0.21 \times \log(0.21/0.18) + 0.11 \times \log(0.11/0.14) + \dots = 0.042$
+    
+    Total loss with $T^2$ scaling: $\mathcal{L} = 0.3 \times \mathcal{L}_{CE} + 0.7 \times 4^2 \times 0.042$
+
+??? example "Step 4: Training progress"
+    
+    After distillation over 50 epochs:
+    
+    | Epoch | Student Accuracy | KL Loss | CE Loss | Gap to Teacher |
+    |-------|-----------------|---------|---------|----------------|
+    | 0 | 69.8% | 0.210 | 2.31 | 8.7% |
+    | 10 | 72.1% | 0.085 | 1.82 | 6.4% |
+    | 25 | 74.6% | 0.042 | 1.51 | 3.9% |
+    | 50 | 75.8% | 0.028 | 1.34 | 2.7% |
+    
+    Final student: **75.8%** (vs 69.8% baseline) — closes **69%** of the accuracy gap.
+    Student inference: **5.1× faster** than teacher with **5.1× fewer parameters**.
+
+
+## Walkthrough
+
+???+ example "Step 1: Teacher and student setup"
+    
+    Teacher: ResNet-152 (60.2M params, 78.5% top-1 accuracy on ImageNet).
+    Student: ResNet-18 (11.7M params, 69.8% baseline accuracy).
+    
+    Goal: distill teacher's knowledge into student to close the gap.
+    
+    Temperature $T = 4$, loss weight $\alpha = 0.3$ (0.3× CE on hard labels + 0.7× KL on soft labels).
+    
+    Dataset: 100,000 ImageNet validation samples for distillation (no ground truth needed for soft labels).
+
+??? example "Step 2: Forward pass with temperature"
+    
+    For a single image of a golden retriever, teacher outputs logits $\mathbf{z}_t$:
+    ```
+    golden retriever: 8.2,  labrador: 5.3,  poodle: 4.1,
+    car tire: -1.2,  tennis ball: 0.5, ... (1000 classes)
+    ```
+    
+    Softened probabilities at $T=4$:
+    $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
+    
+    Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$
+    
+    At $T=1$ (hard): Golden retriever = 0.89, Lab = 0.08, Poodle = 0.02 — almost no dark knowledge.
+    At $T=4$: "dog-likeness" is revealed — labrador is more dog-like than car tire.
+
+??? example "Step 3: KL divergence loss"
+    
+    Student logits for same image: $\mathbf{z}_s = [5.1, 3.2, 2.8, -0.5, ...]$
+    
+    Softened student probs at $T=4$: $p_s = [0.41, 0.18, 0.14, 0.008, ...]$
+    
+    KL divergence: $\mathcal{L}_{KL} = \sum_i p_t^{(i)} \log\frac{p_t^{(i)}}{p_s^{(i)}}$
+    
+    For dog classes: $0.52 \times \log(0.52/0.41) + 0.21 \times \log(0.21/0.18) + 0.11 \times \log(0.11/0.14) + \dots = 0.042$
+    
+    Total loss with $T^2$ scaling: $\mathcal{L} = 0.3 \times \mathcal{L}_{CE} + 0.7 \times 4^2 \times 0.042$
+
+??? example "Step 4: Training progress"
+    
+    After distillation over 50 epochs:
+    
+    | Epoch | Student Accuracy | KL Loss | CE Loss | Gap to Teacher |
+    |-------|-----------------|---------|---------|----------------|
+    | 0 | 69.8% | 0.210 | 2.31 | 8.7% |
+    | 10 | 72.1% | 0.085 | 1.82 | 6.4% |
+    | 25 | 74.6% | 0.042 | 1.51 | 3.9% |
+    | 50 | 75.8% | 0.028 | 1.34 | 2.7% |
+    
+    Final student: **75.8%** (vs 69.8% baseline) — closes **69%** of the accuracy gap.
+    Student inference: **5.1× faster** than teacher with **5.1× fewer parameters**.
+
+
 ## Knowledge Check
 
 ??? question "Why does the teacher's soft output contain more information than hard labels?"

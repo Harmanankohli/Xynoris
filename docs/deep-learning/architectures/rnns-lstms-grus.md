@@ -342,6 +342,112 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 - Explore [State Space Models](state-space-models.md)
 - See also: [Context Windows & Long Sequences](../../genai/llm-internals/context-windows.md)
 
+## Walkthrough
+
+???+ example "Step 1: Unrolled RNN — 3 timesteps"
+    
+    Input sequence: **3 timesteps**, each with **2 features**: $\mathbf{x}_1 = [0.5, -0.2]$, $\mathbf{x}_2 = [0.3, 0.8]$, $\mathbf{x}_3 = [-0.1, 0.4]$.
+    
+    Hidden state size **h = 3**. Initial hidden $\mathbf{h}_0 = [0, 0, 0]$.
+    
+    Recurrence: $\mathbf{h}_t = \tanh(W_{hh} \mathbf{h}_{t-1} + W_{xh} \mathbf{x}_t + \mathbf{b}_h)$
+    
+    Weight matrices:
+    $$W_{xh} = \begin{bmatrix} 0.5 & -0.2 \\ -0.3 & 0.4 \\ 0.1 & 0.6 \end{bmatrix}, \quad W_{hh} = \begin{bmatrix} 0.2 & -0.1 & 0.3 \\ 0.4 & 0.1 & -0.2 \\ -0.3 & 0.5 & 0.2 \end{bmatrix}, \quad \mathbf{b}_h = [0.1, -0.1, 0.0]$$
+
+??? example "Step 2: Timestep 1 computation"
+    
+    $$W_{xh}\mathbf{x}_1 = [0.5\times0.5 + (-0.2)\times(-0.2), (-0.3)\times0.5 + 0.4\times(-0.2), 0.1\times0.5 + 0.6\times(-0.2)] = [0.29, -0.23, -0.07]$$
+    $$W_{hh}\mathbf{h}_0 = [0, 0, 0]$$
+    $$\mathbf{z}_1 = [0.29, -0.23, -0.07] + [0,0,0] + [0.1, -0.1, 0.0] = [0.39, -0.33, -0.07]$$
+    $$\mathbf{h}_1 = \tanh([0.39, -0.33, -0.07]) = [0.371, -0.319, -0.070]$$
+    
+    Output: $\mathbf{y}_1 = \text{softmax}(W_{hy}\mathbf{h}_1 + \mathbf{b}_y)$
+
+??? example "Step 3: Timesteps 2 and 3"
+    
+    Timestep 2: $\mathbf{h}_2 = \tanh(W_{hh}\mathbf{h}_1 + W_{xh}\mathbf{x}_2 + \mathbf{b}_h)$
+    $$W_{hh}\mathbf{h}_1 = [0.2\times0.371 + (-0.1)\times(-0.319) + 0.3\times(-0.070), ...] = [0.083, 0.172, -0.239]$$
+    $$W_{xh}\mathbf{x}_2 = [0.5\times0.3 + (-0.2)\times0.8, -0.3\times0.3 + 0.4\times0.8, 0.1\times0.3 + 0.6\times0.8] = [-0.01, 0.23, 0.51]$$
+    $$\mathbf{h}_2 = \tanh([0.083-0.01+0.1, 0.172+0.23-0.1, -0.239+0.51+0.0]) = [0.172, 0.291, 0.265]$$
+    
+    Timestep 3: $\mathbf{h}_3 = [-0.161, 0.256, 0.569]$ (computed similarly).
+
+??? example "Step 4: Vanishing gradient — same RNN, longer sequence"
+    
+    Extend to **10 timesteps** with same weights. Compute gradient flow:
+    $\frac{\partial \mathcal{L}}{\partial \mathbf{h}_1}$ involves $\prod_{t=2}^{10} \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}}$
+    
+    $$\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} = \text{diag}(1 - \tanh^2(\mathbf{z}_t)) \cdot W_{hh}$$
+    
+    Spectral radius of $W_{hh}$: $\rho(W_{hh}) = 0.72 < 1$ → gradient norm shrinks by $0.72^{9} \approx 0.05$× over 9 steps.
+    
+    By step 1, gradient is only **5%** of its original magnitude — hard to learn long-range dependencies.
+
+??? example "Step 5: LSTM cell state saves the day"
+    
+    LSTM forget gate $f_t = \sigma(W_f [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f)$
+    
+    Cell state update: $\mathbf{c}_t = f_t \odot \mathbf{c}_{t-1} + i_t \odot \tilde{\mathbf{c}}_t$
+    
+    When $f_t \approx 0.95$, gradient flows through cell state with $0.95^{9} \approx 0.63$× multiplier — **much better than 0.05×**.
+    
+    LSTM parameter count: $4 \times (h^2 + dh + h)$ vs RNN's $h^2 + dh + h$ — 4× more parameters but 12× better gradient retention.
+
+
+## Walkthrough
+
+???+ example "Step 1: Unrolled RNN — 3 timesteps"
+    
+    Input sequence: **3 timesteps**, each with **2 features**: $\mathbf{x}_1 = [0.5, -0.2]$, $\mathbf{x}_2 = [0.3, 0.8]$, $\mathbf{x}_3 = [-0.1, 0.4]$.
+    
+    Hidden state size **h = 3**. Initial hidden $\mathbf{h}_0 = [0, 0, 0]$.
+    
+    Recurrence: $\mathbf{h}_t = \tanh(W_{hh} \mathbf{h}_{t-1} + W_{xh} \mathbf{x}_t + \mathbf{b}_h)$
+    
+    Weight matrices:
+    $$W_{xh} = \begin{bmatrix} 0.5 & -0.2 \\ -0.3 & 0.4 \\ 0.1 & 0.6 \end{bmatrix}, \quad W_{hh} = \begin{bmatrix} 0.2 & -0.1 & 0.3 \\ 0.4 & 0.1 & -0.2 \\ -0.3 & 0.5 & 0.2 \end{bmatrix}, \quad \mathbf{b}_h = [0.1, -0.1, 0.0]$$
+
+??? example "Step 2: Timestep 1 computation"
+    
+    $$W_{xh}\mathbf{x}_1 = [0.5\times0.5 + (-0.2)\times(-0.2), (-0.3)\times0.5 + 0.4\times(-0.2), 0.1\times0.5 + 0.6\times(-0.2)] = [0.29, -0.23, -0.07]$$
+    $$W_{hh}\mathbf{h}_0 = [0, 0, 0]$$
+    $$\mathbf{z}_1 = [0.29, -0.23, -0.07] + [0,0,0] + [0.1, -0.1, 0.0] = [0.39, -0.33, -0.07]$$
+    $$\mathbf{h}_1 = \tanh([0.39, -0.33, -0.07]) = [0.371, -0.319, -0.070]$$
+    
+    Output: $\mathbf{y}_1 = \text{softmax}(W_{hy}\mathbf{h}_1 + \mathbf{b}_y)$
+
+??? example "Step 3: Timesteps 2 and 3"
+    
+    Timestep 2: $\mathbf{h}_2 = \tanh(W_{hh}\mathbf{h}_1 + W_{xh}\mathbf{x}_2 + \mathbf{b}_h)$
+    $$W_{hh}\mathbf{h}_1 = [0.2\times0.371 + (-0.1)\times(-0.319) + 0.3\times(-0.070), ...] = [0.083, 0.172, -0.239]$$
+    $$W_{xh}\mathbf{x}_2 = [0.5\times0.3 + (-0.2)\times0.8, -0.3\times0.3 + 0.4\times0.8, 0.1\times0.3 + 0.6\times0.8] = [-0.01, 0.23, 0.51]$$
+    $$\mathbf{h}_2 = \tanh([0.083-0.01+0.1, 0.172+0.23-0.1, -0.239+0.51+0.0]) = [0.172, 0.291, 0.265]$$
+    
+    Timestep 3: $\mathbf{h}_3 = [-0.161, 0.256, 0.569]$ (computed similarly).
+
+??? example "Step 4: Vanishing gradient — same RNN, longer sequence"
+    
+    Extend to **10 timesteps** with same weights. Compute gradient flow:
+    $\frac{\partial \mathcal{L}}{\partial \mathbf{h}_1}$ involves $\prod_{t=2}^{10} \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}}$
+    
+    $$\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} = \text{diag}(1 - \tanh^2(\mathbf{z}_t)) \cdot W_{hh}$$
+    
+    Spectral radius of $W_{hh}$: $\rho(W_{hh}) = 0.72 < 1$ → gradient norm shrinks by $0.72^{9} \approx 0.05$× over 9 steps.
+    
+    By step 1, gradient is only **5%** of its original magnitude — hard to learn long-range dependencies.
+
+??? example "Step 5: LSTM cell state saves the day"
+    
+    LSTM forget gate $f_t = \sigma(W_f [\mathbf{h}_{t-1}, \mathbf{x}_t] + \mathbf{b}_f)$
+    
+    Cell state update: $\mathbf{c}_t = f_t \odot \mathbf{c}_{t-1} + i_t \odot \tilde{\mathbf{c}}_t$
+    
+    When $f_t \approx 0.95$, gradient flows through cell state with $0.95^{9} \approx 0.63$× multiplier — **much better than 0.05×**.
+    
+    LSTM parameter count: $4 \times (h^2 + dh + h)$ vs RNN's $h^2 + dh + h$ — 4× more parameters but 12× better gradient retention.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why does the LSTM cell state solve the vanishing gradient problem that plagues vanilla RNNs?", "options": ["The cell state uses a larger hidden dimension than the hidden state, providing more capacity", "The cell state update is additive (C_t = f_t * C_{t-1} + i_t * C_tilde), so gradients flow through a multiplicative gate rather than repeated matrix multiplication", "The cell state is normalized after each time step, preventing gradient decay", "The cell state bypasses the activation function entirely, using only linear transformations"], "correct": 1, "explanation": "In vanilla RNNs, gradients are multiplied by W_hh at each time step, causing exponential decay or growth. The LSTM cell state uses an additive update controlled by the forget gate. When f_t ≈ 1, gradients flow through this path with near-constant magnitude, enabling learning over hundreds of time steps."}, {"question": "What is the key architectural difference between the GRU and LSTM that reduces parameter count?", "options": ["GRU uses only two gates instead of three, and merges the cell state and hidden state into a single state", "GRU replaces sigmoid gates with ReLU gates, requiring fewer parameters", "GRU removes the recurrent connection entirely, using only feedforward computation", "GRU shares weights across all time steps while LSTM uses separate weights per step"], "correct": 1, "explanation": "The GRU uses two gates (reset and update) versus LSTM&#39;s three (forget, input, output), and it eliminates the separate cell state by merging it with the hidden state. This results in 3 linear layers instead of 4, reducing the parameter count from 4(h²+dh+h) to 3(h²+dh+h)."}, {"question": "Why can&#39;t a bidirectional RNN be used for autoregressive next-token prediction?", "options": ["Bidirectional RNNs have too many parameters to train efficiently", "The backward pass interferes with the forward pass, causing gradient conflicts", "At inference time, the model would need access to future tokens that are not yet generated", "Bidirectional RNNs can only process fixed-length sequences, not variable-length ones"], "correct": 1, "explanation": "Next-token prediction requires that the model&#39;s output at position t depends only on tokens 1 through t (the causal property). A bidirectional RNN processes the sequence from both directions, so its representation at position t incorporates information from future positions t+1, t+2, etc. This is valid for tasks like NER where the full sequence is available, but not for generation."}, {"question": "What does initializing the forget gate bias to a positive value (e.g., 1 or 2) achieve in LSTM training?", "options": ["It increases the learning rate for the forget gate specifically", "It makes the network start by remembering everything, then gradually learn what to forget, stabilizing early training", "It forces the forget gate to always output 1, preventing any information loss", "It reduces the effective number of parameters by fixing one gate&#39;s behavior"], "correct": 1, "explanation": "With a zero-initialized forget gate, the network starts by forgetting everything (f ≈ 0.5 from sigmoid(0)), which destroys gradient flow through the cell state early in training. Setting the bias to a positive value makes f ≈ sigmoid(1) ≈ 0.73 or sigmoid(2) ≈ 0.88, so information persists initially and the network can learn gradually what to forget."}, {"question": "Why did Transformers largely replace RNNs for sequence modeling tasks?", "options": ["Transformers use fewer parameters than RNNs for the same task", "Transformers can process all positions in parallel via self-attention, eliminating the sequential computation bottleneck that makes RNNs slow to train on long sequences", "Transformers do not require gradient computation, making them more memory-efficient", "Transformers can handle variable-length sequences while RNNs require fixed-length inputs"], "correct": 1, "explanation": "RNNs process sequences one step at a time, making them inherently sequential and slow to parallelize on GPUs. Transformers use self-attention to compute relationships between all positions simultaneously, enabling full parallelization during training. While RNNs have advantages for streaming and causal inference, Transformers dominate in training efficiency and capturing long-range dependencies."}]'></div>

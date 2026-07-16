@@ -721,6 +721,106 @@ if __name__ == "__main__":
 - Explore [Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)
 - See [Bayesian Methods in ML](../../ml-fundamentals/supervised-learning/naive-bayes.md)
 
+## Walkthrough
+
+???+ example "Step 1: Beta-Binomial — coin flipping"
+    
+    Coin flip with unknown bias $\theta$ (probability of heads).
+    Prior: $\theta \sim \text{Beta}(2, 2)$ — weakly informed, peaked at 0.5.
+    
+    Prior mean: $E[\theta] = \frac{2}{2+2} = 0.50$, prior variance: $\frac{2 \times 2}{(2+2)^2(2+2+1)} = 0.05$
+    
+    Likelihood: $y \sim \text{Binomial}(n, \theta)$.
+
+??? example "Step 2: Observe data and update"
+    
+    Flip the coin **n = 20** times, observe **k = 14** heads.
+    
+    Posterior: $\theta \mid y \sim \text{Beta}(\alpha_0 + k, \beta_0 + n - k) = \text{Beta}(2 + 14, 2 + 6) = \text{Beta}(16, 8)$
+    
+    Posterior mean: $\frac{16}{16+8} = 0.667$ (between prior 0.50 and MLE 0.70)
+    Posterior variance: $\frac{16 \times 8}{(16+8)^2(16+8+1)} = 0.008$ — much more certain than prior.
+    
+    Credible interval (95%): $[0.472, 0.835]$ — using Beta quantiles.
+
+??? example "Step 3: Sequential updating"
+    
+    Flip the coin another **30 times**, observe **22 heads**.
+    
+    Update posterior: $\text{Beta}(16 + 22, 8 + 8) = \text{Beta}(38, 16)$
+    
+    New posterior mean: $\frac{38}{38+16} = 0.704$
+    
+    Sequential result matches batch result: $\text{Beta}(2+14+22, 2+6+8) = \text{Beta}(38, 16)$. ✓
+    
+    After 50 flips: posterior $\text{Beta}(38, 16)$, 95% CI = $[0.575, 0.817]$.
+    True bias $\theta = 0.65$ is within the credible interval.
+
+??? example "Step 4: Normal-Normal — temperature measurement"
+    
+    Measure room temperature with a noisy thermometer.
+    Prior: $\mu \sim \mathcal{N}(20, 4)$ (prior belief about Celsius temperature).
+    
+    Thermometer noise: $\sigma = 2$ (known).
+    Three measurements: $x = [21.3, 19.8, 22.1]$.
+    
+    Precision-weighted update:
+    $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
+    
+    Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
+    Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.
+
+
+## Walkthrough
+
+???+ example "Step 1: Beta-Binomial — coin flipping"
+    
+    Coin flip with unknown bias $\theta$ (probability of heads).
+    Prior: $\theta \sim \text{Beta}(2, 2)$ — weakly informed, peaked at 0.5.
+    
+    Prior mean: $E[\theta] = \frac{2}{2+2} = 0.50$, prior variance: $\frac{2 \times 2}{(2+2)^2(2+2+1)} = 0.05$
+    
+    Likelihood: $y \sim \text{Binomial}(n, \theta)$.
+
+??? example "Step 2: Observe data and update"
+    
+    Flip the coin **n = 20** times, observe **k = 14** heads.
+    
+    Posterior: $\theta \mid y \sim \text{Beta}(\alpha_0 + k, \beta_0 + n - k) = \text{Beta}(2 + 14, 2 + 6) = \text{Beta}(16, 8)$
+    
+    Posterior mean: $\frac{16}{16+8} = 0.667$ (between prior 0.50 and MLE 0.70)
+    Posterior variance: $\frac{16 \times 8}{(16+8)^2(16+8+1)} = 0.008$ — much more certain than prior.
+    
+    Credible interval (95%): $[0.472, 0.835]$ — using Beta quantiles.
+
+??? example "Step 3: Sequential updating"
+    
+    Flip the coin another **30 times**, observe **22 heads**.
+    
+    Update posterior: $\text{Beta}(16 + 22, 8 + 8) = \text{Beta}(38, 16)$
+    
+    New posterior mean: $\frac{38}{38+16} = 0.704$
+    
+    Sequential result matches batch result: $\text{Beta}(2+14+22, 2+6+8) = \text{Beta}(38, 16)$. ✓
+    
+    After 50 flips: posterior $\text{Beta}(38, 16)$, 95% CI = $[0.575, 0.817]$.
+    True bias $\theta = 0.65$ is within the credible interval.
+
+??? example "Step 4: Normal-Normal — temperature measurement"
+    
+    Measure room temperature with a noisy thermometer.
+    Prior: $\mu \sim \mathcal{N}(20, 4)$ (prior belief about Celsius temperature).
+    
+    Thermometer noise: $\sigma = 2$ (known).
+    Three measurements: $x = [21.3, 19.8, 22.1]$.
+    
+    Precision-weighted update:
+    $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
+    
+    Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
+    Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "In the Beta-Binomial conjugate model, if the prior is Beta(α, β) and you observe k successes in n trials, what is the posterior?", "options": ["Beta(k, n-k)", "Beta(α + k, β + n - k)", "Beta(α + n, β + k)", "Beta(αk, β(n-k))"], "correct": 1, "explanation": "The posterior is Beta(α + k, β + n - k). The posterior mean is a weighted average of the prior mean α/(α+β) and the MLE k/n, with weights determined by the prior strength (α+β) relative to the data size n."}, {"question": "What is the key difference between MAP estimation and full Bayesian inference?", "options": ["MAP uses priors while full Bayesian does not", "MAP produces a point estimate by maximizing the posterior, while full Bayesian retains the entire posterior distribution", "MAP is only applicable to conjugate models", "Full Bayesian inference always requires MCMC sampling"], "correct": 1, "explanation": "MAP collapses the posterior to a single point (argmax), discarding the shape of the distribution. Full Bayesian inference retains the entire posterior p(θ|D) and integrates over uncertainty when making predictions via the posterior predictive distribution."}, {"question": "Why does the VAE use the reparameterization trick?", "options": ["To reduce the number of parameters in the model", "To enable backpropagation through stochastic sampling nodes by making z a deterministic function of parameters", "To speed up convergence of the ELBO optimization", "To ensure the prior p(z) is always Gaussian"], "correct": 1, "explanation": "Standard gradients cannot flow through stochastic nodes. The reparameterization z = μ + σ ⊙ ε (where ε ~ N(0,I)) moves the randomness to ε, making z a deterministic function of the variational parameters φ, which enables gradient-based optimization via backpropagation."}, {"question": "In variational inference, what does maximizing the ELBO simultaneously achieve?", "options": ["Minimizes the KL divergence from the prior to the posterior", "Maximizes the reconstruction accuracy (data fit) while keeping the approximation close to the prior", "Directly computes the exact posterior distribution", "Eliminates the need for a decoder network"], "correct": 1, "explanation": "The ELBO = E_q[log p(D|θ)] - KL(q(θ) || p(θ)). The first term encourages the approximation to explain the data well (reconstruction), while the second term regularizes it to stay close to the prior. Maximizing ELBO tightens the lower bound on the log evidence."}, {"question": "What is the key property of the Gibbs sampling acceptance rate, and what requirement must be met?", "options": ["Acceptance rate is always below 50%; requires a good proposal distribution", "Acceptance rate is 100%; requires ability to sample from each full conditional distribution", "Acceptance rate varies; requires symmetric proposals", "Acceptance rate is 100%; requires the target to be Gaussian"], "correct": 1, "explanation": "Gibbs sampling is a special case of Metropolis-Hastings where each variable is sampled conditioned on all others, giving a 100% acceptance rate. The requirement is that you must be able to sample from each full conditional p(θ_j | θ_{-j}, D). No proposal distribution tuning is needed."}]'></div>

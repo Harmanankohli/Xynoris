@@ -271,6 +271,102 @@ The key insight is **weight sharing** — the same filter detects a vertical edg
 - Explore [Attention Mechanisms](attention-mechanisms.md)
 - See [Data Augmentation Techniques](../training-practices/data-augmentation.md)
 
+## Walkthrough
+
+???+ example "Step 1: Input and filter setup"
+    
+    Input: $5 \times 5$ grayscale image (1 channel).
+    
+    $$\text{Input} = \begin{bmatrix} 0 & 0 & 1 & 1 & 0 \\ 0 & 1 & 1 & 1 & 0 \\ 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$$
+    
+    Filter (kernel): $3 \times 3$ with vertical edge-detection weights.
+    $$W = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}, \quad b = 0$$
+
+??? example "Step 2: Convolution operation"
+    
+    Slide filter across input with **stride = 1**. Output size: $(5-3)/1 + 1 = 3$.
+    
+    Top-left position (row 0-2, col 0-2):
+    $$\sum_{i=0}^{2}\sum_{j=0}^{2} W_{ij} \cdot X_{ij} = (-1\cdot0)+(0\cdot0)+(1\cdot0)+(-1\cdot0)+(0\cdot1)+(1\cdot1)+(-1\cdot1)+(0\cdot1)+(1\cdot1) = 1$$
+    
+    Full feature map:
+    $$\text{Output} = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix}$$
+    
+    Positive values indicate left-to-right edge transitions.
+
+??? example "Step 3: Multiple filters and channels"
+    
+    **3 filters** ($C_{\text{out}} = 3$) to detect vertical edges, horizontal edges, and corners:
+    
+    $W_1$ (vertical): $[-1,0,1; -1,0,1; -1,0,1]$
+    $W_2$ (horizontal): $[-1,-1,-1; 0,0,0; 1,1,1]$
+    $W_3$ (corner): $[1,0,0; 0,0,0; 0,0,-1]$
+    
+    Output shape: $3 \times 3 \times 3$ (height $\times$ width $\times$ channels).
+    Parameters: $3 \times (3 \times 3) + 3 = 30$ (vs $5 \times 5 \times 3 = 75$ for fully connected — **60% fewer**).
+
+??? example "Step 4: Pooling and downsampling"
+    
+    Apply $2 \times 2$ max-pooling (stride 2) to vertical-edge feature map:
+    
+    $$\text{Before:} \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix} \to \text{After:} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$$
+    
+    Spatial size halves: $3 \times 3 \to 2 \times 2$. 4 parameters for entire pooling layer (vs 0 learnable params).
+    
+    Stacking: Conv(3×3, 3 filters) → ReLU → Pool(2×2) → Conv(3×3, 6 filters) → ReLU → Pool(2×2) → FC(10)
+    
+    Total parameters: $(3\times3\times3 + 3) + (3\times3\times6 + 6) + (6\times2\times2\times10 + 10) = 30 + 60 + 250 = 340$ parameters.
+    An equivalent MLP: $25 \times 120 + 120 \times 10 = 4,200$ parameters — **12.3× more**.
+
+
+## Walkthrough
+
+???+ example "Step 1: Input and filter setup"
+    
+    Input: $5 \times 5$ grayscale image (1 channel).
+    
+    $$\text{Input} = \begin{bmatrix} 0 & 0 & 1 & 1 & 0 \\ 0 & 1 & 1 & 1 & 0 \\ 1 & 1 & 1 & 1 & 1 \\ 0 & 1 & 1 & 1 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$$
+    
+    Filter (kernel): $3 \times 3$ with vertical edge-detection weights.
+    $$W = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}, \quad b = 0$$
+
+??? example "Step 2: Convolution operation"
+    
+    Slide filter across input with **stride = 1**. Output size: $(5-3)/1 + 1 = 3$.
+    
+    Top-left position (row 0-2, col 0-2):
+    $$\sum_{i=0}^{2}\sum_{j=0}^{2} W_{ij} \cdot X_{ij} = (-1\cdot0)+(0\cdot0)+(1\cdot0)+(-1\cdot0)+(0\cdot1)+(1\cdot1)+(-1\cdot1)+(0\cdot1)+(1\cdot1) = 1$$
+    
+    Full feature map:
+    $$\text{Output} = \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix}$$
+    
+    Positive values indicate left-to-right edge transitions.
+
+??? example "Step 3: Multiple filters and channels"
+    
+    **3 filters** ($C_{\text{out}} = 3$) to detect vertical edges, horizontal edges, and corners:
+    
+    $W_1$ (vertical): $[-1,0,1; -1,0,1; -1,0,1]$
+    $W_2$ (horizontal): $[-1,-1,-1; 0,0,0; 1,1,1]$
+    $W_3$ (corner): $[1,0,0; 0,0,0; 0,0,-1]$
+    
+    Output shape: $3 \times 3 \times 3$ (height $\times$ width $\times$ channels).
+    Parameters: $3 \times (3 \times 3) + 3 = 30$ (vs $5 \times 5 \times 3 = 75$ for fully connected — **60% fewer**).
+
+??? example "Step 4: Pooling and downsampling"
+    
+    Apply $2 \times 2$ max-pooling (stride 2) to vertical-edge feature map:
+    
+    $$\text{Before:} \begin{bmatrix} 1 & 2 & 1 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{bmatrix} \to \text{After:} \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$$
+    
+    Spatial size halves: $3 \times 3 \to 2 \times 2$. 4 parameters for entire pooling layer (vs 0 learnable params).
+    
+    Stacking: Conv(3×3, 3 filters) → ReLU → Pool(2×2) → Conv(3×3, 6 filters) → ReLU → Pool(2×2) → FC(10)
+    
+    Total parameters: $(3\times3\times3 + 3) + (3\times3\times6 + 6) + (6\times2\times2\times10 + 10) = 30 + 60 + 250 = 340$ parameters.
+    An equivalent MLP: $25 \times 120 + 120 \times 10 = 4,200$ parameters — **12.3× more**.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is weight sharing in CNNs and why does it matter?", "options": ["All layers share the same weights to reduce memory", "The same filter is applied at every spatial position, massively reducing parameters compared to fully connected networks and providing translation equivariance", "Weights are shared between the encoder and decoder", "Weight sharing means using the same learning rate for all parameters"], "correct": 1, "explanation": "Weight sharing means the same filter detects a pattern (e.g., a vertical edge) regardless of where it appears in the image. This reduces parameters from O(H·W·H·W) to O(k²), provides translation equivariance (a shifted input produces a shifted output), and acts as a strong regularization."}, {"question": "Why do modern architectures prefer stacking two 3×3 filters instead of using a single 5×5 filter?", "options": ["3×3 filters are faster to implement in CUDA", "Two 3×3 layers have the same receptive field as one 5×5 but with fewer parameters (18 vs 25 per channel pair) and additional non-linearity", "5×5 filters cause numerical instability", "3×3 filters can capture larger patterns than 5×5 filters"], "correct": 1, "explanation": "Two stacked 3×3 convolutions have a receptive field of 5×5 (each adds k-1=2), but use 2×9=18 parameters per channel pair instead of 25. They also add an extra non-linear activation between layers, increasing the network&#39;s expressive power."}, {"question": "What problem do skip connections in ResNets solve?", "options": ["They reduce the number of parameters in the network", "They solve the degradation problem by making it easy to learn identity mappings, allowing gradients to flow directly through the skip path", "They eliminate the need for batch normalization", "They make the network wider instead of deeper"], "correct": 1, "explanation": "Without skip connections, very deep networks suffer from degradation — adding layers hurts training performance, not just overfitting. Skip connections let the network learn F(x) = H(x) - x (the residual). If identity is optimal, F(x)=0 is easy to learn, and gradients flow unimpeded through the skip path."}, {"question": "What is the output size formula for a convolution with input height H, padding p, kernel k, and stride s?", "options": ["(H + p - k) / s", "⌊(H + 2p - k) / s⌋ + 1", "H / s + 1", "(H - k) × s + 2p"], "correct": 1, "explanation": "The output height is ⌊(H + 2p - k) / s⌋ + 1. The +2p accounts for padding on both sides, -k accounts for the kernel footprint, division by s gives the number of valid positions, and +1 accounts for the first position. This formula works for any combination of these hyperparameters."}, {"question": "What is a 1×1 convolution used for in CNN architectures?", "options": ["To detect edges in the input", "It acts as a per-pixel fully connected layer across channels, used for channel mixing and dimensionality reduction", "To reduce the spatial dimensions of the feature map", "To implement pooling operations"], "correct": 1, "explanation": "A 1×1 convolution computes a weighted sum across all input channels at each spatial location, acting as a per-pixel fully connected layer. It is used for channel mixing and dimensionality reduction in architectures like Inception (reducing channel count before expensive convolutions) and ResNet bottleneck blocks."}]'></div>
