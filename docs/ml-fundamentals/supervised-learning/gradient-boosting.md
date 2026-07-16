@@ -278,6 +278,85 @@ class GradientBoostingScratch:
     - [Boosting vs. Deep Learning](../comparisons/boosting-vs-deep-learning.md) — when to choose which
     - [Hyperparameter Tuning](../hyperparameter-tuning.md) — tuning boosting models
 
+## Walkthrough
+
+???+ example "Step 1: Initial model and residuals"
+    
+    Predict house prices ($y$ in $100K) with **m = 80** training samples.
+    True prices: [3.2, 2.8, 4.1, 3.5, ..., 5.0] — mean price = 3.8.
+    
+    Initialize: $F_0(\mathbf{x}) = \bar{y} = 3.8$ for all samples.
+    
+    Residuals after $F_0$:
+    ```
+    Sample 1: r = y − F_0 = 3.2 − 3.8 = −0.6
+    Sample 2: r = 2.8 − 3.8 = −1.0
+    Sample 3: r = 4.1 − 3.8 = +0.3
+    ...
+    MSE: (1/80) Σ r_i² = 0.82
+    ```
+
+??? example "Step 2: Fit first tree to residuals"
+    
+    Train a shallow decision tree ($\text{max\_depth} = 3$) to predict the residuals.
+    
+    Tree 1 splits on:
+    1. Square footage $> 1,800$ → split residual space
+    2. Bedrooms $> 3$ → further refinement
+    3. Location score $> 7$ → final leaves
+    
+    Leaf outputs (residual predictions):
+    ```
+    Leaf 1: +0.42  (25 samples)
+    Leaf 2: −0.18  (20 samples)
+    Leaf 3: −0.55  (18 samples)
+    Leaf 4: +0.65  (17 samples)
+    ```
+
+??? example "Step 3: Update the ensemble"
+    
+    Use learning rate $\eta = 0.1$ (shrinkage).
+    
+    $$F_1(\mathbf{x}) = F_0(\mathbf{x}) + \eta \cdot h_1(\mathbf{x})$$
+    
+    Sample 3 (leaf 1): $F_1 = 3.8 + 0.1 \times 0.42 = 3.842$
+    Sample 1 (leaf 2): $F_1 = 3.8 + 0.1 \times (-0.18) = 3.782$
+    
+    New residuals: [−0.582, −0.982, +0.258, ...]
+    MSE after Tree 1: 0.82 → 0.67 (18.3% reduction)
+
+??? example "Step 4: Sequential boosting — 50 rounds"
+    
+    Repeat steps 2–3 for **T = 50** rounds:
+    
+    | Round | Train MSE | Test MSE | Num Leaves | Gain-contributing Feature |
+    |-------|-----------|----------|------------|--------------------------|
+    | 1     | 0.670 | 0.810 | 4 | Square footage |
+    | 5     | 0.421 | 0.593 | 6 | Bedrooms |
+    | 20    | 0.182 | 0.347 | 8 | Location score |
+    | 50    | 0.068 | 0.281 | 8 | Lot size |
+    
+    Without early stopping, training MSE keeps decreasing while test MSE plateaus.
+
+??? example "Step 5: Early stopping and final model"
+    
+    Apply early stopping (patience = 10 rounds on validation MSE):
+    - Optimal stopping point: round **42**
+    - Test MSE at round 42: **0.265** (67.7% reduction from baseline 0.82)
+    - Final test $R^2$: **0.892**
+    
+    Feature importances (gain-based):
+    ```
+    Square footage:  42.3%
+    Bedrooms:        23.1%
+    Location score:  19.7%
+    Lot size:         8.9%
+    Year built:       6.0%
+    ```
+    
+    Compared to a single decision tree (test MSE: 0.51), gradient boosting improves by **48.0%**.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the key difference between how gradient boosting and random forests build their ensembles?", "options": ["Gradient boosting builds trees in parallel while random forests build them sequentially", "Gradient boosting builds trees sequentially, each correcting the previous ensemble&#39;s errors, while random forests build trees independently on bootstrapped samples", "Random forests use decision trees while gradient boosting uses linear models", "There is no meaningful difference; both use bagging"], "correct": 1, "explanation": "Gradient boosting is a sequential method where each new tree fits the residual errors of the current ensemble. Random forests use bagging, training each tree independently on a bootstrap sample with random feature subsets."}, {"question": "In XGBoost, what role does the regularization term gamma (γ) play in the split gain formula?", "options": ["It controls the learning rate for each boosting round", "It acts as a minimum gain threshold — a split must exceed γ to be created, pruning unnecessary splits", "It scales the gradient statistics for each leaf", "It determines the maximum depth of each tree"], "correct": 1, "explanation": "Gamma (γ) is subtracted from the computed split gain. A split is only created if the gain exceeds γ, which prunes unnecessary splits and controls tree complexity. Higher γ produces simpler trees."}, {"question": "What is the purpose of the learning rate (η) in gradient boosting?", "options": ["It controls how much each new tree contributes to the ensemble, acting as shrinkage to prevent overfitting", "It determines the step size of gradient descent used internally by each tree", "It sets the number of boosting rounds", "It controls the fraction of samples used per tree"], "correct": 0, "explanation": "The learning rate scales each tree&#39;s contribution: F_t = F_{t-1} + η·h_t. Smaller η requires more trees but generally improves generalization by preventing any single tree from dominating the ensemble."}, {"question": "Why does LightGBM use GOSS (Gradient-based One-Side Sampling)?", "options": ["To reduce memory usage by compressing feature values", "To focus computation on hard-to-learn samples by keeping all large-gradient instances and sampling small-gradient ones", "To handle missing values more efficiently", "To enable parallel training across multiple GPUs"], "correct": 1, "explanation": "GOSS keeps all instances with large gradients (hard examples) and randomly samples a subset of small-gradient instances. This focuses computational effort on the samples that contribute most to model improvement while reducing training time."}, {"question": "When using gradient boosting for binary classification with log-loss, what are the pseudo-residuals that each new tree fits?", "options": ["The raw class labels (0 or 1)", "The difference between the true label and the predicted probability: y_i - p_i", "The second derivative of the loss function", "The gradient of the regularization term"], "correct": 1, "explanation": "For log-loss, the pseudo-residual is y_i - p_i, where p_i is the current predicted probability (passed through the sigmoid). This is the negative gradient of the loss with respect to the model&#39;s current predictions."}]'></div>

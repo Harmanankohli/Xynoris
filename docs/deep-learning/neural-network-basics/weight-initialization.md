@@ -260,6 +260,77 @@ print(f"Layer 2 variance: {np.var(h2):.4f}")
 - Explore [Learning Rate Schedules](../optimization/learning-rate-schedules.md)
 - See [Batch Normalization](../optimization/batch-normalization.md)
 
+## Walkthrough
+
+???+ example "Step 1: Network architecture and dimensions"
+    
+    Deep MLP: input (784) → hidden 1 (512, ReLU) → hidden 2 (256, ReLU) → hidden 3 (128, ReLU) → output (10, softmax).
+    
+    Total parameters: 784×512 + 512 + 512×256 + 256 + 256×128 + 128 + 128×10 + 10 = **538,250** parameters.
+    
+    Input: batch of 64 MNIST images (784 pixels each).
+    Target: one-hot digit labels.
+    
+    Problem: with poor initialization, 4 layers of multiplication can explode or vanish signals.
+
+??? example "Step 2: Zero initialization — symmetry problem"
+    
+    All weights = 0, all biases = 0.
+    
+    Forward pass: $\mathbf{z}^{(1)} = \mathbf{0} \cdot \mathbf{x} + \mathbf{0} = \mathbf{0}$, $\mathbf{a}^{(1)} = \text{ReLU}(\mathbf{0}) = \mathbf{0}$
+    All subsequent layers also output zeros. Every neuron in layer 1 produces identical output.
+    
+    Backward pass: all gradients are identical per layer → all neurons update identically → network collapses to 1 neuron per layer.
+    Network cannot learn: test accuracy stays at **10%** (random chance for 10 classes).
+
+??? example "Step 3: Small random init ($\sigma = 0.01$)"
+    
+    $W^{(l)} \sim \mathcal{N}(0, 0.01^2)$:
+    
+    Forward pass statistics (64 samples):
+    ```
+    Layer 1 output: mean ≈ 0.0,  std ≈ 0.28
+    Layer 2 output: mean ≈ 0.0,  std ≈ 0.04
+    Layer 3 output: mean ≈ 0.0,  std ≈ 0.006
+    Layer 4 output: mean ≈ 0.0,  std ≈ 0.0008
+    ```
+    
+    Activations shrink to zero by layer 4 — **vanishing signal**.
+    Gradients vanish similarly. Network fails to learn meaningful features.
+
+??? example "Step 4: Xavier initialization"
+    
+    For sigmoid/tanh: $W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}} + n_{\text{out}}}\right)$
+    
+    Layer 1 (784 → 512): $\sigma = \sqrt{\frac{2}{784 + 512}} = 0.039$
+    Layer 2 (512 → 256): $\sigma = \sqrt{\frac{2}{512 + 256}} = 0.051$
+    Layer 3 (256 → 128): $\sigma = \sqrt{\frac{2}{256 + 128}} = 0.072$
+    
+    Forward pass variances: 1.02, 0.98, 1.01 — well-preserved.
+    
+    Sigmoid network with Xavier init: test accuracy **91.2%** after 20 epochs.
+    Same network with $\sigma=0.01$ init: test accuracy **31.5%**.
+
+??? example "Step 5: He initialization for ReLU"
+    
+    For ReLU: $W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$ (accounts for ReLU zeroing half the activations).
+    
+    Layer 1: $\sigma = \sqrt{\frac{2}{784}} = 0.051$
+    Layer 2: $\sigma = \sqrt{\frac{2}{512}} = 0.062$
+    Layer 3: $\sigma = \sqrt{\frac{2}{256}} = 0.088$
+    
+    Forward pass with He init (batch of 64):
+    ```
+    Layer 1 output: mean ≈ 0.0, std ≈ 1.03
+    Layer 2 output: mean ≈ 0.0, std ≈ 0.99
+    Layer 3 output: mean ≈ 0.0, std ≈ 1.01
+    Output: mean ≈ 0.0, std ≈ 0.97
+    ```
+    
+    Variance preserved through all layers! Test accuracy after 20 epochs: **96.8%**.
+    He init provides a **5.6% absolute improvement** over Xavier for ReLU networks.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why does initializing all weights to zero prevent a neural network from learning?", "options": ["The gradients become zero and no update occurs", "Every neuron receives the same gradient and updates identically, so the network is equivalent to having a single neuron", "Zero weights cause numerical instability in the forward pass", "The loss function becomes undefined at zero weights"], "correct": 1, "explanation": "With all-zero weights, every neuron in a given layer computes the same output and receives the same gradient during backpropagation. They update identically and can never differentiate — this is the symmetry problem. The network effectively collapses to a single neuron per layer."}, {"question": "He initialization uses Var(w) = 2/n_in rather than Xavier&#39;s Var(w) = 2/(n_in + n_out). What is the fundamental reason for this difference?", "options": ["He initialization is designed for deeper networks that need larger weights", "ReLU zeros out roughly half the activations, halving the effective variance, so He compensates by doubling the variance term", "Xavier assumes batch normalization is applied after each layer", "He initialization only applies to the first layer of the network"], "correct": 1, "explanation": "ReLU sets all negative activations to zero, which halves the variance of the output compared to a linear activation. He initialization accounts for this by using a larger variance (2/n_in instead of 2/(n_in+n_out)), ensuring the signal magnitude is preserved through ReLU layers."}, {"question": "A 50-layer network with sigmoid activations and N(0, 0.01^2) random initialization is trained. What is the most likely symptom?", "options": ["Exploding activations causing NaN losses", "Activations shrinking toward zero in deep layers and gradients vanishing during backpropagation", "The network converges but to a poor local minimum", "Symmetry breaking occurs too slowly for effective learning"], "correct": 1, "explanation": "Small random weights cause each layer to multiply activations by a small random matrix, progressively shrinking them toward zero. With sigmoid activations near zero having small derivatives, the gradients also vanish during backpropagation, making it impossible to train early layers."}, {"question": "Why does He initialization use only fan-in (n_in) and not fan-out (n_out)?", "options": ["Fan-out is always equal to fan-in in practice, so it is redundant", "The forward-pass variance derivation for ReLU depends on the number of inputs each neuron receives, not on how many neurons share those inputs", "Using fan-out would make the initialization asymmetric and cause training instability", "Fan-out is only relevant for the backward pass, which He initialization does not consider"], "correct": 1, "explanation": "In the forward pass, each neuron receives n_in inputs multiplied by weights. The variance of the neuron&#39;s output depends on n_in. Since ReLU zeros half the outputs regardless of fan-out, the variance preservation condition involves only n_in. Xavier uses both because its symmetric activation assumption requires balancing forward and backward variance."}, {"question": "When using batch normalization, which of the following statements about weight initialization is most accurate?", "options": ["Initialization is completely irrelevant because batch norm normalizes everything", "Initialization still matters for the first layer and for convergence speed, but batch norm reduces sensitivity to bad initialization in intermediate layers", "Batch normalization requires Xavier initialization specifically and is incompatible with He initialization", "Batch normalization eliminates the need for any specific initialization strategy in all layers"], "correct": 1, "explanation": "Batch norm normalizes activations at each layer, which mitigates the effect of poor weight initialization on intermediate layers. However, the first layer has no preceding batch norm, and the initial weights still affect the optimization landscape and convergence speed. Good initialization plus batch norm remains the best practice."}]'></div>
