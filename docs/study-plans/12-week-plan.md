@@ -342,6 +342,16 @@ Rate yourself (1-5) on each area. This plan assumes lower starting familiarity â
 
 ---
 
+```mermaid
+timeline
+    title 12-Week Relaxed Plan
+    Weeks 1-3 : ML Fundamentals
+    Weeks 4-5 : Deep Learning
+    Weeks 6-8 : NLP & GenAI
+    Weeks 9-10 : System Design
+    Weeks 11-12 : Coding & Mock Interviews
+```
+
 ## Weeks 1-3: ML Fundamentals
 
 ### Week 1 â€” Supervised Learning Core

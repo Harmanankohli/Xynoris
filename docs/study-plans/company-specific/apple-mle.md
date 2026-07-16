@@ -200,6 +200,15 @@ last_reviewed: 2026-07
 | System Design | ML system design | 45 min | Privacy, on-device, trade-offs |
 | Cross-Functional | Collaboration | 45 min | Working with hardware, design, privacy teams |
 
+```mermaid
+timeline
+    title Apple MLE 4-Week Plan
+    Week 1 : ML Fundamentals & On-Device ML
+    Week 2 : Deep Learning & Privacy
+    Week 3 : System Design
+    Week 4 : GenAI & Behavioral
+```
+
 ## Week 1 — ML Fundamentals + On-Device ML
 
 **Goal:** Core ML knowledge with on-device focus.

@@ -185,6 +185,15 @@ last_reviewed: 2026-07
 | ML Design | ML system design | 45 min | Practical trade-offs, Azure |
 | "As Appropriate" | Behavioral + hiring manager | 45 min | Culture fit, impact, growth |
 
+```mermaid
+timeline
+    title Microsoft MLE 4-Week Plan
+    Week 1 : DSA & ML Fundamentals
+    Week 2 : GenAI Deep Dive
+    Week 3 : System Design
+    Week 4 : Behavioral & Company Prep
+```
+
 ## Week 1 — DSA + ML Fundamentals
 
 **Goal:** Strong coding foundation and core ML.

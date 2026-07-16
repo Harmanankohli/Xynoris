@@ -208,6 +208,15 @@ last_reviewed: 2026-07
 | General Design | System design (non-ML) | 45 min | Distributed systems, scalability |
 | Googleyness | Behavioral | 45 min | Collaboration, humility, ambiguity |
 
+```mermaid
+timeline
+    title Google MLE 4-Week Plan
+    Week 1 : DSA Heavy & Math
+    Week 2 : ML Fundamentals & Math Depth
+    Week 3 : System Design
+    Week 4 : GenAI & Behavioral
+```
+
 ## Week 1 — DSA Heavy (Google Emphasizes Coding)
 
 **Goal:** Build strong DSA skills — Google's coding bar is higher than Meta's.

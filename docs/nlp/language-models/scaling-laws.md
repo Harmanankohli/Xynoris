@@ -21,6 +21,15 @@ Imagine you're building a library. More books (data) help, but only if you have 
 
 Scaling laws formalize this trade-off. They tell you: given a fixed budget (compute), how should you split it between buying shelves (parameters) and buying books (data) to maximize how much your patrons learn? Kaplan said "buy more shelves." Chinchilla said "buy them in equal proportion." The industry listened to Chinchilla.
 
+```mermaid
+timeline
+    title Scaling Laws Research Timeline
+    2020 : Kaplan et al. : Original scaling laws proposed
+    2022 : Chinchilla : Compute-optimal correction
+    2023 : LLaMA : Over-training paradigm
+    2024 : Inference-time scaling emerges
+```
+
 ## How It Works
 
 ### Kaplan et al. (2020): The Original Scaling Laws

@@ -206,6 +206,15 @@ last_reviewed: 2026-07
 | Coding | Algorithms | 45 min | Clean code, problem-solving |
 | Values Alignment | Culture fit | 45 min | Genuine safety interest, judgment |
 
+```mermaid
+timeline
+    title Anthropic 4-Week Plan
+    Week 1 : LLM Internals Deep
+    Week 2 : RLHF & Alignment
+    Week 3 : Coding & System Design
+    Week 4 : Take-Home & Values
+```
+
 ## Week 1 — LLM Internals Deep
 
 **Goal:** Deep understanding of how LLMs work — Anthropic's core domain.
