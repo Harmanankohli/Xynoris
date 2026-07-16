@@ -374,3 +374,12 @@ print(f"Input: {x.shape}, Output: {out.shape}")
 
 ??? question "When would you pick an SSM over a transformer for production?"
     When sequence lengths exceed ~100K tokens (attention cost becomes prohibitive), when constant-memory streaming inference is required (real-time transcription, continuous monitoring), or when the task involves long-range pattern matching rather than exact retrieval of specific past tokens.
+
+<div class="flashcard-deck" data-deck-id="state-space-models" data-cards='[
+  {"front": "What is the state space representation of a sequence model?", "back": "A state space model maps an input sequence u(t) to output y(t) through a hidden state x(t) using linear differential equations: x˙ = Ax + Bu, y = Cx + Du. The matrix A governs how the state evolves over time."},
+  {"front": "What key property makes structured SSMs (S4) efficient for long sequences?", "back": "S4 uses a structured parameterization of the A matrix (HiPPO framework) that captures long-range dependencies and enables the use of efficient convolution and recurrence computations, reducing complexity from O(L²) to near O(L)."},
+  {"front": "How does Mamba (S6) differ from S4?", "back": "Mamba makes A, B, and C matrices input-dependent (selective), enabling content-based reasoning. It also uses a hardware-aware parallel scan algorithm that is 2-8x faster than prior SSMs by avoiding materializing the full state."},
+  {"front": "What advantage do SSMs have over transformers for inference?", "back": "SSMs have constant-memory and constant-time per-token inference (stateful recurrence), while transformers require O(L) memory and compute per token due to the KV cache. This makes SSMs ideal for streaming and long-context applications."},
+  {"front": "What is the selective scan mechanism in Mamba?", "back": "The selective scan makes the state transition matrices input-dependent, allowing the model to selectively remember or forget information based on content. Unlike fixed SSMs, Mamba can perform content-based reasoning like attention."},
+  {"front": "When would you pick an SSM over a transformer for production?", "back": "When sequence lengths exceed ~100K tokens (attention cost becomes prohibitive), when constant-memory streaming inference is required, or when the task involves long-range pattern matching rather than exact retrieval."}
+]'></div>

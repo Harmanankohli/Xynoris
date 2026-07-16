@@ -397,3 +397,12 @@ def extract_structured_drug_info(text: str) -> dict | None:
 - Badreddine, S. et al. (2022). "Logic Tensor Networks." *Artificial Intelligence*. — Differentiable first-order logic.
 - Sutton, R. (2019). "The Bitter Lesson." — The argument against human-engineered knowledge in AI systems.
 - Yao, S. et al. (2023). "ReAct: Synergizing Reasoning and Acting in Language Models." *ICLR*. — Hybrid interleaved pattern in LLM agents.
+
+<div class="flashcard-deck" data-deck-id="neuro-symbolic-ai" data-cards='[
+  {"front": "What is neuro-symbolic AI and what problem does it solve?", "back": "Neuro-symbolic AI integrates neural networks (pattern recognition, learning from data) with symbolic reasoning (logic, rules, structured knowledge). It aims to combine the strengths of both: data-driven learning and interpretable reasoning."},
+  {"front": "How do Logic Tensor Networks (LTNs) combine neural and symbolic components?", "back": "LTNs ground logical predicates as neural network computations over real-valued vectors. Logical connectives (AND, OR, NOT) are implemented as differentiable fuzzy logic operators, enabling end-to-end training from logical constraints."},
+  {"front": "What is the DeepProbLog approach to neuro-symbolic AI?", "back": "DeepProbLog extends Prolog with neural predicates whose probabilities are computed by neural networks. It uses differentiability through the probabilistic logical reasoning process by computing gradients w.r.t. the neural predicate probabilities."},
+  {"front": "How do Neural-Symbolic Concept Learners (NS-CL) work?", "back": "NS-CL learns visual concepts from images and composes them using symbolic programs. A visual perception network extracts object attributes, and a symbolic program executor performs reasoning over these grounded concepts to answer questions."},
+  {"front": "What are the main challenges in neuro-symbolic AI?", "back": "Key challenges include: (1) grounding symbols in continuous data, (2) scaling symbolic reasoning to large problems, (3) maintaining end-to-end differentiability, and (4) handling uncertainty in both neural and symbolic components."},
+  {"front": "How does the ReAct pattern exemplify neuro-symbolic integration in LLMs?", "back": "ReAct interleaves reasoning traces (symbolic, structured thinking) with tool-use actions (calling calculators, search APIs). The LLM generates both natural language reasoning and structured action sequences, combining neural generation with symbolic computation."}
+]'></div>

@@ -227,6 +227,16 @@ There are scenarios where the distinction blurs:
   }
 ]'></div>
 
+<div class="flashcard-deck" data-deck-id="continual-vs-transfer-learning" data-cards='[
+  {"front": "What is the fundamental difference between transfer learning and continual learning?", "back": "Transfer learning adapts to one new task and source retention is optional. Continual learning learns a sequence of tasks and must retain performance on all of them - catastrophic forgetting is the central challenge."},
+  {"front": "In the LLM lifecycle, which stage is most clearly a continual learning problem?", "back": "RLHF and ongoing production updates involve a sequence of model changes where each one risks degrading previous capabilities. This is the classic continual learning scenario."},
+  {"front": "Why is LoRA effective for both transfer and continual learning?", "back": "LoRA freezes the base model (transfer from pre-training) and trains small low-rank adapters. Each task gets its own adapter (prevents forgetting via parameter isolation), making LoRA a practical unification of both fields."},
+  {"front": "What happens if you apply repeated transfer learning without continual learning safeguards?", "back": "The model suffers catastrophic forgetting - each fine-tuning step overwrites weights to minimize the new task loss, destroying the configuration that served previous tasks."},
+  {"front": "When should you choose continual learning over transfer learning?", "back": "When tasks arrive over time, the model must perform well on all tasks simultaneously, storing all historical data is too expensive, or you are fine-tuning an LLM and need to retain general capabilities."},
+  {"front": "What distinguishes the two in terms of evaluation?", "back": "If you only evaluate on the new task, it is transfer learning. If you evaluate on old + new tasks, it is continual learning. The evaluation reveals the true goal."},
+  {"front": "What are the five key insights about LLMs and the convergence of transfer and continual learning?", "back": "1) Pre-training is transfer learning, 2) Fine-tuning is transfer with forgetting risk, 3) RLHF is continual learning, 4) LoRA bridges both worlds, 5) The key question is whether old capabilities must be retained."}
+]'></div>
+
 ## Sources
 
 - Pan, S. J., & Yang, Q. (2010). A survey on transfer learning. *IEEE TKDE*.

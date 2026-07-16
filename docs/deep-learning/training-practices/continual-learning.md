@@ -665,3 +665,12 @@ if __name__ == "__main__":
 - Luo, Y., et al. (2024). MemoryAgentBench: A benchmark for agent memory in continual learning settings.
 - Mem0: The memory layer for AI agents. https://mem0.ai
 - Letta (formerly MemGPT). https://letta.com
+
+<div class="flashcard-deck" data-deck-id="continual-learning" data-cards='[
+  {"front": "What is the stability-plasticity dilemma in continual learning?", "back": "The model must balance stability (preserving knowledge of previous tasks) with plasticity (adapting to new tasks). Too much stability prevents learning new tasks; too much plasticity causes catastrophic forgetting of old tasks."},
+  {"front": "How does Elastic Weight Consolidation (EWC) prevent catastrophic forgetting?", "back": "EWC identifies parameters important for previous tasks using the Fisher Information Matrix, then adds a quadratic penalty on changes to those parameters during new task learning. Important parameters are “elastic” but constrained to stay near their previous values."},
+  {"front": "What are the three main paradigms in continual learning?", "back": "(1) Regularization-based (EWC, SI, MAS) — penalize changes to important weights. (2) Replay-based (ER, GEM, DER) — store and replay samples from previous tasks. (3) Architecture-based (ProgNN, PackNet) — allocate new parameters for each task."},
+  {"front": "How does experience replay help in continual learning?", "back": "Experience replay stores a small buffer of examples from previous tasks and interleaves them with new task data during training. This prevents the model from overfitting to the new task by periodically rehearsing old patterns."},
+  {"front": "What is task-free continual learning and why is it harder?", "back": "In task-free CL, the model does not know when task boundaries occur. It must detect distribution shifts online and decide what to remember or forget without explicit task identifiers, making memory management more challenging."},
+  {"front": "How does continual learning apply to LLM agents?", "back": "LLM agents maintain memory across sessions (conversation history, learned tools, user preferences). Key challenges include managing context window limits, updating knowledge without full retraining, and avoiding catastrophic forgetting of past interactions."}
+]'></div>
