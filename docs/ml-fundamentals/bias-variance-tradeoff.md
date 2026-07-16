@@ -206,16 +206,7 @@ for degree in [1, 3, 5, 15]:
 
 ## Connections
 
-- **[Regularization](regularization.md)**: Explicitly controls the bias-variance tradeoff by penalizing model complexity.
-- **[Cross-Validation](cross-validation.md)**: The practical tool for detecting bias (high error everywhere) vs. variance (train-val gap).
-- **[Hyperparameter Tuning](hyperparameter-tuning.md)**: Finding the optimal complexity that balances bias and variance.
-
-## Where to go next
-
-- Continue your journey with [Regularization Techniques](regularization.md)
-- Explore [Cross-Validation Strategies](cross-validation.md)
-- Dive into [Model Complexity & Overfitting](../deep-learning/training-practices/dropout-regularization.md)
-- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
+<div class="topic-nav" data-graph='{"current":{"id":"bias-variance","label":"Bias-Variance Tradeoff","url":"./"},"next":[{"id":"regularization","label":"Regularization","url":"regularization.md","desc":"Regularization Techniques"},{"id":"cross-validation","label":"Cross-Validation","url":"cross-validation.md","desc":"Cross-Validation Strategies"}],"related":[{"id":"hyperparameter-tuning","label":"Hyperparameter Tuning","url":"hyperparameter-tuning.md","desc":"Find optimal complexity"},{"id":"dropout","label":"Model Complexity &amp; Overfitting","url":"../deep-learning/training-practices/dropout-regularization.md"}]}'></div>
 
 ## Knowledge Check
 

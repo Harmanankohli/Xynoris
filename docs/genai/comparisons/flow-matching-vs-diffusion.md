@@ -29,25 +29,24 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
 
 ## Side-by-Side Comparison
 
-| Dimension | Diffusion (DDPM/SD) | Flow Matching (Rectified Flow) |
-|---|---|---|
-| **Training objective** | Predict noise $\epsilon$ added at timestep $t$: $\mathcal{L} = \mathbb{E}[\| \epsilon - \epsilon_\theta(x_t, t) \|^2]$ | Predict velocity $v$ from noise to data: $\mathcal{L} = \mathbb{E}[\| (x_1 - x_0) - v_\theta(x_t, t) \|^2]$ |
-| **Forward process** | Stochastic SDE: $dx = f(x,t)dt + g(t)dw$ (adds noise progressively) | Deterministic interpolation: $x_t = (1 - t)x_0 + t x_1$ (linear blend) |
-| **Reverse / generative process** | Reverse SDE or probability flow ODE (denoising) | ODE integration along velocity field |
-| **Path shape** | Curved (SDE trajectory, especially near $t=0$ and $t=1$) | Straight (linear interpolation, rectified via reflow) |
-| **Sampling steps** | 50-1000 (DDPM: 1000, DDIM: 50, DPM-Solver: 10-20) | 1-4 (rectified); 50+ if needed |
-| **Stochasticity** | Fundamental — the process is an SDE | None — the process is an ODE |
-| **Likelihood** | ELBO (variational lower bound) | Exact log-likelihood (via instantaneous change-of-variables) or approximate |
-| **Training stability** | Good but sensitive to noise schedule and variance | Better — target velocity has lower variance than noise |
-| **Noise schedule** | Critical hyperparameter (cosine, linear, scaled-linear) | Not needed — linear interpolation works; schedule $\sigma(t)$ optional |
-| **Architecture flexibility** | Any architecture works (U-Net, DiT, MMDiT) | Same architectures, output head changed (velocity instead of noise) |
-| **Scaling** | Good up to ~3B params (SDXL); diminishing returns beyond | Better — scales to 8B+ (Flux.1) with predictable improvements |
-| **Guidance** | CFG with $w = 7\text{–}12$ (typical) | CFG with $w = 2\text{–}4$ (typical) |
-| **Convergence speed** | Standard | 2-3x faster to reach same FID (SD3 reported) |
-| **SOTA FID** | ~1.5 on ImageNet 256x256 (DiT-XL/2) | ~1.0 on ImageNet 256x256 (SiT-XL) |
-| **CLIP score** | Competitive | Slightly better on average (SD3 vs. SDXL) |
-| **Memory (training)** | Higher (noise schedule, variance storage) | Lower (simpler objective, no schedule tracking) |
-| **Mature ecosystem** | Very mature: SD 1.5/2/XL, LoRAs, ControlNet, IP-Adapter | Growing: SD3, Flux, Sora, animation frameworks |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Training objective","Diffusion":"Predict noise \u03b5 added at timestep t","Flow Matching":"Predict velocity v from noise to data"},
+  {"Dimension":"Forward process","Diffusion":"Stochastic SDE (adds noise progressively)","Flow Matching":"Deterministic interpolation (linear blend)"},
+  {"Dimension":"Reverse process","Diffusion":"Reverse SDE or probability flow ODE (denoising)","Flow Matching":"ODE integration along velocity field"},
+  {"Dimension":"Path shape","Diffusion":"Curved (SDE trajectory)","Flow Matching":"Straight (linear interpolation, rectified via reflow)"},
+  {"Dimension":"Sampling steps","Diffusion":"50-1000 (DDPM: 1000, DDIM: 50, DPM-Solver: 10-20)","Flow Matching":"1-4 (rectified); 50+ if needed"},
+  {"Dimension":"Stochasticity","Diffusion":"Fundamental \u2014 the process is an SDE","Flow Matching":"None \u2014 the process is an ODE"},
+  {"Dimension":"Training stability","Diffusion":"Good but sensitive to noise schedule and variance","Flow Matching":"Better \u2014 target velocity has lower variance than noise"},
+  {"Dimension":"Noise schedule","Diffusion":"Critical hyperparameter (cosine, linear, scaled-linear)","Flow Matching":"Not needed \u2014 linear interpolation works"},
+  {"Dimension":"Architecture flexibility","Diffusion":"Any architecture works (U-Net, DiT, MMDiT)","Flow Matching":"Same architectures, output head changed"},
+  {"Dimension":"Scaling","Diffusion":"Good up to ~3B params (SDXL)","Flow Matching":"Better \u2014 scales to 8B+ (Flux.1)"},
+  {"Dimension":"Guidance","Diffusion":"CFG with w = 7-12 (typical)","Flow Matching":"CFG with w = 2-4 (typical)"},
+  {"Dimension":"Convergence speed","Diffusion":"Standard","Flow Matching":"2-3x faster to reach same FID"},
+  {"Dimension":"SOTA FID","Diffusion":"~1.5 on ImageNet 256x256","Flow Matching":"~1.0 on ImageNet 256x256"},
+  {"Dimension":"CLIP score","Diffusion":"Competitive","Flow Matching":"Slightly better on average"},
+  {"Dimension":"Memory (training)","Diffusion":"Higher (noise schedule, variance storage)","Flow Matching":"Lower (simpler objective, no schedule tracking)"},
+  {"Dimension":"Ecosystem maturity","Diffusion":"Very mature: SD 1.5/2/XL, LoRAs, ControlNet, IP-Adapter","Flow Matching":"Growing: SD3, Flux, Sora, animation frameworks"}
+]'></div>
 
 ### Training Objective Detail
 

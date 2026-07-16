@@ -251,18 +251,7 @@ print(f"Lasso non-zero weights: {np.sum(np.abs(lasso.weights) > 1e-6)}")
 
 ## Connections
 
-- **[Bias-Variance Tradeoff](bias-variance-tradeoff.md)**: Regularization is the primary practical tool for navigating this tradeoff.
-- **[Cross-Validation](cross-validation.md)**: Used to select the regularization hyperparameter $\lambda$.
-- **[Hyperparameter Tuning](hyperparameter-tuning.md)**: Choosing $\lambda$ and $\alpha$ is a hyperparameter search problem.
-- **[Probabilistic Foundations](probabilistic-foundations.md)**: Regularization corresponds to MAP estimation with specific priors (Gaussian for L2, Laplace for L1).
-- **[Multivariable Calculus](../math-foundations/calculus/multivariable-calculus.md)**: Lagrange multipliers and constrained optimization — regularization is equivalent to constrained optimization with a norm ball.
-- **[Estimation Theory](../math-foundations/probability-statistics/estimation-theory.md)**: Formal proof that MLE + L2 = MAP with Gaussian prior.
-
-## Where to go next
-
-- Continue your journey with [Dropout & Regularization in Deep Learning](../deep-learning/training-practices/dropout-regularization.md)
-- Explore [Optimization & Regularization](../ml-system-design/framework/model-selection-and-training.md)
-- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
+<div class="topic-nav" data-graph='{"current":{"id":"regularization","label":"Regularization","url":"./"},"next":[{"id":"dropout","label":"Dropout &amp; Regularization","url":"../deep-learning/training-practices/dropout-regularization.md","desc":"Deep learning regularization"}],"related":[{"id":"bias-variance","label":"Bias-Variance Tradeoff","url":"bias-variance-tradeoff.md","desc":"Primary tool for navigating this tradeoff"},{"id":"cross-validation","label":"Cross-Validation","url":"cross-validation.md","desc":"Select regularization hyperparameter \u03bb"},{"id":"hyperparameter-tuning","label":"Hyperparameter Tuning","url":"hyperparameter-tuning.md","desc":"Choosing \u03bb and \u03b1"},{"id":"probabilistic-foundations","label":"Probabilistic Foundations","url":"probabilistic-foundations.md","desc":"MAP estimation with priors"},{"id":"multivariable-calculus","label":"Multivariable Calculus","url":"../math-foundations/calculus/multivariable-calculus.md","desc":"Lagrange multipliers and constrained optimization"},{"id":"estimation-theory","label":"Estimation Theory","url":"../math-foundations/probability-statistics/estimation-theory.md","desc":"MLE + L2 = MAP with Gaussian prior"}]}'></div>
 
 ## Knowledge Check
 

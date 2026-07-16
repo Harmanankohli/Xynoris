@@ -276,12 +276,7 @@ A: Starting with $\mathbf{r}^{(0)} = \sum c_i \mathbf{v}_i$, after $k$ iteration
 
 ## Connections
 
-- [Vectors & Matrices](./vectors-matrices.md) — Eigenanalysis builds on vector spaces, linear independence, and matrix multiplication.
-- [Singular Value Decomposition](./svd.md) — SVD generalizes eigendecomposition; for symmetric PSD matrices, SVD and eigendecomposition coincide.
-- [Matrix Calculus](./matrix-calculus.md) — The Hessian's eigenvalues reveal curvature, critical for optimization analysis.
-- [Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md) — PCA is eigendecomposition of the covariance matrix.
-- [SGD Variants](../../deep-learning/optimization/sgd-variants.md) — Second-order methods use Hessian eigenvalue information to adapt step sizes.
-- [Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md) — Ridge regression modifies the eigenvalues of $X^\top X$ to improve conditioning.
+<div class="topic-nav" data-graph='{"current":{"id":"eigendecomposition","label":"Eigendecomposition","url":"./"},"next":[{"id":"svd","label":"Singular Value Decomposition","url":"./svd.md"}],"prereqs":[{"id":"vectors-matrices","label":"Vectors &amp; Matrices","url":"./vectors-matrices.md","desc":"Vector spaces and linear independence"}],"related":[{"id":"matrix-calculus","label":"Matrix Calculus","url":"./matrix-calculus.md","desc":"Hessian eigenvalues for optimization"},{"id":"dimensionality-reduction","label":"Dimensionality Reduction","url":"../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md","desc":"PCA as eigendecomposition"},{"id":"sgd-variants","label":"SGD Variants","url":"../../deep-learning/optimization/sgd-variants.md","desc":"Second-order methods"},{"id":"linear-regression","label":"Linear Regression","url":"../../ml-fundamentals/supervised-learning/linear-regression.md","desc":"Ridge regression and eigenvalues"}]}'></div>
 
 ## References
 
@@ -289,12 +284,6 @@ A: Starting with $\mathbf{r}^{(0)} = \sum c_i \mathbf{v}_i$, after $k$ iteration
 - Page, L., Brin, S., Motwani, R., & Winograd, T. (1999). *The PageRank Citation Ranking: Bringing Order to the Web.*
 - Shewchuk, J. R. (1994). *An Introduction to the Conjugate Gradient Method Without the Agonizing Pain.* (Excellent intuition on eigenvalues and conditioning.)
 - Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*, Chapter 4: Numerical Computation.
-
-## Where to go next
-
-- Continue your journey with [Singular Value Decomposition](./svd.md)
-- Explore [Vectors & Matrices](./vectors-matrices.md)
-- See [PCA & Dimensionality Reduction](../../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md)
 
 ## Knowledge Check
 

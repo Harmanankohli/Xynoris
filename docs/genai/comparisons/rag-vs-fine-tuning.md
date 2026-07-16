@@ -48,18 +48,18 @@ graph TD
 
 ## Comparison Table
 
-| Dimension | RAG | Fine-Tuning | Both |
-|-----------|-----|-------------|------|
-| **Cost setup** | Low (index documents) | High (GPU training) | Highest |
-| **Cost per query** | Higher (retrieval + generation) | Lower (generation only) | Medium |
-| **Latency** | Higher (retrieval step) | Lower (no retrieval) | Medium |
-| **Knowledge freshness** | Real-time (update index) | Static (retrain needed) | Real-time |
-| **Hallucination risk** | Lower (grounded in sources) | Higher (model may confabulate) | Lowest |
-| **Customization depth** | Shallow (context only) | Deep (behavior change) | Deepest |
-| **Data requirements** | Documents to index | Training examples (Q&A pairs) | Both |
-| **Time to deploy** | Hours | Days–weeks | Weeks |
-| **Maintenance** | Update index | Retrain periodically | Both |
-| **Source citations** | Native (retrieved docs) | Not possible | Native |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Cost setup","RAG":"Low (index documents)","Fine-Tuning":"High (GPU training)","Both":"Highest"},
+  {"Dimension":"Cost per query","RAG":"Higher (retrieval + generation)","Fine-Tuning":"Lower (generation only)","Both":"Medium"},
+  {"Dimension":"Latency","RAG":"Higher (retrieval step)","Fine-Tuning":"Lower (no retrieval)","Both":"Medium"},
+  {"Dimension":"Knowledge freshness","RAG":"Real-time (update index)","Fine-Tuning":"Static (retrain needed)","Both":"Real-time"},
+  {"Dimension":"Hallucination risk","RAG":"Lower (grounded in sources)","Fine-Tuning":"Higher (model may confabulate)","Both":"Lowest"},
+  {"Dimension":"Customization depth","RAG":"Shallow (context only)","Fine-Tuning":"Deep (behavior change)","Both":"Deepest"},
+  {"Dimension":"Data requirements","RAG":"Documents to index","Fine-Tuning":"Training examples (Q&A pairs)","Both":"Both"},
+  {"Dimension":"Time to deploy","RAG":"Hours","Fine-Tuning":"Days\u2013weeks","Both":"Weeks"},
+  {"Dimension":"Maintenance","RAG":"Update index","Fine-Tuning":"Retrain periodically","Both":"Both"},
+  {"Dimension":"Source citations","RAG":"Native (retrieved docs)","Fine-Tuning":"Not possible","Both":"Native"}
+]'></div>
 
 ## When to Use RAG
 

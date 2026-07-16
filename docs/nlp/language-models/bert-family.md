@@ -225,12 +225,7 @@ def mlm_loss(logits, target_ids):
 
 ## Connections
 
-- **Prerequisite:** [Transformers](../../deep-learning/architectures/transformers.md) — BERT builds on the Transformer encoder architecture
-- **Prerequisite:** [Attention Mechanisms](../../deep-learning/architectures/attention-mechanisms.md) — Understanding multi-head self-attention is essential
-- **Related:** [GPT Family](gpt-family.md) — The decoder-only counterpart; compare encoder vs decoder pre-training trade-offs
-- **Related:** [T5 & Encoder-Decoder Models](t5-encoder-decoder.md) — The encoder-decoder approach that unifies understanding and generation
-- **Related:** [Transfer Learning](../../deep-learning/training-practices/transfer-learning.md) — BERT is the canonical example of pre-train then fine-tune
-- **Next:** [Scaling Laws](scaling-laws.md) — Understanding how model and data size affect pre-training quality
+<div class="topic-nav" data-graph='{"current":{"id":"bert-family","label":"BERT Family","url":"./"},"next":[{"id":"scaling-laws","label":"Scaling Laws","url":"scaling-laws.md"}],"prereqs":[{"id":"transformers","label":"Transformers","url":"../../deep-learning/architectures/transformers.md","desc":"Transformer encoder architecture"},{"id":"attention-mechanisms","label":"Attention Mechanisms","url":"../../deep-learning/architectures/attention-mechanisms.md","desc":"Multi-head self-attention"}],"related":[{"id":"gpt-family","label":"GPT Family","url":"gpt-family.md","desc":"Decoder-only counterpart"},{"id":"t5-encoder-decoder","label":"T5 &amp; Encoder-Decoder Models","url":"t5-encoder-decoder.md","desc":"Encoder-decoder approach"},{"id":"transfer-learning","label":"Transfer Learning","url":"../../deep-learning/training-practices/transfer-learning.md","desc":"Pre-train then fine-tune paradigm"}]}'></div>
 
 ## References
 

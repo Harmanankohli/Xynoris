@@ -18,14 +18,14 @@ last_reviewed: 2026-07
 
 ## Comparison Table
 
-| Dimension | Batch Learning | Online Learning |
-|-----------|---------------|-----------------|
-| **Data usage** | Full dataset each time | Incremental updates |
-| **Freshness** | Hours–days stale | Real-time |
-| **Complexity** | Simple | Complex (drift, catastrophic forgetting) |
-| **Infrastructure** | Scheduled pipelines | Streaming pipelines |
-| **Cost** | Predictable | Variable (depends on data rate) |
-| **Best for** | Stable distributions, periodic retraining | Rapidly changing signals, real-time adaptation |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Data usage","Batch Learning":"Full dataset each time","Online Learning":"Incremental updates"},
+  {"Dimension":"Freshness","Batch Learning":"Hours\u2013days stale","Online Learning":"Real-time"},
+  {"Dimension":"Complexity","Batch Learning":"Simple","Online Learning":"Complex (drift, catastrophic forgetting)"},
+  {"Dimension":"Infrastructure","Batch Learning":"Scheduled pipelines","Online Learning":"Streaming pipelines"},
+  {"Dimension":"Cost","Batch Learning":"Predictable","Online Learning":"Variable (depends on data rate)"},
+  {"Dimension":"Best for","Batch Learning":"Stable distributions, periodic retraining","Online Learning":"Rapidly changing signals, real-time adaptation"}
+]'></div>
 
 ## When to Use Batch
 

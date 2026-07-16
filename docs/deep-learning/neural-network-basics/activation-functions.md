@@ -50,6 +50,9 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z** is the raw pre-activation — the weighted sum of inputs, which can be any real number. **σ(z) = 1/(1 + e^−z)** squashes it into (0, 1): a large positive **z** gives σ ≈ 1 (fully "on"), a large negative **z** gives σ ≈ 0 (fully "off"), and **z = 0** gives exactly 0.5. The derivative **σ′(z) = σ(z)(1 − σ(z))** measures how much the output changes per unit change in **z**; it peaks at 0.25 when **z = 0**. The problem: when **z** is large in magnitude, **σ′** collapses toward 0, so gradients barely pass through — this is vanishing gradient.
+
+<div class="equation-explorer" data-fn="1/(1+Math.exp(-x))" data-label="Sigmoid: \u03c3(z) = 1/(1+e^(-z))" data-xmin="-8" data-xmax="8" data-ymin="-0.1" data-ymax="1.1"></div>
+
 ### Tanh
 
 Tanh stretches the sigmoid to output between -1 and 1, giving zero-centered activations:
@@ -64,6 +67,9 @@ $$\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\sigma(2z) - 1$$
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z** is the same raw pre-activation as before. **tanh(z)** maps it to (−1, +1) instead of (0, 1): positive **z** → output near +1, negative **z** → near −1, **z = 0** → exactly 0. Being zero-centered means the average output across a batch is near zero, so gradient updates don't all push in the same direction (unlike sigmoid). The derivative **tanh′(z) = 1 − tanh²(z)** reaches a max of 1 at **z = 0** — twice the peak of sigmoid — but still collapses toward 0 as **z** gets large, so deep tanh networks still face vanishing gradients at saturation.
+
+<div class="equation-explorer" data-fn="(Math.exp(x)-Math.exp(-x))/(Math.exp(x)+Math.exp(-x))" data-label="tanh(z) = (e^z - e^(-z))/(e^z + e^(-z))" data-xmin="-6" data-xmax="6" data-ymin="-1.1" data-ymax="1.1"></div>
+
 ### ReLU (Rectified Linear Unit)
 
 ReLU passes positive values unchanged and zeros out negative ones, making it computationally trivial:
@@ -79,6 +85,8 @@ $$\text{ReLU}(z) = \max(0, z)$$
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z** is the pre-activation (weighted sum of inputs). **ReLU(z) = max(0, z)** is the simplest possible gate: if **z > 0**, the signal passes through unchanged; if **z ≤ 0**, the output is exactly 0. The derivative is 1 for positive **z** (gradient flows perfectly) and 0 for negative **z** (gradient is completely blocked). A "dead neuron" happens when **z** is always negative — the neuron never activates, never gets a gradient, and never learns. This is the price of ReLU's simplicity.
 
+<div class="equation-explorer" data-fn="Math.max(0,x)" data-label="ReLU(z) = max(0, z)" data-xmin="-6" data-xmax="6" data-ymin="-0.5" data-ymax="6.5"></div>
+
 ### Leaky ReLU
 
 Leaky ReLU fixes the dying neuron problem by allowing a small gradient for negative inputs:
@@ -91,6 +99,8 @@ $$\text{LeakyReLU}(z) = \begin{cases} z & z > 0 \\ \alpha z & z \leq 0 \end{case
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z** is the pre-activation. When **z > 0**, Leaky ReLU behaves exactly like ReLU — output = **z**. When **z ≤ 0**, instead of zeroing out, it multiplies by **α** (alpha) — a small slope, typically 0.01 — so output = **αz** (a small negative value). The gradient for negative **z** is now **α** instead of 0, which means even neurons that fire negatively still receive a learning signal. This tiny leak prevents neurons from dying permanently, at the cost of slightly less sparsity.
+
+<div class="equation-explorer" data-fn="x>0 ? x : a*x" data-label="LeakyReLU(z) = max(\u03b1z, z)" data-xmin="-6" data-xmax="6" data-ymin="-1" data-ymax="6.5" data-params='[{"name":"a","min":0.01,"max":0.5,"default":0.01,"step":0.01,"label":"\u03b1"}]'></div>
 
 ### GELU (Gaussian Error Linear Unit)
 
@@ -265,15 +275,7 @@ print("Softmax (per sample):", Activations.softmax(z))
 
 ## Connections
 
-- **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md)
-- **Related:** [Backpropagation](./backpropagation.md) (activation derivatives drive gradient flow), [Weight Initialization](./weight-initialization.md) (initialization must match activation)
-- **Next:** [Batch Normalization](../optimization/batch-normalization.md), [Transformers](../architectures/transformers.md)
-
-## Where to go next
-
-- Continue your journey with [Batch Normalization](../optimization/batch-normalization.md)
-- Explore [Weight Initialization](weight-initialization.md)
-- See [Loss Functions](loss-functions.md)
+<div class="topic-nav" data-graph='{"current":{"id":"activation-functions","label":"Activation Functions","url":"./"},"prereqs":[{"id":"perceptrons","label":"Perceptrons &amp; MLPs","url":"./perceptrons-mlps.md"}],"next":[{"id":"batch-norm","label":"Batch Normalization","url":"../optimization/batch-normalization.md"},{"id":"transformers","label":"Transformers","url":"../architectures/transformers.md"}],"related":[{"id":"backprop","label":"Backpropagation","url":"./backpropagation.md","desc":"Activation derivatives drive gradient flow"},{"id":"weight-init","label":"Weight Initialization","url":"./weight-initialization.md","desc":"Initialization must match activation"}]}'></div>
 
 ## Knowledge Check
 

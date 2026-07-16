@@ -1,0 +1,140 @@
+.equation-explorer-wrap {
+  margin: 1.5rem 0;
+  border: 1px solid var(--md-default-fg-color--lightest, #d0d0d0);
+  border-radius: 8px;
+  padding: 1rem;
+  background: var(--md-default-bg-color, #fff);
+}
+
+.equation-display {
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 0.75rem;
+  font-family: "Courier New", Courier, monospace;
+  color: var(--md-default-fg-color, #333);
+  padding: 0.4rem;
+  border-radius: 4px;
+  background: var(--md-code-bg-color, #f5f5f5);
+}
+
+.equation-canvas-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.equation-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.equation-controls {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.equation-param-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+}
+
+.equation-param-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 6rem;
+  color: var(--md-default-fg-color, #333);
+}
+
+.equation-param-value {
+  font-size: 0.85rem;
+  font-family: "Courier New", Courier, monospace;
+  min-width: 3.5rem;
+  text-align: right;
+  color: var(--md-accent-fg-color, #526cfe);
+  font-weight: 600;
+}
+
+.equation-slider {
+  flex: 1;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--md-default-fg-color--lightest, #d0d0d0);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+.equation-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--md-accent-fg-color, #526cfe);
+  cursor: pointer;
+  border: 2px solid var(--md-default-bg-color, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.equation-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--md-accent-fg-color, #526cfe);
+  cursor: pointer;
+  border: 2px solid var(--md-default-bg-color, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.equation-slider:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color, #526cfe);
+  outline-offset: 2px;
+}
+
+/* Dark mode */
+[data-md-color-scheme="slate"] .equation-explorer-wrap {
+  background: var(--md-default-bg-color, #1e2129);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-md-color-scheme="slate"] .equation-display {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--md-default-fg-color, #e0e0e0);
+}
+
+[data-md-color-scheme="slate"] .equation-slider {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .equation-explorer-wrap {
+    margin: 1rem -0.75rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    padding: 0.75rem;
+  }
+
+  .equation-param-row {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .equation-param-label {
+    min-width: 4rem;
+    font-size: 0.82rem;
+  }
+}
+
+.equation-explorer-wrap *:focus-visible {
+  outline: 2px solid #1565c0;
+  outline-offset: 2px;
+}

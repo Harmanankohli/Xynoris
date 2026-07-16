@@ -24,23 +24,23 @@ Imagine writing a novel vs. restoring a damaged manuscript.
 
 ## Side-by-Side Comparison
 
-| Dimension | Autoregressive (GPT, LLaMA, Claude) | Diffusion (LLaDA, Mercury, DiffusionGemma) |
-|---|---|---|
-| **Generation order** | Left-to-right, sequential | Any order — refinement over full block |
-| **Generation length** | Variable — EOS token stops | Fixed — must decide N in advance |
-| **Training objective** | Next-token prediction (causal CE) | Masked denoising over all masking rates |
-| **Prefill** | One pass over prompt — O(N²) | Same |
-| **Decode** | Sequential: N steps, 1 token/step | Denoising: D steps, full block/step |
-| **KV-cache** | Yes — essential for throughput | No — block is never final until last step |
-| **KV-cache memory at 128K** | 5–40 GB (model-dependent) | 0 GB |
-| **Decode latency (short gen)** | N × single-token latency | D × full-block latency (D ≤ 64) |
-| **Decode speedup at batch 1** | 1× (baseline) | ~4× (fewer steps, better GPU utilization) |
-| **Infilling** | Requires causal masking tricks | Native — bidirectional context throughout |
-| **Perplexity (matching at 1B)** | Baseline | Matched (SEDD, 2023) |
-| **Quality at frontier scale (7B+)** | Leading | ~3% behind on MMLU (DiffusionGemma) |
-| **Ecosystem maturity** | Mature: every inference engine, API, fine-tuning stack | Research: limited inference servers, no LoRA support |
-| **Fine-tuning** | Full, LoRA, QLoRA, RLHF all work | Research-stage; RLHF dLLM unproven |
-| **Edit/refine after generation** | Impossible — no revision | Natural — run more denoising steps on subset |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Generation order","Autoregressive":"Left-to-right, sequential","Diffusion LLM":"Any order \u2014 refinement over full block"},
+  {"Dimension":"Generation length","Autoregressive":"Variable \u2014 EOS token stops","Diffusion LLM":"Fixed \u2014 must decide N in advance"},
+  {"Dimension":"Training objective","Autoregressive":"Next-token prediction (causal CE)","Diffusion LLM":"Masked denoising over all masking rates"},
+  {"Dimension":"Prefill","Autoregressive":"One pass over prompt \u2014 O(N\u00b2)","Diffusion LLM":"Same"},
+  {"Dimension":"Decode","Autoregressive":"Sequential: N steps, 1 token/step","Diffusion LLM":"Denoising: D steps, full block/step"},
+  {"Dimension":"KV-cache","Autoregressive":"Yes \u2014 essential for throughput","Diffusion LLM":"No \u2014 block is never final until last step"},
+  {"Dimension":"KV-cache memory at 128K","Autoregressive":"5\u201340 GB (model-dependent)","Diffusion LLM":"0 GB"},
+  {"Dimension":"Decode latency (short gen)","Autoregressive":"N \u00d7 single-token latency","Diffusion LLM":"D \u00d7 full-block latency (D \u2264 64)"},
+  {"Dimension":"Decode speedup at batch 1","Autoregressive":"1\u00d7 (baseline)","Diffusion LLM":"~4\u00d7 (fewer steps, better GPU utilization)"},
+  {"Dimension":"Infilling","Autoregressive":"Requires causal masking tricks","Diffusion LLM":"Native \u2014 bidirectional context throughout"},
+  {"Dimension":"Perplexity (matching at 1B)","Autoregressive":"Baseline","Diffusion LLM":"Matched (SEDD, 2023)"},
+  {"Dimension":"Quality at frontier scale (7B+)","Autoregressive":"Leading","Diffusion LLM":"~3% behind on MMLU (DiffusionGemma)"},
+  {"Dimension":"Ecosystem maturity","Autoregressive":"Mature: every inference engine, API, fine-tuning stack","Diffusion LLM":"Research: limited inference servers, no LoRA support"},
+  {"Dimension":"Fine-tuning","Autoregressive":"Full, LoRA, QLoRA, RLHF all work","Diffusion LLM":"Research-stage; RLHF dLLM unproven"},
+  {"Dimension":"Edit/refine after generation","Autoregressive":"Impossible \u2014 no revision","Diffusion LLM":"Natural \u2014 run more denoising steps on subset"}
+]'></div>
 
 ### Generation Order Detail
 

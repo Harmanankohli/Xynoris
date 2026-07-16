@@ -222,15 +222,7 @@ print(f"Bias: {bias:.3f}, Weights: {weights}")
 
 ## Connections
 
-- **[Logistic Regression](./logistic-regression.md)** — Extends linear regression to classification via the sigmoid function.
-- **[Gradient Boosting](./gradient-boosting.md)** — Decision trees can capture non-linearities that linear regression misses.
-- **[Support Vector Machines](./svms.md)** — SVR uses a similar linear model for regression with a different loss function (epsilon-insensitive).
-
-## Where to go next
-
-- Continue your journey with [Logistic Regression](./logistic-regression.md)
-- Explore [Regularization Techniques](../regularization.md)
-- For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
+<div class="topic-nav" data-graph='{"current":{"id":"linear-regression","label":"Linear Regression","url":"./"},"next":[{"id":"logistic-regression","label":"Logistic Regression","url":"./logistic-regression.md","desc":"Extends to classification via sigmoid"}],"related":[{"id":"gradient-boosting","label":"Gradient Boosting","url":"./gradient-boosting.md","desc":"Non-linearities trees capture"},{"id":"svm","label":"Support Vector Machines","url":"./svms.md","desc":"SVR with epsilon-insensitive loss"},{"id":"regularization","label":"Regularization","url":"../regularization.md","desc":"Regularization Techniques"}]}'></div>
 
 ## Knowledge Check
 

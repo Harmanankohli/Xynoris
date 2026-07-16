@@ -155,17 +155,7 @@ Within each subsection, pages are ordered from foundational to advanced. Skip ah
 
 ## Connections to Other Sections
 
-| Math Topic | Connects To |
-|------------|-------------|
-| Eigendecomposition & SVD | [Dimensionality Reduction](../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md) |
-| Matrix Calculus | [Backpropagation](../deep-learning/neural-network-basics/backpropagation.md) |
-| Gradients & Chain Rule | [SGD Variants](../deep-learning/optimization/sgd-variants.md) |
-| Lagrange Multipliers | [Regularization](../ml-fundamentals/regularization.md) |
-| MLE & MAP | [Probabilistic Foundations](../ml-fundamentals/probabilistic-foundations.md) |
-| Hypothesis Testing | [A/B Testing](../ml-system-design/model-serving/ab-testing.md) |
-| KL Divergence | [Loss Functions](../deep-learning/neural-network-basics/loss-functions.md), [RLHF/DPO](../nlp/fine-tuning/rlhf-dpo.md) |
-| ELBO & Variational Inference | [Autoencoders & VAEs](../deep-learning/architectures/autoencoders-vaes.md) |
-| Information Theory | [Evaluation Metrics](../ml-fundamentals/evaluation-metrics/classification-metrics.md) |
+<div class="topic-nav" data-graph='{"current":{"id":"math-foundations","label":"Math Foundations","url":"./"},"related":[{"id":"eigendecomposition","label":"Eigendecomposition &amp; SVD","url":"../ml-fundamentals/unsupervised-learning/dimensionality-reduction.md","desc":"Dimensionality Reduction"},{"id":"matrix-calculus","label":"Matrix Calculus","url":"../deep-learning/neural-network-basics/backpropagation.md","desc":"Backpropagation"},{"id":"gradients","label":"Gradients &amp; Chain Rule","url":"../deep-learning/optimization/sgd-variants.md","desc":"SGD Variants"},{"id":"lagrange","label":"Lagrange Multipliers","url":"../ml-fundamentals/regularization.md","desc":"Regularization"},{"id":"mle-map","label":"MLE &amp; MAP","url":"../ml-fundamentals/probabilistic-foundations.md","desc":"Probabilistic Foundations"},{"id":"hypothesis-testing","label":"Hypothesis Testing","url":"../ml-system-design/model-serving/ab-testing.md","desc":"A/B Testing"},{"id":"kl-divergence","label":"KL Divergence","url":"../deep-learning/neural-network-basics/loss-functions.md","desc":"Loss Functions, RLHF/DPO"},{"id":"elbo","label":"ELBO &amp; Variational Inference","url":"../deep-learning/architectures/autoencoders-vaes.md","desc":"Autoencoders &amp; VAEs"},{"id":"information-theory","label":"Information Theory","url":"../ml-fundamentals/evaluation-metrics/classification-metrics.md","desc":"Eval Metrics"}]}'></div>
 
 ## Knowledge Check
 

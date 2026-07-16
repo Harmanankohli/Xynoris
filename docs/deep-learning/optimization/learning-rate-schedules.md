@@ -54,6 +54,8 @@ $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
 
 Common in ResNet training: divide by 10 every 30 epochs. Simple and effective but discontinuous — the sudden drop can cause a temporary spike in training loss.
 
+<div class="equation-explorer" data-fn="e0*Math.pow(g,Math.floor(t/k))" data-label="Step Decay: \u03b7(t) = \u03b7\u2080 \u00b7 \u03b3^\u230at/k\u230b" data-xmin="0" data-xmax="100" data-ymin="0" data-ymax="1.1" data-params='[{"name":"e0","min":0.1,"max":1,"default":1,"step":0.05,"label":"\u03b7\u2080"},{"name":"g","min":0.1,"max":0.9,"default":0.5,"step":0.05,"label":"\u03b3"},{"name":"k","min":10,"max":50,"default":25,"step":5,"label":"steps"}]'></div>
+
 ### Cosine Annealing
 
 Smoothly decays the learning rate following a cosine curve:
@@ -64,6 +66,8 @@ $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\le
     **η_max** is the peak learning rate, **η_min** is the floor (often 0 or a small value). **T** is the total training steps. **cos(πt/T)** starts at +1 (when t=0) and ends at −1 (when t=T). So the full expression goes from **η_min + (η_max − η_min) · 1 = η_max** at the start, to **η_min + (η_max − η_min) · 0 = midpoint**, to **η_min + 0 = η_min** at the end. The cosine shape decays slowly at first, then faster, then slowly again — naturally spending more time near the extremes and racing through the middle.
 
 where $T$ is the total number of steps. The rate starts at $\eta_{\max}$, decays slowly at first, accelerates through the middle, and slows again near the end. This is the default schedule for modern vision and language model training.
+
+<div class="equation-explorer" data-fn="emin+0.5*(emax-emin)*(1+Math.cos(Math.PI*t/T))" data-label="Cosine Annealing: \u03b7(t) = \u03b7_min + \u00bd(\u03b7_max \u2212 \u03b7_min)(1+cos(\u03c0t/T))" data-xmin="0" data-xmax="100" data-ymin="0" data-ymax="1.1" data-params='[{"name":"emax","min":0.5,"max":2,"default":1,"step":0.1,"label":"\u03b7_max"},{"name":"emin","min":0,"max":0.5,"default":0,"step":0.05,"label":"\u03b7_min"},{"name":"T","min":20,"max":200,"default":100,"step":10,"label":"steps"}]'></div>
 
 **Cosine Annealing with Warm Restarts (SGDR)**: Periodically reset the learning rate to $\eta_{\max}$ and restart the cosine decay. Each restart lets the optimizer explore a new trajectory, potentially escaping local minima. The restart period can stay fixed or increase (e.g., $T_i = T_0 \cdot 2^i$).
 
@@ -261,17 +265,7 @@ class StepDecay:
 
 ## Connections
 
-- **[SGD Variants](./sgd-variants.md)**: The effective learning rate with momentum is $\eta / (1-\beta)$. Schedules on $\eta$ affect this effective rate.
-- **[Adam & Beyond](./adam-and-beyond.md)**: Adam's adaptive rates are not a substitute for scheduling. Adam + warmup + cosine decay is the modern default for transformers.
-- **[Batch Normalization](./batch-normalization.md)**: BatchNorm's running statistics interact with learning rate changes — large LR changes can destabilize the running mean/variance.
-- **[Distributed Training](../training-practices/distributed-training.md)**: Large-batch training requires linear scaling of the learning rate and longer warmup.
-- **[Mixed Precision Training](../training-practices/mixed-precision.md)**: Loss scaling interacts with the learning rate — the effective step size is $\eta \cdot \text{scale\_factor}$ for gradients.
-
-## Where to go next
-
-- Continue your journey with [SGD Variants](sgd-variants.md)
-- Explore [Adam & Beyond](adam-and-beyond.md)
-- See [Hyperparameter Tuning](../../ml-fundamentals/hyperparameter-tuning.md)
+<div class="topic-nav" data-graph='{"current":{"id":"lr-schedules","label":"Learning Rate Schedules","url":"./"},"related":[{"id":"sgd-variants","label":"SGD Variants","url":"./sgd-variants.md","desc":"Effective LR with momentum"},{"id":"adam-beyond","label":"Adam &amp; Beyond","url":"./adam-and-beyond.md","desc":"Adam + warmup + cosine decay"},{"id":"batch-norm","label":"Batch Normalization","url":"./batch-normalization.md","desc":"Running stats interact with LR changes"},{"id":"distributed-training","label":"Distributed Training","url":"../training-practices/distributed-training.md","desc":"Linear LR scaling for large batches"},{"id":"mixed-precision","label":"Mixed Precision Training","url":"../training-practices/mixed-precision.md","desc":"Loss scaling and effective step size"}]}'></div>
 
 ## Knowledge Check
 

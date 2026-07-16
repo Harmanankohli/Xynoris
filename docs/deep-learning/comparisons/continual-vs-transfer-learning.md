@@ -28,20 +28,20 @@ Continual learning is like running a hundred marathons back to back, and you nee
 
 ## Comparison Table
 
-| Dimension | Transfer Learning | Continual Learning |
-|-----------|------------------|--------------------|
-| **Goal** | Maximize performance on a single target task by reusing knowledge from a source task | Maintain performance across a sequence of tasks without forgetting |
-| **Data availability** | Source and target data available at training time | Tasks arrive sequentially; old data may be unavailable or limited to a small buffer |
-| **When weights change** | Once — during adaptation from source to target | Continuously — each new task updates the weights |
-| **Forgetting risk** | Low — the source task doesn't need to be retained | High — the whole problem is preventing forgetting |
-| **Number of tasks** | 2 (source + target) | $T$ (can be 10, 100, or more) |
-| **Evaluation** | Accuracy on target task | Average accuracy across all tasks, backward/forward transfer |
-| **Typical approach** | Fine-tune all or part of the network; use pre-trained backbone | Regularization (EWC), replay (experience buffer), or architecture isolation (LoRA) |
-| **Data efficiency** | Low target data needed (pre-training provides the head start) | Each new task needs enough data to learn without destroying old knowledge |
-| **Compute cost** | One training run | $T$ training runs with increasing overhead |
-| **Memory overhead** | None (just the model) | Buffer (replay), Fisher matrix (EWC), or $T$ adapters (LoRA) |
-| **Real-world example** | Pre-train on ImageNet → fine-tune on medical images | Train on customer support → add code gen → add translation — all three must work |
-| **Research maturity** | Mature — well-understood, standard practice | Active — open problems in theory, scalability, and LLM applications |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Goal","Transfer Learning":"Maximize performance on a single target task by reusing knowledge from a source task","Continual Learning":"Maintain performance across a sequence of tasks without forgetting"},
+  {"Dimension":"Data availability","Transfer Learning":"Source and target data available at training time","Continual Learning":"Tasks arrive sequentially; old data may be unavailable or limited to a small buffer"},
+  {"Dimension":"When weights change","Transfer Learning":"Once \u2014 during adaptation from source to target","Continual Learning":"Continuously \u2014 each new task updates the weights"},
+  {"Dimension":"Forgetting risk","Transfer Learning":"Low \u2014 the source task doesn\u2019t need to be retained","Continual Learning":"High \u2014 the whole problem is preventing forgetting"},
+  {"Dimension":"Number of tasks","Transfer Learning":"2 (source + target)","Continual Learning":"T (can be 10, 100, or more)"},
+  {"Dimension":"Evaluation","Transfer Learning":"Accuracy on target task","Continual Learning":"Average accuracy across all tasks, backward/forward transfer"},
+  {"Dimension":"Typical approach","Transfer Learning":"Fine-tune all or part of the network; use pre-trained backbone","Continual Learning":"Regularization (EWC), replay (experience buffer), or architecture isolation (LoRA)"},
+  {"Dimension":"Data efficiency","Transfer Learning":"Low target data needed (pre-training provides the head start)","Continual Learning":"Each new task needs enough data to learn without destroying old knowledge"},
+  {"Dimension":"Compute cost","Transfer Learning":"One training run","Continual Learning":"T training runs with increasing overhead"},
+  {"Dimension":"Memory overhead","Transfer Learning":"None (just the model)","Continual Learning":"Buffer (replay), Fisher matrix (EWC), or T adapters (LoRA)"},
+  {"Dimension":"Real-world example","Transfer Learning":"Pre-train on ImageNet \u2192 fine-tune on medical images","Continual Learning":"Train on customer support \u2192 add code gen \u2192 add translation \u2014 all three must work"},
+  {"Dimension":"Research maturity","Transfer Learning":"Mature \u2014 well-understood, standard practice","Continual Learning":"Active \u2014 open problems in theory, scalability, and LLM applications"}
+]'></div>
 
 ## When to Use Each
 

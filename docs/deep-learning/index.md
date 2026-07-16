@@ -122,17 +122,7 @@ When things go wrong — and they will — you need a systematic approach to dia
 
 ## Connections to Other Sections
 
-| Deep Learning Topic | Connects To |
-|---|---|
-| Backpropagation | [Computational Graphs](../math-foundations/calculus/computational-graphs.md), [Matrix Calculus](../math-foundations/linear-algebra/matrix-calculus.md) |
-| Loss Functions | [Entropy & KL Divergence](../math-foundations/information-theory/entropy-kl-divergence.md) |
-| Transformers | [LLM Internals](../genai/llm-internals/index.md), [Attention from Scratch](../coding/implement-from-scratch/attention-mechanism.md) |
-| Transfer Learning | [LoRA & PEFT](../nlp/fine-tuning/lora-peft.md) |
-| Autoencoders & VAEs | [Information-Theoretic ML](../math-foundations/information-theory/information-theoretic-ml.md) |
-| Batch Normalization | [Implement: Neural Network](../coding/implement-from-scratch/neural-network.md) |
-| Distributed Training | [Model Parallelism](../genai/inference-optimization/model-parallelism.md) |
-| Large-Scale Training | [GenAI Production Systems](../ml-system-design/genai-production-systems/index.md), [Pre-training Infrastructure](../genai/pretraining/training-infrastructure.md) |
-| GenAI from Scratch | [GenAI Coding Exercises](../coding/genai-from-scratch/bpe-tokenizer.md) |
+<div class="topic-nav" data-graph='{"current":{"id":"deep-learning","label":"Deep Learning","url":"./"},"related":[{"id":"backpropagation","label":"Backpropagation","url":"../math-foundations/calculus/computational-graphs.md","desc":"Computational Graphs, Matrix Calculus"},{"id":"loss-functions","label":"Loss Functions","url":"../math-foundations/information-theory/entropy-kl-divergence.md","desc":"Entropy &amp; KL Divergence"},{"id":"transformers","label":"Transformers","url":"../genai/llm-internals/index.md","desc":"LLM Internals, Attention from Scratch"},{"id":"transfer-learning","label":"Transfer Learning","url":"../nlp/fine-tuning/lora-peft.md","desc":"LoRA &amp; PEFT"},{"id":"autoencoders","label":"Autoencoders &amp; VAEs","url":"../math-foundations/information-theory/information-theoretic-ml.md","desc":"Information-Theoretic ML"},{"id":"batch-norm","label":"Batch Normalization","url":"../coding/implement-from-scratch/neural-network.md","desc":"Implement: Neural Network"},{"id":"distributed-training","label":"Distributed Training","url":"../genai/inference-optimization/model-parallelism.md","desc":"Model Parallelism"},{"id":"large-scale-training","label":"Large-Scale Training","url":"../ml-system-design/genai-production-systems/index.md","desc":"GenAI Production Systems"},{"id":"genai-scratch","label":"GenAI from Scratch","url":"../coding/genai-from-scratch/bpe-tokenizer.md","desc":"GenAI Coding Exercises"}]}'></div>
 
 ## Knowledge Check
 

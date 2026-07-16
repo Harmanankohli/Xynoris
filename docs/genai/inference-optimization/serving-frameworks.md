@@ -22,19 +22,19 @@ The right choice depends on where you're driving (production datacenter vs. loca
 
 ### Framework Comparison
 
-| Feature | vLLM | TGI | TensorRT-LLM | SGLang | Ollama |
-|---------|------|-----|---------------|--------|--------|
-| **Primary use** | Production API | Production API | Max throughput | Structured gen | Local dev |
-| **Batching** | Continuous | Continuous | Continuous | Continuous | Static |
-| **Attention** | PagedAttention | Paged | Fused kernels | RadixAttention | Standard |
-| **Prefix cache** | Automatic | Manual | Automatic | Radix-tree | Limited |
-| **Quantization** | GPTQ, AWQ, FP8 | GPTQ, AWQ, bitsandbytes | FP8, INT8, INT4 | GPTQ, AWQ | GGUF |
-| **Speculative decode** | Yes | Yes | Yes | Yes | No |
-| **TP/PP** | TP, PP | TP | TP, PP | TP | No |
-| **OpenAI-compatible** | Yes | Yes | Yes | Yes | Yes |
-| **Hardware** | NVIDIA, AMD, CPU | NVIDIA, CPU | NVIDIA only | NVIDIA, AMD | CPU, GPU |
-| **Setup complexity** | Low | Medium | High | Low | Very low |
-| **License** | Apache 2.0 | Apache 2.0 | Apache 2.0 | Apache 2.0 | MIT |
+<div class="comparison-table" data-rows='[
+  {"Feature":"Primary use","vLLM":"Production API","TGI":"Production API","TensorRT-LLM":"Max throughput","SGLang":"Structured gen","Ollama":"Local dev"},
+  {"Feature":"Batching","vLLM":"Continuous","TGI":"Continuous","TensorRT-LLM":"Continuous","SGLang":"Continuous","Ollama":"Static"},
+  {"Feature":"Attention","vLLM":"PagedAttention","TGI":"Paged","TensorRT-LLM":"Fused kernels","SGLang":"RadixAttention","Ollama":"Standard"},
+  {"Feature":"Prefix cache","vLLM":"Automatic","TGI":"Manual","TensorRT-LLM":"Automatic","SGLang":"Radix-tree","Ollama":"Limited"},
+  {"Feature":"Quantization","vLLM":"GPTQ, AWQ, FP8","TGI":"GPTQ, AWQ, bitsandbytes","TensorRT-LLM":"FP8, INT8, INT4","SGLang":"GPTQ, AWQ","Ollama":"GGUF"},
+  {"Feature":"Speculative decode","vLLM":"Yes","TGI":"Yes","TensorRT-LLM":"Yes","SGLang":"Yes","Ollama":"No"},
+  {"Feature":"TP/PP","vLLM":"TP, PP","TGI":"TP","TensorRT-LLM":"TP, PP","SGLang":"TP","Ollama":"No"},
+  {"Feature":"OpenAI-compatible","vLLM":"Yes","TGI":"Yes","TensorRT-LLM":"Yes","SGLang":"Yes","Ollama":"Yes"},
+  {"Feature":"Hardware","vLLM":"NVIDIA, AMD, CPU","TGI":"NVIDIA, CPU","TensorRT-LLM":"NVIDIA only","SGLang":"NVIDIA, AMD","Ollama":"CPU, GPU"},
+  {"Feature":"Setup complexity","vLLM":"Low","TGI":"Medium","TensorRT-LLM":"High","SGLang":"Low","Ollama":"Very low"},
+  {"Feature":"License","vLLM":"Apache 2.0","TGI":"Apache 2.0","TensorRT-LLM":"Apache 2.0","SGLang":"Apache 2.0","Ollama":"MIT"}
+]'></div>
 
 ### vLLM
 

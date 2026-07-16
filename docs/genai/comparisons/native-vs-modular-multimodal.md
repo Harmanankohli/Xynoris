@@ -18,16 +18,16 @@ Modular multimodal (2023–2024) connects separate encoders to an LLM via projec
 
 ## Comparison Table
 
-| Dimension | Modular Multimodal | Native Multimodal |
-|-----------|-------------------|-------------------|
-| **Architecture** | Separate encoders + projector + LLM | Single unified transformer |
-| **Training cost** | Low (freeze LLM, train projector only) | High (train entire model from scratch) |
-| **Cross-modal reasoning** | Limited — each modality processed independently before fusion | Emergent — attention across modalities from layer 0 |
-| **Adding new modalities** | Easy — add encoder + projector | Hard — requires full retraining |
-| **Per-modality quality** | Strong — specialized encoders for each modality | Variable — single model trades off per-modality performance |
-| **Latency** | Lower — can skip unused modalities | Higher — all modalities processed through full model |
-| **Flexibility** | High — swap encoders independently | Low — everything is coupled |
-| **Production maturity** | Proven (LLaVA, Qwen-VL, GPT-4V) | Emerging (Gemini 2.5, Qwen3.5-Omni, GPT-4o) |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Architecture","Modular Multimodal":"Separate encoders + projector + LLM","Native Multimodal":"Single unified transformer"},
+  {"Dimension":"Training cost","Modular Multimodal":"Low (freeze LLM, train projector only)","Native Multimodal":"High (train entire model from scratch)"},
+  {"Dimension":"Cross-modal reasoning","Modular Multimodal":"Limited \u2014 each modality processed independently before fusion","Native Multimodal":"Emergent \u2014 attention across modalities from layer 0"},
+  {"Dimension":"Adding new modalities","Modular Multimodal":"Easy \u2014 add encoder + projector","Native Multimodal":"Hard \u2014 requires full retraining"},
+  {"Dimension":"Per-modality quality","Modular Multimodal":"Strong \u2014 specialized encoders for each modality","Native Multimodal":"Variable \u2014 single model trades off per-modality performance"},
+  {"Dimension":"Latency","Modular Multimodal":"Lower \u2014 can skip unused modalities","Native Multimodal":"Higher \u2014 all modalities processed through full model"},
+  {"Dimension":"Flexibility","Modular Multimodal":"High \u2014 swap encoders independently","Native Multimodal":"Low \u2014 everything is coupled"},
+  {"Dimension":"Production maturity","Modular Multimodal":"Proven (LLaVA, Qwen-VL, GPT-4V)","Native Multimodal":"Emerging (Gemini 2.5, Qwen3.5-Omni, GPT-4o)"}
+]'></div>
 
 ## When to Choose Each
 

@@ -145,17 +145,7 @@ SQL problems typical of ML data science rounds — window functions for time-ser
 
 ## Connections to Other Sections
 
-| Coding Topic | Connects To |
-|---|---|
-| Linear Regression from Scratch | [Linear Regression](../ml-fundamentals/supervised-learning/linear-regression.md) |
-| Neural Network from Scratch | [Backpropagation](../deep-learning/neural-network-basics/backpropagation.md) |
-| Attention Mechanism from Scratch | [Attention Mechanisms](../deep-learning/architectures/attention-mechanisms.md) |
-| Transformer Block from Scratch | [Transformers](../deep-learning/architectures/transformers.md) |
-| BPE Tokenizer | [Tokenization Deep Dive](../genai/llm-internals/tokenization-deep-dive.md) |
-| KV-Cache | [KV-Cache Theory](../genai/llm-internals/kv-cache.md) |
-| Sampling Strategies | [Decoding Strategies](../genai/llm-internals/decoding-strategies.md) |
-| LoRA Layer | [LoRA & PEFT](../nlp/fine-tuning/lora-peft.md) |
-| Vector Search | [Vector Databases](../genai/rag/vector-databases.md) |
+<div class="topic-nav" data-graph='{"current":{"id":"coding","label":"Coding","url":"./"},"related":[{"id":"linreg-scratch","label":"Linear Regression from Scratch","url":"../ml-fundamentals/supervised-learning/linear-regression.md","desc":"Linear Regression"},{"id":"nn-scratch","label":"Neural Network from Scratch","url":"../deep-learning/neural-network-basics/backpropagation.md","desc":"Backpropagation"},{"id":"attention-scratch","label":"Attention Mechanism from Scratch","url":"../deep-learning/architectures/attention-mechanisms.md","desc":"Attention Mechanisms"},{"id":"transformer-scratch","label":"Transformer Block from Scratch","url":"../deep-learning/architectures/transformers.md","desc":"Transformers"},{"id":"bpe-tokenizer","label":"BPE Tokenizer","url":"../genai/llm-internals/tokenization-deep-dive.md","desc":"Tokenization Deep Dive"},{"id":"kv-cache","label":"KV-Cache","url":"../genai/llm-internals/kv-cache.md","desc":"KV-Cache Theory"},{"id":"sampling","label":"Sampling Strategies","url":"../genai/llm-internals/decoding-strategies.md","desc":"Decoding Strategies"},{"id":"lora-layer","label":"LoRA Layer","url":"../nlp/fine-tuning/lora-peft.md","desc":"LoRA &amp; PEFT"},{"id":"vector-search","label":"Vector Search","url":"../genai/rag/vector-databases.md","desc":"Vector Databases"}]}'></div>
 
 ## Knowledge Check
 

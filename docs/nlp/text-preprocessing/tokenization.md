@@ -218,10 +218,7 @@ print(output.ids)      # [4521, 892, 31, 7734, 2019]
 
 ## Connections
 
-- **[Subword Methods](subword-methods.md)**: Deep dive into BPE, WordPiece, and SentencePiece algorithms — the specific algorithms that implement subword tokenization.
-- **[Embeddings](embeddings.md)**: How token IDs get mapped to dense vectors. Tokenization determines the embedding table size.
-- **[BERT Family](../language-models/bert-family.md)**: BERT's WordPiece tokenizer handles OOV differently from GPT's BPE, with implications for downstream performance.
-- **[Text Preprocessing](../index.md)**: Tokenization is typically the first step in any NLP pipeline, before lowercasing, stemming, or other normalization.
+<div class="topic-nav" data-graph='{"current":{"id":"tokenization","label":"Tokenization","url":"./"},"next":[{"id":"subword-methods","label":"Subword Methods","url":"subword-methods.md"},{"id":"embeddings","label":"Embeddings","url":"embeddings.md"}],"related":[{"id":"bert-family","label":"BERT Family","url":"../language-models/bert-family.md","desc":"WordPiece vs BPE tokenization"},{"id":"nlp-index","label":"Text Preprocessing","url":"../index.md","desc":"First step in NLP pipeline"}]}'></div>
 
 ## Knowledge Check
 

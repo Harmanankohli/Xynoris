@@ -388,17 +388,7 @@ print(f"Loss: {loss:.4f}")
 
 ## Connections
 
-- **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md), [Activation Functions](./activation-functions.md)
-- **Related:** [Loss Functions](./loss-functions.md) (determines $\nabla_{a^{(L)}} \mathcal{L}$), [SGD Variants](../optimization/sgd-variants.md) (how to use gradients)
-- **Next:** [Vanishing Gradients](../optimization/batch-normalization.md), [Distributed Training](../training-practices/distributed-training.md)
-- **Math Foundations:** [Computational Graphs](../../math-foundations/calculus/computational-graphs.md) (autodiff theory), [Derivatives & Gradients](../../math-foundations/calculus/derivatives-gradients.md) (chain rule foundations)
-
-## Where to go next
-
-- Continue your journey with [SGD & Optimization](../optimization/sgd-variants.md)
-- Explore [Activation Functions](activation-functions.md)
-- See [Computational Graphs](../../math-foundations/calculus/computational-graphs.md)
-- For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
+<div class="topic-nav" data-graph='{"current":{"id":"backpropagation","label":"Backpropagation","url":"./"},"prereqs":[{"id":"perceptrons","label":"Perceptrons &amp; MLPs","url":"./perceptrons-mlps.md"},{"id":"activation-functions","label":"Activation Functions","url":"./activation-functions.md"}],"next":[{"id":"batch-norm","label":"Batch Normalization","url":"../optimization/batch-normalization.md","desc":"Vanishing gradients"},{"id":"distributed-training","label":"Distributed Training","url":"../training-practices/distributed-training.md"}],"related":[{"id":"loss-functions","label":"Loss Functions","url":"./loss-functions.md","desc":"Determines gradient of loss"},{"id":"sgd-variants","label":"SGD Variants","url":"../optimization/sgd-variants.md","desc":"How to use gradients"},{"id":"comp-graphs","label":"Computational Graphs","url":"../../math-foundations/calculus/computational-graphs.md","desc":"Autodiff theory"},{"id":"derivatives","label":"Derivatives &amp; Gradients","url":"../../math-foundations/calculus/derivatives-gradients.md","desc":"Chain rule foundations"}]}'></div>
 
 ## Knowledge Check
 

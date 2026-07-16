@@ -230,16 +230,7 @@ print(f"Accuracy: {model.score(X_test, y_test):.4f}")
 
 ## Connections
 
-- **[Linear Regression](./linear-regression.md)** — Logistic regression is the classification counterpart; the sigmoid wraps the linear model.
-- **[Naive Bayes](./naive-bayes.md)** — Both are linear classifiers. Naive Bayes makes stronger assumptions (feature independence) but can be better with small data.
-- **[Support Vector Machines](./svms.md)** — SVMs find a decision boundary with maximum margin; logistic regression finds one that maximizes likelihood.
-- **[Decision Trees](./decision-trees-random-forests.md)** — Trees capture non-linear boundaries that logistic regression cannot without feature engineering.
-
-## Where to go next
-
-- Continue your journey with [Support Vector Machines](./svms.md)
-- Explore [Naive Bayes Classifier](./naive-bayes.md)
-- See [Evaluation Metrics](../evaluation-metrics/classification-metrics.md)
+<div class="topic-nav" data-graph='{"current":{"id":"logistic-regression","label":"Logistic Regression","url":"./"},"next":[{"id":"svm","label":"Support Vector Machines","url":"./svms.md"},{"id":"naive-bayes","label":"Naive Bayes","url":"./naive-bayes.md"}],"related":[{"id":"linear-regression","label":"Linear Regression","url":"./linear-regression.md","desc":"Classification counterpart of linear model"},{"id":"decision-trees","label":"Decision Trees","url":"./decision-trees-random-forests.md","desc":"Non-linear boundaries"},{"id":"classification-metrics","label":"Classification Metrics","url":"../evaluation-metrics/classification-metrics.md","desc":"Evaluation Metrics"}]}'></div>
 
 ## Knowledge Check
 

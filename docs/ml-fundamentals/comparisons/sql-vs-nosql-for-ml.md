@@ -19,14 +19,14 @@ last_reviewed: 2026-07
 
 ## Comparison Table
 
-| Dimension | SQL (PostgreSQL, MySQL) | NoSQL (Redis, DynamoDB, MongoDB) | Vector DB (Pinecone, Qdrant) |
-|-----------|------------------------|--------------------------------|------------------------------|
-| **Schema** | Fixed, relational | Flexible, document/key-value | Vector + metadata |
-| **ACID** | Yes | Varies (eventual consistency) | No |
-| **Query** | SQL (joins, aggregations) | Key-value, document queries | Similarity search |
-| **Scale** | Vertical (read replicas) | Horizontal (sharding) | Horizontal |
-| **Latency** | ms (indexed queries) | sub-ms (key lookup) | ms (ANN search) |
-| **Best for** | Training data, metadata | Real-time features, caching | Embedding search |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Schema","SQL":"Fixed, relational","NoSQL":"Flexible, document/key-value","Vector DB":"Vector + metadata"},
+  {"Dimension":"ACID","SQL":"Yes","NoSQL":"Varies (eventual consistency)","Vector DB":"No"},
+  {"Dimension":"Query","SQL":"SQL (joins, aggregations)","NoSQL":"Key-value, document queries","Vector DB":"Similarity search"},
+  {"Dimension":"Scale","SQL":"Vertical (read replicas)","NoSQL":"Horizontal (sharding)","Vector DB":"Horizontal"},
+  {"Dimension":"Latency","SQL":"ms (indexed queries)","NoSQL":"sub-ms (key lookup)","Vector DB":"ms (ANN search)"},
+  {"Dimension":"Best for","SQL":"Training data, metadata","NoSQL":"Real-time features, caching","Vector DB":"Embedding search"}
+]'></div>
 
 ## ML Use Cases
 

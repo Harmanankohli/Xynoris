@@ -36,18 +36,18 @@ graph TD
 
 ## Comparison Table
 
-| Dimension | Closed API | Open-Weights Self-Hosted |
-|-----------|-----------|------------------------|
-| **Performance** | Best (GPT-4, Claude) | Good (Llama 3 70B) but gap closing |
-| **Cost model** | Per-token pricing | Fixed GPU cost + ops |
-| **Cost at scale** | Expensive at high volume | Cheaper at high volume |
-| **Latency control** | Limited (provider SLAs) | Full control |
-| **Data privacy** | Data leaves your network | Data stays on your infra |
-| **Customization** | Prompt engineering, fine-tuning (limited) | Full fine-tuning, architecture changes |
-| **Reliability** | Provider uptime (99.9%+) | Your ops team's reliability |
-| **Compliance** | Depends on provider | Full control |
-| **Vendor lock-in** | High | Low (switch providers easily) |
-| **Time to deploy** | Minutes | Days–weeks |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Performance","Closed API":"Best (GPT-4, Claude)","Open-Weights Self-Hosted":"Good (Llama 3 70B) but gap closing"},
+  {"Dimension":"Cost model","Closed API":"Per-token pricing","Open-Weights Self-Hosted":"Fixed GPU cost + ops"},
+  {"Dimension":"Cost at scale","Closed API":"Expensive at high volume","Open-Weights Self-Hosted":"Cheaper at high volume"},
+  {"Dimension":"Latency control","Closed API":"Limited (provider SLAs)","Open-Weights Self-Hosted":"Full control"},
+  {"Dimension":"Data privacy","Closed API":"Data leaves your network","Open-Weights Self-Hosted":"Data stays on your infra"},
+  {"Dimension":"Customization","Closed API":"Prompt engineering, fine-tuning (limited)","Open-Weights Self-Hosted":"Full fine-tuning, architecture changes"},
+  {"Dimension":"Reliability","Closed API":"Provider uptime (99.9%+)","Open-Weights Self-Hosted":"Your ops team\u2019s reliability"},
+  {"Dimension":"Compliance","Closed API":"Depends on provider","Open-Weights Self-Hosted":"Full control"},
+  {"Dimension":"Vendor lock-in","Closed API":"High","Open-Weights Self-Hosted":"Low (switch providers easily)"},
+  {"Dimension":"Time to deploy","Closed API":"Minutes","Open-Weights Self-Hosted":"Days\u2013weeks"}
+]'></div>
 
 ## The Cost Crossover
 

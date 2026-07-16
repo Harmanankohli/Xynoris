@@ -19,16 +19,16 @@ Pick your serving framework based on your model type, not your favorite logo. **
 
 ## Comparison Table
 
-| Dimension | TF Serving | Triton | vLLM | TGI | Ray Serve |
-|-----------|-----------|--------|------|-----|-----------|
-| **Framework support** | TensorFlow only | TF, PyTorch, ONNX, TensorRT | Any HF model | HuggingFace models | Any Python model |
-| **Dynamic batching** | Yes | Yes (advanced) | Yes (PagedAttention) | Yes | Yes |
-| **GPU optimization** | Basic | TensorRT, CUDA graphs | PagedAttention, continuous batching | Quantization, FlashAttention | Basic |
-| **Multi-model** | No | Yes (model ensemble) | No | No | Yes (complex DAGs) |
-| **Latency** | Low | Lowest (TensorRT) | Low (LLM-optimized) | Low | Medium |
-| **Throughput** | High | Highest | Highest (LLM) | High | Medium |
-| **Ease of use** | Medium | Complex | Easy (LLM) | Easiest | Medium |
-| **Best for** | TF models in production | Multi-framework, max perf | LLM serving | HuggingFace models | Complex pipelines |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Framework support","TF Serving":"TensorFlow only","Triton":"TF, PyTorch, ONNX, TensorRT","vLLM":"Any HF model","TGI":"HuggingFace models","Ray Serve":"Any Python model"},
+  {"Dimension":"Dynamic batching","TF Serving":"Yes","Triton":"Yes (advanced)","vLLM":"Yes (PagedAttention)","TGI":"Yes","Ray Serve":"Yes"},
+  {"Dimension":"GPU optimization","TF Serving":"Basic","Triton":"TensorRT, CUDA graphs","vLLM":"PagedAttention, continuous batching","TGI":"Quantization, FlashAttention","Ray Serve":"Basic"},
+  {"Dimension":"Multi-model","TF Serving":"No","Triton":"Yes (model ensemble)","vLLM":"No","TGI":"No","Ray Serve":"Yes (complex DAGs)"},
+  {"Dimension":"Latency","TF Serving":"Low","Triton":"Lowest (TensorRT)","vLLM":"Low (LLM-optimized)","TGI":"Low","Ray Serve":"Medium"},
+  {"Dimension":"Throughput","TF Serving":"High","Triton":"Highest","vLLM":"Highest (LLM)","TGI":"High","Ray Serve":"Medium"},
+  {"Dimension":"Ease of use","TF Serving":"Medium","Triton":"Complex","vLLM":"Easy (LLM)","TGI":"Easiest","Ray Serve":"Medium"},
+  {"Dimension":"Best for","TF Serving":"TF models in production","Triton":"Multi-framework, max perf","vLLM":"LLM serving","TGI":"HuggingFace models","Ray Serve":"Complex pipelines"}
+]'></div>
 
 ## Decision Flowchart
 

@@ -104,10 +104,7 @@ ML compensation has a specific structure that differs from general software engi
 
 ## Connections
 
-- **[Resume & Portfolio](resume-and-portfolio.md)**: Detailed guide to ML resume writing and portfolio building.
-- **[Take-Home Assignments](take-home-assignments.md)**: What graders score, time-boxing strategy, and worked examples.
-- **[Offer Negotiation](offer-negotiation.md)**: ML comp structure, levels, and negotiation scripts.
-- **[Role-Based Tracks](../study-plans/role-based-tracks.md)**: Different roles emphasize different stages of this pipeline.
+<div class="topic-nav" data-graph='{"current":{"id":"career","label":"Career","url":"./"},"next":[{"id":"resume","label":"Resume &amp; Portfolio","url":"resume-and-portfolio.md","desc":"ML resume writing and portfolio building"},{"id":"take-home","label":"Take-Home Assignments","url":"take-home-assignments.md","desc":"Grading, time-boxing, worked examples"},{"id":"negotiation","label":"Offer Negotiation","url":"offer-negotiation.md","desc":"ML comp structure and negotiation"},{"id":"role-tracks","label":"Role-Based Tracks","url":"../study-plans/role-based-tracks.md","desc":"Different roles, different pipelines"}]}'></div>
 
 ## Knowledge Check
 

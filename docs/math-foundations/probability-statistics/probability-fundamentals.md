@@ -379,11 +379,7 @@ if __name__ == "__main__":
 
 ## Connections
 
-- **[Probabilistic Foundations](../../ml-fundamentals/probabilistic-foundations.md)**: This page provides a deeper, more rigorous treatment of topics introduced there.
-- **[Distributions](distributions.md)**: Joint, marginal, and conditional distributions are concretely instantiated for specific distribution families.
-- **[Bayesian Inference](bayesian-inference.md)**: Bayes' theorem is the engine of Bayesian inference; this page provides the mathematical foundation.
-- **[Estimation Theory](estimation-theory.md)**: MLE and MAP estimation both build on conditional probability and likelihood.
-- **[Hypothesis Testing](hypothesis-testing.md)**: $p$-values and confidence intervals rely on probability axioms and conditional reasoning.
+<div class="topic-nav" data-graph='{"current":{"id":"probability-fundamentals","label":"Probability Fundamentals","url":"./"},"next":[{"id":"distributions","label":"Distributions","url":"distributions.md"},{"id":"bayesian-inference","label":"Bayesian Inference","url":"bayesian-inference.md"},{"id":"probability-puzzles","label":"Probability Puzzles","url":"probability-puzzles.md"}],"related":[{"id":"probabilistic-foundations","label":"Probabilistic Foundations","url":"../../ml-fundamentals/probabilistic-foundations.md","desc":"Rigorous treatment from ML perspective"},{"id":"estimation-theory","label":"Estimation Theory","url":"estimation-theory.md","desc":"MLE and MAP estimation"},{"id":"hypothesis-testing","label":"Hypothesis Testing","url":"hypothesis-testing.md","desc":"p-values and confidence intervals"}]}'></div>
 
 ## References
 
@@ -391,12 +387,6 @@ if __name__ == "__main__":
 2. Jaynes, E.T. (2003). *Probability Theory: The Logic of Science*. Cambridge University Press.
 3. Bishop, C.M. (2006). *Pattern Recognition and Machine Learning*, Chapter 1–2. Springer.
 4. Blitzstein, J.K. & Hwang, J. (2014). *Introduction to Probability*. CRC Press.
-
-## Where to go next
-
-- Continue your journey with [Distributions](./distributions.md)
-- Explore [Bayesian Inference](./bayesian-inference.md)
-- See [Probability Puzzles](./probability-puzzles.md)
 
 ## Knowledge Check
 

@@ -28,15 +28,15 @@ Don't reach for a feature store until training-serving skew actually hurts you. 
 
 ## Comparison Table
 
-| Dimension | Feast | Tecton | Vertex AI FS | SageMaker FS | Hopsworks |
-|-----------|-------|--------|-------------|-------------|-----------|
-| **Architecture** | Open-source, self-hosted | Managed platform | GCP managed | AWS managed | Open-source + managed |
-| **Online store** | Redis, DynamoDB | Managed | Managed | Managed | RonDB |
-| **Offline store** | BigQuery, Snowflake, file | Managed | BigQuery | S3, Athena | Hive, S3 |
-| **Real-time features** | Via streaming connector | Native | Limited | Limited | Native |
-| **Cost model** | Self-hosted (infra cost) | Usage-based | GCP pricing | AWS pricing | Open-source or managed |
-| **Community** | Large (LF AI) | Smaller (proprietary) | GCP only | AWS only | Growing |
-| **Best for** | Vendor-neutral, custom | Production-grade, managed | GCP shops | AWS shops | Full-featured open-source |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Architecture","Feast":"Open-source, self-hosted","Tecton":"Managed platform","Vertex AI FS":"GCP managed","SageMaker FS":"AWS managed","Hopsworks":"Open-source + managed"},
+  {"Dimension":"Online store","Feast":"Redis, DynamoDB","Tecton":"Managed","Vertex AI FS":"Managed","SageMaker FS":"Managed","Hopsworks":"RonDB"},
+  {"Dimension":"Offline store","Feast":"BigQuery, Snowflake, file","Tecton":"Managed","Vertex AI FS":"BigQuery","SageMaker FS":"S3, Athena","Hopsworks":"Hive, S3"},
+  {"Dimension":"Real-time features","Feast":"Via streaming connector","Tecton":"Native","Vertex AI FS":"Limited","SageMaker FS":"Limited","Hopsworks":"Native"},
+  {"Dimension":"Cost model","Feast":"Self-hosted (infra cost)","Tecton":"Usage-based","Vertex AI FS":"GCP pricing","SageMaker FS":"AWS pricing","Hopsworks":"Open-source or managed"},
+  {"Dimension":"Community","Feast":"Large (LF AI)","Tecton":"Smaller (proprietary)","Vertex AI FS":"GCP only","SageMaker FS":"AWS only","Hopsworks":"Growing"},
+  {"Dimension":"Best for","Feast":"Vendor-neutral, custom","Tecton":"Production-grade, managed","Vertex AI FS":"GCP shops","SageMaker FS":"AWS shops","Hopsworks":"Full-featured open-source"}
+]'></div>
 
 ## Decision Flowchart
 

@@ -387,23 +387,13 @@ A: Scaling the loss by a constant scales the gradient by the same constant. Usin
 
 ## Connections
 
-- **[Backpropagation](../../deep-learning/neural-network-basics/backpropagation.md)** — The chain rule applied systematically through a computational graph, layer by layer.
-- **[SGD Variants](../../deep-learning/optimization/sgd-variants.md)** — Gradient descent uses these gradients; adaptive methods (Adam, RMSProp) track gradient statistics.
-- **[Loss Functions](../../deep-learning/neural-network-basics/loss-functions.md)** — The gradient depends entirely on which loss you choose; cross-entropy and MSE have very different gradient landscapes.
-- **[Matrix Calculus](../linear-algebra/matrix-calculus.md)** — Extends these ideas to matrix-valued functions; essential for deriving conv layer and attention gradients.
-- **[Computational Graphs](./computational-graphs.md)** — The data structure that makes automatic chain-rule application efficient.
+<div class="topic-nav" data-graph='{"current":{"id":"derivatives-gradients","label":"Derivatives &amp; Gradients","url":"./"},"next":[{"id":"comp-graphs","label":"Computational Graphs","url":"./computational-graphs.md"},{"id":"matrix-calculus","label":"Matrix Calculus","url":"../linear-algebra/matrix-calculus.md"}],"related":[{"id":"backpropagation","label":"Backpropagation","url":"../../deep-learning/neural-network-basics/backpropagation.md","desc":"Chain rule through computational graphs"},{"id":"sgd-variants","label":"SGD Variants","url":"../../deep-learning/optimization/sgd-variants.md","desc":"Gradient descent and adaptive methods"},{"id":"loss-functions","label":"Loss Functions","url":"../../deep-learning/neural-network-basics/loss-functions.md","desc":"Gradient landscapes of different losses"}]}'></div>
 
 ## References
 
 - Goodfellow, Bengio, Courville. *Deep Learning*, Chapter 6.5 (Derivatives) and Chapter 6.5.1 (Chain Rule).
 - Boyd & Vandenberghe. *Convex Optimization*, Chapter 2.1 (Derivatives and Gradients).
 - CS231n Notes: [Backpropagation, Intuitions](https://cs231n.github.io/optimization-2/).
-
-## Where to go next
-
-- Continue your journey with [Computational Graphs](./computational-graphs.md)
-- Explore [Matrix Calculus](../linear-algebra/matrix-calculus.md)
-- See [Gradient-Based Optimization](../../deep-learning/optimization/sgd-variants.md)
 
 ## Knowledge Check
 

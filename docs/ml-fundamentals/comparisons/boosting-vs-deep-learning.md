@@ -22,15 +22,15 @@ last_reviewed: 2026-07
 
 ## Comparison Table
 
-| Dimension | Boosting (XGBoost/LightGBM) | Deep Learning |
-|-----------|---------------------------|---------------|
-| **Data type** | Tabular (structured) | Unstructured (images, text, audio) |
-| **Sample efficiency** | High (works with1K–1M rows) | Low (needs10K+ rows) |
-| **Interpretability** | High (feature importance, SHAP) | Low (black box) |
-| **Feature engineering** | Manual (but automated with domain knowledge) | Automatic (learned from raw data) |
-| **Training cost** | Low (minutes on CPU) | High (hours/days on GPU) |
-| **Inference latency** | Low (tree traversal) | Variable (depends on architecture) |
-| **When it wins** | Tabular, small-medium data, interpretability needed | Unstructured, large data, end-to-end learning |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Data type","Boosting":"Tabular (structured)","Deep Learning":"Unstructured (images, text, audio)"},
+  {"Dimension":"Sample efficiency","Boosting":"High (works with 1K\u20131M rows)","Deep Learning":"Low (needs 10K+ rows)"},
+  {"Dimension":"Interpretability","Boosting":"High (feature importance, SHAP)","Deep Learning":"Low (black box)"},
+  {"Dimension":"Feature engineering","Boosting":"Manual (but automated with domain knowledge)","Deep Learning":"Automatic (learned from raw data)"},
+  {"Dimension":"Training cost","Boosting":"Low (minutes on CPU)","Deep Learning":"High (hours/days on GPU)"},
+  {"Dimension":"Inference latency","Boosting":"Low (tree traversal)","Deep Learning":"Variable (depends on architecture)"},
+  {"Dimension":"When it wins","Boosting":"Tabular, small-medium data, interpretability needed","Deep Learning":"Unstructured, large data, end-to-end learning"}
+]'></div>
 
 ## Decision Flowchart
 

@@ -46,15 +46,15 @@ graph TD
 
 ## Comparison Table
 
-| Dimension | Pipeline | Agent |
-|-----------|----------|-------|
-| **Reliability** | High (deterministic) | Lower (non-deterministic) |
-| **Debuggability** | Easy (trace each step) | Hard (LLM reasoning is opaque) |
-| **Cost predictability** | Fixed (known steps) | Variable (depends on reasoning) |
-| **Capability ceiling** | Limited to defined steps | High (can use any tool) |
-| **Latency** | Predictable | Variable (may loop) |
-| **Error handling** | Explicit (each step has fallbacks) | Implicit (LLM decides) |
-| **Best for** | Structured, regulated workflows | Open-ended, exploratory tasks |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Reliability","Pipeline":"High (deterministic)","Agent":"Lower (non-deterministic)"},
+  {"Dimension":"Debuggability","Pipeline":"Easy (trace each step)","Agent":"Hard (LLM reasoning is opaque)"},
+  {"Dimension":"Cost predictability","Pipeline":"Fixed (known steps)","Agent":"Variable (depends on reasoning)"},
+  {"Dimension":"Capability ceiling","Pipeline":"Limited to defined steps","Agent":"High (can use any tool)"},
+  {"Dimension":"Latency","Pipeline":"Predictable","Agent":"Variable (may loop)"},
+  {"Dimension":"Error handling","Pipeline":"Explicit (each step has fallbacks)","Agent":"Implicit (LLM decides)"},
+  {"Dimension":"Best for","Pipeline":"Structured, regulated workflows","Agent":"Open-ended, exploratory tasks"}
+]'></div>
 
 ## When to Use Pipelines
 

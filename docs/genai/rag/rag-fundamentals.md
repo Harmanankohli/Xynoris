@@ -172,17 +172,7 @@ A strong answer structures the system as: **Ingestion Pipeline → Vector Store 
 
 ## Connections
 
-- **→ [Chunking Strategies](chunking-strategies.md)**: How you split documents directly affects retrieval quality.
-- **→ [Embedding Models](embedding-models.md)**: The embedding model determines what "similar" means in your vector space.
-- **→ [Vector Databases](vector-databases.md)**: The storage and retrieval engine behind RAG.
-- **→ [Retrieval Strategies](retrieval-strategies.md)**: Dense, sparse, and hybrid approaches each have tradeoffs.
-- **→ [Reranking](reranking.md)**: Post-retrieval reranking is the highest-ROI improvement to naive RAG.
-- **→ [Advanced RAG](advanced-rag.md)**: Query decomposition, HyDE, and multi-hop RAG build on the fundamentals here.
-- **→ [Corrective RAG](corrective-rag.md)**: Detection and recovery from bad retrieval — reranking scores, answer grounding, and fallback chains.
-- **→ [Conversational RAG](conversational-rag.md)**: Multi-turn RAG with query contextualization and session memory for follow-up questions.
-- **→ [Cache-Augmented Generation](cache-augmented-generation.md)**: An alternative to RAG: preload the corpus into long context and skip retrieval entirely.
-- **→ [RAG Evaluation](rag-evaluation.md)**: Metrics, diagnostics, and frameworks for measuring RAG quality end-to-end.
-- **Company interview relevance**: RAG system design is a core topic at [Google](../../company-guides/google.md), [Microsoft](../../company-guides/microsoft.md), and [Amazon](../../company-guides/amazon.md). Each company's guide covers company-specific RAG infrastructure (Gemini grounding, Azure AI Search, Bedrock Knowledge Bases).
+<div class="topic-nav" data-graph='{"current":{"id":"rag-fundamentals","label":"RAG Fundamentals","url":"./"},"next":[{"id":"chunking-strategies","label":"Chunking Strategies","url":"chunking-strategies.md"},{"id":"embedding-models","label":"Embedding Models","url":"embedding-models.md"},{"id":"vector-databases","label":"Vector Databases","url":"vector-databases.md"},{"id":"retrieval-strategies","label":"Retrieval Strategies","url":"retrieval-strategies.md"},{"id":"reranking","label":"Reranking","url":"reranking.md"},{"id":"advanced-rag","label":"Advanced RAG","url":"advanced-rag.md"}],"related":[{"id":"corrective-rag","label":"Corrective RAG","url":"corrective-rag.md","desc":"Detection and recovery from bad retrieval"},{"id":"conversational-rag","label":"Conversational RAG","url":"conversational-rag.md","desc":"Multi-turn RAG"},{"id":"cache-augmented","label":"Cache-Augmented Generation","url":"cache-augmented-generation.md","desc":"Long-context alternative to RAG"},{"id":"rag-evaluation","label":"RAG Evaluation","url":"rag-evaluation.md","desc":"Metrics and diagnostics"}]}'></div>
 
 ## Knowledge Check
 

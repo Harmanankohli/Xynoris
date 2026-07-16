@@ -53,6 +53,8 @@ $$\mathcal{L}_{\text{Huber}} = \begin{cases} \frac{1}{2}(y_i - \hat{y}_i)^2 & \t
 
 Best of both worlds: quadratic near zero (smooth gradients), linear for large errors (outlier robust). $\delta$ controls the transition point.
 
+<div class="equation-explorer" data-fn="Math.abs(x)<=d ? 0.5*x*x : d*Math.abs(x)-0.5*d*d" data-label="Huber Loss: quadratic near 0, linear beyond \u03b4" data-xmin="-6" data-xmax="6" data-ymin="0" data-ymax="10" data-params='[{"name":"d","min":0.1,"max":5,"default":1,"step":0.1,"label":"\u03b4"}]'></div>
+
 ### Classification Losses
 
 **Binary Cross-Entropy (BCE):**
@@ -81,6 +83,8 @@ $$\mathcal{L}_{\text{focal}} = -\frac{1}{n}\sum_{i=1}^{n} \alpha_t (1-p_t)^\gamm
     **p_t** is the model's predicted probability for the correct class. **−log(p_t)** is the standard cross-entropy. The key addition is **(1 − p_t)^γ** — a modulating factor. When **p_t** is high (easy example, model already confident), **(1 − p_t)^γ** is small, so the loss contribution is down-weighted. When **p_t** is low (hard example, model struggling), **(1 − p_t)^γ** is large, so the loss is up-weighted. **γ** (gamma) controls the strength of this focusing — **γ = 0** recovers standard cross-entropy, **γ = 2** is the common default. **α_t** is a class-weight to handle class imbalance separately.
 
 where $p_t$ is the predicted probability for the true class. Down-weights easy examples (where the model is already confident) and focuses on hard examples. Crucial for imbalanced datasets (e.g., object detection where 99% of locations are background). $\gamma = 0$ recovers standard cross-entropy.
+
+<div class="equation-explorer" data-fn="-Math.pow(1-p,g)*Math.log(p)" data-label="Focal Loss: cross-entropy modulated by (1 \u2212 p_t)^\u03b3" data-xmin="0" data-xmax="1" data-ymin="0" data-ymax="5" data-params='[{"name":"g","min":0,"max":5,"default":2,"step":0.1,"label":"\u03b3"}]'></div>
 
 ### Ranking / Metric Learning Losses
 
@@ -246,16 +250,7 @@ print("CE Loss:", LossFunctions.cross_entropy(y_true, y_pred))
 
 ## Connections
 
-- **Prerequisite:** [Perceptrons & MLPs](./perceptrons-mlps.md), [Activation Functions](./activation-functions.md)
-- **Related:** [Backpropagation](./backpropagation.md) (loss gradient is where backprop starts), [Classification Metrics](../../ml-fundamentals/evaluation-metrics/classification-metrics.md)
-- **Next:** [SGD Variants](../optimization/sgd-variants.md), [Adam & Beyond](../optimization/adam-and-beyond.md)
-- **Math Foundations:** [Entropy & KL Divergence](../../math-foundations/information-theory/entropy-kl-divergence.md) (why cross-entropy is a loss function, KL divergence)
-
-## Where to go next
-
-- Continue your journey with [Activation Functions](activation-functions.md)
-- Explore [Backpropagation](backpropagation.md)
-- See [Evaluation Metrics](../../ml-fundamentals/evaluation-metrics/classification-metrics.md)
+<div class="topic-nav" data-graph='{"current":{"id":"loss-functions","label":"Loss Functions","url":"./"},"prereqs":[{"id":"perceptrons","label":"Perceptrons &amp; MLPs","url":"./perceptrons-mlps.md"},{"id":"activation-functions","label":"Activation Functions","url":"./activation-functions.md"}],"next":[{"id":"sgd-variants","label":"SGD Variants","url":"../optimization/sgd-variants.md"},{"id":"adam-beyond","label":"Adam &amp; Beyond","url":"../optimization/adam-and-beyond.md"}],"related":[{"id":"backprop","label":"Backpropagation","url":"./backpropagation.md","desc":"Loss gradient is where backprop starts"},{"id":"classification-metrics","label":"Classification Metrics","url":"../../ml-fundamentals/evaluation-metrics/classification-metrics.md"},{"id":"entropy-kl","label":"Entropy &amp; KL Divergence","url":"../../math-foundations/information-theory/entropy-kl-divergence.md","desc":"Why cross-entropy is a loss function"}]}'></div>
 
 ## Knowledge Check
 

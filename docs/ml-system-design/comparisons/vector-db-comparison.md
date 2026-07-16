@@ -25,15 +25,15 @@ When you have millions of embeddings (document chunks, product images, user prof
 
 ## Comparison Table
 
-| Dimension | Pinecone | Qdrant | Weaviate | Milvus | pgvector | FAISS |
-|-----------|----------|--------|----------|--------|----------|-------|
-| **Managed** | Yes | No (self-host) | Both | Both | PostgreSQL ext. | Library |
-| **Filtering** | Metadata filters | Advanced | Hybrid (vector + keyword) | Advanced | SQL WHERE | None |
-| **Hybrid search** | Yes | Yes | Native (BM25 + vector) | Yes | Yes (with FTS) | No |
-| **Scale** | Billions | Millions | Millions | Billions | Millions | Billions |
-| **Multi-tenancy** | Yes | Yes | Yes | Yes | Schema-based | No |
-| **Cost** | Usage-based | Free (self-host) | Both | Free (self-host) | Free | Free |
-| **Best for** | Quick start, managed | Self-hosted, advanced | Hybrid search | Largest scale | Already using PG | Research, pure ANN |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Managed","Pinecone":"Yes","Qdrant":"No (self-host)","Weaviate":"Both","Milvus":"Both","pgvector":"PostgreSQL ext.","FAISS":"Library"},
+  {"Dimension":"Filtering","Pinecone":"Metadata filters","Qdrant":"Advanced","Weaviate":"Hybrid (vector + keyword)","Milvus":"Advanced","pgvector":"SQL WHERE","FAISS":"None"},
+  {"Dimension":"Hybrid search","Pinecone":"Yes","Qdrant":"Yes","Weaviate":"Native (BM25 + vector)","Milvus":"Yes","pgvector":"Yes (with FTS)","FAISS":"No"},
+  {"Dimension":"Scale","Pinecone":"Billions","Qdrant":"Millions","Weaviate":"Millions","Milvus":"Billions","pgvector":"Millions","FAISS":"Billions"},
+  {"Dimension":"Multi-tenancy","Pinecone":"Yes","Qdrant":"Yes","Weaviate":"Yes","Milvus":"Yes","pgvector":"Schema-based","FAISS":"No"},
+  {"Dimension":"Cost","Pinecone":"Usage-based","Qdrant":"Free (self-host)","Weaviate":"Both","Milvus":"Free (self-host)","pgvector":"Free","FAISS":"Free"},
+  {"Dimension":"Best for","Pinecone":"Quick start, managed","Qdrant":"Self-hosted, advanced","Weaviate":"Hybrid search","Milvus":"Largest scale","pgvector":"Already using PG","FAISS":"Research, pure ANN"}
+]'></div>
 
 ## ANN Algorithm Comparison
 

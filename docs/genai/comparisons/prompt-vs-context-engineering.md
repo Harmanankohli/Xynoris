@@ -52,18 +52,18 @@ graph TD
 
 ## Comparison Table
 
-| Dimension | Prompt Engineering | Context Engineering |
-|-----------|-------------------|-------------------|
-| **Scope** | Single message (system prompt + user prompt) | Entire input stream per call |
-| **What it manages** | Phrasing, examples, role, output format | Token budget, tool definitions, history, retrieval, memory |
-| **Failure modes addressed** | Misunderstanding, wrong format, weak reasoning | State degradation, budget overflow, context rot, tool chaos |
-| **When to use** | First line of defense; fixes phrasing and formatting | When prompt fixes stop working; manages system-level issues |
-| **Skills tested in interviews** | Few-shot design, chain-of-thought, role prompting | Token accounting, compaction logic, harness architecture |
-| **Typical token impact** | 500–3,000 tokens (system + few-shot) | 8K–32K+ tokens (all components combined) |
-| **Observability** | A/B test prompt variants | Trace every context component per call |
-| **Compounds across turns?** | No — each prompt is independent | Yes — context quality degrades with every turn |
-| **Automation potential** | Manual or template-based | Programmable (assemblers, compactors, eviction policies) |
-| **Primary artifact** | The prompt string | The harness (code that assembles context) |
+<div class="comparison-table" data-rows='[
+  {"Dimension":"Scope","Prompt Engineering":"Single message (system prompt + user prompt)","Context Engineering":"Entire input stream per call"},
+  {"Dimension":"What it manages","Prompt Engineering":"Phrasing, examples, role, output format","Context Engineering":"Token budget, tool definitions, history, retrieval, memory"},
+  {"Dimension":"Failure modes addressed","Prompt Engineering":"Misunderstanding, wrong format, weak reasoning","Context Engineering":"State degradation, budget overflow, context rot, tool chaos"},
+  {"Dimension":"When to use","Prompt Engineering":"First line of defense; fixes phrasing and formatting","Context Engineering":"When prompt fixes stop working; manages system-level issues"},
+  {"Dimension":"Skills tested in interviews","Prompt Engineering":"Few-shot design, chain-of-thought, role prompting","Context Engineering":"Token accounting, compaction logic, harness architecture"},
+  {"Dimension":"Typical token impact","Prompt Engineering":"500\u20133,000 tokens (system + few-shot)","Context Engineering":"8K\u201332K+ tokens (all components combined)"},
+  {"Dimension":"Observability","Prompt Engineering":"A/B test prompt variants","Context Engineering":"Trace every context component per call"},
+  {"Dimension":"Compounds across turns?","Prompt Engineering":"No \u2014 each prompt is independent","Context Engineering":"Yes \u2014 context quality degrades with every turn"},
+  {"Dimension":"Automation potential","Prompt Engineering":"Manual or template-based","Context Engineering":"Programmable (assemblers, compactors, eviction policies)"},
+  {"Dimension":"Primary artifact","Prompt Engineering":"The prompt string","Context Engineering":"The harness (code that assembles context)"}
+]'></div>
 
 ## When Prompt Engineering Wins
 

@@ -112,12 +112,18 @@ extra_css:
   - assets/stylesheets/quiz.css
   - assets/stylesheets/flashcard.css
   - assets/stylesheets/progress.css
+  - assets/stylesheets/comparison-table.css
+  - assets/stylesheets/equation-explorer.css
+  - assets/stylesheets/topic-nav.css
 
 extra_javascript:
   - assets/javascripts/mathjax.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
   - assets/javascripts/progress.js
   - assets/javascripts/quiz.js
+  - assets/javascripts/comparison-table.js
+  - assets/javascripts/equation-explorer.js
+  - assets/javascripts/topic-nav.js
   - assets/javascripts/diagram-zoom.js
 
 nav:

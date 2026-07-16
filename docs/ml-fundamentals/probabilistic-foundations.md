@@ -312,17 +312,7 @@ print(f"MAP ≈ Ridge: {np.allclose(w_map, ridge.coef_)}")
 
 ## Connections
 
-- **[Regularization](regularization.md)**: L1 and L2 regularization are MAP estimation with Laplace and Gaussian priors respectively.
-- **[Bias-Variance Tradeoff](bias-variance-tradeoff.md)**: MLE has low bias but high variance. MAP adds bias (from the prior) to reduce variance.
-- **[Cross-Validation](cross-validation.md)**: Used to select the prior strength (regularization hyperparameter) when you don't have strong prior beliefs.
-- **[Probability Fundamentals](../math-foundations/probability-statistics/probability-fundamentals.md)**: Deeper mathematical treatment of axioms, Bayes' theorem, and conditional probability.
-
-## Where to go next
-
-- Continue your journey with [Bayesian Inference](../math-foundations/probability-statistics/bayesian-inference.md)
-- Explore [Estimation Theory](../math-foundations/probability-statistics/estimation-theory.md)
-- Dive into [Probabilistic Generative Models](../genai/llm-internals/index.md)
-- For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
+<div class="topic-nav" data-graph='{"current":{"id":"probabilistic-foundations","label":"Probabilistic Foundations","url":"./"},"next":[{"id":"bayesian-inference","label":"Bayesian Inference","url":"../math-foundations/probability-statistics/bayesian-inference.md"},{"id":"estimation-theory","label":"Estimation Theory","url":"../math-foundations/probability-statistics/estimation-theory.md"}],"related":[{"id":"regularization","label":"Regularization","url":"regularization.md","desc":"L1/L2 as MAP with Laplace/Gaussian priors"},{"id":"bias-variance","label":"Bias-Variance Tradeoff","url":"bias-variance-tradeoff.md","desc":"MLE vs MAP bias-variance"},{"id":"cross-validation","label":"Cross-Validation","url":"cross-validation.md","desc":"Select prior strength"},{"id":"probability-fundamentals","label":"Probability Fundamentals","url":"../math-foundations/probability-statistics/probability-fundamentals.md","desc":"Bayes theorem and conditional probability"}]}'></div>
 
 ## Knowledge Check
 

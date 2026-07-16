@@ -118,14 +118,7 @@ Measuring NLP model quality. Perplexity for language models, BLEU/ROUGE for gene
 
 ## Connections to Other Sections
 
-| NLP Topic | Connects To |
-|---|---|
-| Tokenization | [Tokenization Deep Dive](../genai/llm-internals/tokenization-deep-dive.md) |
-| BERT/GPT Architecture | [Transformers](../deep-learning/architectures/transformers.md), [LLM Internals](../genai/llm-internals/index.md) |
-| LoRA & PEFT | [LoRA from Scratch](../coding/genai-from-scratch/lora-layer.md) |
-| RLHF & DPO | [Alignment Techniques](../genai/guardrails-safety/alignment-techniques.md), [KL Divergence](../math-foundations/information-theory/entropy-kl-divergence.md) |
-| Scaling Laws | [Pre-training Dynamics](../genai/pretraining/training-dynamics.md) |
-| Fine-Tuning | [Fine-Tuning Platform Design](../ml-system-design/genai-production-systems/fine-tuning-platform.md) |
+<div class="topic-nav" data-graph='{"current":{"id":"nlp","label":"NLP","url":"./"},"related":[{"id":"tokenization","label":"Tokenization","url":"../genai/llm-internals/tokenization-deep-dive.md","desc":"Tokenization Deep Dive"},{"id":"bert-gpt","label":"BERT/GPT Architecture","url":"../deep-learning/architectures/transformers.md","desc":"Transformers, LLM Internals"},{"id":"lora-peft","label":"LoRA &amp; PEFT","url":"../coding/genai-from-scratch/lora-layer.md","desc":"LoRA from Scratch"},{"id":"rlhf-dpo","label":"RLHF &amp; DPO","url":"../genai/guardrails-safety/alignment-techniques.md","desc":"Alignment Techniques, KL Divergence"},{"id":"scaling-laws","label":"Scaling Laws","url":"../genai/pretraining/training-dynamics.md","desc":"Pre-training Dynamics"},{"id":"fine-tuning","label":"Fine-Tuning","url":"../ml-system-design/genai-production-systems/fine-tuning-platform.md","desc":"Fine-Tuning Platform Design"}]}'></div>
 
 ## Knowledge Check
 

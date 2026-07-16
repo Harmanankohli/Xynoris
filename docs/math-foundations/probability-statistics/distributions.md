@@ -595,11 +595,7 @@ if __name__ == "__main__":
 
 ## Connections
 
-- **[Probability Fundamentals](probability-fundamentals.md)**: Distributions are concrete instantiations of the probability axioms and rules.
-- **[Estimation Theory](estimation-theory.md)**: MLE and MAP estimation are derived for specific distributions; conjugate priors simplify computation.
-- **[Bayesian Inference](bayesian-inference.md)**: Conjugate prior relationships enable closed-form Bayesian updating.
-- **[Linear Regression](../../ml-fundamentals/supervised-learning/linear-regression.md)**: Gaussian noise assumption connects to least squares; the residual distribution matters.
-- **[Entropy & KL Divergence](../information-theory/entropy-kl-divergence.md)**: Maximum entropy characterization of the Gaussian and other distributions.
+<div class="topic-nav" data-graph='{"current":{"id":"distributions","label":"Distributions","url":"./"},"next":[{"id":"bayesian-inference","label":"Bayesian Inference","url":"bayesian-inference.md"},{"id":"estimation-theory","label":"Estimation Theory","url":"estimation-theory.md"}],"prereqs":[{"id":"probability-fundamentals","label":"Probability Fundamentals","url":"probability-fundamentals.md","desc":"Probability axioms and rules"}],"related":[{"id":"linear-regression","label":"Linear Regression","url":"../../ml-fundamentals/supervised-learning/linear-regression.md","desc":"Gaussian noise and least squares"},{"id":"entropy-kl","label":"Entropy &amp; KL Divergence","url":"../information-theory/entropy-kl-divergence.md","desc":"Maximum entropy characterization"}]}'></div>
 
 ## References
 
@@ -607,12 +603,6 @@ if __name__ == "__main__":
 2. Murphy, K.P. (2012). *Machine Learning: A Probabilistic Perspective*, Chapter 2–3. MIT Press.
 3. Casella, G. & Berger, R.L. (2002). *Statistical Inference*, Chapter 3. Cengage.
 4. Kotz, S. & Nadarajah, S. (2004). *Multivariate t Distributions and Their Applications*. Cambridge University Press.
-
-## Where to go next
-
-- Continue your journey with [Probability Fundamentals](./probability-fundamentals.md)
-- Explore [Bayesian Inference](./bayesian-inference.md)
-- See [Estimation Theory](./estimation-theory.md)
 
 ## Knowledge Check
 

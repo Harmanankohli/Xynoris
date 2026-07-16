@@ -410,17 +410,7 @@ def cross_attention(decoder_out, encoder_out, W_q, W_k, W_v, W_o, num_heads):
 
 ## Connections
 
-- **[Transformers](transformers.md)**: The full Transformer architecture built from attention, FFN, and residual connections.
-- **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: Attention was originally developed to help RNNs handle long sequences. Understanding the seq2seq bottleneck motivates why attention was invented.
-- **[CNNs](cnns.md)**: Convolution is a restricted form of attention with a fixed local window. Deformable attention bridges the gap.
-- **[Graph Neural Networks](graph-neural-networks.md)**: Graph attention networks (GAT) use attention to weight messages from neighboring nodes.
-- **[State Space Models](state-space-models.md)** — Replaces the quadratic attention mechanism with linear-time state-space layers, trading global context for efficiency.
-
-## Where to go next
-
-- Continue your journey with [Transformers](transformers.md)
-- Explore [RNNs, LSTMs & GRUs](rnns-lstms-grus.md)
-- See [Attention Variants](../../genai/llm-internals/attention-variants.md)
+<div class="topic-nav" data-graph='{"current":{"id":"attention-mechanisms","label":"Attention Mechanisms","url":"./"},"next":[{"id":"transformers","label":"Transformers","url":"transformers.md"},{"id":"attention-variants","label":"Attention Variants","url":"../../genai/llm-internals/attention-variants.md"}],"prereqs":[{"id":"rnns-lstms-grus","label":"RNNs/LSTMs/GRUs","url":"rnns-lstms-grus.md","desc":"Seq2seq bottleneck motivates attention"}],"related":[{"id":"cnns","label":"CNNs","url":"cnns.md","desc":"Convolution as restricted attention"},{"id":"graph-neural-networks","label":"Graph Neural Networks","url":"graph-neural-networks.md","desc":"Graph attention networks"},{"id":"state-space-models","label":"State Space Models","url":"state-space-models.md","desc":"Linear-time alternative to attention"}]}'></div>
 
 ## Knowledge Check
 

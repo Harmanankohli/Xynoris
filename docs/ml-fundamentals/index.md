@@ -134,15 +134,7 @@ The foundational ideas that connect everything else. Bias-variance tradeoff expl
 
 ## Connections to Other Sections
 
-| ML Fundamentals Topic | Connects To |
-|---|---|
-| Gradient Boosting | [Implement from Scratch: Decision Tree](../coding/implement-from-scratch/decision-tree.md) |
-| Dimensionality Reduction (PCA) | [Eigendecomposition](../math-foundations/linear-algebra/eigendecomposition.md), [SVD](../math-foundations/linear-algebra/svd.md) |
-| Classification Metrics | [Entropy & KL Divergence](../math-foundations/information-theory/entropy-kl-divergence.md) |
-| Regularization | [Lagrange Multipliers](../math-foundations/calculus/multivariable-calculus.md), [MLE/MAP](../math-foundations/probability-statistics/estimation-theory.md) |
-| Probabilistic Foundations | [Probability Fundamentals](../math-foundations/probability-statistics/probability-fundamentals.md) |
-| Feature Engineering | [Feature Engineering at Scale](../ml-system-design/framework/feature-engineering-at-scale.md) |
-| A/B Testing Metrics | [Hypothesis Testing](../math-foundations/probability-statistics/hypothesis-testing.md) |
+<div class="topic-nav" data-graph='{"current":{"id":"ml-fundamentals","label":"ML Fundamentals","url":"./"},"related":[{"id":"gradient-boosting","label":"Gradient Boosting","url":"../coding/implement-from-scratch/decision-tree.md","desc":"Implement from Scratch"},{"id":"pca","label":"Dimensionality Reduction (PCA)","url":"../math-foundations/linear-algebra/eigendecomposition.md","desc":"Eigendecomposition, SVD"},{"id":"classification-metrics","label":"Classification Metrics","url":"../math-foundations/information-theory/entropy-kl-divergence.md","desc":"Entropy &amp; KL Divergence"},{"id":"regularization","label":"Regularization","url":"../math-foundations/calculus/multivariable-calculus.md","desc":"Lagrange Multipliers, MLE/MAP"},{"id":"probabilistic-foundations","label":"Probabilistic Foundations","url":"../math-foundations/probability-statistics/probability-fundamentals.md","desc":"Probability Fundamentals"},{"id":"feature-engineering","label":"Feature Engineering","url":"../ml-system-design/framework/feature-engineering-at-scale.md","desc":"Feature Engineering at Scale"},{"id":"ab-testing","label":"A/B Testing Metrics","url":"../math-foundations/probability-statistics/hypothesis-testing.md","desc":"Hypothesis Testing"}]}'></div>
 
 ## Knowledge Check
 

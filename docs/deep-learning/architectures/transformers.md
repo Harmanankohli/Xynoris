@@ -393,20 +393,7 @@ def positional_encoding(seq_len, d_model):
 
 ## Connections
 
-- **[Attention Mechanisms](attention-mechanisms.md)**: Deep dive into the different types of attention (dot-product, additive, cross, self) with matrix dimension walkthroughs.
-- **[RNNs/LSTMs/GRUs](rnns-lstms-grus.md)**: The predecessor architectures that Transformers replaced, with explanation of why the sequential bottleneck motivated the Transformer design.
-- **[CNNs](cnns.md)**: Vision Transformers (ViT) apply Transformer architecture to images by splitting into patches, challenging CNN dominance.
-- **[Distributed Training](../training-practices/distributed-training.md)**: Training large Transformers requires model parallelism and techniques like tensor/pipeline parallelism.
-- **[State Space Models](state-space-models.md)** — An alternative to Transformers for sequence modeling that replaces attention with linear state-space layers, offering $O(n)$ scaling.
-- **[Attention Variants](../../genai/llm-internals/attention-variants.md)** — MHA, MQA, GQA, and Flash Attention — the practical variants used in production LLMs.
-- **[LLM Internals](../../genai/llm-internals/index.md)** — How Transformers are used in modern LLMs: KV-cache, decoding strategies, mixture of experts, and context windows.
-
-## Where to go next
-
-- Continue your journey with [Attention Mechanisms](attention-mechanisms.md)
-- Explore [KV Cache Optimization](../../genai/llm-internals/kv-cache.md)
-- See also: [Attention Variants](../../genai/llm-internals/attention-variants.md)
-- For a complete glossary of terms, see the [Glossary](../../resources/glossary.md)
+<div class="topic-nav" data-graph='{"current":{"id":"transformers","label":"Transformers","url":"./"},"next":[{"id":"attention-mechanisms","label":"Attention Mechanisms","url":"attention-mechanisms.md","desc":"Types of attention with matrix dimension walkthroughs"},{"id":"attention-variants","label":"Attention Variants","url":"../../genai/llm-internals/attention-variants.md","desc":"MHA, MQA, GQA, Flash Attention"},{"id":"llm-internals","label":"LLM Internals","url":"../../genai/llm-internals/index.md","desc":"KV-cache, decoding, MoE, context windows"}],"related":[{"id":"rnns","label":"RNNs/LSTMs/GRUs","url":"rnns-lstms-grus.md","desc":"Predecessor architectures"},{"id":"cnns","label":"CNNs","url":"cnns.md","desc":"Vision Transformers (ViT)"},{"id":"distributed-training","label":"Distributed Training","url":"../training-practices/distributed-training.md","desc":"Model parallelism for large Transformers"},{"id":"ssm","label":"State Space Models","url":"state-space-models.md","desc":"Linear attention alternative, O(n) scaling"}]}'></div>
 
 ## Knowledge Check
 

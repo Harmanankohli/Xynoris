@@ -275,13 +275,4 @@ Generic archetype guide for interviewing at AI startups. Covers the founder scre
 
 ## Connections to Other Sections
 
-| Guide Need | Where to Go |
-|---|---|
-| System Design practice | [ML System Design: Mock Interviews](../ml-system-design/mock-interviews/index.md) |
-| Behavioral prep | [Behavioral Interview Prep](../behavioral/index.md) |
-| GenAI-specific topics | [GenAI Deep Dive](../genai/index.md) |
-| GenAI fundamentals for big tech interviews | [GenAI Deep Dive](../genai/index.md) — each big tech guide now includes GenAI-specific technical topics and preparation checklists |
-| Company ML architectures | [Company Architectures](../ml-system-design/company-architectures/index.md) |
-| Coding practice | [Coding for ML Interviews](../coding/index.md) |
-| Take-home assignments | [Take-Home Assignments](../career/take-home-assignments.md) |
-| Inference optimization | [Inference Optimization](../genai/inference-optimization/index.md) |
+<div class="topic-nav" data-graph='{"current":{"id":"company-guides","label":"Company Guides","url":"./"},"related":[{"id":"system-design","label":"System Design practice","url":"../ml-system-design/mock-interviews/index.md","desc":"ML System Design: Mock Interviews"},{"id":"behavioral","label":"Behavioral prep","url":"../behavioral/index.md","desc":"Behavioral Interview Prep"},{"id":"genai","label":"GenAI-specific topics","url":"../genai/index.md","desc":"GenAI Deep Dive"},{"id":"company-arch","label":"Company ML architectures","url":"../ml-system-design/company-architectures/index.md","desc":"Company Architectures"},{"id":"coding-practice","label":"Coding practice","url":"../coding/index.md","desc":"Coding for ML Interviews"},{"id":"take-home","label":"Take-home assignments","url":"../career/take-home-assignments.md","desc":"Take-Home Assignments"},{"id":"inference-opt","label":"Inference optimization","url":"../genai/inference-optimization/index.md","desc":"Inference Optimization"}]}'></div>
