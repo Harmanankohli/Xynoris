@@ -17,6 +17,20 @@ A monotonic stack maintains elements in strictly increasing or decreasing order.
 ???+ eli5 "🧸 Explain Like I'm 5"
     A monotonic stack is like a queue of people sorted by height — if a tall person arrives, all shorter people behind them get dismissed because they can no longer be the "next taller person" for anyone waiting. This instantly answers "what is the next greater element to the right of each element?" in one linear pass. Every element enters and leaves the stack at most once, making it O(n) despite looking like a nested loop.
 
+## Algorithm Flowchart: Next Greater Element
+
+```mermaid
+flowchart TD
+    Input["nums[]"] --> Init["result = [-1]*n\nstack = []"]
+    Init --> Loop{"For Each i, num\nin nums"}
+    Loop --> Pop{"stack not empty AND\nnums[stack[-1]] < num?"}
+    Pop -->|Yes| Prev["prev = stack.pop()\nresult[prev] = num"]
+    Prev --> Pop
+    Pop -->|No| Push["stack.append(i)"]
+    Push --> Loop
+    Loop -->|Done| Return["Return result"]
+```
+
 ## When to Use
 
 - **Next greater element:** Monotonic decreasing stack (pop smaller elements)

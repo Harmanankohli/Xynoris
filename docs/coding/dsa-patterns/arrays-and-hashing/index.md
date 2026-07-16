@@ -15,6 +15,22 @@ last_reviewed: 2026-07
 
 Hash maps trade O(n) space for O(1) lookup, turning O(n²) brute-force problems into O(n) single-pass solutions. This is the most fundamental pattern — nearly every other pattern builds on it.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q["Problem Involves Data Lookup?"] --> Found{"Need to Find<br>or Count?"}
+    Found -->|Find| Pair{"Find Pair<br>or Group?"}
+    Found -->|Count| Freq{"Count<br>Occurrences?"}
+    Pair -->|Yes| Map["Use Hash Map<br>(Key → Value)"]
+    Pair -->|No| Set["Use Hash Set<br>(Existence Check)"]
+    Freq -->|Yes| Counter["Use Counter"]
+    Freq -->|No| Map
+    Map --> Done["O(n) Time, O(n) Space"]
+    Set --> Done
+    Counter --> Done
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

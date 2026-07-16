@@ -14,6 +14,19 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A linked list is like a treasure hunt: each clue (node) tells you the location of the next clue. To reverse it, you walk through the chain and flip each arrow — instead of pointing forward, make it point backward. The trick is keeping track of three nodes at once: the one before, the current one, and the one after, so you don't lose the chain when you flip an arrow.
 
+## Algorithm Flowchart: Linked List Reversal
+
+```mermaid
+flowchart TD
+    Input["head"] --> Init["prev = None\ncurr = head"]
+    Init --> Loop{"curr exists?"}
+    Loop -->|Yes| Save["Save: nxt = curr.next"]
+    Save --> Flip["curr.next = prev"]
+    Flip --> Advance["prev = curr\ncurr = nxt"]
+    Advance --> Loop
+    Loop -->|No| Return["Return prev\nNew Head"]
+```
+
 ## 1. Reverse Linked List (Easy)
 
 **Problem:** Reverse a singly linked list.

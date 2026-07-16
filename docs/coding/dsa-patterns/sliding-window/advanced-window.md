@@ -15,6 +15,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Advanced sliding windows track richer state inside the window — like a character frequency map — while still moving the two pointers in one pass. "Does this window contain a permutation of the target?" — maintain a count of how many required characters are satisfied, and slide the window: add the right character to the counts, remove the left when the window is too large. If the satisfied count matches, you found it. Still O(n).
 
+## Algorithm Flowchart: Minimum Window Substring
+
+```mermaid
+flowchart TD
+    Input["s, t"] --> Need["Build Counter of t\nmissing = len(t)"]
+    Need --> Expand["Expand Right Pointer\nDecrement need[ch]"]
+    Expand --> Check{"missing == 0?"}
+    Check -->|No| Expand
+    Check -->|Yes| Record["Record Window\nif Shorter than Best"]
+    Record --> Shrink["Shrink Left Pointer\nIncrement need[s[left]]"]
+    Shrink --> Still{"missing == 0?"}
+    Still -->|Yes| Record
+    Still -->|No| Expand
+    Expand --> End{"right >= len(s)?"}
+    End -->|Yes| Return["Return Shortest\nor '' if None"]
+```
+
 ## 4. Permutation in String (Medium)
 
 **Problem:** Check if s2 contains a permutation of s1 as a substring.

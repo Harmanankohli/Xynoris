@@ -15,6 +15,24 @@ last_reviewed: 2026-07
 
 A LIFO structure for matching, nesting, and "next greater/smaller" problems. The monotonic stack variant maintains elements in sorted order for O(n) solutions to problems that seem to require O(n²).
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"LIFO / Most Recent<br>Processing?"} -->|No| Mono{"Next Greater /<br>Smaller Element?"}
+    Mono -->|No| Hist{"Histogram /<br>Rectangle?"}
+    Hist -->|No| Iter{"Iterative DFS?"}
+    Iter -->|No| Other["Use Different Pattern"]
+    Q -->|Yes| Match{"Matching /<br>Nesting?"}
+    Match -->|Yes| Paren["Push Open, Pop Close<br>Check Match"]
+    Match -->|No| Eval{"Expression<br>Evaluation?"}
+    Eval -->|Yes| OpSt["Two Stacks<br>Operands + Operators"]
+    Eval -->|No| MinSt{"Need Min<br>in O(1)?"}
+    MinSt -->|Yes| Aux["Auxiliary Min Stack"]
+    Mono -->|Yes| MonoSt["Monotonic Stack<br>O(n) Deferred Decision"]
+    Hist -->|Yes| MonoInc["Monotonic Increasing<br>Compute Width/Height"]
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

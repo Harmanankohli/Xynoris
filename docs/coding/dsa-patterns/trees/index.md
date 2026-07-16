@@ -16,6 +16,22 @@ last_reviewed: 2026-07
 
 Hierarchical data structure with two traversal paradigms: **DFS** (depth-first: preorder, inorder, postorder) and **BFS** (breadth-first: level-order). Most tree problems reduce to a traversal with some processing at each node.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Tree Problem?"} --> Search{"Search /<br>Query?"}
+    Search -->|Yes| BST{"BST?"}
+    BST -->|Yes| BSTSrch["O(log n) Compare+Recurse"]
+    BST -->|No| BFSDFS{"BFS or DFS?"}
+    Search -->|No| BFSDFS
+    BFSDFS -->|BFS| Level["BFS Queue<br>Level-Order / Shortest Path"]
+    BFSDFS -->|DFS| Path{"Path Property?"}
+    Path -->|Height/Diameter| Post["Post-order DFS<br>Combine Left+Right"]
+    Path -->|Root-to-Leaf| Pre["Pre-order DFS<br>Pass State Down"]
+    BFSDFS -->|Inorder| Sort["Inorder DFS<br>Sorted Order (BST)"]
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

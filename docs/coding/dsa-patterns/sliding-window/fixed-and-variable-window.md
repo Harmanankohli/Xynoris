@@ -14,6 +14,18 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Sliding window is like looking through a moving peephole in a long wall. A fixed-size window keeps the same hole size and slides right. A variable-size window expands and contracts: you grow the right edge until the window satisfies a condition, then shrink the left edge to find the smallest valid window. Both replace an O(n²) double loop with O(n) — you never reprocess the same element twice.
 
+## Algorithm Flowchart: Window Type Decision
+
+```mermaid
+flowchart TD
+    Q{"Window Size\nGiven?"} -->|Yes| Fixed["Fixed Window\nsum = sum(arr[:k])\nfor i in k..n-1:\nsum += arr[i] - arr[i-k]"]
+    Q -->|No| Var["Variable Window\nExpand Right\nWhile Invalid: Shrink Left"]
+    Fixed --> Max["Return max/sum"]
+    Var --> Long{"Longest or\nSmallest?"}
+    Long -->|Longest| MaxLen["Update max\nafter shrink"]
+    Long -->|Smallest| MinLen["Update min\nbefore shrink"]
+```
+
 ## 1. Best Time to Buy and Sell Stock (Easy)
 
 **Problem:** Given daily prices, find the maximum profit from one buy-sell transaction.

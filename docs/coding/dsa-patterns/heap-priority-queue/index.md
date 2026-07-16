@@ -15,6 +15,22 @@ last_reviewed: 2026-07
 
 A heap provides O(log n) insert and O(1) peek at the min (or max). Python's `heapq` is a min-heap — negate values for max-heap behavior. Essential for top-K problems, streaming data, and scheduling.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Repeatedly Need<br>Min/Max?"} -->|No| Other["Use Sort or Array"]
+    Q -->|Yes| Kth{"Top-K /<br>K-th Element?"}
+    Kth -->|Yes| MinHeap["Min-Heap of Size k<br>for k Largest"]
+    Kth -->|No| Med{"Streaming<br>Median?"}
+    Med -->|Yes| TwoH["Two Heaps<br>Max + Min"]
+    Med -->|No| Merge{"Merge K<br>Sorted Lists?"}
+    Merge -->|Yes| KHeap["Min-Heap of k Heads"]
+    Merge -->|No| Sched{"Schedule by<br>Priority?"}
+    Sched -->|Yes| MaxH["Max-Heap"]
+    MaxH --> Done["O(log n) per op"]
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

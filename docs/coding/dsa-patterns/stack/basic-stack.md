@@ -14,6 +14,26 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A stack is like a stack of plates — you can only add or remove from the top. Parentheses matching uses this perfectly: when you see an open bracket, push it. When you see a close bracket, check if the top of the stack is the matching open bracket, then pop it. If everything matches and the stack is empty at the end, the parentheses are valid. Stacks shine for any "track what I last opened and close it in reverse order" problem.
 
+## Algorithm Flowchart: Valid Parentheses
+
+```mermaid
+flowchart TD
+    Input["String s"] --> Loop{"For Each Char"}
+    Loop --> Open{"Is Opening\nBracket?"}
+    Open -->|Yes| Push["Push to Stack"]
+    Open -->|No| Close{"Is Closing\nBracket?"}
+    Close -->|Yes| Empty{"Stack\nEmpty?"}
+    Empty -->|Yes| False["Return False"]
+    Empty -->|No| Match{"Top Matches?"}
+    Match -->|Yes| Pop["Pop Stack"]
+    Match -->|No| False
+    Pop --> Loop
+    Close -->|No| Loop
+    Loop -->|Done| Final{"Stack Empty?"}
+    Final -->|Yes| True["Return True"]
+    Final -->|No| False
+```
+
 ## 1. Valid Parentheses (Easy)
 
 **Problem:** Given a string with `()[]{}`, determine if the brackets are valid (properly nested and matched).

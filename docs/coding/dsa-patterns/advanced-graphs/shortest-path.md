@@ -15,6 +15,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Shortest path is like a GPS for graphs. Dijkstra's algorithm works like ripples in a pond — from your starting city, the ripple spreads to the nearest city first, then the next nearest, always expanding in order of total travel cost. Bellman-Ford is slower but handles roads with negative tolls (weird but it comes up). The goal: find the cheapest or fastest way to get from point A to point B through a network.
 
+## Algorithm Flowchart: Dijkstra
+
+```mermaid
+flowchart TD
+    Start["Source Node"] --> Init["dist[src]=0, heap=[(0,src)]"]
+    Init --> Loop{"Heap\nEmpty?"}
+    Loop -->|No| Pop["Pop (d, u) from Heap"]
+    Pop --> Stale{"d > dist[u]?"}
+    Stale -->|Yes| Loop
+    Stale -->|No| Neighbors["For Each Neighbor v"]
+    Neighbors --> Relax{"d + w < dist[v]?"}
+    Relax -->|Yes| Update["Update dist[v]\nPush (d+w, v)"]
+    Relax -->|No| Loop
+    Update --> Loop
+    Loop -->|Yes| Result["Return dist"]
+```
+
 ## 1. Network Delay Time (Medium)
 
 **Problem:** Find the time for a signal to reach all nodes from a source node. Return -1 if impossible.

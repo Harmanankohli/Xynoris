@@ -14,6 +14,21 @@ last_reviewed: 2026-07
 
 Node-based sequential data structure. Three key techniques — **reversal**, **fast/slow pointers**, and **dummy head** — solve the vast majority of linked list problems.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Linked List<br>Problem?"} --> Rev{"Reverse or<br>Reorder?"}
+    Rev -->|Yes| RevP["Iterative Reversal<br>prev -> curr -> next"]
+    Rev -->|No| Cycle{"Cycle or<br>Middle?"}
+    Cycle -->|Yes| FSP["Fast/Slow Pointers<br>Floyd's Algorithm"]
+    Cycle -->|No| Merge{"Merge or<br>Combine?"}
+    Merge -->|Yes| Dummy["Dummy Head Pattern"]
+    Merge -->|No| Remove{"Remove<br>Nth Node?"}
+    Remove -->|Yes| TwoP["Fast/Slow with Dummy<br>Offset by n"]
+    Remove -->|No| Op["Basic Operations<br>Pointer Manipulation"]
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

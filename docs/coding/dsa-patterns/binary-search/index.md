@@ -14,6 +14,23 @@ last_reviewed: 2026-07
 
 Halve the search space each iteration for O(log n) time. Works on sorted arrays and, more generally, whenever there's a **monotonic predicate** — a condition that's false then true (or vice versa) as you move through the search space.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Start{"Sorted Data<br>or Monotonic Condition?"} -->|No| Other["Use Different Pattern"]
+    Start -->|Yes| Exact{"Exact Value<br>or Boundary?"}
+    Exact -->|Exact| ExactTmpl["Template: Exact Match<br>while left <= right"]
+    Exact -->|Boundary| Bound{"First or<br>Last Occurrence?"}
+    Bound -->|First| BisectL["Template: bisect_left<br>First >= target"]
+    Bound -->|Last| BisectR["Template: bisect_right<br>Last <= target"]
+    ExactTmpl --> Answer{"Answer Space<br>Search?"}
+    BisectL --> Answer
+    BisectR --> Answer
+    Answer -->|Yes| BSA["Binary Search on Answer<br>Feasibility Check"]
+    Answer -->|No| Done["Use Classic BS"]
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

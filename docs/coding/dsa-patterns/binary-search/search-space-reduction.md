@@ -16,6 +16,21 @@ The most powerful binary search pattern: **binary search on the answer**. Instea
 ???+ eli5 "🧸 Explain Like I'm 5"
     Search space reduction asks "what is the smallest/largest answer that still satisfies the condition?" Instead of testing every possible value, you binary search on the answer itself. Think of guessing a mystery speed: "Can Koko finish at speed 5? No. Speed 10? Yes. Speed 7? Yes. Speed 6? No — so the answer is 7." Ten guesses find the minimum in a million-option space. Any problem where "if X works, X+1 also works" can be solved this way.
 
+## Algorithm Flowchart: Binary Search on Answer
+
+```mermaid
+flowchart TD
+    Range["Define Answer Range\n[min, max]"] --> Check["Define Feasibility Check\nis_valid(mid) -> bool"]
+    Check --> Loop{"left < right?"}
+    Loop -->|Yes| Mid["mid = left + (right-left)//2"]
+    Mid --> Valid{"is_valid(mid)?"}
+    Valid -->|True| Right["right = mid\nTry Smaller"]
+    Valid -->|False| Left["left = mid + 1\nNeed Larger"]
+    Right --> Loop
+    Left --> Loop
+    Loop -->|No| Return["Return left\nMinimum Valid Answer"]
+```
+
 ## 3. Koko Eating Bananas (Medium)
 
 **Problem:** Koko has `h` hours to eat all bananas from `piles`. She eats at speed `k` bananas/hour (one pile per hour, rounding up). Find the minimum `k`.

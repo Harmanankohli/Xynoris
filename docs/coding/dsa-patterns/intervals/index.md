@@ -14,6 +14,21 @@ last_reviewed: 2026-07
 
 Problems involving ranges `[start, end]`. The key technique is **sort + sweep** — sort by start (or end) time, then process sequentially.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Interval Problem?"} --> Sort["Sort Intervals"]
+    Sort --> Overlap{"Merge or<br>Detect?"}
+    Overlap -->|Merge| MergeI["Merge Overlapping<br>Sort by Start"]
+    Overlap -->|Detect| Conf{"Conflicts or<br>Non-Overlap?"}
+    Conf -->|Conflicts| Sweep["Sweep Line<br>Count Concurrent"]
+    Conf -->|Non-Overlap| GreedyI["Greedy by End Time<br>Earliest Finish First"]
+    MergeI --> Insert{"Also Insert?"}
+    Insert -->|Yes| InsertI["Insert + Merge<br>Three-Phase Pattern"]
+    GreedyI --> Rooms["Meeting Rooms II<br>Min-Heap of End Times"]
+```
+
 ## Template
 
 ```python

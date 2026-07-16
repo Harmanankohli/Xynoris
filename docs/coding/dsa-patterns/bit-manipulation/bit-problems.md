@@ -14,6 +14,17 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Bit manipulation works directly with the 0s and 1s inside a number instead of its decimal value. XOR is the magic trick: anything XOR'd with itself becomes zero, and anything XOR'd with zero stays unchanged. So if you XOR all numbers in a list, paired duplicates cancel out and you're left with the lone number. Bit shifts multiply or divide by 2 instantly — handy when you want to count how many 1-bits a number contains.
 
+## Algorithm Flowchart: XOR Cancellation
+
+```mermaid
+flowchart TD
+    Input["nums[]"] --> Init["result = 0"]
+    Init --> Loop{"More Elements?"}
+    Loop -->|Yes| Num["result ^= num"]
+    Num --> Loop
+    Loop -->|No| Return["Return result\nUnique Element"]
+```
+
 ## 1. Single Number (Easy)
 
 **Problem:** Every element appears twice except one. Find the single one.

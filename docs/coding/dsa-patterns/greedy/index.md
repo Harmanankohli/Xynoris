@@ -14,6 +14,22 @@ last_reviewed: 2026-07
 
 Make the locally optimal choice at each step, hoping to reach a globally optimal solution. Works when the problem has the **greedy choice property** — a locally optimal choice leads to a global optimum.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Optimization<br>Problem?"} -->|No| Other["Use Different Pattern"]
+    Q -->|Yes| Local{"Local Choice<br>Always Safe?"}
+    Local -->|Yes| Strategy{"Strategy Type?"}
+    Local -->|No| DP["Use DP<br>Consider All Choices"]
+    Strategy -->|Sort| SortG["Sort + Process<br>Greedy Selection"]
+    Strategy -->|Best| BestG["Always Pick Best<br>Max-Heap / Tracking"]
+    Strategy -->|Interval| IntG["Sort by End<br>Earliest Finish First"]
+    SortG --> Prove["Proof: Exchange Argument"]
+    BestG --> Prove
+    IntG --> Prove
+```
+
 ## When Greedy Works
 
 - **Greedy choice property:** Making the best local choice doesn't prevent reaching the global optimum

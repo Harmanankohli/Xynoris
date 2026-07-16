@@ -14,6 +14,21 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Binary search is like finding a word in a dictionary. Instead of reading every page, you open to the middle. If your word comes before the middle page, you throw away the right half. If it comes after, you throw away the left half. Repeat with the remaining half. You find any word in a dictionary in about 18 guesses even if it has a million pages — that's O(log n) in action.
 
+## Algorithm Flowchart: Classic Binary Search
+
+```mermaid
+flowchart TD
+    Input["Sorted nums[], target"] --> Loop{"left <= right?"}
+    Loop -->|Yes| Mid["mid = left + (right-left)//2"]
+    Mid --> Cmp{"nums[mid] vs target"}
+    Cmp -->|Equal| Found["Return mid"]
+    Cmp -->|Less| Left["left = mid + 1"]
+    Cmp -->|Greater| Right["right = mid - 1"]
+    Left --> Loop
+    Right --> Loop
+    Loop -->|No| NotFound["Return -1"]
+```
+
 ## 1. Binary Search (Easy)
 
 **Problem:** Find the index of a target value in a sorted array.

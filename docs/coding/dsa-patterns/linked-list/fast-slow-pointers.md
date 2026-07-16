@@ -15,6 +15,21 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     The fast/slow pointer trick uses two runners on the same track: a tortoise and a hare. The hare moves two steps for every one step the tortoise takes. If there's a loop in the track, the hare will lap the tortoise and they'll meet inside the loop. If there's no loop, the hare reaches the end first. This simple race detects cycles in O(n) time with no extra memory.
 
+## Algorithm Flowchart: Floyd's Cycle Detection
+
+```mermaid
+flowchart TD
+    Input["head"] --> Init["slow = fast = head"]
+    Init --> Loop{"fast and fast.next\nexist?"}
+    Loop -->|Yes| Move["slow = slow.next\nfast = fast.next.next"]
+    Move --> Meet{"slow == fast?"}
+    Meet -->|Yes| Cycle["Return True\nCycle Detected"]
+    Meet -->|No| Loop
+    Loop -->|No| NoCycle["Return False\nNo Cycle"]
+    Cycle --> FindStart["Find Cycle Start\nReset slow to head\nMove both at speed 1"]
+    FindStart --> Meet2["Meeting Point = Cycle Start"]
+```
+
 ## 5. Linked List Cycle (Easy)
 
 **Problem:** Determine if a linked list has a cycle.

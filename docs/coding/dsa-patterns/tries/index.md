@@ -15,6 +15,22 @@ last_reviewed: 2026-07
 
 A trie (prefix tree) is a tree-like data structure for efficient string operations. Each node represents a character, and paths from root to node represent prefixes. Tries enable O(m) lookup, insertion, and prefix search where m is the string length — independent of the number of stored strings.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"String<br>Operation?"} --> Prefix{"Prefix /<br>StartsWith Query?"}
+    Prefix -->|Yes| TrieUse["Use Trie<br>O(m) per Operation"]
+    Prefix -->|No| Exact{"Exact Match<br>Only?"}
+    Exact -->|Yes| Hash["Hash Set<br>O(1) Average"]
+    Exact -->|No| Auto{"Autocomplete /<br>Word Suggestions?"}
+    Auto -->|Yes| TrieDFS["Trie + DFS<br>with Ranking"]
+    Auto -->|No| Spell{"Spell Check /<br>Fuzzy Match?"}
+    Spell -->|Yes| TrieEdit["Trie + Edit Distance DFS"]
+    Spell -->|No| Long{"Longest Common<br>Prefix?"}
+    Long -->|Yes| TrieUse
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

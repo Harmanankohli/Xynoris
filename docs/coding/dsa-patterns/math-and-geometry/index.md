@@ -15,6 +15,21 @@ last_reviewed: 2026-07
 
 Problems requiring mathematical insight rather than standard data structures. Key techniques: modular arithmetic, matrix manipulation, number theory.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Math / Geometry<br>Problem?"} --> Matrix{"Matrix<br>Operation?"}
+    Matrix -->|Rotate| Trans["Transpose + Reverse"]
+    Matrix -->|Spiral| Bound["Boundary Tracking<br>Top/Bottom/Left/Right"]
+    Matrix -->|Zeroes| Marker["Use First Row/Col<br>as Markers"]
+    Matrix -->|No| Num{"Number<br>Properties?"}
+    Num -->|GCD/LCM| Euclid["Euclidean Algorithm"]
+    Num -->|Exponentiation| FastExp["Fast Exponentiation<br>O(log n)"]
+    Num -->|Digit Ops| Digit["Digit Extraction<br>Modulo / Division"]
+    Num -->|Coordinate| Coord["Coordinate Hashing"]
+```
+
 ## Key Techniques
 
 | Technique | When to Use |

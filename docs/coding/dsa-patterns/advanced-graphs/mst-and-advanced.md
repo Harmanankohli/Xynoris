@@ -16,6 +16,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A Minimum Spanning Tree is like wiring every house in a town with electricity using the fewest and shortest cables possible — every house must be connected, but you avoid laying redundant wire. Shortest path algorithms are like a GPS that finds the fastest route between two cities, potentially using dozens of intermediate stops. Both are "find the cheapest way to connect things" problems — MST connects everything once; shortest path finds the best route between two specific points.
 
+## Algorithm Flowchart: Kruskal's MST
+
+```mermaid
+flowchart TD
+    Points["n Points"] --> Edges["Generate All Edges\nwith Manhattan Distance"]
+    Edges --> Sort["Sort Edges by Weight"]
+    Sort --> UF["Init Union Find"]
+    UF --> Loop{"Edges\nRemaining?"}
+    Loop -->|Yes| Take["Take Smallest Edge"]
+    Take --> Same{"U & V in\nSame Set?"}
+    Same -->|Yes| Loop
+    Same -->|No| Union["Union Sets\nAdd Weight to Total"]
+    Union --> DoneCheck{"V-1 Edges\nAdded?"}
+    DoneCheck -->|No| Loop
+    DoneCheck -->|Yes| Return["Return Total Cost"]
+```
+
 ## 4. Min Cost to Connect All Points (Medium)
 
 **Problem:** Find the minimum cost to connect all points where cost = Manhattan distance.

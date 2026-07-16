@@ -16,6 +16,25 @@ last_reviewed: 2026-07
 
 Graphs model relationships between entities. Four key techniques cover most interview problems: **BFS** (shortest path in unweighted), **DFS** (connected components, cycles), **Topological Sort** (dependency ordering), and **Union Find** (dynamic connectivity).
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Graph Problem?"} --> Short{"Shortest Path?"}
+    Short -->|Yes| Weight{"Weighted?"}
+    Weight -->|No| BFS["BFS: Queue + Visited"]
+    Weight -->|Yes| Pos{"Positive Weights?"}
+    Pos -->|Yes| Dijk["Dijkstra"]
+    Pos -->|No| Bell["Bellman-Ford"]
+    Short -->|No| Conn{"Connectivity?"}
+    Conn -->|Dynamic| UF["Union Find"]
+    Conn -->|Static| DFS["DFS: Connected Components"]
+    Short -->|No| Dep{"Dependencies?"}
+    Dep -->|Yes| Topo["Topological Sort"]
+    Dep -->|No| Cycle{"Cycle Detection?"}
+    Cycle -->|Yes| DFS
+```
+
 ## Representations
 
 ```python

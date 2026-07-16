@@ -15,6 +15,15 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Math and geometry problems convert a visual operation into an index formula. "Rotate a matrix 90 degrees" sounds hard until you notice that the element at row r, column c moves to column (n-1-r), row c — a simple formula. Similarly, spiral traversal just tracks four boundaries (top, bottom, left, right) and peels the matrix layer by layer. Recognizing the underlying mathematical pattern turns apparent complexity into a few arithmetic lines.
 
+## Algorithm Flowchart: Matrix Rotation
+
+```mermaid
+flowchart TD
+    Input["n x n Matrix"] --> Transpose["Transpose\nSwap (i,j) with (j,i)"]
+    Transpose --> Reverse["Reverse Each Row"]
+    Reverse --> Done["Matrix Rotated 90\u00b0 CW"]
+```
+
 ## 1. Rotate Image (Medium)
 
 **Problem:** Rotate an n×n matrix 90° clockwise in-place.

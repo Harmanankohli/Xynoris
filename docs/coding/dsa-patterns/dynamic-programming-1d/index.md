@@ -14,6 +14,24 @@ last_reviewed: 2026-07
 
 DP solves problems with **optimal substructure** (solution built from subproblems) and **overlapping subproblems** (same subproblem solved multiple times). The 1D variant uses a single array `dp[i]` where each element depends on previous elements.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Optimal Substructure<br>+ Overlapping Subprobs?"} -->|No| Greedy{"Greedy Works?"}
+    Greedy -->|Yes| GreedyUse["Use Greedy"]
+    Greedy -->|No| Other["Divide & Conquer / Other"]
+    Q -->|Yes| Dim{"One State<br>Variable?"}
+    Dim -->|Yes| Cat{"Problem Type?"}
+    Dim -->|No| TwoD["Use 2D DP"]
+    Cat -->|Fibonacci-like| Fib["Linear: dp[i]=f(dp[i-1],dp[i-2])"]
+    Cat -->|Choose/Skip| Decision["Decision: max(choose, skip)"]
+    Cat -->|Knapsack| KS["Knapsack: include/exclude items"]
+    Cat -->|String| Str["String DP: prefix/suffix"]
+    Fib --> Optimize["Space: O(1) if only last 2 needed"]
+    Decision --> Optimize
+```
+
 ## DP Framework
 
 1. **Define state:** What does `dp[i]` represent?

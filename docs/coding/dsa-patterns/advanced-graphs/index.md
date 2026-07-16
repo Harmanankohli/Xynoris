@@ -17,6 +17,21 @@ last_reviewed: 2026-07
 
 Weighted graphs require specialized algorithms: **Dijkstra** for shortest paths, **Bellman-Ford** for negative weights, and **Kruskal/Prim** for minimum spanning trees.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Start["Need Path or Tree?"] --> Short{"Shortest Path?"}
+    Short -->|Yes| Neg{"Negative Weights?"}
+    Neg -->|Yes| BF["Use Bellman-Ford"]
+    Neg -->|No| Dijk["Use Dijkstra"]
+    Short -->|No| MST{"Connect All Nodes<br>Min Total Weight?"}
+    MST -->|Yes| Krus["Use Kruskal / Prim"]
+    MST -->|No| Flow{"Network Flow?"}
+    Flow -->|Yes| FF["Use Ford-Fulkerson"]
+    Flow -->|No| Other["Consider Other Pattern"]
+```
+
 ## Key Algorithms
 
 ### Dijkstra (Shortest Path, Non-Negative Weights)

@@ -14,6 +14,22 @@ last_reviewed: 2026-07
 
 Operating on individual bits for O(1) space solutions. The XOR trick (`a ^ a = 0`, `a ^ 0 = a`) is the foundation for many "find unique" problems.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Bit-Level Operation<br>or Constraint?"} -->|No| Other["Use Standard Pattern"]
+    Q -->|Yes| Find{"Find Unique<br>or Missing?"}
+    Find -->|Yes| XOR["Use XOR: a ^ a = 0"]
+    Find -->|No| Count{"Count Set Bits?"}
+    Count -->|Yes| Kern["Brian Kernighan's<br>n & (n-1)"]
+    Count -->|No| Power{"Power of 2?"}
+    Power -->|Yes| PowCheck["n & (n-1) == 0"]
+    Power -->|No| Mask{"Bit Mask /<br>Subset Enum?"}
+    Mask -->|Yes| BitMask["Use (1 << i)"]
+    Mask -->|No| Ops["AND / OR / Shift"]
+```
+
 ## Bit Operation Cheat Sheet
 
 | Operation | Code | Use Case |

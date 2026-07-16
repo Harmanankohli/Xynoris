@@ -18,6 +18,28 @@ This is a classic hard problem that tests multiple pattern knowledge. It's a com
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine filling a bathtub with an uneven floor — water collects wherever the floor dips below the rim on both sides. For each column, the water level above it equals the minimum of the tallest wall on its left and the tallest wall on its right, minus the column's own height. Two pointers do this in one pass: keep track of the highest wall seen from each side, and the shorter side always determines the water level at the current position.
 
+## Algorithm Flowchart: Two-Pointer Rain Water
+
+```mermaid
+flowchart TD
+    Input["height[]"] --> Init["left=0, right=n-1\nleft_max=0, right_max=0\nwater=0"]
+    Init --> Loop{"left < right?"}
+    Loop -->|Yes| Cmp{"height[left] < height[right]?"}
+    Cmp -->|Yes| CheckL{"height[left] >=\nleft_max?"}
+    CheckL -->|Yes| UpdateL["left_max = height[left]"]
+    CheckL -->|No| AddL["water += left_max - height[left]"]
+    UpdateL --> AdvanceL["left += 1"]
+    AddL --> AdvanceL
+    Cmp -->|No| CheckR{"height[right] >=\nright_max?"}
+    CheckR -->|Yes| UpdateR["right_max = height[right]"]
+    CheckR -->|No| AddR["water += right_max - height[right]"]
+    UpdateR --> AdvanceR["right -= 1"]
+    AddR --> AdvanceR
+    AdvanceL --> Loop
+    AdvanceR --> Loop
+    Loop -->|No| Return["Return water"]
+```
+
 ## Approach 1: Two Pointers (Optimal)
 
 Track `left_max` and `right_max` from both ends. Water at each position is `min(left_max, right_max) - height[i]`.

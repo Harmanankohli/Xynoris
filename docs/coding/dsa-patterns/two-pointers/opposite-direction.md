@@ -14,6 +14,28 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Opposite-direction two pointers put one finger at the start of an array and one at the end, then move them toward each other. "Is this a palindrome?" — compare the outermost characters; if they match, move both pointers inward. If the pointers ever meet or cross, you've checked everything. This avoids nested loops by using the sorted (or bounded) structure of the data to guarantee one linear pass is enough.
 
+## Algorithm Flowchart: 3Sum
+
+```mermaid
+flowchart TD
+    Input["nums[]"] --> Sort["Sort Array"]
+    Sort --> Loop{"For i in 0..n-3"}
+    Loop --> Dup{"i > 0 AND\nnums[i] == nums[i-1]?"}
+    Dup -->|Yes| Loop
+    Dup -->|No| Pointers["left = i+1\nright = n-1"]
+    Pointers --> TwoLoop{"left < right?"}
+    TwoLoop -->|Yes| Sum["total = nums[i]+nums[left]+nums[right]"]
+    Sum --> Cmp{"total vs 0"}
+    Cmp -->|"< 0"| LInc["left += 1"]
+    Cmp -->|"> 0"| RDec["right -= 1"]
+    Cmp -->|"= 0"| Found["Add to Result\nSkip Duplicates\nleft += 1, right -= 1"]
+    LInc --> TwoLoop
+    RDec --> TwoLoop
+    Found --> TwoLoop
+    TwoLoop -->|No| Loop
+    Loop -->|Done| Return["Return Result"]
+```
+
 ## 1. Valid Palindrome (Easy)
 
 **Problem:** Determine if a string is a palindrome considering only alphanumeric characters and ignoring case.

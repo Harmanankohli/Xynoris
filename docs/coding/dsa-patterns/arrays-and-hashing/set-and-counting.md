@@ -14,6 +14,23 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A set is like a bag that refuses duplicates — if you try to add an item that's already there, it just ignores you. Counting patterns track how many times each thing appears. Together they answer "are there any repeats?" or "what's the most common item?" with one loop through the data. Many "check validity" or "find frequency" problems reduce to building a set or a frequency counter and inspecting it.
 
+## Algorithm Flowchart: Longest Consecutive Sequence
+
+```mermaid
+flowchart TD
+    Input["nums[]"] --> Set["Build Hash Set"]
+    Set --> Loop{"For Each num in Set"}
+    Loop --> Start{"num-1 in Set?"}
+    Start -->|Yes| Loop
+    Start -->|No| Count["Streak = 1\ncurr = num"]
+    Count --> Extend{"curr+1 in Set?"}
+    Extend -->|Yes| Inc["curr += 1\nstreak += 1"]
+    Inc --> Extend
+    Extend -->|No| Update["max = max(max, streak)"]
+    Update --> Loop
+    Loop -->|Done| Result["Return max"]
+```
+
 ## 8. Valid Sudoku (Medium)
 
 **Problem:** Determine if a 9x9 Sudoku board is valid. Each row, column, and 3x3 box must contain no duplicate digits.

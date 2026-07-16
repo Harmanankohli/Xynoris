@@ -15,6 +15,28 @@ last_reviewed: 2026-07
 
 State depends on two dimensions — two strings, a grid, or an interval. Three common types: **grid DP**, **two-sequence DP**, and **interval DP**.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Two Independent<br>State Dimensions?"} -->|No| OneD["Use 1D DP"]
+    Q -->|Yes| Type{"Problem Structure?"}
+    Type -->|Grid| Grid["Grid DP: dp[i][j]
+Row/Col Fill"]
+    Type -->|Two Strings| Seq["Two-Sequence DP: dp[i][j]
+Compare Prefixes"]
+    Type -->|Subarray| Int["Interval DP: dp[i][j]
+Fill by Length"]
+    Type -->|Item+Capacity| KS["Knapsack: dp[i][cap]
+Include/Exclude"]
+    Grid --> Opt{"Space<br>Optimize?"}
+    Seq --> Opt
+    Int --> Opt
+    KS --> Opt
+    Opt -->|Yes| Roll["Use 1D Rolling Array"]
+    Opt -->|No| Table["Keep 2D Table"]
+```
+
 ## Three Types
 
 ### Grid DP

@@ -14,6 +14,22 @@ last_reviewed: 2026-07
 
 Maintain a window over a contiguous subarray/substring that expands or contracts based on a condition. Converts O(n²) brute-force enumeration of all subarrays into O(n) single-pass solutions.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Contiguous Subarray<br>or Substring?"} -->|No| Other["Not SW: Try Other Pattern"]
+    Q -->|Yes| Fixed{"Fixed Window<br>Size k Given?"}
+    Fixed -->|Yes| FixP["Fixed-Size Window<br>Running Sum / Counter"]
+    Fixed -->|No| Var{"Longest / Shortest<br>Satisfying Condition?"}
+    Var -->|Yes| VarP["Variable-Size Window<br>Expand -> Shrink"]
+    Var -->|No| Map{"All Characters<br>from Pattern?"}
+    Map -->|Yes| MatchP["Fixed Window<br>Match Counter"]
+    FixP --> Done["O(n) Single Pass"]
+    VarP --> Done
+    MatchP --> Done
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

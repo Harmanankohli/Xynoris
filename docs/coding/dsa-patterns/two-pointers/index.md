@@ -14,6 +14,23 @@ last_reviewed: 2026-07
 
 Two pointers traverse a data structure from different positions, converging or moving in the same direction. This eliminates nested loops, reducing O(n²) to O(n) for many problems on sorted data.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Linear Structure?"} --> Sorted{"Sorted or<br>Sortable?"}
+    Sorted -->|Yes| Opp{"Opposite<br>Direction?"}
+    Opp -->|Pair Sum| Pair["Two Sum: Adjust by Sum"]
+    Opp -->|Area| Area["Container: Move Shorter Line"]
+    Opp -->|Palindrome| Pal["Compare Ends, Move Inward"]
+    Sorted -->|No| Dir{"Same<br>Direction?"}
+    Dir -->|Fast/Slow| FS["Cycle Detection / Middle"]
+    Dir -->|Sliding| SW["Sliding Window Pattern"]
+    Pair --> Done["O(n) Time, O(1) Space"]
+    Area --> Done
+    Pal --> Done
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

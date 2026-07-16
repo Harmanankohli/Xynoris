@@ -14,6 +14,15 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Array manipulation problems are like rearranging items on a shelf according to a rule — "put every duplicate next to each other" or "reverse the order without using extra boxes." The trick is almost always doing it in one or two passes through the array without extra memory. Each pattern (prefix sums, two passes, in-place swaps) is a different reusable trick you recognize and apply.
 
+## Algorithm Flowchart: Two-Pass Product
+
+```mermaid
+flowchart TD
+    Input["nums[]"] --> Left["Left Pass:\nresult[i] = product of nums[0..i-1]"]
+    Left --> Right["Right Pass:\nMultiply by product of nums[i+1..n-1]"]
+    Right --> Return["Return result"]
+```
+
 ## 6. Product of Array Except Self (Medium)
 
 **Problem:** Given an integer array, return an array where each element is the product of all other elements. You cannot use division.

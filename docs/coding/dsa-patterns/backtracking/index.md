@@ -14,6 +14,20 @@ last_reviewed: 2026-07
 
 Systematically explore all possibilities by making choices, recursing, and undoing choices that don't lead to a solution. The key optimization is **pruning** — stop exploring branches early when they can't lead to valid solutions.
 
+## Decision Flowchart
+
+```mermaid
+flowchart TD
+    Q{"Generate All<br>Combinations?"} -->|Yes| Sub["Use Subsets Pattern<br>Include/Exclude"]
+    Q -->|No| Perm{"Generate All<br>Orderings?"}
+    Perm -->|Yes| PermPat["Use Permutations<br>Swap / Visited Set"]
+    Perm -->|No| Con{"Constraint<br>Satisfaction?"}
+    Con -->|Yes| Bt["Backtrack with Pruning"]
+    Con -->|No| DP{"Optimal Substructure?"}
+    DP -->|Yes| DPUse["Use DP Instead"]
+    DP -->|No| Brute["Brute Force<br>or Other Pattern"]
+```
+
 ## When to Use This Pattern
 
 | Signal in Problem | Pattern |

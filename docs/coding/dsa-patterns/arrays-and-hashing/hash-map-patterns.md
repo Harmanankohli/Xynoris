@@ -15,6 +15,21 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A hash map is like a coat check at a theater — you hand in an item and get a numbered ticket; when you want it back, you hand in the ticket and instantly get your item. In coding, you use a hash map to remember things you've seen before so you can answer "have I seen this before?" or "what was paired with this?" in O(1) time instead of searching the whole list. Most "check if X exists" or "count occurrences of X" problems need a hash map.
 
+## Algorithm Flowchart: Complement Lookup
+
+```mermaid
+flowchart TD
+    Input["nums[], target"] --> Init["seen = {}"]
+    Init --> Loop{"More Elements?"}
+    Loop -->|Yes| Num["Get Next num"]
+    Num --> Comp["complement = target - num"]
+    Comp --> Found{"complement\nin seen?"}
+    Found -->|Yes| Return["Return [seen[comp], i]"]
+    Found -->|No| Store["Store num in seen"]
+    Store --> Loop
+    Loop -->|No| None["Return []"]
+```
+
 ## 1. Contains Duplicate (Easy)
 
 **Problem:** Given an integer array, return `True` if any value appears at least twice.
