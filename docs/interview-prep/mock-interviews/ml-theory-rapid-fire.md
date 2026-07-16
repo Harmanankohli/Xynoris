@@ -364,3 +364,13 @@ The rapid-fire ML fundamentals round tests breadth and depth across core ML conc
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the purpose of rapid-fire ML theory interviews?", "options": ["To confuse candidates", "To efficiently test breadth of ML knowledge - can you give crisp, accurate 30-60 second answers across diverse topics, demonstrating both depth and communication skills", "To make interviews longer", "They are only used by small companies"], "correct": 1, "explanation": "Rapid-fire rounds efficiently test breadth and communication. In 20-30 minutes, interviewers can cover 15-20 topics (bias-variance, regularization, optimizers, metrics, architectures) versus 3-4 in a traditional deep-dive format. This reveals gaps and tests whether you can explain concepts crisply without rambling. It also simulates real collaboration - senior engineers often need to give quick, accurate explanations to cross-functional partners. Companies like Google, Meta, and Amazon use rapid-fire rounds to complement deep technical interviews."}]'></div>
+
+<div class="flashcard-deck" data-deck-id="ml-theory-rapid-fire" data-cards='[
+  {"front": "What is overfitting and how do you detect it?", "back": "Overfitting occurs when a model learns noise instead of signal. Detect by comparing training vs validation performance — a large gap indicates overfitting."},
+  {"front": "When would you optimize for precision vs recall?", "back": "Optimize precision when false positives are costly (spam filtering). Optimize recall when false negatives are costly (cancer detection)."},
+  {"front": "What is the bias-variance trade-off?", "back": "Bias is error from oversimplification (underfitting). Variance is error from overcomplexity (overfitting). Total error = bias^2 + variance + irreducible noise."},
+  {"front": "How does L1 regularization differ from L2?", "back": "L1 produces sparsity and feature selection. L2 shrinks all weights without zeroing them. Elastic Net combines both."},
+  {"front": "What is the kernel trick in SVMs?", "back": "The kernel trick computes similarity in high-dimensional space without explicit transformation. RBF maps to infinite dimensions, enabling non-linear decision boundaries."},
+  {"front": "Explain gradient descent vs SGD.", "back": "GD uses full batch for updates. SGD uses one sample per update, faster but noisier. Mini-batch SGD is the practical compromise."},
+  {"front": "What is the universal approximation theorem?", "back": "A feedforward network with one wide hidden layer can approximate any continuous function. It doesn't guarantee learnability or generalization."}
+]'></div>
