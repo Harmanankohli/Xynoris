@@ -19,6 +19,27 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Data quality systems are automated health checks that run on your data before it reaches your model. They ask: are any columns suddenly empty? Are values in an impossible range? Did record counts drop 40% overnight? Without these checks, bad data silently flows into training and makes your model worse — and you only find out weeks later when predictions degrade. Think of it as a smoke alarm for your data pipeline.
 
+```mermaid
+sequenceDiagram
+    participant P as Pipeline
+    participant DQ as Data Quality Monitor
+    participant A as Alert System
+    participant O as On-call Engineer
+    participant M as Model
+
+    P->>DQ: Feature batch
+    DQ->>DQ: Validate schema
+    DQ->>DQ: Check ranges
+    DQ->>DQ: Detect drift
+    alt Violation found
+        DQ->>A: Fire alert
+        A->>O: Notify
+        O->>P: Fix upstream
+    else All clear
+        DQ->>M: Pass features
+    end
+```
+
 ## Why Data Quality for ML
 
 ML models amplify data problems. A data quality issue that causes a 1% error in a dashboard can cause a 15% accuracy drop in a model because models learn spurious correlations from bad data.

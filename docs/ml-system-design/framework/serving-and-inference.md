@@ -17,6 +17,28 @@ Step 6 of the ML system design framework. Designing the production serving syste
 
 ---
 
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as Application
+    participant F as Feature Store
+    participant M as Model Server
+    participant P as Prediction Cache
+
+    U->>A: Request
+    A->>P: Check cache
+    alt Cache hit
+        P-->>A: Cached prediction
+    else Cache miss
+        A->>F: Get features
+        F-->>A: Feature vector
+        A->>M: Run inference
+        M-->>A: Prediction
+        A->>P: Store result
+    end
+    A-->>U: Response
+```
+
 ## Serving Patterns
 
 The first architectural decision is **when** predictions are computed. This fundamentally shapes your infrastructure, latency, and cost.

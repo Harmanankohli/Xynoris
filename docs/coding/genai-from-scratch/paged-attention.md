@@ -26,6 +26,18 @@ We implement a simplified PagedAttention memory manager: page table, block alloc
 ???+ eli5 "🧸 Explain Like I'm 5"
     Normally, an LLM reserves a giant locker for each user's conversation — big enough for the longest possible reply — even if they only use a small corner of it. PagedAttention is like splitting that locker into small rental boxes and giving each user only the boxes they actually fill. When a user is done, their boxes go back into the pool immediately. Other users can grab them. That's why a server can handle far more conversations at the same time without running out of GPU memory.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Seq["Sequence"] --> Blocks["Fixed-Size Blocks"]
+    Blocks --> Table["Block Table<br>(Page Table)"]
+    Table --> Alloc["Block Allocation"]
+    Alloc --> Cache["KV Cache Blocks"]
+    Cache --> Attn["Attention<br>Scatter/Gather"]
+    Note["<5% waste<br>vs 30-60% contiguous"] -.-> Alloc
+```
+
 ## Intuition
 
 In standard KV cache allocation, each request gets a contiguous block of memory large enough for its *maximum* sequence length. This is like giving every process a fixed-size memory segment regardless of how much it actually uses. The waste is enormous:

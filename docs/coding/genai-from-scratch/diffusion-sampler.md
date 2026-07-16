@@ -21,6 +21,19 @@ last_reviewed: 2026-07
 
 We implement DDPM (Denoising Diffusion Probabilistic Models) training with a cosine noise schedule and both DDPM and DDIM sampling on 2-D toy data (Swiss roll). DDPM requires many steps; DDIM achieves comparable quality in fewer steps by making the process deterministic.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Data["Data x₀"] --> Forward["Forward:<br>Add Noise T Steps"]
+    Forward --> Noise["Pure Noise x_T"]
+    Noise --> Reverse["Reverse:<br>Denoise Network"]
+    Reverse --> Denoised["Denoised x₀"]
+    subgraph DDIM
+        Reverse -->|Skip Steps| Fast["Fewer Steps"]
+    end
+```
+
 ## Intuition
 
 A diffusion model learns to reverse a gradual noising process. Forward: add Gaussian noise over $T$ steps until the data becomes pure noise. Reverse: learn a neural network to denoise one step at a time. At generation time, start from noise and iteratively denoise.

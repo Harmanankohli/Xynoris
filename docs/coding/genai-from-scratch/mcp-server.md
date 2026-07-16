@@ -22,6 +22,20 @@ The Model Context Protocol (MCP) is an open standard that lets LLMs interact wit
 ???+ eli5 "🧸 Explain Like I'm 5"
     MCP is like a power strip with a universal adapter: instead of every tool needing its own special plug to connect to an LLM, they all use the same socket. The LLM says "what tools can you offer?" and the server replies with a menu. The LLM picks one, sends the right inputs, and gets results back — like ordering from a standardized menu at any restaurant that uses the same kitchen protocol.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    LLM["LLM Client"] -->|JSON-RPC| MCP["MCP Server"]
+    MCP --> Handshake["Capability Handshake"]
+    Handshake --> Tools["Tool Registry"]
+    Tools --> Tool1["Tool A"]
+    Tools --> Tool2["Tool B"]
+    Tools --> Tool3["Tool C"]
+    LLM -->|Call Tool| MCP
+    MCP -->|Result| LLM
+```
+
 ## Intuition
 
 Think of an MCP server as a waiter in a restaurant. The LLM (client) places an order (tool call), the waiter (server) routes it to the kitchen (tool implementation), and brings back the dish (result). The handshake at the start is like the waiter showing you the menu — the server advertises what tools it offers, and the client confirms it understands the protocol.

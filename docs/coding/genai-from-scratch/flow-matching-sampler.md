@@ -22,6 +22,17 @@ last_reviewed: 2026-07
 
 We implement rectified flow training and Euler sampling on 2-D toy data (Swiss roll). Rectified flow learns a **straight trajectory** from noise to data, enabling high-quality generation in 5–10 steps — compared to DDPM's 1000 steps or DDIM's 50. The straight-path property is the key advantage: it turns the stochastic denoising process into a deterministic ODE that can be solved with simple numerical methods.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Noise["Noise x₀"] --> Velocity["Velocity Field v"]
+    Velocity --> ODE["ODE Solver<br>Euler Steps"]
+    ODE --> Straight["Straight Trajectory"]
+    Straight --> Sample["Generated Sample"]
+    Note["5-10 Steps<br>(vs 1000 DDPM)"] -.-> ODE
+```
+
 ## Intuition
 
 Diffusion models learn a denoising path that curves through data space — each step removes a bit of noise, but the trajectory is stochastic and winding. Flow matching says: instead of learning a denoising path, learn a **velocity field** that pushes particles from the noise distribution straight to the data distribution. The trajectory is (approximately) a straight line.

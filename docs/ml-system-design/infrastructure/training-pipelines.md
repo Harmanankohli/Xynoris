@@ -19,6 +19,29 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A training pipeline is the automated workflow that takes raw data and produces a trained model: fetch features, split train/validation sets, run training, evaluate, and register the new model if it's better. Without a pipeline, each model update is a manual process prone to mistakes. With a pipeline, retraining is a button press (or a scheduled cron job) — the same reproducible recipe every time, with full logging so you can debug any version of any model.
 
+```mermaid
+sequenceDiagram
+    participant O as Orchestrator
+    participant D as Data Source
+    participant F as Feature Pipeline
+    participant T as Training Job
+    participant E as Evaluator
+    participant R as Model Registry
+
+    O->>D: Trigger ingestion
+    D-->>O: Raw data ready
+    O->>F: Compute features
+    F-->>O: Feature table
+    O->>T: Start training
+    T->>E: Validate model
+    E-->>T: Metrics
+    alt Passes gates
+        T->>R: Register model
+    else Fails threshold
+        T->>O: Alert & abort
+    end
+```
+
 ## Orchestration Frameworks
 
 Training pipelines need orchestration to manage dependencies, retries, and scheduling. Here are the major options:

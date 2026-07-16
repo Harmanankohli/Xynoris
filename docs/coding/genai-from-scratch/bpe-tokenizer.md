@@ -25,6 +25,19 @@ Think of BPE as a compression algorithm for text. It starts by treating every by
 !!! tip "Why Subwords?"
     Character-level tokenization produces very long sequences. Word-level tokenization can't handle unseen words. Subword BPE is the sweet spot: compact for common words, graceful fallback for rare ones.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Text["Raw Text"] --> Bytes["Byte Encoding"]
+    Bytes --> Train["Training<br>Count Pairs → Merge"]
+    Train --> Vocab["Vocabulary"]
+    Vocab --> Encode["Encode<br>Greedy Merge"]
+    Encode --> IDs["Token IDs"]
+    IDs --> Decode["Decode<br>Token→Bytes→Text"]
+    Decode --> Out["Reconstructed Text"]
+```
+
 ## How It Works
 
 ### Training Phase

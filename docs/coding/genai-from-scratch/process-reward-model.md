@@ -23,6 +23,22 @@ last_reviewed: 2026-07
 
 We implement a Process Reward Model (PRM) that scores individual reasoning steps, compare it with an Outcome Reward Model (ORM) that only scores the final answer, and demonstrate that PRMs provide better error localization. On a synthetic math reasoning dataset, the PRM identifies which step contains the error with ~85% accuracy, while the ORM can only say whether the final answer is right or wrong.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Prompt["Prompt"] --> Gen["Generated Steps"]
+    Gen --> Step1["Step 1"]
+    Gen --> Step2["Step 2"]
+    Gen --> StepN["Step N"]
+    Step1 --> PRM["Process Reward Model"]
+    Step2 --> PRM
+    StepN --> PRM
+    PRM --> Scores["Per-Step Scores"]
+    Scores --> Aggregate["Aggregate<br>vs Final Only"]
+    Note["Error localization<br>~85% accuracy"] -.-> PRM
+```
+
 ## Intuition
 
 Standard reward models (ORMs) score the final output of a language model. This works for simple tasks but fails for multi-step reasoning: a model could have a wrong final answer despite correct intermediate steps, or a right final answer despite a reasoning error.

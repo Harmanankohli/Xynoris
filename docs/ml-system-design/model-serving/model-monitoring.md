@@ -24,6 +24,26 @@ This is **data drift**: the statistical properties of inputs shift over time. It
 
 ## How It Works
 
+```mermaid
+sequenceDiagram
+    participant P as Production Model
+    participant M as Monitor
+    participant D as Drift Detector
+    participant A as Alert
+    participant O as Engineer
+
+    P->>M: Prediction log
+    M->>M: Compute statistics
+    M->>D: Compare with baseline
+    alt Drift detected
+        D->>A: Fire alert
+        A->>O: Investigate
+        O->>P: Rollback or retrain
+    else Normal
+        D-->>P: No action
+    end
+```
+
 ### Data Drift Detection
 
 Drift means the distribution of production data differs from the training data. Two types:

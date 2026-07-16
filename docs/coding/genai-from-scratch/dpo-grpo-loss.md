@@ -22,6 +22,21 @@ last_reviewed: 2026-07
 
 Direct Preference Optimization (DPO) turns RLHF into a classification problem on preference pairs. Group Relative Policy Optimization (GRPO) eliminates the critic by normalizing rewards within groups of sampled responses. Both avoid the complexity of PPO while achieving strong alignment results.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    Prompt["Prompt"] --> Policy["Policy π"]
+    Policy --> Responses["Responses"]
+    Responses --> DPO{"Method?"}
+    DPO -->|DPO| Pair["Preference Pair<br>(chosen, rejected)"]
+    DPO -->|GRPO| Group["Group of Responses"]
+    Pair --> DPO_Loss["DPO Loss"]
+    Group --> GRPO_Loss["GRPO Loss<br>Group Normalized"]
+    DPO_Loss --> Update["Policy Update"]
+    GRPO_Loss --> Update
+```
+
 ## Intuition
 
 RLHF trains a reward model, then uses PPO to optimize a policy against it. This is expensive — you need a reward model, a reference model, and a value function. DPO asks: can we skip the reward model entirely and train directly on preference data? Yes — by deriving a closed-form mapping between the optimal policy and the reward function.

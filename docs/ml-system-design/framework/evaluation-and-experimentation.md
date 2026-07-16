@@ -17,6 +17,26 @@ Step 7 of the ML system design framework. Defining how you'll validate the syste
 
 ---
 
+```mermaid
+sequenceDiagram
+    participant DS as Data Scientist
+    participant T as Training Pipeline
+    participant E as Evaluation
+    participant P as Production A/B
+    participant O as Observability
+
+    DS->>T: Submit model
+    T->>E: Offline metrics
+    E-->>DS: Validation report
+    alt Passes offline
+        DS->>P: Deploy shadow
+        P->>O: Live comparison
+        O-->>DS: A/B result
+    else Fails offline
+        E-->>DS: Iterate
+    end
+```
+
 ## Offline Evaluation
 
 Offline evaluation happens before deployment, using historical data to estimate model quality.
