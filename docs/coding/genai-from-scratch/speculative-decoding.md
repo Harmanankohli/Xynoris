@@ -24,6 +24,21 @@ Speculative decoding speeds up autoregressive generation by using a small "draft
 
 Autoregressive decoding is bottlenecked by sequential token generation. The target model (e.g., 70B) is slow per token, but it can evaluate multiple tokens in parallel (batch verification). A small draft model (e.g., 1B) is fast per token. Speculative decoding lets the draft propose $\gamma$ tokens, then the target verifies all $\gamma$ in one forward pass — accepting correct ones and resampling the rest.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Prompt["Prompt"] --> Draft["Draft Model<br>Fast (1B)"]
+    Draft --> Props["γ Token Proposals"]
+    Props --> Target["Target Model<br>Slow (70B)"]
+    Target --> Verify["Parallel Verify All γ"]
+    Verify --> Accept["Accept Correct"]
+    Verify --> Reject["Reject & Resample"]
+    Accept --> Output["Output Sequence"]
+    Reject --> Draft
+    Note["2-3x speedup<br>Exact distribution"] -.-> Verify
+```
+
 ## The Distribution-Preserving Acceptance Rule
 
 The rule that makes this exact (not approximate) is:

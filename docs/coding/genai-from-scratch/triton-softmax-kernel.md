@@ -26,6 +26,20 @@ last_reviewed: 2026-07
     If you don't have a GPU, the CPU-simulated fallback in the test section
     lets you follow the logic.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Input["Input Vector"] --> Load["Load to SRAM"]
+    Load --> Max["Compute Row Max"]
+    Max --> Exp["Exp(x - max)"]
+    Exp --> Sum["Row Sum"]
+    Sum --> Norm["Normalize"]
+    Norm --> Store["Write Back to HBM"]
+    Store --> Output["Softmax Output"]
+    Note["Fused Kernel<br>1.3x faster than PyTorch"] -.-> Load
+```
+
 ## TL;DR
 
 Softmax normalizes a vector into a probability distribution. Writing it as a fused Triton kernel eliminates intermediate memory writes and kernel launch overhead, turning a 3-operation pipeline (max-subtract → exp → sum → divide) into a single pass over the data. The row-wise implementation uses program IDs to assign one block per row, loads tiles into SRAM, and applies the online max-subtraction trick for numerical stability. Verified against PyTorch's `torch.softmax`, the fused kernel runs 2–5× faster on large matrices. The same tiling pattern extends naturally to fused softmax×V — the core idea behind FlashAttention.

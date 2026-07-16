@@ -25,6 +25,19 @@ Vector search is just "find me the most similar items." Given a query embedding,
 !!! tip "Why This Matters for GenAI"
     RAG (Retrieval-Augmented Generation) embeds documents into vectors, stores them, and retrieves the most relevant ones at query time. Vector search is the retrieval step — it's what makes RAG fast enough for production.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Query["Query Vector"] --> Method{"Search Method"}
+    Method -->|Brute Force| BF["Exact NN<br>O(nd)"]
+    Method -->|LSH| LSH["Hash to Buckets<br>Approximate"]
+    Method -->|HNSW| HNSW["Navigable Graph<br>Fast & Accurate"]
+    BF --> Results["Top-k Results"]
+    LSH --> Results
+    HNSW --> Results
+```
+
 ## How It Works
 
 ### Brute-Force Search

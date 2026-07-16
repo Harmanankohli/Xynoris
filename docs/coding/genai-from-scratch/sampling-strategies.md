@@ -25,6 +25,21 @@ The model outputs a probability distribution over all tokens. How we sample from
 !!! tip "Why Not Always Greedy?"
     Greedy decoding ($\arg\max$) produces the highest-probability token at each step, but the highest-probability *sequence* often requires occasionally picking lower-probability tokens. This is the "greedy trap" — locally optimal choices can be globally suboptimal.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Logits["Model Logits"] --> Strategy{"Sampling Strategy"}
+    Strategy -->|Greedy| Argmax["argmax<br>Deterministic"]
+    Strategy -->|Temperature| Temp["Softmax(T)\nCreativity Control"]
+    Strategy -->|Top-k| TopK["Top-k Truncation"]
+    Strategy -->|Top-p| TopP["Nucleus Sampling"]
+    Strategy -->|RepPenalty| Rep["Repetition Penalty"]
+    Temp --> Token["Next Token"]
+    TopK --> Token
+    TopP --> Token
+```
+
 ## How It Works
 
 ### Temperature
