@@ -143,3 +143,14 @@ def retrain_model():
     "explanation": "Online learning requires streaming data ingestion (Kafka), real-time feature computation, and a mechanism to update model weights without downtime."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="batch-vs-online-learning" data-cards='[
+  {"front": "What is the difference between batch learning and online learning?", "back": "Batch learning retrains on the full dataset periodically, keeping the model simple but hours to days stale. Online learning updates incrementally with each new data point, keeping the model fresh but adding complexity and drift risk."},
+  {"front": "What do most production ML systems actually use?", "back": "Mini-batch approaches: retrain on recent data on a daily or weekly schedule, with online updates for urgent signals. This balances freshness with stability."},
+  {"front": "When would you use online learning instead of batch?", "back": "When signals change rapidly like fraud patterns, trending content, or market prices. Also for high data velocity scenarios and real-time personalization where user behavior changes within a session."},
+  {"front": "What is the main risk of online learning?", "back": "Concept drift and catastrophic forgetting. The model may overfit to recent data patterns and forget older but still relevant patterns, requiring careful monitoring and regularization."},
+  {"front": "What infrastructure is required for online learning?", "back": "A streaming pipeline with Kafka, a real-time feature store, and a mechanism to update model weights without downtime. This is significantly more complex than batch learning infrastructure."},
+  {"front": "When is batch learning preferred over online learning?", "back": "When data distributions are stable and periodic retraining meets freshness requirements. Batch is also preferred for complex models like deep learning that are too expensive for incremental updates."},
+  {"front": "What is concept drift and how does it relate to batch versus online learning?", "back": "Concept drift is when the statistical properties of the target variable change over time. Batch learning struggles with drift because the model is stale between retraining cycles. Online learning can adapt but risks overfitting to the latest drift pattern."}
+]'></div>
+
