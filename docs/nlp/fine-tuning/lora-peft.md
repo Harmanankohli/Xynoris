@@ -14,6 +14,17 @@ last_reviewed: 2026-07
 
 Parameter-efficient fine-tuning techniques that adapt large models by updating a tiny fraction of their weights, making it practical to fine-tune billion-parameter models on consumer GPUs.
 
+## PEFT Methods
+
+```mermaid
+flowchart LR
+    FT["Full Fine-Tune"] --> Cost["Expensive<br/>All params"]
+    PEFT["Parameter Efficient"] --> LoRA["LoRA<br/>Low-rank adapters"]
+    PEFT --> Prompt["Prompt Tuning<br/>Soft prompts"]
+    PEFT --> Adapter["Adapter Layers<br/>Bottleneck"]
+    LoRA --> Efficient["10,000x fewer params"]
+```
+
 ## TL;DR
 
 LoRA (Low-Rank Adaptation) freezes the pre-trained model and injects trainable low-rank decomposition matrices into each transformer layer. Instead of updating a weight matrix $W \in \mathbb{R}^{d \times d}$, LoRA learns $\Delta W = BA$ where $B \in \mathbb{R}^{d \times r}$ and $A \in \mathbb{R}^{r \times d}$ with rank $r \ll d$. This reduces trainable parameters by 100–1000x while achieving 90–99% of full fine-tuning performance. PEFT (Parameter-Efficient Fine-Tuning) is the umbrella category that includes LoRA, QLoRA, prefix tuning, prompt tuning, and adapter methods.

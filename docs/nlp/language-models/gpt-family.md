@@ -11,6 +11,17 @@ last_reviewed: 2026-07
 
 Decoder-only autoregressive language models that scale from 117M to rumored trillions of parameters, demonstrating that next-token prediction at sufficient scale produces emergent capabilities like reasoning, code generation, and in-context learning.
 
+## GPT Evolution
+
+```mermaid
+flowchart LR
+    GPT1["GPT-1<br/>12 layers"] --> GPT2["GPT-2<br/>48 layers"]
+    GPT2 --> GPT3["GPT-3<br/>96 layers"]
+    GPT3 --> Instruct["InstructGPT<br/>RLHF"]
+    Instruct --> GPT4["GPT-4<br/>MoE"]
+    GPT4 --> GPT4o["GPT-4o<br/>Multimodal"]
+```
+
 ## TL;DR
 
 GPT models use a decoder-only Transformer with causal masking to predict the next token given all previous tokens. GPT-1 proved the pre-train/fine-tune paradigm for generation tasks. GPT-2 showed zero-shot capability by scaling up. GPT-3 introduced in-context learning (few-shot prompting without fine-tuning), and GPT-3.5/ChatGPT added RLHF for instruction following. GPT-4 is a multimodal system with reportedly a mixture-of-experts architecture. The core thesis: a sufficiently large model trained on enough data with next-token prediction learns to do almost anything.

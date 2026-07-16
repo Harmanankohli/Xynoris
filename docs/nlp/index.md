@@ -8,6 +8,35 @@ last_reviewed: 2026-07
 
 # Natural Language Processing
 
+## Section Map
+
+```mermaid
+mindmap
+  root(("NLP"))
+    Text Preprocessing
+      Tokenization
+      Embeddings
+      Subword Methods
+    Classical NLP
+      TF-IDF / BoW
+      NER
+      Text Classification
+    Language Models
+      BERT Family
+      GPT Family
+      T5
+      Scaling Laws
+    Fine-Tuning
+      Full FT
+      LoRA / PEFT
+      Instruction Tuning
+      RLHF / DPO
+    Evaluation
+      Perplexity
+      BLEU / ROUGE
+      LLM as Judge
+```
+
 ## TL;DR
 
 Text processing, language models, fine-tuning techniques, and NLP evaluation — from classical approaches (TF-IDF, NER) to modern LLMs (BERT, GPT, T5) to alignment methods (RLHF, DPO). This section bridges traditional NLP and the GenAI era.
