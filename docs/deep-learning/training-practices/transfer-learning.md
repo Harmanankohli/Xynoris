@@ -11,6 +11,18 @@ last_reviewed: 2026-07
 
 # Transfer Learning
 
+## Transfer Strategies
+
+```mermaid
+flowchart LR
+    Pretrained["Pre-trained Model"] --> FE["Feature Extraction<br/>Freeze backbone"]
+    Pretrained --> FT["Full Fine-Tune<br/>Update all"]
+    Pretrained --> PEFT["PEFT<br/>LoRA, Adapters"]
+    FE --> Small["Small dataset"]
+    FT --> Large["Large dataset"]
+    PEFT --> Efficient["Efficient adaptation"]
+```
+
 ## TL;DR
 
 Training from scratch is prohibitively expensive for most practitioners — transfer learning reuses a model trained on a large source dataset as the starting point for a new task with limited data. It is the default approach in modern deep learning, from ImageNet-pretrained CNNs to fine-tuned large language models.

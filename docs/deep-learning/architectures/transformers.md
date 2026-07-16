@@ -12,6 +12,20 @@ last_reviewed: 2026-07
 
 The attention-based architecture that replaced recurrent networks for sequence processing, enabling parallel computation over all positions and scaling to billions of parameters.
 
+## Architecture Overview
+
+```mermaid
+flowchart TB
+    Input["Input Tokens"] --> Embed["Embedding + Position"]
+    Embed --> Encoder["Encoder Stack"]
+    subgraph Encoder["Encoder (N layers)"]
+        SA["Self-Attention<br/>Multi-Head"] --> FF["Feed-Forward"]
+        SA --> Residual["Residual + Norm"]
+        FF --> Residual2["Residual + Norm"]
+    end
+    Encoder --> Output["Output"]
+```
+
 ## TL;DR
 
 Transformers replaced recurrence with attention — every token directly connects to every other token, regardless of distance. The architecture stacks self-attention and feed-forward layers with residual connections, with positional encodings to inject sequence order. This design is massively parallelizable during training, which is why it dominates: GPT, BERT, Claude, Gemini, Llama — all transformers.

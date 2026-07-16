@@ -11,6 +11,18 @@ last_reviewed: 2026-07
 
 # Backpropagation
 
+## Forward & Backward Flow
+
+```mermaid
+flowchart LR
+    Input["Input x"] --> Forward["Forward Pass<br/>Compute output"]
+    Forward --> Loss["Compute Loss"]
+    Loss --> Backward["Backward Pass<br/>Chain Rule"]
+    Backward --> Gradients["Compute Gradients"]
+    Gradients --> Update["Update Weights"]
+    Update --> Forward
+```
+
 ## TL;DR
 
 Backpropagation makes training deep networks computationally feasible — without it, you'd need infinite compute. It computes gradients of the loss with respect to every weight by applying the chain rule layer-by-layer from output to input. It turns "how wrong was my prediction?" into "how should each weight change to reduce the error?"

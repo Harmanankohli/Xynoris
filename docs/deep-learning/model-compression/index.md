@@ -10,6 +10,18 @@ last_reviewed: 2026-07
 
 # Model Compression & Edge Deployment
 
+## Compression Methods
+
+```mermaid
+flowchart LR
+    Model["Large Model"] --> Quant["Quantization"]
+    Model --> Prune["Pruning"]
+    Model --> Distill["Knowledge Distillation"]
+    Quant --> Efficient["Efficient Deployment"]
+    Prune --> Efficient
+    Distill --> Efficient
+```
+
 ## TL;DR
 
 Model compression reduces the computational and memory requirements of neural networks while preserving accuracy. The four pillars — **pruning**, **quantization**, **knowledge distillation**, and **efficient architecture design** — are often combined in a compound pipeline (prune → distill → quantize → deploy). A well-compressed model achieves 10–100× size reduction with 90–98% accuracy retention. The choice of compression strategy depends on the deployment target: mobile NPUs favor structured pruning and INT8 quantization, microcontrollers demand extreme compression (INT4 or smaller), and cloud GPUs benefit from FP8/INT8 with batch-serving optimizations. This section unifies the full pipeline from training through hardware-specific deployment.
