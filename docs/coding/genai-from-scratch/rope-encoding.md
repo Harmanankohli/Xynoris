@@ -25,6 +25,21 @@ Instead of adding position embeddings to token embeddings (like sinusoidal encod
 !!! tip "Analogy"
     Imagine two clocks. The angle of each clock hand represents a token's position. When you compare two clocks (dot product), what matters is the *difference* in their angles, not where each hand points individually. RoPE is like giving each dimension of Q and K its own "clock" running at a different speed.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Q["Query Vector"] --> RotQ["Rotate by θ(m)"]
+    K["Key Vector"] --> RotK["Rotate by θ(n)"]
+    RotQ --> Dot["Dot Product"]
+    RotK --> Dot
+    Dot --> Rel["Relative Position<br>R(n-m)"]
+    subgraph Per Dimension Pair
+        RotQ
+        RotK
+    end
+```
+
 ## How It Works
 
 ### Rotation in 2D

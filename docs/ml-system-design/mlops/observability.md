@@ -25,6 +25,20 @@ last_reviewed: 2026-07
 
 ---
 
+```mermaid
+stateDiagram-v2
+    [*] --> Healthy: Model serving
+    Healthy --> DriftDetected: Data distribution shifts
+    DriftDetected --> Investigation: Alert fired
+    Investigation --> Healthy: No action needed
+    Investigation --> Degraded: Confirmed issue
+    Degraded --> Retraining: Trigger pipeline
+    Retraining --> Staging: New model ready
+    Staging --> Healthy: Deploy fix
+    Degraded --> Rollback: Revert to old version
+    Healthy --> [*]: End of life
+```
+
 ## How It Works
 
 ### The Three Pillars (Adapted for ML)
