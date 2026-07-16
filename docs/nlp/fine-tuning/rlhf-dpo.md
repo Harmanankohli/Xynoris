@@ -14,6 +14,17 @@ last_reviewed: 2026-07
 
 Reinforcement Learning from Human Feedback and Direct Preference Optimization -- the alignment techniques that make language models helpful, harmless, and honest. RLHF uses a reward model trained on human preferences to optimize the policy via PPO. DPO eliminates the reward model entirely and directly optimizes on preference pairs.
 
+## Alignment Pipeline
+
+```mermaid
+flowchart LR
+    SFT["SFT<br/>Supervised Fine-Tune"] --> RM["Reward Model<br/>Train on preferences"]
+    RM --> PPO["PPO<br/>RL Optimization"]
+    PPO --> Aligned["Aligned Model"]
+    SFT --> DPO["DPO<br/>Direct Preference<br/>Optimization"]
+    DPO --> Aligned
+```
+
 ## TL;DR
 
 RLHF is a three-stage pipeline: (1) Supervised Fine-Tuning (SFT) teaches the model to follow instructions, (2) a Reward Model (RM) learns human preferences by ranking response pairs, (3) Proximal Policy Optimization (PPO) uses the RM as a reward signal to further align the model. DPO simplifies this by showing that the RM is unnecessary -- you can optimize the same objective directly on preference pairs using a clever reparameterization. DPO is simpler, more stable, and increasingly preferred over PPO-based RLHF.

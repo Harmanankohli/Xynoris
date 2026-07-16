@@ -11,6 +11,17 @@ last_reviewed: 2026-07
 
 The process of splitting raw text into discrete units (tokens) that a model can process. The choice of tokenization strategy directly determines vocabulary size, out-of-vocabulary handling, and how well a model captures morphology.
 
+## Tokenization Types
+
+```mermaid
+flowchart LR
+    Text["Raw Text"] --> Word["Word-level<br/>Large vocab"]
+    Text --> Char["Character-level<br/>Long sequences"]
+    Text --> Subword["Subword (BPE, WP)<br/>Best balance"]
+    Subword --> GPT["GPT uses BPE"]
+    Subword --> BERT["BERT uses WordPiece"]
+```
+
 ## TL;DR
 
 Tokenization converts raw text into a sequence of integer IDs. Word-level tokenization creates one token per word but suffers from large vocabularies and OOV words. Character-level tokenization eliminates OOV problems but produces very long sequences. Subword tokenization (BPE, WordPiece) strikes a balance: frequent words stay whole, rare words split into meaningful pieces, keeping vocabulary compact while handling any input.
