@@ -9,6 +9,23 @@ last_reviewed: 2026-07
 
 A curated collection of reference material, reading lists, and tools to accelerate your ML interview preparation. Each page is designed to be practical — skip the noise, focus on what actually moves the needle.
 
+## Resource Selection
+
+```mermaid
+flowchart LR
+    Time["Time Available?"]
+    Time --> Week["1 Week"]
+    Week --> CS["Cheat Sheets<br/>+ Platforms"]
+    Time --> Month["1 Month"]
+    Month --> CS2["Cheat Sheets"]
+    Month --> Papers["5-8 Papers"]
+    Month --> Platforms["Practice Daily"]
+    Time --> ThreeMonths["3+ Months"]
+    ThreeMonths --> Books["Books"]
+    ThreeMonths --> Papers2["Papers"]
+    ThreeMonths --> Platforms2["Platforms"]
+```
+
 ## What's Here
 
 | Page | What It Covers |

@@ -6,6 +6,29 @@ tags:
   - "difficulty: beginner"
 last_reviewed: 2026-07
 ---
+## Book Categories
+
+```mermaid
+mindmap
+  root(("Recommended Books"))
+    ML Fundamentals
+      ISLR
+      ESL
+      Murphy
+    Deep Learning
+      Goodfellow
+      Zhang
+    GenAI
+      Build LLM
+      Hands-on LLM
+    System Design
+      Designing ML Systems
+      ML Engineering
+    Career
+      Cracking PM
+      Tech Interview
+```
+
 # Recommended Books
 
 15+ books organized by topic, with honest reviews of what each one does well (and doesn't). You don't need to read all of these — pick based on your gaps and target role.
