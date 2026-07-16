@@ -10,6 +10,22 @@ last_reviewed: 2026-07
 
 # Agentic / Adaptive RAG
 
+## RAG Decision Flow
+
+```mermaid
+flowchart LR
+    Query["User Query"] --> Router["Router"]
+    Router --> Simple["Simple Lookup"]
+    Router --> Multi["Multi-Hop"]
+    Router --> Fusion["Fusion / Hybrid"]
+    Simple --> Result["Result"]
+    Multi --> Result
+    Fusion --> Result
+    Result --> Check["Check Sufficiency"]
+    Check -->|"Not enough"| Router
+    Check -->|"Done"| Answer["Final Answer"]
+```
+
 ## TL;DR
 
 A single retrieval strategy fails on heterogeneous query distributions — simple lookups waste multi-hop cost, and complex questions get shortchanged by single-shot retrieval. Adaptive RAG uses an LLM agent or lightweight router to decide per-query *whether* to retrieve, *which* method to use, *how many* hops to take, and *when to stop*. You trade 2-10x the token cost for the ability to handle anything from a yes/no fact check to a deep research brief in one system.
