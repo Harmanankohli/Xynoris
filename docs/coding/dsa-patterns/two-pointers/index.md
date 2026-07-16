@@ -72,3 +72,11 @@ Covered in [Linked List — Fast/Slow Pointers](../linked-list/fast-slow-pointer
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "When is the two-pointer technique applicable?", "options": ["Only for sorted arrays", "When you have a linear structure (array, linked list, string) and need to search pairs, subarrays, or subsequences - often reducing O(n²) nested loops to O(n) single pass", "Two pointers only work on small arrays", "Never use two pointers"], "correct": 1, "explanation": "Two pointers apply when: (1) you have a linear structure that supports indexing or traversal in two directions, (2) you are searching for pairs (two sum in sorted array), subarrays (container with most water), or subsequences (is subsequence), and (3) you can make progress by moving pointers based on conditions - if sum too large, move right pointer left; if too small, move left pointer right. This reduces O(n²) brute force (checking all pairs) to O(n) single pass. The pattern requires being able to make progress from both ends or with fast/slow pointers."}]'></div>
+
+<div class="flashcard-deck" data-deck-id="two-pointers" data-cards='[
+  {"front": "What signal words indicate a two-pointer problem?", "back": "Sorted array + pair/triplet, palindrome check, partition or move elements, container or area optimization. These all suggest opposite or same-direction pointers."},
+  {"front": "How do you decide between two pointers and hash map for pair finding?", "back": "If the array is sorted, two pointers give O(1) space. If unsorted, hash map gives O(n) time but O(n) space. Sort first only if O(n log n) is acceptable."},
+  {"front": "What is the complexity progression for multi-pointer problems?", "back": "Two pointers on sorted: O(n) time, O(1) space. Three pointers (3Sum): O(n2). Four pointers: O(n3). Each additional fixed element adds a factor of n."},
+  {"front": "What is the most common bug in two-pointer problems?", "back": "Forgetting to skip duplicates in k-sum problems, which produces duplicate triplets or quadruplets in the output."},
+  {"front": "When is a sorted array a prerequisite for two pointers?", "back": "Only for opposite-direction pair finding. Same-direction fast/slow and palindrome checking work on unsorted or arbitrary data."}
+]'></div>
