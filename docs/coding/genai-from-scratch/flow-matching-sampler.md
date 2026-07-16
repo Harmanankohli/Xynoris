@@ -69,395 +69,536 @@ With enough steps (50+), this closely approximates the true trajectory. With few
 ???+ eli5 "🧸 Explain Like I'm 5"
     At generation time you start from pure noise and follow the learned velocity field step by step. Your GPS heading at each point is **v_θ(x, t)**; you move a little in that direction, scaled by the step size **Δt**, then re-check the heading and repeat. With many small steps (**N = 50+**) you land almost exactly on target. But because rectified flow trains the heading to be nearly straight, even a few big steps (**N = 5**) get you close — you don't need to crawl inch by inch. That is the speed advantage: the ODE is simple enough to solve coarsely.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import math
-
-
-def generate_swiss_roll(n: int = 1000) -> torch.Tensor:
-    """Generate 2-D Swiss roll dataset."""
-    t = 1.5 * math.pi * (1 + 2 * torch.rand(n))
-    x = t * torch.cos(t)
-    y = t * torch.sin(t)
-    return torch.stack([x, y], dim=1) / 10
-
-
-class VelocityNet(nn.Module):
-    """
-    Predicts the velocity field v_θ(z_t, t) for rectified flow.
-
-    Input: (x, y, t) → output: velocity (dx/dt, dy/dt).
-
-    For 2-D toy data, a simple MLP suffices.
-    For image data, this would be a U-Net.
-    """
-
-    def __init__(self, hidden_dim: int = 128, time_embed_dim: int = 32):
-        super().__init__()
-        self.time_embed_dim = time_embed_dim
-
-        self.time_mlp = nn.Sequential(
-            nn.Linear(time_embed_dim, hidden_dim),
-            nn.SiLU(),
-            nn.Linear(hidden_dim, hidden_dim),
-        )
-
-        self.net = nn.Sequential(
-            nn.Linear(2 + hidden_dim, hidden_dim),
-            nn.SiLU(),
-            nn.Linear(hidden_dim, hidden_dim),
-            nn.SiLU(),
-            nn.Linear(hidden_dim, hidden_dim),
-            nn.SiLU(),
-            nn.Linear(hidden_dim, 2),
-        )
-
-    def sinusoidal_embedding(self, t: torch.Tensor) -> torch.Tensor:
-        half_dim = self.time_embed_dim // 2
-        emb = math.log(10000) / (half_dim - 1)
-        emb = torch.exp(torch.arange(half_dim, device=t.device, dtype=torch.float32) * -emb)
-        emb = t.float().unsqueeze(1) * emb.unsqueeze(0)
-        return torch.cat([torch.sin(emb), torch.cos(emb)], dim=1)
-
-    def forward(self, z: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
+    ```python
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    import math
+    
+    
+    def generate_swiss_roll(n: int = 1000) -> torch.Tensor:
+        """Generate 2-D Swiss roll dataset."""
+        t = 1.5 * math.pi * (1 + 2 * torch.rand(n))
+        x = t * torch.cos(t)
+        y = t * torch.sin(t)
+        return torch.stack([x, y], dim=1) / 10
+    
+    
+    class VelocityNet(nn.Module):
         """
-        Parameters
-        ----------
-        z : (B, 2) — interpolated point at time t
-        t : (B,) — time in [0, 1]
-
-        Returns
-        -------
-        velocity : (B, 2) — predicted velocity
+        Predicts the velocity field v_θ(z_t, t) for rectified flow.
+    
+        Input: (x, y, t) → output: velocity (dx/dt, dy/dt).
+    
+        For 2-D toy data, a simple MLP suffices.
+        For image data, this would be a U-Net.
         """
-        t_emb = self.sinusoidal_embedding(t)
-        t_emb = self.time_mlp(t_emb)
-        h = torch.cat([z, t_emb], dim=1)
-        return self.net(h)
-
-
-class RectifiedFlow:
-    """
-    Rectified flow model for 2-D data.
-
-    Learns a velocity field that pushes noise to data along
-    (approximately) straight trajectories.
-    """
-
-    def __init__(self):
-        pass
-
-    def training_loss(self, model: VelocityNet, x1: torch.Tensor) -> torch.Tensor:
+    
+        def __init__(self, hidden_dim: int = 128, time_embed_dim: int = 32):
+            super().__init__()
+            self.time_embed_dim = time_embed_dim
+    
+            self.time_mlp = nn.Sequential(
+                nn.Linear(time_embed_dim, hidden_dim),
+                nn.SiLU(),
+                nn.Linear(hidden_dim, hidden_dim),
+            )
+    
+            self.net = nn.Sequential(
+                nn.Linear(2 + hidden_dim, hidden_dim),
+                nn.SiLU(),
+                nn.Linear(hidden_dim, hidden_dim),
+                nn.SiLU(),
+                nn.Linear(hidden_dim, hidden_dim),
+                nn.SiLU(),
+                nn.Linear(hidden_dim, 2),
+            )
+    
+        def sinusoidal_embedding(self, t: torch.Tensor) -> torch.Tensor:
+            half_dim = self.time_embed_dim // 2
+            emb = math.log(10000) / (half_dim - 1)
+            emb = torch.exp(torch.arange(half_dim, device=t.device, dtype=torch.float32) * -emb)
+            emb = t.float().unsqueeze(1) * emb.unsqueeze(0)
+            return torch.cat([torch.sin(emb), torch.cos(emb)], dim=1)
+    
+        def forward(self, z: torch.Tensor, t: torch.Tensor) -> torch.Tensor:
+            """
+            Parameters
+            ----------
+            z : (B, 2) — interpolated point at time t
+            t : (B,) — time in [0, 1]
+    
+            Returns
+            -------
+            velocity : (B, 2) — predicted velocity
+            """
+            t_emb = self.sinusoidal_embedding(t)
+            t_emb = self.time_mlp(t_emb)
+            h = torch.cat([z, t_emb], dim=1)
+            return self.net(h)
+    
+    
+    class RectifiedFlow:
         """
-        Compute rectified flow training loss.
-
-        1. Sample noise x0 ~ N(0, I)
-        2. Sample random time t ~ Uniform(0, 1)
-        3. Interpolate: z_t = (1-t) * x0 + t * x1
-        4. Target velocity: v = x1 - x0
-        5. Predict velocity with model
-        6. MSE between predicted and actual velocity
+        Rectified flow model for 2-D data.
+    
+        Learns a velocity field that pushes noise to data along
+        (approximately) straight trajectories.
         """
-        B = x1.size(0)
-        device = x1.device
-
-        # Sample noise
-        x0 = torch.randn_like(x1)
-
-        # Sample random time
-        t = torch.rand(B, device=device)
-
-        # Linear interpolation
-        z_t = (1 - t.unsqueeze(1)) * x0 + t.unsqueeze(1) * x1
-
-        # Target velocity
-        v_target = x1 - x0
-
-        # Predict velocity
-        v_pred = model(z_t, t)
-
-        # MSE loss
-        return F.mse_loss(v_pred, v_target)
-
-    @torch.no_grad()
-    def euler_sample(
-        self,
-        model: VelocityNet,
-        n_samples: int,
-        n_steps: int = 50,
-        device: torch.device = None,
-    ) -> torch.Tensor:
-        """
-        Euler sampling: solve the ODE dx = v_θ(x, t) dt.
-
-        Start from noise, integrate forward using Euler's method.
-
-        Parameters
-        ----------
-        n_steps : number of integration steps (e.g., 5 or 50)
-        """
-        if device is None:
-            device = next(model.parameters()).device
-
-        # Start from pure noise
-        x = torch.randn(n_samples, 2, device=device)
-
-        dt = 1.0 / n_steps
-
-        for step in range(n_steps):
-            # Current time (from 0 to 1 - dt)
-            t = torch.full((n_samples,), step * dt, device=device, dtype=torch.float32)
-
+    
+        def __init__(self):
+            pass
+    
+        def training_loss(self, model: VelocityNet, x1: torch.Tensor) -> torch.Tensor:
+            """
+            Compute rectified flow training loss.
+    
+            1. Sample noise x0 ~ N(0, I)
+            2. Sample random time t ~ Uniform(0, 1)
+            3. Interpolate: z_t = (1-t) * x0 + t * x1
+            4. Target velocity: v = x1 - x0
+            5. Predict velocity with model
+            6. MSE between predicted and actual velocity
+            """
+            B = x1.size(0)
+            device = x1.device
+    
+            # Sample noise
+            x0 = torch.randn_like(x1)
+    
+            # Sample random time
+            t = torch.rand(B, device=device)
+    
+            # Linear interpolation
+            z_t = (1 - t.unsqueeze(1)) * x0 + t.unsqueeze(1) * x1
+    
+            # Target velocity
+            v_target = x1 - x0
+    
             # Predict velocity
-            v = model(x, t)
-
-            # Euler step
-            x = x + v * dt
-
-        return x
-
-    @torch.no_grad()
-    def midpoint_sample(
-        self,
-        model: VelocityNet,
-        n_samples: int,
-        n_steps: int = 50,
-        device: torch.device = None,
-    ) -> torch.Tensor:
-        """
-        Midpoint (RK2) sampling: more accurate than Euler for same step count.
-
-        x_{k+1} = x_k + v_θ(x_k + 0.5 * v_θ(x_k, t_k) * dt, t_k + 0.5*dt) * dt
-        """
-        if device is None:
-            device = next(model.parameters()).device
-
-        x = torch.randn(n_samples, 2, device=device)
-        dt = 1.0 / n_steps
-
-        for step in range(n_steps):
-            t = torch.full((n_samples,), step * dt, device=device, dtype=torch.float32)
-
-            # Euler half-step
-            v1 = model(x, t)
-            x_mid = x + 0.5 * v1 * dt
-
-            # Midpoint velocity
-            t_mid = torch.full((n_samples,), step * dt + 0.5 * dt, device=device, dtype=torch.float32)
-            v2 = model(x_mid, t_mid)
-
-            # Midpoint step
-            x = x + v2 * dt
-
-        return x
-
-
-def train_rectified_flow():
-    """Train rectified flow model on Swiss roll data."""
-    torch.manual_seed(42)
-
-    data = generate_swiss_roll(2000)
-
-    net = VelocityNet(hidden_dim=128, time_embed_dim=32)
-    rf = RectifiedFlow()
-
-    optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
-
-    batch_size = 128
-    epochs = 300
-
-    for epoch in range(epochs):
-        perm = torch.randperm(len(data))
-        data_shuffled = data[perm]
-
-        epoch_loss = 0
-        n_batches = 0
-
-        for i in range(0, len(data), batch_size):
-            batch = data_shuffled[i: i + batch_size]
-            loss = rf.training_loss(net, batch)
-
+            v_pred = model(z_t, t)
+    
+            # MSE loss
+            return F.mse_loss(v_pred, v_target)
+    
+        @torch.no_grad()
+        def euler_sample(
+            self,
+            model: VelocityNet,
+            n_samples: int,
+            n_steps: int = 50,
+            device: torch.device = None,
+        ) -> torch.Tensor:
+            """
+            Euler sampling: solve the ODE dx = v_θ(x, t) dt.
+    
+            Start from noise, integrate forward using Euler's method.
+    
+            Parameters
+            ----------
+            n_steps : number of integration steps (e.g., 5 or 50)
+            """
+            if device is None:
+                device = next(model.parameters()).device
+    
+            # Start from pure noise
+            x = torch.randn(n_samples, 2, device=device)
+    
+            dt = 1.0 / n_steps
+    
+            for step in range(n_steps):
+                # Current time (from 0 to 1 - dt)
+                t = torch.full((n_samples,), step * dt, device=device, dtype=torch.float32)
+    
+                # Predict velocity
+                v = model(x, t)
+    
+                # Euler step
+                x = x + v * dt
+    
+            return x
+    
+        @torch.no_grad()
+        def midpoint_sample(
+            self,
+            model: VelocityNet,
+            n_samples: int,
+            n_steps: int = 50,
+            device: torch.device = None,
+        ) -> torch.Tensor:
+            """
+            Midpoint (RK2) sampling: more accurate than Euler for same step count.
+    
+            x_{k+1} = x_k + v_θ(x_k + 0.5 * v_θ(x_k, t_k) * dt, t_k + 0.5*dt) * dt
+            """
+            if device is None:
+                device = next(model.parameters()).device
+    
+            x = torch.randn(n_samples, 2, device=device)
+            dt = 1.0 / n_steps
+    
+            for step in range(n_steps):
+                t = torch.full((n_samples,), step * dt, device=device, dtype=torch.float32)
+    
+                # Euler half-step
+                v1 = model(x, t)
+                x_mid = x + 0.5 * v1 * dt
+    
+                # Midpoint velocity
+                t_mid = torch.full((n_samples,), step * dt + 0.5 * dt, device=device, dtype=torch.float32)
+                v2 = model(x_mid, t_mid)
+    
+                # Midpoint step
+                x = x + v2 * dt
+    
+            return x
+    
+    
+    def train_rectified_flow():
+        """Train rectified flow model on Swiss roll data."""
+        torch.manual_seed(42)
+    
+        data = generate_swiss_roll(2000)
+    
+        net = VelocityNet(hidden_dim=128, time_embed_dim=32)
+        rf = RectifiedFlow()
+    
+        optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
+    
+        batch_size = 128
+        epochs = 300
+    
+        for epoch in range(epochs):
+            perm = torch.randperm(len(data))
+            data_shuffled = data[perm]
+    
+            epoch_loss = 0
+            n_batches = 0
+    
+            for i in range(0, len(data), batch_size):
+                batch = data_shuffled[i: i + batch_size]
+                loss = rf.training_loss(net, batch)
+    
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+    
+                epoch_loss += loss.item()
+                n_batches += 1
+    
+            if (epoch + 1) % 50 == 0:
+                print(f"Epoch {epoch + 1}/{epochs} -- loss: {epoch_loss / n_batches:.4f}")
+    
+        return net, rf
+    
+    
+    def compare_steps():
+        """Compare 5-step vs 50-step sampling quality."""
+        torch.manual_seed(42)
+    
+        print("Training rectified flow...")
+        net, rf = train_rectified_flow()
+    
+        print("\nEuler sampling (50 steps)...")
+        samples_50 = rf.euler_sample(net, n_samples=500, n_steps=50)
+        print(f"  50-step: mean={samples_50.mean(0).tolist()}, std={samples_50.std(0).tolist()}")
+    
+        print("\nEuler sampling (10 steps)...")
+        samples_10 = rf.euler_sample(net, n_samples=500, n_steps=10)
+        print(f"  10-step: mean={samples_10.mean(0).tolist()}, std={samples_10.std(0).tolist()}")
+    
+        print("\nEuler sampling (5 steps)...")
+        samples_5 = rf.euler_sample(net, n_samples=500, n_steps=5)
+        print(f"  5-step: mean={samples_5.mean(0).tolist()}, std={samples_5.std(0).tolist()}")
+    
+        print("\nMidpoint sampling (5 steps)...")
+        samples_mid = rf.midpoint_sample(net, n_samples=500, n_steps=5)
+        print(f"  5-step midpoint: mean={samples_mid.mean(0).tolist()}, std={samples_mid.std(0).tolist()}")
+    
+        return samples_50, samples_10, samples_5, samples_mid
+    
+    
+    # ─── Tests ────────────────────────────────────────────────────────────
+    
+    
+    def test_loss_finite():
+        """Training loss should be finite."""
+        torch.manual_seed(42)
+        net = VelocityNet(hidden_dim=32)
+        rf = RectifiedFlow()
+        x1 = torch.randn(8, 2)
+    
+        loss = rf.training_loss(net, x1)
+    
+        assert torch.isfinite(loss), f"Loss should be finite: {loss}"
+        assert loss.requires_grad, "Loss should have gradients"
+        loss.backward()
+        print(f"PASS: training loss = {loss.item():.4f}")
+    
+    
+    def test_euler_sample_shape():
+        """Euler sampling should produce correct shape."""
+        torch.manual_seed(42)
+        net = VelocityNet(hidden_dim=32)
+        rf = RectifiedFlow()
+    
+        samples = rf.euler_sample(net, n_samples=10, n_steps=10)
+    
+        assert samples.shape == (10, 2), f"Expected (10, 2), got {samples.shape}"
+        assert torch.isfinite(samples).all(), "Samples should be finite"
+        print(f"PASS: Euler sample shape {samples.shape}")
+    
+    
+    def test_deterministic():
+        """Same seed should produce same samples (deterministic ODE)."""
+        torch.manual_seed(42)
+        net = VelocityNet(hidden_dim=32)
+        rf = RectifiedFlow()
+    
+        torch.manual_seed(123)
+        s1 = rf.euler_sample(net, n_samples=10, n_steps=50)
+    
+        torch.manual_seed(123)
+        s2 = rf.euler_sample(net, n_samples=10, n_steps=50)
+    
+        torch.testing.assert_close(s1, s2, atol=1e-5, rtol=1e-5)
+        print("PASS: deterministic sampling")
+    
+    
+    def test_more_steps_better():
+        """More steps should produce lower loss (better approximation)."""
+        torch.manual_seed(42)
+        net = VelocityNet(hidden_dim=64)
+        rf = RectifiedFlow()
+    
+        # Quick train
+        data = generate_swiss_roll(200)
+        optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
+        for _ in range(30):
+            loss = rf.training_loss(net, data)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
+    
+        # Compare transport cost (distance from noise to data distribution)
+        noise = torch.randn(500, 2)
+        data_actual = generate_swiss_roll(500)
+    
+        for n_steps in [5, 10, 50]:
+            samples = rf.euler_sample(net, n_samples=500, n_steps=n_steps)
+            print(f"  {n_steps} steps: samples mean={samples.mean(0).tolist()}")
+    
+        print("PASS: more steps produces reasonable samples")
+    
+    
+    def test_velocity_net_output():
+        """Velocity network should output same shape as input for z."""
+        torch.manual_seed(42)
+        net = VelocityNet(hidden_dim=32)
+        z = torch.randn(4, 2)
+        t = torch.rand(4)
+    
+        v = net(z, t)
+    
+        assert v.shape == z.shape, f"Expected {z.shape}, got {v.shape}"
+        assert torch.isfinite(v).all(), "Velocity should be finite"
+        print(f"PASS: VelocityNet output shape {v.shape}")
+    
+    
+    if __name__ == "__main__":
+        test_loss_finite()
+        test_euler_sample_shape()
+        test_deterministic()
+        test_more_steps_better()
+        test_velocity_net_output()
+    
+        print("\n=== Step Count Comparison ===")
+        compare_steps()
+    
+        print("\nAll flow matching sampler tests passed!")
+    
+    ```
 
-            epoch_loss += loss.item()
-            n_batches += 1
+=== "Step-by-Step"
 
-        if (epoch + 1) % 50 == 0:
-            print(f"Epoch {epoch + 1}/{epochs} -- loss: {epoch_loss / n_batches:.4f}")
+    ### 1. Training Objective
 
-    return net, rf
+    Rectified flow learns the velocity $v = x_1 - x_0$ along the linear interpolation $z_t = (1-t)x_0 + t x_1$. This is surprisingly simple — just an MSE loss on the noise-to-data direction. No noise schedule, no variance terms, no KL divergence.
+
+    ```python
+        def training_loss(self, model: VelocityNet, x1: torch.Tensor) -> torch.Tensor:
+            """
+            Compute rectified flow training loss.
+            1. Sample noise x0 ~ N(0, I)
+            2. Sample random time t ~ Uniform(0, 1)
+            3. Interpolate: z_t = (1-t) * x0 + t * x1
+            4. Target velocity: v = x1 - x0
+            5. Predict velocity with model
+            6. MSE between predicted and actual velocity
+            """
+            B = x1.size(0)
+            device = x1.device
+            # Sample noise
+            x0 = torch.randn_like(x1)
+            # Sample random time
+            t = torch.rand(B, device=device)
+            # Linear interpolation
+            z_t = (1 - t.unsqueeze(1)) * x0 + t.unsqueeze(1) * x1
+            # Target velocity
+            v_target = x1 - x0
+            # Predict velocity
+            v_pred = model(z_t, t)
+            # MSE loss
+            return F.mse_loss(v_pred, v_target)
+        @torch.no_grad()
+    ```
+
+    ### 2. Linear Interpolation
+
+    $z_t = (1-t)x_0 + t x_1$ creates a straight-line path between each noise-sample pair. At $t=0$, $z_0 = x_0$ (pure noise). At $t=1$, $z_1 = x_1$ (clean data). The target velocity is constant along the path: $dz/dt = x_1 - x_0$.
+
+    ### 3. Euler Sampling
+
+    Euler's method approximates the ODE by taking small steps: $x_{t+dt} = x_t + v_\theta(x_t, t) \cdot dt$. With 50 steps, this closely matches the true trajectory. With 5 steps, the straight-path prior of rectified flow keeps quality high — contrast with DDPM, which fails at 5 steps.
+
+    ```python
+        def euler_sample(
+            self,
+            model: VelocityNet,
+            n_samples: int,
+            n_steps: int = 50,
+            device: torch.device = None,
+        ) -> torch.Tensor:
+            """
+            Euler sampling: solve the ODE dx = v_θ(x, t) dt.
+            Start from noise, integrate forward using Euler's method.
+            Parameters
+            ----------
+            n_steps : number of integration steps (e.g., 5 or 50)
+            """
+            if device is None:
+                device = next(model.parameters()).device
+            # Start from pure noise
+            x = torch.randn(n_samples, 2, device=device)
+            dt = 1.0 / n_steps
+            for step in range(n_steps):
+                # Current time (from 0 to 1 - dt)
+                t = torch.full((n_samples,), step * dt, device=device, dtype=torch.float32)
+                # Predict velocity
+                v = model(x, t)
+                # Euler step
+                x = x + v * dt
+            return x
+        @torch.no_grad()
+    ```
+
+    ### 4. 5 Steps vs 50 Steps
+
+    | Steps | DDPM Quality | Rectified Flow Quality |
+    |-------|-------------|------------------------|
+    | 5 | Poor (very noisy) | Good (slight blur) |
+    | 10 | Poor | Good |
+    | 50 | Fair | Excellent |
+    | 1000 | Excellent | Not needed |
+
+    The straight-path property means each Euler step moves in approximately the right direction, even with large step sizes.
+
+    ```python
+    def compare_steps():
+        """Compare 5-step vs 50-step sampling quality."""
+        torch.manual_seed(42)
+        print("Training rectified flow...")
+        net, rf = train_rectified_flow()
+        print("\nEuler sampling (50 steps)...")
+        samples_50 = rf.euler_sample(net, n_samples=500, n_steps=50)
+        print(f"  50-step: mean={samples_50.mean(0).tolist()}, std={samples_50.std(0).tolist()}")
+        print("\nEuler sampling (10 steps)...")
+        samples_10 = rf.euler_sample(net, n_samples=500, n_steps=10)
+        print(f"  10-step: mean={samples_10.mean(0).tolist()}, std={samples_10.std(0).tolist()}")
+        print("\nEuler sampling (5 steps)...")
+        samples_5 = rf.euler_sample(net, n_samples=500, n_steps=5)
+        print(f"  5-step: mean={samples_5.mean(0).tolist()}, std={samples_5.std(0).tolist()}")
+        print("\nMidpoint sampling (5 steps)...")
+        samples_mid = rf.midpoint_sample(net, n_samples=500, n_steps=5)
+        print(f"  5-step midpoint: mean={samples_mid.mean(0).tolist()}, std={samples_mid.std(0).tolist()}")
+        return samples_50, samples_10, samples_5, samples_mid
+    # ─── Tests ────────────────────────────────────────────────────────────
+    ```
+
+    ### 5. DDPM vs Flow Matching
+
+    | Aspect | DDPM | Rectified Flow |
+    |--------|------|----------------|
+    | Training objective | Predict noise $\epsilon$ | Predict velocity $v = x_1 - x_0$ |
+    | Sampling process | Stochastic SDE, 1000 steps | Deterministic ODE, 5–50 steps |
+    | Trajectory | Curves through data space | Approximately straight |
+    | Noise schedule | Complex (cosine/linear) | None needed |
+    | Deterministic | No | Yes |
+
+    ```python
+    def train_rectified_flow():
+        """Train rectified flow model on Swiss roll data."""
+        torch.manual_seed(42)
+        data = generate_swiss_roll(2000)
+        net = VelocityNet(hidden_dim=128, time_embed_dim=32)
+        rf = RectifiedFlow()
+        optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
+        batch_size = 128
+        epochs = 300
+        for epoch in range(epochs):
+            perm = torch.randperm(len(data))
+            data_shuffled = data[perm]
+            epoch_loss = 0
+            n_batches = 0
+            for i in range(0, len(data), batch_size):
+                batch = data_shuffled[i: i + batch_size]
+                loss = rf.training_loss(net, batch)
+                optimizer.zero_grad()
+                loss.backward()
+                optimizer.step()
+                epoch_loss += loss.item()
+                n_batches += 1
+            if (epoch + 1) % 50 == 0:
+                print(f"Epoch {epoch + 1}/{epochs} -- loss: {epoch_loss / n_batches:.4f}")
+        return net, rf
+    ```
+
+    ### 6. Midpoint Method
+
+    The midpoint (RK2) method improves accuracy for the same number of steps. It evaluates the velocity at the midpoint of each step, capturing curvature in the trajectory. For rectified flow where the true trajectory is nearly linear, midpoint gives marginal improvement — but for curved flow fields, it's valuable.
+
+    ```python
+        def midpoint_sample(
+            self,
+            model: VelocityNet,
+            n_samples: int,
+            n_steps: int = 50,
+            device: torch.device = None,
+        ) -> torch.Tensor:
+            """
+            Midpoint (RK2) sampling: more accurate than Euler for same step count.
+            x_{k+1} = x_k + v_θ(x_k + 0.5 * v_θ(x_k, t_k) * dt, t_k + 0.5*dt) * dt
+            """
+            if device is None:
+                device = next(model.parameters()).device
+            x = torch.randn(n_samples, 2, device=device)
+            dt = 1.0 / n_steps
+            for step in range(n_steps):
+                t = torch.full((n_samples,), step * dt, device=device, dtype=torch.float32)
+                # Euler half-step
+                v1 = model(x, t)
+                x_mid = x + 0.5 * v1 * dt
+                # Midpoint velocity
+                t_mid = torch.full((n_samples,), step * dt + 0.5 * dt, device=device, dtype=torch.float32)
+                v2 = model(x_mid, t_mid)
+                # Midpoint step
+                x = x + v2 * dt
+            return x
+    ```
 
 
-def compare_steps():
-    """Compare 5-step vs 50-step sampling quality."""
-    torch.manual_seed(42)
-
-    print("Training rectified flow...")
-    net, rf = train_rectified_flow()
-
-    print("\nEuler sampling (50 steps)...")
-    samples_50 = rf.euler_sample(net, n_samples=500, n_steps=50)
-    print(f"  50-step: mean={samples_50.mean(0).tolist()}, std={samples_50.std(0).tolist()}")
-
-    print("\nEuler sampling (10 steps)...")
-    samples_10 = rf.euler_sample(net, n_samples=500, n_steps=10)
-    print(f"  10-step: mean={samples_10.mean(0).tolist()}, std={samples_10.std(0).tolist()}")
-
-    print("\nEuler sampling (5 steps)...")
-    samples_5 = rf.euler_sample(net, n_samples=500, n_steps=5)
-    print(f"  5-step: mean={samples_5.mean(0).tolist()}, std={samples_5.std(0).tolist()}")
-
-    print("\nMidpoint sampling (5 steps)...")
-    samples_mid = rf.midpoint_sample(net, n_samples=500, n_steps=5)
-    print(f"  5-step midpoint: mean={samples_mid.mean(0).tolist()}, std={samples_mid.std(0).tolist()}")
-
-    return samples_50, samples_10, samples_5, samples_mid
-
-
-# ─── Tests ────────────────────────────────────────────────────────────
-
-
-def test_loss_finite():
-    """Training loss should be finite."""
-    torch.manual_seed(42)
-    net = VelocityNet(hidden_dim=32)
-    rf = RectifiedFlow()
-    x1 = torch.randn(8, 2)
-
-    loss = rf.training_loss(net, x1)
-
-    assert torch.isfinite(loss), f"Loss should be finite: {loss}"
-    assert loss.requires_grad, "Loss should have gradients"
-    loss.backward()
-    print(f"PASS: training loss = {loss.item():.4f}")
-
-
-def test_euler_sample_shape():
-    """Euler sampling should produce correct shape."""
-    torch.manual_seed(42)
-    net = VelocityNet(hidden_dim=32)
-    rf = RectifiedFlow()
-
-    samples = rf.euler_sample(net, n_samples=10, n_steps=10)
-
-    assert samples.shape == (10, 2), f"Expected (10, 2), got {samples.shape}"
-    assert torch.isfinite(samples).all(), "Samples should be finite"
-    print(f"PASS: Euler sample shape {samples.shape}")
-
-
-def test_deterministic():
-    """Same seed should produce same samples (deterministic ODE)."""
-    torch.manual_seed(42)
-    net = VelocityNet(hidden_dim=32)
-    rf = RectifiedFlow()
-
-    torch.manual_seed(123)
-    s1 = rf.euler_sample(net, n_samples=10, n_steps=50)
-
-    torch.manual_seed(123)
-    s2 = rf.euler_sample(net, n_samples=10, n_steps=50)
-
-    torch.testing.assert_close(s1, s2, atol=1e-5, rtol=1e-5)
-    print("PASS: deterministic sampling")
-
-
-def test_more_steps_better():
-    """More steps should produce lower loss (better approximation)."""
-    torch.manual_seed(42)
-    net = VelocityNet(hidden_dim=64)
-    rf = RectifiedFlow()
-
-    # Quick train
-    data = generate_swiss_roll(200)
-    optimizer = torch.optim.Adam(net.parameters(), lr=1e-3)
-    for _ in range(30):
-        loss = rf.training_loss(net, data)
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-
-    # Compare transport cost (distance from noise to data distribution)
-    noise = torch.randn(500, 2)
-    data_actual = generate_swiss_roll(500)
-
-    for n_steps in [5, 10, 50]:
-        samples = rf.euler_sample(net, n_samples=500, n_steps=n_steps)
-        print(f"  {n_steps} steps: samples mean={samples.mean(0).tolist()}")
-
-    print("PASS: more steps produces reasonable samples")
-
-
-def test_velocity_net_output():
-    """Velocity network should output same shape as input for z."""
-    torch.manual_seed(42)
-    net = VelocityNet(hidden_dim=32)
-    z = torch.randn(4, 2)
-    t = torch.rand(4)
-
-    v = net(z, t)
-
-    assert v.shape == z.shape, f"Expected {z.shape}, got {v.shape}"
-    assert torch.isfinite(v).all(), "Velocity should be finite"
-    print(f"PASS: VelocityNet output shape {v.shape}")
-
-
-if __name__ == "__main__":
-    test_loss_finite()
-    test_euler_sample_shape()
-    test_deterministic()
-    test_more_steps_better()
-    test_velocity_net_output()
-
-    print("\n=== Step Count Comparison ===")
-    compare_steps()
-
-    print("\nAll flow matching sampler tests passed!")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Training Objective
-
-Rectified flow learns the velocity $v = x_1 - x_0$ along the linear interpolation $z_t = (1-t)x_0 + t x_1$. This is surprisingly simple — just an MSE loss on the noise-to-data direction. No noise schedule, no variance terms, no KL divergence.
-
-### 2. Linear Interpolation
-
-$z_t = (1-t)x_0 + t x_1$ creates a straight-line path between each noise-sample pair. At $t=0$, $z_0 = x_0$ (pure noise). At $t=1$, $z_1 = x_1$ (clean data). The target velocity is constant along the path: $dz/dt = x_1 - x_0$.
-
-### 3. Euler Sampling
-
-Euler's method approximates the ODE by taking small steps: $x_{t+dt} = x_t + v_\theta(x_t, t) \cdot dt$. With 50 steps, this closely matches the true trajectory. With 5 steps, the straight-path prior of rectified flow keeps quality high — contrast with DDPM, which fails at 5 steps.
-
-### 4. 5 Steps vs 50 Steps
-
-| Steps | DDPM Quality | Rectified Flow Quality |
-|-------|-------------|------------------------|
-| 5 | Poor (very noisy) | Good (slight blur) |
-| 10 | Poor | Good |
-| 50 | Fair | Excellent |
-| 1000 | Excellent | Not needed |
-
-The straight-path property means each Euler step moves in approximately the right direction, even with large step sizes.
-
-### 5. DDPM vs Flow Matching
-
-| Aspect | DDPM | Rectified Flow |
-|--------|------|----------------|
-| Training objective | Predict noise $\epsilon$ | Predict velocity $v = x_1 - x_0$ |
-| Sampling process | Stochastic SDE, 1000 steps | Deterministic ODE, 5–50 steps |
-| Trajectory | Curves through data space | Approximately straight |
-| Noise schedule | Complex (cosine/linear) | None needed |
-| Deterministic | No | Yes |
-
-### 6. Midpoint Method
-
-The midpoint (RK2) method improves accuracy for the same number of steps. It evaluates the velocity at the midpoint of each step, capturing curvature in the trajectory. For rectified flow where the true trajectory is nearly linear, midpoint gives marginal improvement — but for curved flow fields, it's valuable.
 
 ## Complexity Analysis
 

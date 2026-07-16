@@ -67,471 +67,583 @@ where $\text{pool}$ is mean pooling over byte positions, and the MLP projects to
 ???+ eli5 "🧸 Explain Like I'm 5"
     The job is to turn patches of any length into one same-size vector. Start with the per-byte vectors of the patch and squash them into a single vector by averaging across positions (**mean pooling**), so a short patch and a long one both collapse to the same summary. That summary then runs through the **MLP**, which projects it to exactly **d** dimensions. No matter how many bytes the patch held, it exits as one fixed-width **embedding** ready for the next stage.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import math
-import numpy as np
-
-
-def compute_byte_entropy(seq: np.ndarray, window: int = 8) -> np.ndarray:
-    """
-    Compute per-byte entropy using a sliding window.
-
-    For each position i, compute the entropy of the byte distribution
-    in the window [i - window//2, i + window//2].
-
-    Parameters
-    ----------
-    seq : (seq_len,) — byte values (0–255)
-    window : int — context window size for entropy computation
-
-    Returns
-    -------
-    entropies : (seq_len,) — per-byte entropy values (in bits)
-    """
-    seq_len = len(seq)
-    half_w = window // 2
-    entropies = np.zeros(seq_len)
-
-    for i in range(seq_len):
-        # Window boundaries (handle edges by clamping)
-        start = max(0, i - half_w)
-        end = min(seq_len, i + half_w + 1)
-        window_bytes = seq[start:end]
-
-        # Compute byte distribution in window
-        counts = np.bincount(window_bytes.astype(np.int64), minlength=256)
-        probs = counts / len(window_bytes)
-        probs = probs[probs > 0]  # Remove zeros for log computation
-
-        # Entropy: -sum(p * log2(p))
-        entropy = -np.sum(probs * np.log2(probs))
-        entropies[i] = entropy
-
-    return entropies
-
-
-def detect_patch_boundaries(
-    entropies: np.ndarray,
-    threshold: float = 1.0,
-    min_patch: int = 2,
-    max_patch: int = 32,
-) -> np.ndarray:
-    """
-    Detect patch boundaries where entropy changes significantly.
-
-    A boundary is placed at position i if |entropy[i] - entropy[i-1]| > threshold.
-    Boundaries are adjusted to respect min_patch and max_patch constraints.
-
-    Parameters
-    ----------
-    entropies : (seq_len,) — per-byte entropy values
-    threshold : float — entropy change threshold for placing a boundary
-    min_patch : int — minimum bytes per patch
-    max_patch : int — maximum bytes per patch
-
-    Returns
-    -------
-    boundaries : (n_boundaries,) — byte positions where patches end (exclusive)
-    """
-    seq_len = len(entropies)
-
-    # Compute entropy change
-    entropy_diff = np.abs(np.diff(entropies))
-    # Pad to match original length (boundary at i = change between i-1 and i)
-    entropy_diff = np.concatenate([[0], entropy_diff])
-
-    # Candidate boundaries: where entropy change exceeds threshold
-    candidates = np.where(entropy_diff > threshold)[0]
-
-    # Always include start (0) and end (seq_len) as implicit boundaries
-    candidates = np.concatenate([[0], candidates, [seq_len]])
-    candidates = np.unique(candidates)
-
-    # Enforce min/max patch constraints
-    boundaries = []
-    last = 0
-    for pos in candidates[1:]:
-        if pos - last >= min_patch:
-            boundaries.append(pos)
-            last = pos
-        elif pos - last > max_patch:
-            # Split the long patch at max_patch intervals
-            while last + max_patch < pos:
-                last += max_patch
-                boundaries.append(last)
-            boundaries.append(pos)
-            last = pos
-
-    return np.array(boundaries, dtype=np.int32)
-
-
-def extract_patches(seq: np.ndarray, boundaries: np.ndarray) -> list:
-    """
-    Extract variable-length patches from byte sequence given boundaries.
-
-    Parameters
-    ----------
-    seq : (seq_len,) — byte values
-    boundaries : (n_boundaries,) — exclusive end positions for each patch
-
-    Returns
-    -------
-    patches : list of np.ndarray — each patch is a variable-length byte array
-    """
-    patches = []
-    start = 0
-    for end in boundaries:
-        if end > start:
-            patches.append(seq[start:end])
-        start = end
-    return patches
-
-
-class BytePatchEncoder:
-    """
-    Entropy-based dynamic patching encoder.
-
-    Maps variable-length byte patches to fixed-size embeddings.
-
-    Parameters
-    ----------
-    embed_dim : int — output embedding dimension
-    byte_embed_dim : int — per-byte embedding dimension
-    window : int — entropy computation window size
-    entropy_threshold : float — boundary detection threshold
-    min_patch : int — minimum bytes per patch
-    max_patch : int — maximum bytes per patch
-    """
-
-    def __init__(
-        self,
-        embed_dim: int = 64,
-        byte_embed_dim: int = 16,
-        window: int = 8,
-        entropy_threshold: float = 1.0,
-        min_patch: int = 2,
-        max_patch: int = 32,
-    ):
-        self.embed_dim = embed_dim
-        self.byte_embed_dim = byte_embed_dim
-        self.window = window
-        self.entropy_threshold = entropy_threshold
-        self.min_patch = min_patch
-        self.max_patch = max_patch
-
-        # Random byte embedding table (in practice, this would be learned)
-        self.byte_embed = np.random.randn(256, byte_embed_dim) * 0.02
-
-        # Projection MLP: byte_embed_dim -> embed_dim
-        self.W_proj = np.random.randn(byte_embed_dim, embed_dim) * 0.02
-        self.b_proj = np.zeros(embed_dim)
-
-    def encode(self, seq: np.ndarray) -> tuple:
+    ```python
+    import math
+    import numpy as np
+    
+    
+    def compute_byte_entropy(seq: np.ndarray, window: int = 8) -> np.ndarray:
         """
-        Encode a byte sequence into patch embeddings.
-
+        Compute per-byte entropy using a sliding window.
+    
+        For each position i, compute the entropy of the byte distribution
+        in the window [i - window//2, i + window//2].
+    
         Parameters
         ----------
         seq : (seq_len,) — byte values (0–255)
-
+        window : int — context window size for entropy computation
+    
         Returns
         -------
-        embeddings : (n_patches, embed_dim) — patch embeddings
-        boundaries : (n_boundaries,) — patch boundaries
-        entropy : (seq_len,) — per-byte entropy
-        patches : list of np.ndarray — variable-length byte patches
+        entropies : (seq_len,) — per-byte entropy values (in bits)
         """
-        assert seq.dtype == np.uint8 or seq.dtype == np.int32, "Expected byte sequence"
-
-        # 1. Compute per-byte entropy
-        entropy = compute_byte_entropy(seq, window=self.window)
-
-        # 2. Detect patch boundaries
-        boundaries = detect_patch_boundaries(
-            entropy,
-            threshold=self.entropy_threshold,
-            min_patch=self.min_patch,
-            max_patch=self.max_patch,
-        )
-
-        # 3. Extract variable-length patches
-        patches = extract_patches(seq, boundaries)
-
-        # 4. Encode each patch to fixed embedding
-        embeddings = []
-        for patch in patches:
-            # Look up byte embeddings
-            byte_embs = self.byte_embed[patch.astype(np.int64)]  # (L, byte_embed_dim)
-
-            # Mean pool over bytes
-            pooled = byte_embs.mean(axis=0)  # (byte_embed_dim,)
-
-            # Project to embed_dim
-            emb = pooled @ self.W_proj + self.b_proj  # (embed_dim,)
-            embeddings.append(emb)
-
-        return np.stack(embeddings), boundaries, entropy, patches
-
-    def decode(self, embeddings: np.ndarray, patches: list) -> np.ndarray:
+        seq_len = len(seq)
+        half_w = window // 2
+        entropies = np.zeros(seq_len)
+    
+        for i in range(seq_len):
+            # Window boundaries (handle edges by clamping)
+            start = max(0, i - half_w)
+            end = min(seq_len, i + half_w + 1)
+            window_bytes = seq[start:end]
+    
+            # Compute byte distribution in window
+            counts = np.bincount(window_bytes.astype(np.int64), minlength=256)
+            probs = counts / len(window_bytes)
+            probs = probs[probs > 0]  # Remove zeros for log computation
+    
+            # Entropy: -sum(p * log2(p))
+            entropy = -np.sum(probs * np.log2(probs))
+            entropies[i] = entropy
+    
+        return entropies
+    
+    
+    def detect_patch_boundaries(
+        entropies: np.ndarray,
+        threshold: float = 1.0,
+        min_patch: int = 2,
+        max_patch: int = 32,
+    ) -> np.ndarray:
         """
-        Reconstruct byte sequence from patches (lossless).
-
+        Detect patch boundaries where entropy changes significantly.
+    
+        A boundary is placed at position i if |entropy[i] - entropy[i-1]| > threshold.
+        Boundaries are adjusted to respect min_patch and max_patch constraints.
+    
         Parameters
         ----------
-        embeddings : (n_patches, embed_dim) — not used for reconstruction,
-                     included for symmetry with learned codecs
-        patches : list of np.ndarray — original byte patches
-
+        entropies : (seq_len,) — per-byte entropy values
+        threshold : float — entropy change threshold for placing a boundary
+        min_patch : int — minimum bytes per patch
+        max_patch : int — maximum bytes per patch
+    
         Returns
         -------
-        seq : (seq_len,) — reconstructed byte sequence
+        boundaries : (n_boundaries,) — byte positions where patches end (exclusive)
         """
-        return np.concatenate(patches)
+        seq_len = len(entropies)
+    
+        # Compute entropy change
+        entropy_diff = np.abs(np.diff(entropies))
+        # Pad to match original length (boundary at i = change between i-1 and i)
+        entropy_diff = np.concatenate([[0], entropy_diff])
+    
+        # Candidate boundaries: where entropy change exceeds threshold
+        candidates = np.where(entropy_diff > threshold)[0]
+    
+        # Always include start (0) and end (seq_len) as implicit boundaries
+        candidates = np.concatenate([[0], candidates, [seq_len]])
+        candidates = np.unique(candidates)
+    
+        # Enforce min/max patch constraints
+        boundaries = []
+        last = 0
+        for pos in candidates[1:]:
+            if pos - last >= min_patch:
+                boundaries.append(pos)
+                last = pos
+            elif pos - last > max_patch:
+                # Split the long patch at max_patch intervals
+                while last + max_patch < pos:
+                    last += max_patch
+                    boundaries.append(last)
+                boundaries.append(pos)
+                last = pos
+    
+        return np.array(boundaries, dtype=np.int32)
+    
+    
+    def extract_patches(seq: np.ndarray, boundaries: np.ndarray) -> list:
+        """
+        Extract variable-length patches from byte sequence given boundaries.
+    
+        Parameters
+        ----------
+        seq : (seq_len,) — byte values
+        boundaries : (n_boundaries,) — exclusive end positions for each patch
+    
+        Returns
+        -------
+        patches : list of np.ndarray — each patch is a variable-length byte array
+        """
+        patches = []
+        start = 0
+        for end in boundaries:
+            if end > start:
+                patches.append(seq[start:end])
+            start = end
+        return patches
+    
+    
+    class BytePatchEncoder:
+        """
+        Entropy-based dynamic patching encoder.
+    
+        Maps variable-length byte patches to fixed-size embeddings.
+    
+        Parameters
+        ----------
+        embed_dim : int — output embedding dimension
+        byte_embed_dim : int — per-byte embedding dimension
+        window : int — entropy computation window size
+        entropy_threshold : float — boundary detection threshold
+        min_patch : int — minimum bytes per patch
+        max_patch : int — maximum bytes per patch
+        """
+    
+        def __init__(
+            self,
+            embed_dim: int = 64,
+            byte_embed_dim: int = 16,
+            window: int = 8,
+            entropy_threshold: float = 1.0,
+            min_patch: int = 2,
+            max_patch: int = 32,
+        ):
+            self.embed_dim = embed_dim
+            self.byte_embed_dim = byte_embed_dim
+            self.window = window
+            self.entropy_threshold = entropy_threshold
+            self.min_patch = min_patch
+            self.max_patch = max_patch
+    
+            # Random byte embedding table (in practice, this would be learned)
+            self.byte_embed = np.random.randn(256, byte_embed_dim) * 0.02
+    
+            # Projection MLP: byte_embed_dim -> embed_dim
+            self.W_proj = np.random.randn(byte_embed_dim, embed_dim) * 0.02
+            self.b_proj = np.zeros(embed_dim)
+    
+        def encode(self, seq: np.ndarray) -> tuple:
+            """
+            Encode a byte sequence into patch embeddings.
+    
+            Parameters
+            ----------
+            seq : (seq_len,) — byte values (0–255)
+    
+            Returns
+            -------
+            embeddings : (n_patches, embed_dim) — patch embeddings
+            boundaries : (n_boundaries,) — patch boundaries
+            entropy : (seq_len,) — per-byte entropy
+            patches : list of np.ndarray — variable-length byte patches
+            """
+            assert seq.dtype == np.uint8 or seq.dtype == np.int32, "Expected byte sequence"
+    
+            # 1. Compute per-byte entropy
+            entropy = compute_byte_entropy(seq, window=self.window)
+    
+            # 2. Detect patch boundaries
+            boundaries = detect_patch_boundaries(
+                entropy,
+                threshold=self.entropy_threshold,
+                min_patch=self.min_patch,
+                max_patch=self.max_patch,
+            )
+    
+            # 3. Extract variable-length patches
+            patches = extract_patches(seq, boundaries)
+    
+            # 4. Encode each patch to fixed embedding
+            embeddings = []
+            for patch in patches:
+                # Look up byte embeddings
+                byte_embs = self.byte_embed[patch.astype(np.int64)]  # (L, byte_embed_dim)
+    
+                # Mean pool over bytes
+                pooled = byte_embs.mean(axis=0)  # (byte_embed_dim,)
+    
+                # Project to embed_dim
+                emb = pooled @ self.W_proj + self.b_proj  # (embed_dim,)
+                embeddings.append(emb)
+    
+            return np.stack(embeddings), boundaries, entropy, patches
+    
+        def decode(self, embeddings: np.ndarray, patches: list) -> np.ndarray:
+            """
+            Reconstruct byte sequence from patches (lossless).
+    
+            Parameters
+            ----------
+            embeddings : (n_patches, embed_dim) — not used for reconstruction,
+                         included for symmetry with learned codecs
+            patches : list of np.ndarray — original byte patches
+    
+            Returns
+            -------
+            seq : (seq_len,) — reconstructed byte sequence
+            """
+            return np.concatenate(patches)
+    
+    
+    # ─── BPE Comparison ────────────────────────────────────────────────
+    
+    
+    def simple_bpe_tokenize(seq: np.ndarray, vocab: dict) -> list:
+        """
+        Simplified BPE tokenization for comparison.
+    
+        Uses a pre-learned vocabulary of byte pairs.
+        This is a minimal BPE for illustration — real BPE is more complex.
+        """
+        # Start with individual bytes
+        tokens = [[b] for b in seq]
+    
+        # Apply BPE merges (simulated: merge frequent adjacent pairs)
+        # In practice, this learns merge rules from a corpus
+        changed = True
+        while changed:
+            changed = False
+            i = 0
+            while i < len(tokens) - 1:
+                pair = tuple(tokens[i] + tokens[i + 1])
+                # Convert to bytes tuple for hash lookup
+                pair_bytes = tuple(p.tobytes() if isinstance(p, np.ndarray) else p
+                                   for p in pair)
+                # Simulated vocab has some stored merges
+                if pair_bytes in vocab:
+                    tokens[i] = np.concatenate([tokens[i], tokens[i + 1]])
+                    tokens.pop(i + 1)
+                    changed = True
+                i += 1
+    
+        return tokens
+    
+    
+    def compare_tokenization_strategies(seq: np.ndarray):
+        """
+        Compare entropy-based patch boundaries with BPE token boundaries.
+    
+        Patch boundaries are placed at high-entropy-change points.
+        BPE boundaries are at learned merge frequencies.
+        For structured text, they often align — both detect transitions
+        between different byte distributions.
+        """
+        # Encode with entropy-based patching
+        encoder = BytePatchEncoder(
+            embed_dim=64,
+            window=8,
+            entropy_threshold=1.0,
+            min_patch=2,
+            max_patch=32,
+        )
+        embeddings, boundaries, entropy, patches = encoder.encode(seq)
+    
+        # BPE-like tokenization (simplified)
+        vocab = {}  # In practice, this would have learned merge rules
+        bpe_tokens = simple_bpe_tokenize(seq, vocab)
+    
+        print(f"Entropy-based: {len(patches)} patches")
+        print(f"  Patch lengths: min={min(len(p) for p in patches)}, "
+              f"max={max(len(p) for p in patches)}, "
+              f"avg={np.mean([len(p) for p in patches]):.1f}")
+        print(f"  Boundary positions: {boundaries[:10]}...")
+    
+        print(f"\nBPE-based: {len(bpe_tokens)} tokens")
+        print(f"  Token lengths: min={min(len(t) for t in bpe_tokens)}, "
+              f"max={max(len(t) for t in bpe_tokens)}, "
+              f"avg={np.mean([len(t) for t in bpe_tokens]):.1f}")
+    
+        # Agreement score: how often boundaries align within tolerance
+        boundary_set = set(boundaries)
+        bpe_boundaries = set()
+        pos = 0
+        for t in bpe_tokens:
+            pos += len(t)
+            bpe_boundaries.add(pos)
+    
+        agreement = len(boundary_set & bpe_boundaries) / len(boundary_set | bpe_boundaries)
+        print(f"\n  Boundary agreement (Jaccard): {agreement:.3f}")
+        print(f"  (Higher = more similar segmentation)")
+    
+    
+    # ─── Demo ──────────────────────────────────────────────────────────
+    
+    
+    def demo():
+        """Demonstrate entropy-based patching on sample text."""
+        # Sample: mixture of English, numbers, repetitive text
+        text = (
+            "The quick brown fox jumps over the lazy dog. 12345 67890 "
+            + "AAAAAABBBBBBCCCCCC\n"
+            + "def factorial(n):\n"
+            + "    if n <= 1:\n"
+            + "        return 1\n"
+            + "    return n * factorial(n-1)\n"
+            + "<html><body><h1>Hello</h1></body></html>"
+        )
+    
+        # Convert to byte sequence
+        seq = np.frombuffer(text.encode("utf-8"), dtype=np.uint8)
+    
+        print(f"Input text ({len(seq)} bytes):")
+        print(text[:100] + "...")
+        print()
+    
+        encoder = BytePatchEncoder(
+            embed_dim=64,
+            window=6,
+            entropy_threshold=1.0,
+            min_patch=2,
+            max_patch=32,
+        )
+        embeddings, boundaries, entropy, patches = encoder.encode(seq)
+    
+        print(f"Number of patches: {len(patches)}")
+        print(f"Embedding shape: {embeddings.shape}")
+        print(f"Compression ratio (bytes per patch): {len(seq) / len(patches):.2f}")
+        print()
+    
+        # Show patches with high variance
+        print("Sample patches:")
+        for i in range(min(8, len(patches))):
+            patch_text = patches[i].tobytes().decode("utf-8", errors="replace")
+            print(f"  Patch {i:3d} ({len(patches[i]):2d} bytes, "
+                  f"entropy={entropy[boundaries[i] if i == 0 else boundaries[i-1]]:.2f}): "
+                  f"{repr(patch_text)}")
+    
+        # Compare with BPE
+        print("\n--- Comparison with BPE-like segmentation ---")
+        compare_tokenization_strategies(seq)
+    
+    
+    # ─── Tests ────────────────────────────────────────────────────────────
+    
+    
+    def test_entropy_computation():
+        """Uniform bytes should have 0 entropy; diverse bytes should have high entropy."""
+        # All same byte: entropy should be near 0
+        uniform = np.full(100, fill_value=65, dtype=np.uint8)  # All 'A'
+        ent = compute_byte_entropy(uniform, window=8)
+        assert ent.mean() < 0.5, f"Uniform bytes should have low entropy: {ent.mean():.3f}"
+    
+        # Random bytes: entropy should be near 8 (log2(256))
+        random_bytes = np.random.randint(0, 256, size=100).astype(np.uint8)
+        ent = compute_byte_entropy(random_bytes, window=8)
+        assert ent.mean() > 6.0, f"Random bytes should have high entropy: {ent.mean():.3f}"
+    
+        print(f"PASS: entropy computation (uniform={ent.mean():.3f})")
+    
+    
+    def test_patch_boundaries():
+        """Boundaries should be detected at transitions between byte distributions."""
+        # Sequence: 50 bytes of 'A', then 50 bytes of 'B'
+        seq = np.concatenate([np.full(50, 65), np.full(50, 66)]).astype(np.uint8)
+        entropy = compute_byte_entropy(seq, window=6)
+        boundaries = detect_patch_boundaries(entropy, threshold=1.0)
+    
+        # Boundary should be near position 50 (the transition)
+        assert 45 <= boundaries[0] <= 55, f"Boundary should be near transition: {boundaries[0]}"
+    
+        print(f"PASS: patch boundaries at transition (boundary at {boundaries[0]})")
+    
+    
+    def test_lossless_reconstruction():
+        """Encoding then decoding should reproduce the original byte sequence."""
+        seq = np.random.randint(0, 256, size=200).astype(np.uint8)
+    
+        encoder = BytePatchEncoder(embed_dim=64)
+        embeddings, boundaries, entropy, patches = encoder.encode(seq)
+        reconstructed = encoder.decode(embeddings, patches)
+    
+        np.testing.assert_array_equal(seq, reconstructed)
+        print("PASS: lossless reconstruction")
+    
+    
+    def test_embedding_shape():
+        """Output embeddings should be (n_patches, embed_dim)."""
+        seq = np.random.randint(0, 256, size=100).astype(np.uint8)
+    
+        encoder = BytePatchEncoder(embed_dim=64)
+        embeddings, boundaries, entropy, patches = encoder.encode(seq)
+    
+        assert embeddings.ndim == 2, f"Expected 2D, got {embeddings.ndim}D"
+        assert embeddings.shape[1] == 64, f"Expected embed_dim=64, got {embeddings.shape[1]}"
+        assert embeddings.shape[0] == len(patches), "Mismatch between embeddings and patches"
+    
+        print(f"PASS: embedding shape {embeddings.shape}")
+    
+    
+    def test_min_max_patch():
+        """Patches should respect min_patch and max_patch constraints."""
+        seq = np.random.randint(0, 256, size=1000).astype(np.uint8)
+    
+        encoder = BytePatchEncoder(embed_dim=64, min_patch=3, max_patch=20)
+        _, boundaries, _, patches = encoder.encode(seq)
+    
+        for patch in patches:
+            assert len(patch) >= 3, f"Patch too small: {len(patch)}"
+            assert len(patch) <= 20, f"Patch too large: {len(patch)}"
+    
+        print(f"PASS: patch constraints (min=3, max=20), all patches within range")
+    
+    
+    if __name__ == "__main__":
+        test_entropy_computation()
+        test_patch_boundaries()
+        test_lossless_reconstruction()
+        test_embedding_shape()
+        test_min_max_patch()
+    
+        print("\n=== Demo ===")
+        demo()
+    
+        print("\nAll byte-level encoder tests passed!")
+    
+    ```
+
+=== "Step-by-Step"
+
+    ### 1. Per-Byte Entropy
+
+    The sliding window entropy computes how "surprising" the local byte distribution is. Low-entropy regions (repetitive bytes like spaces or repeated letters) get boundaries less often — the encoder recognizes that these regions are uniform and keeps them as a single patch. High-entropy transitions (like moving from HTML tags to text content) get boundaries.
+
+    ```python
+    def compute_byte_entropy(seq: np.ndarray, window: int = 8) -> np.ndarray:
+        """
+        Compute per-byte entropy using a sliding window.
+        For each position i, compute the entropy of the byte distribution
+        in the window [i - window//2, i + window//2].
+        Parameters
+        ----------
+        seq : (seq_len,) — byte values (0–255)
+        window : int — context window size for entropy computation
+        Returns
+        -------
+        entropies : (seq_len,) — per-byte entropy values (in bits)
+        """
+        seq_len = len(seq)
+        half_w = window // 2
+        entropies = np.zeros(seq_len)
+        for i in range(seq_len):
+            # Window boundaries (handle edges by clamping)
+            start = max(0, i - half_w)
+            end = min(seq_len, i + half_w + 1)
+            window_bytes = seq[start:end]
+            # Compute byte distribution in window
+            counts = np.bincount(window_bytes.astype(np.int64), minlength=256)
+            probs = counts / len(window_bytes)
+            probs = probs[probs > 0]  # Remove zeros for log computation
+            # Entropy: -sum(p * log2(p))
+            entropy = -np.sum(probs * np.log2(probs))
+            entropies[i] = entropy
+        return entropies
+    ```
+
+    ### 2. Boundary Detection
+
+    The entropy change signal $\Delta H(i)$ peaks at transitions between different byte distributions. The threshold controls granularity: low threshold = many small patches (finer segmentation), high threshold = few large patches (coarser segmentation). The min/max patch constraints ensure patches are reasonable for the downstream model.
+
+    ### 3. Patch Encoding
+
+    Each variable-length patch is encoded independently: (1) look up per-byte embeddings, (2) mean pool over positions, (3) project to fixed dimension. This loses positional information within the patch, but the patch boundaries already encode structure. For tasks needing within-patch position, add a learned position embedding per byte.
+
+    ```python
+    def detect_patch_boundaries(
+        entropies: np.ndarray,
+        threshold: float = 1.0,
+        min_patch: int = 2,
+        max_patch: int = 32,
+    ) -> np.ndarray:
+        """
+        Detect patch boundaries where entropy changes significantly.
+        A boundary is placed at position i if |entropy[i] - entropy[i-1]| > threshold.
+        Boundaries are adjusted to respect min_patch and max_patch constraints.
+        Parameters
+        ----------
+        entropies : (seq_len,) — per-byte entropy values
+        threshold : float — entropy change threshold for placing a boundary
+        min_patch : int — minimum bytes per patch
+        max_patch : int — maximum bytes per patch
+        Returns
+        -------
+        boundaries : (n_boundaries,) — byte positions where patches end (exclusive)
+        """
+        seq_len = len(entropies)
+        # Compute entropy change
+        entropy_diff = np.abs(np.diff(entropies))
+        # Pad to match original length (boundary at i = change between i-1 and i)
+        entropy_diff = np.concatenate([[0], entropy_diff])
+        # Candidate boundaries: where entropy change exceeds threshold
+        candidates = np.where(entropy_diff > threshold)[0]
+        # Always include start (0) and end (seq_len) as implicit boundaries
+        candidates = np.concatenate([[0], candidates, [seq_len]])
+        candidates = np.unique(candidates)
+        # Enforce min/max patch constraints
+        boundaries = []
+        last = 0
+        for pos in candidates[1:]:
+            if pos - last >= min_patch:
+                boundaries.append(pos)
+                last = pos
+            elif pos - last > max_patch:
+                # Split the long patch at max_patch intervals
+                while last + max_patch < pos:
+                    last += max_patch
+                    boundaries.append(last)
+                boundaries.append(pos)
+                last = pos
+        return np.array(boundaries, dtype=np.int32)
+    ```
+
+    ### 4. BPE Comparison
+
+    | Aspect | BPE | Entropy Patching |
+    |--------|-----|------------------|
+    | Vocabulary | Learned, fixed | None (adaptive) |
+    | Segmentation | Frequency-based | Information-theoretic |
+    | Adaptability | Fixed to training corpus | Adapts to each input |
+    | OOD handling | Poor (unknown tokens) | Natural |
+    | Training needed | Yes (corpus pass) | No |
+    | Compression | Variable, vocab-dependent | Variable, entropy-dependent |
+
+    Entropy patching places boundaries where BPE would — at transitions in byte distribution. The agreement score between the two methods is typically 60–80% on natural text. On structured data (DNA, code, binaries), entropy patching often produces better segmentations because it adapts to the data rather than using a fixed corpus-derived vocabulary.
+
+    ```python
+    def simple_bpe_tokenize(seq: np.ndarray, vocab: dict) -> list:
+        """
+        Simplified BPE tokenization for comparison.
+        Uses a pre-learned vocabulary of byte pairs.
+        This is a minimal BPE for illustration — real BPE is more complex.
+        """
+        # Start with individual bytes
+        tokens = [[b] for b in seq]
+        # Apply BPE merges (simulated: merge frequent adjacent pairs)
+        # In practice, this learns merge rules from a corpus
+        changed = True
+        while changed:
+            changed = False
+            i = 0
+            while i < len(tokens) - 1:
+                pair = tuple(tokens[i] + tokens[i + 1])
+                # Convert to bytes tuple for hash lookup
+                pair_bytes = tuple(p.tobytes() if isinstance(p, np.ndarray) else p
+                                   for p in pair)
+                # Simulated vocab has some stored merges
+                if pair_bytes in vocab:
+                    tokens[i] = np.concatenate([tokens[i], tokens[i + 1]])
+                    tokens.pop(i + 1)
+                    changed = True
+                i += 1
+        return tokens
+    ```
 
 
-# ─── BPE Comparison ────────────────────────────────────────────────
-
-
-def simple_bpe_tokenize(seq: np.ndarray, vocab: dict) -> list:
-    """
-    Simplified BPE tokenization for comparison.
-
-    Uses a pre-learned vocabulary of byte pairs.
-    This is a minimal BPE for illustration — real BPE is more complex.
-    """
-    # Start with individual bytes
-    tokens = [[b] for b in seq]
-
-    # Apply BPE merges (simulated: merge frequent adjacent pairs)
-    # In practice, this learns merge rules from a corpus
-    changed = True
-    while changed:
-        changed = False
-        i = 0
-        while i < len(tokens) - 1:
-            pair = tuple(tokens[i] + tokens[i + 1])
-            # Convert to bytes tuple for hash lookup
-            pair_bytes = tuple(p.tobytes() if isinstance(p, np.ndarray) else p
-                               for p in pair)
-            # Simulated vocab has some stored merges
-            if pair_bytes in vocab:
-                tokens[i] = np.concatenate([tokens[i], tokens[i + 1]])
-                tokens.pop(i + 1)
-                changed = True
-            i += 1
-
-    return tokens
-
-
-def compare_tokenization_strategies(seq: np.ndarray):
-    """
-    Compare entropy-based patch boundaries with BPE token boundaries.
-
-    Patch boundaries are placed at high-entropy-change points.
-    BPE boundaries are at learned merge frequencies.
-    For structured text, they often align — both detect transitions
-    between different byte distributions.
-    """
-    # Encode with entropy-based patching
-    encoder = BytePatchEncoder(
-        embed_dim=64,
-        window=8,
-        entropy_threshold=1.0,
-        min_patch=2,
-        max_patch=32,
-    )
-    embeddings, boundaries, entropy, patches = encoder.encode(seq)
-
-    # BPE-like tokenization (simplified)
-    vocab = {}  # In practice, this would have learned merge rules
-    bpe_tokens = simple_bpe_tokenize(seq, vocab)
-
-    print(f"Entropy-based: {len(patches)} patches")
-    print(f"  Patch lengths: min={min(len(p) for p in patches)}, "
-          f"max={max(len(p) for p in patches)}, "
-          f"avg={np.mean([len(p) for p in patches]):.1f}")
-    print(f"  Boundary positions: {boundaries[:10]}...")
-
-    print(f"\nBPE-based: {len(bpe_tokens)} tokens")
-    print(f"  Token lengths: min={min(len(t) for t in bpe_tokens)}, "
-          f"max={max(len(t) for t in bpe_tokens)}, "
-          f"avg={np.mean([len(t) for t in bpe_tokens]):.1f}")
-
-    # Agreement score: how often boundaries align within tolerance
-    boundary_set = set(boundaries)
-    bpe_boundaries = set()
-    pos = 0
-    for t in bpe_tokens:
-        pos += len(t)
-        bpe_boundaries.add(pos)
-
-    agreement = len(boundary_set & bpe_boundaries) / len(boundary_set | bpe_boundaries)
-    print(f"\n  Boundary agreement (Jaccard): {agreement:.3f}")
-    print(f"  (Higher = more similar segmentation)")
-
-
-# ─── Demo ──────────────────────────────────────────────────────────
-
-
-def demo():
-    """Demonstrate entropy-based patching on sample text."""
-    # Sample: mixture of English, numbers, repetitive text
-    text = (
-        "The quick brown fox jumps over the lazy dog. 12345 67890 "
-        + "AAAAAABBBBBBCCCCCC\n"
-        + "def factorial(n):\n"
-        + "    if n <= 1:\n"
-        + "        return 1\n"
-        + "    return n * factorial(n-1)\n"
-        + "<html><body><h1>Hello</h1></body></html>"
-    )
-
-    # Convert to byte sequence
-    seq = np.frombuffer(text.encode("utf-8"), dtype=np.uint8)
-
-    print(f"Input text ({len(seq)} bytes):")
-    print(text[:100] + "...")
-    print()
-
-    encoder = BytePatchEncoder(
-        embed_dim=64,
-        window=6,
-        entropy_threshold=1.0,
-        min_patch=2,
-        max_patch=32,
-    )
-    embeddings, boundaries, entropy, patches = encoder.encode(seq)
-
-    print(f"Number of patches: {len(patches)}")
-    print(f"Embedding shape: {embeddings.shape}")
-    print(f"Compression ratio (bytes per patch): {len(seq) / len(patches):.2f}")
-    print()
-
-    # Show patches with high variance
-    print("Sample patches:")
-    for i in range(min(8, len(patches))):
-        patch_text = patches[i].tobytes().decode("utf-8", errors="replace")
-        print(f"  Patch {i:3d} ({len(patches[i]):2d} bytes, "
-              f"entropy={entropy[boundaries[i] if i == 0 else boundaries[i-1]]:.2f}): "
-              f"{repr(patch_text)}")
-
-    # Compare with BPE
-    print("\n--- Comparison with BPE-like segmentation ---")
-    compare_tokenization_strategies(seq)
-
-
-# ─── Tests ────────────────────────────────────────────────────────────
-
-
-def test_entropy_computation():
-    """Uniform bytes should have 0 entropy; diverse bytes should have high entropy."""
-    # All same byte: entropy should be near 0
-    uniform = np.full(100, fill_value=65, dtype=np.uint8)  # All 'A'
-    ent = compute_byte_entropy(uniform, window=8)
-    assert ent.mean() < 0.5, f"Uniform bytes should have low entropy: {ent.mean():.3f}"
-
-    # Random bytes: entropy should be near 8 (log2(256))
-    random_bytes = np.random.randint(0, 256, size=100).astype(np.uint8)
-    ent = compute_byte_entropy(random_bytes, window=8)
-    assert ent.mean() > 6.0, f"Random bytes should have high entropy: {ent.mean():.3f}"
-
-    print(f"PASS: entropy computation (uniform={ent.mean():.3f})")
-
-
-def test_patch_boundaries():
-    """Boundaries should be detected at transitions between byte distributions."""
-    # Sequence: 50 bytes of 'A', then 50 bytes of 'B'
-    seq = np.concatenate([np.full(50, 65), np.full(50, 66)]).astype(np.uint8)
-    entropy = compute_byte_entropy(seq, window=6)
-    boundaries = detect_patch_boundaries(entropy, threshold=1.0)
-
-    # Boundary should be near position 50 (the transition)
-    assert 45 <= boundaries[0] <= 55, f"Boundary should be near transition: {boundaries[0]}"
-
-    print(f"PASS: patch boundaries at transition (boundary at {boundaries[0]})")
-
-
-def test_lossless_reconstruction():
-    """Encoding then decoding should reproduce the original byte sequence."""
-    seq = np.random.randint(0, 256, size=200).astype(np.uint8)
-
-    encoder = BytePatchEncoder(embed_dim=64)
-    embeddings, boundaries, entropy, patches = encoder.encode(seq)
-    reconstructed = encoder.decode(embeddings, patches)
-
-    np.testing.assert_array_equal(seq, reconstructed)
-    print("PASS: lossless reconstruction")
-
-
-def test_embedding_shape():
-    """Output embeddings should be (n_patches, embed_dim)."""
-    seq = np.random.randint(0, 256, size=100).astype(np.uint8)
-
-    encoder = BytePatchEncoder(embed_dim=64)
-    embeddings, boundaries, entropy, patches = encoder.encode(seq)
-
-    assert embeddings.ndim == 2, f"Expected 2D, got {embeddings.ndim}D"
-    assert embeddings.shape[1] == 64, f"Expected embed_dim=64, got {embeddings.shape[1]}"
-    assert embeddings.shape[0] == len(patches), "Mismatch between embeddings and patches"
-
-    print(f"PASS: embedding shape {embeddings.shape}")
-
-
-def test_min_max_patch():
-    """Patches should respect min_patch and max_patch constraints."""
-    seq = np.random.randint(0, 256, size=1000).astype(np.uint8)
-
-    encoder = BytePatchEncoder(embed_dim=64, min_patch=3, max_patch=20)
-    _, boundaries, _, patches = encoder.encode(seq)
-
-    for patch in patches:
-        assert len(patch) >= 3, f"Patch too small: {len(patch)}"
-        assert len(patch) <= 20, f"Patch too large: {len(patch)}"
-
-    print(f"PASS: patch constraints (min=3, max=20), all patches within range")
-
-
-if __name__ == "__main__":
-    test_entropy_computation()
-    test_patch_boundaries()
-    test_lossless_reconstruction()
-    test_embedding_shape()
-    test_min_max_patch()
-
-    print("\n=== Demo ===")
-    demo()
-
-    print("\nAll byte-level encoder tests passed!")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Per-Byte Entropy
-
-The sliding window entropy computes how "surprising" the local byte distribution is. Low-entropy regions (repetitive bytes like spaces or repeated letters) get boundaries less often — the encoder recognizes that these regions are uniform and keeps them as a single patch. High-entropy transitions (like moving from HTML tags to text content) get boundaries.
-
-### 2. Boundary Detection
-
-The entropy change signal $\Delta H(i)$ peaks at transitions between different byte distributions. The threshold controls granularity: low threshold = many small patches (finer segmentation), high threshold = few large patches (coarser segmentation). The min/max patch constraints ensure patches are reasonable for the downstream model.
-
-### 3. Patch Encoding
-
-Each variable-length patch is encoded independently: (1) look up per-byte embeddings, (2) mean pool over positions, (3) project to fixed dimension. This loses positional information within the patch, but the patch boundaries already encode structure. For tasks needing within-patch position, add a learned position embedding per byte.
-
-### 4. BPE Comparison
-
-| Aspect | BPE | Entropy Patching |
-|--------|-----|------------------|
-| Vocabulary | Learned, fixed | None (adaptive) |
-| Segmentation | Frequency-based | Information-theoretic |
-| Adaptability | Fixed to training corpus | Adapts to each input |
-| OOD handling | Poor (unknown tokens) | Natural |
-| Training needed | Yes (corpus pass) | No |
-| Compression | Variable, vocab-dependent | Variable, entropy-dependent |
-
-Entropy patching places boundaries where BPE would — at transitions in byte distribution. The agreement score between the two methods is typically 60–80% on natural text. On structured data (DNA, code, binaries), entropy patching often produces better segmentations because it adapts to the data rather than using a fixed corpus-derived vocabulary.
 
 ## Complexity Analysis
 

@@ -12,358 +12,360 @@ last_reviewed: 2026-07
 
 Probability distributions are shape descriptions for uncertainty. Most ML models don't invent new distributions — they combine a small set of well-understood ones: Bernoulli for binary outcomes, Gaussian for continuous measurements, Poisson for counts. The exponential family unifies many of these under a single framework with nice properties (conjugate priors, sufficient statistics, convex MLE). The Central Limit Theorem makes the Gaussian the default approximation for averages and estimators.
 
-## Intuition
+## Foundational Intuition & Formal Theory
+
+=== "Intuition"
+
+    !!! tip "Distributions Are Shape Descriptions for Uncertainty"
+        Think of a probability distribution as a "shape" that describes where data tends to cluster and how it spreads out. Just as you'd describe a physical object by its center of mass (mean) and spread (variance), you describe a random variable by its moments. The key insight: most ML models don't invent new distributions — they cleverly combine a small set of well-understood ones. Knowing which distribution fits which data-generating process is half the battle.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A single coin flip and a whole streak of flips are the same question asked once versus many times.
+        Bernoulli models one peek: there are only two outcomes, "on" (coded **1**) or "off" (coded **0**),
+        and the formula **p^x (1-p)^{1-x}** just picks the right piece — when **x** is 1 you get **p**,
+        when **x** is 0 you get **1-p**. Binomial asks the same thing for many peeks: flip that switch **n**
+        times and ask how many come up on. The extra **n-choose-k** piece counts the different orders in
+        which you could land exactly **k** "on" results. Together they cover everything from a single trial
+        to an A/B test with thousands of users.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Waiting for the first success is just a chain of failures ending in one win.
+        You spin a wheel that lands on gold with chance **p** and keep spinning until you hit gold.
+        The formula **(1-p)^{k-1} · p** chains **k-1** misses — each at chance **1-p** — and then
+        one success at chance **p**. The expected number of spins **1/p** is large when **p** is small,
+        because the chain of misses tends to be long. The key twist is the memoryless property: having
+        spun five times with no gold does not make gold more likely on spin 6, which is exactly why the
+        formula ignores how long you have already waited.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Counting events and waiting for the first one are the same process seen from two angles.
+        Poisson answers "how many shooting stars in an hour?" when the average rate is **λ**; its
+        formula **λ^k e^{-λ} / k!** gives the chance of exactly **k** stars. Geometric answers the
+        opposite: "how many hours until the first star?" — it counts from 1 and stops at the first
+        success, giving **(1-p)^{k-1} p**. Each hour without a star compounds the waiting chance, which is
+        why the Geometric formula multiplies the miss chance over and over. Poisson cares about how many
+        events fill a fixed window; Geometric cares about how many trials pass before one event lands.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **N(x|μ, σ²) = (1/√(2πσ²)) exp(−(x−μ)²/(2σ²))** has three parts. The exponent
+        **(x−μ)²/(2σ²)** is the key: it measures how many "standard spreads" **x** sits from the
+        center **μ** — close to **μ** gives a small number, so the density **exp(−small)** stays
+        near 1 (high probability); far from **μ** gives a large number, so **exp(−large) ≈ 0** (low
+        probability). The **σ²** in the denominator controls how fast the exponent grows: small **σ²**
+        means the exponent blows up quickly (narrow bell), large **σ²** means it grows slowly (wide
+        bell). The prefactor **1/√(2πσ²)** just makes everything integrate to 1. In the multivariate
+        case **N(x|μ, Σ)**, the single ratio **(x−μ)²/σ²** becomes the Mahalanobis distance
+        **(x−μ)ᵀΣ⁻¹(x−μ)**, which accounts for different spreads and correlations across all
+        **d** dimensions via the covariance matrix **Σ**.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Not knowing when something will happen splits into two kinds of uncertainty.
+        Uniform says every moment in a fixed window is equally likely — like a toy where the fish could
+        bite at any second between start and end, with no moment more special than another. Exponential says
+        the event has no memory: if you have waited five minutes, the chance it happens in the next minute
+        equals the chance when you first started. That memoryless property is why the rate **λ** gives a
+        flat chance per unit time, and the waiting probability **e^{-λt}** simply counts how many of those
+        flat chances have passed without success.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Beta and Gamma are clay you shape on the positive side of the number line.
+        Beta lives on [0,1], so it is perfect for probabilities like a coin's head-chance. Two dials **α**
+        and **β** shape it: turning both up clump the clay tightly in the middle, while turning one higher
+        pulls it to a side. Gamma lives on (0,∞), so it fits waiting times and counts; its dials also
+        control shape and spread, with **α** steering how concentrated the hump is and **β** stretching
+        it along the line. Set **α = 1** and Gamma collapses to the Exponential — the simplest "how long
+        until the next event" shape.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **p(x|η) = h(x) exp(ηᵀT(x) − A(η))** gives every distribution in the family the same
+        four-piece skeleton. **h(x)** is the base measure — a fixed function of **x** that doesn't
+        depend on the parameters (for Gaussian it's the constant prefactor). **T(x)** is the
+        sufficient statistic — the only function of **x** that the parameters **η** interact with
+        (for Gaussian it's **[x, x²]**). **η** (eta) are the natural parameters — the dials you tune
+        to shift and reshape the distribution (for Gaussian they encode **μ/σ²** and **−1/(2σ²)**).
+        **A(η)** is the log-partition function — the "budget book" that tracks how much probability the
+        distribution uses so everything integrates to 1. The magical payoff: **∇A(η) = E[T(x)]**, so
+        the gradient of the log-partition function *is* the expected sufficient statistics — which
+        makes MLE and variational inference tractable for any member of the family.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **( X̄_n − μ ) / (σ/√n) → N(0,1)** has two moving parts. **X̄_n − μ** centers the sample
+        mean: it measures how far the average of **n** draws sits from the true mean **μ**. Dividing by
+        **σ/√n** scales it: **σ** is the per-observation spread, and the **1/√n** factor captures that
+        averaging **n** items shrinks the spread — double the sample size and the uncertainty drops by
+        **1/√2**, not by **1/2**. The result after scaling is a standard **N(0,1)** regardless of what
+        distribution each **Xᵢ** comes from (as long as variance is finite). That's the magic: all the
+        weirdness of the original distribution washes out when you average enough of them, leaving only
+        the bell curve. Every confidence interval and t-test in statistics relies on this — and it's
+        why batch normalization in neural networks works by pushing activations toward a **N(0,1)**-like
+        shape.
+
+=== "Formal"
+
+    ### Discrete Distributions
+
+    #### Bernoulli
+
+    Models a single binary trial with success probability $p$ — the simplest possible distribution:
+
+    $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    | Symbol | Meaning |
+    |---|---|
+    | $p$ | probability of success |
+    | $x$ | outcome (1 = success, 0 = failure) |
 
-!!! tip "Distributions Are Shape Descriptions for Uncertainty"
-    Think of a probability distribution as a "shape" that describes where data tends to cluster and how it spreads out. Just as you'd describe a physical object by its center of mass (mean) and spread (variance), you describe a random variable by its moments. The key insight: most ML models don't invent new distributions — they cleverly combine a small set of well-understood ones. Knowing which distribution fits which data-generating process is half the battle.
+    - **Mean**: $\mathbb{E}[X] = p$
+    - **Variance**: $\text{Var}(X) = p(1-p)$
+    - **Use case**: Single coin flip, logistic regression output
 
-## How It Works
+    If $p = 0.7$, then $P(X=1) = 0.7$ and $P(X=0) = 0.3$.
 
-### Discrete Distributions
+    #### Binomial
 
-#### Bernoulli
+    Number of successes in $n$ independent Bernoulli trials — the coin flip count distribution:
 
-Models a single binary trial with success probability $p$ — the simplest possible distribution:
+    $$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    | Symbol | Meaning |
+    |---|---|
+    | $n$ | number of trials |
+    | $k$ | number of successes |
+    | $p$ | success probability per trial |
 
-| Symbol | Meaning |
-|---|---|
-| $p$ | probability of success |
-| $x$ | outcome (1 = success, 0 = failure) |
+    - **Mean**: $\mathbb{E}[X] = np$
+    - **Variance**: $\text{Var}(X) = np(1-p)$
+    - **Use case**: A/B test click counts, quality control
 
-- **Mean**: $\mathbb{E}[X] = p$
-- **Variance**: $\text{Var}(X) = p(1-p)$
-- **Use case**: Single coin flip, logistic regression output
+    Flip a fair coin 10 times. The probability of exactly 7 heads is $\binom{10}{7}(0.5)^7(0.5)^3 \approx 0.117$.
 
-If $p = 0.7$, then $P(X=1) = 0.7$ and $P(X=0) = 0.3$.
+    #### Categorical
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A single coin flip and a whole streak of flips are the same question asked once versus many times.
-    Bernoulli models one peek: there are only two outcomes, "on" (coded **1**) or "off" (coded **0**),
-    and the formula **p^x (1-p)^{1-x}** just picks the right piece — when **x** is 1 you get **p**,
-    when **x** is 0 you get **1-p**. Binomial asks the same thing for many peeks: flip that switch **n**
-    times and ask how many come up on. The extra **n-choose-k** piece counts the different orders in
-    which you could land exactly **k** "on" results. Together they cover everything from a single trial
-    to an A/B test with thousands of users.
+    Generalization of Bernoulli to $K$ outcomes — the multi-class one-hot distribution:
 
-#### Binomial
+    $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-Number of successes in $n$ independent Bernoulli trials — the coin flip count distribution:
+    | Symbol | Meaning |
+    |---|---|
+    | $k$ | outcome index |
+    | $p_k$ | probability of outcome $k$ |
 
-$$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    - **Mean**: Not directly defined (label encoding needed)
+    - **Use case**: Classification targets, softmax outputs
 
-| Symbol | Meaning |
-|---|---|
-| $n$ | number of trials |
-| $k$ | number of successes |
-| $p$ | success probability per trial |
+    #### Multinomial
 
-- **Mean**: $\mathbb{E}[X] = np$
-- **Variance**: $\text{Var}(X) = np(1-p)$
-- **Use case**: A/B test click counts, quality control
+    Generalization of Binomial to $K$ categories over $n$ trials — the count vector distribution:
 
-Flip a fair coin 10 times. The probability of exactly 7 heads is $\binom{10}{7}(0.5)^7(0.5)^3 \approx 0.117$.
+    $$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-#### Categorical
+    | Symbol | Meaning |
+    |---|---|
+    | $x_k$ | count of outcome $k$ |
+    | $p_k$ | probability of outcome $k$ |
+    | $n$ | total trials |
 
-Generalization of Bernoulli to $K$ outcomes — the multi-class one-hot distribution:
+    - **Mean**: $\mathbb{E}[X_k] = np_k$
+    - **Use case**: Word counts in NLP, dice rolls
 
-$$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    Roll a fair 6-sided die 12 times. The probability of each face appearing exactly twice is $\frac{12!}{2!^6} (1/6)^{12} \approx 0.0035$.
 
-| Symbol | Meaning |
-|---|---|
-| $k$ | outcome index |
-| $p_k$ | probability of outcome $k$ |
+    #### Poisson
 
-- **Mean**: Not directly defined (label encoding needed)
-- **Use case**: Classification targets, softmax outputs
+    Models count data with rate parameter $\lambda$ — the "events per interval" distribution:
 
-#### Multinomial
+    $$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-Generalization of Binomial to $K$ categories over $n$ trials — the count vector distribution:
+    | Symbol | Meaning |
+    |---|---|
+    | $\lambda$ | average event rate |
+    | $k$ | number of events |
 
-$$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    - **Mean**: $\mathbb{E}[X] = \lambda$
+    - **Variance**: $\text{Var}(X) = \lambda$ (mean = variance, equidispersion)
+    - **Use case**: Event counts per time interval, website visits
 
-| Symbol | Meaning |
-|---|---|
-| $x_k$ | count of outcome $k$ |
-| $p_k$ | probability of outcome $k$ |
-| $n$ | total trials |
+    A website gets 5 visits per minute on average. The probability of exactly 8 visits in a minute is $\frac{5^8 e^{-5}}{8!} \approx 0.065$.
 
-- **Mean**: $\mathbb{E}[X_k] = np_k$
-- **Use case**: Word counts in NLP, dice rolls
+    #### Geometric
 
-Roll a fair 6-sided die 12 times. The probability of each face appearing exactly twice is $\frac{12!}{2!^6} (1/6)^{12} \approx 0.0035$.
+    Number of trials until first success — the waiting time distribution:
 
-#### Poisson
+    $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-Models count data with rate parameter $\lambda$ — the "events per interval" distribution:
+    | Symbol | Meaning |
+    |---|---|
+    | $p$ | success probability per trial |
+    | $k$ | trial number of first success |
 
-$$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    - **Mean**: $\mathbb{E}[X] = 1/p$
+    - **Variance**: $\text{Var}(X) = (1-p)/p^2$
+    - **Use case**: Waiting time modeling, memoryless processes
 
-| Symbol | Meaning |
-|---|---|
-| $\lambda$ | average event rate |
-| $k$ | number of events |
+    For a fair coin ($p=0.5$), the expected number of flips to see the first heads is $1/0.5 = 2$. The variance is $(0.5)/(0.25) = 2$.
 
-- **Mean**: $\mathbb{E}[X] = \lambda$
-- **Variance**: $\text{Var}(X) = \lambda$ (mean = variance, equidispersion)
-- **Use case**: Event counts per time interval, website visits
+    ### Continuous Distributions
 
-A website gets 5 visits per minute on average. The probability of exactly 8 visits in a minute is $\frac{5^8 e^{-5}}{8!} \approx 0.065$.
+    #### Gaussian (Normal)
 
-#### Geometric
+    The workhorse of statistics and ML — maximum entropy among distributions with fixed mean and variance:
 
-Number of trials until first success — the waiting time distribution:
+    $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    | Symbol | Meaning |
+    |---|---|
+    | $\mu$ | mean (center) |
+    | $\sigma^2$ | variance (spread) |
 
-| Symbol | Meaning |
-|---|---|
-| $p$ | success probability per trial |
-| $k$ | trial number of first success |
+    - **Mean**: $\mu$
+    - **Variance**: $\sigma^2$
+    - **Key properties**: Maximum entropy among distributions with fixed mean and variance; closed under linear transformations; marginals of multivariate Gaussian are Gaussian
 
-- **Mean**: $\mathbb{E}[X] = 1/p$
-- **Variance**: $\text{Var}(X) = (1-p)/p^2$
-- **Use case**: Waiting time modeling, memoryless processes
+    **Multivariate Gaussian** for $\mathbf{x} \in \mathbb{R}^d$:
 
-For a fair coin ($p=0.5$), the expected number of flips to see the first heads is $1/0.5 = 2$. The variance is $(0.5)/(0.25) = 2$.
+    $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Waiting for the first success is just a chain of failures ending in one win.
-    You spin a wheel that lands on gold with chance **p** and keep spinning until you hit gold.
-    The formula **(1-p)^{k-1} · p** chains **k-1** misses — each at chance **1-p** — and then
-    one success at chance **p**. The expected number of spins **1/p** is large when **p** is small,
-    because the chain of misses tends to be long. The key twist is the memoryless property: having
-    spun five times with no gold does not make gold more likely on spin 6, which is exactly why the
-    formula ignores how long you have already waited.
+    where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Counting events and waiting for the first one are the same process seen from two angles.
-    Poisson answers "how many shooting stars in an hour?" when the average rate is **λ**; its
-    formula **λ^k e^{-λ} / k!** gives the chance of exactly **k** stars. Geometric answers the
-    opposite: "how many hours until the first star?" — it counts from 1 and stops at the first
-    success, giving **(1-p)^{k-1} p**. Each hour without a star compounds the waiting chance, which is
-    why the Geometric formula multiplies the miss chance over and over. Poisson cares about how many
-    events fill a fixed window; Geometric cares about how many trials pass before one event lands.
+    For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lies within $[-1, 1]$, 95% within $[-2, 2]$, and 99.7% within $[-3, 3]$.
 
-### Continuous Distributions
+    #### Uniform
 
-#### Gaussian (Normal)
+    Equal probability over $[a, b]$ — the "completely uninformative" continuous distribution:
 
-The workhorse of statistics and ML — maximum entropy among distributions with fixed mean and variance:
+    $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    | Symbol | Meaning |
+    |---|---|
+    | $a, b$ | interval bounds |
+    | $\mathbf{1}$ | indicator function |
 
-| Symbol | Meaning |
-|---|---|
-| $\mu$ | mean (center) |
-| $\sigma^2$ | variance (spread) |
+    - **Mean**: $(a+b)/2$
+    - **Variance**: $(b-a)^2/12$
 
-- **Mean**: $\mu$
-- **Variance**: $\sigma^2$
-- **Key properties**: Maximum entropy among distributions with fixed mean and variance; closed under linear transformations; marginals of multivariate Gaussian are Gaussian
+    #### Exponential
 
-**Multivariate Gaussian** for $\mathbf{x} \in \mathbb{R}^d$:
+    Time between events in a Poisson process — the memoryless waiting distribution:
 
-$$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
+    | Symbol | Meaning |
+    |---|---|
+    | $\lambda$ | rate parameter |
+    | $x$ | waiting time |
 
-For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lies within $[-1, 1]$, 95% within $[-2, 2]$, and 99.7% within $[-3, 3]$.
+    - **Mean**: $1/\lambda$
+    - **Variance**: $1/\lambda^2$
+    - **Key property**: Memoryless: $P(X > s + t \mid X > s) = P(X > t)$
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **N(x|μ, σ²) = (1/√(2πσ²)) exp(−(x−μ)²/(2σ²))** has three parts. The exponent
-    **(x−μ)²/(2σ²)** is the key: it measures how many "standard spreads" **x** sits from the
-    center **μ** — close to **μ** gives a small number, so the density **exp(−small)** stays
-    near 1 (high probability); far from **μ** gives a large number, so **exp(−large) ≈ 0** (low
-    probability). The **σ²** in the denominator controls how fast the exponent grows: small **σ²**
-    means the exponent blows up quickly (narrow bell), large **σ²** means it grows slowly (wide
-    bell). The prefactor **1/√(2πσ²)** just makes everything integrate to 1. In the multivariate
-    case **N(x|μ, Σ)**, the single ratio **(x−μ)²/σ²** becomes the Mahalanobis distance
-    **(x−μ)ᵀΣ⁻¹(x−μ)**, which accounts for different spreads and correlations across all
-    **d** dimensions via the covariance matrix **Σ**.
+    If buses arrive at rate $\lambda = 0.1$ per minute (one every 10 min on average), the probability of waiting more than 15 minutes is $e^{-0.1 \cdot 15} \approx 0.223$.
 
-#### Uniform
+    #### Beta
 
-Equal probability over $[a, b]$ — the "completely uninformative" continuous distribution:
+    Distribution over $[0, 1]$, conjugate prior for Bernoulli/Binomial:
 
-$$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-| Symbol | Meaning |
-|---|---|
-| $a, b$ | interval bounds |
-| $\mathbf{1}$ | indicator function |
+    where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
 
-- **Mean**: $(a+b)/2$
-- **Variance**: $(b-a)^2/12$
+    | Symbol | Meaning |
+    |---|---|
+    | $\alpha, \beta$ | shape parameters |
+    | $B(\alpha, \beta)$ | Beta function (normalizer) |
 
-#### Exponential
+    - **Mean**: $\alpha / (\alpha + \beta)$
+    - **Variance**: $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$
+    - **Use case**: Prior for probabilities, Bayesian A/B testing
 
-Time between events in a Poisson process — the memoryless waiting distribution:
+    Beta(2, 2) is centered at 0.5 and spread out (weak belief in a fair coin). Beta(50, 50) is also centered at 0.5 but much tighter (strong belief). Beta(1, 1) = Uniform(0, 1).
 
-$$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    #### Gamma
 
-| Symbol | Meaning |
-|---|---|
-| $\lambda$ | rate parameter |
-| $x$ | waiting time |
+    Distribution over positive reals, conjugate prior for Poisson rate:
 
-- **Mean**: $1/\lambda$
-- **Variance**: $1/\lambda^2$
-- **Key property**: Memoryless: $P(X > s + t \mid X > s) = P(X > t)$
+    $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-If buses arrive at rate $\lambda = 0.1$ per minute (one every 10 min on average), the probability of waiting more than 15 minutes is $e^{-0.1 \cdot 15} \approx 0.223$.
+    | Symbol | Meaning |
+    |---|---|
+    | $\alpha$ | shape parameter |
+    | $\beta$ | rate parameter |
+    | $\Gamma(\alpha)$ | Gamma function |
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Not knowing when something will happen splits into two kinds of uncertainty.
-    Uniform says every moment in a fixed window is equally likely — like a toy where the fish could
-    bite at any second between start and end, with no moment more special than another. Exponential says
-    the event has no memory: if you have waited five minutes, the chance it happens in the next minute
-    equals the chance when you first started. That memoryless property is why the rate **λ** gives a
-    flat chance per unit time, and the waiting probability **e^{-λt}** simply counts how many of those
-    flat chances have passed without success.
+    - **Mean**: $\alpha / \beta$
+    - **Variance**: $\alpha / \beta^2$
+    - **Special cases**: $\text{Gamma}(1, \lambda) = \text{Exp}(\lambda)$; $\text{Gamma}(k/2, 1/2) = \chi^2_k$
 
-#### Beta
+    Gamma(2, 1) has mean 2. Gamma(10, 5) has mean 2 but is more concentrated (lower variance).
 
-Distribution over $[0, 1]$, conjugate prior for Bernoulli/Binomial:
+    ### The Exponential Family
 
-$$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    Many common distributions belong to the **exponential family**, unified by a canonical form where the sufficient statistics and natural parameters factor cleanly:
 
-where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
+    $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-| Symbol | Meaning |
-|---|---|
-| $\alpha, \beta$ | shape parameters |
-| $B(\alpha, \beta)$ | Beta function (normalizer) |
+    | Symbol | Meaning |
+    |---|---|
+    | $\boldsymbol{\eta}$ | natural (canonical) parameters |
+    | $\mathbf{T}(x)$ | sufficient statistics |
+    | $A(\boldsymbol{\eta})$ | log-partition function (normalizer) |
+    | $h(x)$ | base measure |
 
-- **Mean**: $\alpha / (\alpha + \beta)$
-- **Variance**: $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$
-- **Use case**: Prior for probabilities, Bayesian A/B testing
+    | Distribution | $\eta$ | $T(x)$ | $A(\eta)$ |
+    |---|---|---|---|
+    | Bernoulli | $\log\frac{p}{1-p}$ | $x$ | $\log(1+e^\eta)$ |
+    | Gaussian (known $\sigma^2$) | $\mu/\sigma^2$ | $x$ | $\mu^2/(2\sigma^2)$ |
+    | Poisson | $\log\lambda$ | $x$ | $e^\eta$ |
 
-Beta(2, 2) is centered at 0.5 and spread out (weak belief in a fair coin). Beta(50, 50) is also centered at 0.5 but much tighter (strong belief). Beta(1, 1) = Uniform(0, 1).
+    **Why it matters**: Exponential family distributions have conjugate priors, admit natural sufficient statistics, and yield convex log-likelihoods — making estimation tractable.
 
-#### Gamma
+    ### Moments
 
-Distribution over positive reals, conjugate prior for Poisson rate:
+    The $k$-th **moment** of a random variable $X$ is $\mathbb{E}[X^k]$. The $k$-th **central moment** is $\mathbb{E}[(X - \mu)^k]$.
 
-$$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    Key derived quantities:
+    - **Mean**: $\mu = \mathbb{E}[X]$ (first moment)
+    - **Variance**: $\sigma^2 = \mathbb{E}[(X-\mu)^2]$ (second central moment)
+    - **Skewness**: $\gamma_1 = \mathbb{E}\left[\left(\frac{X-\mu}{\sigma}\right)^3\right]$ (asymmetry)
+    - **Kurtosis**: $\gamma_2 = \mathbb{E}\left[\left(\frac{X-\mu}{\sigma}\right)^4\right]$ (tail heaviness; Gaussian has $\gamma_2 = 3$)
 
-| Symbol | Meaning |
-|---|---|
-| $\alpha$ | shape parameter |
-| $\beta$ | rate parameter |
-| $\Gamma(\alpha)$ | Gamma function |
+    The **moment generating function** (MGF) $M_X(t) = \mathbb{E}[e^{tX}]$ uniquely determines the distribution and generates moments via $\mathbb{E}[X^k] = M_X^{(k)}(0)$.
 
-- **Mean**: $\alpha / \beta$
-- **Variance**: $\alpha / \beta^2$
-- **Special cases**: $\text{Gamma}(1, \lambda) = \text{Exp}(\lambda)$; $\text{Gamma}(k/2, 1/2) = \chi^2_k$
+    ### Central Limit Theorem (CLT)
 
-Gamma(2, 1) has mean 2. Gamma(10, 5) has mean 2 but is more concentrated (lower variance).
+    The CLT says sample means converge to a Gaussian regardless of the underlying distribution — this is why the Gaussian is everywhere:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Beta and Gamma are clay you shape on the positive side of the number line.
-    Beta lives on [0,1], so it is perfect for probabilities like a coin's head-chance. Two dials **α**
-    and **β** shape it: turning both up clump the clay tightly in the middle, while turning one higher
-    pulls it to a side. Gamma lives on (0,∞), so it fits waiting times and counts; its dials also
-    control shape and spread, with **α** steering how concentrated the hump is and **β** stretching
-    it along the line. Set **α = 1** and Gamma collapses to the Exponential — the simplest "how long
-    until the next event" shape.
+    $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-### The Exponential Family
+    where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
 
-Many common distributions belong to the **exponential family**, unified by a canonical form where the sufficient statistics and natural parameters factor cleanly:
+    **Implications for ML**:
+    - Justifies Gaussian assumptions for averages and estimators
+    - Underlies confidence intervals and hypothesis tests
+    - Explains why batch normalization works (centralizes activations)
 
-$$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ### Conjugate Priors Table
 
-| Symbol | Meaning |
-|---|---|
-| $\boldsymbol{\eta}$ | natural (canonical) parameters |
-| $\mathbf{T}(x)$ | sufficient statistics |
-| $A(\boldsymbol{\eta})$ | log-partition function (normalizer) |
-| $h(x)$ | base measure |
-
-| Distribution | $\eta$ | $T(x)$ | $A(\eta)$ |
-|---|---|---|---|
-| Bernoulli | $\log\frac{p}{1-p}$ | $x$ | $\log(1+e^\eta)$ |
-| Gaussian (known $\sigma^2$) | $\mu/\sigma^2$ | $x$ | $\mu^2/(2\sigma^2)$ |
-| Poisson | $\log\lambda$ | $x$ | $e^\eta$ |
-
-**Why it matters**: Exponential family distributions have conjugate priors, admit natural sufficient statistics, and yield convex log-likelihoods — making estimation tractable.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    **p(x|η) = h(x) exp(ηᵀT(x) − A(η))** gives every distribution in the family the same
-    four-piece skeleton. **h(x)** is the base measure — a fixed function of **x** that doesn't
-    depend on the parameters (for Gaussian it's the constant prefactor). **T(x)** is the
-    sufficient statistic — the only function of **x** that the parameters **η** interact with
-    (for Gaussian it's **[x, x²]**). **η** (eta) are the natural parameters — the dials you tune
-    to shift and reshape the distribution (for Gaussian they encode **μ/σ²** and **−1/(2σ²)**).
-    **A(η)** is the log-partition function — the "budget book" that tracks how much probability the
-    distribution uses so everything integrates to 1. The magical payoff: **∇A(η) = E[T(x)]**, so
-    the gradient of the log-partition function *is* the expected sufficient statistics — which
-    makes MLE and variational inference tractable for any member of the family.
-
-### Moments
-
-The $k$-th **moment** of a random variable $X$ is $\mathbb{E}[X^k]$. The $k$-th **central moment** is $\mathbb{E}[(X - \mu)^k]$.
-
-Key derived quantities:
-- **Mean**: $\mu = \mathbb{E}[X]$ (first moment)
-- **Variance**: $\sigma^2 = \mathbb{E}[(X-\mu)^2]$ (second central moment)
-- **Skewness**: $\gamma_1 = \mathbb{E}\left[\left(\frac{X-\mu}{\sigma}\right)^3\right]$ (asymmetry)
-- **Kurtosis**: $\gamma_2 = \mathbb{E}\left[\left(\frac{X-\mu}{\sigma}\right)^4\right]$ (tail heaviness; Gaussian has $\gamma_2 = 3$)
-
-The **moment generating function** (MGF) $M_X(t) = \mathbb{E}[e^{tX}]$ uniquely determines the distribution and generates moments via $\mathbb{E}[X^k] = M_X^{(k)}(0)$.
-
-### Central Limit Theorem (CLT)
-
-The CLT says sample means converge to a Gaussian regardless of the underlying distribution — this is why the Gaussian is everywhere:
-
-$$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    **( X̄_n − μ ) / (σ/√n) → N(0,1)** has two moving parts. **X̄_n − μ** centers the sample
-    mean: it measures how far the average of **n** draws sits from the true mean **μ**. Dividing by
-    **σ/√n** scales it: **σ** is the per-observation spread, and the **1/√n** factor captures that
-    averaging **n** items shrinks the spread — double the sample size and the uncertainty drops by
-    **1/√2**, not by **1/2**. The result after scaling is a standard **N(0,1)** regardless of what
-    distribution each **Xᵢ** comes from (as long as variance is finite). That's the magic: all the
-    weirdness of the original distribution washes out when you average enough of them, leaving only
-    the bell curve. Every confidence interval and t-test in statistics relies on this — and it's
-    why batch normalization in neural networks works by pushing activations toward a **N(0,1)**-like
-    shape.
-
-**Implications for ML**:
-- Justifies Gaussian assumptions for averages and estimators
-- Underlies confidence intervals and hypothesis tests
-- Explains why batch normalization works (centralizes activations)
-
-### Conjugate Priors Table
-
-| Likelihood | Conjugate Prior | Posterior |
-|---|---|---|
-| Bernoulli / Binomial | Beta$(\alpha, \beta)$ | Beta$(\alpha + k, \beta + n - k)$ |
-| Poisson | Gamma$(\alpha, \beta)$ | Gamma$(\alpha + \sum x_i, \beta + n)$ |
-| Gaussian (known $\sigma^2$) | $\mathcal{N}(\mu_0, \sigma_0^2)$ | $\mathcal{N}(\mu_n, \sigma_n^2)$ with updated params |
-| Gaussian (known $\mu$) | Inv-Gamma$(\alpha, \beta)$ | Inv-Gamma$(\alpha + n/2, \beta + \sum(x_i-\mu)^2/2)$ |
-| Multinomial | Dirichlet$(\boldsymbol{\alpha})$ | Dirichlet$(\boldsymbol{\alpha} + \mathbf{n})$ |
+    | Likelihood | Conjugate Prior | Posterior |
+    |---|---|---|
+    | Bernoulli / Binomial | Beta$(\alpha, \beta)$ | Beta$(\alpha + k, \beta + n - k)$ |
+    | Poisson | Gamma$(\alpha, \beta)$ | Gamma$(\alpha + \sum x_i, \beta + n)$ |
+    | Gaussian (known $\sigma^2$) | $\mathcal{N}(\mu_0, \sigma_0^2)$ | $\mathcal{N}(\mu_n, \sigma_n^2)$ with updated params |
+    | Gaussian (known $\mu$) | Inv-Gamma$(\alpha, \beta)$ | Inv-Gamma$(\alpha + n/2, \beta + \sum(x_i-\mu)^2/2)$ |
+    | Multinomial | Dirichlet$(\boldsymbol{\alpha})$ | Dirichlet$(\boldsymbol{\alpha} + \mathbf{n})$ |
 
 ## Visual Explanation
 
@@ -423,7 +425,6 @@ import matplotlib.pyplot as plt
 from scipy import stats
 from typing import Tuple, List
 
-
 def plot_discrete_distributions():
     """Visualize key discrete distributions side by side."""
     fig, axes = plt.subplots(2, 3, figsize=(15, 10))
@@ -463,7 +464,6 @@ def plot_discrete_distributions():
     plt.tight_layout()
     plt.savefig("discrete_distributions.png", dpi=150)
     plt.show()
-
 
 def plot_continuous_distributions():
     """Visualize key continuous distributions."""
@@ -516,7 +516,6 @@ def plot_continuous_distributions():
     plt.savefig("continuous_distributions.png", dpi=150)
     plt.show()
 
-
 def conjugate_update_demo():
     """Demonstrate conjugate prior updates for Beta-Binomial."""
     # Prior: Beta(2, 2) — mild belief in fair coin
@@ -549,13 +548,11 @@ def conjugate_update_demo():
     print(f"Posterior mean: {alpha_post/(alpha_post+beta_post):.3f}")
     print(f"MLE: {heads/(heads+tails):.3f}")
 
-
 def demo_all():
     """Run all demonstrations."""
     plot_discrete_distributions()
     plot_continuous_distributions()
     conjugate_update_demo()
-
 
 if __name__ == "__main__":
     demo_all()

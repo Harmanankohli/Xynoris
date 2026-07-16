@@ -12,221 +12,223 @@ last_reviewed: 2026-07
 
 Hypothesis testing is the frequentist framework for making data-driven decisions under uncertainty. The $p$-value answers one question: "If the null hypothesis were true, how surprising is the observed data?" A low $p$-value says the data is inconsistent with the null, giving you license to reject it. But $p$-values don't tell you the probability that the null is true — that's the most common mistake in all of statistics. Modern practice adds permutation tests, bootstrap confidence intervals, sequential testing, and multiple comparison corrections (Bonferroni, Benjamini-Hochberg) to the classical toolkit.
 
-## Intuition
+## Foundational Intuition & Formal Theory
+
+=== "Intuition"
+
+    !!! tip "Hypothesis Testing as a Legal Trial"
+        Think of hypothesis testing like a courtroom. The null hypothesis $H_0$ is "innocent until proven guilty." The data is the evidence. The $p$-value measures how surprising the evidence would be *if the defendant were actually innocent*. A small $p$-value means "this evidence would be very unlikely under innocence," giving us reason to reject $H_0$. But — and this is crucial — a small $p$-value does NOT prove guilt; it only says the evidence is inconsistent with innocence. And "failing to reject" is not the same as "accepting innocence."
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A p-value asks how often a fair setup would look this bad by pure luck.
+        Picture a claw machine the owner claims is fair. You pull the lever and the claw grabs nothing — a
+        dud. The **p-value** asks: "if the machine really were fair, how often would I get a dud this bad or
+        worse?" If it is 0.03, a fair machine would produce such a lousy outcome only 3 times in 100. The
+        formula **p = P(T ≥ t_obs | H₀)** reads: the probability that the test statistic **T** is at least as
+        extreme as what we saw, assuming the null **H₀** is true. When that probability is tiny (below 0.05),
+        you conclude the machine is probably rigged and reject the null. Crucially, the p-value does not say
+        "97% sure it's rigged" — only that fair machines almost never do this badly.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A confidence interval is a net you rebuild from each new catch, not a claim about one fish.
+        Picture a fisherman casting to catch a fish whose exact spot is unknown. The interval is the net,
+        stretching from a lower bound **L(X)** to an upper bound **U(X)**, both computed from the data. The
+        formula **P(θ ∈ [L, U]) = 1 − α** says: if you repeated the trip many times, recalculating the
+        net each time, 95 of 100 nets would contain the fish. For a concrete net, **x̄ ± 1.96 · σ/√n**, the
+        centre is the sample average **x̄** and the half-width **1.96 · σ/√n** depends on how wobbly the
+        data is (**σ**) and how many measurements you took (**n**). Once you compute real numbers like
+        [9.6, 10.4], the fish is either in the net or not; the 95% is about the method, not this one catch.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Power analysis tells you how many subjects you need before a result is trustworthy.
+        The formula for **n** says you need a bigger group when the effect you seek is tiny (small **δ**), when
+        the data is noisy (large **σ²**), when you demand high confidence (small **α** means a bigger **z**), or
+        when you want to be almost sure you'll spot the effect (high power means a bigger **z**). The numbers
+        **z_{1−α/2}** and **z_{1−β}** are bell-curve thresholds marking where the tails start, and stricter
+        confidence pushes them further apart. The formula doubles **2σ²** because you compare two groups,
+        each with its own scatter. Doubling the effect size **δ** cuts the needed sample by four — big effects
+        are far easier to catch.
 
-!!! tip "Hypothesis Testing as a Legal Trial"
-    Think of hypothesis testing like a courtroom. The null hypothesis $H_0$ is "innocent until proven guilty." The data is the evidence. The $p$-value measures how surprising the evidence would be *if the defendant were actually innocent*. A small $p$-value means "this evidence would be very unlikely under innocence," giving us reason to reject $H_0$. But — and this is crucial — a small $p$-value does NOT prove guilt; it only says the evidence is inconsistent with innocence. And "failing to reject" is not the same as "accepting innocence."
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        An A/B test is a contest between two lures, and the sample-size formula tells you how many casts each
+        needs. For click rates (proportions) it uses the baseline catch rate **p₁**, the hoped-for rate **p₂**,
+        the same confidence numbers **z**, and your desired power. For average values (dollars spent) it uses
+        the variance **σ²** of the spending instead. Both share one structure: the gap between groups —
+        **(p₁ − p₂)²** or **(μ₁ − μ₂)²** — sits in the denominator, so a smaller gap demands far
+        more data; quadruple the precision and you need sixteen times the sample. The **z** numbers in the
+        numerator encode your strictness: more confidence or higher power pushes them apart and raises the
+        required sample.
 
-## How It Works
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Testing many things at once quietly multiplies your chance of a false alarm.
+        Imagine you have **m** jars, each with a 5% chance of holding a fake coin. Check one jar and the
+        false-find risk is 5%; check ten and the chance that at least one jar holds a fake jumps to about
+        40%. That is the formula **1 − (1 − α)^m** at work. Each jar adds risk, but not by simple addition
+        (not 10 × 5% = 50%, but close). When **α** is small the formula simplifies to roughly **mα**, which is
+        why testing 20 hypotheses at α = 0.05 gives roughly a 100% chance of at least one false alarm.
+        Bonferroni fights this by dividing the threshold by **m**; Benjamini-Hochberg takes a gentler route,
+        controlling the fraction of false discoveries rather than any single one.
 
-### Null and Alternative Hypotheses
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A permutation test checks whether your original grouping was special by shuffling the labels.
+        Picture two decks of cards labelled by group; shuffle the labels randomly many times, each time
+        recomputing the difference between the shuffled groups. The formula **p = (1/B) Σ 1[|tᵢ| ≥
+        |t_obs|]** counts how many shuffled differences are as extreme as your original difference **t_obs**.
+        If almost none are, the original grouping was special — the groups are genuinely different. The
+        **1[·]** is a counter that adds 1 when the inside condition is true and 0 otherwise. Dividing by **B**,
+        the number of shuffles, turns the count into a proportion — the p-value. Because it assumes no bell
+        curve or fixed distribution, it works for tiny samples and weird data shapes.
 
-Every test starts with two competing hypotheses:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Bootstrapping fakes having many datasets by resampling the one you have.
+        Picture a single jar of jellybeans: you reach in, grab a handful, note the colour mix, put them back,
+        and repeat. Each grab is a bootstrap sample drawn *with replacement* from the original jar. For each
+        sample you compute your statistic — say the average colour darkness. After many grabs you have a
+        whole collection of averages. The bootstrap confidence interval **[θ̂*_(α/2), θ̂*_(1−α/2)]** just
+        takes the middle chunk: chop off the lowest 2.5% and highest 2.5% of those averages, and the
+        remaining 95% range is your interval. The stars on **θ̂*** mean "these are bootstrap estimates, not
+        the original." No fancy formulas — just many random handfuls and a pair of scissors.
 
-- **Null hypothesis** $H_0$: The default claim (e.g., "the drug has no effect," "the coin is fair," "the two groups have the same mean")
-- **Alternative hypothesis** $H_1$ (or $H_a$): The challenger claim (e.g., "the drug works," "the coin is biased," "the means differ")
+=== "Formal"
 
-The test is structured to either **reject** $H_0$ in favor of $H_1$, or **fail to reject** $H_0$ (not "accept" $H_0$).
+    ### Null and Alternative Hypotheses
 
-Types of alternatives:
-- **One-sided**: $H_1: \theta > \theta_0$ (directional)
-- **Two-sided**: $H_1: \theta \neq \theta_0$ (non-directional)
+    Every test starts with two competing hypotheses:
 
-### $p$-Values: Definition and Interpretation
+    - **Null hypothesis** $H_0$: The default claim (e.g., "the drug has no effect," "the coin is fair," "the two groups have the same mean")
+    - **Alternative hypothesis** $H_1$ (or $H_a$): The challenger claim (e.g., "the drug works," "the coin is biased," "the means differ")
 
-The **$p$-value** quantifies surprise. It's the probability, under $H_0$, of seeing a test statistic at least as extreme as what you actually observed:
+    The test is structured to either **reject** $H_0$ in favor of $H_1$, or **fail to reject** $H_0$ (not "accept" $H_0$).
 
-$$p\text{-value} = P(\text{test statistic} \geq \text{observed} \mid H_0)$$
+    Types of alternatives:
+    - **One-sided**: $H_1: \theta > \theta_0$ (directional)
+    - **Two-sided**: $H_1: \theta \neq \theta_0$ (non-directional)
 
-In words: if the null were true, how often would random chance produce results this extreme? Formally, if $T(X)$ is the test statistic and $t_{\text{obs}}$ is its observed value:
+    ### $p$-Values: Definition and Interpretation
 
-$$p = P(T(X) \geq t_{\text{obs}} \mid H_0)$$
+    The **$p$-value** quantifies surprise. It's the probability, under $H_0$, of seeing a test statistic at least as extreme as what you actually observed:
 
-Read this as the tail area of the null distribution beyond your observed statistic. We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\alpha = 0.05$).
+    $$p\text{-value} = P(\text{test statistic} \geq \text{observed} \mid H_0)$$
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A p-value asks how often a fair setup would look this bad by pure luck.
-    Picture a claw machine the owner claims is fair. You pull the lever and the claw grabs nothing — a
-    dud. The **p-value** asks: "if the machine really were fair, how often would I get a dud this bad or
-    worse?" If it is 0.03, a fair machine would produce such a lousy outcome only 3 times in 100. The
-    formula **p = P(T ≥ t_obs | H₀)** reads: the probability that the test statistic **T** is at least as
-    extreme as what we saw, assuming the null **H₀** is true. When that probability is tiny (below 0.05),
-    you conclude the machine is probably rigged and reject the null. Crucially, the p-value does not say
-    "97% sure it's rigged" — only that fair machines almost never do this badly.
+    In words: if the null were true, how often would random chance produce results this extreme? Formally, if $T(X)$ is the test statistic and $t_{\text{obs}}$ is its observed value:
 
-**Correct interpretation**: "If $H_0$ were true, there is a $p$ chance of seeing data this extreme or more extreme."
+    $$p = P(T(X) \geq t_{\text{obs}} \mid H_0)$$
 
-**Wrong interpretations** (very common):
-- ~~"$p$ is the probability that $H_0$ is true"~~
-- ~~"$1-p$ is the probability that $H_1$ is true"~~
-- ~~"$p$ is the probability of the data given $H_1$"~~
+    Read this as the tail area of the null distribution beyond your observed statistic. We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\alpha = 0.05$).
 
-### Confidence Intervals
+    **Correct interpretation**: "If $H_0$ were true, there is a $p$ chance of seeing data this extreme or more extreme."
 
-A **$(1-\alpha)\times 100\%$ confidence interval** is a random interval $[L(X), U(X)]$ that captures the true parameter with probability $1-\alpha$ over repeated sampling:
+    **Wrong interpretations** (very common):
+    - ~~"$p$ is the probability that $H_0$ is true"~~
+    - ~~"$1-p$ is the probability that $H_1$ is true"~~
+    - ~~"$p$ is the probability of the data given $H_1$"~~
 
-$$P(\theta \in [L(X), U(X)]) = 1 - \alpha$$
+    ### Confidence Intervals
 
-The randomness comes from the data, not from $\theta$ — the parameter is fixed, the interval is random. For a $z$-test, the $95\%$ CI for the mean is:
+    A **$(1-\alpha)\times 100\%$ confidence interval** is a random interval $[L(X), U(X)]$ that captures the true parameter with probability $1-\alpha$ over repeated sampling:
 
-$$\bar{x} \pm z_{1-\alpha/2} \cdot \frac{\sigma}{\sqrt{n}}$$
+    $$P(\theta \in [L(X), U(X)]) = 1 - \alpha$$
 
-where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$. Concretely, if your sample mean is 10, $\sigma = 2$, and $n = 100$, your 95% CI is $10 \pm 1.96 \cdot 0.2 = [9.608, 10.392]$.
+    The randomness comes from the data, not from $\theta$ — the parameter is fixed, the interval is random. For a $z$-test, the $95\%$ CI for the mean is:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A confidence interval is a net you rebuild from each new catch, not a claim about one fish.
-    Picture a fisherman casting to catch a fish whose exact spot is unknown. The interval is the net,
-    stretching from a lower bound **L(X)** to an upper bound **U(X)**, both computed from the data. The
-    formula **P(θ ∈ [L, U]) = 1 − α** says: if you repeated the trip many times, recalculating the
-    net each time, 95 of 100 nets would contain the fish. For a concrete net, **x̄ ± 1.96 · σ/√n**, the
-    centre is the sample average **x̄** and the half-width **1.96 · σ/√n** depends on how wobbly the
-    data is (**σ**) and how many measurements you took (**n**). Once you compute real numbers like
-    [9.6, 10.4], the fish is either in the net or not; the 95% is about the method, not this one catch.
+    $$\bar{x} \pm z_{1-\alpha/2} \cdot \frac{\sigma}{\sqrt{n}}$$
 
-**Correct interpretation**: "If we repeated this experiment many times, 95% of the computed intervals would contain the true $\theta$."
+    where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$. Concretely, if your sample mean is 10, $\sigma = 2$, and $n = 100$, your 95% CI is $10 \pm 1.96 \cdot 0.2 = [9.608, 10.392]$.
 
-**Wrong interpretation**: ~~"There is a 95% probability that $\theta$ is in this interval"~~ (once computed, the interval either contains $\theta$ or doesn't — there's no probability about it in the frequentist framework).
+    **Correct interpretation**: "If we repeated this experiment many times, 95% of the computed intervals would contain the true $\theta$."
 
-### Type I and Type II Errors
+    **Wrong interpretation**: ~~"There is a 95% probability that $\theta$ is in this interval"~~ (once computed, the interval either contains $\theta$ or doesn't — there's no probability about it in the frequentist framework).
 
-| | $H_0$ True | $H_0$ False |
-|---|---|---|
-| **Reject $H_0$** | Type I error (false positive), rate $\alpha$ | Correct (true positive), power $1 - \beta$ |
-| **Fail to reject $H_0$** | Correct (true negative) | Type II error (false negative), rate $\beta$ |
+    ### Type I and Type II Errors
 
-- **Significance level** $\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})$ — set by the researcher
-- **Power** $1 - \beta = P(\text{reject } H_0 \mid H_1 \text{ true})$ — depends on effect size, sample size, and $\alpha$
-- **Effect size**: standardized magnitude of the difference (e.g., Cohen's $d = \frac{\mu_1 - \mu_2}{\sigma}$)
+    | | $H_0$ True | $H_0$ False |
+    |---|---|---|
+    | **Reject $H_0$** | Type I error (false positive), rate $\alpha$ | Correct (true positive), power $1 - \beta$ |
+    | **Fail to reject $H_0$** | Correct (true negative) | Type II error (false negative), rate $\beta$ |
 
-Power analysis tells you the minimum sample size to detect a given effect. For a two-sample $z$-test, the required sample size per group depends on the significance level, desired power, variance, and effect size:
+    - **Significance level** $\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})$ — set by the researcher
+    - **Power** $1 - \beta = P(\text{reject } H_0 \mid H_1 \text{ true})$ — depends on effect size, sample size, and $\alpha$
+    - **Effect size**: standardized magnitude of the difference (e.g., Cohen's $d = \frac{\mu_1 - \mu_2}{\sigma}$)
 
-$$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
+    Power analysis tells you the minimum sample size to detect a given effect. For a two-sample $z$-test, the required sample size per group depends on the significance level, desired power, variance, and effect size:
 
-The minimum detectable effect $\delta = \mu_1 - \mu_2$ determines the sample size. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
+    $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Power analysis tells you how many subjects you need before a result is trustworthy.
-    The formula for **n** says you need a bigger group when the effect you seek is tiny (small **δ**), when
-    the data is noisy (large **σ²**), when you demand high confidence (small **α** means a bigger **z**), or
-    when you want to be almost sure you'll spot the effect (high power means a bigger **z**). The numbers
-    **z_{1−α/2}** and **z_{1−β}** are bell-curve thresholds marking where the tails start, and stricter
-    confidence pushes them further apart. The formula doubles **2σ²** because you compare two groups,
-    each with its own scatter. Doubling the effect size **δ** cuts the needed sample by four — big effects
-    are far easier to catch.
+    The minimum detectable effect $\delta = \mu_1 - \mu_2$ determines the sample size. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
 
-### A/B Testing Math
+    ### A/B Testing Math
 
-#### Sample Size Calculation
+    #### Sample Size Calculation
 
-For comparing two proportions $p_1$ vs $p_2$ (e.g., click-through rates), the sample size formula answers: how many users per variant do you need to detect a given lift?
+    For comparing two proportions $p_1$ vs $p_2$ (e.g., click-through rates), the sample size formula answers: how many users per variant do you need to detect a given lift?
 
-$$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot (p_1(1-p_1) + p_2(1-p_2))}{(p_1 - p_2)^2}$$
+    $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot (p_1(1-p_1) + p_2(1-p_2))}{(p_1 - p_2)^2}$$
 
-For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with $\alpha=0.05$ and 80% power, you'd need roughly 4,400 users per variant.
+    For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with $\alpha=0.05$ and 80% power, you'd need roughly 4,400 users per variant.
 
-For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$:
+    For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$:
 
-$$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
+    $$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
 
-The sample size grows quadratically as the effect size shrinks.
+    The sample size grows quadratically as the effect size shrinks.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    An A/B test is a contest between two lures, and the sample-size formula tells you how many casts each
-    needs. For click rates (proportions) it uses the baseline catch rate **p₁**, the hoped-for rate **p₂**,
-    the same confidence numbers **z**, and your desired power. For average values (dollars spent) it uses
-    the variance **σ²** of the spending instead. Both share one structure: the gap between groups —
-    **(p₁ − p₂)²** or **(μ₁ − μ₂)²** — sits in the denominator, so a smaller gap demands far
-    more data; quadruple the precision and you need sixteen times the sample. The **z** numbers in the
-    numerator encode your strictness: more confidence or higher power pushes them apart and raises the
-    required sample.
+    #### Sequential Testing
 
-#### Sequential Testing
+    Standard fixed-horizon tests inflate Type I error if you "peek" at results. **Sequential testing** methods control error under continuous monitoring:
 
-Standard fixed-horizon tests inflate Type I error if you "peek" at results. **Sequential testing** methods control error under continuous monitoring:
+    - **O'Brien-Fleming**: Very conservative early, becomes standard at the planned end
+    - **Alpha spending function** (Lan-DeMets): Distributes the total $\alpha$ across looks
+    - **Sequential probability ratio test (SPRT)**: Continues sampling until evidence is decisive
 
-- **O'Brien-Fleming**: Very conservative early, becomes standard at the planned end
-- **Alpha spending function** (Lan-DeMets): Distributes the total $\alpha$ across looks
-- **Sequential probability ratio test (SPRT)**: Continues sampling until evidence is decisive
+    The key constraint: at each look, the cumulative Type I error must stay $\leq \alpha$.
 
-The key constraint: at each look, the cumulative Type I error must stay $\leq \alpha$.
+    #### Multiple Comparisons
 
-#### Multiple Comparisons
+    Testing $m$ hypotheses inflates the family-wise error rate (FWER) — the probability of at least one false rejection grows with $m$:
 
-Testing $m$ hypotheses inflates the family-wise error rate (FWER) — the probability of at least one false rejection grows with $m$:
+    $$P(\text{at least one false rejection}) = 1 - (1-\alpha)^m \approx m\alpha \text{ for small } \alpha$$
 
-$$P(\text{at least one false rejection}) = 1 - (1-\alpha)^m \approx m\alpha \text{ for small } \alpha$$
+    With $m = 10$ tests at $\alpha = 0.05$, the chance of at least one false positive is $1 - 0.95^{10} \approx 40\%$, not 5%.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Testing many things at once quietly multiplies your chance of a false alarm.
-    Imagine you have **m** jars, each with a 5% chance of holding a fake coin. Check one jar and the
-    false-find risk is 5%; check ten and the chance that at least one jar holds a fake jumps to about
-    40%. That is the formula **1 − (1 − α)^m** at work. Each jar adds risk, but not by simple addition
-    (not 10 × 5% = 50%, but close). When **α** is small the formula simplifies to roughly **mα**, which is
-    why testing 20 hypotheses at α = 0.05 gives roughly a 100% chance of at least one false alarm.
-    Bonferroni fights this by dividing the threshold by **m**; Benjamini-Hochberg takes a gentler route,
-    controlling the fraction of false discoveries rather than any single one.
+    **Bonferroni correction**: Use $\alpha' = \alpha/m$ for each test. Controls FWER but is conservative.
 
-With $m = 10$ tests at $\alpha = 0.05$, the chance of at least one false positive is $1 - 0.95^{10} \approx 40\%$, not 5%.
+    **Benjamini-Hochberg (BH)**: Controls the false discovery rate (FDR) instead of FWER:
+    1. Order $p$-values: $p_{(1)} \leq p_{(2)} \leq \ldots \leq p_{(m)}$
+    2. Find the largest $k$ such that $p_{(k)} \leq \frac{k}{m}\alpha$
+    3. Reject $H_{(1)}, \ldots, H_{(k)}$
 
-**Bonferroni correction**: Use $\alpha' = \alpha/m$ for each test. Controls FWER but is conservative.
+    FDR is less conservative and more appropriate for large-scale testing (e.g., genomics, feature selection).
 
-**Benjamini-Hochberg (BH)**: Controls the false discovery rate (FDR) instead of FWER:
-1. Order $p$-values: $p_{(1)} \leq p_{(2)} \leq \ldots \leq p_{(m)}$
-2. Find the largest $k$ such that $p_{(k)} \leq \frac{k}{m}\alpha$
-3. Reject $H_{(1)}, \ldots, H_{(k)}$
+    ### Permutation Tests
 
-FDR is less conservative and more appropriate for large-scale testing (e.g., genomics, feature selection).
+    Non-parametric test that doesn't assume a distribution for the test statistic:
 
-### Permutation Tests
+    1. Compute the observed test statistic $t_{\text{obs}}$ (e.g., difference in means)
+    2. Randomly permute the group labels many times (e.g., 10,000)
+    3. Compute the test statistic $t_i$ for each permutation
+    4. $p$-value = fraction of $t_i$ at least as extreme as $t_{\text{obs}}$
 
-Non-parametric test that doesn't assume a distribution for the test statistic:
+    Formally, the permutation $p$-value counts how many randomized statistics exceed the observed one:
 
-1. Compute the observed test statistic $t_{\text{obs}}$ (e.g., difference in means)
-2. Randomly permute the group labels many times (e.g., 10,000)
-3. Compute the test statistic $t_i$ for each permutation
-4. $p$-value = fraction of $t_i$ at least as extreme as $t_{\text{obs}}$
+    $$p = \frac{1}{B}\sum_{i=1}^B \mathbf{1}[|t_i| \geq |t_{\text{obs}}|]$$
 
-Formally, the permutation $p$-value counts how many randomized statistics exceed the observed one:
+    With $B = 10,000$ permutations, if only 23 exceed the observed statistic, the $p$-value is $23/10000 = 0.0023$.
 
-$$p = \frac{1}{B}\sum_{i=1}^B \mathbf{1}[|t_i| \geq |t_{\text{obs}}|]$$
+    **Advantages**: Exact, no distributional assumptions, valid for small samples.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A permutation test checks whether your original grouping was special by shuffling the labels.
-    Picture two decks of cards labelled by group; shuffle the labels randomly many times, each time
-    recomputing the difference between the shuffled groups. The formula **p = (1/B) Σ 1[|tᵢ| ≥
-    |t_obs|]** counts how many shuffled differences are as extreme as your original difference **t_obs**.
-    If almost none are, the original grouping was special — the groups are genuinely different. The
-    **1[·]** is a counter that adds 1 when the inside condition is true and 0 otherwise. Dividing by **B**,
-    the number of shuffles, turns the count into a proportion — the p-value. Because it assumes no bell
-    curve or fixed distribution, it works for tiny samples and weird data shapes.
+    ### Bootstrap
 
-With $B = 10,000$ permutations, if only 23 exceed the observed statistic, the $p$-value is $23/10000 = 0.0023$.
+    Resample *with replacement* from the observed data to estimate sampling distributions:
 
-**Advantages**: Exact, no distributional assumptions, valid for small samples.
+    1. Draw $B$ bootstrap samples (each of size $n$ from the original $n$ observations)
+    2. Compute the statistic of interest for each sample
+    3. Use the distribution of bootstrap statistics for inference
 
-### Bootstrap
+    **Bootstrap confidence interval** (percentile method): Take the $\alpha/2$ and $1-\alpha/2$ quantiles of the bootstrap distribution:
 
-Resample *with replacement* from the observed data to estimate sampling distributions:
+    $$\text{CI}_{1-\alpha} = [\hat{\theta}^*_{(\alpha/2)}, \hat{\theta}^*_{(1-\alpha/2)}]$$
 
-1. Draw $B$ bootstrap samples (each of size $n$ from the original $n$ observations)
-2. Compute the statistic of interest for each sample
-3. Use the distribution of bootstrap statistics for inference
-
-**Bootstrap confidence interval** (percentile method): Take the $\alpha/2$ and $1-\alpha/2$ quantiles of the bootstrap distribution:
-
-$$\text{CI}_{1-\alpha} = [\hat{\theta}^*_{(\alpha/2)}, \hat{\theta}^*_{(1-\alpha/2)}]$$
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Bootstrapping fakes having many datasets by resampling the one you have.
-    Picture a single jar of jellybeans: you reach in, grab a handful, note the colour mix, put them back,
-    and repeat. Each grab is a bootstrap sample drawn *with replacement* from the original jar. For each
-    sample you compute your statistic — say the average colour darkness. After many grabs you have a
-    whole collection of averages. The bootstrap confidence interval **[θ̂*_(α/2), θ̂*_(1−α/2)]** just
-    takes the middle chunk: chop off the lowest 2.5% and highest 2.5% of those averages, and the
-    remaining 95% range is your interval. The stars on **θ̂*** mean "these are bootstrap estimates, not
-    the original." No fancy formulas — just many random handfuls and a pair of scissors.
-
-If the bootstrap distribution of the mean is approximately Normal with center at $\bar{x}$, the percentile CI captures the sampling uncertainty without parametric assumptions.
+    If the bootstrap distribution of the mean is approximately Normal with center at $\bar{x}$, the percentile CI captures the sampling uncertainty without parametric assumptions.
 
 ## Visual Explanation
 
@@ -296,7 +298,6 @@ import numpy as np
 from scipy import stats
 from typing import Tuple, Optional
 
-
 def two_sample_ttest(
     group1: np.ndarray,
     group2: np.ndarray,
@@ -329,7 +330,6 @@ def two_sample_ttest(
         "reject_h0": p_value <= alpha,
     }
 
-
 def sample_size_ab_test(
     p1: float,
     p2: float,
@@ -353,7 +353,6 @@ def sample_size_ab_test(
     n = ((z_alpha + z_beta)**2 * (p1*(1-p1) + p2*(1-p2))) / (p1 - p2)**2
     return int(np.ceil(n))
 
-
 def sample_size_mean_diff(
     delta: float,
     sigma: float,
@@ -376,7 +375,6 @@ def sample_size_mean_diff(
 
     n = (2 * (z_alpha + z_beta)**2 * sigma**2) / delta**2
     return int(np.ceil(n))
-
 
 def permutation_test(
     group1: np.ndarray,
@@ -415,7 +413,6 @@ def permutation_test(
         "n_permutations": n_permutations,
     }
 
-
 def bootstrap_ci(
     data: np.ndarray,
     statistic: callable = np.mean,
@@ -448,7 +445,6 @@ def bootstrap_ci(
 
     return point_est, ci_lower, ci_upper
 
-
 def benjamini_hochberg(p_values: np.ndarray, alpha: float = 0.05) -> np.ndarray:
     """Benjamini-Hochberg procedure for controlling FDR.
 
@@ -480,7 +476,6 @@ def benjamini_hochberg(p_values: np.ndarray, alpha: float = 0.05) -> np.ndarray:
 
     return reject
 
-
 def ab_test_full_demo():
     """Complete A/B test workflow demonstration."""
     np.random.seed(42)
@@ -510,7 +505,6 @@ def ab_test_full_demo():
         treatment.astype(float) - control.astype(float)
     )
     print(f"Bootstrap CI: ({boot_lo:.4f}, {boot_hi:.4f})")
-
 
 if __name__ == "__main__":
     ab_test_full_demo()

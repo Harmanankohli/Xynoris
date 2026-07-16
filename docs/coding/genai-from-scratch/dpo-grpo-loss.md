@@ -56,490 +56,605 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
 ???+ eli5 "🧸 Explain Like I'm 5"
     GRPO scores several answers to the same question and compares them to each other instead of to a learned critic. For each prompt it samples **G** responses and gives each a **reward** **r_i** from a scorer. The **advantage** **Â_i** then measures how much better response *i* did than the group average — above-average answers get a positive nudge, below-average ones a negative one. Dividing by **std** rescales those nudges so they mean the same thing whether the scorer was strict or generous. That single group-normalization trick replaces PPO's expensive critic, since the group itself supplies the baseline. Finally, GRPO updates the policy using those advantages but clips the step size so the model can't lurch in one wild update.
 
-## Code Implementation
-
-```python
-import torch
-import torch.nn.functional as F
-
-
-# ─── DPO Loss ─────────────────────────────────────────────────────────
-
-
-def dpo_loss(
-    logprobs_policy_chosen: torch.Tensor,
-    logprobs_policy_rejected: torch.Tensor,
-    logprobs_ref_chosen: torch.Tensor,
-    logprobs_ref_rejected: torch.Tensor,
-    beta: float = 0.1,
-) -> torch.Tensor:
-    """
-    Compute the DPO loss.
-
-    DPO turns preference optimization into binary classification:
-    maximize the log-ratio between chosen and rejected responses,
-    scaled by beta.
-
-    Parameters
-    ----------
-    logprobs_policy_chosen : (B,) — log π_θ(y_w | x) summed over tokens
-    logprobs_policy_rejected : (B,) — log π_θ(y_l | x) summed over tokens
-    logprobs_ref_chosen : (B,) — log π_ref(y_w | x) summed over tokens
-    logprobs_ref_rejected : (B,) — log π_ref(y_l | x) summed over tokens
-    beta : temperature controlling deviation from reference policy
-
-    Returns
-    -------
-    loss : scalar tensor
-    """
-    # Log-ratio: how much the policy prefers chosen vs rejected,
-    # relative to the reference model
-    log_ratio_chosen = logprobs_policy_chosen - logprobs_ref_chosen
-    log_ratio_rejected = logprobs_policy_rejected - logprobs_ref_rejected
-
-    # The DPO objective: sigmoid of the scaled difference of log-ratios
-    logits = beta * (log_ratio_chosen - log_ratio_rejected)
-
-    # Negative log-likelihood of the "chosen is better" label
-    loss = -F.logsigmoid(logits).mean()
-
-    return loss
-
-
-def dpo_loss_with_metrics(
-    logprobs_policy_chosen: torch.Tensor,
-    logprobs_policy_rejected: torch.Tensor,
-    logprobs_ref_chosen: torch.Tensor,
-    logprobs_ref_rejected: torch.Tensor,
-    beta: float = 0.1,
-) -> dict:
-    """
-    DPO loss with additional metrics for monitoring.
-
-    Returns dict with: loss, chosen_reward, rejected_reward,
-    reward_margin, accuracy (how often chosen > rejected).
-    """
-    log_ratio_chosen = logprobs_policy_chosen - logprobs_ref_chosen
-    log_ratio_rejected = logprobs_policy_rejected - logprobs_ref_rejected
-
-    logits = beta * (log_ratio_chosen - log_ratio_rejected)
-    loss = -F.logsigmoid(logits).mean()
-
-    # Implicit rewards (up to an additive constant)
-    chosen_reward = beta * log_ratio_chosen.detach()
-    rejected_reward = beta * log_ratio_rejected.detach()
-
-    return {
-        "loss": loss,
-        "chosen_reward": chosen_reward.mean(),
-        "rejected_reward": rejected_reward.mean(),
-        "reward_margin": (chosen_reward - rejected_reward).mean(),
-        "accuracy": (logits > 0).float().mean(),  # fraction correct
-    }
-
-
-def compute_logprobs(logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
-    """
-    Compute per-sequence log-probabilities from token-level logits.
-
-    Parameters
-    ----------
-    logits : (B, T, V) — token logits from the model
-    labels : (B, T) — token ids (should include -100 for ignored positions)
-
-    Returns
-    -------
-    logprobs : (B,) — sum of per-token log-probs for each sequence
-    """
-    # Shift for autoregressive: predict token t from logits at t-1
-    logits = logits[:, :-1, :]  # (B, T-1, V)
-    labels = labels[:, 1:]      # (B, T-1)
-
-    # Per-token log-probs
-    log_probs = F.log_softmax(logits, dim=-1)  # (B, T-1, V)
-    token_logprobs = torch.gather(
-        log_probs, dim=2, index=labels.unsqueeze(2)
-    ).squeeze(2)  # (B, T-1)
-
-    # Mask out padding positions (label == -100)
-    mask = (labels != -100).float()
-    token_logprobs = token_logprobs * mask
-
-    # Sum over tokens to get sequence-level log-prob
-    return token_logprobs.sum(dim=1)  # (B,)
-
-
-# ─── GRPO Loss ─────────────────────────────────────────────────────────
-
-
-def grpo_advantage(
-    rewards: torch.Tensor,
-) -> torch.Tensor:
-    """
-    Compute group-normalized advantages.
-
-    Within each group of G samples, normalize rewards to get advantages:
-    A_i = (r_i - mean(r)) / std(r)
-
-    Parameters
-    ----------
-    rewards : (B, G) — rewards for B prompts, G responses each
-
-    Returns
-    -------
-    advantages : (B, G) — normalized advantages
-    """
-    mean = rewards.mean(dim=1, keepdim=True)  # (B, 1)
-    std = rewards.std(dim=1, keepdim=True)     # (B, 1)
-    # Avoid division by zero when all rewards are the same
-    std = torch.clamp(std, min=1e-8)
-    return (rewards - mean) / std
-
-
-def grpo_loss(
-    logprobs: torch.Tensor,
-    old_logprobs: torch.Tensor,
-    advantages: torch.Tensor,
-    clip_range: float = 0.2,
-) -> torch.Tensor:
-    """
-    GRPO clipped policy-gradient loss.
-
-    Same as PPO's clipped objective but with group-normalized advantages
-    instead of GAE advantages.
-
-    Parameters
-    ----------
-    logprobs : (B, G) — current policy log-probs for each response
-    old_logprobs : (B, G) — log-probs from the policy that generated the responses
-    advantages : (B, G) — group-normalized advantages from grpo_advantage
-    clip_range : clipping parameter epsilon
-
-    Returns
-    -------
-    loss : scalar tensor
-    """
-    # Importance sampling ratio
-    ratio = torch.exp(logprobs - old_logprobs)  # (B, G)
-
-    # Clipped surrogate objective
-    surr1 = ratio * advantages
-    surr2 = torch.clamp(ratio, 1 - clip_range, 1 + clip_range) * advantages
-
-    # Take the minimum (pessimistic bound)
-    loss = -torch.min(surr1, surr2).mean()
-
-    return loss
-
-
-def grpo_loss_with_kl(
-    logprobs: torch.Tensor,
-    old_logprobs: torch.Tensor,
-    ref_logprobs: torch.Tensor,
-    advantages: torch.Tensor,
-    clip_range: float = 0.2,
-    kl_coeff: float = 0.01,
-) -> dict:
-    """
-    GRPO loss with KL penalty against reference model.
-
-    Prevents the policy from drifting too far from the reference.
-
-    Returns dict with: loss, policy_kl, mean_ratio, clip_fraction.
-    """
-    ratio = torch.exp(logprobs - old_logprobs)
-
-    surr1 = ratio * advantages
-    surr2 = torch.clamp(ratio, 1 - clip_range, 1 + clip_range) * advantages
-    policy_loss = -torch.min(surr1, surr2).mean()
-
-    # KL divergence: log(π/π_ref) = logprobs - ref_logprobs
-    kl = (logprobs - ref_logprobs).mean()
-
-    total_loss = policy_loss + kl_coeff * kl
-
-    with torch.no_grad():
-        clip_frac = ((ratio < 1 - clip_range) | (ratio > 1 + clip_range)).float().mean()
-
-    return {
-        "loss": total_loss,
-        "policy_loss": policy_loss,
-        "kl": kl,
-        "mean_ratio": ratio.mean(),
-        "clip_fraction": clip_frac,
-    }
-
-
-# ─── Tests ────────────────────────────────────────────────────────────
-
-
-def test_dpo_loss_basic():
-    """DPO loss should be low when chosen has higher logprob than rejected."""
-    # Policy strongly prefers chosen over rejected
-    logprobs_policy_chosen = torch.tensor([2.0])
-    logprobs_policy_rejected = torch.tensor([-2.0])
-    # Reference is uniform
-    logprobs_ref_chosen = torch.tensor([0.0])
-    logprobs_ref_rejected = torch.tensor([0.0])
-
-    loss = dpo_loss(
-        logprobs_policy_chosen,
-        logprobs_policy_rejected,
-        logprobs_ref_chosen,
-        logprobs_ref_rejected,
-        beta=0.1,
-    )
-    assert loss.item() < 0.1, f"Loss should be low: {loss.item()}"
-    print(f"PASS: basic DPO loss = {loss.item():.4f}")
-
-
-def test_dpo_loss_high_when_rejected_preferred():
-    """DPO loss should be high when policy prefers rejected over chosen."""
-    logprobs_policy_chosen = torch.tensor([-2.0])
-    logprobs_policy_rejected = torch.tensor([2.0])
-    logprobs_ref_chosen = torch.tensor([0.0])
-    logprobs_ref_rejected = torch.tensor([0.0])
-
-    loss = dpo_loss(
-        logprobs_policy_chosen,
-        logprobs_policy_rejected,
-        logprobs_ref_chosen,
-        logprobs_ref_rejected,
-        beta=0.1,
-    )
-    assert loss.item() > 0.5, f"Loss should be high: {loss.item()}"
-    print(f"PASS: high DPO loss = {loss.item():.4f}")
-
-
-def test_dpo_loss_beta_scaling():
-    """Higher beta should amplify the effect of preference differences."""
-    logprobs_policy_chosen = torch.tensor([1.0])
-    logprobs_policy_rejected = torch.tensor([-1.0])
-    logprobs_ref_chosen = torch.tensor([0.0])
-    logprobs_ref_rejected = torch.tensor([0.0])
-
-    loss_low_beta = dpo_loss(
-        logprobs_policy_chosen, logprobs_policy_rejected,
-        logprobs_ref_chosen, logprobs_ref_rejected, beta=0.01,
-    )
-    loss_high_beta = dpo_loss(
-        logprobs_policy_chosen, logprobs_policy_rejected,
-        logprobs_ref_chosen, logprobs_ref_rejected, beta=1.0,
-    )
-    # Higher beta → lower loss (stronger confidence in preference)
-    assert loss_high_beta < loss_low_beta
-    print(f"PASS: beta scaling (low={loss_low_beta.item():.4f}, high={loss_high_beta.item():.4f})")
-
-
-def test_dpo_loss_with_metrics():
-    """Metrics should track reward margin and accuracy."""
-    B = 8
-    logprobs_policy_chosen = torch.randn(B) + 1.0  # biased toward chosen
-    logprobs_policy_rejected = torch.randn(B) - 1.0
-    logprobs_ref_chosen = torch.zeros(B)
-    logprobs_ref_rejected = torch.zeros(B)
-
-    metrics = dpo_loss_with_metrics(
-        logprobs_policy_chosen,
-        logprobs_policy_rejected,
-        logprobs_ref_chosen,
-        logprobs_ref_rejected,
-        beta=0.1,
-    )
-
-    assert metrics["accuracy"] > 0.5, f"Accuracy should be > 0.5: {metrics['accuracy']}"
-    assert metrics["reward_margin"] > 0, f"Margin should be positive: {metrics['reward_margin']}"
-    print(f"PASS: DPO metrics (acc={metrics['accuracy']:.2f}, margin={metrics['reward_margin']:.4f})")
-
-
-def test_compute_logprobs():
-    """Log-probs should be sum of per-token log-probs."""
-    B, T, V = 2, 5, 10
-    logits = torch.randn(B, T, V)
-    labels = torch.randint(0, V, (B, T))
-
-    logprobs = compute_logprobs(logits, labels)
-
-    # Manual computation for verification
-    log_probs_manual = F.log_softmax(logits[:, :-1, :], dim=-1)
-    token_logprobs_manual = torch.gather(
-        log_probs_manual, 2, labels[:, 1:].unsqueeze(2)
-    ).squeeze(2)
-    expected = token_logprobs_manual.sum(dim=1)
-
-    torch.testing.assert_close(logprobs, expected, atol=1e-5, rtol=1e-5)
-    print("PASS: compute_logprobs")
-
-
-def test_grpo_advantage():
-    """Advantages should be zero-mean and unit-variance within each group."""
-    B, G = 4, 8
-    rewards = torch.randn(B, G) * 5 + 10  # arbitrary scale
-
-    advantages = grpo_advantage(rewards)
-
-    # Check zero mean per group
-    mean_per_group = advantages.mean(dim=1)
-    torch.testing.assert_close(
-        mean_per_group, torch.zeros(B), atol=1e-5, rtol=1e-5
-    )
-    # Check unit variance per group
-    std_per_group = advantages.std(dim=1)
-    torch.testing.assert_close(
-        std_per_group, torch.ones(B), atol=0.1, rtol=0.1
-    )
-    print(f"PASS: GRPO advantages (mean={mean_per_group.mean():.6f}, std={std_per_group.mean():.4f})")
-
-
-def test_grpo_loss_clipping():
-    """Clipped loss should not increase when ratio goes beyond clip range."""
-    B, G = 4, 8
-    advantages = torch.randn(B, G)
-    old_logprobs = torch.zeros(B, G)
-
-    # Case 1: ratio near 1 (within clip range)
-    logprobs_near = old_logprobs + 0.01
-    loss_near = grpo_loss(logprobs_near, old_logprobs, advantages, clip_range=0.2)
-
-    # Case 2: ratio far from 1 (outside clip range)
-    logprobs_far = old_logprobs + 2.0  # ratio = e^2 ≈ 7.4
-    loss_far = grpo_loss(logprobs_far, old_logprobs, advantages, clip_range=0.2)
-
-    # The clipped loss should limit the impact — loss_far should not be
-    # dramatically different from loss_near for the same advantages
-    print(f"PASS: GRPO clipping (near={loss_near.item():.4f}, far={loss_far.item():.4f})")
-
-
-def test_grpo_loss_with_kl():
-    """KL penalty should keep policy close to reference."""
-    B, G = 4, 8
-    logprobs = torch.randn(B, G)
-    old_logprobs = torch.zeros(B, G)
-    ref_logprobs = torch.zeros(B, G)
-    advantages = torch.randn(B, G)
-
-    result = grpo_loss_with_kl(
-        logprobs, old_logprobs, ref_logprobs, advantages,
-        clip_range=0.2, kl_coeff=0.01,
-    )
-
-    assert "loss" in result
-    assert "kl" in result
-    assert "clip_fraction" in result
-    print(f"PASS: GRPO with KL (loss={result['loss']:.4f}, kl={result['kl']:.4f}, clip={result['clip_fraction']:.2f})")
-
-
-def test_common_bug_reference_model():
-    """
-    Demonstrate the bug of forgetting the reference model in DPO.
-
-    Without the reference model, DPO degenerates to maximizing
-    log π(y_w) - log π(y_l), which can be trivially satisfied
-    by making the policy assign near-zero probability to all responses.
-    """
-    logprobs_policy_chosen = torch.tensor([-10.0])   # very low
-    logprobs_policy_rejected = torch.tensor([-20.0])  # even lower
-
-    # Without reference (reference = 0): loss looks low but both probs are tiny
-    loss_no_ref = dpo_loss(
-        logprobs_policy_chosen, logprobs_policy_rejected,
-        torch.tensor([0.0]), torch.tensor([0.0]), beta=0.1,
-    )
-
-    # With proper reference
-    logprobs_ref_chosen = torch.tensor([-5.0])
-    logprobs_ref_rejected = torch.tensor([-5.0])
-
-    loss_with_ref = dpo_loss(
-        logprobs_policy_chosen, logprobs_policy_rejected,
-        logprobs_ref_chosen, logprobs_ref_rejected, beta=0.1,
-    )
-
-    print(f"  Without reference: loss={loss_no_ref.item():.4f}")
-    print(f"  With reference:    loss={loss_with_ref.item():.4f}")
-    print("PASS: reference model bug demonstration")
-
-
-def test_length_bias():
-    """
-    Demonstrate length bias: longer sequences have lower log-probs,
-    which can bias DPO against longer chosen responses.
-    """
-    # Short chosen, long rejected
-    logprobs_policy_chosen_short = torch.tensor([-2.0])    # 10 tokens
-    logprobs_policy_rejected_long = torch.tensor([-8.0])   # 40 tokens
-    logprobs_ref_chosen_short = torch.tensor([-2.0])
-    logprobs_ref_rejected_long = torch.tensor([-8.0])
-
-    loss = dpo_loss(
-        logprobs_policy_chosen_short, logprobs_policy_rejected_long,
-        logprobs_ref_chosen_short, logprobs_ref_rejected_long, beta=0.1,
-    )
-
-    # The loss looks good (chosen has higher logprob per token)
-    # but the raw logprob difference is dominated by length, not quality
-    print(f"  Length bias demo: loss={loss.item():.4f}")
-    print("  (Loss looks low, but the margin is from length, not quality)")
-    print("PASS: length bias demonstration")
-
-
-if __name__ == "__main__":
-    test_dpo_loss_basic()
-    test_dpo_loss_high_when_rejected_preferred()
-    test_dpo_loss_beta_scaling()
-    test_dpo_loss_with_metrics()
-    test_compute_logprobs()
-    test_grpo_advantage()
-    test_grpo_loss_clipping()
-    test_grpo_loss_with_kl()
-    test_common_bug_reference_model()
-    test_length_bias()
-    print("\nAll DPO & GRPO tests passed!")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. DPO Loss
-
-The DPO loss is binary cross-entropy on the implicit reward margin. The key quantity is:
-
-$$\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)$$
-<!-- eli5-skip: notation restatement of DPO log-ratio; covered by ELI5 in earlier section -->
-
-This is positive when the policy prefers the chosen response more than the reference does (relative to rejected). `logsigmoid` is numerically stable — it avoids computing `log(sigmoid(x))` which underflows for large negative x.
-
-### 2. The β Temperature
-
-β controls how much the policy can deviate from the reference:
-- **Small β** (e.g., 0.01): weak preference signal, policy stays close to reference
-- **Large β** (e.g., 1.0): strong preference signal, policy can diverge significantly
-- **Typical range**: 0.1–0.5
-
-### 3. Computing Log-Probabilities
-
-For autoregressive models, the log-probability of a sequence is the sum of per-token log-probabilities. We shift logits by 1 position (predict token $t$ from logits at position $t-1$) and sum over the non-padding tokens.
-
-### 4. GRPO Advantage
-
-GRPO's key innovation: no critic network. Instead of learning a value function $V(x)$, sample $G$ responses per prompt and normalize:
-
-$$\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}$$
-<!-- eli5-skip: notation restatement of GRPO advantage; covered by ELI5 in earlier section -->
-
-This makes advantages zero-mean and unit-variance within each group, which stabilizes training without a learned baseline.
-
-### 5. GRPO Clipped Objective
-
-Identical to PPO's clipped surrogate:
-
-$$L = \min\left(\rho \hat{A}, \text{clip}(\rho, 1-\epsilon, 1+\epsilon) \hat{A}\right)$$
-<!-- eli5-skip: notation restatement of PPO clipped surrogate; explained in following prose -->
-
-where $\rho = \pi_\theta / \pi_{\text{old}}$ is the importance sampling ratio. The clip prevents the policy from changing too much in one update.
-
-### 6. KL Penalty
-
-Without a KL penalty, the policy can exploit reward model quirks (reward hacking). The KL term $\text{KL}(\pi_\theta \| \pi_{\text{ref}})$ keeps the policy close to the reference, measured token-by-token.
+=== "Full Implementation"
+
+    ```python
+    import torch
+    import torch.nn.functional as F
+    
+    
+    # ─── DPO Loss ─────────────────────────────────────────────────────────
+    
+    
+    def dpo_loss(
+        logprobs_policy_chosen: torch.Tensor,
+        logprobs_policy_rejected: torch.Tensor,
+        logprobs_ref_chosen: torch.Tensor,
+        logprobs_ref_rejected: torch.Tensor,
+        beta: float = 0.1,
+    ) -> torch.Tensor:
+        """
+        Compute the DPO loss.
+    
+        DPO turns preference optimization into binary classification:
+        maximize the log-ratio between chosen and rejected responses,
+        scaled by beta.
+    
+        Parameters
+        ----------
+        logprobs_policy_chosen : (B,) — log π_θ(y_w | x) summed over tokens
+        logprobs_policy_rejected : (B,) — log π_θ(y_l | x) summed over tokens
+        logprobs_ref_chosen : (B,) — log π_ref(y_w | x) summed over tokens
+        logprobs_ref_rejected : (B,) — log π_ref(y_l | x) summed over tokens
+        beta : temperature controlling deviation from reference policy
+    
+        Returns
+        -------
+        loss : scalar tensor
+        """
+        # Log-ratio: how much the policy prefers chosen vs rejected,
+        # relative to the reference model
+        log_ratio_chosen = logprobs_policy_chosen - logprobs_ref_chosen
+        log_ratio_rejected = logprobs_policy_rejected - logprobs_ref_rejected
+    
+        # The DPO objective: sigmoid of the scaled difference of log-ratios
+        logits = beta * (log_ratio_chosen - log_ratio_rejected)
+    
+        # Negative log-likelihood of the "chosen is better" label
+        loss = -F.logsigmoid(logits).mean()
+    
+        return loss
+    
+    
+    def dpo_loss_with_metrics(
+        logprobs_policy_chosen: torch.Tensor,
+        logprobs_policy_rejected: torch.Tensor,
+        logprobs_ref_chosen: torch.Tensor,
+        logprobs_ref_rejected: torch.Tensor,
+        beta: float = 0.1,
+    ) -> dict:
+        """
+        DPO loss with additional metrics for monitoring.
+    
+        Returns dict with: loss, chosen_reward, rejected_reward,
+        reward_margin, accuracy (how often chosen > rejected).
+        """
+        log_ratio_chosen = logprobs_policy_chosen - logprobs_ref_chosen
+        log_ratio_rejected = logprobs_policy_rejected - logprobs_ref_rejected
+    
+        logits = beta * (log_ratio_chosen - log_ratio_rejected)
+        loss = -F.logsigmoid(logits).mean()
+    
+        # Implicit rewards (up to an additive constant)
+        chosen_reward = beta * log_ratio_chosen.detach()
+        rejected_reward = beta * log_ratio_rejected.detach()
+    
+        return {
+            "loss": loss,
+            "chosen_reward": chosen_reward.mean(),
+            "rejected_reward": rejected_reward.mean(),
+            "reward_margin": (chosen_reward - rejected_reward).mean(),
+            "accuracy": (logits > 0).float().mean(),  # fraction correct
+        }
+    
+    
+    def compute_logprobs(logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        """
+        Compute per-sequence log-probabilities from token-level logits.
+    
+        Parameters
+        ----------
+        logits : (B, T, V) — token logits from the model
+        labels : (B, T) — token ids (should include -100 for ignored positions)
+    
+        Returns
+        -------
+        logprobs : (B,) — sum of per-token log-probs for each sequence
+        """
+        # Shift for autoregressive: predict token t from logits at t-1
+        logits = logits[:, :-1, :]  # (B, T-1, V)
+        labels = labels[:, 1:]      # (B, T-1)
+    
+        # Per-token log-probs
+        log_probs = F.log_softmax(logits, dim=-1)  # (B, T-1, V)
+        token_logprobs = torch.gather(
+            log_probs, dim=2, index=labels.unsqueeze(2)
+        ).squeeze(2)  # (B, T-1)
+    
+        # Mask out padding positions (label == -100)
+        mask = (labels != -100).float()
+        token_logprobs = token_logprobs * mask
+    
+        # Sum over tokens to get sequence-level log-prob
+        return token_logprobs.sum(dim=1)  # (B,)
+    
+    
+    # ─── GRPO Loss ─────────────────────────────────────────────────────────
+    
+    
+    def grpo_advantage(
+        rewards: torch.Tensor,
+    ) -> torch.Tensor:
+        """
+        Compute group-normalized advantages.
+    
+        Within each group of G samples, normalize rewards to get advantages:
+        A_i = (r_i - mean(r)) / std(r)
+    
+        Parameters
+        ----------
+        rewards : (B, G) — rewards for B prompts, G responses each
+    
+        Returns
+        -------
+        advantages : (B, G) — normalized advantages
+        """
+        mean = rewards.mean(dim=1, keepdim=True)  # (B, 1)
+        std = rewards.std(dim=1, keepdim=True)     # (B, 1)
+        # Avoid division by zero when all rewards are the same
+        std = torch.clamp(std, min=1e-8)
+        return (rewards - mean) / std
+    
+    
+    def grpo_loss(
+        logprobs: torch.Tensor,
+        old_logprobs: torch.Tensor,
+        advantages: torch.Tensor,
+        clip_range: float = 0.2,
+    ) -> torch.Tensor:
+        """
+        GRPO clipped policy-gradient loss.
+    
+        Same as PPO's clipped objective but with group-normalized advantages
+        instead of GAE advantages.
+    
+        Parameters
+        ----------
+        logprobs : (B, G) — current policy log-probs for each response
+        old_logprobs : (B, G) — log-probs from the policy that generated the responses
+        advantages : (B, G) — group-normalized advantages from grpo_advantage
+        clip_range : clipping parameter epsilon
+    
+        Returns
+        -------
+        loss : scalar tensor
+        """
+        # Importance sampling ratio
+        ratio = torch.exp(logprobs - old_logprobs)  # (B, G)
+    
+        # Clipped surrogate objective
+        surr1 = ratio * advantages
+        surr2 = torch.clamp(ratio, 1 - clip_range, 1 + clip_range) * advantages
+    
+        # Take the minimum (pessimistic bound)
+        loss = -torch.min(surr1, surr2).mean()
+    
+        return loss
+    
+    
+    def grpo_loss_with_kl(
+        logprobs: torch.Tensor,
+        old_logprobs: torch.Tensor,
+        ref_logprobs: torch.Tensor,
+        advantages: torch.Tensor,
+        clip_range: float = 0.2,
+        kl_coeff: float = 0.01,
+    ) -> dict:
+        """
+        GRPO loss with KL penalty against reference model.
+    
+        Prevents the policy from drifting too far from the reference.
+    
+        Returns dict with: loss, policy_kl, mean_ratio, clip_fraction.
+        """
+        ratio = torch.exp(logprobs - old_logprobs)
+    
+        surr1 = ratio * advantages
+        surr2 = torch.clamp(ratio, 1 - clip_range, 1 + clip_range) * advantages
+        policy_loss = -torch.min(surr1, surr2).mean()
+    
+        # KL divergence: log(π/π_ref) = logprobs - ref_logprobs
+        kl = (logprobs - ref_logprobs).mean()
+    
+        total_loss = policy_loss + kl_coeff * kl
+    
+        with torch.no_grad():
+            clip_frac = ((ratio < 1 - clip_range) | (ratio > 1 + clip_range)).float().mean()
+    
+        return {
+            "loss": total_loss,
+            "policy_loss": policy_loss,
+            "kl": kl,
+            "mean_ratio": ratio.mean(),
+            "clip_fraction": clip_frac,
+        }
+    
+    
+    # ─── Tests ────────────────────────────────────────────────────────────
+    
+    
+    def test_dpo_loss_basic():
+        """DPO loss should be low when chosen has higher logprob than rejected."""
+        # Policy strongly prefers chosen over rejected
+        logprobs_policy_chosen = torch.tensor([2.0])
+        logprobs_policy_rejected = torch.tensor([-2.0])
+        # Reference is uniform
+        logprobs_ref_chosen = torch.tensor([0.0])
+        logprobs_ref_rejected = torch.tensor([0.0])
+    
+        loss = dpo_loss(
+            logprobs_policy_chosen,
+            logprobs_policy_rejected,
+            logprobs_ref_chosen,
+            logprobs_ref_rejected,
+            beta=0.1,
+        )
+        assert loss.item() < 0.1, f"Loss should be low: {loss.item()}"
+        print(f"PASS: basic DPO loss = {loss.item():.4f}")
+    
+    
+    def test_dpo_loss_high_when_rejected_preferred():
+        """DPO loss should be high when policy prefers rejected over chosen."""
+        logprobs_policy_chosen = torch.tensor([-2.0])
+        logprobs_policy_rejected = torch.tensor([2.0])
+        logprobs_ref_chosen = torch.tensor([0.0])
+        logprobs_ref_rejected = torch.tensor([0.0])
+    
+        loss = dpo_loss(
+            logprobs_policy_chosen,
+            logprobs_policy_rejected,
+            logprobs_ref_chosen,
+            logprobs_ref_rejected,
+            beta=0.1,
+        )
+        assert loss.item() > 0.5, f"Loss should be high: {loss.item()}"
+        print(f"PASS: high DPO loss = {loss.item():.4f}")
+    
+    
+    def test_dpo_loss_beta_scaling():
+        """Higher beta should amplify the effect of preference differences."""
+        logprobs_policy_chosen = torch.tensor([1.0])
+        logprobs_policy_rejected = torch.tensor([-1.0])
+        logprobs_ref_chosen = torch.tensor([0.0])
+        logprobs_ref_rejected = torch.tensor([0.0])
+    
+        loss_low_beta = dpo_loss(
+            logprobs_policy_chosen, logprobs_policy_rejected,
+            logprobs_ref_chosen, logprobs_ref_rejected, beta=0.01,
+        )
+        loss_high_beta = dpo_loss(
+            logprobs_policy_chosen, logprobs_policy_rejected,
+            logprobs_ref_chosen, logprobs_ref_rejected, beta=1.0,
+        )
+        # Higher beta → lower loss (stronger confidence in preference)
+        assert loss_high_beta < loss_low_beta
+        print(f"PASS: beta scaling (low={loss_low_beta.item():.4f}, high={loss_high_beta.item():.4f})")
+    
+    
+    def test_dpo_loss_with_metrics():
+        """Metrics should track reward margin and accuracy."""
+        B = 8
+        logprobs_policy_chosen = torch.randn(B) + 1.0  # biased toward chosen
+        logprobs_policy_rejected = torch.randn(B) - 1.0
+        logprobs_ref_chosen = torch.zeros(B)
+        logprobs_ref_rejected = torch.zeros(B)
+    
+        metrics = dpo_loss_with_metrics(
+            logprobs_policy_chosen,
+            logprobs_policy_rejected,
+            logprobs_ref_chosen,
+            logprobs_ref_rejected,
+            beta=0.1,
+        )
+    
+        assert metrics["accuracy"] > 0.5, f"Accuracy should be > 0.5: {metrics['accuracy']}"
+        assert metrics["reward_margin"] > 0, f"Margin should be positive: {metrics['reward_margin']}"
+        print(f"PASS: DPO metrics (acc={metrics['accuracy']:.2f}, margin={metrics['reward_margin']:.4f})")
+    
+    
+    def test_compute_logprobs():
+        """Log-probs should be sum of per-token log-probs."""
+        B, T, V = 2, 5, 10
+        logits = torch.randn(B, T, V)
+        labels = torch.randint(0, V, (B, T))
+    
+        logprobs = compute_logprobs(logits, labels)
+    
+        # Manual computation for verification
+        log_probs_manual = F.log_softmax(logits[:, :-1, :], dim=-1)
+        token_logprobs_manual = torch.gather(
+            log_probs_manual, 2, labels[:, 1:].unsqueeze(2)
+        ).squeeze(2)
+        expected = token_logprobs_manual.sum(dim=1)
+    
+        torch.testing.assert_close(logprobs, expected, atol=1e-5, rtol=1e-5)
+        print("PASS: compute_logprobs")
+    
+    
+    def test_grpo_advantage():
+        """Advantages should be zero-mean and unit-variance within each group."""
+        B, G = 4, 8
+        rewards = torch.randn(B, G) * 5 + 10  # arbitrary scale
+    
+        advantages = grpo_advantage(rewards)
+    
+        # Check zero mean per group
+        mean_per_group = advantages.mean(dim=1)
+        torch.testing.assert_close(
+            mean_per_group, torch.zeros(B), atol=1e-5, rtol=1e-5
+        )
+        # Check unit variance per group
+        std_per_group = advantages.std(dim=1)
+        torch.testing.assert_close(
+            std_per_group, torch.ones(B), atol=0.1, rtol=0.1
+        )
+        print(f"PASS: GRPO advantages (mean={mean_per_group.mean():.6f}, std={std_per_group.mean():.4f})")
+    
+    
+    def test_grpo_loss_clipping():
+        """Clipped loss should not increase when ratio goes beyond clip range."""
+        B, G = 4, 8
+        advantages = torch.randn(B, G)
+        old_logprobs = torch.zeros(B, G)
+    
+        # Case 1: ratio near 1 (within clip range)
+        logprobs_near = old_logprobs + 0.01
+        loss_near = grpo_loss(logprobs_near, old_logprobs, advantages, clip_range=0.2)
+    
+        # Case 2: ratio far from 1 (outside clip range)
+        logprobs_far = old_logprobs + 2.0  # ratio = e^2 ≈ 7.4
+        loss_far = grpo_loss(logprobs_far, old_logprobs, advantages, clip_range=0.2)
+    
+        # The clipped loss should limit the impact — loss_far should not be
+        # dramatically different from loss_near for the same advantages
+        print(f"PASS: GRPO clipping (near={loss_near.item():.4f}, far={loss_far.item():.4f})")
+    
+    
+    def test_grpo_loss_with_kl():
+        """KL penalty should keep policy close to reference."""
+        B, G = 4, 8
+        logprobs = torch.randn(B, G)
+        old_logprobs = torch.zeros(B, G)
+        ref_logprobs = torch.zeros(B, G)
+        advantages = torch.randn(B, G)
+    
+        result = grpo_loss_with_kl(
+            logprobs, old_logprobs, ref_logprobs, advantages,
+            clip_range=0.2, kl_coeff=0.01,
+        )
+    
+        assert "loss" in result
+        assert "kl" in result
+        assert "clip_fraction" in result
+        print(f"PASS: GRPO with KL (loss={result['loss']:.4f}, kl={result['kl']:.4f}, clip={result['clip_fraction']:.2f})")
+    
+    
+    def test_common_bug_reference_model():
+        """
+        Demonstrate the bug of forgetting the reference model in DPO.
+    
+        Without the reference model, DPO degenerates to maximizing
+        log π(y_w) - log π(y_l), which can be trivially satisfied
+        by making the policy assign near-zero probability to all responses.
+        """
+        logprobs_policy_chosen = torch.tensor([-10.0])   # very low
+        logprobs_policy_rejected = torch.tensor([-20.0])  # even lower
+    
+        # Without reference (reference = 0): loss looks low but both probs are tiny
+        loss_no_ref = dpo_loss(
+            logprobs_policy_chosen, logprobs_policy_rejected,
+            torch.tensor([0.0]), torch.tensor([0.0]), beta=0.1,
+        )
+    
+        # With proper reference
+        logprobs_ref_chosen = torch.tensor([-5.0])
+        logprobs_ref_rejected = torch.tensor([-5.0])
+    
+        loss_with_ref = dpo_loss(
+            logprobs_policy_chosen, logprobs_policy_rejected,
+            logprobs_ref_chosen, logprobs_ref_rejected, beta=0.1,
+        )
+    
+        print(f"  Without reference: loss={loss_no_ref.item():.4f}")
+        print(f"  With reference:    loss={loss_with_ref.item():.4f}")
+        print("PASS: reference model bug demonstration")
+    
+    
+    def test_length_bias():
+        """
+        Demonstrate length bias: longer sequences have lower log-probs,
+        which can bias DPO against longer chosen responses.
+        """
+        # Short chosen, long rejected
+        logprobs_policy_chosen_short = torch.tensor([-2.0])    # 10 tokens
+        logprobs_policy_rejected_long = torch.tensor([-8.0])   # 40 tokens
+        logprobs_ref_chosen_short = torch.tensor([-2.0])
+        logprobs_ref_rejected_long = torch.tensor([-8.0])
+    
+        loss = dpo_loss(
+            logprobs_policy_chosen_short, logprobs_policy_rejected_long,
+            logprobs_ref_chosen_short, logprobs_ref_rejected_long, beta=0.1,
+        )
+    
+        # The loss looks good (chosen has higher logprob per token)
+        # but the raw logprob difference is dominated by length, not quality
+        print(f"  Length bias demo: loss={loss.item():.4f}")
+        print("  (Loss looks low, but the margin is from length, not quality)")
+        print("PASS: length bias demonstration")
+    
+    
+    if __name__ == "__main__":
+        test_dpo_loss_basic()
+        test_dpo_loss_high_when_rejected_preferred()
+        test_dpo_loss_beta_scaling()
+        test_dpo_loss_with_metrics()
+        test_compute_logprobs()
+        test_grpo_advantage()
+        test_grpo_loss_clipping()
+        test_grpo_loss_with_kl()
+        test_common_bug_reference_model()
+        test_length_bias()
+        print("\nAll DPO & GRPO tests passed!")
+    
+    ```
+
+=== "Step-by-Step"
+
+    ### 1. DPO Loss
+
+    The DPO loss is binary cross-entropy on the implicit reward margin. The key quantity is:
+
+    $$\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)$$
+    <!-- eli5-skip: notation restatement of DPO log-ratio; covered by ELI5 in earlier section -->
+
+    This is positive when the policy prefers the chosen response more than the reference does (relative to rejected). `logsigmoid` is numerically stable — it avoids computing `log(sigmoid(x))` which underflows for large negative x.
+
+    ```python
+    def dpo_loss(
+        logprobs_policy_chosen: torch.Tensor,
+        logprobs_policy_rejected: torch.Tensor,
+        logprobs_ref_chosen: torch.Tensor,
+        logprobs_ref_rejected: torch.Tensor,
+        beta: float = 0.1,
+    ) -> torch.Tensor:
+        """
+        Compute the DPO loss.
+        DPO turns preference optimization into binary classification:
+        maximize the log-ratio between chosen and rejected responses,
+        scaled by beta.
+        Parameters
+        ----------
+        logprobs_policy_chosen : (B,) — log π_θ(y_w | x) summed over tokens
+        logprobs_policy_rejected : (B,) — log π_θ(y_l | x) summed over tokens
+        logprobs_ref_chosen : (B,) — log π_ref(y_w | x) summed over tokens
+        logprobs_ref_rejected : (B,) — log π_ref(y_l | x) summed over tokens
+        beta : temperature controlling deviation from reference policy
+        Returns
+        -------
+        loss : scalar tensor
+        """
+        # Log-ratio: how much the policy prefers chosen vs rejected,
+        # relative to the reference model
+        log_ratio_chosen = logprobs_policy_chosen - logprobs_ref_chosen
+        log_ratio_rejected = logprobs_policy_rejected - logprobs_ref_rejected
+        # The DPO objective: sigmoid of the scaled difference of log-ratios
+        logits = beta * (log_ratio_chosen - log_ratio_rejected)
+        # Negative log-likelihood of the "chosen is better" label
+        loss = -F.logsigmoid(logits).mean()
+        return loss
+    ```
+
+    ### 2. The β Temperature
+
+    β controls how much the policy can deviate from the reference:
+    - **Small β** (e.g., 0.01): weak preference signal, policy stays close to reference
+    - **Large β** (e.g., 1.0): strong preference signal, policy can diverge significantly
+    - **Typical range**: 0.1–0.5
+
+    ### 3. Computing Log-Probabilities
+
+    For autoregressive models, the log-probability of a sequence is the sum of per-token log-probabilities. We shift logits by 1 position (predict token $t$ from logits at position $t-1$) and sum over the non-padding tokens.
+
+    ### 4. GRPO Advantage
+
+    GRPO's key innovation: no critic network. Instead of learning a value function $V(x)$, sample $G$ responses per prompt and normalize:
+
+    $$\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}$$
+    <!-- eli5-skip: notation restatement of GRPO advantage; covered by ELI5 in earlier section -->
+
+    This makes advantages zero-mean and unit-variance within each group, which stabilizes training without a learned baseline.
+
+    ```python
+    def grpo_advantage(
+        rewards: torch.Tensor,
+    ) -> torch.Tensor:
+        """
+        Compute group-normalized advantages.
+        Within each group of G samples, normalize rewards to get advantages:
+        A_i = (r_i - mean(r)) / std(r)
+        Parameters
+        ----------
+        rewards : (B, G) — rewards for B prompts, G responses each
+        Returns
+        -------
+        advantages : (B, G) — normalized advantages
+        """
+        mean = rewards.mean(dim=1, keepdim=True)  # (B, 1)
+        std = rewards.std(dim=1, keepdim=True)     # (B, 1)
+        # Avoid division by zero when all rewards are the same
+        std = torch.clamp(std, min=1e-8)
+        return (rewards - mean) / std
+    ```
+
+    ### 5. GRPO Clipped Objective
+
+    Identical to PPO's clipped surrogate:
+
+    $$L = \min\left(\rho \hat{A}, \text{clip}(\rho, 1-\epsilon, 1+\epsilon) \hat{A}\right)$$
+    <!-- eli5-skip: notation restatement of PPO clipped surrogate; explained in following prose -->
+
+    where $\rho = \pi_\theta / \pi_{\text{old}}$ is the importance sampling ratio. The clip prevents the policy from changing too much in one update.
+
+    ```python
+    def grpo_advantage(
+        rewards: torch.Tensor,
+    ) -> torch.Tensor:
+        """
+        Compute group-normalized advantages.
+        Within each group of G samples, normalize rewards to get advantages:
+        A_i = (r_i - mean(r)) / std(r)
+        Parameters
+        ----------
+        rewards : (B, G) — rewards for B prompts, G responses each
+        Returns
+        -------
+        advantages : (B, G) — normalized advantages
+        """
+        mean = rewards.mean(dim=1, keepdim=True)  # (B, 1)
+        std = rewards.std(dim=1, keepdim=True)     # (B, 1)
+        # Avoid division by zero when all rewards are the same
+        std = torch.clamp(std, min=1e-8)
+        return (rewards - mean) / std
+    ```
+
+    ### 6. KL Penalty
+
+    Without a KL penalty, the policy can exploit reward model quirks (reward hacking). The KL term $\text{KL}(\pi_\theta \| \pi_{\text{ref}})$ keeps the policy close to the reference, measured token-by-token.
+
+    ```python
+    def grpo_loss_with_kl(
+        logprobs: torch.Tensor,
+        old_logprobs: torch.Tensor,
+        ref_logprobs: torch.Tensor,
+        advantages: torch.Tensor,
+        clip_range: float = 0.2,
+        kl_coeff: float = 0.01,
+    ) -> dict:
+        """
+        GRPO loss with KL penalty against reference model.
+        Prevents the policy from drifting too far from the reference.
+        Returns dict with: loss, policy_kl, mean_ratio, clip_fraction.
+        """
+        ratio = torch.exp(logprobs - old_logprobs)
+        surr1 = ratio * advantages
+        surr2 = torch.clamp(ratio, 1 - clip_range, 1 + clip_range) * advantages
+        policy_loss = -torch.min(surr1, surr2).mean()
+        # KL divergence: log(π/π_ref) = logprobs - ref_logprobs
+        kl = (logprobs - ref_logprobs).mean()
+        total_loss = policy_loss + kl_coeff * kl
+        with torch.no_grad():
+            clip_frac = ((ratio < 1 - clip_range) | (ratio > 1 + clip_range)).float().mean()
+        return {
+            "loss": total_loss,
+            "policy_loss": policy_loss,
+            "kl": kl,
+            "mean_ratio": ratio.mean(),
+            "clip_fraction": clip_frac,
+        }
+    # ─── Tests ────────────────────────────────────────────────────────────
+    ```
+
+
 
 ## DPO vs GRPO vs PPO
 

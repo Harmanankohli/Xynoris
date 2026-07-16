@@ -12,406 +12,408 @@ last_reviewed: 2026-07
 
 Estimation theory answers: "Given data, what parameter values make this data most plausible?" Maximum Likelihood Estimation (MLE) finds the parameters that maximize the probability of the observed data. Maximum A Posteriori (MAP) adds a prior — and L2 regularization is exactly MAP with a Gaussian prior. The bias-variance decomposition (MSE = Bias² + Variance) explains why biased estimators like Ridge can outperform unbiased ones. The Cramér-Rao lower bound sets a fundamental floor on how accurate any unbiased estimator can be.
 
-## Intuition
+## Foundational Intuition & Formal Theory
+
+=== "Intuition"
+
+    !!! tip "Estimation as Optimization Meets Statistics"
+        Think of estimation as answering: "Given data, what parameter values make this data most plausible?" MLE asks "what parameters maximize the probability of seeing this data?" while MAP asks "what parameters are most probable given both the data and my prior beliefs?" The beautiful insight: adding L2 regularization to your loss function is *exactly* the same as encoding a Gaussian prior belief about your parameters. Regularization isn't a hack — it's principled Bayesian reasoning.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Suppose you see five puddles on the sidewalk and want to guess how much it
+        rained. Each puddle tells you something: a big puddle means more rain, a
+        small puddle means less. The **likelihood** multiplies the probability of
+        each puddle size under a guessed rain amount **θ**. If **θ = 3 mm** and
+        puddle 1 is very likely at 3 mm but puddle 2 is very unlikely, the product
+        will be small — that rain guess does not fit the data well. If **θ = 5 mm**
+        and both puddles are reasonably likely, the product is bigger — a better
+        fit. The formula **L(θ) = ∏ p(xᵢ | θ)** chains the "how-well-does-this-
+        puddle-fit" scores together for every observation. The guess **θ** that
+        makes the product biggest is the one that best explains all the data at
+        once. This is the foundation of maximum likelihood estimation.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Multiplying thousands of tiny probabilities together gives a number so small
+        it underflows to zero on a computer. Taking the **log** fixes that: the log
+        of a product is a sum, so **log p(x₁|θ) + log p(x₂|θ) + …** replaces the
+        messy product. This also makes the math cleaner because the log function
+        turns the tallest mountain into the same mountain — maximising the product is
+        identical to maximising the sum, but the sum is far easier to work with. The
+        formula **ℓ(θ) = Σ log p(xᵢ | θ)** is the total log-probability of all
+        observations under a guessed parameter **θ**. Find the **θ** that makes
+        this sum biggest and you have the maximum likelihood estimate.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You drop a hundred paintballs on a floor and want to find the centre of the
+        splatter and how wide it spreads. The log-likelihood for a bell curve
+        measures how well a guessed centre **μ** and spread **σ²** explain the
+        pattern of splatters — the closer most balls are to the centre, the higher
+        the score. Taking the derivative with respect to **μ** and setting it to
+        zero leads to one simple answer: the best guess for the centre is the
+        average position of all the splatters, **x̄**. Doing the same for **σ²**
+        gives the average squared distance from each splatter to that centre. There
+        is a catch: dividing by **n** systematically underestimates the true spread
+        because the splatters are closer to their own average than to the real
+        centre — a small bias that vanishes with more data but matters in small
+        samples.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Counting raindrops that hit a window in one minute. If you watch for several
+        minutes and record the counts, the Poisson MLE says: the best guess for the
+        average rate is simply the average of the counts you observed — the sample
+        mean. The formula **λ̂ = x̄** is the same as for Gaussian and Bernoulli,
+        which is a surprising pattern: whenever you are estimating the average of
+        something, the MLE is just the plain old average of your data. The log-
+        likelihood for Poisson uses a factorial term that looks scary, but it drops
+        out when you take the derivative, leaving only the simple average. So no
+        matter whether you are estimating the centre of a bell curve, the success
+        rate of a coin, or the arrival rate of raindrops, the MLE recipe is the same
+        — compute the mean of your data.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine you follow a recipe but adjust it to your own taste. The recipe's
+        base amounts are the **prior** — what you believe before tasting. The first
+        bite is the **data** — it tells you whether the dish needs more salt or less
+        spice. MAP estimation blends both: start with the recipe, add the evidence
+        from your taste buds, and pick the single best adjustment. The formula says:
+        maximise the log-likelihood (how well the adjustment explains your taste
+        data) plus the log-prior (how close you stay to the original recipe). The
+        evidence term in the denominator just ensures everything stays properly scaled
+        but does not affect which adjustment wins. MAP gives you one answer, unlike
+        full Bayesian inference which keeps every possible adjustment weighted by
+        its plausibility.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Fitting a line is just assuming each dot's scatter around it comes from a bell curve.
+        Picture a cloud of scattered dots and a line drawn through them. The likelihood says each dot's
+        vertical distance from the line is drawn from a Gaussian, so the best line is the one where the bell
+        is tallest at every dot — which means the total squared distance from line to dots is as small as
+        possible. Taking the log turns the messy product of many bell-curve heights into a simple sum of
+        squared errors, which is why the squared-error loss appears naturally. The formula shows that
+        finding the best line is the same as minimising the average squared distance from each dot to the
+        line — a clean geometric problem.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A Gaussian prior is a spring that prefers every weight near zero.
+        The prior says the chance of a weight of a given size shrinks as the square of its distance from
+        zero, exactly like a spring whose pull strengthens the further you stretch it. The dial **τ²** sets
+        the spring's stiffness: a small **τ²** means a very stiff spring, so weights barely move from zero;
+        a large **τ²** means a loose spring, so weights can roam before being pulled back. Multiply this
+        prior by the data likelihood and the MAP estimate balances "explain the data well" against "don't
+        stretch the spring too far" — which is exactly what Ridge regression does.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The chain of equations above tells one story: "regularisation is just a
+        prior in disguise." The log-prior **−||w||²/(2τ²)** penalises large
+        weights — it is a Gaussian bell centred at zero that says "weights should
+        be small unless the data screams otherwise." The MAP objective mixes this
+        penalty with the squared-error loss from the data. When you drop constants
+        and rearrange, the two pieces merge into a single objective:
+        **||y − Xw||² + λ||w||²**, where **λ = σ²/τ²**. That is exactly Ridge
+        regression: prediction error plus a stiffness term that shrinks every
+        weight toward zero. A smaller **τ²** (stronger belief that weights are
+        tiny) makes **λ** bigger, pushing the weights harder. A larger **τ²** lets
+        weights roam freely, which is why Ridge with small **λ** behaves like plain
+        least squares. The closed-form solution **(X^T X + λI)^{−1} X^T y** is
+        always available — no iterative optimisation needed.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture a tightrope walker holding a long balancing pole. Without the pole,
+        even a tiny gust of wind knocks them off — this is the unregularised least
+        squares solution, which can be extremely wobbly when you have many correlated
+        features. The pole is the L2 penalty: it adds a cost for any large weight,
+        forcing the walker to distribute their balance across many small corrections
+        instead of betting everything on one big lean. The formula says: minimise the
+        sum of the squared prediction errors plus the squared length of the weight
+        vector times **λ** which controls how stiff the pole is. A larger **λ** means
+        a stiffer pole — stronger regularisation, smaller weights, and less wobble at
+        the cost of a slightly off-centre average position.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Bias is whether your estimator leans in a consistent direction.
+        Picture stepping on a bathroom scale every morning. If it consistently reads 2 kg too heavy, the
+        scale is **biased** by +2 kg. The formula **Bias = E[θ̂] − θ** says: take the average of all your
+        readings over many days and subtract the true weight. A positive bias means the scale overestimates
+        on average; a negative bias means it underestimates. An unbiased scale is not always right — it can
+        be off by a lot on any single day — but its average reading matches the truth. Bias tells you whether
+        the scale leans, not whether any one reading is close.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Bias is your average aim error across many guesses.
+        Suppose you guess the weight of a pumpkin at a fair. If you always say 5 kg when it is really 4 kg,
+        your guess is **biased** by +1 kg. The formula for bias is simply your average guess minus the true
+        weight: positive means overestimate, negative means underestimate, zero means you are right on
+        average. An unbiased estimator is not necessarily correct every time — it just does not lean in any
+        direction over many tries. The variance formula then measures how much your guesses bounce around
+        from one pumpkin to the next, even when your average aim is perfect.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Throw darts at a board. **Variance** measures how wide the cluster of
+        darts is — a tight cluster means low variance, a scattered spray means high
+        variance, regardless of where the bullseye is. **MSE** measures the average
+        squared distance from each dart to the bullseye, combining two problems:
+        off-centre aim (bias) and scattered throws (variance). The formula
+        **MSE = Bias² + Variance** says total error splits cleanly into these two
+        pieces. A biased archer who always hits the same spot off-centre can beat
+        an unbiased archer whose darts fly everywhere, because the squared bias
+        term may be small while the variance term is huge. This is why choosing an
+        estimator is not just about removing bias — sometimes accepting a little
+        bias in exchange for much lower variance gives a better overall result.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Total error splits cleanly into two separate problems: off-centre aim and scattered throws.
+        Picture shooting arrows at a target. **Bias** is how far your average arrow lands from the bullseye
+        — if every arrow lands left of centre, your aim is biased. **Variance** is how spread out your arrows
+        are — if they scatter all over, your aim is wobbly. The **Mean Squared Error** combines both into the
+        total distance from the bullseye. The formula **MSE = Bias² + Variance** says total error is the
+        square of how off-centre you are plus how much you wobble. A biased archer who always hits the same
+        off-centre spot can beat an unbiased archer whose arrows fly everywhere — which is why biased
+        estimators like Ridge can have lower total error.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Fisher information is like the sharpness of a magnifying glass focused on
+        the true parameter. If the log-likelihood curve has a razor-sharp peak at
+        the true **θ**, even a tiny nudge away from **θ** causes a big drop in
+        likelihood — the data strongly tells you where **θ** must be. The formula
+        **I(θ) = E[(∂ log p / ∂θ)²]** measures this sharpness: it is the average
+        squared slope of the log-likelihood. Steep slopes mean high information.
+        A flat curve means the data barely distinguishes one **θ** from another,
+        so your estimate will wobble. The equivalent second-derivative form
+        **−E[∂² log p / ∂θ²]** measures curvature — a sharply curved peak also
+        indicates high information. More data multiplies the information by **n**,
+        making the peak even sharper and the estimate more precise.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of Fisher information like the resolution of a magnifying glass.
+        A low-resolution lens blurs everything together — you cannot tell two nearby
+        specks apart. A high-resolution lens shows sharp detail. Fisher information
+        measures exactly that: how sharply the log-likelihood peaks around the true
+        parameter. If the peak is razor-sharp, even a tiny change in the parameter
+        causes a big change in the likelihood — you have lots of information and can
+        estimate very precisely. If the peak is a flat plateau, many different
+        parameter values are almost equally plausible, so your estimate wobbles. The
+        formula computes this sharpness as the average curvature of the log-likelihood:
+        more curvature = more information = tighter estimates.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        No unbiased estimator can beat a hard floor set by the data's information.
+        Picture a high-jump bar that can never be lowered below a certain height — no athlete, however
+        talented, can clear a lower bar. The Cramér-Rao bound is that bar for estimation: **Var(θ̂) ≥
+        1/(nI(θ))** says no unbiased estimator can have variance below one divided by the total Fisher
+        information **nI(θ)**. Fisher information grows with the number of observations **n** and with how
+        sharply the data constrains **θ**, so more and better data lowers the bar. An estimator that lands
+        exactly on the bar — like the sample mean for a bell curve — is **efficient** because it squeezes
+        every drop of information from the data.
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The bound is a limit on how precisely you can ever estimate, no matter your method.
+        Picture a high-jump competition where the bar starts low and keeps rising. The Cramér-Rao bound is
+        the lowest the bar can ever go — no matter how good you are, you cannot jump lower than this
+        minimum. The formula says: the variance of any fair estimator must be at least one divided by the
+        total Fisher information. Total Fisher information is how much the data tells you about what you are
+        measuring: more data means more information, which pushes the bar lower and lets you estimate more
+        precisely. An estimator that hits this bar exactly — the sample mean for a bell curve, for example
+        — is called "efficient" because it makes the best possible use of every data point.
 
-!!! tip "Estimation as Optimization Meets Statistics"
-    Think of estimation as answering: "Given data, what parameter values make this data most plausible?" MLE asks "what parameters maximize the probability of seeing this data?" while MAP asks "what parameters are most probable given both the data and my prior beliefs?" The beautiful insight: adding L2 regularization to your loss function is *exactly* the same as encoding a Gaussian prior belief about your parameters. Regularization isn't a hack — it's principled Bayesian reasoning.
+=== "Formal"
 
-## How It Works
+    ### Maximum Likelihood Estimation (MLE)
 
-### Maximum Likelihood Estimation (MLE)
+    Given i.i.d. data $\mathcal{D} = \{x_1, \ldots, x_n\}$ from distribution $p(x \mid \theta)$, the **likelihood function** quantifies how probable the data is for each parameter value.
 
-Given i.i.d. data $\mathcal{D} = \{x_1, \ldots, x_n\}$ from distribution $p(x \mid \theta)$, the **likelihood function** quantifies how probable the data is for each parameter value.
+    $$L(\theta) = p(\mathcal{D} \mid \theta) = \prod_{i=1}^n p(x_i \mid \theta)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$L(\theta) = p(\mathcal{D} \mid \theta) = \prod_{i=1}^n p(x_i \mid \theta)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    The likelihood function captures how probable the observed data is for each parameter value.
 
-The likelihood function captures how probable the observed data is for each parameter value.
+    | Symbol | Meaning |
+    |---|---|
+    | $\mathcal{D}$ | observed data |
+    | $\theta$ | parameter(s) to estimate |
+    | $p(x \mid \theta)$ | probability density of one data point given $\theta$ |
 
-| Symbol | Meaning |
-|---|---|
-| $\mathcal{D}$ | observed data |
-| $\theta$ | parameter(s) to estimate |
-| $p(x \mid \theta)$ | probability density of one data point given $\theta$ |
+    The likelihood multiplies the probability of each data point — this product form is what makes the log transform so convenient.
 
-The likelihood multiplies the probability of each data point — this product form is what makes the log transform so convenient.
+    The **log-likelihood** converts the product to a sum, which is easier to work with and numerically stable:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Suppose you see five puddles on the sidewalk and want to guess how much it
-    rained. Each puddle tells you something: a big puddle means more rain, a
-    small puddle means less. The **likelihood** multiplies the probability of
-    each puddle size under a guessed rain amount **θ**. If **θ = 3 mm** and
-    puddle 1 is very likely at 3 mm but puddle 2 is very unlikely, the product
-    will be small — that rain guess does not fit the data well. If **θ = 5 mm**
-    and both puddles are reasonably likely, the product is bigger — a better
-    fit. The formula **L(θ) = ∏ p(xᵢ | θ)** chains the "how-well-does-this-
-    puddle-fit" scores together for every observation. The guess **θ** that
-    makes the product biggest is the one that best explains all the data at
-    once. This is the foundation of maximum likelihood estimation.
+    $$\ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-The **log-likelihood** converts the product to a sum, which is easier to work with and numerically stable:
+    MLE finds the parameter that maximizes the log-likelihood — the value that makes the data most probable:
 
-$$\ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \, \ell(\theta) = \arg\max_\theta \sum_{i=1}^n \log p(x_i \mid \theta)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-MLE finds the parameter that maximizes the log-likelihood — the value that makes the data most probable:
+    For a Gaussian distribution, the MLE has a simple closed-form solution.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Multiplying thousands of tiny probabilities together gives a number so small
-    it underflows to zero on a computer. Taking the **log** fixes that: the log
-    of a product is a sum, so **log p(x₁|θ) + log p(x₂|θ) + …** replaces the
-    messy product. This also makes the math cleaner because the log function
-    turns the tallest mountain into the same mountain — maximising the product is
-    identical to maximising the sum, but the sum is far easier to work with. The
-    formula **ℓ(θ) = Σ log p(xᵢ | θ)** is the total log-probability of all
-    observations under a guessed parameter **θ**. Find the **θ** that makes
-    this sum biggest and you have the maximum likelihood estimate.
+    #### MLE for Gaussian
 
-$$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \, \ell(\theta) = \arg\max_\theta \sum_{i=1}^n \log p(x_i \mid \theta)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    For $x_i \sim \mathcal{N}(\mu, \sigma^2)$, the log-likelihood captures the fit via squared error:
 
-For a Gaussian distribution, the MLE has a simple closed-form solution.
+    $$\ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-#### MLE for Gaussian
+    Setting the derivative w.r.t. $\mu$ to zero gives the sample mean — intuitively, the center of the data that minimizes total squared distance:
 
-For $x_i \sim \mathcal{N}(\mu, \sigma^2)$, the log-likelihood captures the fit via squared error:
+    $$\frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \implies \boxed{\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$\ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    For $\mu = 5$, $\sigma = 2$, and $n = 100$ data points, $\hat{\mu}_{\text{MLE}}$ will be close to 5 with standard error $\sigma/\sqrt{n} = 0.2$.
 
-Setting the derivative w.r.t. $\mu$ to zero gives the sample mean — intuitively, the center of the data that minimizes total squared distance:
+    Setting the derivative w.r.t. $\sigma^2$ to zero gives the MLE variance — the average squared deviation from the mean:
 
-$$\frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \implies \boxed{\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$-\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \mu)^2 = 0 \implies \boxed{\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-For $\mu = 5$, $\sigma = 2$, and $n = 100$ data points, $\hat{\mu}_{\text{MLE}}$ will be close to 5 with standard error $\sigma/\sqrt{n} = 0.2$.
+    This is the **biased** estimator (divides by $n$, not $n-1$). For $n=10$, it systematically underestimates the true variance by about 10%.
 
-Setting the derivative w.r.t. $\sigma^2$ to zero gives the MLE variance — the average squared deviation from the mean:
+    #### MLE for Bernoulli
 
-$$-\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \mu)^2 = 0 \implies \boxed{\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    For $x_i \sim \text{Bernoulli}(p)$, the log-likelihood sums the log-probabilities of each outcome:
 
-This is the **biased** estimator (divides by $n$, not $n-1$). For $n=10$, it systematically underestimates the true variance by about 10%.
+    $$\ell(p) = \sum_{i=1}^n [x_i \log p + (1-x_i) \log(1-p)]$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    You drop a hundred paintballs on a floor and want to find the centre of the
-    splatter and how wide it spreads. The log-likelihood for a bell curve
-    measures how well a guessed centre **μ** and spread **σ²** explain the
-    pattern of splatters — the closer most balls are to the centre, the higher
-    the score. Taking the derivative with respect to **μ** and setting it to
-    zero leads to one simple answer: the best guess for the centre is the
-    average position of all the splatters, **x̄**. Doing the same for **σ²**
-    gives the average squared distance from each splatter to that centre. There
-    is a catch: dividing by **n** systematically underestimates the true spread
-    because the splatters are closer to their own average than to the real
-    centre — a small bias that vanishes with more data but matters in small
-    samples.
+    Differentiating and solving gives the sample proportion:
 
-#### MLE for Bernoulli
+    $$\sum_{i=1}^n \frac{x_i}{p} - \frac{n - \sum x_i}{1-p} = 0 \implies \boxed{\hat{p}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-For $x_i \sim \text{Bernoulli}(p)$, the log-likelihood sums the log-probabilities of each outcome:
+    If 73 out of 100 users click, $\hat{p}_{\text{MLE}} = 0.73$.
 
-$$\ell(p) = \sum_{i=1}^n [x_i \log p + (1-x_i) \log(1-p)]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    #### MLE for Poisson
 
-Differentiating and solving gives the sample proportion:
+    For $x_i \sim \text{Poisson}(\lambda)$, the log-likelihood involves a factorial term that's constant w.r.t. $\lambda$:
 
-$$\sum_{i=1}^n \frac{x_i}{p} - \frac{n - \sum x_i}{1-p} = 0 \implies \boxed{\hat{p}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\ell(\lambda) = \sum_{i=1}^n [x_i \log\lambda - \lambda - \log(x_i!)]$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-If 73 out of 100 users click, $\hat{p}_{\text{MLE}} = 0.73$.
+    Solving $\frac{d\ell}{d\lambda} = 0$:
 
-#### MLE for Poisson
+    $$\frac{\sum x_i}{\lambda} - n = 0 \implies \boxed{\hat{\lambda}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-For $x_i \sim \text{Poisson}(\lambda)$, the log-likelihood involves a factorial term that's constant w.r.t. $\lambda$:
+    The MLE for all three distributions (Gaussian, Bernoulli, Poisson) is the sample mean — different distributions share this property when the mean is the parameter of interest. If the average page view count is 3.5 per day, the MLE rate is $\hat{\lambda} = 3.5$.
 
-$$\ell(\lambda) = \sum_{i=1}^n [x_i \log\lambda - \lambda - \log(x_i!)]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ### Maximum A Posteriori (MAP) Estimation
 
-Solving $\frac{d\ell}{d\lambda} = 0$:
+    MAP incorporates a prior $p(\theta)$, giving you the parameter value that's most probable given both data and prior knowledge:
 
-$$\frac{\sum x_i}{\lambda} - n = 0 \implies \boxed{\hat{\lambda}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D}) = \arg\max_\theta \left[\log p(\mathcal{D} \mid \theta) + \log p(\theta)\right]$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-The MLE for all three distributions (Gaussian, Bernoulli, Poisson) is the sample mean — different distributions share this property when the mean is the parameter of interest. If the average page view count is 3.5 per day, the MLE rate is $\hat{\lambda} = 3.5$.
+    The posterior decomposes into log-likelihood plus log-prior (the evidence term is constant w.r.t. $\theta$ and drops out):
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Counting raindrops that hit a window in one minute. If you watch for several
-    minutes and record the counts, the Poisson MLE says: the best guess for the
-    average rate is simply the average of the counts you observed — the sample
-    mean. The formula **λ̂ = x̄** is the same as for Gaussian and Bernoulli,
-    which is a surprising pattern: whenever you are estimating the average of
-    something, the MLE is just the plain old average of your data. The log-
-    likelihood for Poisson uses a factorial term that looks scary, but it drops
-    out when you take the derivative, leaving only the simple average. So no
-    matter whether you are estimating the centre of a bell curve, the success
-    rate of a coin, or the arrival rate of raindrops, the MLE recipe is the same
-    — compute the mean of your data.
+    $$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant w.r.t. } \theta}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-### Maximum A Posteriori (MAP) Estimation
+    The posterior decomposes into likelihood, prior, and a constant evidence term.
 
-MAP incorporates a prior $p(\theta)$, giving you the parameter value that's most probable given both data and prior knowledge:
+    ### L2 Regularization = MAP with Gaussian Prior
 
-$$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D}) = \arg\max_\theta \left[\log p(\mathcal{D} \mid \theta) + \log p(\theta)\right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **Theorem**: Ridge regression ($L2$ penalty) is equivalent to MAP estimation with a Gaussian prior on the weights. This is the key connection between statistics and ML practice.
 
-The posterior decomposes into log-likelihood plus log-prior (the evidence term is constant w.r.t. $\theta$ and drops out):
+    **Proof**: Consider linear regression $\mathbf{y} = \mathbf{X}\mathbf{w} + \boldsymbol{\epsilon}$ with $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$.
 
-$$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant w.r.t. } \theta}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    The likelihood multiplies the independent Gaussian noise contributions:
 
-The posterior decomposes into likelihood, prior, and a constant evidence term.
+    $$p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = \prod_{i=1}^n \mathcal{N}(y_i \mid \mathbf{x}_i^T\mathbf{w}, \sigma^2)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Imagine you follow a recipe but adjust it to your own taste. The recipe's
-    base amounts are the **prior** — what you believe before tasting. The first
-    bite is the **data** — it tells you whether the dish needs more salt or less
-    spice. MAP estimation blends both: start with the recipe, add the evidence
-    from your taste buds, and pick the single best adjustment. The formula says:
-    maximise the log-likelihood (how well the adjustment explains your taste
-    data) plus the log-prior (how close you stay to the original recipe). The
-    evidence term in the denominator just ensures everything stays properly scaled
-    but does not affect which adjustment wins. MAP gives you one answer, unlike
-    full Bayesian inference which keeps every possible adjustment weighted by
-    its plausibility.
+    Taking logs gives the familiar squared-error loss:
 
-### L2 Regularization = MAP with Gaussian Prior
+    $$\log p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-**Theorem**: Ridge regression ($L2$ penalty) is equivalent to MAP estimation with a Gaussian prior on the weights. This is the key connection between statistics and ML practice.
+    Now place a Gaussian prior on $\mathbf{w}$ — this encodes a belief that weights tend to be small:
 
-**Proof**: Consider linear regression $\mathbf{y} = \mathbf{X}\mathbf{w} + \boldsymbol{\epsilon}$ with $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$.
+    $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I}) = \prod_j \frac{1}{\sqrt{2\pi\tau^2}}\exp\left(-\frac{w_j^2}{2\tau^2}\right)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-The likelihood multiplies the independent Gaussian noise contributions:
+    The Gaussian prior places higher probability on weights closer to zero.
 
-$$p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = \prod_{i=1}^n \mathcal{N}(y_i \mid \mathbf{x}_i^T\mathbf{w}, \sigma^2)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    | Symbol | Meaning |
+    |---|---|
+    | $\tau^2$ | prior variance (how large weights are expected to be) |
+    | $\mathbf{I}$ | identity matrix (weights are independent a priori) |
 
-Taking logs gives the familiar squared-error loss:
+    The log-prior penalizes the squared L2 norm of the weights:
 
-$$\log p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\log p(\mathbf{w}) = -\frac{d}{2}\log(2\pi\tau^2) - \frac{1}{2\tau^2}\|\mathbf{w}\|^2$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Fitting a line is just assuming each dot's scatter around it comes from a bell curve.
-    Picture a cloud of scattered dots and a line drawn through them. The likelihood says each dot's
-    vertical distance from the line is drawn from a Gaussian, so the best line is the one where the bell
-    is tallest at every dot — which means the total squared distance from line to dots is as small as
-    possible. Taking the log turns the messy product of many bell-curve heights into a simple sum of
-    squared errors, which is why the squared-error loss appears naturally. The formula shows that
-    finding the best line is the same as minimising the average squared distance from each dot to the
-    line — a clean geometric problem.
+    The log-prior penalizes the squared L2 norm of the weights:
 
-Now place a Gaussian prior on $\mathbf{w}$ — this encodes a belief that weights tend to be small:
+    The MAP objective maximizes the sum of log-likelihood and log-prior. Dropping constants, this becomes minimizing the sum of squared error and a penalty:
 
-$$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I}) = \prod_j \frac{1}{\sqrt{2\pi\tau^2}}\exp\left(-\frac{w_j^2}{2\tau^2}\right)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\hat{\mathbf{w}}_{\text{MAP}} = \arg\max_\mathbf{w} \left[-\frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 - \frac{1}{2\tau^2}\|\mathbf{w}\|^2\right]$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-The Gaussian prior places higher probability on weights closer to zero.
+    Maximizing the posterior is equivalent to minimizing a regularized squared error.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A Gaussian prior is a spring that prefers every weight near zero.
-    The prior says the chance of a weight of a given size shrinks as the square of its distance from
-    zero, exactly like a spring whose pull strengthens the further you stretch it. The dial **τ²** sets
-    the spring's stiffness: a small **τ²** means a very stiff spring, so weights barely move from zero;
-    a large **τ²** means a loose spring, so weights can roam before being pulled back. Multiply this
-    prior by the data likelihood and the MAP estimate balances "explain the data well" against "don't
-    stretch the spring too far" — which is exactly what Ridge regression does.
+    $$= \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-| Symbol | Meaning |
-|---|---|
-| $\tau^2$ | prior variance (how large weights are expected to be) |
-| $\mathbf{I}$ | identity matrix (weights are independent a priori) |
+    Letting $\lambda = \sigma^2 / \tau^2$ gives the ridge regression objective with a closed-form solution:
 
-The log-prior penalizes the squared L2 norm of the weights:
+    $$\boxed{\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \lambda\|\mathbf{w}\|^2\right] = (\mathbf{X}^T\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$\log p(\mathbf{w}) = -\frac{d}{2}\log(2\pi\tau^2) - \frac{1}{2\tau^2}\|\mathbf{w}\|^2$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    This is exactly ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ balances data fit ($\sigma^2$) against prior confidence ($\tau^2$). A smaller $\tau^2$ (stronger prior belief in small weights) increases $\lambda$. For example, if $\sigma^2 = 1$ and $\tau^2 = 0.1$, then $\lambda = 10$ — strong regularization.
 
-The log-prior penalizes the squared L2 norm of the weights:
+    Similarly, **L1 regularization** (Lasso) corresponds to MAP with a **Laplace prior** $p(w_j) \propto \exp(-|w_j|/b)$.
 
-The MAP objective maximizes the sum of log-likelihood and log-prior. Dropping constants, this becomes minimizing the sum of squared error and a penalty:
+    ### Bias and Variance of Estimators
 
-$$\hat{\mathbf{w}}_{\text{MAP}} = \arg\max_\mathbf{w} \left[-\frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 - \frac{1}{2\tau^2}\|\mathbf{w}\|^2\right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    An estimator $\hat{\theta}$ is a function of the data (itself a random variable). Its quality is measured by:
 
-Maximizing the posterior is equivalent to minimizing a regularized squared error.
+    **Bias** — how far the estimator is from the truth on average:
 
-$$= \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\text{Bias}(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-Letting $\lambda = \sigma^2 / \tau^2$ gives the ridge regression objective with a closed-form solution:
+    An estimator is **unbiased** if $\text{Bias}(\hat{\theta}) = 0$.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The chain of equations above tells one story: "regularisation is just a
-    prior in disguise." The log-prior **−||w||²/(2τ²)** penalises large
-    weights — it is a Gaussian bell centred at zero that says "weights should
-    be small unless the data screams otherwise." The MAP objective mixes this
-    penalty with the squared-error loss from the data. When you drop constants
-    and rearrange, the two pieces merge into a single objective:
-    **||y − Xw||² + λ||w||²**, where **λ = σ²/τ²**. That is exactly Ridge
-    regression: prediction error plus a stiffness term that shrinks every
-    weight toward zero. A smaller **τ²** (stronger belief that weights are
-    tiny) makes **λ** bigger, pushing the weights harder. A larger **τ²** lets
-    weights roam freely, which is why Ridge with small **λ** behaves like plain
-    least squares. The closed-form solution **(X^T X + λI)^{−1} X^T y** is
-    always available — no iterative optimisation needed.
+    **Variance** — how much the estimator bounces around from sample to sample:
 
-$$\boxed{\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \lambda\|\mathbf{w}\|^2\right] = (\mathbf{X}^T\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    $$\text{Var}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \mathbb{E}[\hat{\theta}])^2]$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-This is exactly ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ balances data fit ($\sigma^2$) against prior confidence ($\tau^2$). A smaller $\tau^2$ (stronger prior belief in small weights) increases $\lambda$. For example, if $\sigma^2 = 1$ and $\tau^2 = 0.1$, then $\lambda = 10$ — strong regularization.
+    **Mean Squared Error** (bias-variance decomposition) combines both into one measure of total error:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Picture a tightrope walker holding a long balancing pole. Without the pole,
-    even a tiny gust of wind knocks them off — this is the unregularised least
-    squares solution, which can be extremely wobbly when you have many correlated
-    features. The pole is the L2 penalty: it adds a cost for any large weight,
-    forcing the walker to distribute their balance across many small corrections
-    instead of betting everything on one big lean. The formula says: minimise the
-    sum of the squared prediction errors plus the squared length of the weight
-    vector times **λ** which controls how stiff the pole is. A larger **λ** means
-    a stiffer pole — stronger regularisation, smaller weights, and less wobble at
-    the cost of a slightly off-centre average position.
+    $$\text{MSE}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \theta)^2] = \text{Bias}(\hat{\theta})^2 + \text{Var}(\hat{\theta})$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-Similarly, **L1 regularization** (Lasso) corresponds to MAP with a **Laplace prior** $p(w_j) \propto \exp(-|w_j|/b)$.
-
-### Bias and Variance of Estimators
-
-An estimator $\hat{\theta}$ is a function of the data (itself a random variable). Its quality is measured by:
-
-**Bias** — how far the estimator is from the truth on average:
-
-$$\text{Bias}(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-An estimator is **unbiased** if $\text{Bias}(\hat{\theta}) = 0$.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Bias is whether your estimator leans in a consistent direction.
-    Picture stepping on a bathroom scale every morning. If it consistently reads 2 kg too heavy, the
-    scale is **biased** by +2 kg. The formula **Bias = E[θ̂] − θ** says: take the average of all your
-    readings over many days and subtract the true weight. A positive bias means the scale overestimates
-    on average; a negative bias means it underestimates. An unbiased scale is not always right — it can
-    be off by a lot on any single day — but its average reading matches the truth. Bias tells you whether
-    the scale leans, not whether any one reading is close.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Bias is your average aim error across many guesses.
-    Suppose you guess the weight of a pumpkin at a fair. If you always say 5 kg when it is really 4 kg,
-    your guess is **biased** by +1 kg. The formula for bias is simply your average guess minus the true
-    weight: positive means overestimate, negative means underestimate, zero means you are right on
-    average. An unbiased estimator is not necessarily correct every time — it just does not lean in any
-    direction over many tries. The variance formula then measures how much your guesses bounce around
-    from one pumpkin to the next, even when your average aim is perfect.
-
-**Variance** — how much the estimator bounces around from sample to sample:
-
-$$\text{Var}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \mathbb{E}[\hat{\theta}])^2]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-**Mean Squared Error** (bias-variance decomposition) combines both into one measure of total error:
-
-$$\text{MSE}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \theta)^2] = \text{Bias}(\hat{\theta})^2 + \text{Var}(\hat{\theta})$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Throw darts at a board. **Variance** measures how wide the cluster of
-    darts is — a tight cluster means low variance, a scattered spray means high
-    variance, regardless of where the bullseye is. **MSE** measures the average
-    squared distance from each dart to the bullseye, combining two problems:
-    off-centre aim (bias) and scattered throws (variance). The formula
-    **MSE = Bias² + Variance** says total error splits cleanly into these two
-    pieces. A biased archer who always hits the same spot off-centre can beat
-    an unbiased archer whose darts fly everywhere, because the squared bias
-    term may be small while the variance term is huge. This is why choosing an
-    estimator is not just about removing bias — sometimes accepting a little
-    bias in exchange for much lower variance gives a better overall result.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Total error splits cleanly into two separate problems: off-centre aim and scattered throws.
-    Picture shooting arrows at a target. **Bias** is how far your average arrow lands from the bullseye
-    — if every arrow lands left of centre, your aim is biased. **Variance** is how spread out your arrows
-    are — if they scatter all over, your aim is wobbly. The **Mean Squared Error** combines both into the
-    total distance from the bullseye. The formula **MSE = Bias² + Variance** says total error is the
-    square of how off-centre you are plus how much you wobble. A biased archer who always hits the same
-    off-centre spot can beat an unbiased archer whose arrows fly everywhere — which is why biased
-    estimators like Ridge can have lower total error.
-
-| Estimator | Bias | Variance |
-|---|---|---|
-| $\hat{\mu}_{\text{MLE}} = \bar{x}$ | 0 | $\sigma^2/n$ |
-| $\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum(x_i - \bar{x})^2$ | $-\sigma^2/n$ | $2\sigma^4/(n-1)$ |
-| Unbiased variance ($n-1$) | 0 | $2\sigma^4/(n-1)$ |
-
-**Examples**:
-- $\hat{\mu}_{\text{MLE}} = \bar{x}$ is unbiased: $\mathbb{E}[\bar{x}] = \mu$
-- $\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum(x_i - \bar{x})^2$ is biased: $\mathbb{E}[\hat{\sigma}^2_{\text{MLE}}] = \frac{n-1}{n}\sigma^2$
-- The unbiased version divides by $n-1$ (Bessel's correction)
-
-MLE estimators are **asymptotically unbiased** and **asymptotically efficient** (achieve the Cramér-Rao bound as $n \to \infty$).
-
-### Fisher Information and Cramér-Rao Bound
-
-The **Fisher information** quantifies how much information a single observation carries about $\theta$ — it's the curvature of the log-likelihood:
-
-$$\mathcal{I}(\theta) = \mathbb{E}\left[\left(\frac{\partial \log p(x \mid \theta)}{\partial \theta}\right)^2\right] = -\mathbb{E}\left[\frac{\partial^2 \log p(x \mid \theta)}{\partial \theta^2}\right]$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-For $n$ i.i.d. observations, the total Fisher information is $n\mathcal{I}(\theta)$. A sharply peaked log-likelihood means high Fisher information — the data strongly constrains $\theta$.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Fisher information is like the sharpness of a magnifying glass focused on
-    the true parameter. If the log-likelihood curve has a razor-sharp peak at
-    the true **θ**, even a tiny nudge away from **θ** causes a big drop in
-    likelihood — the data strongly tells you where **θ** must be. The formula
-    **I(θ) = E[(∂ log p / ∂θ)²]** measures this sharpness: it is the average
-    squared slope of the log-likelihood. Steep slopes mean high information.
-    A flat curve means the data barely distinguishes one **θ** from another,
-    so your estimate will wobble. The equivalent second-derivative form
-    **−E[∂² log p / ∂θ²]** measures curvature — a sharply curved peak also
-    indicates high information. More data multiplies the information by **n**,
-    making the peak even sharper and the estimate more precise.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    Think of Fisher information like the resolution of a magnifying glass.
-    A low-resolution lens blurs everything together — you cannot tell two nearby
-    specks apart. A high-resolution lens shows sharp detail. Fisher information
-    measures exactly that: how sharply the log-likelihood peaks around the true
-    parameter. If the peak is razor-sharp, even a tiny change in the parameter
-    causes a big change in the likelihood — you have lots of information and can
-    estimate very precisely. If the peak is a flat plateau, many different
-    parameter values are almost equally plausible, so your estimate wobbles. The
-    formula computes this sharpness as the average curvature of the log-likelihood:
-    more curvature = more information = tighter estimates.
-
-**Cramér-Rao Lower Bound** (CRLB): For any unbiased estimator $\hat{\theta}$, the minimum possible variance is bounded by the inverse Fisher information:
-
-$$\text{Var}(\hat{\theta}) \geq \frac{1}{n\mathcal{I}(\theta)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-This is a **fundamental limit**: no unbiased estimator can have variance below this bound. An estimator achieving the bound is called **efficient**.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    No unbiased estimator can beat a hard floor set by the data's information.
-    Picture a high-jump bar that can never be lowered below a certain height — no athlete, however
-    talented, can clear a lower bar. The Cramér-Rao bound is that bar for estimation: **Var(θ̂) ≥
-    1/(nI(θ))** says no unbiased estimator can have variance below one divided by the total Fisher
-    information **nI(θ)**. Fisher information grows with the number of observations **n** and with how
-    sharply the data constrains **θ**, so more and better data lowers the bar. An estimator that lands
-    exactly on the bar — like the sample mean for a bell curve — is **efficient** because it squeezes
-    every drop of information from the data.
-
-???+ eli5 "🧸 Explain Like I'm 5"
-    The bound is a limit on how precisely you can ever estimate, no matter your method.
-    Picture a high-jump competition where the bar starts low and keeps rising. The Cramér-Rao bound is
-    the lowest the bar can ever go — no matter how good you are, you cannot jump lower than this
-    minimum. The formula says: the variance of any fair estimator must be at least one divided by the
-    total Fisher information. Total Fisher information is how much the data tells you about what you are
-    measuring: more data means more information, which pushes the bar lower and lets you estimate more
-    precisely. An estimator that hits this bar exactly — the sample mean for a bell curve, for example
-    — is called "efficient" because it makes the best possible use of every data point.
-
-**For the Gaussian mean**: $\mathcal{I}(\mu) = 1/\sigma^2$, so $\text{Var}(\hat{\mu}) \geq \sigma^2/n$. The sample mean achieves this bound — it is the Minimum Variance Unbiased Estimator (MVUE). If $\sigma=2$ and $n=100$, the CRLB says $\text{Var}(\hat{\mu}) \geq 4/100 = 0.04$, and the sample mean achieves exactly $0.04$.
+    | Estimator | Bias | Variance |
+    |---|---|---|
+    | $\hat{\mu}_{\text{MLE}} = \bar{x}$ | 0 | $\sigma^2/n$ |
+    | $\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum(x_i - \bar{x})^2$ | $-\sigma^2/n$ | $2\sigma^4/(n-1)$ |
+    | Unbiased variance ($n-1$) | 0 | $2\sigma^4/(n-1)$ |
+
+    **Examples**:
+    - $\hat{\mu}_{\text{MLE}} = \bar{x}$ is unbiased: $\mathbb{E}[\bar{x}] = \mu$
+    - $\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum(x_i - \bar{x})^2$ is biased: $\mathbb{E}[\hat{\sigma}^2_{\text{MLE}}] = \frac{n-1}{n}\sigma^2$
+    - The unbiased version divides by $n-1$ (Bessel's correction)
+
+    MLE estimators are **asymptotically unbiased** and **asymptotically efficient** (achieve the Cramér-Rao bound as $n \to \infty$).
+
+    ### Fisher Information and Cramér-Rao Bound
+
+    The **Fisher information** quantifies how much information a single observation carries about $\theta$ — it's the curvature of the log-likelihood:
+
+    $$\mathcal{I}(\theta) = \mathbb{E}\left[\left(\frac{\partial \log p(x \mid \theta)}{\partial \theta}\right)^2\right] = -\mathbb{E}\left[\frac{\partial^2 \log p(x \mid \theta)}{\partial \theta^2}\right]$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    For $n$ i.i.d. observations, the total Fisher information is $n\mathcal{I}(\theta)$. A sharply peaked log-likelihood means high Fisher information — the data strongly constrains $\theta$.
+
+    **Cramér-Rao Lower Bound** (CRLB): For any unbiased estimator $\hat{\theta}$, the minimum possible variance is bounded by the inverse Fisher information:
+
+    $$\text{Var}(\hat{\theta}) \geq \frac{1}{n\mathcal{I}(\theta)}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    This is a **fundamental limit**: no unbiased estimator can have variance below this bound. An estimator achieving the bound is called **efficient**.
+
+    **For the Gaussian mean**: $\mathcal{I}(\mu) = 1/\sigma^2$, so $\text{Var}(\hat{\mu}) \geq \sigma^2/n$. The sample mean achieves this bound — it is the Minimum Variance Unbiased Estimator (MVUE). If $\sigma=2$ and $n=100$, the CRLB says $\text{Var}(\hat{\mu}) \geq 4/100 = 0.04$, and the sample mean achieves exactly $0.04$.
 
 ## Visual Explanation
 
@@ -469,7 +471,6 @@ import matplotlib.pyplot as plt
 from scipy import stats, optimize
 from typing import Tuple, Callable
 
-
 def mle_gaussian(data: np.ndarray) -> Tuple[float, float]:
     """Compute MLE estimates for Gaussian parameters.
 
@@ -484,16 +485,13 @@ def mle_gaussian(data: np.ndarray) -> Tuple[float, float]:
     sigma2_mle = np.var(data, ddof=0)  # biased: divides by n
     return mu_mle, sigma2_mle
 
-
 def mle_bernoulli(data: np.ndarray) -> float:
     """Compute MLE for Bernoulli parameter p."""
     return np.mean(data)
 
-
 def mle_poisson(data: np.ndarray) -> float:
     """Compute MLE for Poisson rate λ."""
     return np.mean(data)
-
 
 def map_gaussian_prior(
     X: np.ndarray,
@@ -515,7 +513,6 @@ def map_gaussian_prior(
     d = X.shape[1]
     # Closed-form: w = (X^T X + λI)^{-1} X^T y
     return np.linalg.solve(X.T @ X + lambda_reg * np.eye(d), X.T @ y)
-
 
 def compare_mle_map_linear_regression():
     """Visualize MLE vs MAP (Ridge) regression on ill-conditioned data."""
@@ -561,7 +558,6 @@ def compare_mle_map_linear_regression():
     plt.savefig("mle_vs_map.png", dpi=150)
     plt.show()
 
-
 def fisher_information_gaussian(n_samples: int = 1000) -> None:
     """Demonstrate Fisher information and CRLB for Gaussian mean."""
     np.random.seed(42)
@@ -598,7 +594,6 @@ def fisher_information_gaussian(n_samples: int = 1000) -> None:
     for n, emp, crlb in zip(sample_sizes, empirical_vars, crlb_values):
         print(f"  n={n:>3d}: {emp/crlb:.4f}")
 
-
 def bias_variance_simulation():
     """Demonstrate bias-variance tradeoff for Gaussian variance estimators."""
     np.random.seed(42)
@@ -622,7 +617,6 @@ def bias_variance_simulation():
           f"(bias = {np.mean(unbiased_vars) - true_sigma2:.4f})")
     print(f"Biased MSE:   {np.mean([(v - true_sigma2)**2 for v in biased_vars]):.4f}")
     print(f"Unbiased MSE: {np.mean([(v - true_sigma2)**2 for v in unbiased_vars]):.4f}")
-
 
 if __name__ == "__main__":
     # MLE demos

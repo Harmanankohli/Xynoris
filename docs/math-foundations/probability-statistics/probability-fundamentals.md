@@ -12,160 +12,162 @@ last_reviewed: 2026-07
 
 Probability theory is the mathematical language for reasoning about uncertainty — and it's the only consistent one (de Finetti's coherence theorem proves that any other system is exploitable). Three Kolmogorov axioms — non-negativity, normalization, countable additivity — generate everything else: conditional probability, Bayes' theorem, and the chain rule. Bayes' theorem itself is just a rearrangement of the definition of conditional probability, but it's the engine behind Bayesian inference, $p$-values, and most of ML.
 
-## Intuition
+## Foundational Intuition & Formal Theory
 
-!!! tip "Think of Probability as a Consistent Betting System"
-    Imagine you're placing bets on uncertain events. The axioms of probability are simply the rules that prevent a clever adversary from constructing a "Dutch book" — a series of bets that guarantees you lose money no matter what happens. Any assignment of probabilities that violates these rules is *incoherent*: you're leaving money on the table. This perspective (de Finetti's coherence theorem) shows that probability isn't just a mathematical formalism — it's the *only* consistent way to reason about uncertainty.
+=== "Intuition"
 
-## How It Works
+    !!! tip "Think of Probability as a Consistent Betting System"
+        Imagine you're placing bets on uncertain events. The axioms of probability are simply the rules that prevent a clever adversary from constructing a "Dutch book" — a series of bets that guarantees you lose money no matter what happens. Any assignment of probabilities that violates these rules is *incoherent*: you're leaving money on the table. This perspective (de Finetti's coherence theorem) shows that probability isn't just a mathematical formalism — it's the *only* consistent way to reason about uncertainty.
 
-### Axioms and Sample Spaces
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Probability is just a rulebook that stops you from making contradictory bets.
+        The first rule bans negative chances: you can never be "−10% sure" something happens.
+        The second says something always happens — the chance of *any* outcome is 100%.
+        The third is the useful one: if events cannot overlap (you can't roll a 3 *and* a 5 on one die),
+        the total chance that any of them occurs is simply the sum of their separate chances.
+        The formula **P(∪Aᵢ) = Σ P(Aᵢ)** captures that: the chance of any one of several
+        non-overlapping events equals the sum of their chances. When events *do* overlap, the simple sum
+        double-counts the shared part, so the inclusion-exclusion rule **P(A ∪ B) = P(A) + P(B) −
+        P(A ∩ B)** subtracts it back out once. These three rules generate every probability formula used in ML.
 
-A **sample space** $\Omega$ is the set of all possible outcomes of a random experiment. An **event** $A$ is a subset of $\Omega$ ($A \subseteq \Omega$). A **probability measure** $P$ is a function $P: \mathcal{F} \to [0, 1]$ defined on a $\sigma$-algebra $\mathcal{F}$ of events, satisfying Kolmogorov's axioms:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **P(A|B) = P(A∩B) / P(B)** says: "zoom into the world where B has already happened."
+        Imagine the full probability space as a big square. **A** and **B** are two overlapping regions
+        inside it. **P(A∩B)** is the shared overlap — the outcomes where both **A** and **B** occur.
+        **P(B)** is the total area of **B**. Conditional probability **P(A|B)** rescales: it throws
+        away everything outside **B**, then asks what fraction of the remaining **B**-region is also
+        inside **A**. Dividing by **P(B)** is the rescaling step that makes the conditional probability
+        still sum to 1. If **B** and **A** are independent — knowing **B** tells you nothing about
+        **A** — then **P(A∩B) = P(A)·P(B)**, the overlap is exactly proportional, and
+        **P(A|B) = P(A)**: conditioning changes nothing.
 
-1. **Non-negativity**: $P(A) \geq 0$ for all $A \in \mathcal{F}$
-2. **Normalization**: $P(\Omega) = 1$
-3. **Countable additivity**: For disjoint events $A_1, A_2, \ldots$ (i.e., $A_i \cap A_j = \emptyset$ for $i \neq j$):
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Bayes' theorem is just two ways of writing the same overlap, set equal to each other.
+        **P(A|B) = P(A∩B)/P(B)** and **P(B|A) = P(A∩B)/P(A)** both express the overlap **P(A∩B)**
+        — just renormalized by different denominators. Solve both for **P(A∩B)** and equate them:
+        **P(A|B)·P(B) = P(B|A)·P(A)**. Divide through by **P(B)** and you have Bayes' theorem:
+        **P(A|B) = P(B|A)·P(A)/P(B)**. In ML terms: you know **P(D|θ)** (the likelihood —
+        how probable the data is for a given parameter value) and **P(θ)** (the prior — your starting
+        belief). Bayes gives you **P(θ|D)** (the posterior — your updated belief after seeing the data)
+        by flipping the conditioning. The denominator **P(D)** is just the total probability of the
+        observed data, summed over all possible **θ** — a normalizing constant that makes the posterior
+        integrate to 1.
 
-$$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **P(A) = Σᵢ P(A|Bᵢ)·P(Bᵢ)** says: figure out the overall chance of **A** by imagining all
+        the different routes it can happen through. The **Bᵢ** are the possible "scenarios" — they
+        cover every possibility (they partition the world) and don't overlap. For each scenario **Bᵢ**,
+        ask "if I'm in scenario **Bᵢ**, how likely is **A**?" that's **P(A|Bᵢ)**. Then weight each
+        answer by **P(Bᵢ)** — how likely that scenario is — and sum. In the continuous version
+        **p(x) = ∫ p(x,y) dy**, the same idea applies: summing over every possible value of the
+        hidden variable **y** — integrating it out — leaves just the probability of **x** alone. This
+        "summing out" is called **marginalization**, and the integral appears as the denominator **P(D)**
+        in Bayes' theorem. The reason Bayesian inference is hard is that this integral is usually
+        intractable in high dimensions — which is why we need MCMC and variational inference.
 
-Axiom 3 is the workhorse: the probability of a union of non-overlapping events is just the sum of their individual probabilities. Suppose events $A_1$, $A_2$, $A_3$ are disjoint with $P(A_1) = 0.2$, $P(A_2) = 0.3$, $P(A_3) = 0.1$. Then $P(A_1 \cup A_2 \cup A_3) = 0.2 + 0.3 + 0.1 = 0.6$.
+=== "Formal"
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Probability is just a rulebook that stops you from making contradictory bets.
-    The first rule bans negative chances: you can never be "−10% sure" something happens.
-    The second says something always happens — the chance of *any* outcome is 100%.
-    The third is the useful one: if events cannot overlap (you can't roll a 3 *and* a 5 on one die),
-    the total chance that any of them occurs is simply the sum of their separate chances.
-    The formula **P(∪Aᵢ) = Σ P(Aᵢ)** captures that: the chance of any one of several
-    non-overlapping events equals the sum of their chances. When events *do* overlap, the simple sum
-    double-counts the shared part, so the inclusion-exclusion rule **P(A ∪ B) = P(A) + P(B) −
-    P(A ∩ B)** subtracts it back out once. These three rules generate every probability formula used in ML.
+    ### Axioms and Sample Spaces
 
-From these axioms, key properties follow immediately:
+    A **sample space** $\Omega$ is the set of all possible outcomes of a random experiment. An **event** $A$ is a subset of $\Omega$ ($A \subseteq \Omega$). A **probability measure** $P$ is a function $P: \mathcal{F} \to [0, 1]$ defined on a $\sigma$-algebra $\mathcal{F}$ of events, satisfying Kolmogorov's axioms:
 
-- $P(\emptyset) = 0$
-- $P(A^c) = 1 - P(A)$ (complement rule)
-- $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ (inclusion-exclusion)
-- If $A \subseteq B$ then $P(A) \leq P(B)$ (monotonicity)
+    1. **Non-negativity**: $P(A) \geq 0$ for all $A \in \mathcal{F}$
+    2. **Normalization**: $P(\Omega) = 1$
+    3. **Countable additivity**: For disjoint events $A_1, A_2, \ldots$ (i.e., $A_i \cap A_j = \emptyset$ for $i \neq j$):
 
-### Conditional Probability and Independence
+    $$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-The **conditional probability** of $A$ given $B$ quantifies how observing $B$ changes your belief about $A$:
+    Axiom 3 is the workhorse: the probability of a union of non-overlapping events is just the sum of their individual probabilities. Suppose events $A_1$, $A_2$, $A_3$ are disjoint with $P(A_1) = 0.2$, $P(A_2) = 0.3$, $P(A_3) = 0.1$. Then $P(A_1 \cup A_2 \cup A_3) = 0.2 + 0.3 + 0.1 = 0.6$.
 
-$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    From these axioms, key properties follow immediately:
 
-Read this as: the probability of $A$ given known $B$ is the overlap between $A$ and $B$, renormalized by the probability of $B$. Two events are **independent** iff knowing one doesn't affect the probability of the other:
+    - $P(\emptyset) = 0$
+    - $P(A^c) = 1 - P(A)$ (complement rule)
+    - $P(A \cup B) = P(A) + P(B) - P(A \cap B)$ (inclusion-exclusion)
+    - If $A \subseteq B$ then $P(A) \leq P(B)$ (monotonicity)
 
-$$P(A \cap B) = P(A) \cdot P(B)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ### Conditional Probability and Independence
 
-If $P(A) = 0.3$ and $P(B) = 0.4$, independence implies $P(A \cap B) = 0.12$. Equivalently, $A$ and $B$ are independent iff $P(A \mid B) = P(A)$. **Conditional independence** extends this: $A$ and $B$ are conditionally independent given $C$ iff $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$, written $A \perp\!\!\!\perp B \mid C$.
+    The **conditional probability** of $A$ given $B$ quantifies how observing $B$ changes your belief about $A$:
 
-!!! warning "Independence Does Not Imply Conditional Independence (and Vice Versa)"
-    Marginal independence can be destroyed by conditioning, and conditional independence does not imply marginal independence. For example, if $X, Y$ are independent fair coin flips and $Z = X \oplus Y$ (XOR), then $X \perp\!\!\!\perp Y$ but $X \not\!\!{\perp\!\!\!\perp} Y \mid Z$.
+    $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **P(A|B) = P(A∩B) / P(B)** says: "zoom into the world where B has already happened."
-    Imagine the full probability space as a big square. **A** and **B** are two overlapping regions
-    inside it. **P(A∩B)** is the shared overlap — the outcomes where both **A** and **B** occur.
-    **P(B)** is the total area of **B**. Conditional probability **P(A|B)** rescales: it throws
-    away everything outside **B**, then asks what fraction of the remaining **B**-region is also
-    inside **A**. Dividing by **P(B)** is the rescaling step that makes the conditional probability
-    still sum to 1. If **B** and **A** are independent — knowing **B** tells you nothing about
-    **A** — then **P(A∩B) = P(A)·P(B)**, the overlap is exactly proportional, and
-    **P(A|B) = P(A)**: conditioning changes nothing.
+    Read this as: the probability of $A$ given known $B$ is the overlap between $A$ and $B$, renormalized by the probability of $B$. Two events are **independent** iff knowing one doesn't affect the probability of the other:
 
-### Bayes' Theorem
+    $$P(A \cap B) = P(A) \cdot P(B)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-**Derivation from first principles.** Starting from the definition of conditional probability:
+    If $P(A) = 0.3$ and $P(B) = 0.4$, independence implies $P(A \cap B) = 0.12$. Equivalently, $A$ and $B$ are independent iff $P(A \mid B) = P(A)$. **Conditional independence** extends this: $A$ and $B$ are conditionally independent given $C$ iff $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$, written $A \perp\!\!\!\perp B \mid C$.
 
-$$P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad \text{and} \quad P(B \mid A) = \frac{P(A \cap B)}{P(A)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    !!! warning "Independence Does Not Imply Conditional Independence (and Vice Versa)"
+        Marginal independence can be destroyed by conditioning, and conditional independence does not imply marginal independence. For example, if $X, Y$ are independent fair coin flips and $Z = X \oplus Y$ (XOR), then $X \perp\!\!\!\perp Y$ but $X \not\!\!{\perp\!\!\!\perp} Y \mid Z$.
 
-Equating the two expressions for $P(A \cap B)$:
+    ### Bayes' Theorem
 
-$$P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **Derivation from first principles.** Starting from the definition of conditional probability:
 
-Solving for $P(A \mid B)$ gives Bayes' theorem — the formula that lets you reverse conditional probabilities:
+    $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad \text{and} \quad P(B \mid A) = \frac{P(A \cap B)}{P(A)}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$\boxed{P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    Equating the two expressions for $P(A \cap B)$:
 
-In the Bayesian context, we relabel:
-- **Prior** $P(\theta)$: belief about $\theta$ before observing data
-- **Likelihood** $P(D \mid \theta)$: probability of data given parameter
-- **Posterior** $P(\theta \mid D)$: updated belief after observing data
-- **Evidence** $P(D)$: marginal likelihood (normalizing constant)
+    $$P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    Solving for $P(A \mid B)$ gives Bayes' theorem — the formula that lets you reverse conditional probabilities:
 
-The posterior is proportional to likelihood times prior. The denominator normalizes — it's the probability of the data averaged over all possible parameter values.
+    $$\boxed{P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Bayes' theorem is just two ways of writing the same overlap, set equal to each other.
-    **P(A|B) = P(A∩B)/P(B)** and **P(B|A) = P(A∩B)/P(A)** both express the overlap **P(A∩B)**
-    — just renormalized by different denominators. Solve both for **P(A∩B)** and equate them:
-    **P(A|B)·P(B) = P(B|A)·P(A)**. Divide through by **P(B)** and you have Bayes' theorem:
-    **P(A|B) = P(B|A)·P(A)/P(B)**. In ML terms: you know **P(D|θ)** (the likelihood —
-    how probable the data is for a given parameter value) and **P(θ)** (the prior — your starting
-    belief). Bayes gives you **P(θ|D)** (the posterior — your updated belief after seeing the data)
-    by flipping the conditioning. The denominator **P(D)** is just the total probability of the
-    observed data, summed over all possible **θ** — a normalizing constant that makes the posterior
-    integrate to 1.
+    In the Bayesian context, we relabel:
+    - **Prior** $P(\theta)$: belief about $\theta$ before observing data
+    - **Likelihood** $P(D \mid \theta)$: probability of data given parameter
+    - **Posterior** $P(\theta \mid D)$: updated belief after observing data
+    - **Evidence** $P(D)$: marginal likelihood (normalizing constant)
 
-### Law of Total Probability and Marginalization
+    $$P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive), the total probability of $A$ is a weighted average over all possible scenarios:
+    The posterior is proportional to likelihood times prior. The denominator normalizes — it's the probability of the data averaged over all possible parameter values.
 
-$$P(A) = \sum_{i=1}^{n} P(A \mid B_i) \, P(B_i)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ### Law of Total Probability and Marginalization
 
-For a concrete example: 60% of users are on mobile ($B_1$) with click rate 5%, 40% on desktop ($B_2$) with click rate 10%. The overall click rate is $0.6 \times 0.05 + 0.4 \times 0.10 = 0.07$.
+    If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive), the total probability of $A$ is a weighted average over all possible scenarios:
 
-For continuous variables, marginalization integrates out nuisance variables:
+    $$P(A) = \sum_{i=1}^{n} P(A \mid B_i) \, P(B_i)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$p(x) = \int p(x, y) \, dy = \int p(x \mid y) \, p(y) \, dy$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    For a concrete example: 60% of users are on mobile ($B_1$) with click rate 5%, 40% on desktop ($B_2$) with click rate 10%. The overall click rate is $0.6 \times 0.05 + 0.4 \times 0.10 = 0.07$.
 
-This is the denominator in Bayes' theorem and is often the hardest quantity to compute.
+    For continuous variables, marginalization integrates out nuisance variables:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **P(A) = Σᵢ P(A|Bᵢ)·P(Bᵢ)** says: figure out the overall chance of **A** by imagining all
-    the different routes it can happen through. The **Bᵢ** are the possible "scenarios" — they
-    cover every possibility (they partition the world) and don't overlap. For each scenario **Bᵢ**,
-    ask "if I'm in scenario **Bᵢ**, how likely is **A**?" that's **P(A|Bᵢ)**. Then weight each
-    answer by **P(Bᵢ)** — how likely that scenario is — and sum. In the continuous version
-    **p(x) = ∫ p(x,y) dy**, the same idea applies: summing over every possible value of the
-    hidden variable **y** — integrating it out — leaves just the probability of **x** alone. This
-    "summing out" is called **marginalization**, and the integral appears as the denominator **P(D)**
-    in Bayes' theorem. The reason Bayesian inference is hard is that this integral is usually
-    intractable in high dimensions — which is why we need MCMC and variational inference.
+    $$p(x) = \int p(x, y) \, dy = \int p(x \mid y) \, p(y) \, dy$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-### Joint, Marginal, and Conditional Distributions
+    This is the denominator in Bayes' theorem and is often the hardest quantity to compute.
 
-The **joint distribution** $P(X, Y)$ fully describes the relationship between two random variables. From it, everything else derives:
+    ### Joint, Marginal, and Conditional Distributions
 
-**Marginal** (recover single-variable behavior by summing out the other variable):
+    The **joint distribution** $P(X, Y)$ fully describes the relationship between two random variables. From it, everything else derives:
 
-$$P(X = x) = \sum_{y} P(X = x, Y = y)$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **Marginal** (recover single-variable behavior by summing out the other variable):
 
-**Conditional** (how one variable constrains the other — renormalize the joint):
+    $$P(X = x) = \sum_{y} P(X = x, Y = y)$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$P(X = x \mid Y = y) = \frac{P(X = x, Y = y)}{P(Y = y)}$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **Conditional** (how one variable constrains the other — renormalize the joint):
 
-**Chain rule** (decompose joints recursively — no independence assumptions needed):
+    $$P(X = x \mid Y = y) = \frac{P(X = x, Y = y)}{P(Y = y)}$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-$$P(X_1, X_2, \ldots, X_n) = P(X_1) \prod_{i=2}^{n} P(X_i \mid X_1, \ldots, X_{i-1})$$
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+    **Chain rule** (decompose joints recursively — no independence assumptions needed):
 
-This factorization is the foundation of probabilistic graphical models. For three variables, $P(X, Y, Z) = P(X) P(Y|X) P(Z|X,Y)$. You always factor in a causal or information-theoretically meaningful order.
+    $$P(X_1, X_2, \ldots, X_n) = P(X_1) \prod_{i=2}^{n} P(X_i \mid X_1, \ldots, X_{i-1})$$
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    This factorization is the foundation of probabilistic graphical models. For three variables, $P(X, Y, Z) = P(X) P(Y|X) P(Z|X,Y)$. You always factor in a causal or information-theoretically meaningful order.
 
 ## Visual Explanation
 
@@ -221,7 +223,6 @@ import matplotlib.pyplot as plt
 from scipy import stats
 from typing import Dict, List, Tuple
 
-
 def bayes_theorem_discrete(
     prior: Dict[str, float],
     likelihood: Dict[str, Dict[str, float]],
@@ -250,7 +251,6 @@ def bayes_theorem_discrete(
 
     return posterior
 
-
 def medical_diagnosis_example():
     """Worked example: disease screening with Bayes' theorem."""
     # Disease prevalence: 1% prior
@@ -266,7 +266,6 @@ def medical_diagnosis_example():
     print("P(Disease | Positive Test) =", f"{posterior['disease']:.4f}")
     # ≈ 0.1610 — surprisingly low despite 95% sensitivity!
     return posterior
-
 
 def visualize_bayesian_updating(
     successes: int = 7,
@@ -309,7 +308,6 @@ def visualize_bayesian_updating(
     plt.savefig("bayesian_updating.png", dpi=150)
     plt.show()
 
-
 def joint_marginal_conditional_demo():
     """Demonstrate joint → marginal → conditional extraction."""
     # Joint distribution P(X, Y) for two discrete variables
@@ -337,7 +335,6 @@ def joint_marginal_conditional_demo():
     print("Sum check P(X|Y=1):", conditional_x_given_y1.sum())
 
     return joint, marginal_x, marginal_y, conditional_x_given_y1
-
 
 if __name__ == "__main__":
     medical_diagnosis_example()

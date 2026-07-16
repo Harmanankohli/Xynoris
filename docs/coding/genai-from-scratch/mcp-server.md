@@ -76,316 +76,331 @@ where $n$ = message size in bytes, $T$ = number of registered tools, $M$ = numbe
 !!! warning "Blocking I/O"
     Our implementation reads from stdin line-by-line, which blocks until input arrives. This is correct for stdio transport but would be wrong for a network-based server. Production MCP servers use async I/O (asyncio, uvloop) to handle concurrent clients.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import sys
-import json
-from typing import Any, Callable
-
-
-# --- JSON-RPC 2.0 Message Types ---
-
-class JsonRpcRequest:
-    """A JSON-RPC 2.0 request: has id + method, expects a response."""
-
-    def __init__(self, id: int | str, method: str, params: dict | None = None):
-        self.id = id
-        self.method = method
-        self.params = params or {}
-
-    def to_response(self, result: Any) -> dict:
-        return {"jsonrpc": "2.0", "id": self.id, "result": result}
-
-    def to_error(self, code: int, message: str, data: Any = None) -> dict:
-        error = {"code": code, "message": message}
-        if data is not None:
-            error["data"] = data
-        return {"jsonrpc": "2.0", "id": self.id, "error": error}
-
-
-class JsonRpcNotification:
-    """A JSON-RPC 2.0 notification: has method but no id, no response expected."""
-
-    def __init__(self, method: str, params: dict | None = None):
-        self.method = method
-        self.params = params or {}
-
-
-# --- Error Codes (JSON-RPC 2.0 standard + MCP extension) ---
-
-ERROR_METHOD_NOT_FOUND = -32601
-ERROR_INVALID_PARAMS = -32602
-ERROR_INTERNAL = -32603
-ERROR_TOOL_EXECUTION = -32000
-
-
-# --- MCP Server ---
-
-class MCPServer:
-    """
-    Minimal MCP server over stdio transport.
-
-    Supports:
-    - initialize / initialized handshake
-    - tools/list for tool discovery
-    - tools/call for tool execution
-    """
-
-    def __init__(self, name: str = "mcp-from-scratch", version: str = "0.1.0"):
-        self.name = name
-        self.version = version
-        self.tools: dict[str, dict] = {}        # name -> {description, inputSchema, fn}
-        self._initialized = False
-
-    # --- Tool Registration ---
-
-    def tool(self, name: str, description: str, input_schema: dict):
-        """Decorator to register a tool with name, description, and JSON Schema."""
-        def decorator(fn: Callable):
-            self.tools[name] = {
-                "description": description,
-                "inputSchema": input_schema,
-                "fn": fn,
-            }
-            return fn
-        return decorator
-
-    # --- Message Parsing ---
-
-    def parse_message(self, raw: str) -> JsonRpcRequest | JsonRpcNotification:
+    ```python
+    import sys
+    import json
+    from typing import Any, Callable
+    
+    
+    # --- JSON-RPC 2.0 Message Types ---
+    
+    class JsonRpcRequest:
+        """A JSON-RPC 2.0 request: has id + method, expects a response."""
+    
+        def __init__(self, id: int | str, method: str, params: dict | None = None):
+            self.id = id
+            self.method = method
+            self.params = params or {}
+    
+        def to_response(self, result: Any) -> dict:
+            return {"jsonrpc": "2.0", "id": self.id, "result": result}
+    
+        def to_error(self, code: int, message: str, data: Any = None) -> dict:
+            error = {"code": code, "message": message}
+            if data is not None:
+                error["data"] = data
+            return {"jsonrpc": "2.0", "id": self.id, "error": error}
+    
+    
+    class JsonRpcNotification:
+        """A JSON-RPC 2.0 notification: has method but no id, no response expected."""
+    
+        def __init__(self, method: str, params: dict | None = None):
+            self.method = method
+            self.params = params or {}
+    
+    
+    # --- Error Codes (JSON-RPC 2.0 standard + MCP extension) ---
+    
+    ERROR_METHOD_NOT_FOUND = -32601
+    ERROR_INVALID_PARAMS = -32602
+    ERROR_INTERNAL = -32603
+    ERROR_TOOL_EXECUTION = -32000
+    
+    
+    # --- MCP Server ---
+    
+    class MCPServer:
         """
-        Parse a raw JSON string into a Request or Notification.
-
-        A request has an 'id' field; a notification does not.
+        Minimal MCP server over stdio transport.
+    
+        Supports:
+        - initialize / initialized handshake
+        - tools/list for tool discovery
+        - tools/call for tool execution
         """
-        data = json.loads(raw)
-        method = data.get("method")
-        if not method:
-            raise ValueError("Missing 'method' field in JSON-RPC message")
-
-        params = data.get("params")
-
-        if "id" in data:
-            return JsonRpcRequest(id=data["id"], method=method, params=params)
-        else:
-            return JsonRpcNotification(method=method, params=params)
-
-    # --- Message Handling ---
-
-    def handle_request(self, req: JsonRpcRequest) -> dict:
-        """Dispatch a JSON-RPC request to the appropriate handler."""
-        handlers = {
-            "initialize": self._handle_initialize,
-            "tools/list": self._handle_tools_list,
-            "tools/call": self._handle_tools_call,
-        }
-
-        handler = handlers.get(req.method)
-        if handler is None:
-            return req.to_error(
-                ERROR_METHOD_NOT_FOUND,
-                f"Method not found: {req.method}",
-            )
-
-        try:
-            return handler(req)
-        except Exception as e:
-            return req.to_error(ERROR_INTERNAL, f"Internal error: {e}")
-
-    def handle_notification(self, notif: JsonRpcNotification) -> None:
-        """Handle a JSON-RPC notification (no response)."""
-        if notif.method == "initialized":
-            self._initialized = True
-        # Unknown notifications are silently ignored per the spec
-
-    # --- Protocol Handlers ---
-
-    def _handle_initialize(self, req: JsonRpcRequest) -> dict:
-        """Respond to the initialize request with server capabilities."""
-        result = {
-            "protocolVersion": "2024-11-05",
-            "capabilities": {
-                "tools": {},
-            },
-            "serverInfo": {
-                "name": self.name,
-                "version": self.version,
-            },
-        }
-        return req.to_response(result)
-
-    def _handle_tools_list(self, req: JsonRpcRequest) -> dict:
-        """Return the list of all registered tools."""
-        tool_list = []
-        for name, tool_def in self.tools.items():
-            tool_list.append({
-                "name": name,
-                "description": tool_def["description"],
-                "inputSchema": tool_def["inputSchema"],
-            })
-        return req.to_response({"tools": tool_list})
-
-    def _handle_tools_call(self, req: JsonRpcRequest) -> dict:
-        """Execute a tool by name with the given arguments."""
-        params = req.params
-
-        tool_name = params.get("name")
-        if not tool_name:
-            return req.to_error(
-                ERROR_INVALID_PARAMS,
-                "Missing required parameter: 'name'",
-            )
-
-        if tool_name not in self.tools:
-            return req.to_error(
-                ERROR_INVALID_PARAMS,
-                f"Unknown tool: {tool_name}",
-            )
-
-        arguments = params.get("arguments", {})
-        if not isinstance(arguments, dict):
-            return req.to_error(
-                ERROR_INVALID_PARAMS,
-                "'arguments' must be an object",
-            )
-
-        tool_fn = self.tools[tool_name]["fn"]
-
-        try:
-            result = tool_fn(**arguments)
-        except TypeError as e:
-            return req.to_error(
-                ERROR_INVALID_PARAMS,
-                f"Invalid arguments for tool '{tool_name}': {e}",
-            )
-        except Exception as e:
-            return req.to_error(
-                ERROR_TOOL_EXECUTION,
-                f"Tool '{tool_name}' execution failed: {e}",
-            )
-
-        return req.to_response({
-            "content": [{"type": "text", "text": str(result)}],
-        })
-
-    # --- Main Loop ---
-
-    def run(self):
-        """
-        Read JSON-RPC messages from stdin, dispatch, write responses to stdout.
-
-        Each message is a single line of JSON (newline-delimited).
-        """
-        for line in sys.stdin:
-            line = line.strip()
-            if not line:
-                continue
-
-            try:
-                message = self.parse_message(line)
-            except (json.JSONDecodeError, ValueError) as e:
-                error_resp = {
-                    "jsonrpc": "2.0",
-                    "id": None,
-                    "error": {"code": -32700, "message": f"Parse error: {e}"},
+    
+        def __init__(self, name: str = "mcp-from-scratch", version: str = "0.1.0"):
+            self.name = name
+            self.version = version
+            self.tools: dict[str, dict] = {}        # name -> {description, inputSchema, fn}
+            self._initialized = False
+    
+        # --- Tool Registration ---
+    
+        def tool(self, name: str, description: str, input_schema: dict):
+            """Decorator to register a tool with name, description, and JSON Schema."""
+            def decorator(fn: Callable):
+                self.tools[name] = {
+                    "description": description,
+                    "inputSchema": input_schema,
+                    "fn": fn,
                 }
-                self._send(error_resp)
-                continue
-
-            if isinstance(message, JsonRpcNotification):
-                self.handle_notification(message)
+                return fn
+            return decorator
+    
+        # --- Message Parsing ---
+    
+        def parse_message(self, raw: str) -> JsonRpcRequest | JsonRpcNotification:
+            """
+            Parse a raw JSON string into a Request or Notification.
+    
+            A request has an 'id' field; a notification does not.
+            """
+            data = json.loads(raw)
+            method = data.get("method")
+            if not method:
+                raise ValueError("Missing 'method' field in JSON-RPC message")
+    
+            params = data.get("params")
+    
+            if "id" in data:
+                return JsonRpcRequest(id=data["id"], method=method, params=params)
             else:
-                response = self.handle_request(message)
-                self._send(response)
-
-    def _send(self, message: dict):
-        """Write a JSON message to stdout as a single line and flush."""
-        sys.stdout.write(json.dumps(message) + "\n")
-        sys.stdout.flush()
-
-
-# --- Demo Server ---
-
-server = MCPServer()
-
-
-@server.tool(
-    name="add",
-    description="Add two numbers together",
-    input_schema={
-        "type": "object",
-        "properties": {
-            "a": {"type": "number", "description": "First number"},
-            "b": {"type": "number", "description": "Second number"},
+                return JsonRpcNotification(method=method, params=params)
+    
+        # --- Message Handling ---
+    
+        def handle_request(self, req: JsonRpcRequest) -> dict:
+            """Dispatch a JSON-RPC request to the appropriate handler."""
+            handlers = {
+                "initialize": self._handle_initialize,
+                "tools/list": self._handle_tools_list,
+                "tools/call": self._handle_tools_call,
+            }
+    
+            handler = handlers.get(req.method)
+            if handler is None:
+                return req.to_error(
+                    ERROR_METHOD_NOT_FOUND,
+                    f"Method not found: {req.method}",
+                )
+    
+            try:
+                return handler(req)
+            except Exception as e:
+                return req.to_error(ERROR_INTERNAL, f"Internal error: {e}")
+    
+        def handle_notification(self, notif: JsonRpcNotification) -> None:
+            """Handle a JSON-RPC notification (no response)."""
+            if notif.method == "initialized":
+                self._initialized = True
+            # Unknown notifications are silently ignored per the spec
+    
+        # --- Protocol Handlers ---
+    
+        def _handle_initialize(self, req: JsonRpcRequest) -> dict:
+            """Respond to the initialize request with server capabilities."""
+            result = {
+                "protocolVersion": "2024-11-05",
+                "capabilities": {
+                    "tools": {},
+                },
+                "serverInfo": {
+                    "name": self.name,
+                    "version": self.version,
+                },
+            }
+            return req.to_response(result)
+    
+        def _handle_tools_list(self, req: JsonRpcRequest) -> dict:
+            """Return the list of all registered tools."""
+            tool_list = []
+            for name, tool_def in self.tools.items():
+                tool_list.append({
+                    "name": name,
+                    "description": tool_def["description"],
+                    "inputSchema": tool_def["inputSchema"],
+                })
+            return req.to_response({"tools": tool_list})
+    
+        def _handle_tools_call(self, req: JsonRpcRequest) -> dict:
+            """Execute a tool by name with the given arguments."""
+            params = req.params
+    
+            tool_name = params.get("name")
+            if not tool_name:
+                return req.to_error(
+                    ERROR_INVALID_PARAMS,
+                    "Missing required parameter: 'name'",
+                )
+    
+            if tool_name not in self.tools:
+                return req.to_error(
+                    ERROR_INVALID_PARAMS,
+                    f"Unknown tool: {tool_name}",
+                )
+    
+            arguments = params.get("arguments", {})
+            if not isinstance(arguments, dict):
+                return req.to_error(
+                    ERROR_INVALID_PARAMS,
+                    "'arguments' must be an object",
+                )
+    
+            tool_fn = self.tools[tool_name]["fn"]
+    
+            try:
+                result = tool_fn(**arguments)
+            except TypeError as e:
+                return req.to_error(
+                    ERROR_INVALID_PARAMS,
+                    f"Invalid arguments for tool '{tool_name}': {e}",
+                )
+            except Exception as e:
+                return req.to_error(
+                    ERROR_TOOL_EXECUTION,
+                    f"Tool '{tool_name}' execution failed: {e}",
+                )
+    
+            return req.to_response({
+                "content": [{"type": "text", "text": str(result)}],
+            })
+    
+        # --- Main Loop ---
+    
+        def run(self):
+            """
+            Read JSON-RPC messages from stdin, dispatch, write responses to stdout.
+    
+            Each message is a single line of JSON (newline-delimited).
+            """
+            for line in sys.stdin:
+                line = line.strip()
+                if not line:
+                    continue
+    
+                try:
+                    message = self.parse_message(line)
+                except (json.JSONDecodeError, ValueError) as e:
+                    error_resp = {
+                        "jsonrpc": "2.0",
+                        "id": None,
+                        "error": {"code": -32700, "message": f"Parse error: {e}"},
+                    }
+                    self._send(error_resp)
+                    continue
+    
+                if isinstance(message, JsonRpcNotification):
+                    self.handle_notification(message)
+                else:
+                    response = self.handle_request(message)
+                    self._send(response)
+    
+        def _send(self, message: dict):
+            """Write a JSON message to stdout as a single line and flush."""
+            sys.stdout.write(json.dumps(message) + "\n")
+            sys.stdout.flush()
+    
+    
+    # --- Demo Server ---
+    
+    server = MCPServer()
+    
+    
+    @server.tool(
+        name="add",
+        description="Add two numbers together",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "a": {"type": "number", "description": "First number"},
+                "b": {"type": "number", "description": "Second number"},
+            },
+            "required": ["a", "b"],
         },
-        "required": ["a", "b"],
-    },
-)
-def add(a: float, b: float) -> float:
-    return a + b
-
-
-@server.tool(
-    name="greet",
-    description="Generate a greeting message",
-    input_schema={
-        "type": "object",
-        "properties": {
-            "name": {"type": "string", "description": "Name to greet"},
+    )
+    def add(a: float, b: float) -> float:
+        return a + b
+    
+    
+    @server.tool(
+        name="greet",
+        description="Generate a greeting message",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Name to greet"},
+            },
+            "required": ["name"],
         },
-        "required": ["name"],
-    },
-)
-def greet(name: str) -> str:
-    return f"Hello, {name}! Welcome to MCP from scratch."
-
-
-@server.tool(
-    name="fibonacci",
-    description="Calculate the nth Fibonacci number",
-    input_schema={
-        "type": "object",
-        "properties": {
-            "n": {"type": "integer", "description": "Index in the Fibonacci sequence (0-indexed)"},
+    )
+    def greet(name: str) -> str:
+        return f"Hello, {name}! Welcome to MCP from scratch."
+    
+    
+    @server.tool(
+        name="fibonacci",
+        description="Calculate the nth Fibonacci number",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "n": {"type": "integer", "description": "Index in the Fibonacci sequence (0-indexed)"},
+            },
+            "required": ["n"],
         },
-        "required": ["n"],
-    },
-)
-def fibonacci(n: int) -> int:
-    if n < 0:
-        raise ValueError("n must be non-negative")
-    a, b = 0, 1
-    for _ in range(n):
-        a, b = b, a + b
-    return a
+    )
+    def fibonacci(n: int) -> int:
+        if n < 0:
+            raise ValueError("n must be non-negative")
+        a, b = 0, 1
+        for _ in range(n):
+            a, b = b, a + b
+        return a
+    
+    
+    if __name__ == "__main__":
+        server.run()
+    
+    ```
+
+=== "Step-by-Step"
+
+    ### 1. JSON-RPC Message Parsing
+
+    The `parse_message` method distinguishes requests from notifications by checking for the `id` field. This is the single most important distinction in the protocol — requests need a response, notifications do not. Getting this wrong causes the client to hang waiting for a response that never comes, or to receive an unexpected response.
+
+    ```python
+    # --- JSON-RPC 2.0 Message Types ---
+    ```
+
+    ### 2. Capability Negotiation
+
+    The `initialize` / `initialized` handshake is the MCP-specific layer on top of JSON-RPC. The client sends its protocol version and capabilities, and the server responds with its own. This lets both sides agree on what features are supported before any tool calls happen.
+
+    ### 3. Tool Registration via Decorator
+
+    The `@server.tool(...)` decorator stores the tool's metadata (name, description, JSON Schema) alongside its implementation function. This is a clean pattern: the schema is declared at the same point as the code, making it impossible for them to drift apart.
+
+    ```python
+        # --- Tool Registration ---
+    ```
+
+    ### 4. Tool Execution with Validation
+
+    When `tools/call` arrives, the server looks up the tool by name, extracts the arguments, and calls the function with `**arguments`. The `try/except TypeError` catches argument mismatches (wrong names, missing required args), while the broader `except Exception` catches runtime errors in the tool itself. Both produce proper JSON-RPC errors.
+
+    ```python
+        # --- Tool Registration ---
+    ```
+
+    ### 5. Newline-Delimited Transport
+
+    Each message is exactly one line of JSON followed by a newline. The `for line in sys.stdin` loop handles this naturally. The `_send` method appends `\n` and flushes to ensure the client receives the response immediately.
 
 
-if __name__ == "__main__":
-    server.run()
-```
-
-## Step-by-Step Walkthrough
-
-### 1. JSON-RPC Message Parsing
-
-The `parse_message` method distinguishes requests from notifications by checking for the `id` field. This is the single most important distinction in the protocol — requests need a response, notifications do not. Getting this wrong causes the client to hang waiting for a response that never comes, or to receive an unexpected response.
-
-### 2. Capability Negotiation
-
-The `initialize` / `initialized` handshake is the MCP-specific layer on top of JSON-RPC. The client sends its protocol version and capabilities, and the server responds with its own. This lets both sides agree on what features are supported before any tool calls happen.
-
-### 3. Tool Registration via Decorator
-
-The `@server.tool(...)` decorator stores the tool's metadata (name, description, JSON Schema) alongside its implementation function. This is a clean pattern: the schema is declared at the same point as the code, making it impossible for them to drift apart.
-
-### 4. Tool Execution with Validation
-
-When `tools/call` arrives, the server looks up the tool by name, extracts the arguments, and calls the function with `**arguments`. The `try/except TypeError` catches argument mismatches (wrong names, missing required args), while the broader `except Exception` catches runtime errors in the tool itself. Both produce proper JSON-RPC errors.
-
-### 5. Newline-Delimited Transport
-
-Each message is exactly one line of JSON followed by a newline. The `for line in sys.stdin` loop handles this naturally. The `_send` method appends `\n` and flushes to ensure the client receives the response immediately.
 
 ## Test the Implementation
 

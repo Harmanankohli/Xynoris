@@ -81,250 +81,310 @@ The factor of 2 is for both K and V.
 ???+ eli5 "🧸 Explain Like I'm 5"
     Without a cache, every new token forces the model to recompute all previous keys and values — **O(T²·d)** total work. With the cache you compute everything once up front (**O(P²·d)** for the prompt) and each new token just reuses the saved results (**O(T·P·d)** for generation). The memory cost is plain to tally: per attention head you store **K** and **V** arrays that grow with sequence length. Multiply by 2 (one for K, one for V), by the number of heads, by the dimension per head, by the sequence length, and by the bytes per number. That is why very long conversations fill the GPU — the cache grows until the sequence ends. In short, the cache trades a growing pile of memory for a huge speed win, turning quadratic recomputation into one prefill plus fast lookups.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
-
-
-def softmax(x, axis=-1):
-    """Numerically stable softmax."""
-    shifted = x - np.max(x, axis=axis, keepdims=True)
-    exp_x = np.exp(shifted)
-    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
-
-
-def attention_full(Q, K, V):
-    """
-    Full (non-cached) scaled dot-product attention.
-    Q, K, V: (seq_len, d_k)
-    Returns: (seq_len, d_k)
-    """
-    d_k = Q.shape[-1]
-    scores = Q @ K.T / np.sqrt(d_k)       # (seq_len, seq_len)
-    weights = softmax(scores, axis=-1)     # (seq_len, seq_len)
-    return weights @ V                     # (seq_len, d_k)
-
-
-class KVCache:
-    """
-    Key-Value cache for a single attention layer.
-
-    Stores keys and values from previous tokens so that each new token
-    only needs to compute its own Q, K, V and attend against the cache.
-    """
-
-    def __init__(self, n_heads, d_k, max_seq_len):
+    ```python
+    import numpy as np
+    
+    
+    def softmax(x, axis=-1):
+        """Numerically stable softmax."""
+        shifted = x - np.max(x, axis=axis, keepdims=True)
+        exp_x = np.exp(shifted)
+        return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+    
+    
+    def attention_full(Q, K, V):
         """
-        Args:
-            n_heads: number of attention heads
-            d_k: dimension per head
-            max_seq_len: maximum sequence length (for pre-allocation)
+        Full (non-cached) scaled dot-product attention.
+        Q, K, V: (seq_len, d_k)
+        Returns: (seq_len, d_k)
         """
-        self.n_heads = n_heads
-        self.d_k = d_k
-        self.max_seq_len = max_seq_len
-        self.cur_len = 0
-
-        # Pre-allocate contiguous memory for K and V
-        # Shape: (n_heads, max_seq_len, d_k)
-        self.k = np.zeros((n_heads, max_seq_len, d_k), dtype=np.float32)
-        self.v = np.zeros((n_heads, max_seq_len, d_k), dtype=np.float32)
-
-    def append(self, k_new, v_new):
+        d_k = Q.shape[-1]
+        scores = Q @ K.T / np.sqrt(d_k)       # (seq_len, seq_len)
+        weights = softmax(scores, axis=-1)     # (seq_len, seq_len)
+        return weights @ V                     # (seq_len, d_k)
+    
+    
+    class KVCache:
         """
-        Append new key/value vectors to the cache.
-
-        Args:
-            k_new: (n_heads, 1, d_k) or (n_heads, d_k) -- new key(s)
-            v_new: (n_heads, 1, d_k) or (n_heads, d_k) -- new value(s)
+        Key-Value cache for a single attention layer.
+    
+        Stores keys and values from previous tokens so that each new token
+        only needs to compute its own Q, K, V and attend against the cache.
         """
-        if k_new.ndim == 2:
-            k_new = k_new[:, np.newaxis, :]  # (n_heads, 1, d_k)
-        if v_new.ndim == 2:
-            v_new = v_new[:, np.newaxis, :]
-
-        n_new = k_new.shape[1]
-        assert self.cur_len + n_new <= self.max_seq_len, \
-            f"Cache overflow: {self.cur_len} + {n_new} > {self.max_seq_len}"
-
-        self.k[:, self.cur_len:self.cur_len + n_new, :] = k_new
-        self.v[:, self.cur_len:self.cur_len + n_new, :] = v_new
-        self.cur_len += n_new
-
-    def get(self):
+    
+        def __init__(self, n_heads, d_k, max_seq_len):
+            """
+            Args:
+                n_heads: number of attention heads
+                d_k: dimension per head
+                max_seq_len: maximum sequence length (for pre-allocation)
+            """
+            self.n_heads = n_heads
+            self.d_k = d_k
+            self.max_seq_len = max_seq_len
+            self.cur_len = 0
+    
+            # Pre-allocate contiguous memory for K and V
+            # Shape: (n_heads, max_seq_len, d_k)
+            self.k = np.zeros((n_heads, max_seq_len, d_k), dtype=np.float32)
+            self.v = np.zeros((n_heads, max_seq_len, d_k), dtype=np.float32)
+    
+        def append(self, k_new, v_new):
+            """
+            Append new key/value vectors to the cache.
+    
+            Args:
+                k_new: (n_heads, 1, d_k) or (n_heads, d_k) -- new key(s)
+                v_new: (n_heads, 1, d_k) or (n_heads, d_k) -- new value(s)
+            """
+            if k_new.ndim == 2:
+                k_new = k_new[:, np.newaxis, :]  # (n_heads, 1, d_k)
+            if v_new.ndim == 2:
+                v_new = v_new[:, np.newaxis, :]
+    
+            n_new = k_new.shape[1]
+            assert self.cur_len + n_new <= self.max_seq_len, \
+                f"Cache overflow: {self.cur_len} + {n_new} > {self.max_seq_len}"
+    
+            self.k[:, self.cur_len:self.cur_len + n_new, :] = k_new
+            self.v[:, self.cur_len:self.cur_len + n_new, :] = v_new
+            self.cur_len += n_new
+    
+        def get(self):
+            """
+            Return all cached keys and values up to current length.
+    
+            Returns:
+                k: (n_heads, cur_len, d_k)
+                v: (n_heads, cur_len, d_k)
+            """
+            return self.k[:, :self.cur_len, :], self.v[:, :self.cur_len, :]
+    
+    
+    class CachedAttention:
         """
-        Return all cached keys and values up to current length.
-
-        Returns:
-            k: (n_heads, cur_len, d_k)
-            v: (n_heads, cur_len, d_k)
+        Multi-head attention with KV cache support.
+    
+        Supports two modes:
+        1. Prefill: process the full prompt at once (cache everything)
+        2. Decode: process one token at a time (append to cache)
         """
-        return self.k[:, :self.cur_len, :], self.v[:, :self.cur_len, :]
+    
+        def __init__(self, d_model, n_heads, max_seq_len=512):
+            assert d_model % n_heads == 0
+            self.d_model = d_model
+            self.n_heads = n_heads
+            self.d_k = d_model // n_heads
+            self.max_seq_len = max_seq_len
+    
+            # Projection weights (random init for demo)
+            scale = np.sqrt(2.0 / d_model)
+            self.W_Q = np.random.randn(d_model, d_model) * scale
+            self.W_K = np.random.randn(d_model, d_model) * scale
+            self.W_V = np.random.randn(d_model, d_model) * scale
+            self.W_O = np.random.randn(d_model, d_model) * scale
+    
+            # One KV cache per head
+            self.cache = KVCache(n_heads, self.d_k, max_seq_len)
+    
+        def _split_heads(self, X):
+            """(seq_len, d_model) -> (n_heads, seq_len, d_k)"""
+            seq_len = X.shape[0]
+            X = X.reshape(seq_len, self.n_heads, self.d_k)
+            return X.transpose(1, 0, 2)
+    
+        def _merge_heads(self, X):
+            """(n_heads, seq_len, d_k) -> (seq_len, d_model)"""
+            X = X.transpose(1, 0, 2)
+            return X.reshape(X.shape[0], self.d_model)
+    
+        def _attention_with_cache(self, Q_h, K_h, V_h):
+            """
+            Compute attention for one head using cached K, V.
+    
+            Q_h: (1, d_k) -- single query token
+            K_h: (cur_len, d_k) -- all cached keys
+            V_h: (cur_len, d_k) -- all cached values
+    
+            Returns: (1, d_k)
+            """
+            d_k = Q_h.shape[-1]
+            scores = Q_h @ K_h.T / np.sqrt(d_k)   # (1, cur_len)
+            weights = softmax(scores, axis=-1)      # (1, cur_len)
+            return weights @ V_h                    # (1, d_k)
+    
+        def forward_prefill(self, X):
+            """
+            Prefill phase: process the entire prompt, populate the cache.
+    
+            X: (prompt_len, d_model)
+    
+            Returns: (prompt_len, d_model) -- attention output
+            """
+            seq_len = X.shape[0]
+    
+            # Compute Q, K, V for all tokens
+            Q = X @ self.W_Q  # (prompt_len, d_model)
+            K = X @ self.W_K
+            V = X @ self.W_V
+    
+            # Split heads
+            Q_h = self._split_heads(Q)  # (n_heads, prompt_len, d_k)
+            K_h = self._split_heads(K)
+            V_h = self._split_heads(V)
+    
+            # Populate cache with all prompt keys/values
+            self.cache.append(K_h, V_h)
+    
+            # Compute full attention (all tokens attend to each other)
+            outputs = []
+            for i in range(self.n_heads):
+                d_k = Q_h[i].shape[-1]
+                scores = Q_h[i] @ K_h[i].T / np.sqrt(d_k)
+                weights = softmax(scores, axis=-1)
+                outputs.append(weights @ V_h[i])
+    
+            output = self._merge_heads(np.stack(outputs, axis=0))
+            return output @ self.W_O
+    
+        def forward_decode(self, x):
+            """
+            Decode phase: process a single new token, append to cache.
+    
+            x: (d_model,) -- single token embedding
+    
+            Returns: (d_model,) -- attention output for this token
+            """
+            # Compute Q, K, V for just this one token
+            q = x @ self.W_Q   # (d_model,)
+            k = x @ self.W_K
+            v = x @ self.W_V
+    
+            # Split into heads: (n_heads, d_k)
+            q_h = q.reshape(self.n_heads, self.d_k)
+            k_h = k.reshape(self.n_heads, self.d_k)
+            v_h = v.reshape(self.n_heads, self.d_k)
+    
+            # Append new K, V to cache
+            self.cache.append(k_h, v_h)
+    
+            # Get all cached K, V
+            K_cached, V_cached = self.cache.get()  # (n_heads, cur_len, d_k)
+    
+            # Compute attention for each head
+            outputs = []
+            for i in range(self.n_heads):
+                out = self._attention_with_cache(q_h[i], K_cached[i], V_cached[i])
+                outputs.append(out)
+    
+            output = np.concatenate(outputs)  # (d_model,)
+            return output @ self.W_O
+    
+        def reset(self):
+            """Clear the cache for a new sequence."""
+            self.cache.cur_len = 0
+    
+    
+    # --- Demo ---
+    if __name__ == "__main__":
+        d_model, n_heads, max_len = 64, 4, 128
+        attn = CachedAttention(d_model, n_heads, max_len)
+    
+        # Simulate a prompt of 5 tokens
+        prompt = np.random.randn(5, d_model).astype(np.float32)
+    
+        # Prefill: process entire prompt
+        out_prefill = attn.forward_prefill(prompt)
+        print(f"Prefill output shape: {out_prefill.shape}")
+        print(f"Cache length after prefill: {attn.cache.cur_len}")
+    
+        # Decode: generate 3 tokens one at a time
+        for step in range(3):
+            new_token = np.random.randn(d_model).astype(np.float32)
+            out_decode = attn.forward_decode(new_token)
+            print(f"Decode step {step + 1}: output shape {out_decode.shape}, "
+                  f"cache length {attn.cache.cur_len}")
+    
+    ```
+
+=== "Step-by-Step"
+
+    ### 1. Pre-allocation
+
+    The `KVCache` allocates arrays of shape `(n_heads, max_seq_len, d_k)` upfront. This avoids repeated memory allocation during generation, which would cause latency spikes. The `cur_len` pointer tracks how much of the buffer is used.
+
+    ### 2. Prefill
+
+    The entire prompt is processed in one forward pass. All keys and values are computed and appended to the cache. This is the only time we compute K, V for the prompt tokens — they're never recomputed.
+
+    ```python
+        def forward_prefill(self, X):
+            """
+            Prefill phase: process the entire prompt, populate the cache.
+            X: (prompt_len, d_model)
+            Returns: (prompt_len, d_model) -- attention output
+            """
+            seq_len = X.shape[0]
+            # Compute Q, K, V for all tokens
+            Q = X @ self.W_Q  # (prompt_len, d_model)
+            K = X @ self.W_K
+            V = X @ self.W_V
+            # Split heads
+            Q_h = self._split_heads(Q)  # (n_heads, prompt_len, d_k)
+            K_h = self._split_heads(K)
+            V_h = self._split_heads(V)
+            # Populate cache with all prompt keys/values
+            self.cache.append(K_h, V_h)
+            # Compute full attention (all tokens attend to each other)
+            outputs = []
+            for i in range(self.n_heads):
+                d_k = Q_h[i].shape[-1]
+                scores = Q_h[i] @ K_h[i].T / np.sqrt(d_k)
+                weights = softmax(scores, axis=-1)
+                outputs.append(weights @ V_h[i])
+            output = self._merge_heads(np.stack(outputs, axis=0))
+            return output @ self.W_O
+    ```
+
+    ### 3. Decode
+
+    For each new token, we compute only its Q, K, V (a single row, not a matrix). The new K, V get appended to the cache. The query attends against the full cache (all previous tokens plus the new one).
+
+    ```python
+        def forward_decode(self, x):
+            """
+            Decode phase: process a single new token, append to cache.
+            x: (d_model,) -- single token embedding
+            Returns: (d_model,) -- attention output for this token
+            """
+            # Compute Q, K, V for just this one token
+            q = x @ self.W_Q   # (d_model,)
+            k = x @ self.W_K
+            v = x @ self.W_V
+            # Split into heads: (n_heads, d_k)
+            q_h = q.reshape(self.n_heads, self.d_k)
+            k_h = k.reshape(self.n_heads, self.d_k)
+            v_h = v.reshape(self.n_heads, self.d_k)
+            # Append new K, V to cache
+            self.cache.append(k_h, v_h)
+            # Get all cached K, V
+            K_cached, V_cached = self.cache.get()  # (n_heads, cur_len, d_k)
+            # Compute attention for each head
+            outputs = []
+            for i in range(self.n_heads):
+                out = self._attention_with_cache(q_h[i], K_cached[i], V_cached[i])
+                outputs.append(out)
+            output = np.concatenate(outputs)  # (d_model,)
+            return output @ self.W_O
+    ```
+
+    ### 4. Why This Works
+
+    In causal (autoregressive) attention, token $t$ only attends to tokens $1, \ldots, t$. The keys and values for tokens $1, \ldots, t-1$ are identical whether we compute them from scratch or read them from the cache. The cache just avoids the redundant work.
 
 
-class CachedAttention:
-    """
-    Multi-head attention with KV cache support.
-
-    Supports two modes:
-    1. Prefill: process the full prompt at once (cache everything)
-    2. Decode: process one token at a time (append to cache)
-    """
-
-    def __init__(self, d_model, n_heads, max_seq_len=512):
-        assert d_model % n_heads == 0
-        self.d_model = d_model
-        self.n_heads = n_heads
-        self.d_k = d_model // n_heads
-        self.max_seq_len = max_seq_len
-
-        # Projection weights (random init for demo)
-        scale = np.sqrt(2.0 / d_model)
-        self.W_Q = np.random.randn(d_model, d_model) * scale
-        self.W_K = np.random.randn(d_model, d_model) * scale
-        self.W_V = np.random.randn(d_model, d_model) * scale
-        self.W_O = np.random.randn(d_model, d_model) * scale
-
-        # One KV cache per head
-        self.cache = KVCache(n_heads, self.d_k, max_seq_len)
-
-    def _split_heads(self, X):
-        """(seq_len, d_model) -> (n_heads, seq_len, d_k)"""
-        seq_len = X.shape[0]
-        X = X.reshape(seq_len, self.n_heads, self.d_k)
-        return X.transpose(1, 0, 2)
-
-    def _merge_heads(self, X):
-        """(n_heads, seq_len, d_k) -> (seq_len, d_model)"""
-        X = X.transpose(1, 0, 2)
-        return X.reshape(X.shape[0], self.d_model)
-
-    def _attention_with_cache(self, Q_h, K_h, V_h):
-        """
-        Compute attention for one head using cached K, V.
-
-        Q_h: (1, d_k) -- single query token
-        K_h: (cur_len, d_k) -- all cached keys
-        V_h: (cur_len, d_k) -- all cached values
-
-        Returns: (1, d_k)
-        """
-        d_k = Q_h.shape[-1]
-        scores = Q_h @ K_h.T / np.sqrt(d_k)   # (1, cur_len)
-        weights = softmax(scores, axis=-1)      # (1, cur_len)
-        return weights @ V_h                    # (1, d_k)
-
-    def forward_prefill(self, X):
-        """
-        Prefill phase: process the entire prompt, populate the cache.
-
-        X: (prompt_len, d_model)
-
-        Returns: (prompt_len, d_model) -- attention output
-        """
-        seq_len = X.shape[0]
-
-        # Compute Q, K, V for all tokens
-        Q = X @ self.W_Q  # (prompt_len, d_model)
-        K = X @ self.W_K
-        V = X @ self.W_V
-
-        # Split heads
-        Q_h = self._split_heads(Q)  # (n_heads, prompt_len, d_k)
-        K_h = self._split_heads(K)
-        V_h = self._split_heads(V)
-
-        # Populate cache with all prompt keys/values
-        self.cache.append(K_h, V_h)
-
-        # Compute full attention (all tokens attend to each other)
-        outputs = []
-        for i in range(self.n_heads):
-            d_k = Q_h[i].shape[-1]
-            scores = Q_h[i] @ K_h[i].T / np.sqrt(d_k)
-            weights = softmax(scores, axis=-1)
-            outputs.append(weights @ V_h[i])
-
-        output = self._merge_heads(np.stack(outputs, axis=0))
-        return output @ self.W_O
-
-    def forward_decode(self, x):
-        """
-        Decode phase: process a single new token, append to cache.
-
-        x: (d_model,) -- single token embedding
-
-        Returns: (d_model,) -- attention output for this token
-        """
-        # Compute Q, K, V for just this one token
-        q = x @ self.W_Q   # (d_model,)
-        k = x @ self.W_K
-        v = x @ self.W_V
-
-        # Split into heads: (n_heads, d_k)
-        q_h = q.reshape(self.n_heads, self.d_k)
-        k_h = k.reshape(self.n_heads, self.d_k)
-        v_h = v.reshape(self.n_heads, self.d_k)
-
-        # Append new K, V to cache
-        self.cache.append(k_h, v_h)
-
-        # Get all cached K, V
-        K_cached, V_cached = self.cache.get()  # (n_heads, cur_len, d_k)
-
-        # Compute attention for each head
-        outputs = []
-        for i in range(self.n_heads):
-            out = self._attention_with_cache(q_h[i], K_cached[i], V_cached[i])
-            outputs.append(out)
-
-        output = np.concatenate(outputs)  # (d_model,)
-        return output @ self.W_O
-
-    def reset(self):
-        """Clear the cache for a new sequence."""
-        self.cache.cur_len = 0
-
-
-# --- Demo ---
-if __name__ == "__main__":
-    d_model, n_heads, max_len = 64, 4, 128
-    attn = CachedAttention(d_model, n_heads, max_len)
-
-    # Simulate a prompt of 5 tokens
-    prompt = np.random.randn(5, d_model).astype(np.float32)
-
-    # Prefill: process entire prompt
-    out_prefill = attn.forward_prefill(prompt)
-    print(f"Prefill output shape: {out_prefill.shape}")
-    print(f"Cache length after prefill: {attn.cache.cur_len}")
-
-    # Decode: generate 3 tokens one at a time
-    for step in range(3):
-        new_token = np.random.randn(d_model).astype(np.float32)
-        out_decode = attn.forward_decode(new_token)
-        print(f"Decode step {step + 1}: output shape {out_decode.shape}, "
-              f"cache length {attn.cache.cur_len}")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Pre-allocation
-
-The `KVCache` allocates arrays of shape `(n_heads, max_seq_len, d_k)` upfront. This avoids repeated memory allocation during generation, which would cause latency spikes. The `cur_len` pointer tracks how much of the buffer is used.
-
-### 2. Prefill
-
-The entire prompt is processed in one forward pass. All keys and values are computed and appended to the cache. This is the only time we compute K, V for the prompt tokens — they're never recomputed.
-
-### 3. Decode
-
-For each new token, we compute only its Q, K, V (a single row, not a matrix). The new K, V get appended to the cache. The query attends against the full cache (all previous tokens plus the new one).
-
-### 4. Why This Works
-
-In causal (autoregressive) attention, token $t$ only attends to tokens $1, \ldots, t$. The keys and values for tokens $1, \ldots, t-1$ are identical whether we compute them from scratch or read them from the cache. The cache just avoids the redundant work.
 
 ## Complexity Analysis
 

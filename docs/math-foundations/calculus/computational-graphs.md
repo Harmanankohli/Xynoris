@@ -13,218 +13,220 @@ last_reviewed: 2026-07
 
 A computational graph is a directed acyclic graph (DAG) where each node represents an operation and each edge represents a data dependency. It is the data structure that makes automatic differentiation efficient: the forward pass evaluates the graph top-to-bottom, while the backward pass applies the chain rule bottom-to-top. Reverse-mode autodiff (backpropagation) computes all gradients in a single backward sweep with cost proportional to the forward pass — this is why training neural networks is feasible.
 
-## Intuition
+## Foundational Intuition & Formal Theory
 
-!!! tip "The Assembly Line Analogy"
-    Think of a computational graph as a factory assembly line. Raw materials (inputs) enter at the top, pass through stations (operations), and a finished product (loss) comes out the bottom. The **forward pass** runs the assembly line. The **backward pass** is like running the line in reverse: each station tells the previous one "here is how much the final product would change if your output were slightly different." Each station multiplies the incoming sensitivity by its own local derivative and passes the result upstream. By the time the signal reaches the raw materials, every station knows its contribution to the final output.
+=== "Intuition"
 
-## How It Works
+    !!! tip "The Assembly Line Analogy"
+        Think of a computational graph as a factory assembly line. Raw materials (inputs) enter at the top, pass through stations (operations), and a finished product (loss) comes out the bottom. The **forward pass** runs the assembly line. The **backward pass** is like running the line in reverse: each station tells the previous one "here is how much the final product would change if your output were slightly different." Each station multiplies the incoming sensitivity by its own local derivative and passes the result upstream. By the time the signal reaches the raw materials, every station knows its contribution to the final output.
 
-### What Is a Computational Graph?
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **Forward mode** carries a **tangent** **ẋᵢ = ∂vᵢ/∂x** alongside each node's value **vᵢ**,
+        tracking how much every intermediate result moves when a single chosen input **x** is nudged.
+        At each node the tangent updates by the same chain rule as the value:
+        **ẋᵢ = (∂f/∂vⱼ)·ẋⱼ + (∂f/∂vₖ)·ẋₖ** — sum up how much each parent's change feeds into this
+        node. After one forward pass you get **ẋ_L = ∂L/∂x** for that single **x**, but nothing else.
+        To get gradients for every parameter you must reset the chosen **x** and re-run the whole pass
+        for each one — with a million parameters that means a million forward passes, which is why
+        forward mode is impractical for training neural networks.
 
-A computational graph $G = (V, E)$ encodes a function as a composition of elementary operations:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **Reverse mode** gives every node an **adjoint** **v̄ᵢ = ∂L/∂vᵢ** — how much the final loss
+        **L** moves when node **vᵢ** moves. The backward pass starts by seeding **v̄_L = 1** (the
+        loss is perfectly sensitive to itself) and then walks backward through the graph. At each step,
+        a parent node **vⱼ** collects credit from every child **vᵢ** that used it:
+        **v̄ⱼ += (∂vᵢ/∂vⱼ) · v̄ᵢ** — multiply the local derivative by the child's adjoint and
+        accumulate. After one backward pass every leaf has its adjoint, giving **∂L/∂x** for *all*
+        parameters at once. The cost is one backward pass ≈ one forward pass, regardless of how many
+        parameters there are — which is exactly why training networks with millions of weights is
+        feasible.
 
-- **Nodes** $v \in V$: each computes $v = f(\text{parents}(v))$ where $f$ is a differentiable operation (add, multiply, matmul, exp, log, relu, etc.).
-- **Edges** $(u, v) \in E$: data flows from $u$ to $v$; $u$ is an input to $v$.
-- **Leaf nodes**: inputs and parameters (no incoming edges).
-- **Root node**: the loss (no outgoing edges).
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Read the backward-pass table as adjoint **v̄ᵢ = ∂L/∂vᵢ** flowing from the loss downward.
+        **v̄₆ = 1** seeds the pass (loss is perfectly sensitive to itself). **v̄₅ = 14** because
+        squaring a value of 7 has local slope **2·7 = 14**, and **14 × 1 = 14**. Both **b** and **v₃**
+        feed into the add node with slope 1, so they inherit the same adjoint: **v̄₄ = v̄₃ = 14**.
+        At the multiply node, **w** contributed **x = 2** to **v₃**, so **v̄_w = 14 × 2 = 28**; **x**
+        contributed **w = 3**, so **v̄_x = 14 × 3 = 42**. These adjoints *are* the gradients —
+        **∂L/∂x = 42**, **∂L/∂w = 28**, **∂L/∂b = 14** — and the same single backward sweep
+        delivers all of them simultaneously no matter how many parameters the network has.
 
-**Example**: $L = (x \cdot w + b)^2$
+=== "Formal"
 
-```text
-        L
-        |
-     [square]
-        |
-        +
-       / \
-      *    b
-     / \
-    x    w
-```
+    ### What Is a Computational Graph?
 
-This graph has 5 nodes and 4 edges. Every differentiable function can be decomposed this way.
+    A computational graph $G = (V, E)$ encodes a function as a composition of elementary operations:
 
-### Forward Mode Autodiff
+    - **Nodes** $v \in V$: each computes $v = f(\text{parents}(v))$ where $f$ is a differentiable operation (add, multiply, matmul, exp, log, relu, etc.).
+    - **Edges** $(u, v) \in E$: data flows from $u$ to $v$; $u$ is an input to $v$.
+    - **Leaf nodes**: inputs and parameters (no incoming edges).
+    - **Root node**: the loss (no outgoing edges).
 
-Forward mode propagates both values and derivatives simultaneously, left-to-right through the graph. For each intermediate variable $v_i$, we track:
+    **Example**: $L = (x \cdot w + b)^2$
 
-$$
-\dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent)}
-$$
+    ```text
+            L
+            |
+         [square]
+            |
+            +
+           / \
+          *    b
+         / \
+        x    w
+    ```
 
-alongside the value $v_i$. At each node $v_i = f(v_j, v_k)$:
+    This graph has 5 nodes and 4 edges. Every differentiable function can be decomposed this way.
 
-$$
-\dot{v}_i = \frac{\partial f}{\partial v_j} \dot{v}_j + \frac{\partial f}{\partial v_k} \dot{v}_k
-$$
+    ### Forward Mode Autodiff
 
-**Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
+    Forward mode propagates both values and derivatives simultaneously, left-to-right through the graph. For each intermediate variable $v_i$, we track:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **Forward mode** carries a **tangent** **ẋᵢ = ∂vᵢ/∂x** alongside each node's value **vᵢ**,
-    tracking how much every intermediate result moves when a single chosen input **x** is nudged.
-    At each node the tangent updates by the same chain rule as the value:
-    **ẋᵢ = (∂f/∂vⱼ)·ẋⱼ + (∂f/∂vₖ)·ẋₖ** — sum up how much each parent's change feeds into this
-    node. After one forward pass you get **ẋ_L = ∂L/∂x** for that single **x**, but nothing else.
-    To get gradients for every parameter you must reset the chosen **x** and re-run the whole pass
-    for each one — with a million parameters that means a million forward passes, which is why
-    forward mode is impractical for training neural networks.
+    $$
+    \dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent)}
+    $$
 
-**When to use**: Forward mode is efficient when $n$ (inputs) is small and $m$ (outputs) is large — e.g., Jacobian computation for ODEs.
+    alongside the value $v_i$. At each node $v_i = f(v_j, v_k)$:
 
-### Reverse Mode Autodiff (Backpropagation)
+    $$
+    \dot{v}_i = \frac{\partial f}{\partial v_j} \dot{v}_j + \frac{\partial f}{\partial v_k} \dot{v}_k
+    $$
 
-Reverse mode propagates **adjoints** backward through the graph. For each node $v_i$, we track:
+    **Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
 
-$$
-\bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint)}
-$$
+    **When to use**: Forward mode is efficient when $n$ (inputs) is small and $m$ (outputs) is large — e.g., Jacobian computation for ODEs.
 
-Starting from the loss node where $\bar{L} = 1$, we process nodes in **reverse topological order**. At each node $v_j$ that feeds into $v_i$:
+    ### Reverse Mode Autodiff (Backpropagation)
 
-$$
-\bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \cdot \bar{v}_i
-$$
+    Reverse mode propagates **adjoints** backward through the graph. For each node $v_i$, we track:
 
-**Cost**: One backward pass gives $\frac{\partial L}{\partial x_i}$ for *all* $n$ input variables simultaneously. Total cost is $O(1)$ times the forward pass.
+    $$
+    \bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint)}
+    $$
 
-**Why reverse mode is preferred for neural networks**: Neural networks have scalar loss ($m = 1$) but millions of parameters ($n \gg 1$). Reverse mode gives all $n$ gradients in one pass. Forward mode would need $n$ passes.
+    Starting from the loss node where $\bar{L} = 1$, we process nodes in **reverse topological order**. At each node $v_j$ that feeds into $v_i$:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **Reverse mode** gives every node an **adjoint** **v̄ᵢ = ∂L/∂vᵢ** — how much the final loss
-    **L** moves when node **vᵢ** moves. The backward pass starts by seeding **v̄_L = 1** (the
-    loss is perfectly sensitive to itself) and then walks backward through the graph. At each step,
-    a parent node **vⱼ** collects credit from every child **vᵢ** that used it:
-    **v̄ⱼ += (∂vᵢ/∂vⱼ) · v̄ᵢ** — multiply the local derivative by the child's adjoint and
-    accumulate. After one backward pass every leaf has its adjoint, giving **∂L/∂x** for *all*
-    parameters at once. The cost is one backward pass ≈ one forward pass, regardless of how many
-    parameters there are — which is exactly why training networks with millions of weights is
-    feasible.
+    $$
+    \bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \cdot \bar{v}_i
+    $$
 
-| Mode | Passes needed | Best when |
-|------|--------------|-----------|
-| Forward | $O(n)$ where $n$ = # inputs | Few inputs, many outputs |
-| Reverse | $O(1)$ | Many inputs, few outputs (scalar loss) |
+    **Cost**: One backward pass gives $\frac{\partial L}{\partial x_i}$ for *all* $n$ input variables simultaneously. Total cost is $O(1)$ times the forward pass.
 
-### Step-by-Step Backpropagation Example
+    **Why reverse mode is preferred for neural networks**: Neural networks have scalar loss ($m = 1$) but millions of parameters ($n \gg 1$). Reverse mode gives all $n$ gradients in one pass. Forward mode would need $n$ passes.
 
-Consider $L = (xw + b)^2$ with $x=2$, $w=3$, $b=1$.
+    | Mode | Passes needed | Best when |
+    |------|--------------|-----------|
+    | Forward | $O(n)$ where $n$ = # inputs | Few inputs, many outputs |
+    | Reverse | $O(1)$ | Many inputs, few outputs (scalar loss) |
 
-**Forward pass** (evaluate values):
+    ### Step-by-Step Backpropagation Example
 
-| Node | Computation | Value |
-|------|-------------|-------|
-| $v_1 = x$ | leaf | 2 |
-| $v_2 = w$ | leaf | 3 |
-| $v_3 = v_1 \cdot v_2$ | multiply | 6 |
-| $v_4 = b$ | leaf | 1 |
-| $v_5 = v_3 + v_4$ | add | 7 |
-| $v_6 = v_5^2$ | square | 49 |
+    Consider $L = (xw + b)^2$ with $x=2$, $w=3$, $b=1$.
 
-**Backward pass** (propagate adjoints):
+    **Forward pass** (evaluate values):
 
-| Node | Local derivative | Adjoint computation | $\bar{v}_i$ |
-|------|-----------------|---------------------|-------------|
-| $v_6 = L$ | — | seed | 1 |
-| $v_5$ | $\frac{\partial v_6}{\partial v_5} = 2v_5 = 14$ | $14 \times 1$ | 14 |
-| $v_4 = b$ | $\frac{\partial v_5}{\partial v_4} = 1$ | $14 \times 1$ | 14 |
-| $v_3$ | $\frac{\partial v_5}{\partial v_3} = 1$ | $14 \times 1$ | 14 |
-| $v_2 = w$ | $\frac{\partial v_3}{\partial v_2} = x = 2$ | $14 \times 2$ | 28 |
-| $v_1 = x$ | $\frac{\partial v_3}{\partial v_1} = w = 3$ | $14 \times 3$ | 42 |
+    | Node | Computation | Value |
+    |------|-------------|-------|
+    | $v_1 = x$ | leaf | 2 |
+    | $v_2 = w$ | leaf | 3 |
+    | $v_3 = v_1 \cdot v_2$ | multiply | 6 |
+    | $v_4 = b$ | leaf | 1 |
+    | $v_5 = v_3 + v_4$ | add | 7 |
+    | $v_6 = v_5^2$ | square | 49 |
 
-**Verification** (analytical):
+    **Backward pass** (propagate adjoints):
 
-$$
-L = (xw + b)^2 \implies \frac{\partial L}{\partial x} = 2(xw+b) \cdot w = 2(7)(3) = 42 \;\checkmark
-$$
+    | Node | Local derivative | Adjoint computation | $\bar{v}_i$ |
+    |------|-----------------|---------------------|-------------|
+    | $v_6 = L$ | — | seed | 1 |
+    | $v_5$ | $\frac{\partial v_6}{\partial v_5} = 2v_5 = 14$ | $14 \times 1$ | 14 |
+    | $v_4 = b$ | $\frac{\partial v_5}{\partial v_4} = 1$ | $14 \times 1$ | 14 |
+    | $v_3$ | $\frac{\partial v_5}{\partial v_3} = 1$ | $14 \times 1$ | 14 |
+    | $v_2 = w$ | $\frac{\partial v_3}{\partial v_2} = x = 2$ | $14 \times 2$ | 28 |
+    | $v_1 = x$ | $\frac{\partial v_3}{\partial v_1} = w = 3$ | $14 \times 3$ | 42 |
 
-The gradient with respect to $w$ uses the same structure, but the chain rule travels through $x$ instead of $w$:
+    **Verification** (analytical):
 
-$$
-\frac{\partial L}{\partial w} = 2(xw+b) \cdot x = 2(7)(2) = 28 \;\checkmark
-$$
+    $$
+    L = (xw + b)^2 \implies \frac{\partial L}{\partial x} = 2(xw+b) \cdot w = 2(7)(3) = 42 \;\checkmark
+    $$
 
-And for the bias, the derivative of the add node passes the gradient through unchanged:
+    The gradient with respect to $w$ uses the same structure, but the chain rule travels through $x$ instead of $w$:
 
-$$
-\frac{\partial L}{\partial b} = 2(xw+b) = 14 \;\checkmark
-$$
+    $$
+    \frac{\partial L}{\partial w} = 2(xw+b) \cdot x = 2(7)(2) = 28 \;\checkmark
+    $$
 
-All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
+    And for the bias, the derivative of the add node passes the gradient through unchanged:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Read the backward-pass table as adjoint **v̄ᵢ = ∂L/∂vᵢ** flowing from the loss downward.
-    **v̄₆ = 1** seeds the pass (loss is perfectly sensitive to itself). **v̄₅ = 14** because
-    squaring a value of 7 has local slope **2·7 = 14**, and **14 × 1 = 14**. Both **b** and **v₃**
-    feed into the add node with slope 1, so they inherit the same adjoint: **v̄₄ = v̄₃ = 14**.
-    At the multiply node, **w** contributed **x = 2** to **v₃**, so **v̄_w = 14 × 2 = 28**; **x**
-    contributed **w = 3**, so **v̄_x = 14 × 3 = 42**. These adjoints *are* the gradients —
-    **∂L/∂x = 42**, **∂L/∂w = 28**, **∂L/∂b = 14** — and the same single backward sweep
-    delivers all of them simultaneously no matter how many parameters the network has.
+    $$
+    \frac{\partial L}{\partial b} = 2(xw+b) = 14 \;\checkmark
+    $$
 
-### Complexity of Backpropagation
+    All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
 
-For a graph with $n$ nodes and $m$ edges:
+    ### Complexity of Backpropagation
 
-- **Time**: $O(n + m)$ — same as forward pass (each edge processed once in each direction).
-- **Space**: $O(n)$ — must store all intermediate values from the forward pass for the backward pass. This is the **activation memory** bottleneck in deep learning.
+    For a graph with $n$ nodes and $m$ edges:
 
-The space cost is why gradient checkpointing trades compute for memory: recompute some forward activations instead of storing them.
+    - **Time**: $O(n + m)$ — same as forward pass (each edge processed once in each direction).
+    - **Space**: $O(n)$ — must store all intermediate values from the forward pass for the backward pass. This is the **activation memory** bottleneck in deep learning.
 
-### Connection to PyTorch Autograd
+    The space cost is why gradient checkpointing trades compute for memory: recompute some forward activations instead of storing them.
 
-PyTorch builds a computational graph dynamically during the forward pass:
+    ### Connection to PyTorch Autograd
 
-```python
-import torch
+    PyTorch builds a computational graph dynamically during the forward pass:
 
-x = torch.tensor(2.0, requires_grad=True)
-w = torch.tensor(3.0, requires_grad=True)
-b = torch.tensor(1.0, requires_grad=True)
+    ```python
+    import torch
 
-# Forward — PyTorch records operations in a DAG
-v3 = x * w      # creates MulBackward node
-v5 = v3 + b     # creates AddBackward node
-L = v5 ** 2     # creates PowBackward node
+    x = torch.tensor(2.0, requires_grad=True)
+    w = torch.tensor(3.0, requires_grad=True)
+    b = torch.tensor(1.0, requires_grad=True)
 
-# Backward — traverses the DAG in reverse
-L.backward()
+    # Forward — PyTorch records operations in a DAG
+    v3 = x * w      # creates MulBackward node
+    v5 = v3 + b     # creates AddBackward node
+    L = v5 ** 2     # creates PowBackward node
 
-print(x.grad)  # tensor(42.) — dL/dx
-print(w.grad)  # tensor(28.) — dL/dw
-print(b.grad)  # tensor(14.) — dL/db
-```
+    # Backward — traverses the DAG in reverse
+    L.backward()
 
-Key PyTorch concepts:
+    print(x.grad)  # tensor(42.) — dL/dx
+    print(w.grad)  # tensor(28.) — dL/dw
+    print(b.grad)  # tensor(14.) — dL/db
+    ```
 
-- **`requires_grad=True`**: marks a tensor as a leaf node that needs gradient tracking.
-- **`grad_fn`**: each non-leaf tensor has a `grad_fn` attribute pointing to the backward function (e.g., `<MulBackward0>`).
-- **`L.backward()`**: triggers reverse-mode autodiff, populating `.grad` on all leaf tensors.
-- **`torch.no_grad()`**: disables graph construction (used during inference for speed).
-- **`retain_graph=True`**: by default, the graph is freed after `.backward()` to save memory; keep it if you need multiple backward passes.
+    Key PyTorch concepts:
 
-### TensorFlow GradientTape
+    - **`requires_grad=True`**: marks a tensor as a leaf node that needs gradient tracking.
+    - **`grad_fn`**: each non-leaf tensor has a `grad_fn` attribute pointing to the backward function (e.g., `<MulBackward0>`).
+    - **`L.backward()`**: triggers reverse-mode autodiff, populating `.grad` on all leaf tensors.
+    - **`torch.no_grad()`**: disables graph construction (used during inference for speed).
+    - **`retain_graph=True`**: by default, the graph is freed after `.backward()` to save memory; keep it if you need multiple backward passes.
 
-TensorFlow 2.x uses a context manager instead of implicit graph building:
+    ### TensorFlow GradientTape
 
-```python
-import tensorflow as tf
+    TensorFlow 2.x uses a context manager instead of implicit graph building:
 
-x = tf.Variable(2.0)
-w = tf.Variable(3.0)
-b = tf.Variable(1.0)
+    ```python
+    import tensorflow as tf
 
-with tf.GradientTape() as tape:
-    v3 = x * w
-    v5 = v3 + b
-    L = v5 ** 2
+    x = tf.Variable(2.0)
+    w = tf.Variable(3.0)
+    b = tf.Variable(1.0)
 
-grads = tape.gradient(L, [x, w, b])
-print(grads)  # [<tf.Tensor: 42.0>, <tf.Tensor: 28.0>, <tf.Tensor: 14.0>]
-```
+    with tf.GradientTape() as tape:
+        v3 = x * w
+        v5 = v3 + b
+        L = v5 ** 2
 
-`GradientTape` records operations inside the `with` block and replays them backward when `.gradient()` is called. The `persistent=True` flag allows multiple `.gradient()` calls on the same tape.
+    grads = tape.gradient(L, [x, w, b])
+    print(grads)  # [<tf.Tensor: 42.0>, <tf.Tensor: 28.0>, <tf.Tensor: 14.0>]
+    ```
+
+    `GradientTape` records operations inside the `with` block and replays them backward when `.gradient()` is called. The `persistent=True` flag allows multiple `.gradient()` calls on the same tape.
 
 ## Visual Explanation
 
