@@ -163,6 +163,23 @@ Embedding model choice is a foundational system design decision:
 - **Dimensionality reduction**: Use Matryoshka embeddings or PCA to reduce dimensions for storage-constrained scenarios. 1024 → 256 dimensions saves 75% storage with ~2-5% quality loss.
 - **Multi-modal**: If your system handles images + text, consider a multi-modal embedding model (e.g., CLIP, Voyage Multimodal) so both modalities share a vector space.
 
+## Walkthrough
+
+???+ example "Step 1: Understanding Embedding Architecture"
+    An embedding model is an encoder-only Transformer (BERT-style) with a pooling head. It converts variable-length text into a fixed-dimensional vector. The pipeline: tokenize → Transformer encoder produces contextualized token embeddings → pooling layer aggregates them into a single vector (mean pooling is most common) → L2 normalization so cosine similarity equals dot product. The vector captures semantic meaning: similar texts have nearby vectors. The embedding dimension (384 to 3072) determines how much nuance the model can capture, directly trading off against storage cost and search latency.
+
+??? example "Step 2: Model Selection — Dimensions, Tokens, Domain"
+    Choose an embedding model based on four criteria. **Dimensions**: higher = more nuance but more storage. 384d (`all-MiniLM-L6-v2`) is fast and cheap; 3072d (`text-embedding-3-large`) captures fine-grained semantics. **Max tokens**: must exceed your chunk size, or the model silently truncates. **Domain**: general models work for most text; domain-specialized models (PubMedBERT for biomedical, CodeBERT for code) improve retrieval on vertical corpora. **Cost**: open-source models (BGE, E5) can be self-hosted on GPU; API models (OpenAI, Cohere) cost per token but require no infrastructure.
+
+??? example "Step 3: Asymmetric Encoding — Query vs. Passage"
+    Queries (short, ambiguous, conversational) and documents (long, precise, declarative) have different distributions. Asymmetric encoding uses separate instruction prefixes — `"query: "` for queries and `"passage: "` for documents — so the model learns distinct representations for each. Models like BGE, E5, and Cohere support this. Using the same encoding for both (symmetric) degrades retrieval because the model hasn't learned to align the two distributions. Always check whether your embedding model expects prefixes and apply them during both indexing and querying.
+
+??? example "Step 4: Dimensionality, Storage & Speed Tradeoffs"
+    Higher dimensions capture more nuance but cost more. 384d vectors: ~1.5 GB per million, ~5ms search. 3072d vectors: ~12 GB per million, ~45ms search. `text-embedding-3-large` supports Matryoshka embeddings — you can truncate to 256, 512, or 1024 dimensions with graceful quality degradation, enabling storage/speed tradeoffs without re-embedding. For storage-constrained scenarios, use PCA or Matryoshka to reduce dimensions. The cost of storage and search grows linearly with dimension, so optimizing dimension is one of the highest-ROI decisions in a production RAG system.
+
+??? example "Step 5: Evaluation, Upgrades & Production"
+    Evaluate embedding quality on your own data with a retrieval test set — MTEB benchmarks may not reflect your domain. When upgrading models, you must re-embed the entire corpus because vectors from different models occupy incompatible spaces. Design a dual-index migration: build the new index alongside the old one, A/B test retrieval quality, then cut over. For production, consider self-hosting if query volume exceeds ~100K queries/day (API costs dominate). Monitor embedding API latency and error rates — a 200ms embedding call adds directly to query latency.
+
 ## Connections
 
 - **→ [RAG Fundamentals](rag-fundamentals.md)**: Embeddings power the retrieval step of RAG.

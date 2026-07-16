@@ -263,6 +263,23 @@ Query → Query Classifier (simple/complex)
 - **Caching**: Cache decomposition results and intermediate retrieval results. Similar queries often decompose the same way.
 - **RAPTOR preprocessing**: Build the summary tree offline during ingestion. At query time, retrieval from all levels is the same cost as naive retrieval (just a larger index).
 
+## Walkthrough
+
+???+ example "Step 1: Query Transformation — Rewriting, Expansion, and HyDE"
+    Before retrieval, transform the user's raw query to improve embedding similarity. **Query rewriting** rephrases vague queries: "What's that new AI thing?" → "Latest developments in generative AI." **Query expansion** generates multiple variations and retrieves for each. **HyDE (Hypothetical Document Embeddings)** asks the LLM to generate a hypothetical answer, then embeds that answer instead of the query. The hypothetical answer is closer in embedding space to real documents than a short query is. Use HyDE when queries are short or vague; avoid it for factual queries where the hypothetical may hallucinate wrong answers that retrieve supporting documents.
+
+??? example "Step 2: Query Decomposition — Breaking Down Complex Questions"
+    For multi-part questions ("Compare Q4 revenue across Google, Microsoft, and Amazon"), decompose into simpler sub-questions. Retrieve and answer each sub-question independently, then synthesize into a comprehensive answer. This converts a single hard retrieval problem into several easy ones. The sweet spot is 4–6 sub-questions — more than that increases cost without proportional quality gain. Implement with an LLM call to generate sub-questions, parallel retrieval for each, then a final synthesis step. Cost is roughly 2x naive RAG (1 decomposition call + n retrievals + 1 synthesis call).
+
+??? example "Step 3: Multi-Hop RAG — Iterative Reasoning Across Documents"
+    Multi-hop RAG handles questions that require chained reasoning: "Who is the spouse of the director of Inception?" needs two retrievals (find director → find spouse). At each hop, the LLM reads retrieved results and identifies what additional information is needed, formulates a new query, and retrieves again. Set max_hops=3 to bound cost. The critical failure mode: errors cascade — a wrong answer in hop 1 poisons all subsequent hops. Evaluate retrieval quality at each hop independently. Multi-hop is best for entity-chain questions; use it sparingly because 3 hops means 3x the retrieval + LLM cost.
+
+??? example "Step 4: RAPTOR — Hierarchical Summary Trees"
+    RAPTOR builds a multi-level summary tree during indexing: chunk documents into leaf nodes, cluster similar chunks, summarize each cluster to create level-1 nodes, cluster level-1 summaries, summarize to level-2 nodes, and repeat until a root summary. At query time, retrieve from all levels simultaneously — a broad question matches the root summary, a specific question matches a leaf chunk. This gives the system both global context and fine-grained detail without stuffing everything into the prompt. The preprocessing cost is paid once during indexing; query-time retrieval is the same cost as naive RAG (just a larger, multi-level index).
+
+??? example "Step 5: Graph RAG — Entity-Relationship Retrieval"
+    Graph RAG extracts (subject, relation, object) triples from documents, builds a knowledge graph, and retrieves by traversing entity relationships. It shines on questions requiring multi-entity reasoning: "What drugs interact with the medication prescribed for the condition causing symptom X?" Build the graph during indexing with an LLM to extract triples, store in a graph DB (Neo4j, Amazon Neptune). At query time, identify relevant entities, traverse connected relationships, and feed the subgraph as structured context. Graph RAG is overkill for encyclopedic text with independent facts — use it for highly relational data (medical, legal, financial, organizational).
+
 ## Connections
 
 - **→ [RAG Fundamentals](rag-fundamentals.md)**: These techniques build on top of the naive RAG pipeline.

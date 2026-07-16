@@ -339,6 +339,23 @@ A: Coordination failure. Agents can: (1) loop — A delegates to B, B delegates 
 
 ---
 
+## Walkthrough
+
+???+ example "Step 1: Sequential Pipeline — Chained Specialists"
+    The simplest multi-agent pattern: agents run in order, each agent's output becomes the next agent's input. Example: Researcher → Analyst → Writer → Reviewer. Each agent specializes in one stage and can use different system prompts and tools. The sequential pattern is easy to debug (each stage has a clear input and output) but has no parallelism — total latency is the sum of each agent's latency. The risk: if any agent produces bad output, all downstream agents inherit the error. Use for content generation pipelines, data processing, and any workflow with clear stage boundaries.
+
+??? example "Step 2: Parallel Fan-Out / Fan-In — Concurrent Specialists"
+    Multiple agents work on the same input concurrently, and a combiner merges results. Fan-out splits the work; fan-in aggregates. Example: three analyst agents each evaluate a proposal from different perspectives (technical, business, risk), then a synthesizer merges their findings. The key advantage: latency equals the slowest agent, not the sum. The challenge: the combiner must handle potentially conflicting outputs from different agents. Use for debate patterns, ensemble analysis, multi-perspective evaluation, and scenarios where independent viewpoints add value. Combine with structured output schemas so the combiner can parse and merge results reliably.
+
+??? example "Step 3: Hierarchical Delegation — Supervisor with Recursive Sub-Tasks"
+    A Supervisor agent decomposes a complex task into subtasks and delegates to Worker agents, potentially recursively (a Worker can further delegate to Sub-Specialists). This mirrors organizational hierarchies. The Supervisor tracks progress, handles subtask dependencies, manages the shared state, and resolves conflicts. Use for software engineering tasks, complex research, and project planning. Critical design decisions: how the Supervisor decides delegation depth (set a max depth of 2–3 to prevent infinite recursion), how state flows between levels (typed state objects via LangGraph), and termination conditions (all subtasks complete or max time exceeded).
+
+??? example "Step 4: Dynamic Routing & Collaborative Patterns"
+    Dynamic routing uses a Router agent that inspects each input and selects the best agent on the fly — ideal for customer support (billing → Billing Agent, technical → Tech Support Agent). The Collaborative/Debate pattern has agents argue different positions, and a Judge synthesizes the best answer after N rounds. Both patterns require the router or judge to have a clear decision rubric. Dynamic routing needs a fallback strategy when the router is uncertain; debate patterns need a judge prompt that can handle conflicting evidence. The debate pattern is especially effective for decision-making, code review, and fact-checking where multiple perspectives lead to more robust conclusions.
+
+??? example "Step 5: State Sharing, Failure Modes & Production"
+    Three state-sharing patterns: shared state object (LangGraph — all nodes read/write a common TypedDict), message passing (AutoGen — agents communicate via structured messages), and blackboard (shared memory space). LangGraph's approach is most common because it's explicit and debuggable. Common failure modes: infinite delegation loops (always set max delegation depth), context window overflow (summarize before handoff, don't pass full history), cost explosion (3–5 agents maximum, use hierarchical grouping beyond that), and inconsistent outputs (agents disagree without resolution). Production must-haves: max iteration limits, cycle detection, typed state schemas, and per-agent cost tracking.
+
 ## Connections
 
 - **Agent Architectures**: Multi-agent orchestration generalizes the Supervisor pattern. ReAct and Plan-and-Execute are single-agent patterns that can be composed into multi-agent systems.

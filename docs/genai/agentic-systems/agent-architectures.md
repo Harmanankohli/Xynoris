@@ -317,6 +317,23 @@ A: Max iteration limits, cost budgets, time limits, human-in-the-loop checkpoint
 
 ---
 
+## Walkthrough
+
+???+ example "Step 1: ReAct — Interleaved Reasoning and Action"
+    The original agent pattern alternates between Thought (reasoning about what to do), Action (calling a tool), and Observation (receiving the result). This loop continues until the task is complete. ReAct is cheap (~$0.02 per query), fast (3–8 sec latency), and highly interpretable — the chain of thought is visible. Use ReAct for simple to moderate tasks where the path is clear. Limitations: no global plan, can get stuck in loops or waste steps on irrelevant explorations. Always set `max_iterations` (5–10) to bound cost. The pattern is ideal for single-domain problems like customer support or data retrieval.
+
+??? example "Step 2: Plan-and-Execute — Upfront Planning Then Execution"
+    Separates planning from execution. A Planner LLM generates a full plan (list of steps), an Executor runs each step (potentially using ReAct internally), and a Replanner revises the remaining plan after each step. This recipe-style approach is efficient (no replanning waste on straightforward tasks) but brittle — a bad initial plan cascades through all steps. Use Plan-and-Execute for complex multi-step tasks with dependencies, where you need explicit planning visibility. The cost is typically 1 planner call + n executor calls. Over-specification is a risk (too many unnecessary steps) — tune the planner prompt to prefer concise plans.
+
+??? example "Step 3: Supervisor — Delegation to Sub-Agents"
+    A top-level Supervisor agent does not act directly — it routes tasks to specialist sub-agents (Researcher, Coder, Writer, etc.), each with its own tools, system prompt, and expertise. The Supervisor handles handoffs and synthesizes results. This pattern enables parallel work: all sub-agents can run simultaneously. Use Supervisor when the task requires diverse expertise and sub-tasks are independent. Limitations: the Supervisor becomes a bottleneck, routing errors compound, and coordination overhead grows with agent count (3–5 agents is the sweet spot). The routing decision should use LLM-based classification, not brittle keyword matching.
+
+??? example "Step 4: Deep Agent — Autonomous Long-Running Loops"
+    A Deep Agent runs for 2–24 hours with 100+ cycles, using self-reflection, long-term memory, and iterative improvement. It evaluates its own output quality, retries and refines over multiple passes, and can discover new approaches without human prompting. The architecture: initial plan → execute → observe → self-reflect → revise plan or explore alternatives. Use for research tasks, open-ended problems, code generation with testing, and scenarios where quality matters more than speed. Expensive ($5–50 per task), unpredictable runtime, and risks going off-track without guardrails. Essential guardrails: max iterations, cost budgets, time limits, and human-in-the-loop checkpoints.
+
+??? example "Step 5: Architecture Selection Guide — Matching Pattern to Problem"
+    No single pattern dominates. Choose based on task predictability (ReAct for dynamic, Plan-and-Execute for scripted), budget (ReAct cheapest at ~$0.02, Deep Agent priciest at $5–50), and failure tolerance (Supervisor has redundancy, ReAct can loop forever). For simple linear tasks: ReAct. For complex multi-step: Plan-and-Execute. For diverse expertise needs: Supervisor. For open-ended research: Deep Agent. Combine patterns in production — a Supervisor might delegate to agents that internally use ReAct, and a Plan-and-Execute executor might be a Deep Agent for complex sub-tasks. Always start simple and add complexity only when measurements show it's needed.
+
 ## Connections
 
 - **Tool Use**: All agent architectures use tool use as the primitive for taking actions. The architecture determines *when* and *which* tools to call.

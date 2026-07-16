@@ -436,6 +436,23 @@ Adaptive RAG is the retrieval equivalent of a tiered storage system. Hot queries
 
 **Observability**: Log the classification, the chosen route, the latency per stage, and a user feedback signal. Without this, you can't tell if your routing decisions are correct.
 
+## Walkthrough
+
+???+ example "Step 1: Why Adaptive RAG — Heterogeneous Query Distributions"
+    A fixed RAG pipeline that uses the same retrieval strategy for every query fails on heterogeneous query distributions. Simple lookups ("what's the refund policy?") waste cost on unnecessary retrieval steps; complex questions ("analyze Q3 earnings for AI investment signals") lack sufficient context. Adaptive RAG routes each query to the appropriate strategy: direct answer for trivial, single-shot RAG for simple facts, RAG Fusion for multi-aspect comparisons, multi-hop for entity chains, and deep research for open-ended investigation. The key insight: you only pay the cost that the query's complexity demands.
+
+??? example "Step 2: Query Classification & Routing"
+    Two approaches to decide which strategy to use. **Classifier-based**: a lightweight model (GPT-4o-mini or fine-tuned DistilBERT) categorizes query complexity into 3–5 tiers. Cheap (~10ms for a small model), but the fixed categories may not cover edge cases. **LLM-as-Controller**: the LLM itself decides tool calls dynamically — `search_dense()`, `search_bm25()`, `search_graph()`, `search_web()`. More flexible (can combine tools, backtrack, adapt mid-stream) but costs more tokens per query. The classifier is better for high-volume systems; the controller is better when query diversity is high and quality matters more than cost.
+
+??? example "Step 3: RAG Fusion — Multi-Query Retrieval"
+    RAG Fusion generates 3–5 different phrasings of the user's question, retrieves for each independently, and merges results via Reciprocal Rank Fusion (RRF): score(d) = Σ 1/(k + rankᵢ(d)). Different phrasings surface different relevant documents — "What causes Parkinson's?" and "What is the etiology of Parkinson's?" retrieve overlapping but distinct sets. RRF merges them, giving higher scores to documents that rank well across multiple variants. Cost: 3–5x retrieval calls plus 1 LLM call for reformulations. Use for multi-aspect questions where one phrasing might miss relevant documents; skip for simple factoid queries.
+
+??? example "Step 4: LLM-as-Controller — Dynamic Tool Selection"
+    In the LLM-as-Controller pattern, the system prompt gives the LLM a set of retrieval tools and lets it iterate. The LLM thinks about what information it needs, calls the appropriate tool, reads the result, and decides whether to call another tool or generate the final answer. This handles complex queries that don't fit any fixed category. Critical guardrails: set max_iterations (5–10), implement a hard timeout, and provide a fallback answer if the loop doesn't converge. The cost is 2–10x standard RAG because every "thought" and tool call burns tokens. Monitor for infinite loops and backtracking waste.
+
+??? example "Step 5: Deep Research Agents — Tree Search, Not Linear Chain"
+    Deep research extends multi-hop RAG from a linear chain to a tree search. The agent maintains a research plan, generates queries, retrieves evidence, evaluates coverage, backtracks from dead ends, cross-references contradictory sources, and synthesizes with citations. Typical runtime: 30–180 seconds with 10–30+ retrieval turns and 10–30x the token cost of standard RAG. Use exclusively for high-stakes questions where being wrong costs more than spending $2–5 on LLM calls. Architecture: Planner → iterative research loop (generate query → retrieve → extract evidence → evaluate coverage) → synthesis with citations. Never use for "what time does the store close."
+
 ## Connections
 
 - **→ [RAG Fundamentals](rag-fundamentals.md)**: Adaptive RAG builds on the naive RAG pipeline — each route is a different RAG variant.

@@ -257,6 +257,23 @@ Interviewers frame budgeting questions around concrete constraints. The best ans
 - **Forgetting prefix caching.** System prompts and tool definitions repeat across calls in the same session. Their prefill cost amortizes. Don't count them as fresh cost every call.
 - **Treating the budget as static.** What fits in the window at turn 1 may not at turn 50. Compaction and eviction are continuous operations, not setup steps.
 
+## Walkthrough
+
+???+ example "Step 1: Understand the Token Budget — Allocation Mindset"
+    Every LLM call has a fixed token window (32K, 100K, or 200K). Components compete for space: instructions (10%), tool definitions (20%), retrieved docs (30%), conversation history (35%), examples (5%). Context budgeting is the practice of allocating this fixed resource rationally. The core equation: S = f(instructions, tools, retrieval, history, examples) subject to Σ tokens_i ≤ C. Adding 2000 more tokens of retrieval means 2000 fewer tokens of history. The goal is optimal allocation, not maximization of any single component. Measure context utilization — the fraction of the window consumed — as the first production metric. Agents at >90% utilization are one long document away from truncation failure.
+
+??? example "Step 2: Marginal Value Per Token — Which Components Matter Most"
+    Not all tokens are equally valuable. Instructions: high initial value, flat decay after 2K tokens. Tool definitions: high for active tools, negative for unused ones (each costs 200–500 tokens). Few-shot examples: high for first 3–5, near-zero beyond. Retrieved documents: high for top-2, sharply declining — position bias means only the first few results influence output. Conversation history: recency-weighted — last 5 turns carry most signal. Always set per-component budgets: a single unbounded component (history, retrieval) can silently consume the entire window. Token-account each component on every call using tiktoken and log the breakdown.
+
+??? example "Step 3: Tool-Schema Slimming & Compression"
+    Tool definitions are the largest budget consumer in agent architectures. A single tool costs 200–500 tokens; 50 tools consume 15K–25K tokens. Three slimming techniques: **Progressive disclosure** — only load tool definitions relevant to the current task phase (a refund tool isn't needed during authentication). **Descriptions as filters** — use short, keyword-dense descriptions. **Parameter elision** — omit rarely-used parameters from the schema, describe them in the description instead. When the budget is exceeded, apply overflow policies in order: drop lowest-priority dynamic content, truncate oldest within each component, then compress verbose content with summaries.
+
+??? example "Step 4: Context Assembly & Overflow Policies"
+    A ContextAssembler component manages budget allocation: register components with budgets and priorities, then assemble respecting per-component limits. Implement a priority-based eviction system: low-priority dynamic content (retrieved docs, history) is dropped first; required components (system prompt, active tool defs) are never dropped. If a component exceeds its budget, truncate from the oldest end. A more sophisticated approach uses LLMLingua-style token pruning — removing tokens a smaller model predicts as low-information, achieving 2–5x compression with <2% quality loss on retrieval tasks. The fixed overhead (instructions + active tools) should consume no more than 30–40% of the budget, leaving headroom for dynamic content.
+
+??? example "Step 5: Cost-Latency Coupling & Hybrid Preloading"
+    Tokens cost money and time. Every input token incurs monetary cost ($ per 1K tokens) and latency (prefill time). Doubling context roughly doubles prefill time — for a 32K context, prefill can take 2–5 seconds. Reducing context from 32K to 16K cuts both cost and latency by roughly half. **Just-in-time retrieval vs. preloading**: preload when context is small and needed every turn; retrieve on demand when context is large or unpredictable. The hybrid approach preloads core instructions and active tool defs (fixed overhead, 30–40% of budget) and retrieves documents and memories on demand (variable overhead). Prefix caching amortizes the prefill cost of repeated components across calls. Monitor context utilization as a continuous operation: what fits at turn 1 may not at turn 50.
+
 ## Connections
 
 - **[Context Rot](context-rot.md)**: What happens when the budget is poorly managed — degradation across turns.

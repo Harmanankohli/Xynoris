@@ -189,6 +189,23 @@ Chunking decisions surface in system design interviews when discussing the **ing
 - **Re-chunking strategy**: When you change chunking parameters, you need to re-index the entire corpus. Design the pipeline so re-chunking doesn't require re-parsing (cache parsed documents).
 - **Hybrid approach**: Use structure-based chunking for well-formed docs (Markdown, HTML) and recursive character for plain text. Route through a format classifier.
 
+## Walkthrough
+
+???+ example "Step 1: Chunk Size Tradeoffs — Precision vs. Context"
+    Chunk size directly controls retrieval quality. Too large (2000+ tokens) and each chunk contains noise that dilutes relevance signals — the embedding vector averages over irrelevant content. Too small (under 100 tokens) and chunks lose the context needed to answer questions. The sweet spot is 256–1024 tokens for most embedding models. Match chunk size to the embedding model's max input length: `all-MiniLM-L6-v2` caps at 256 tokens; `text-embedding-3-large` handles 8191. Smaller chunks give higher recall (more chances to match), larger chunks give higher precision per result.
+
+??? example "Step 2: Fixed-Size & Recursive Character Chunking"
+    Fixed-size chunking splits every N tokens with a stride of S tokens for overlap. Simple and fast, but breaks mid-sentence and ignores document structure. Recursive character chunking improves on this by trying separators in order: paragraph breaks (`\n\n`) → sentences (`. `) → words (` `) → characters. It respects natural text boundaries while maintaining a target chunk size. This is the LangChain `RecursiveCharacterTextSplitter` default — use it as your baseline before considering more expensive strategies. Set overlap to 10–20% of chunk size to prevent boundary splits.
+
+??? example "Step 3: Semantic Chunking — Topic-Aware Splits"
+    Semantic chunking embeds each sentence, computes cosine similarity between consecutive sentences, and creates a split where similarity drops below a threshold (typically 0.7–0.85). This naturally identifies topic boundaries — when the content shifts from "unemployment rates" to "inflation trends," the embedding similarity drops. The result is variable-length chunks that respect semantic coherence. The cost: one embedding model pass across all sentences during indexing. Use this for topic-diverse documents where a single paragraph boundary may not align with topic shifts.
+
+??? example "Step 4: Structure-Based & Agentic Chunking"
+    Structure-based chunking uses the document's own headings, sections, and lists to define boundaries — a Markdown section becomes a chunk, with recursive fallback for oversized sections. This preserves document semantics and works well for HTML, Markdown, and formatted PDFs. Agentic/LLM-based chunking uses an LLM to identify logical breakpoints and optionally summarize each chunk. It produces the highest quality chunks for complex documents (legal contracts, research papers) but is expensive and slow. Reserve agentic chunking for high-value document collections where chunk quality is critical.
+
+??? example "Step 5: Evaluating & Choosing a Strategy"
+    Measure chunk quality with two metrics: retrieval recall (does the right chunk get retrieved?) and context preservation (is the full answer contained in a single chunk?). Run an A/B test on a sample of queries: index the same document set with two chunking strategies, then compare retrieval metrics. The shape of your documents determines the best strategy: recursive character for plain text, structure-based for Markdown/HTML, semantic for topic-diverse corpora, and agentic for complex high-value documents. Don't forget metadata — store source, section heading, and page number with each chunk for citation.
+
 ## Connections
 
 - **→ [RAG Fundamentals](rag-fundamentals.md)**: Chunking is the first step of the indexing pipeline.

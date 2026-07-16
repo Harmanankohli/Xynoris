@@ -289,6 +289,23 @@ A: Validate the function name against the registered tools list. Validate argume
 
 ---
 
+## Walkthrough
+
+???+ example "Step 1: Tool Registration — Defining the Interface"
+    Tools are defined as JSON Schema objects describing the function name, description, and parameter types. Each tool schema costs 200–500 tokens in the context window. The description is critical: the model chooses tools based on descriptions, so "queries data" is useless while "Returns the last 30 days of stock prices for a given ticker symbol" is actionable. Tool definitions are injected into the system prompt or passed as a separate `tools` parameter. Key schema elements: name (must be unique), description (model uses this to decide), parameters (JSON Schema with types, descriptions, and required fields), and optional strict mode for guaranteed schema compliance.
+
+??? example "Step 2: Model Decision — When to Call a Tool"
+    During inference, the model can either respond with text or output a structured tool call. The decision is made token-by-token: the model is fine-tuned to emit special tokens like `<tool_call>` when it decides to invoke a tool. The JSON arguments are generated token-by-token with schema constraints (constrained decoding). The model decides based on context — simple questions get direct answers, complex ones trigger tool calls. You can control this with `tool_choice`: "auto" (model decides), "required" (force a tool call), or "none" (disable tools). For structured extraction, use `tool_choice: required` with a single tool.
+
+??? example "Step 3: Execution Loop — Round-Trip Protocol"
+    The execution loop is a round-trip: User → LLM → [tool_call] → Runtime executes → [tool_result] → LLM → Final response. The runtime (not the model) executes the function with real API keys and network access. The model never sees raw secrets or executes code — it only describes what to call. If a tool call fails, pass the error back as the tool result; the model can retry with different arguments or apologize. Most APIs support parallel tool calls (multiple `tool_calls` in one response) — the runtime executes them concurrently and returns all results. Implement a max iteration limit (5–10) to prevent infinite loops.
+
+??? example "Step 4: Structured Outputs — Constrained Decoding"
+    Structured outputs force the model to respond in a specific JSON schema using constrained decoding — token probabilities are masked to only allow tokens that produce valid JSON matching the schema. This is different from tool calling: structured outputs constrain response format, while tool calling delegates computation. Use structured outputs for extraction tasks, classification, and any programmatic consumption. Pydantic models define the schema, and APIs like OpenAI's `response_format` parameter enforce it. Combine with tool calling: use tools for actions, structured outputs for parsing the final response.
+
+??? example "Step 5: Production Patterns — Error Handling, Streaming, and Scale"
+    Four key production patterns. **Error handling**: always validate function names against the registered list and arguments against schemas before execution. Catch exceptions and return error messages as tool results. **Streaming**: tool calls are streamed as deltas — accumulate partial JSON, then execute once complete. **Tool selection at scale**: with 50+ tools, the schema overhead (10K–25K tokens) consumes the context budget. Use dynamic tool selection — load only tools relevant to the current task phase (progressive disclosure) or group tools into categories. **Monitoring**: log every tool call, its arguments, result, and latency. Track tool-specific error rates and retry frequencies.
+
 ## Connections
 
 - **ReAct pattern**: Tool use is the "Act" step in ReAct (Reason + Act). The model reasons about which tool to call, then acts by calling it.
