@@ -1,0 +1,11 @@
+# Interactive Flashcards — Progress
+
+> One line per batch. Update after each batch: check the box and append the commit hash.
+
+---
+
+## Phase 1 — `docs/coding/dsa-patterns/`
+
+- [x] DI-1.5g — dynamic-programming, intervals, greedy, advanced-graphs, 16 files
+
+- [ ] DI-1.5h — math-and-geometry, bit-manipulation, remaining files

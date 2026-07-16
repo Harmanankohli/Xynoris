@@ -180,3 +180,11 @@ def top_k_frequent_bucket(nums: list[int], k: int) -> list[int]:
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the most common hash map optimization pattern in interviews?", "options": ["Using hash maps for everything", "Trading O(n) space for O(1) lookup to eliminate nested loops - storing complements, frequencies, or indices in a map to reduce O(n²) brute force to O(n)", "Hash maps do not optimize solutions", "Using arrays instead of hash maps"], "correct": 1, "explanation": "The core hash map optimization is trading space for time: (1) brute force two sum is O(n²) with nested loops checking every pair, (2) optimized is O(n) by storing complements in a hash map - for each element x, check if target-x exists in O(1), (3) this pattern appears in 50+ problems - group anagrams stores signature→words, subarray sum stores prefix sum→index, longest consecutive sequence stores all elements for O(1) existence checks. The pattern is always: precompute something in a hash map to enable O(1) lookups, eliminating nested loops."}]'></div>
+
+<div class="flashcard-deck" data-deck-id="hash-map-patterns" data-cards='[
+  {"front": "What is the complement lookup pattern?", "back": "Store each element as you iterate and check if its complement (target - current) already exists. Used for pair-finding problems like Two Sum, reducing O(n2) to O(n)."},
+  {"front": "When should you use a Counter vs a regular hash map?", "back": "Use Counter when you need frequency counts or most-common queries. Use a regular hash map when you need custom key-value associations like value-to-index mappings."},
+  {"front": "What is the grouping pattern with hash maps?", "back": "Derive a canonical key from each element (sorted string, character count tuple) and group elements with the same key. Used for Group Anagrams and similar categorization problems."},
+  {"front": "How do you choose between heap vs bucket sort for top-k problems?", "back": "Use heap when k is much smaller than n or for streaming data. Use bucket sort when you need guaranteed O(n) and know the maximum frequency bound."},
+  {"front": "When is sorting better than a hash map?", "back": "When space is constrained (O(1) vs O(n)), or when order matters (binary search after sort), or when the problem requires ordering like closest/nearest rather than existence."}
+]'></div>
