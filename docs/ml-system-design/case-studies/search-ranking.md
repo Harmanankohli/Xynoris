@@ -219,6 +219,51 @@ Query arrives (50K QPS)
 | 22-26 min | Serving & Scale | Elasticsearch, ScaNN shards, ONNX inference, feature store |
 | 26-30 min | Evaluation & Edge Cases | NDCG@10, interleaving, head vs. tail queries, failure handling |
 
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Platform with 1B+ searchable documents, 10B+ queries/month, 50K QPS peak. End-to-end latency <300ms p99. Must handle navigational (exact product), informational ("best running shoes"), and transactional ("buy laptop under $1000") query types. Semantic understanding required — synonym expansion, spell correction, query rewriting. Freshness: newly published documents appear in search within 15 minutes. Personalization based on user history and session context.
+
+??? example "Step 2: Metrics"
+
+    | Layer | Metric | Target |
+    |-------|--------|--------|
+    | Offline ranking | NDCG@10, MRR, ERR | NDCG@10 > 0.75 |
+    | Online | CTR, query success rate, zero-result rate | < 1 % zero-result |
+    | Business | Revenue per search, long-tail coverage | Segment-level |
+    | Position bias | Examined-CTR, IPW-adjusted metrics | Debiased evaluation |
+
+    Interleaving experiments (team-draft) for faster ranking comparisons. Temporal split for evaluation — never random splits. Segment-level reporting by head vs tail queries, query type, product category.
+
+??? example "Step 3: Data & Features"
+
+    10B+ queries/month with click logs, dwell time, reformulations, and purchases. 1M human-rated (0–4) query-document pairs for evaluation. **Query features:** tokens, length, intent (navigational/product/attribute/informational), frequency, embedding. **Document features:** BM25 score, embedding similarity, rating, review count, sales velocity, price (normalized), seller rating, freshness. **Cross features:** historical CTR (debiased), category match, brand match, attribute match, semantic similarity. **User features:** purchase history, brand loyalty, price sensitivity, session context. Position-debiased label generation via inverse propensity weighting.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User Query] --> B[Query Understanding<br/>Spell + Intent + Expansion]
+        B --> C[BM25 Retrieval<br/>Elasticsearch]
+        B --> D[Dense Retrieval<br/>Bi-Encoder ANN]
+        C --> E[RRF Fusion]
+        D --> E
+        E --> F[Top-1000 Candidates]
+        F --> G[Pre-Ranking<br/>Lightweight GBDT]
+        G --> H[Top-200 Candidates]
+        H --> I[LambdaMART<br/>2000 trees, depth 8]
+        I --> J[Cross-Encoder<br/>Rerank Top-50]
+        J --> K[Re-Ranking<br/>Sponsored + Diversity]
+        K --> L[Top-40 Results]
+    ```
+
+    **Stage 1 — Query Understanding:** spell correction (char-level LSTM or edit distance), synonym expansion, intent classification (~5ms). **Stage 2 — Retrieval:** BM25 (Elasticsearch, 30-node cluster) + dense bi-encoder (E5-Large/BGE-Large, 335M params, ScaNN index with 512 shards). RRF fusion → top-1000 (~20ms). **Stage 3 — Pre-Ranking:** lightweight GBDT on ~50 features, filters to top-200 (~10ms). **Stage 4 — Ranking:** LambdaMART, 2000 trees, depth 8, 500+ features. Directly optimizes NDCG via pairwise LambdaRank loss (~30ms). Optional cross-encoder re-ranker on top-50 for semantic precision. **Stage 5 — Re-Ranking:** sponsored insertion, diversity constraints, freshness boost (~5ms). Total: ~75ms p50, ~150ms p99.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Elasticsearch (30-node cluster, SSD, 3 replicas) for BM25. ScaNN index (512 shards on 64 machines, embeddings refreshed every 6h). Ranking service (100 K8s pods, ONNX-optimized LambdaMART, ~500 QPS each). Redis feature store (20 nodes) with DynamoDB fallback. **Caching:** query results for head queries (15min TTL, ~30 % hit rate), user features (5min TTL), product metadata (1h TTL). **Monitoring:** NDCG@10 on 10K golden queries (alert if drop >1 %), per-stage latency breakdown (alert if p99 >250ms), index freshness, zero-result rate. Graceful degradation: ANN index down → BM25-only; ranker down → pre-ranking scores as final; feature store down → default values.
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why does the search system combine BM25 lexical retrieval with dense bi-encoder retrieval?", "options": ["BM25 is used only as a fallback when dense retrieval fails", "BM25 captures exact keyword matching while dense retrieval captures semantic similarity; together they handle both precise queries and paraphrased/synonym-heavy queries that BM25 alone would miss", "Dense retrieval is always more accurate than BM25", "BM25 is needed to reduce the dimensionality of the query before dense retrieval"], "correct": 1, "explanation": "BM25 excels at exact keyword matching (e.g., &#39;Nike Air Max 90&#39;) but fails on semantically equivalent phrasings like &#39;affordable wireless headphones&#39; matching &#39;cheap Bluetooth earbuds.&#39; Dense retrieval captures these semantic similarities. Reciprocal Rank Fusion merges both ranked lists for comprehensive coverage."}, {"question": "Why is LambdaMART chosen as the primary ranker over a neural cross-encoder for the full candidate set?", "options": ["LambdaMART has higher accuracy than cross-encoders in all cases", "LambdaMART provides ~1ms inference for 1,000 candidates vs. 50ms+ for a cross-encoder, handles tabular features natively, and is interpretable — making it practical for scoring the full candidate set within latency budgets", "Cross-encoders cannot handle more than 100 documents", "LambdaMART requires no training data"], "correct": 1, "explanation": "A cross-encoder jointly encodes (query, document) pairs, which is semantically powerful but extremely slow — 50ms+ per 1,000 candidates. LambdaMART processes all 1,000 candidates in ~1ms using 500+ tabular features, fits within the latency budget, and provides interpretable feature importances. The cross-encoder is optionally applied only to the top-50 as a secondary reranker."}, {"question": "Why must click data be position-debiased before being used to train the ranking model?", "options": ["Position debiasing increases the number of training examples", "Users tend to click higher-ranked results regardless of relevance; without debiasing the model learns to replicate position bias rather than true query-document relevance", "Position debiasing is required to use NDCG as an evaluation metric", "Debiased clicks are needed to compute BM25 scores"], "correct": 1, "explanation": "Position bias is one of the most significant confounders in search ranking. Without inverse propensity weighting or a click model (skip-above/skip-next), the model learns that rank 1 items are inherently more relevant, perpetuating existing ranking errors. Debiasing extracts true relevance signals from noisy click data."}, {"question": "Why is Reciprocal Rank Fusion (RRF) used to combine BM25 and dense retrieval results instead of simply taking the union?", "options": ["RRF is faster to compute than a set union", "RRF normalizes scores across retrieval sources with different scales and produces a single coherent ranking by combining reciprocal ranks, which is more robust than raw score fusion", "RRF guarantees that no duplicate documents appear", "RRF always produces higher NDCG than other fusion methods"], "correct": 1, "explanation": "BM25 scores and dense retrieval similarity scores are on completely different scales and not directly comparable. RRF avoids score normalization issues by converting each result list into reciprocal ranks (1/(k+rank)) and summing them, producing a principled fusion that works well in practice without requiring score calibration."}, {"question": "What is the consequence of training a search ranking model only on head queries (top 1% by frequency)?", "options": ["The model will be faster at inference time", "The model will perform well on popular queries but poorly on the 20% of unique tail queries that represent a large portion of user traffic, resulting in poor overall search quality", "The model will have lower NDCG@10 on all query types", "The model will require more frequent retraining"], "correct": 1, "explanation": "Head queries are highly frequent but structurally different from tail queries — they have abundant click data, clear intent, and many relevant documents. Tail queries (20% of queries are unique) have sparse data and require different matching strategies. A model tuned only to head queries will miss the nuances of tail queries, degrading overall search quality significantly."}]'></div>

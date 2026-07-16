@@ -230,6 +230,51 @@ Transaction arrives (10K TPS)
 | 21-25 min | Training & Labels | Chargeback lag, proxy labels, active learning, weekly retrain |
 | 25-30 min | Edge Cases | Class imbalance, adversarial adaptation, ATO, dollar-weighted evaluation |
 
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Payments platform processes 10K TPS (peak) with decision latency <100ms p99. Fraud rate ~0.1–0.5 % (extreme class imbalance). Cost asymmetry: false positive costs ~$50 (support + churn), false negative costs ~$200–50K (fraud loss). Must detect payment fraud, account takeover, synthetic identity, and merchant fraud. Regulatory requirements demand explainability for blocked transactions. Fraudsters actively adapt — retraining must complete within hours, not days.
+
+??? example "Step 2: Metrics"
+
+    | Metric | Target | Why |
+    |--------|--------|-----|
+    | Precision @ Recall = 0.80 | > 0.85 | At 80 % fraud capture, minimize false alarms |
+    | AUC-PR | > 0.95 | Correct metric for 0.1 % fraud rate |
+    | F2-Score | Maximize | Weights recall 2× precision |
+    | False Positive Rate | < 0.1 % | Hard constraint |
+    | Dollar-weighted F1 | Maximize | $50K fraud ≠ $100 fraud |
+
+    Decision tiers: auto-block (score > 0.95, ~0.05 % volume), review queue (0.70–0.95, ~0.5 %), approve + log (0.30–0.70, ~5 %), auto-approve (< 0.30, ~94.5 %).
+
+??? example "Step 3: Data & Features"
+
+    Three feature layers: **transaction** (amount, MCC, payment method, timestamp), **behavioral** (velocity counters — txn count in 1h/24h/7d, amount z-score vs 90-day mean, distance from last geolocation, device age, is_new_device), and **graph** (shared devices count, merchant chargeback rate, IP reputation, card velocity). 200+ features total. Streaming aggregation via Kafka → Flink; feature store in Redis (500 GB, 20 nodes). Labels come from chargebacks (30–120 day lag) and manual review decisions.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[Transaction] --> B[Rule Engine]
+        A --> C[Feature Store]
+        C --> D[XGBoost<br/>1000 trees]
+        C --> E[GNN<br/>GraphSAGE]
+        C --> F[Autoencoder<br/>Anomaly Score]
+        B --> G[Decision Combiner]
+        D --> G
+        E --> G
+        F --> G
+        G --> H[Score: 0.6*XGB + 0.25*GNN + 0.15*AE]
+        H --> I[Threshold Layer]
+    ```
+
+    **Layer 1 — Rule engine:** hard rules for known patterns (stolen card match, velocity >10 in 5min, amount >$10K from new account). Handles ~30 % of transactions with zero ML latency. **Layer 2 — XGBoost primary:** 1000 trees, max_depth=8, scale_pos_weight=1000. Fast (~1ms inference). SHAP values for regulatory explainability. **Layer 3 — GNN secondary:** GraphSAGE 2-layer on 1B-node transaction graph; captures fraud rings. **Layer 4 — Autoencoder tertiary:** trained on legitimate transactions only; high reconstruction error = anomaly. Weighted ensemble: 0.6 × XGB + 0.25 × GNN + 0.15 × AE.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Pipeline: Kafka ingestion (<5ms) → Flink real-time features (<20ms) → Redis lookup (<5ms) → rule engine (<5ms) → XGBoost ONNX (<2ms) → decision combiner (<5ms) → total <50ms p99. GNN embeddings precomputed daily. **Monitoring:** fraud catch rate (alert if drop >5 % WoW), FPR (alert if >0.15 %), review queue volume (alert if spike >2× baseline), feature drift (PSI >0.2), latency (p99 >50ms). **Adversarial monitoring:** track fraud pattern shifts by type/geography/merchant. Shadow mode deployment → 5 % canary → full rollout with auto-rollback guards.
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why is AUC-PR preferred over AUC-ROC for evaluating a fraud detection model with a 0.1% fraud rate?", "options": ["AUC-PR is always higher than AUC-ROC, making the model look better", "AUC-ROC can be misleadingly high for imbalanced datasets since a trivial model predicting all-negative achieves 99.9% accuracy; AUC-PR focuses on performance on the minority positive class", "AUC-PR is faster to compute than AUC-ROC", "AUC-ROC does not support multi-class classification"], "correct": 1, "explanation": "With 0.1% fraud rate, a model that always predicts legitimate gets 99.9% accuracy and a high AUC-ROC. AUC-PR evaluates precision and recall tradeoffs on the rare positive class, making it a far more informative metric for imbalanced problems."}, {"question": "What is the purpose of maintaining two models — a fast model on proxy labels and a slow model on confirmed chargeback labels?", "options": ["Chargebacks arrive 30-120 days after a transaction, so proxy labels (velocity anomalies, manual review decisions) provide real-time signal while confirmed labels improve accuracy over time", "The fast model handles real-time inference while the slow model handles batch scoring", "The fast model is more accurate but slower to deploy", "The slow model is used only for offline evaluation and never for serving"], "correct": 0, "explanation": "The fundamental challenge in fraud detection is label delay: confirmed fraud labels (chargebacks) arrive 30-120 days later. A fast model trained on proxy signals like velocity spikes and manual review outcomes can detect fraud in real-time, while the slow model trained on confirmed chargebacks provides ground-truth accuracy."}, {"question": "Why is the GNN model used as a secondary model feeding into XGBoost rather than as the primary fraud scorer?", "options": ["GNNs are too slow for real-time inference on the full transaction graph", "GNNs only work for image data, not tabular data", "GNN embeddings capture relational patterns (fraud rings, shared devices) that are complementary to per-transaction features, but the GNN output alone lacks transaction-level context", "XGBoost cannot accept embedding features as input"], "correct": 2, "explanation": "The GNN operates on the user-merchant-device-IP graph and produces node-level embeddings capturing relational fraud patterns. These embeddings are then used as additional input features to XGBoost, which combines them with per-transaction features (velocity, behavioral deviation) for the final scoring decision."}, {"question": "In the ensemble strategy, why is XGBoost weighted at 0.6 while the GNN and autoencoder get 0.25 and 0.15 respectively?", "options": ["XGBoost is the slowest model so it needs more weight to justify the latency", "XGBoost directly processes the most predictive per-transaction features (velocity, behavioral deviation) and has the fastest inference (~1ms), making it the most reliable primary scorer", "The weights are arbitrary and chosen randomly", "The autoencoder is the most accurate model but is weighted lowest to reduce cost"], "correct": 1, "explanation": "XGBoost directly handles the most informative tabular features (velocity counters, behavioral deviations, device signals) and provides the strongest standalone performance with extremely fast inference. The GNN and autoencoder capture complementary signals (relational patterns and anomaly detection) that improve the ensemble but are less reliable as standalone scorers."}, {"question": "What is the key risk of not using dollar-weighted evaluation metrics in fraud detection?", "options": ["The model will have higher latency", "The model treats a $50 fraud and a $50K fraud as equally important, potentially missing high-value fraud in favor of catching many small fraudulent transactions", "The model will have higher false positive rates", "The model cannot handle multiple currencies"], "correct": 1, "explanation": "Without dollar-weighted metrics, the model optimizes equally for all fraud regardless of financial impact. Catching one $50K fraud is 500x more valuable than catching a $100 fraud. Dollar-weighted F1 and amount-dependent thresholds ensure the system prioritizes high-impact fraud cases."}]'></div>

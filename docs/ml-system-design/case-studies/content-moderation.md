@@ -241,6 +241,49 @@ Content upload (500K items/min ≈ 8.3K items/sec)
 | 24-27 min | Scale & Infrastructure | GPU cluster auto-scaling, Kafka throughput, multilingual support |
 | 27-30 min | Edge Cases | Adversarial evasion, contextual moderation, policy drift |
 
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Platform with 100M+ DAU generates 500K pieces of new content/min (8.3K/sec) across text, images, and video. Decision latency: <5s for text, <30s for images. 10–15 policy categories (hate speech, violence, spam, nudity, misinformation). Auto-decisions must cover >90 % of content; human review queue must stay within reviewer capacity (~5–10 %). Severe violation recall (CSAM, terrorism) must exceed 99 %.
+
+??? example "Step 2: Metrics"
+
+    | Metric | Target | Why |
+    |--------|--------|-----|
+    | Per-category precision | > 0.95 for auto-remove | Avoid over-censorship |
+    | Severe violation recall | > 99 % | CSAM, terrorism — zero tolerance |
+    | Overall false positive rate | < 1 % | Mass over-censorship destroys trust |
+    | Text latency p95 | < 5s | User experience |
+    | Image latency p95 | < 30s | User experience |
+    | Human review queue | 5–10 % of content | Within reviewer capacity |
+
+??? example "Step 3: Data & Features"
+
+    1B+ historical moderation decisions with outcomes (allow/remove/appeal). 10M+ user reports/month (noisy labels). Appeal outcomes provide gold-standard labels. Policy-specific datasets (HateSpeech18, NSFW corpora). **Features:** token embeddings + character n-grams + profanity scores for text; CNN embeddings + NSFW scores for images; user features (account age, violation rate, report-to-post ratio); contextual features (posting velocity, community violation rate). Weak supervision via Snorkel-style label functions.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[Text Input] --> B[XLM-RoBERTa-Large<br/>550M params]
+        C[Image Input] --> D[EfficientNet-V2-L<br/>120M params]
+        C --> E[OCR Pipeline]
+        E --> B
+        B --> F[Multi-label Head<br/>10-15 categories]
+        D --> F
+        F --> G{Score Fusion}
+        G -->|Score > 0.95| H[Auto-Remove]
+        G -->|Score < 0.10| I[Auto-Allow]
+        G -->|0.10-0.95| J[Human Review]
+    ```
+
+    Text moderation uses XLM-RoBERTa-Large (550M params) with multi-label sigmoid heads — trained on 500M examples across 100+ languages. Image moderation uses EfficientNet-V2-L (120M params, ~15ms inference on GPU). OCR (Tesseract/PaddleOCR) extracts text from images for the text pipeline. Score fusion: `final_score[c] = α·text_score[c] + β·image_score[c] + γ·context_score[c]`. Thresholds are per-category (CSAM: 0.50, hate speech: 0.90).
+
+??? example "Step 5: Serving & Monitoring"
+
+    Text model: ONNX INT8 quantized, ~10ms per text on CPU, 50 pods at 2K QPS each. Image model: 100 GPU pods (T4/A10G) at 700 QPS each. Kafka (50 partitions, 3 replicas) ingests 8.3K events/sec with 3× spike headroom. **Monitoring:** golden evaluation set (100K labels, refreshed monthly), per-category precision/recall, appeal overturn rate (high overturn = miscalibration), adversarial evasion tracking (leetspeak, Unicode substitution, image perturbations). Weekly retraining with fresh reviewer labels. Policy drift triggers retraining within 48 hours.
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why does the content moderation system use different confidence thresholds for different policy categories?", "options": ["All categories use the same threshold for consistency", "Different categories have different false-positive tolerance: CSAM requires near-zero tolerance (threshold 0.50) while spam can tolerate more false negatives (threshold 0.80)", "Thresholds are randomly assigned during training", "Lower thresholds are always better for all categories"], "correct": 1, "explanation": "Severe violations like CSAM demand aggressive detection with very low thresholds to minimize missed content, even at the cost of more false positives. Categories like spam or clickbait use higher thresholds to avoid over-censoring legitimate content."}, {"question": "How does the system handle video content moderation given the volume of video frames?", "options": ["It processes every frame of every video at full resolution", "It samples 1 frame per second, runs the image classifier on each frame, and aggregates scores. For long videos, it samples sparsely first then densely re-samples flagged segments.", "It only moderates the thumbnail image of videos", "It skips video moderation due to computational cost"], "correct": 1, "explanation": "Processing every frame is prohibitively expensive. The system samples at 1fps, classifies each frame, and takes the max score. For long videos, sparse sampling (1 frame/5s) is used first, and only flagged segments get dense sampling for precision."}, {"question": "What is the role of the human review queue in the cascaded moderation pipeline?", "options": ["Human reviewers process all content before ML models run", "Content with confidence scores between the auto-remove and auto-allow thresholds is sent to human reviewers, capturing edge cases that automated systems cannot reliably decide", "Human reviewers only handle appeals of automated decisions", "The human review queue is a fallback that activates only during system outages"], "correct": 1, "explanation": "The decision layer creates three zones: high-confidence violations are auto-removed, high-confidence safe content is auto-allowed, and the uncertain middle zone (scores between 0.10 and 0.95) is routed to human reviewers. This balances speed with accuracy."}, {"question": "How does the system handle adversarial evasion techniques like leetspeak and Unicode substitution?", "options": ["It relies solely on keyword matching which catches all variants", "It uses character-level models and embedding-based similarity to detect obfuscated violations, plus augments training data with adversarial examples", "It blocks all content containing any non-standard characters", "It cannot handle evasion and accepts it as a limitation"], "correct": 1, "explanation": "Simple keyword matching is trivially evaded. Character-level models and embedding similarity detect obfuscated violations by learning sub-word patterns. Adversarial training augmentation teaches the model to recognize common evasion techniques."}, {"question": "Why is appeal data considered the highest-quality feedback signal for content moderation models?", "options": ["Appeals are processed faster than other feedback channels", "Appeals represent cases where users contested decisions and human reviewers re-evaluated, providing gold-standard labels that directly reveal model calibration issues", "Appeals always indicate the model was wrong", "Appeal data is the largest source of training labels"], "correct": 1, "explanation": "When a user appeals and a human reviewer overturns the decision, it produces a high-quality label that directly reveals model errors. A high overturn rate for a category signals the model is over-censoring that category and needs recalibration."}]'></div>

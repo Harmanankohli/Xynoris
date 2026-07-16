@@ -270,6 +270,49 @@ Question answering
 | 24-27 min | Evaluation | Per-task metrics, human evaluation for QA, extraction accuracy monitoring |
 | 27-30 min | Edge Cases | Scanned docs, long documents, multilingual, PII redaction |
 
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    Enterprise platform processes 10M documents/day (PDFs, scanned images, Word, emails) averaging 5 pages each — 50M pages/day. Per-document latency <5s. Semantic search handles 5K QPS with p99 latency <40ms. Question answering over single documents and across the full corpus must complete in <600ms. Documents span 50+ languages; 20–30 % are scanned images with OCR noise.
+
+??? example "Step 2: Metrics"
+
+    | Task | Metric | Target |
+    |------|--------|--------|
+    | Document classification | Accuracy, per-class F1 | > 97 % across 10 types |
+    | Information extraction | Field-level F1 | > 92 % overall, > 95 % for invoices |
+    | Question answering | F1/EM (SQuAD-style) | > 85 % F1 |
+    | Semantic search | NDCG@10, MRR, Recall@100 | NDCG@10 > 0.80 |
+    | End-to-end | Processing latency, throughput | <5s/doc, 115 docs/sec |
+
+??? example "Step 3: Data & Features"
+
+    500K+ human-annotated documents with type labels, extracted fields, and QA pairs. Layout annotations (bounding boxes, font metadata) for ~100K documents. **Features:** text tokens + 2D position embeddings (bounding box coordinates) + visual features from CNN backbone — all encoded jointly by LayoutLMv3. Structural features (document length, presence of tables/signatures) and metadata (file type, creation date, author) complement the multimodal representation. 1M QA pairs generated via human annotation + LLM-assisted generation with verification.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[Document Upload] --> B[LayoutLMv3<br/>340M params]
+        B --> C[Doc Type<br/>Classifier]
+        B --> D[NER Head<br/>BIO tagging]
+        B --> E[Relation Extraction<br/>Key-Value]
+        C --> F[Type-Specific<br/>Extractor]
+        D --> F
+        E --> F
+        F --> G[Structured Data<br/>30 fields]
+        A --> H[E5-Large<br/>Chunk Embedding]
+        H --> I[Qdrant Index<br/>100M+ chunks]
+        I --> J[RAG QA<br/>Llama-3-8B]
+    ```
+
+    LayoutLMv3 (24-layer transformer, 340M params) jointly encodes text, layout, and image. Classifier head on [CLS] token (~97 % accuracy). NER uses token-level BIO tagging for 30 field types; relation extraction links fields to values. Table extraction via CascadeTabNet + table-transformer. For QA, E5-Large (335M params) produces 1024-d chunk embeddings indexed in Qdrant (100M+ chunks). Cross-encoder (MiniLM-L6) reranks top-20 chunks; Llama-3-8B generates answer with citations.
+
+??? example "Step 5: Serving & Monitoring"
+
+    Document pipeline: OCR + layout extraction (1–2s/page) → LayoutLMv3 classification (200ms) → NER (300ms/page) → embedding generation (100ms/chunk) → indexing. Search: query embedding (5ms) → vector ANN (10ms) + BM25 (10ms) → RRF fusion → cross-encoder rerank (15ms) → total ~40ms p99. **Monitoring:** field-level accuracy on 100 daily reviewed documents, search CTR (alert if drop >5 %), QA hallucination checks on known-answer questions. PII redaction runs pre-storage. Data residency enforced for GDPR compliance.
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why is LayoutLMv3 preferred over a text-only model for document intelligence?", "options": ["It jointly encodes text, layout, and visual features, capturing spatial relationships critical for understanding document structure", "It has fewer parameters and is cheaper to deploy", "It supports more languages than text-only models", "It eliminates the need for OCR preprocessing"], "correct": 0, "explanation": "LayoutLMv3 is a multimodal transformer that jointly encodes text tokens, 2D position embeddings (bounding box coordinates), and visual features. This is critical because document layout carries semantic meaning — the same text in a table footer vs. a header has different significance."}, {"question": "In the QA pipeline, why is RAG preferred over fine-tuning the LLM directly on the document corpus?", "options": ["RAG models are always smaller and cheaper to serve", "RAG avoids hallucination completely", "Documents change daily, and RAG does not require retraining the LLM when the corpus changes — the retrieval component stays current via real-time indexing", "RAG produces higher-quality answers than a fine-tuned LLM in all cases"], "correct": 2, "explanation": "RAG separates retrieval from generation. When new documents are added, only the retrieval index is updated, not the LLM weights. This makes the system responsive to daily corpus changes without the cost and latency of retraining a large language model."}, {"question": "What is the purpose of using Reciprocal Rank Fusion (RRF) in the document search system?", "options": ["To compute the final answer for the QA pipeline", "To retrain the embedding model on user click data", "To reduce the dimensionality of document embeddings", "To merge results from dense vector search and full-text Elasticsearch search into a single ranked list"], "correct": 3, "explanation": "RRF fuses the ranked lists from the dense retrieval (vector similarity) and sparse retrieval (Elasticsearch full-text) into a single combined ranking. This hybrid approach captures both semantic similarity and keyword matching, improving overall search quality."}, {"question": "Why are documents chunked into 512-token segments with 128-token overlap before embedding?", "options": ["To comply with the maximum file size limits of vector databases", "To enable precise retrieval of relevant passages rather than losing fine-grained information in whole-document embeddings", "To reduce the total number of vectors stored in the index", "To speed up the OCR processing pipeline"], "correct": 1, "explanation": "Indexing entire documents as single vectors loses fine-grained semantic information. Chunking allows the retrieval system to find and return specific relevant passages. The 128-token overlap ensures that information spanning chunk boundaries is not lost."}, {"question": "What is the primary role of CascadeTabNet in the document intelligence pipeline?", "options": ["Classifying the overall document type", "Generating embeddings for table content", "Detecting the presence and location of tables within a document page", "Extracting relationships between entities across different pages"], "correct": 2, "explanation": "CascadeTabNet is a specialized model for table detection — it identifies where tables appear in a document by predicting bounding boxes. After detection, a separate table-transformer model handles structure recognition to extract the table as structured CSV/JSON data."}]'></div>

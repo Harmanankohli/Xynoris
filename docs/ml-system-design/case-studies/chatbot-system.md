@@ -297,6 +297,48 @@ User message arrives (1M conversations/day, ~50 turns avg, ~50M turns/day ≈ 58
 | 23-27 min | Serving & Scale | vLLM continuous batching, 500ms TTFT, session store, auto-scaling |
 | 27-30 min | Evaluation & Iteration | Human evaluation, CSAT feedback loop, knowledge freshness monitoring |
 
+## Walkthrough
+
+???+ example "Step 1: Requirements"
+
+    System handles 1M conversations/day (~50M turns/day, 1K turns/sec peak) with a target 70 % autonomous resolution rate. First-token latency must stay under 500ms; full response under 2s. The chatbot spans web, mobile, and messaging channels, covering FAQ, transactional (order status, refunds), and chitchat intents. Escalation to human agents must include full conversation context.
+
+??? example "Step 2: Metrics"
+
+    | Component | Metric | Target |
+    |-----------|--------|--------|
+    | Intent classification | Accuracy / F1 per intent | > 95 % |
+    | Retrieval | Recall@10, MRR, NDCG@5 | Recall@10 > 0.90 |
+    | Response quality | Hallucination rate, human eval | < 1 % hallucination |
+    | End-to-end | Resolution rate, CSAT, avg turns | > 70 %, > 4.2 CSAT, < 5 turns |
+    | Safety | Unsafe response rate | < 0.1 % |
+
+??? example "Step 3: Data & Features"
+
+    50M+ historical support conversations with resolution labels, CSAT ratings, and agent notes. Knowledge base of 10K+ FAQ articles chunked into 300–500 token passages and indexed via E5-Large embeddings in Qdrant (100K+ passages). 500K annotated conversation turns for intent classification (20 categories). User features include account type, history, sentiment trajectory; conversation features track topic shifts, frustration signals, and resolution status.
+
+??? example "Step 4: Model Architecture"
+
+    ```mermaid
+    graph LR
+        A[User Message] --> B[Intent Classifier<br/>DeBERTa-V3-Large]
+        B --> C{Routing}
+        C -->|FAQ| D[RAG Pipeline]
+        C -->|Transactional| E[Action Agent]
+        C -->|Chitchat| F[General LLM]
+        D --> G[Llama-3-8B<br/>Response Gen]
+        E --> G
+        F --> G
+        G --> H[Safety Filter<br/>DeBERTa-base]
+        H --> I[Response]
+    ```
+
+    Intent classifier is a fine-tuned DeBERTa-V3-Large (350M params, ~10ms inference). RAG pipeline uses dense (E5-Large) + sparse (BM25) retrieval fused via RRF, then cross-encoder reranking (MiniLM-L6) on top-10 passages. Generation uses LoRA fine-tuned Llama-3-8B (4-bit AWQ quantized, ~500ms full response). Action agent calls APIs via function calling with a permission layer. Safety classifier runs post-generation (~5ms).
+
+??? example "Step 5: Serving & Monitoring"
+
+    LLM served via vLLM on 8× A10G GPUs with continuous batching (200 concurrent requests). Qdrant cluster (3 nodes) for vector search; Elasticsearch (5 nodes) for BM25. Session state in Redis (24h TTL). Kubernetes HPA scaling. **Monitoring:** weekly human eval of 500 conversations (accuracy, helpfulness, tone, hallucination), CSAT feedback loop retrains RLHF data, knowledge freshness alerts for articles > 90 days stale. A/B tests run for 7+ days on resolution rate, CSAT, and escalation rate.
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Why does the chatbot system use RAG (Retrieval-Augmented Generation) instead of pure generative responses?", "options": ["RAG is faster than pure generation", "RAG grounds responses in retrieved knowledge base documents, reducing hallucination and ensuring factual accuracy for customer support", "RAG eliminates the need for a safety classifier", "RAG requires less training data than fine-tuning a generative model"], "correct": 1, "explanation": "Pure generative chatbots hallucinate confidently. RAG retrieves relevant knowledge base passages and conditions the LLM response on them, grounding answers in factual content and reducing the risk of fabricated information."}, {"question": "How does the system detect user frustration and what action does it take?", "options": ["It measures response latency and escalates if the bot is slow", "It detects repeated questions, negative sentiment trajectory, and explicit frustration signals, then auto-escalates to a human agent", "It asks the user to rate their satisfaction after every turn", "It transfers to a human only when the user explicitly requests it"], "correct": 1, "explanation": "Frustration is detected through repeated intents (same question 3+ times), declining sentiment over turns, and explicit signals like this is useless. When detected, the system auto-escalates to a human agent with full conversation context."}, {"question": "What retrieval fusion strategy does the system use to combine dense and sparse search results?", "options": ["Simple average of scores from both retrievers", "Reciprocal Rank Fusion (RRF) to merge dense embedding and BM25 sparse results", "Always prefer dense retrieval results over sparse", "Random selection between dense and sparse results"], "correct": 1, "explanation": "RRF merges results from dense retrieval (semantic similarity via embeddings) and sparse retrieval (exact keyword matches via BM25) by combining their rank positions. This captures both semantic relevance and exact keyword matches."}, {"question": "Why is the safety classifier run on LLM-generated responses before they are sent to users?", "options": ["To improve the grammatical quality of responses", "To detect and block harmful content, hallucination risks, PII leakage, and policy violations before the user sees them", "To reduce the latency of response delivery", "To classify the intent of the user message"], "correct": 1, "explanation": "LLMs can generate harmful content, leak PII, or produce hallucinated advice with high confidence. The safety classifier acts as a guardrail, blocking responses that exceed an unsafe category threshold and generating safe fallbacks instead."}, {"question": "How does the system handle multi-turn conversations that exceed LLM context limits?", "options": ["It starts a new conversation and loses previous context", "It summarizes older turns into condensed context every 5 turns, maintains a structured state object, and uses a sliding window of the last 5 full turns plus the state summary", "It truncates the earliest turns without summarization", "It increases the LLM context window dynamically"], "correct": 1, "explanation": "Long conversations are managed by periodically summarizing older turns into a condensed representation, maintaining a structured JSON state with key entities and decisions, and feeding the LLM the last 5 full turns plus the summary to stay within context limits."}]'></div>
