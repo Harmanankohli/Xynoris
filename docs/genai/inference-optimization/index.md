@@ -13,6 +13,28 @@ last_reviewed: 2026-07
 
 Inference cost is the #1 blocker for GenAI adoption at scale — and the hottest hiring area in infrastructure. A model at $0.01/request works for search; $0.10 for customer support; $1.00 only for premium enterprise. Inference optimization is the difference between a demo and a product. This section covers the full stack: serving frameworks, continuous batching, quantization, model parallelism, speculative decoding, GPU memory management, and cost optimization.
 
+```mermaid
+mindmap
+  ((Inference Optimization))
+    Quantization
+      GPTQ
+      AWQ
+      GGUF
+    Model Parallelism
+      Tensor
+      Pipeline
+      Sequence
+    Continuous Batching
+    Serving Frameworks
+      vLLM
+      TGI
+      TensorRT-LLM
+    GPU Memory Management
+    Cost Optimization
+    Small Language Models
+    MoE Offloading
+```
+
 ## The Inference Optimization Stack
 
 ```mermaid

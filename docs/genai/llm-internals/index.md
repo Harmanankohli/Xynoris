@@ -13,6 +13,34 @@ last_reviewed: 2026-07
 
 Every LLM call triggers a pipeline from tokenization through attention to decoding — all in milliseconds. Understanding what happens under the hood is now table stakes for frontier lab and L5+ interviews. This section covers tokenization, positional encodings, attention variants, KV-cache, mixture of experts, decoding strategies, context windows, and mechanistic interpretability.
 
+```mermaid
+mindmap
+  ((LLM Internals))
+    Tokenization
+      BPE
+      WordPiece
+      SentencePiece
+    Positional Encodings
+      Sinusoidal
+      RoPE
+      ALiBi
+    Attention Variants
+      MHA
+      MQA
+      GQA
+    KV-Cache
+    Decoding Strategies
+      Greedy Search
+      Beam Search
+      Top-k Sampling
+    Context Windows
+    Mixture of Experts
+    Advanced Topics
+      State Space Models
+      Efficient Transformers
+      Diffusion Language Models
+```
+
 ## End-to-End Inference Pipeline
 
 ```mermaid

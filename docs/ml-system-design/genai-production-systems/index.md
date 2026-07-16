@@ -13,6 +13,23 @@ last_reviewed: 2026-07
 
 This section covers system design patterns for deploying Generative AI in production. These case studies focus on the infrastructure, platform, and engineering challenges of making LLMs reliable, scalable, and cost-effective — not the models themselves.
 
+```mermaid
+mindmap
+  ((GenAI Production Systems))
+    Foundation Patterns
+      LLM Evaluation Pipeline
+      Guardrail System
+      Fine-Tuning Platform
+    Orchestration
+      Multi-Agent Orchestration
+      Agent Interoperability
+    Applications
+      Conversational AI
+      Semantic Data Pipeline
+      AI-Powered Search
+      Personalized AI Assistant
+```
+
 GenAI production systems share common architectural concerns that differ fundamentally from traditional ML systems:
 
 | Concern | Traditional ML | GenAI Systems |

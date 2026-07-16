@@ -11,6 +11,19 @@ last_reviewed: 2026-07
 
 An 8-step framework for tackling ML and LLM system design interviews. This is your mental checklist — use it to stay organized, cover every critical area, and demonstrate depth without getting lost in the weeds.
 
+```mermaid
+mindmap
+  ((ML System Design Framework))
+    Requirements and Scope
+    Metrics Design
+    Data Strategy
+    Feature Engineering
+    Model Selection and Training
+    Serving and Inference
+    Evaluation and Experimentation
+    Monitoring and Iteration
+```
+
 ---
 
 ## The 8-Step Process

@@ -14,6 +14,25 @@ last_reviewed: 2026-07
 
 Generative AI systems introduce design challenges that traditional ML pipelines don't face. Understanding these differences is critical for framing any GenAI system design interview.
 
+```mermaid
+mindmap
+  ((GenAI Case Studies))
+    RAG and Search
+      RAG Enterprise Search
+      Document Understanding
+    Gateways and Platforms
+      LLM Gateway
+      AI Agent Platform
+      Personal AI Assistant
+    Generation
+      Code Generation
+      Content Generation Pipeline
+    Voice and Audio
+      Voice AI Assistant
+    Research
+      Deep Research System
+```
+
 | Dimension | Traditional ML | Generative AI |
 |-----------|---------------|---------------|
 | **Output** | Fixed categories, scores, rankings | Open-ended text, code, images |

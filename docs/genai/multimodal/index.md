@@ -13,6 +13,30 @@ last_reviewed: 2026-07
 
 Every frontier model is multimodal now — GPT-4o, Gemini, Claude 3.5, Llama 3.2 Vision. This section covers vision-language models (CLIP, LLaVA, GPT-4V), image generation (diffusion models, Stable Diffusion, ControlNet), speech/audio (Whisper, TTS, audio LLMs), video understanding and generation (DiTs, Sora), and multimodal RAG. Expect multimodal questions in any frontier lab or applied AI interview.
 
+```mermaid
+mindmap
+  ((Multimodal AI))
+    Vision-Language Models
+      CLIP
+      SigLIP
+      LLaVA
+    Diffusion Models
+      DDPM
+      Latent Diffusion
+    Text-to-Image
+      Stable Diffusion
+      ControlNet
+    Speech and Audio
+      Whisper
+      TTS
+      Voice AI
+    Video Understanding
+    Multimodal RAG
+    3D and Spatial AI
+      NeRF
+      3D Gaussian Splatting
+```
+
 ## The Multimodal Landscape
 
 ```mermaid

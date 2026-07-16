@@ -25,6 +25,22 @@ flowchart LR
 
 Data-centric AI is the paradigm shift from "fix the model" to "fix the data." For most practical ML problems, systematic data improvements yield more consistent gains than model architecture changes. Core principles: systematic fit (representativeness + coverage), consistency (annotation reliability), iterative feedback (model surfaces data weaknesses), and human-in-the-loop governance. This is the implicit philosophy behind the most common open-ended ML interview question: "your model underperforms, what do you do first?"
 
+```mermaid
+mindmap
+  ((Data-Centric AI))
+    Data Quality
+      Systematic Improvement
+      Labeling Consistency
+    Data Flywheel
+      Self-Reinforcing Loops
+    Error Debugging
+      Error Taxonomy
+      Root Cause Analysis
+    Data Valuation
+      Active Learning
+      Data Selection
+```
+
 ---
 
 ## Intuition

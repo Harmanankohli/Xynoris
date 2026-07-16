@@ -11,6 +11,22 @@ last_reviewed: 2026-07
 
 How top companies build ML systems — deep dives into architecture, infrastructure, and engineering culture.
 
+```mermaid
+mindmap
+  ((Company ML Architectures))
+    Social and Content
+      Netflix
+      Spotify
+      Pinterest
+      LinkedIn
+    Marketplace
+      Uber
+      Airbnb
+      DoorDash
+    Payments
+      Stripe
+```
+
 ---
 
 ## Why Study Company Architectures?

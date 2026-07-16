@@ -13,6 +13,21 @@ last_reviewed: 2026-07
 
 LLM applications face a unique attack surface that traditional software security doesn't cover. The OWASP LLM Top 10 v2.0 (2025) organizes vulnerabilities into ten categories spanning input manipulation, data poisoning, supply chain risks, and agent misuse. 73% of production AI deployments have prompt injection vulnerabilities. This section provides comprehensive coverage of attack vectors, defense architectures, and red teaming methodology — the single most asked "new" topic for AI safety and trust & safety roles in 2026.
 
+```mermaid
+mindmap
+  ((LLM Security))
+    Prompt Injection
+      Direct Injection
+      Indirect Injection
+      Multimodal Injection
+    Data and Model Poisoning
+    Supply Chain Security
+    Output Handling and Agency
+    RAG and Vector Attacks
+    Red Teaming
+    Security Architecture
+```
+
 ---
 
 ## Why LLM Security Matters

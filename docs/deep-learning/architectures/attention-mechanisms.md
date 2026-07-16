@@ -12,6 +12,25 @@ last_reviewed: 2026-07
 
 Attention allows models to dynamically focus on relevant parts of the input when producing each element of the output, replacing fixed-size bottleneck representations with flexible, content-dependent information retrieval.
 
+```mermaid
+mindmap
+  ((Deep Learning Architectures))
+    Core Architectures
+      Attention Mechanisms
+      Transformers
+      CNNs
+      RNNs and LSTMs
+    Generative Models
+      Autoencoders and VAEs
+      GANs
+      Normalizing Flows
+      State Space Models
+    Advanced Topics
+      Modern Vision Backbones
+      Graph Neural Networks
+      Neuro-Symbolic AI
+```
+
 ## TL;DR
 
 Attention replaces the fixed-size bottleneck — instead of compressing everything into one vector, it lets every token dynamically retrieve from every other token. It computes a weighted sum of values, where the weights come from compatibility between queries and keys. Self-attention lets a sequence attend to itself; cross-attention bridges between sequences. Multi-head attention runs multiple independent operations in parallel, capturing different relationship types simultaneously.

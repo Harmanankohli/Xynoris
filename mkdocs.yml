@@ -451,6 +451,7 @@ nav:
       - genai/synthetic-data/llm-data-labeling.md
       - genai/synthetic-data/self-improvement.md
     - Guardrails & Safety:
+      - genai/guardrails-safety/index.md
       - genai/guardrails-safety/hallucination-detection.md
       - genai/guardrails-safety/content-filtering.md
       - genai/guardrails-safety/alignment-techniques.md

@@ -18,6 +18,26 @@ Recommendation systems are the **single most common ML system design interview t
 - They have real scale constraints (millions of QPS, sub-second latency, billions of items).
 - They test both ML depth (model architecture, loss functions, training) and systems depth (serving, caching, indexing).
 
+```mermaid
+mindmap
+  ((Recommendation Systems))
+    Collaborative Filtering
+      Matrix Factorization
+      ALS
+      NCF
+    Two-Tower Models
+      Retrieval
+      ANN Search
+    Content-Based Recommendations
+    Multi-Objective Ranking
+      MMoE
+      PLE
+    Feed Ranking
+    Sequential Recommendations
+    Cold-Start Strategies
+    Generative Recommenders
+```
+
 ## The Standard Recommender Pipeline
 
 Every production recommendation system follows the same multi-stage architecture. Understanding this pipeline is the foundation for every recommendation case study.
