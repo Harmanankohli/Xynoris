@@ -17,7 +17,17 @@ last_reviewed: 2026-07
     
     ???+ eli5 "🧸 Explain Like I'm 5"
         OpenAI interviews are among the most research-intensive at any company — even for engineering roles, you're expected to understand recent papers and reason about scaling laws. The o-series reasoning models are OpenAI's flagship, so knowing how RLHF, chain-of-thought, and inference-time compute work is essential. The DSA bar is harder than at most AI companies, and take-home projects are common. This is not a cram-and-pass interview; genuine depth is tested.
-    
+
+    ```mermaid
+    graph TD
+        LLM[LLM Internals<br/>Week 1] --> RLHF[RLHF & Inference<br/>Week 2]
+        PT[Pre-Training<br/>Week 1] --> RLHF
+        RLHF --> SD[System Design<br/>Week 3]
+        RLHF --> Code[Coding<br/>Week 3]
+        SD --> Multi[Multimodal<br/>Week 4]
+        Code --> Beh[Behavioral<br/>Week 4]
+    ```
+
     ## Interview Loop Overview
     
     | Round | Focus | Duration | What They Look For |

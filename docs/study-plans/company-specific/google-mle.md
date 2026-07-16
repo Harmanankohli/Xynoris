@@ -17,7 +17,16 @@ last_reviewed: 2026-07
     
     ???+ eli5 "🧸 Explain Like I'm 5"
         Google's ML interview is the hardest on coding and math among the major tech companies: you need to solve harder algorithmic problems and be comfortable deriving ML concepts from first principles. System design questions are framed at Google's scale — billions of users, search, and ads — so answers need to account for distributed systems at a level most interviews don't require. The "Googleyness" behavioral round also matters: candidates who can't collaborate or handle ambiguity don't pass regardless of technical skill.
-    
+
+    ```mermaid
+    graph TD
+        DSA[DSA & Math<br/>Week 1] --> ML[ML Fundamentals<br/>Week 2]
+        Math[Math Deep Dive] --> ML
+        ML --> SD[System Design<br/>Week 3]
+        ML --> Gen[GenAI<br/>Week 4]
+        SD --> Beh[Behavioral<br/>Week 4]
+    ```
+
     ## Interview Loop Overview
     
     | Round | Focus | Duration | What They Look For |

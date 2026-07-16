@@ -13,8 +13,19 @@ For candidates who want to build from fundamentals, have limited daily study tim
 
 **Time commitment:** 2-3 hours/day, 5-6 days/week
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The 12-week plan is for candidates who are starting earlier or prefer a sustainable, lower-intensity pace. The extra time allows you to actually build things — implement algorithms from scratch, read foundational papers, work through projects — which creates deeper understanding than cramming. This is the plan to use if you're earlier in your career or interviewing for research-heavy roles that test conceptual depth.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The 12-week plan is for candidates who are starting earlier or prefer a sustainable, lower-intensity pace. The extra time allows you to actually build things — implement algorithms from scratch, read foundational papers, work through projects — which creates deeper understanding than cramming. This is the plan to use if you're earlier in your career or interviewing for research-heavy roles that test conceptual depth.
+
+```mermaid
+graph TD
+    Math[Math Foundations] --> ML[ML Fundamentals<br/>Weeks 1-3]
+    ML --> DL[Deep Learning<br/>Weeks 4-5]
+    DL --> NLP[NLP & GenAI<br/>Weeks 6-8]
+    ML --> SD[System Design<br/>Weeks 9-10]
+    DL --> SD
+    SD --> Final[Coding & Mock<br/>Weeks 11-12]
+    NLP --> Final
+```
 
 === "Week-by-Week"
     ## Weeks 1-3: ML Fundamentals

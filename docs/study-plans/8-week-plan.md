@@ -13,8 +13,20 @@ The recommended plan for most candidates. Week-by-week structure with daily brea
 
 **Time commitment:** 3-4 hours/day, 6 days/week (1 rest day)
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The 8-week plan is the recommended default for most candidates: enough time to cover all major interview areas deeply while still practicing enough to build real fluency. The first four weeks build foundations; the last four weeks focus on practice and company-specific preparation. One rest day per week is not optional — spaced repetition requires sleep to consolidate memory.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The 8-week plan is the recommended default for most candidates: enough time to cover all major interview areas deeply while still practicing enough to build real fluency. The first four weeks build foundations; the last four weeks focus on practice and company-specific preparation. One rest day per week is not optional — spaced repetition requires sleep to consolidate memory.
+
+```mermaid
+graph TD
+    ML[ML Fundamentals] --> US[Unsupervised & Coding]
+    US --> DL[Deep Learning Fundamentals]
+    DL --> DLArc[DL Architectures]
+    DLArc --> NLP[NLP & Language Models]
+    NLP --> GenAI[Fine-Tuning & GenAI]
+    ML --> SD[System Design]
+    GenAI --> SD
+    SD --> Beh[Behavioral & Mock]
+```
 
 === "Week-by-Week"
     ## Week 1: ML Fundamentals — Supervised Learning

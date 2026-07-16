@@ -17,7 +17,17 @@ last_reviewed: 2026-07
     
     ???+ eli5 "🧸 Explain Like I'm 5"
         Amazon's ML interview is unusual because behavioral questions are weighted almost equally with technical ones — every interviewer uses the Leadership Principles framework to probe how you've worked in the past. The 16 LPs are not just buzzwords; each maps to specific behavioral scenarios that can make or break your offer regardless of how well you code. Prepare 8-10 concrete career stories that can flex to cover different principles depending on the question.
-    
+
+    ```mermaid
+    graph TD
+        ML[ML Depth<br/>Week 1] --> SD[System Design<br/>Week 2]
+        ML --> Gen[GenAI<br/>Week 3]
+        ML --> Code[Coding<br/>Week 3]
+        SD --> LP[Leadership Principles<br/>Week 4]
+        Code --> LP
+        Gen --> LP
+    ```
+
     ## Interview Loop Overview
     
     | Round | Focus | Duration | What They Look For |

@@ -17,7 +17,18 @@ last_reviewed: 2026-07
     
     ???+ eli5 "🧸 Explain Like I'm 5"
         Meta's ML interview tests whether you think like a product engineer, not just a model builder. They want to see that you define metrics before architectures, consider business impact alongside technical correctness, and proactively think about fairness and abuse vectors. The ML system design round has a distinct design component that tests your ability to present a system clearly — just knowing the answer isn't enough if you can't communicate it well on a whiteboard.
-    
+
+    ```mermaid
+    graph TD
+        ML[ML Fundamentals<br/>Week 1] --> DL[Deep Learning<br/>Week 2]
+        Code[Coding<br/>Week 1] --> DL
+        DL --> Gen[GenAI<br/>Week 2]
+        ML --> SD[System Design<br/>Week 3]
+        DL --> SD
+        SD --> Beh[Behavioral<br/>Week 4]
+        Gen --> Beh
+    ```
+
     ## Interview Loop Overview
     
     | Round | Focus | Duration | What They Look For |

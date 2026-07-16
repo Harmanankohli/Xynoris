@@ -26,6 +26,17 @@ mindmap
       Projects
 ```
 
+```mermaid
+graph TD
+    Assess[Self-Assessment] --> 4wk[4-Week Intensive]
+    Assess --> 8wk[8-Week Standard]
+    Assess --> 12wk[12-Week Relaxed]
+    4wk --> Role[Role-Based Tracks]
+    8wk --> Role
+    12wk --> Role
+    Role --> Company[Company-Specific Paths]
+```
+
 ## Which Plan Is Right for You?
 
 | | [4-Week Intensive](4-week-plan.md) | [8-Week Standard](8-week-plan.md) | [12-Week Relaxed](12-week-plan.md) |

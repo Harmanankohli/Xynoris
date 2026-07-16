@@ -17,7 +17,15 @@ last_reviewed: 2026-07
     
     ???+ eli5 "🧸 Explain Like I'm 5"
         Microsoft's ML interview is notable for its hiring manager "as appropriate" round — a conversation about your career, values, and fit that can veto an otherwise strong candidate. Azure OpenAI is Microsoft's biggest bet, so GenAI knowledge (prompt engineering, RAG, agentic systems) is especially valued. The technical bar is solid but not as extreme as Google; demonstrating ownership mentality and enterprise awareness matters more here than at a pure research lab.
-    
+
+    ```mermaid
+    graph TD
+        DSA[DSA Coding<br/>Week 1] --> Gen[GenAI Deep<br/>Week 2]
+        ML[ML Fundamentals<br/>Week 1] --> Gen
+        Gen --> SD[System Design<br/>Week 3]
+        SD --> Beh[Behavioral<br/>Week 4]
+    ```
+
     ## Interview Loop Overview
     
     | Round | Focus | Duration | What They Look For |

@@ -34,6 +34,22 @@ flowchart TB
 
 These study paths sequence the most relevant Xynoris content for a specific company's interview loop. Unlike time-based plans (4/8/12-week) that cover everything broadly, company-specific paths focus on what *that company* actually asks. Unlike company guides (which describe the interview process), these paths tell you **what to study and in what order**.
 
+```mermaid
+graph TD
+    Gen[General ML Prep] --> FT[Foundational Topics]
+    FT --> Big[Big Tech Paths]
+    FT --> Lab[Research Lab Paths]
+    FT --> Start[Startup Paths]
+    Big --> Meta[Meta MLE]
+    Big --> Google[Google MLE]
+    Big --> Amazon[Amazon MLE]
+    Big --> Apple[Apple MLE]
+    Big --> MS[Microsoft MLE]
+    Lab --> OpenAI[OpenAI]
+    Lab --> Anth[Anthropic]
+    Start --> SG[Startup Generalist]
+```
+
 ## How These Differ from Other Plans
 
 | | Time-Based Plans | Role-Based Tracks | Company-Specific Paths |

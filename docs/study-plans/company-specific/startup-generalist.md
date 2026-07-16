@@ -18,6 +18,16 @@ last_reviewed: 2026-07
     ???+ eli5 "🧸 Explain Like I'm 5"
         Startup ML interviews care less about acing algorithmic puzzles and more about whether you can build and ship real things quickly. A strong GitHub portfolio with working projects often matters as much as interview performance. "Build something" take-home rounds are common — they want to see your judgment under realistic conditions. Cost-consciousness is a filter: a candidate who proposes a $50K/month GPU setup for a startup that can't afford it signals a mismatch.
 
+```mermaid
+graph TD
+    ML[ML Fundamentals<br/>Week 1] --> Prod[Production Patterns<br/>Week 2]
+    Gen[GenAI Breadth<br/>Week 1] --> Prod
+    Code[Coding<br/>Week 1] --> Agents[Agent Building<br/>Week 2]
+    Prod --> Co[Company-Specific<br/>Week 3]
+    Agents --> Co
+    Co --> Beh[Behavioral<br/>Week 3]
+```
+
 === "What to Study"
     ## Interview Style
     
