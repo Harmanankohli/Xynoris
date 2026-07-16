@@ -20,113 +20,76 @@ In production, every LLM response feeds into code — a database insert, an API 
 
 ---
 
-## How It Works
+=== "Prompt-Level"
 
-### 1. Prompt-Level Approaches
+    **Approach:** Tell the model to respond in JSON, parse the output
 
-The simplest method: tell the model to respond in JSON and parse the output.
+    ```python
+    system_prompt = """Respond with valid JSON matching this schema:
+    {"name": str, "age": int, "sentiment": "positive"|"negative"|"neutral"}"""
+    ```
 
-```python
-system_prompt = """Respond with valid JSON matching this schema:
-{"name": str, "age": int, "sentiment": "positive"|"negative"|"neutral"}"""
-```
+    **Guarantees:** None — models add markdown fences, trailing commas, commentary, or hallucinate fields
+    **Best for:** Quick prototyping, non-critical tasks
+    **Limitation:** Requires retry logic and validation
 
-**Problem**: Models are probabilistic. They add markdown fences, trailing commas, commentary, or hallucinate fields. You need retry logic and validation.
+=== "JSON Mode"
 
-### 2. JSON Mode (Provider-Native)
+    **Approach:** Provider-native `response_format` parameter
 
-Providers offer a `response_format` parameter that guarantees valid JSON — but not schema compliance.
+    | Provider | Method | Guarantees |
+    |----------|--------|------------|
+    | OpenAI | `response_format: {type: "json_object"}` | Valid JSON, no schema |
+    | Anthropic | Prompt-based (no native mode) | None — must use tool calling |
+    | Google | `response_mime_type: "application/json"` | Valid JSON + optional schema |
 
-| Provider | Parameter | Guarantees |
-|----------|-----------|------------|
-| OpenAI | `response_format: {type: "json_object"}` | Valid JSON, no schema |
-| Anthropic | Prompt-based (no native JSON mode) | Must use tool calling hack |
-| Google | `response_mime_type: "application/json"` | Valid JSON + optional schema |
+    **⚠ JSON mode ≠ schema compliance.** The model can return `{"foo": 1}` when you expected `{"name": "Alice", "age": 30}`.
 
-!!! warning "JSON mode ≠ schema compliance"
-    OpenAI's JSON mode guarantees the output parses as JSON. It does *not* guarantee the JSON matches your schema. The model can return `{"foo": 1}` when you expected `{"name": "Alice", "age": 30}`. Use Structured Outputs (below) for schema guarantees.
+=== "Structured Outputs"
 
-### 3. Structured Outputs / Response Parsing
+    **Approach:** OpenAI `response_format` with JSON Schema (constrained decoding)
 
-OpenAI's Structured Outputs (`response_format` with a JSON Schema) uses constrained decoding to guarantee schema compliance:
+    ```python
+    from pydantic import BaseModel
+    from openai import OpenAI
 
-```python
-from pydantic import BaseModel
-from openai import OpenAI
+    class UserInfo(BaseModel):
+        name: str
+        age: int
+        sentiment: str
 
-class UserInfo(BaseModel):
-    name: str
-    age: int
-    sentiment: str  # constrained to enum in schema
+    completion = client.beta.chat.completions.parse(
+        model="gpt-4o",
+        messages=[{"role": "user", "content": "Extract: Alice is 30 and happy"}],
+        response_format=UserInfo
+    )
+    result = completion.choices[0].message.parsed
+    ```
 
-client = OpenAI()
-completion = client.beta.chat.completions.parse(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": "Extract: Alice is 30 and happy"}],
-    response_format=UserInfo
-)
-result = completion.choices[0].message.parsed
-# UserInfo(name="Alice", age=30, sentiment="positive")
-```
+    **Guarantees:** Schema compliance, correct types, enum constraints
+    **Best for:** Production systems needing reliable structured output
 
-### 4. Function Calling as Structured Output
+=== "When to Choose"
 
-Function calling is structured output with a side effect — the model outputs a tool call, the runtime executes it. But the *output format* (JSON matching a schema) is identical to structured output. Some teams use tool calling purely for output formatting:
+    **Function Calling** — Structured output with a side effect. Model outputs a tool call, runtime executes it. Identical output format to structured outputs. Some teams use tool calling purely for formatting.
 
-```python
-tools = [{
-    "type": "function",
-    "function": {
-        "name": "extract_info",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "name": {"type": "string"},
-                "age": {"type": "integer"}
-            },
-            "required": ["name", "age"]
-        }
-    }
-}]
-# Model calls extract_info — you read the arguments as structured data
-```
+    **Constrained Decoding (Grammar-Guided)** — The gold standard for local models. FSM masks logits at inference time so only valid tokens are allowed. Guarantees schema compliance without retries.
 
-### 5. Constrained Decoding (Grammar-Guided)
+    **Libraries:**
 
-The gold standard. At inference time, a **finite-state machine (FSM)** or **context-free grammar** masks the model's output logits so only valid next tokens are allowed.
+    | Library | Approach | Backend |
+    |---------|----------|---------|
+    | Instructor | Patch OpenAI, Pydantic models | OpenAI Structured Outputs |
+    | Outlines | Constrained decoding via FSM | vLLM, transformers |
+    | LMQL | Query language with constraints | Multiple backends |
+    | Guidance | Template-based constraints | Local + API models |
 
-```mermaid
-flowchart LR
-    A[Token Logits] --> B{Grammar/Schema FSM}
-    B -->|Valid tokens| C[Masked Probabilities]
-    B -->|Invalid tokens| D[Set to -inf]
-    C --> E[Sample Next Token]
-    E --> F{Complete?}
-    F -->|No| A
-    F -->|Yes| G[Valid Output]
-```
-
-How it works:
-1. Convert JSON Schema → context-free grammar → pushdown automaton
-2. At each decoding step, compute which tokens are valid given current parse state
-3. Mask invalid tokens (set logit to -∞)
-4. Sample only from valid tokens
-
-This guarantees: valid JSON, schema compliance, correct types, enum constraints — all without retries.
-
-### 6. Libraries
-
-| Library | Approach | Backend |
-|---------|----------|---------|
-| **Instructor** | Patch OpenAI client, Pydantic models | OpenAI Structured Outputs, retry fallback |
-| **Outlines** | Constrained decoding via FSM | Local models (vLLM, transformers) |
-| **LMQL** | Query language with constraints | Multiple backends |
-| **Guidance** | Template-based with constraints | Local + API models |
-| **Pydantic AI** | Agent framework with structured output | OpenAI, Anthropic, Google |
-
----
-
-## Key Equations
+    | Scenario | Recommended |
+    |----------|------------|
+    | Quick prototype | Prompt-level |
+    | Production, OpenAI | Structured Outputs |
+    | Production, local model | Outlines (constrained decoding) |
+    | Multi-provider | Instructor |
 
 **Constrained decoding probability** — at each step $t$, the model computes logits $\mathbf{z}_t$ over vocabulary $V$. The grammar defines a set of valid tokens $V_t^{\text{valid}} \subseteq V$:
 

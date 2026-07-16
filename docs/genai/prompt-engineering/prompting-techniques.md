@@ -17,45 +17,45 @@ Every LLM interaction is a prompting problem — and choosing the right strategy
 
 Think of prompting like giving instructions to a highly capable but literal-minded contractor. Zero-shot is like saying "paint my house" — works fine if the task is obvious. Few-shot is showing them three photos of houses you like first. Role prompting is saying "you are an award-winning architect" — it primes their entire frame of reference. Each technique gives the model more scaffolding, reducing ambiguity in what you actually want.
 
-## How It Works
+=== "Zero-Shot"
 
-### Zero-Shot Prompting
+    **Approach:** Task description only, no examples
 
-Zero-shot provides only the task description with no examples. The model relies entirely on pre-trained knowledge.
+    ```text
+    Classify the sentiment of this review as positive or negative:
+    "The food was amazing but the service was terrible."
+    ```
 
-```text
-Classify the sentiment of this review as positive or negative:
-"The food was amazing but the service was terrible."
-```
+    **When to use:** Default starting point — simple classification, summarization, translation, clear well-known formats
+    **How it works:** Model relies on pre-trained knowledge. Instruction-tuned models (GPT-4, Claude, Gemini) learn to follow zero-shot instructions during training.
+    **Trade-off:** Minimal tokens, no context wasted on examples
 
-This works when the task aligns with patterns the model saw during pre-training. Modern instruction-tuned models (GPT-4, Claude, Gemini) learn to follow zero-shot instructions during training, making this the default starting point.
+=== "Few-Shot"
 
-**When to use**: Simple classification, summarization, translation, or any task with a clear, well-known format.
+    **Approach:** $k$ input-output examples before the query
 
-### Few-Shot Prompting
+    ```text
+    Review: "Loved every minute!" -> positive
+    Review: "Waste of time." -> negative
+    Review: "The food was amazing but the service was terrible." -> ?
+    ```
 
-Few-shot prepends $k$ input-output examples before the actual query. The model infers the task pattern from these demonstrations.
+    **When to use:** Ambiguous or novel task formats, domain-specific tasks needing pattern demonstration
+    **How it works:** Model infers task pattern from demonstrations. $k$ typically 2–8. Quality and diversity of examples matter more than quantity.
+    **Trade-off:** Consumes context window, adds latency, diminishing returns after 3–5
 
-```text
-Classify the sentiment:
+=== "Role Prompting"
 
-Review: "Loved every minute!" -> positive
-Review: "Waste of time." -> negative
-Review: "The food was amazing but the service was terrible." -> ?
-```
+    **Approach:** Assign a persona or expertise domain
 
-The number of examples $k$ typically ranges from 2 to 8. More examples help with ambiguous or novel task formats, but consume context window and add latency. The quality and diversity of examples matters far more than quantity.
+    ```text
+    You are a senior ML engineer at Google with 10 years of experience
+    in recommendation systems. Evaluate this architecture proposal...
+    ```
 
-### Role Prompting
-
-Role prompting assigns the model a persona or expertise domain via a system message or initial instruction.
-
-```text
-You are a senior ML engineer at Google with 10 years of experience
-in recommendation systems. Evaluate this architecture proposal...
-```
-
-This works because LLMs have seen millions of role-specific texts during pre-training (medical journals, legal documents, engineering docs). Assigning a role activates the corresponding distribution over vocabulary, reasoning style, and depth.
+    **When to use:** Domain-specific vocabulary, tone, or reasoning depth needed
+    **How it works:** Activates distribution over vocabulary/reasoning style from pre-training (medical journals, legal docs, engineering texts)
+    **Trade-off:** Affects style more than accuracy — won't fix fundamentally wrong approach
 
 ## Key Equations
 

@@ -18,52 +18,52 @@ Vector databases make approximate nearest neighbor search fast enough for produc
 
 A vector database is like a library organized by meaning rather than alphabetically. In a regular library (SQL database), you find books by exact title or author. In a vector library, you walk in and say "I'm looking for something like *this*" — and the librarian shows you the closest matches. The challenge is doing this fast when the library has millions of books in a 1536-dimensional space. Vector databases use clever indexing tricks (like locality-sensitive hashing or graph-based search) to avoid checking every single book.
 
-## How It Works
+=== "HNSW"
 
-### ANN Algorithms
+    **Approach:** Hierarchical multi-layer graph — nodes are vectors, edges connect nearby vectors. Search starts at the coarse top layer and descends to finer layers.
 
-Exact nearest neighbor search is $O(N \cdot D)$ — too slow for millions of vectors. Vector databases use **approximate nearest neighbor (ANN)** algorithms:
+    - **Query speed:** Fast — ~1ms for 1M vectors
+    - **Recall:** High — >95%
+    - **Memory:** High (stores graph + vectors)
+    - **Index build:** Slow
+    - **Used by:** Qdrant, Weaviate, pgvector
 
-**HNSW (Hierarchical Navigable Small World)**
-- Build a multi-layer graph where nodes are vectors and edges connect nearby vectors.
-- Search starts at the top (coarse) layer and descends to finer layers.
-- **Pros**: Fast query (~1ms for 1M vectors), high recall (>95%).
-- **Cons**: High memory (stores graph + vectors), slow index build.
-- **Used by**: Qdrant, Weaviate, pgvector (as index type).
+=== "IVF"
 
-**IVF (Inverted File Index)**
-- Partition vectors into $k$ clusters (via k-means). At query time, only search the nearest clusters.
-- **Pros**: Memory-efficient, fast index build.
-- **Cons**: Lower recall than HNSW, needs training.
-- **Used by**: FAISS, pgvector.
+    **Approach:** Inverted File Index — partition vectors into $k$ clusters via k-means. At query time, only search the nearest clusters.
 
-**Scalar/Product Quantization (SQ/PQ)**
-- Compress vectors by quantizing each dimension (SQ) or splitting into sub-vectors and quantizing (PQ).
-- **Pros**: Dramatic memory reduction (4-8x).
-- **Cons**: Lossy — reduces recall.
-- **Used by**: FAISS (often combined with IVF: `IVF-PQ`).
+    - **Query speed:** Fast
+    - **Recall:** Lower than HNSW
+    - **Memory:** Efficient
+    - **Index build:** Fast
+    - **Training:** Required (k-means clustering)
+    - **Used by:** FAISS, pgvector
 
-### Filtering
+=== "Quantization (SQ/PQ)"
 
-Most vector databases support **metadata filtering** — combine vector similarity with attribute filters (e.g., `source = "wiki" AND date > "2024-01-01"`). The implementation varies:
+    **Approach:** Compress vectors by quantizing each dimension (SQ) or splitting into sub-vectors and quantizing each (PQ).
 
-- **Pre-filtering**: Filter first, then search (reduces search space but may miss results).
-- **Post-filtering**: Search first, then filter (may return fewer than $k$ results).
-- **In-filtering**: Interleave filtering with graph traversal (Qdrant's approach, best quality).
+    - **Memory reduction:** 4-8x dramatic reduction
+    - **Recall:** Lossy — reduced
+    - **Trade-off:** Great for memory-constrained scenarios
+    - **Used by:** FAISS (often combined with IVF as `IVF-PQ`)
 
-### Comparison
+=== "Database Comparison"
 
-| Feature | Pinecone | Weaviate | Qdrant | pgvector | FAISS |
-|---------|----------|----------|--------|----------|-------|
-| Type | Managed SaaS | Open-source / Cloud | Open-source / Cloud | Postgres extension | Library (in-memory) |
-| ANN Algorithm | Proprietary | HNSW | HNSW | IVFFlat / HNSW | IVF, HNSW, PQ |
-| Filtering | Pre-filter | Post-filter | In-filter (best) | SQL WHERE | Manual |
-| Hybrid Search | Sparse + Dense | BM25 + Dense | Sparse + Dense | Via SQL | No |
-| Max Vectors | Billions | Billions | Billions | Millions (practical) | Billions |
-| Latency (1M vectors) | ~5-15ms | ~5-20ms | ~2-10ms | ~10-50ms | ~1-5ms |
-| Cost | Pay-per-query + storage | Self-host free / Cloud $$ | Self-host free / Cloud $$ | Free (existing Postgres) | Free (library) |
-| Operational | Zero | Moderate | Moderate | Low (if you have Postgres) | N/A (library) |
-| Multi-tenancy | Namespace-based | Native | Collection-based | Schema/row-based | Manual |
+    | Feature | Pinecone | Weaviate | Qdrant | pgvector | FAISS |
+    |---------|----------|----------|--------|----------|-------|
+    | Type | Managed SaaS | Open-source/Cloud | Open-source/Cloud | Postgres ext. | Library |
+    | ANN Algorithm | Proprietary | HNSW | HNSW | IVFFlat/HNSW | IVF, HNSW, PQ |
+    | Filtering | Pre-filter | Post-filter | In-filter (best) | SQL WHERE | Manual |
+    | Hybrid Search | Sparse+Dense | BM25+Dense | Sparse+Dense | Via SQL | No |
+    | Max Vectors | Billions | Billions | Billions | Millions | Billions |
+    | Latency (1M vec) | ~5-15ms | ~5-20ms | ~2-10ms | ~10-50ms | ~1-5ms |
+    | Operational | Zero | Moderate | Moderate | Low | N/A |
+
+    **Filtering approaches:**
+    - **Pre-filtering:** Filter first, then search — reduces search space but may miss results
+    - **Post-filtering:** Search first, then filter — may return fewer than $k$ results
+    - **In-filtering:** Interleave filtering with graph traversal (Qdrant, best quality)
 
 ## Key Equations
 

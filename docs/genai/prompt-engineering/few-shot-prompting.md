@@ -18,53 +18,39 @@ Few-shot prompting is the bridge between zero-shot simplicity and fine-tuning pe
 
 Imagine you're tutoring a student who's never seen a particular type of word problem. You wouldn't just describe the problem format abstractly — you'd show them two or three worked examples, then let them try one. Few-shot prompting is the same idea. The model has seen billions of tokens during pre-training and has a general capability for pattern matching, but it needs a few concrete demonstrations to lock onto your specific task format. The examples aren't "training" the model — they're *activating* a capability that already exists in the weights.
 
-## How It Works
+=== "Random Sampling"
 
-### The Mechanics
+    **Approach:** Select $k$ examples uniformly from a pool
 
-A $k$-shot prompt consists of $k$ demonstration pairs $(x_i, y_i)$ followed by the query $x_{k+1}$:
+    Simple baseline, often surprisingly effective when the pool is high-quality.
 
-```text
-Input: "This movie was fantastic!" -> Output: positive
-Input: "Terrible waste of time." -> Output: negative
-Input: "The cinematography was stunning but the plot was thin." -> Output:
-```
+    - **Strengths:** Simple, unbiased, no embedding infrastructure needed
+    - **Weaknesses:** Ignores query-specific relevance, leaves 2-5% accuracy on the table
+    - **Use when:** Quick baseline, high-quality pool, no embedding infrastructure
 
-The model generates a continuation that follows the established pattern. Under the hood, this is autoregressive language modeling — the model predicts the most likely next tokens given the full context, which includes the demonstrations.
+=== "Similarity-Based"
 
-### Example Selection Strategies
+    **Approach:** Embedding nearest neighbors to the query
 
-The choice of which examples to include is the single most impactful decision in few-shot prompting.
+    Compute embeddings, select $k$ nearest neighbors. Most common production strategy.
 
-**Random sampling**: Select $k$ examples uniformly from a pool. Simple baseline, often surprisingly effective when the pool is high-quality.
+    $$\text{selected} = \text{top-}k_{x_i \in D} \left[ \cos(\mathbf{e}_{x_i}, \mathbf{e}_{x_{k+1}}) \right]$$
 
-**Similarity-based selection**: Choose examples most similar to the query using embedding distance. Compute embeddings for all candidate examples, then select the $k$ nearest neighbors to the query:
+    - **Strengths:** Strong performance, cheap with `sentence-transformers`
+    - **Weaknesses:** Requires embedding model, potential domain mismatch
+    - **Use when:** Production systems, embedding infrastructure available
 
-$$\text{selected} = \text{top-}k_{x_i \in D} \left[ \cos(\mathbf{e}_{x_i}, \mathbf{e}_{x_{k+1}}) \right]$$
-<!-- eli5-skip: notation restatement -->
+=== "When to Choose"
 
-This is the most common production strategy. Tools like `sentence-transformers` make embedding computation cheap.
+    **Diversity-Based (MMR):** Balance similarity and coverage using Maximal Marginal Relevance. Good for heterogeneous tasks. Requires tuning $\lambda \in [0, 1]$.
 
-**Diversity-based selection**: Choose examples that cover the input space. Use Maximal Marginal Relevance (MMR) to balance similarity and diversity:
+    $$\text{MMR}(x_i) = \lambda \cdot \text{sim}(x_i, x_{\text{query}}) - (1 - \lambda) \cdot \max_{x_j \in S} \text{sim}(x_i, x_j)$$
 
-$$\text{MMR}(x_i) = \lambda \cdot \text{sim}(x_i, x_{\text{query}}) - (1 - \lambda) \cdot \max_{x_j \in S} \text{sim}(x_i, x_j)$$
-<!-- eli5-skip: notation restatement -->
+    **Stratified Sampling:** Ensure balanced class/category representation. Critical for classification with imbalanced labels.
 
-where $S$ is the set of already-selected examples and $\lambda \in [0, 1]$ controls the similarity-diversity trade-off.
+    **Ordering** significantly impacts performance. Place the most similar/highest-quality example last (recency bias). Anti-hierarchical ordering (Liu et al. 2022): most representative first, most similar last.
 
-**Stratified sampling**: Ensure balanced representation of classes or categories. If the task has 3 output classes, include examples from each class proportionally.
-
-### Ordering Effects
-
-Example order significantly impacts performance. The **recency bias** in transformer attention means later tokens receive disproportionate weight.
-
-- **Best-to-last**: Place the most similar or highest-quality example last. This consistently improves results.
-- **Chronological**: Random order is a weaker baseline than any intentional ordering.
-- **Anti-hierarchical**: Liu et al. (2022) showed that putting the most representative example first and the most similar example last outperforms other orderings.
-
-### Formatting
-
-The format of demonstrations matters as much as content:
+    **Formatting** matters as much as content — clear delimiters, consistent structure.
 
 ```text
 # Good: clear delimiter, consistent structure

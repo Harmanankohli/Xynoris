@@ -18,60 +18,35 @@ Chain of Thought is the single highest-leverage prompting technique for reasonin
 
 Imagine asking someone a complex math problem. If you say "just give me the answer," they might guess wrong. If you say "show your work," they catch their own mistakes mid-calculation. CoT does exactly this for LLMs. The model's "working out" isn't just for show — the intermediate tokens become part of the context, effectively giving the model more computation steps to arrive at the correct answer. Each generated token is a forward pass through the network, so more tokens literally means more compute.
 
-## How It Works
+=== "Standard Chain of Thought"
 
-### Standard Chain of Thought (CoT)
+    **Approach:** Single reasoning chain with step-by-step decomposition. "Let's think step by step."
 
-Wei et al. (2022) introduced CoT. The key insight: adding "Let's think step by step" or providing reasoning examples causes the model to decompose problems into sub-steps.
+    - **Zero-shot CoT:** Append reasoning trigger to query
+    - **Few-shot CoT:** Provide examples with reasoning chains — significantly outperforms zero-shot
+    - **Strengths:** Simple to implement, significant accuracy gains, works as zero-shot or few-shot
+    - **Trade-offs:** More tokens/latency, can introduce errors on trivial tasks
 
-**Zero-shot CoT** — append a reasoning trigger:
+=== "Tree of Thought"
 
-```text
-Q: A bat and a ball cost $1.10 total. The bat costs $1.00 more
-than the ball. How much does the ball cost?
+    **Approach:** Multiple branching reasoning paths with search (BFS/DFS)
 
-Let's think step by step.
-```
+    ToT (Yao et al., 2023) generates multiple candidate reasoning paths, evaluates them, and explores the most promising ones. Explores $O(b^d)$ paths vs CoT's $O(1)$.
 
-**Few-shot CoT** — provide examples with reasoning chains:
+    - **Strengths:** Handles planning/exploration where first attempt may be wrong
+    - **Trade-offs:** Significantly more expensive, requires careful pruning
+    - **Best for:** Puzzles, creative writing, game strategy, backtracking needed
 
-```text
-Q: Roger has 5 tennis balls. He buys 2 cans of 3 each. How many?
-A: Roger starts with 5. He buys 2 cans × 3 = 6 balls. 5 + 6 = 11.
-The answer is 11.
+=== "Self-Consistency"
 
-Q: A bat and a ball cost $1.10 total. The bat costs $1.00 more
-than the ball. How much does the ball cost?
-A:
-```
+    **Approach:** Multiple independent CoT chains + majority vote
 
-Few-shot CoT significantly outperforms zero-shot CoT on complex reasoning tasks.
+    Sample $n$ independent CoT chains, take majority vote on the final answer. $n = 5$ often matches much more expensive approaches.
 
-### Tree of Thought (ToT)
+    $$a^* = \arg\max_a \sum_{i=1}^n \mathbb{1}[a_i = a]$$
 
-ToT (Yao et al., 2023) generalizes CoT from a single chain to a tree. At each step, the model generates multiple candidate reasoning paths, evaluates them, and explores the most promising ones.
-
-The process:
-1. **Generate** $b$ candidate thoughts at each step (branching factor)
-2. **Evaluate** each candidate's promise (via the model itself or a heuristic)
-3. **Search** using BFS or DFS through the tree, backtracking from dead ends
-
-Formally, for a problem with solution depth $d$ and branching factor $b$, standard CoT explores $O(1)$ paths while ToT explores $O(b^d)$ paths — exponentially more reasoning space.
-
-ToT excels for tasks requiring planning or exploration — puzzles, creative writing, game strategy — where the first reasoning attempt may lead to a dead end.
-
-### Self-Consistency
-
-Self-consistency (Wang et al., 2022) takes a simpler approach: sample $n$ independent CoT chains from the model, then take the **majority vote** on the final answer.
-
-The idea: correct reasoning paths are more likely to converge on the same answer, while incorrect paths produce diverse wrong answers. By sampling multiple times at temperature $T > 0$, you get diverse reasoning chains that can be aggregated.
-
-If the model samples $n$ reasoning chains $\{r_1, \ldots, r_n\}$ with corresponding answers $\{a_1, \ldots, a_n\}$, the final answer is:
-
-$$a^* = \arg\max_a \sum_{i=1}^n \mathbb{1}[a_i = a]$$
-<!-- eli5-skip: notation restatement -->
-
-This is surprisingly effective — self-consistency with $n = 5$ often matches or exceeds much more expensive approaches.
+    - **Strengths:** Simple, effective, no tree search needed
+    - **Trade-offs:** $O(n)$ cost, requires strict answer format for voting
 
 ## Key Equations
 

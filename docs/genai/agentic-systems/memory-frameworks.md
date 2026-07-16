@@ -36,9 +36,11 @@ The right choice depends on whether you need automation (Mem0), control (Letta),
 
 ## How It Works
 
-### 1. Managed Semantic Memory — Mem0
+=== "Mem0"
 
-Mem0 extracts entities and relationships from conversations automatically. The agent doesn't decide what to remember — the memory service does.
+    **Type:** Managed semantic memory — automatic entity extraction
+
+    Mem0 extracts entities and relationships from conversations automatically. The agent doesn't decide what to remember — the memory service does.
 
 ```mermaid
 flowchart TD
@@ -91,11 +93,14 @@ m.delete(memory_id="mem_123")
 m.delete_all(user_id="alice")  # GDPR compliance
 ```
 
-**When to use**: Customer support bots, personal assistants, any system where you want memory "for free" without the agent managing it explicitly. Works well when conversations are short-to-medium and the extraction quality is acceptable.
+- **Control:** Low — automatic extraction, no agent decision
+    - **Temporal:** No — no tracking of when facts were true
+    - **Best for:** Customer support bots, personal assistants, memory "for free"
+    - **Limitation:** Extraction is lossy, no temporal reasoning, limited control
 
-**Limitation**: Extraction is lossy — the LLM may miss nuances, extract wrong relationships, or hallucinate entities. No temporal reasoning (when was this fact true?). Limited control over what gets stored.
+=== "Letta"
 
-### 2. OS-Style Explicit Memory — Letta
+    **Type:** OS-style explicit memory — agent decides what to remember
 
 Letta (formerly MemGPT) gives the agent explicit memory operations. The agent decides what to remember, what to evict, and what to search.
 
@@ -156,11 +161,14 @@ response = client.send_message(
 #   core_memory_replace("human", "PhD student studying NLP, focused on BERT vs GPT comparisons")
 ```
 
-**When to use**: Long-running research agents, personal assistants with deep user history, any system where the agent needs fine-grained control over its own memory. When you want the agent to reason about what's worth remembering.
+- **Control:** High — agent decides what to store/evict/search
+    - **Temporal:** No
+    - **Best for:** Long-running research agents, deep user history, fine-grained control
+    - **Limitation:** Expensive (LLM tool calls per memory decision), poor memory choices possible
 
-**Limitation**: More expensive — every memory decision is an LLM tool call. The agent may make poor memory choices (forgetting important things, storing noise). Requires careful system prompt design to guide memory behavior.
+=== "Graphiti"
 
-### 3. Temporal Knowledge Graph — Graphiti
+    **Type:** Temporal knowledge graph — bitemporal annotations
 
 Graphiti builds a knowledge graph with bitemporal annotations. Each edge tracks both when something happened (event time) and when the agent learned it (ingestion time).
 
@@ -214,180 +222,37 @@ results = await graphiti.search(
 # Returns: Alice works at Beta Inc (we hadn't learned about Acme yet)
 ```
 
-**When to use**: Enterprise knowledge management, compliance-heavy domains (finance, legal, healthcare), any system that needs to answer "what did we know and when?" Temporal reasoning is the killer feature — if you don't need it, simpler patterns suffice.
+- **Control:** Medium — automatic KG extraction
+    - **Temporal:** Yes — tracks valid_from/ingested time per edge
+    - **Best for:** Scenarios requiring temporal reasoning, fact evolution tracking
+    - **Limitation:** Requires Neo4j infra, more complex setup
 
-**Limitation**: Highest complexity. Requires a graph database (Neo4j). Entity extraction quality depends on the LLM. Query patterns are more complex than vector similarity search. Higher latency than simple vector retrieval.
+=== "When to Choose"
 
-### 4. Framework-Integrated Memory — LangMem + LangGraph
+    **LangMem** — Framework-integrated memory (tight LangChain coupling)
 
-LangMem integrates memory directly into LangGraph's agent graph. Memory operations are graph nodes, not external service calls.
+    - **Control:** Medium — graph node integration
+    - **Temporal:** No
+    - **Best for:** LangChain/LangGraph ecosystem users
+    - **Limitation:** Tied to LangGraph ecosystem
 
-```mermaid
-flowchart TD
-    subgraph LangGraph["LangGraph Agent"]
-        A1["Agent Node"] -->|"writes"| MEM["Memory Node<br/>(LangMem)"]
-        MEM -->|"stores"| VS["Vector Store"]
-        A1 -->|"reads"| RET["Retrieval Node"]
-        RET -->|"queries"| VS
-        RET -->|"context"| A1
-    end
-```
+    | Scenario | Recommended |
+    |----------|------------|
+    | Quick setup, automatic | Mem0 |
+    | Agent-controlled memory | Letta |
+    | Temporal reasoning | Graphiti |
+    | LangGraph project | LangMem |
 
-```python
-from langmem import create_memory_store_manager
-from langgraph.graph import StateGraph, MessagesState
+    **Choosing an architecture:**
+    - Short conversations (<10 turns) → sliding window, no framework needed
+    - Medium-long, need temporal reasoning → Graphiti
+    - Medium-long, need agent control → Letta
+    - Medium-long, automatic → Mem0 (or LangMem if on LangGraph)
 
-# Create a memory manager scoped to a namespace
-memory_manager = create_memory_store_manager(
-    "anthropic/claude-sonnet-4-20250514",
-    namespace=("memories", "{user_id}"),  # Per-user scoping
-)
-
-# Define a LangGraph agent with memory integration
-def agent_node(state: MessagesState):
-    # Retrieve relevant memories
-    memories = memory_manager.search(state["messages"][-1]["content"])
-    # Inject into context and call LLM
-    response = llm.invoke(
-        [{"role": "system", "content": f"Relevant memories: {memories}"}]
-        + state["messages"]
-    )
-    return {"messages": [response]}
-
-def memory_node(state: MessagesState):
-    # Extract and store memories from the conversation
-    memory_manager.add(state["messages"])
-    return state
-
-# Build the graph
-graph = StateGraph(MessagesState)
-graph.add_node("agent", agent_node)
-graph.add_node("memory", memory_node)
-graph.add_edge("agent", "memory")
-# Memory runs after every agent turn
-```
-
-**When to use**: When you're already using LangGraph and want memory as a first-class citizen in the agent graph. Best for per-user or per-thread memory that's tightly coupled to the conversation flow.
-
-**Limitation**: Tied to the LangGraph ecosystem. Less flexible for cross-framework use. Memory quality depends on the extraction LLM.
-
-### 5. Choosing an Architecture
-
-```mermaid
-flowchart TD
-    START["Need agent memory?"] --> Q1{"How long are conversations?"}
-    Q1 -->|"Short (< 10 turns)"| SIMPLE["Simple: summary compression<br/>or sliding window"]
-    Q1 -->|"Medium to long"| Q2{"Need temporal reasoning?<br/>(what did we know and when)"}
-    Q2 -->|"Yes"| GRAPHITI["Graphiti<br/>Temporal KG"]
-    Q2 -->|"No"| Q3{"Agent should control<br/>its own memory?"}
-    Q3 -->|"Yes"| LETTA["Letta<br/>OS-style explicit"]
-    Q3 -->|"No, auto-manage"| Q4{"Already using LangGraph?"}
-    Q4 -->|"Yes"| LANGMEM["LangMem<br/>Framework-integrated"]
-    Q4 -->|"No"| MEM0["Mem0<br/>Managed semantic"]
-```
-
-| Factor | Mem0 | Letta | Graphiti | LangMem |
-|--------|------|-------|----------|---------|
-| **Setup complexity** | Low | Medium | High | Medium |
-| **Agent control** | None (automatic) | Full (tool-based) | Partial (extraction auto) | Partial (graph nodes) |
-| **Temporal reasoning** | No | No | Yes (bitemporal) | No |
-| **Scalability** | High | Medium | Medium | High |
-| **Cost per turn** | Low (1 extraction call) | High (N tool calls) | Medium (extraction + graph) | Medium (extraction + retrieval) |
-| **Best for** | Chatbots, support | Research, personalization | Enterprise, compliance | LangGraph projects |
-
-### 6. Implementation Patterns
-
-#### Memory Scoping
-
-```python
-# Per-user scoping: each user has isolated memories
-namespace = ("memories", user_id)
-
-# Per-organization scoping: shared team knowledge
-namespace = ("memories", "org", org_id)
-
-# Per-conversation scoping: thread-local memory
-namespace = ("memories", "thread", thread_id)
-
-# Hierarchical: user memories within an org
-namespace = ("memories", "org", org_id, "user", user_id)
-```
-
-#### Memory-Aware Prompting
-
-Injecting retrieved memories without overwhelming the context:
-
-```python
-def build_memory_augmented_prompt(
-    query: str,
-    memories: list[dict],
-    max_memory_tokens: int = 500,
-) -> str:
-    """Inject memories into prompt with token budget control."""
-    memory_section = []
-    token_count = 0
-
-    for mem in memories:
-        content = mem["content"]
-        tokens = estimate_tokens(content)
-        if token_count + tokens > max_memory_tokens:
-            break
-        memory_section.append(f"- {content}")
-        token_count += tokens
-
-    if not memory_section:
-        return ""
-
-    return (
-        "## Relevant memories from past conversations\n"
-        "Use these for context, but verify before stating as current fact.\n\n"
-        + "\n".join(memory_section)
-    )
-```
-
-#### Memory Evaluation
-
-```python
-class MemoryEvaluator:
-    """Evaluate memory system quality across three dimensions."""
-
-    def evaluate_retrieval_precision(
-        self, queries: list[dict], memories: list[dict]
-    ) -> float:
-        """Are retrieved memories relevant to the query?"""
-        correct = 0
-        for q in queries:
-            results = memories  # Simplified
-            if any(self._is_relevant(q, r) for r in results):
-                correct += 1
-        return correct / len(queries)
-
-    def evaluate_retrieval_recall(
-        self, queries: list[dict], all_stored: list[dict]
-    ) -> float:
-        """Are important memories being retrieved?"""
-        # Compare retrieved set against ground truth of important memories
-        ...
-
-    def evaluate_consistency(self, memories: list[dict]) -> float:
-        """Do stored memories contradict each other?"""
-        contradictions = 0
-        for i, m1 in enumerate(memories):
-            for m2 in memories[i + 1:]:
-                if self._contradicts(m1, m2):
-                    contradictions += 1
-        return 1.0 - (contradictions / max(len(memories), 1))
-
-    def _is_relevant(self, query: dict, memory: dict) -> bool:
-        # LLM-as-judge or semantic similarity threshold
-        ...
-
-    def _contradicts(self, m1: dict, m2: dict) -> bool:
-        # LLM-as-judge for contradiction detection
-        ...
-```
-
----
+    **Implementation patterns:**
+    - **Memory scoping:** `("memories", org_id, user_id)` for multi-tenant isolation
+    - **Memory-aware prompting:** Token budget of ~500 tokens, ranked by relevance
+    - **Evaluation:** Measure retrieval precision, recall, and consistency
 
 ## Interview Angle
 

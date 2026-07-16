@@ -19,87 +19,84 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     A pipeline is like a factory assembly line — step A always leads to step B, it's predictable, and easy to check. An agent is like a smart employee — it decides what to do next, can handle surprises, but sometimes goes off in unexpected directions. Pipelines are better when the task is known and mistakes are costly. Agents are better when the task is unpredictable and flexibility matters more than predictability.
 
-## Definitions
+=== "Pipelines"
 
-**Deterministic Pipeline:** A fixed sequence of LLM calls and transformations, defined as a DAG. Each step's output feeds the next. The flow is predetermined — the LLM doesn't choose what to do next.
+    **Reliability:** High — deterministic, predictable
+    **Debuggability:** Easy — trace each step
+    **Cost predictability:** Fixed — known steps
+    **Capability ceiling:** Limited to defined steps
+    **Latency:** Predictable and consistent
+    **Error handling:** Explicit — each step has fallbacks
 
-```mermaid
-graph LR
-    A[Extract fields] --> B[Classify intent]
-    B --> C[Generate response]
-    C --> D[Format output]
-```
+    **Use when:**
+    - Document processing: extract → classify → summarize → format
+    - Structured extraction: pull specific fields from unstructured text
+    - Content moderation: score → flag → escalate → log
+    - Data transformation: parse → validate → transform → load
+    - Regulated workflows: every step must be auditable
 
-**Autonomous Agent:** An LLM that decides which actions to take, which tools to use, and when to stop. The flow is determined at runtime by the LLM's reasoning.
+    ```mermaid
+    graph LR
+        A[Extract fields] --> B[Classify intent]
+        B --> C[Generate response]
+        C --> D[Format output]
+    ```
 
-```mermaid
-graph TD
-    A[User query] --> B[LLM decides next action]
-    B -->|Search| C[Web search]
-    B -->|Calculate| D[Python executor]
-    B -->|Ask| E[Clarification]
-    C --> B
-    D --> B
-    E --> B
-    B -->|Done| F[Final answer]
-```
+=== "Agents"
 
-## Comparison Table
+    **Reliability:** Lower — non-deterministic
+    **Debuggability:** Hard — LLM reasoning is opaque
+    **Cost predictability:** Variable — depends on reasoning path
+    **Capability ceiling:** High — can use any tool
+    **Latency:** Variable — may loop
+    **Error handling:** Implicit — LLM decides recovery
 
-| Dimension | Pipeline | Agent |
-|-----------|----------|-------|
-| **Reliability** | High (deterministic) | Lower (non-deterministic) |
-| **Debuggability** | Easy (trace each step) | Hard (LLM reasoning is opaque) |
-| **Cost predictability** | Fixed (known steps) | Variable (depends on reasoning) |
-| **Capability ceiling** | Limited to defined steps | High (can use any tool) |
-| **Latency** | Predictable | Variable (may loop) |
-| **Error handling** | Explicit (each step has fallbacks) | Implicit (LLM decides) |
-| **Best for** | Structured, regulated workflows | Open-ended, exploratory tasks |
+    **Use when:**
+    - Research tasks: "Find information about X and synthesize it"
+    - Debugging: read files, run tests, search docs
+    - Multi-step planning: "Plan a trip to Japan"
+    - Tool use: interacting with APIs, databases, code execution
+    - Exploration: steps aren't known in advance
 
-## When to Use Pipelines
+    ```mermaid
+    graph TD
+        A[User query] --> B[LLM decides next action]
+        B -->|Search| C[Web search]
+        B -->|Calculate| D[Python executor]
+        C --> B
+        D --> B
+        B -->|Done| F[Final answer]
+    ```
 
-- **Document processing:** Extract → classify → summarize → format
-- **Structured extraction:** Pull specific fields from unstructured text
-- **Content moderation:** Score → flag → escalate → log
-- **Data transformation:** Parse → validate → transform → load
-- **Regulated workflows:** Where every step must be auditable
+=== "When to Choose"
 
-## When to Use Agents
+    **The middle ground: Constrained Agents**
 
-- **Research tasks:** "Find me information about X and synthesize it"
-- **Debugging:** "Why is this code failing?" → read files, run tests, search docs
-- **Multi-step planning:** "Plan a trip to Japan" → search flights, hotels, activities
-- **Tool use:** Interacting with APIs, databases, code execution
-- **Exploration:** When the steps aren't known in advance
+    Fixed tool set + structured output + guardrails = production-ready agents:
 
-## The Middle Ground: Constrained Agents
+    ```python
+    class ConstrainedAgent:
+        def __init__(self):
+            self.tools = [search, calculate, lookup]
+            self.max_steps = 5
+            self.output_schema = ResponseSchema
 
-```python
-# Constrained agent: fixed tool set, structured output, guardrails
-class ConstrainedAgent:
-    def __init__(self):
-        self.tools = [search, calculate, lookup]  # Fixed tool set
-        self.max_steps = 5  # Prevent infinite loops
-        self.output_schema = ResponseSchema  # Structured output
+        def run(self, query):
+            for step in range(self.max_steps):
+                action = self.llm.decide(query, self.tools)
+                if action.type == "final_answer":
+                    return self.output_schema.parse(action.output)
+                result = self.execute(action)
+                query = self.update_context(query, result)
+    ```
 
-    def run(self, query: str) -> Response:
-        for step in range(self.max_steps):
-            action = self.llm.decide(query, self.tools)
-            if action.type == "final_answer":
-                return self.output_schema.parse(action.output)
-            result = self.execute(action)
-            query = self.update_context(query, result)
-        return self.output_schema.parse(self.force_answer())
-```
-
-## Reliability Engineering for Agents
-
-- **Structured output:** Force the agent to return typed responses (JSON schema)
-- **Retry with reflection:** If the agent fails, let it reflect on the error and retry
-- **Human-in-the-loop:** Add checkpoints where humans approve critical actions
-- **Step limits:** Prevent infinite loops with max step counts
-- **Tool restrictions:** Only allow safe, reversible tools
-- **Observability:** Log every action, tool call, and reasoning step
+    **Reliability engineering for agents:**
+    - Structured output: typed responses (JSON schema)
+    - Retry with reflection: reflect on error and retry
+    - Human-in-the-loop: approval checkpoints for critical actions
+    - Step limits: prevent infinite loops
+    - Tool restrictions: only safe, reversible tools
+    - Observability: log every action and reasoning step
 
 ## Common Mistakes
 

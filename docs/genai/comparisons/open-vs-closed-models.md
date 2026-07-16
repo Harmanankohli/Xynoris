@@ -34,61 +34,61 @@ graph TD
     G -->|No| H[Cost analysis needed]
 ```
 
-## Comparison Table
+=== "Closed API"
 
-| Dimension | Closed API | Open-Weights Self-Hosted |
-|-----------|-----------|------------------------|
-| **Performance** | Best (GPT-4, Claude) | Good (Llama 3 70B) but gap closing |
-| **Cost model** | Per-token pricing | Fixed GPU cost + ops |
-| **Cost at scale** | Expensive at high volume | Cheaper at high volume |
-| **Latency control** | Limited (provider SLAs) | Full control |
-| **Data privacy** | Data leaves your network | Data stays on your infra |
-| **Customization** | Prompt engineering, fine-tuning (limited) | Full fine-tuning, architecture changes |
-| **Reliability** | Provider uptime (99.9%+) | Your ops team's reliability |
-| **Compliance** | Depends on provider | Full control |
-| **Vendor lock-in** | High | Low (switch providers easily) |
-| **Time to deploy** | Minutes | Days–weeks |
+    **Performance:** Best — GPT-4, Claude, Gemini
+    **Cost model:** Per-token pricing
+    **Cost at scale:** Expensive at high volume
+    **Latency control:** Limited — provider SLAs
+    **Data privacy:** Data leaves your network
+    **Customization:** Prompt engineering, limited fine-tuning
+    **Reliability:** Provider uptime (99.9%+)
+    **Vendor lock-in:** High
+    **Time to deploy:** Minutes
 
-## The Cost Crossover
+    **Use when:** Low volume (<100K queries/month), top performance needed, no data privacy constraints, no GPU infrastructure
 
-At what query volume does self-hosting become cheaper?
+=== "Open-Weights Self-Hosted"
 
-**Example: Llama 3 70B vs. GPT-4 API**
+    **Performance:** Good — Llama 3 70B, Mistral, Qwen (gap closing)
+    **Cost model:** Fixed GPU cost + operations
+    **Cost at scale:** Cheaper at high volume
+    **Latency control:** Full control
+    **Data privacy:** Data stays on your infrastructure
+    **Customization:** Full fine-tuning, architecture changes
+    **Reliability:** Your ops team's responsibility
+    **Vendor lock-in:** Low
+    **Time to deploy:** Days to weeks
 
-- GPT-4 API: ~$0.03/1K input tokens, ~$0.06/1K output tokens
-- Self-hosted Llama 3 70B: ~$2/hour for an A100 GPU, ~100 tokens/sec
+    **Use when:** High volume (>100K queries/month), data privacy critical, deep customization needed, GPU infrastructure available
 
-For 1M queries/day (avg 500 tokens each):
+=== "When to Choose"
 
-- **API cost:** $30,000/month (GPT-4)
-- **Self-hosted cost:** $1,500/month (1 A100) + $500 ops = $2,000/month
+    **Cost crossover** — at what volume does self-hosting win?
 
-**Crossover: ~100K queries/month.** Below that, APIs are cheaper. Above that, self-hosting wins.
+    Example: Llama 3 70B vs. GPT-4 API
+    - GPT-4: ~$0.03/1K input, ~$0.06/1K output
+    - Self-hosted: ~$2/hour (A100) + ops
 
-## Hybrid Architectures
+    For 1M queries/day (avg 500 tokens each): API = $30K/month, self-hosted = ~$2K/month. **Crossover ~100K queries/month.**
 
-Route between open and closed models based on query complexity:
+    **Hybrid routing** — route by query complexity:
 
-```python
-def route_query(query: str) -> str:
-    complexity = estimate_complexity(query)
-    if complexity == "high":
-        return call_gpt4(query)  # Best quality for hard questions
-    elif complexity == "medium":
-        return call_llama70b(query)  # Good quality, lower cost
-    else:
-        return call_llama8b(query)  # Fast, cheap for simple queries
-```
+    ```python
+    def route_query(query):
+        if estimate_complexity(query) == "high":
+            return call_gpt4(query)
+        else:
+            return call_llama70b(query)
+    ```
 
-## Licensing
-
-| Model | License | Commercial Use | Fine-Tuning | Redistribution |
-|-------|---------|---------------|-------------|----------------|
-| GPT-4 | API terms | Yes (via API) | Limited | No |
-| Claude | API terms | Yes (via API) | Limited | No |
-| Llama 3 | Meta license | Yes (with restrictions) | Yes | Yes (with conditions) |
-| Mistral | Apache 2.0 | Yes | Yes | Yes |
-| Qwen | Apache 2.0 | Yes | Yes | Yes |
+    | Scenario | Recommended |
+    |----------|------------|
+    | Low volume, top quality needed | Closed API |
+    | High volume, data privacy | Self-hosted |
+    | Variable complexity | Hybrid routing |
+    | Compliance-sensitive | Self-hosted |
+    | Quick prototype | Closed API |
 
 ## Common Mistakes
 

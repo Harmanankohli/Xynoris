@@ -57,41 +57,47 @@ graph TD
     F --> F2["Fix: conflict detection, temporal ordering labels"]
 ```
 
-### 1. Context Poisoning
+=== "Context Poisoning"
 
-Bad information enters the context and persists across turns. Sources include prompt injection ("Ignore previous instructions"), stale retrieval (a database entry that was corrected yesterday), and erroneous tool output.
+    **Pattern:** Bad information enters context and persists
 
-Poisoning is the most dangerous rot type because it compounds. A poisoned fact at turn 5 still influences turn 50 unless explicitly removed.
+    Most dangerous rot type — a poisoned fact at turn 5 still influences turn 50 unless explicitly removed.
 
-**Detection**: Sudden behavior change between turns. The agent adopts a new style, contradicts its own previous answers, or accesses tools it previously ignored.
+    - **Sources:** Prompt injection, stale retrieval, erroneous tool output
+    - **Detection:** Sudden behavior change — new style, self-contradiction, accessing previously ignored tools
+    - **Mitigation:** Validate external content before entry, tag with provenance metadata, reset to clean state when detected
+    - **Degradation curve:** Step-function drop in quality
 
-**Mitigation**: Validate all external content before it enters the context. Tag every content source with provenance metadata. When poisoning is detected, reset the context to a clean state and replay from the last verified turn.
+=== "Context Distraction"
 
-### 2. Context Distraction
+    **Pattern:** Signal-to-noise ratio collapses as context grows
 
-The context grows but the signal-to-noise ratio collapses. Too many tool definitions, too much retrieved context, or irrelevant history drowns out the information the agent actually needs.
+    Silent rot — agent produces coherent output that is slightly wrong, uses wrong tools, or misses key details.
 
-Distraction is the silent rot. The agent still produces coherent output — it's just slightly wrong, or uses the wrong tool, or misses a key detail.
+    - **Sources:** Too many tool definitions, too much retrieval, irrelevant history
+    - **Detection:** Accuracy declines monotonically with turn count; removing oldest 30% restores accuracy
+    - **Mitigation:** Recency-weighted eviction, tool-progressive disclosure, top-K limits (2-3 chunks)
+    - **Degradation curve:** Gradual decline
 
-**Detection**: Per-turn quality eval. If accuracy declines monotonically with turn count, distraction is likely. If removing the oldest 30% of context restores accuracy, distraction is confirmed.
+=== "Context Confusion"
 
-**Mitigation**: Recency-weighted eviction, tool-progressive disclosure, aggressive top-K limits on retrieval (2–3 chunks max).
+    **Pattern:** Conflicting instructions in the same context window
 
-### 3. Context Confusion
+    System prompt says "be concise" while conversation says "provide detailed explanations."
 
-Conflicting instructions appear in the same context window. The system prompt says "always be concise" while a conversation history message says "please provide detailed explanations." The model has no way to resolve the conflict.
+    - **Sources:** System prompt contradictions, turn-level overrides
+    - **Detection:** Output oscillates between styles or self-contradicts in one response
+    - **Mitigation:** Priority hierarchy (system > turn-level), deduplicate conflicting instructions
+    - **Degradation curve:** Oscillating quality
 
-**Detection**: Look for output that oscillates between two styles or contradicts itself within a single response.
+=== "When to Choose"
 
-**Mitigation**: Establish a priority hierarchy for instructions. System-level instructions always override turn-level preferences. Deduplicate: if no concise vs. detailed conflict exists, remove the weaker constraint.
+    **Context Clash** — Stale state coexists with fresh state:
 
-### 4. Context Clash
-
-Stale state coexists with fresh state in the same window. The agent learned the user's timezone as UTC in turn 2, but the user corrected it to EST in turn 15. Both facts are in the context. Which one wins?
-
-**Detection**: Inconsistency between the agent's behavior and the most recent user signals.
-
-**Mitigation**: Temporal ordering labels on all stateful content. When facts conflict, the most recently asserted fact wins. Mark stale facts explicitly rather than relying on position.
+    - **Source:** Old belief vs new evidence in same window (e.g., timezone corrected from UTC to EST)
+    - **Detection:** Inconsistency between behavior and most recent user signals
+    - **Mitigation:** Temporal ordering labels; most recently asserted fact wins; mark stale facts explicitly
+    - **Degradation curve:** Inconsistent per query
 
 ## Detection: Per-Turn Context Evals
 

@@ -22,100 +22,68 @@ Imagine writing a novel vs. restoring a damaged manuscript.
 
 **Diffusion** is like restoring a manuscript where every page has been partially erased. You start from the last page and work your way back, or start in the middle — the order doesn't matter because you can see both sides of each erased word. You restore all pages simultaneously, refining each pass. The result can be more coherent per page (bidirectional context helps), but you must decide the total page count before you start.
 
-## Side-by-Side Comparison
+=== "Autoregressive"
 
-| Dimension | Autoregressive (GPT, LLaMA, Claude) | Diffusion (LLaDA, Mercury, DiffusionGemma) |
-|---|---|---|
-| **Generation order** | Left-to-right, sequential | Any order — refinement over full block |
-| **Generation length** | Variable — EOS token stops | Fixed — must decide N in advance |
-| **Training objective** | Next-token prediction (causal CE) | Masked denoising over all masking rates |
-| **Prefill** | One pass over prompt — O(N²) | Same |
-| **Decode** | Sequential: N steps, 1 token/step | Denoising: D steps, full block/step |
-| **KV-cache** | Yes — essential for throughput | No — block is never final until last step |
-| **KV-cache memory at 128K** | 5–40 GB (model-dependent) | 0 GB |
-| **Decode latency (short gen)** | N × single-token latency | D × full-block latency (D ≤ 64) |
-| **Decode speedup at batch 1** | 1× (baseline) | ~4× (fewer steps, better GPU utilization) |
-| **Infilling** | Requires causal masking tricks | Native — bidirectional context throughout |
-| **Perplexity (matching at 1B)** | Baseline | Matched (SEDD, 2023) |
-| **Quality at frontier scale (7B+)** | Leading | ~3% behind on MMLU (DiffusionGemma) |
-| **Ecosystem maturity** | Mature: every inference engine, API, fine-tuning stack | Research: limited inference servers, no LoRA support |
-| **Fine-tuning** | Full, LoRA, QLoRA, RLHF all work | Research-stage; RLHF dLLM unproven |
-| **Edit/refine after generation** | Impossible — no revision | Natural — run more denoising steps on subset |
+    **Generation order:** Left-to-right, sequential
+    **Generation length:** Variable — EOS token stops
+    **Training objective:** Next-token prediction (causal CE)
+    **Decode:** N steps, 1 token/step
+    **KV-cache:** Yes — essential for throughput
+    **KV-cache at 128K:** 5–40 GB
+    **Infilling:** Requires causal masking tricks
+    **Quality at frontier:** Leading
+    **Ecosystem:** Mature — every engine, API, fine-tuning stack supports it
+    **Fine-tuning:** Full, LoRA, QLoRA, RLHF all work
+    **Edit/refine after generation:** Impossible — no revision
 
-### Generation Order Detail
+    **Equation:** $P(x) = \prod_{i=1}^{N} P(x_i \mid x_{<i})$
 
-AR models generate strictly left-to-right. The probability distribution at position $i$ depends only on tokens at positions $< i$:
+    **Latency profile:** Sequential decode — 100 tokens = 100 × single-token latency. Wins for long generations because each step is a lightweight KV-cache lookup.
 
-$$P(x) = \prod_{i=1}^{N} P(x_i \mid x_{<i})$$
+    **Key trade-off:** Memory-bound during decode (KV-cache reads). Batch memory scales as KV-cache × batch_size.
 
-dLLMs generate by refining a full block. The probability distribution at each denoising step depends on the entire current state of the block (both left and right context):
+=== "Diffusion LM"
 
-$$P_\theta(\hat{x}_0 \mid x_t, t) = \prod_{i \in \mathcal{M}_t} p_\theta(x_{0,i} \mid x_t, t)$$
+    **Generation order:** Any order — refinement over full block
+    **Generation length:** Fixed — must decide N in advance
+    **Training objective:** Masked denoising over all masking rates
+    **Decode:** D steps, full block/step
+    **KV-cache:** No — block never final until last step
+    **KV-cache at 128K:** 0 GB
+    **Infilling:** Native — bidirectional context throughout
+    **Quality at frontier:** ~3% behind on MMLU (DiffusionGemma)
+    **Ecosystem:** Research — limited inference servers, no LoRA
+    **Fine-tuning:** Research stage
+    **Edit/refine after generation:** Natural — run more denoising steps
 
-where $\mathcal{M}_t$ is the set of masked positions at step $t$ and $x_t$ is the partially-denoised block.
+    **Equation:** $P_\theta(\hat{x}_0 \mid x_t, t) = \prod_{i \in \mathcal{M}_t} p_\theta(x_{0,i} \mid x_t, t)$
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The two equations show the core difference in generation math. The AR equation says: the probability of a whole sentence is the product of each word's probability given all previous words — like writing a story sentence by sentence, never peeking ahead. The dLLM equation says: the probability of the original words at a denoising step is the product of guessing each hidden word given everything else visible right now — like filling in all the blanks on a worksheet where some words are already filled. The AR model works left to right; the dLLM works everywhere at once. Both multiply probabilities across positions, but AR multiplies step by step in order while dLLM multiplies over the masked spots only.
+    **Latency profile:** Full-block denoising — D × full-block latency. Wins for short generations where GPU utilization is higher. ~4× speedup vs AR at batch 1.
 
-The AR factorization is causal; the dLLM factorization is bidirectional. This is why dLLMs handle infilling natively — there's no "left" or "right" in the generation process.
+    **Key trade-off:** Compute-bound — no cache, full attention every step. Better for high-throughput at large batch sizes.
 
-### Latency Profile Comparison
+=== "When to Choose"
 
-```mermaid
-graph LR
-    subgraph "AR Latency Profile (100 tokens)"
-        ARP["Prefill<br/>O(N²)"] --> ARD["Decode step 1<br/>O(1) w/ cache"]
-        ARD --> ARD2["· · · 100 steps · · ·"]
-    end
+    **Latency crossover:** dLLMs win for short gen (50 tok × 5 steps), AR wins for long gen (4096 tok × 64 steps vs 4096 AR decode)
 
-    subgraph "dLLM Latency Profile (100 tokens, 10 steps)"
-        DLP["Prefill<br/>O(N²)"] --> DLD["Denoising step 1<br/>O(N²) full block"]
-        DLD --> DLD2["Denoising step 2<br/>O(N²) full block"]
-        DLD2 --> DLD3["· · · 10 steps · · ·"]
-    end
-```
+    **Cache comparison:**
 
-AR latency is dominated by the sequential decode steps: 100 tokens = 100 × single-token latency. dLLM latency is dominated by the denoising steps: 100 tokens = 10 × full-block latency. The crossover point depends on the number of denoising steps.
+    | Aspect | AR | dLLM |
+    |--------|----|------|
+    | Long context memory | KV-cache dominated | Zero KV-cache |
+    | Decode compute | O(1) per token | O(N²) full attention |
+    | Prefill/decode asymmetry | Severe | Symmetric |
 
-**When dLLMs win on latency:** For short generations where D × full_block < N × single_token. A 50-token generation with 5 denoising steps on a dLLM can be ~4× faster than 50 AR decode steps, because each full-block pass utilizes the GPU much better than a single-token AR decode step.
+    **Decision:**
 
-**When AR wins on latency:** For long generations where N is large and D must stay small to maintain quality. A 4096-token generation — dLLM needs ~64 steps to maintain quality. 64 × full_block ≈ 64 × AR_prefill cost. The AR model pays 4096 incremental decode steps, but each one is a lightweight KV-cache lookup. On modern hardware, AR wins for long generations.
-
-### Cache Compatibility
-
-This is the structural difference that drives most serving implications:
-
-| Aspect | AR (with KV-cache) | dLLM |
-|---|---|---|
-| **Memory on long context** | Dominated by KV-cache | Zero KV-cache |
-| **Batch memory scaling** | KV-cache × batch_size (additive) | No KV-cache component |
-| **Decode memory per token** | Read KV-cache for N past tokens | Recompute attention over N |
-| **Decode compute per token** | O(1) — just one new QKV | O(N²) — full attention matrix |
-| **Prefill/decode asymmetry** | Severe — prefill is compute-bound, decode is memory-bound | Same — both phases do full attention |
-| **Sliding window compatibility** | Yes — limits KV-cache to window size | Not applicable — no cache to slide |
-
-The KV-cache makes AR models memory-bound during decode. The lack of a KV-cache makes dLLMs compute-bound. For high-throughput serving at large batch sizes, compute-bound is often better — you can saturate GPU compute units. Memory-bound AR models stall on KV-cache reads.
-
-### Infilling
-
-AR models need causal masking to handle infilling. The standard approach: reformat the task so the middle comes last.
-
-```text
-Prompt: "The cat [blank] the mouse."
-AR infill format: "The cat the mouse. [blank] = chased"
-```
-
-This works but breaks the natural structure. The model never sees both sides simultaneously.
-
-dLLMs handle infilling natively because the denoising process is bidirectional from the start:
-
-```text
-Prompt: "The cat [MASK] [MASK] [MASK] the mouse."
-dLLM denoising: all positions processed together
-Result: "The cat quickly chased the mouse."
-```
-
-Every denoising step sees the full context, so the infilled span naturally fits its surroundings.
+    | Scenario | Recommended |
+    |----------|------------|
+    | Short gen, latency-critical | dLLM (4× faster) |
+    | Long gen (4K+ tokens) | AR |
+    | High-throughput serving | dLLM (compute-bound) |
+    | Infilling tasks | dLLM (native) |
+    | Fine-tuning/RLHF needed | AR (mature stack) |
+    | Existing production | AR
 
 ### Current Quality Gap (Mid-2026)
 

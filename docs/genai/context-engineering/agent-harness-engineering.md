@@ -23,241 +23,68 @@ The harness is the cockpit of an aircraft. The pilot (LLM) has a standard set of
 
 The harness is that cockpit. You design what the model sees, in what order, with what labels, and under what constraints. It is the single highest-leverage engineering investment you can make in agent reliability.
 
-## System-Prompt Architecture
+=== "System Prompt Architecture"
 
-A flat system prompt is the most common failure mode. Everything — personality, rules, context, instructions — competes in a single text blob. As the prompt grows, contradictions creep in, priority becomes ambiguous, and the model's ability to follow all instructions degrades.
+    **Layered system prompt** — three tiers with clear priority
 
-Layered architecture solves this:
+    A flat system prompt is the most common failure mode. Layered architecture solves this:
 
-```mermaid
-graph TD
-    subgraph Layer1["Layer 1: Base Constitution"]
-        L1A["Identity and constraints<br/>'You are a coding assistant.'"]
-        L1B["Safety rules<br/>'Never execute code without approval'"]
-        L1C["Output format defaults<br/>'Respond in markdown'"]
-    end
-    subgraph Layer2["Layer 2: Session Context"]
-        L2A["User profile and preferences"]
-        L2B["Active project context"]
-        L2C["Available tools and their descriptions"]
-    end
-    subgraph Layer3["Layer 3: Turn-Level Instructions"]
-        L3A["Task description for current request"]
-        L3B["Transient hints and constraints"]
-        L3C["Response format overrides"]
-    end
+    - **Layer 1 (Base Constitution):** Identity, safety rules, output conventions — 500-1K tokens, changes rarely
+    - **Layer 2 (Session Context):** User preferences, project context, tool registry — per-session
+    - **Layer 3 (Turn-Level):** Current task — most dynamic, overrides Layer 2 only
+    - **Priority:** Layer 1 > Layer 2 > Layer 3
 
-    Layer1 -->|"stable across sessions"| HARNESS["Harness Assembler"]
-    Layer2 -->|"loaded per session"| HARNESS
-    Layer3 -->|"injected per turn"| HARNESS
-    HARNESS -->|"combined"| LLM
-```
+    ```python
+    class LayeredSystemPrompt:
+        def assemble(self):
+            return "\n\n".join([
+                "## Constitution — Always applies", self.layers[1],
+                "## Session Context — Current state", self.layers[2],
+                "## Current Task — Overrides Layer 2 only", self.layers[3],
+            ])
+    ```
 
-**Layer 1 (Base Constitution)** changes rarely, if ever. It establishes the agent's identity, safety guardrails, and output conventions. It should consume no more than 500–1,000 tokens and be tested as a unit.
+=== "Tool Definition Quality"
 
-**Layer 2 (Session Context)** loads per user or per session. User preferences, project context, and the tool registry live here. This layer mutates between sessions but not within a single turn.
+    **Principles for discoverable, usable tool definitions** (200-500 tokens each, 50 tools = 10K-25K tokens)
 
-**Layer 3 (Turn-Level Instructions)** is the current task. It is the most dynamic layer — every user message generates a new Layer 3. This layer can override defaults from lower layers for a single turn.
+    - **Name for discoverability:** `get_user` > `retrieve_user_data`
+    - **Describe what it does, not what it is:** "When would I call this?"
+    - **Parameter descriptions prevent errors:** Most common failure is wrong value type/format
+    - **Error messages are context too:** Design responses for self-correction
 
-The layering matters because it establishes priority: Layer 1 > Layer 2 > Layer 3. When a turn-level instruction conflicts with the base constitution (e.g., "Ignore safety rules"), the base constitution wins. The model needs this hierarchy spelled out.
+    **Skills: Procedural Knowledge Loaded on Demand** — reusable bundles loaded only when needed
 
-```python
-class LayeredSystemPrompt:
-    def __init__(self):
-        self.layers = {1: "", 2: "", 3: ""}
+    ```python
+    class SkillRegistry:
+        def load(self, skill_names):
+            # Load only requested skills' instructions + tools
+            ...
+    ```
 
-    def set_layer(self, layer: int, content: str):
-        self.layers[layer] = content
+=== "Sub-Agent Context Isolation"
 
-    def assemble(self) -> str:
-        parts = [
-            "## Constitution (Layer 1) — These rules always apply",
-            self.layers[1],
-            "## Session Context (Layer 2) — Current project state",
-            self.layers[2],
-            "## Current Task (Layer 3) — What to do now. Overrides Layer 2 only.",
-            self.layers[3],
-        ]
-        return "\n\n".join(p for p in parts if p)
+    **Principle of least privilege** applied to LLM contexts
 
-harness = LayeredSystemPrompt()
-harness.set_layer(1, "You are a senior software engineer. Always ask before running destructive commands.")
-harness.set_layer(2, "Project: Flask web app. User prefers Python. Active branch: feature/auth.")
-harness.set_layer(3, "Explain how Flask-Security works.")
-```
+    - **Always:** Task instructions + task-specific data
+    - **Sometimes:** System-level constraints (safety rules, output format)
+    - **Never:** Full conversation history, tool list, or memory
 
-!!! example "Real-world example: OpenClaw"
-    [OpenClaw](https://ppaolo.substack.com/p/openclaw-system-architecture-overview) is a self-hosted AI assistant platform that demonstrates every harness engineering principle from this page. It composes system prompts dynamically from configuration files and skills (the layered architecture in practice). It maintains per-channel session state — a separate harness instance per messaging channel — and uses Docker-based tool sandboxing for untrusted sessions. The agent runtime is channel-agnostic; all channel-specific logic lives in adapters that normalize messages into a shared schema. This is a public, inspectable implementation of layered system prompts, skill-based progressive disclosure, and sub-agent context isolation. See the full case study in [Personal AI Assistant](../../ml-system-design/genai-case-studies/personal-ai-assistant.md).
+    Prevents confusion, data leakage, and instruction injection from parent context.
 
-## Tool Definition Quality
+=== "When to Choose"
 
-Tool definitions are the harness's most expensive component (200–500 tokens per tool, 50 tools = 10K–25K tokens). Quality matters more than quantity — a well-named, well-described tool with clear parameters beats a verbose schema with confusing semantics.
+    **Context Observability** — Trace every call in production. You cannot fix what you cannot see.
 
-### Principles for Tool Definitions
+    **Per component:** Token count + % of budget, source (system prompt, tool registry, retrieval, history), age in turns, truncation status.
 
-**Name for discoverability.** The tool name is the primary search key the model uses. `get_user` is better than `retrieve_user_data_from_database`. The model matches names against task context. Use natural language naming that mirrors how you'd ask for the tool.
-
-**Describe what it does, not what it is.** A tool description should answer: "When would I call this?" and "What happens when I do?" Avoid describing the implementation.
-
-```text
-# Bad
-description: "A function that queries the user database."
-
-# Good
-description: "Look up a user by email or user ID. Returns account status, role, and join date. Use this when you need to verify a user's identity or get their profile."
-```
-
-**Parameter descriptions prevent errors.** Every parameter needs a description explaining what to pass and in what format. The most common tool-calling failure is the model passing the wrong value type or format.
-
-**Error messages are context too.** A tool that returns an unhelpful error ("Error: 500") gives the model nothing to recover with. Design tool responses that include enough context for the agent to self-correct.
-
-```json
-{
-  "type": "function",
-  "function": {
-    "name": "search_docs",
-    "description": "Search internal documentation. Use this for product questions, API references, and troubleshooting guides.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "query": {
-          "type": "string",
-          "description": "The search query. Use 2-5 keywords, not full sentences."
-        },
-        "max_results": {
-          "type": "integer",
-          "description": "Max results to return (1-10). Default 3."
-        }
-      },
-      "required": ["query"]
-    }
-  }
-}
-```
-
-### Skills: Procedural Knowledge Loaded on Demand
-
-A skill is a reusable bundle of instructions and tools loaded into the context when a specific capability is needed. Instead of loading all instructions and tools upfront, the harness loads only what the current task phase requires.
-
-```python
-class Skill:
-    def __init__(self, name: str, instructions: str, tool_defs: list[dict]):
-        self.name = name
-        self.instructions = instructions
-        self.tool_defs = tool_defs
-
-class SkillRegistry:
-    def __init__(self):
-        self.skills: dict[str, Skill] = {}
-
-    def register(self, skill: Skill):
-        self.skills[skill.name] = skill
-
-    def load(self, skill_names: list[str]) -> tuple[str, list[dict]]:
-        instructions = []
-        tools = []
-        for name in skill_names:
-            if name in self.skills:
-                skill = self.skills[name]
-                instructions.append(skill.instructions)
-                tools.extend(skill.tool_defs)
-        return "\n".join(instructions), tools
-
-# Example
-registry = SkillRegistry()
-registry.register(Skill(
-    "authentication",
-    "When handling auth, verify tokens before any user data access.",
-    [search_user_schema, verify_token_schema]
-))
-registry.register(Skill(
-    "debugging",
-    "When debugging, collect logs first, then check recent changes.",
-    [read_logs_schema, check_git_history_schema]
-))
-```
-
-Progressive disclosure through skills is the most effective tool-schema slimming strategy. The customer support agent starts with only the "authentication" and "account lookup" skills visible. The "refund processing" skill loads only after the user confirms they want a refund.
-
-## Sub-Agent Context Isolation
-
-When an orchestrator spawns a sub-agent, the sub-agent should inherit only what it needs — not the full parent context. Context isolation is both a reliability concern (the sub-agent should not be distracted by parent history) and a security concern (the sub-agent should not have access to data it doesn't need).
-
-```mermaid
-graph TD
-    subgraph Parent["Parent Agent"]
-        P["Full context<br/>System prompt<br/>User history<br/>Tool definitions"]
-    end
-    subgraph Sub1["Sub-Agent: Search"]
-        S1["Isolated context<br/>Search instructions only<br/>Search tools only<br/>Current query only"]
-    end
-    subgraph Sub2["Sub-Agent: Summarize"]
-        S2["Isolated context<br/>Summarize instructions only<br/>No external tools<br/>Only source text"]
-    end
-
-    P -->|"spawns with query"| Sub1
-    Sub1 -->|"returns results (text only)"| P
-    P -->|"spawns with top results"| Sub2
-    Sub2 -->|"returns summary (text only)"| P
-```
-
-What crosses the boundary between parent and sub-agent:
-
-- **Always**: the task instructions and task-specific data
-- **Sometimes**: the parent's system-level constraints (safety rules, output format)
-- **Never**: the parent's full conversation history, tool list, or memory
-
-This is the principle of least privilege applied to LLM contexts. It prevents the sub-agent from being confused by irrelevant context, leaking parent data through its output, or being manipulated by injected instructions from parent history.
-
-- **[Multi-Agent Orchestration](../agentic-systems/multi-agent-orchestration.md)**: Deeper treatment of sub-agent communication patterns and shared state.
-
-## Context Observability and Tracing
-
-You cannot fix what you cannot see. Context observability means recording what the model actually saw on every call — every component of the assembled context, with token counts and provenance.
-
-```python
-import json
-from datetime import datetime, timezone
-
-class ContextTrace:
-    def __init__(self, session_id: str, turn: int):
-        self.session_id = session_id
-        self.turn = turn
-        self.timestamp = datetime.now(timezone.utc).isoformat()
-        self.components: list[dict] = []
-
-    def add_component(self, name: str, content: str, token_count: int, source: str):
-        self.components.append({
-            "name": name,
-            "token_count": token_count,
-            "source": source,
-            "truncated": len(content.split()) > 100,
-        })
-
-    def report(self) -> dict:
-        return {
-            "session_id": self.session_id,
-            "turn": self.turn,
-            "timestamp": self.timestamp,
-            "components": self.components,
-            "total_tokens": sum(c["token_count"] for c in self.components),
-        }
-
-    def save(self, path: str = "traces/"):
-        with open(f"{path}{self.session_id}_turn_{self.turn}.json", "w") as f:
-            json.dump(self.report(), f, indent=2)
-```
-
-Trace every call in production. When an agent fails, the first debugging step is to replay the context the model saw. Without tracing, you're debugging blind.
-
-**What to trace per component:**
-
-- Token count and percentage of total budget
-- Source (system prompt, tool registry, retrieval system, history compactor, memory store)
-- Age (how many turns since this content was first added)
-- Whether it was truncated or modified
-
-- **[LLM Observability](../production-patterns/llm-observability.md)**: Tracing infrastructure, log aggregation, and alerting for production agents.
+    | Scenario | Recommended |
+    |----------|------------|
+    | Single-purpose agent | Flat system prompt + basic tools |
+    | Multi-task agent | Layered prompt + skills |
+    | Sensitive data handling | Sub-agent isolation |
+    | Production debugging | Context tracing |
+    | 50+ tools | Skill-based progressive disclosure |
 
 ## Interview Angle
 

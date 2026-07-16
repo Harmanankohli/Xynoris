@@ -17,41 +17,44 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     SQL is like a very organized filing cabinet — every drawer is labeled, every folder follows the same format, and the system guarantees no paper goes missing. NoSQL is like a flexible pile of sticky notes — you can stick any shape of note anywhere, and you can find them very fast if you know exactly which pile to look in. ML systems often use both: the filing cabinet for clean training data, and the sticky notes for real-time features that need to be retrieved in milliseconds.
 
-## Comparison Table
+=== "SQL"
 
-| Dimension | SQL (PostgreSQL, MySQL) | NoSQL (Redis, DynamoDB, MongoDB) | Vector DB (Pinecone, Qdrant) |
-|-----------|------------------------|--------------------------------|------------------------------|
-| **Schema** | Fixed, relational | Flexible, document/key-value | Vector + metadata |
-| **ACID** | Yes | Varies (eventual consistency) | No |
-| **Query** | SQL (joins, aggregations) | Key-value, document queries | Similarity search |
-| **Scale** | Vertical (read replicas) | Horizontal (sharding) | Horizontal |
-| **Latency** | ms (indexed queries) | sub-ms (key lookup) | ms (ANN search) |
-| **Best for** | Training data, metadata | Real-time features, caching | Embedding search |
+    **Schema:** Fixed, relational — structured tables with foreign keys, constraints, and ACID guarantees
+    **Query:** SQL — joins, aggregations, window functions
+    **Scale:** Vertical with read replicas
+    **Latency:** Milliseconds on indexed queries
+    **Best for:** Training data, metadata, experiment tracking
 
-## ML Use Cases
+    **When SQL wins for ML:**
+    - **Feature engineering:** Complex joins, aggregations, window functions
+    - **Data validation:** Foreign keys, constraints, schema enforcement
+    - **Experiment tracking:** Storing runs, metrics, parameters
+    - **Audit trails:** ACID guarantees for compliance
 
-| ML Need | Best Choice | Why |
-|---------|-------------|-----|
-| Training data storage | PostgreSQL / BigQuery | Complex queries, joins, aggregations |
-| Real-time feature serving | Redis / DynamoDB | Sub-ms latency for online inference |
-| Embedding similarity search | Vector DB (Pinecone, Qdrant) | Optimized for ANN search |
-| Experiment tracking metadata | PostgreSQL | Relational data, ACID |
-| Model registry | PostgreSQL / S3 | Versioning, metadata |
-| Data catalog | PostgreSQL + Elasticsearch | Search + relational |
+=== "NoSQL"
 
-## When SQL Wins for ML
+    **Schema:** Flexible — document or key-value
+    **Query:** Key-value or document queries
+    **Scale:** Horizontal via sharding
+    **Latency:** Sub-millisecond on key lookups
+    **Best for:** Real-time features, caching
 
-- **Feature engineering:** Complex joins, aggregations, window functions
-- **Data validation:** Foreign keys, constraints, schema enforcement
-- **Experiment tracking:** Storing runs, metrics, parameters
-- **Audit trails:** ACID guarantees for compliance
+    **When NoSQL wins for ML:**
+    - **Real-time feature serving:** Redis for sub-ms key-value lookups
+    - **High-throughput ingestion:** DynamoDB for millions of writes/sec
+    - **Flexible schemas:** MongoDB when features change frequently
+    - **Caching:** Redis for model predictions, feature caches
 
-## When NoSQL Wins for ML
+=== "When to Choose"
 
-- **Real-time feature serving:** Redis for sub-ms key-value lookups
-- **High-throughput ingestion:** DynamoDB for millions of writes/sec
-- **Flexible schemas:** MongoDB when features change frequently
-- **Caching:** Redis for model predictions, feature caches
+    | ML Need | Best Choice | Why |
+    |---------|-------------|-----|
+    | Training data storage | PostgreSQL / BigQuery | Complex queries, joins, aggregations |
+    | Real-time feature serving | Redis / DynamoDB | Sub-ms latency for online inference |
+    | Embedding similarity search | Vector DB (Pinecone, Qdrant) | Optimized for ANN search |
+    | Experiment tracking metadata | PostgreSQL | Relational data, ACID |
+    | Model registry | PostgreSQL / S3 | Versioning, metadata |
+    | Data catalog | PostgreSQL + Elasticsearch | Search + relational |
 
 ## Interview Angle
 
