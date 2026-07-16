@@ -75,293 +75,341 @@ $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
 
 This adds zero inference latency — the LoRA matrices are folded into the base weights.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import math
-
-
-class LoRALinear(nn.Module):
-    """
-    LoRA wrapper around a frozen nn.Linear layer.
-
-    Replaces the weight update ΔW with a low-rank decomposition BA,
-    where B ∈ R^{out_features × r} and A ∈ R^{r × in_features}.
-
-    During training: only A and B are updated.
-    During inference: BA can be merged into the base weight (zero overhead).
-    """
-
-    def __init__(
-        self,
-        base_linear: nn.Linear,
+    ```python
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    import math
+    
+    
+    class LoRALinear(nn.Module):
+        """
+        LoRA wrapper around a frozen nn.Linear layer.
+    
+        Replaces the weight update ΔW with a low-rank decomposition BA,
+        where B ∈ R^{out_features × r} and A ∈ R^{r × in_features}.
+    
+        During training: only A and B are updated.
+        During inference: BA can be merged into the base weight (zero overhead).
+        """
+    
+        def __init__(
+            self,
+            base_linear: nn.Linear,
+            r: int = 8,
+            alpha: float = 16.0,
+            dropout: float = 0.0,
+        ):
+            """
+            Args:
+                base_linear: the frozen pre-trained linear layer
+                r: rank of the LoRA decomposition
+                alpha: scaling factor (alpha / r)
+                dropout: dropout probability on LoRA input
+            """
+            super().__init__()
+    
+            self.base = base_linear
+            self.r = r
+            self.alpha = alpha
+            self.scaling = alpha / r
+    
+            in_features = base_linear.in_features
+            out_features = base_linear.out_features
+    
+            # Freeze base parameters
+            self.base.weight.requires_grad = False
+            if self.base.bias is not None:
+                self.base.bias.requires_grad = False
+    
+            # LoRA matrices
+            self.lora_A = nn.Parameter(torch.empty(r, in_features))
+            self.lora_B = nn.Parameter(torch.zeros(out_features, r))
+    
+            # Initialize A with Kaiming uniform, B with zeros
+            nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+    
+            self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+            self.merged = False
+    
+        def forward(self, x):
+            """
+            Forward pass: base output + scaled LoRA output.
+    
+            Args:
+                x: (..., in_features)
+    
+            Returns:
+                (..., out_features)
+            """
+            # Base forward pass (frozen weights)
+            base_out = F.linear(x, self.base.weight, self.base.bias)
+    
+            if self.merged:
+                # If merged, LoRA is already in base weights
+                return base_out
+    
+            # LoRA forward: x -> dropout -> A -> B -> scale
+            lora_out = self.dropout(x)
+            lora_out = F.linear(lora_out, self.lora_A)  # (..., r)
+            lora_out = F.linear(lora_out, self.lora_B)  # (..., out_features)
+            lora_out = lora_out * self.scaling
+    
+            return base_out + lora_out
+    
+        def merge(self):
+            """Merge LoRA weights into the base weight for zero-overhead inference."""
+            if not self.merged:
+                # W_merged = W_0 + (alpha/r) * B @ A
+                delta_w = (self.lora_B @ self.lora_A) * self.scaling
+                self.base.weight.data += delta_w
+                self.merged = True
+    
+        def unmerge(self):
+            """Unmerge LoRA weights from base (for continued training)."""
+            if self.merged:
+                delta_w = (self.lora_B @ self.lora_A) * self.scaling
+                self.base.weight.data -= delta_w
+                self.merged = False
+    
+    
+    def apply_lora_to_model(
+        model: nn.Module,
+        target_modules: list = None,
         r: int = 8,
         alpha: float = 16.0,
         dropout: float = 0.0,
-    ):
+    ) -> nn.Module:
         """
+        Replace target linear layers with LoRA-wrapped versions.
+    
         Args:
-            base_linear: the frozen pre-trained linear layer
-            r: rank of the LoRA decomposition
-            alpha: scaling factor (alpha / r)
-            dropout: dropout probability on LoRA input
-        """
-        super().__init__()
-
-        self.base = base_linear
-        self.r = r
-        self.alpha = alpha
-        self.scaling = alpha / r
-
-        in_features = base_linear.in_features
-        out_features = base_linear.out_features
-
-        # Freeze base parameters
-        self.base.weight.requires_grad = False
-        if self.base.bias is not None:
-            self.base.bias.requires_grad = False
-
-        # LoRA matrices
-        self.lora_A = nn.Parameter(torch.empty(r, in_features))
-        self.lora_B = nn.Parameter(torch.zeros(out_features, r))
-
-        # Initialize A with Kaiming uniform, B with zeros
-        nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
-
-        self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
-        self.merged = False
-
-    def forward(self, x):
-        """
-        Forward pass: base output + scaled LoRA output.
-
-        Args:
-            x: (..., in_features)
-
+            model: the model to wrap
+            target_modules: list of module names to wrap (e.g., ['q_proj', 'v_proj'])
+            r: LoRA rank
+            alpha: scaling factor
+            dropout: dropout probability
+    
         Returns:
-            (..., out_features)
+            model with LoRA layers (modifies in-place)
         """
-        # Base forward pass (frozen weights)
-        base_out = F.linear(x, self.base.weight, self.base.bias)
+        if target_modules is None:
+            target_modules = ['q_proj', 'v_proj']
+    
+        lora_layers = []
+    
+        for name, module in model.named_modules():
+            if isinstance(module, nn.Linear):
+                # Check if this module's name matches any target
+                for target in target_modules:
+                    if target in name:
+                        # Replace with LoRA wrapper
+                        parent_name = '.'.join(name.split('.')[:-1])
+                        child_name = name.split('.')[-1]
+                        parent = dict(model.named_modules())[parent_name] \
+                            if parent_name else model
+    
+                        lora_layer = LoRALinear(
+                            module, r=r, alpha=alpha, dropout=dropout
+                        )
+                        setattr(parent, child_name, lora_layer)
+                        lora_layers.append(name)
+                        break
+    
+        print(f"Applied LoRA to {len(lora_layers)} layers: {lora_layers}")
+        return model
+    
+    
+    def count_parameters(model: nn.Module) -> dict:
+        """Count total, trainable, and frozen parameters."""
+        total = sum(p.numel() for p in model.parameters())
+        trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+        frozen = total - trainable
+        return {
+            'total': total,
+            'trainable': trainable,
+            'frozen': frozen,
+            'trainable_pct': 100 * trainable / total if total > 0 else 0,
+        }
+    
+    
+    # --- Demo ---
+    if __name__ == "__main__":
+        # Create a simple model to demonstrate LoRA
+        class SimpleTransformer(nn.Module):
+            def __init__(self, d_model=256, n_heads=4, vocab_size=1000):
+                super().__init__()
+                self.embedding = nn.Embedding(vocab_size, d_model)
+                self.q_proj = nn.Linear(d_model, d_model)
+                self.k_proj = nn.Linear(d_model, d_model)
+                self.v_proj = nn.Linear(d_model, d_model)
+                self.out_proj = nn.Linear(d_model, d_model)
+                self.ffn = nn.Sequential(
+                    nn.Linear(d_model, d_model * 4),
+                    nn.GELU(),
+                    nn.Linear(d_model * 4, d_model),
+                )
+                self.head = nn.Linear(d_model, vocab_size)
+    
+            def forward(self, x):
+                h = self.embedding(x)
+                q = self.q_proj(h)
+                k = self.k_proj(h)
+                v = self.v_proj(h)
+                # Simplified attention (just for demo)
+                h = self.out_proj(v)
+                h = self.ffn(h) + h
+                return self.head(h)
+    
+        model = SimpleTransformer()
+    
+        print("=== Before LoRA ===")
+        params_before = count_parameters(model)
+        print(f"Total:     {params_before['total']:,}")
+        print(f"Trainable: {params_before['trainable']:,}")
+    
+        # Apply LoRA to Q and V projections
+        model = apply_lora_to_model(
+            model,
+            target_modules=['q_proj', 'v_proj'],
+            r=8,
+            alpha=16.0,
+            dropout=0.1,
+        )
+    
+        print("\n=== After LoRA ===")
+        params_after = count_parameters(model)
+        print(f"Total:     {params_after['total']:,}")
+        print(f"Trainable: {params_after['trainable']:,}")
+        print(f"Frozen:    {params_after['frozen']:,}")
+        print(f"Trainable: {params_after['trainable_pct']:.2f}%")
+    
+        # Verify LoRA starts at zero
+        print("\n=== LoRA Initialization Check ===")
+        for name, module in model.named_modules():
+            if isinstance(module, LoRALinear):
+                delta_w = module.lora_B @ module.lora_A
+                print(f"  {name}: ||BA|| = {delta_w.norm():.6f} (should be ~0)")
+    
+        # Test forward pass
+        x = torch.randint(0, 1000, (2, 16))
+        out = model(x)
+        print(f"\nForward pass output shape: {out.shape}")
+    
+        # Test merge/unmerge
+        print("\n=== Merge/Unmerge Test ===")
+        out_before_merge = model(x).detach()
+    
+        for name, module in model.named_modules():
+            if isinstance(module, LoRALinear):
+                module.merge()
+    
+        out_after_merge = model(x).detach()
+        merge_diff = (out_before_merge - out_after_merge).abs().max().item()
+        print(f"Max diff after merge: {merge_diff:.2e} (should be ~0)")
+    
+        for name, module in model.named_modules():
+            if isinstance(module, LoRALinear):
+                module.unmerge()
+    
+        out_after_unmerge = model(x).detach()
+        unmerge_diff = (out_before_merge - out_after_unmerge).abs().max().item()
+        print(f"Max diff after unmerge: {unmerge_diff:.2e} (should be ~0)")
+    
+        # Training simulation
+        print("\n=== Training Simulation (3 steps) ===")
+        optimizer = torch.optim.AdamW(
+            [p for p in model.parameters() if p.requires_grad],
+            lr=1e-3,
+        )
+    
+        for step in range(3):
+            x = torch.randint(0, 1000, (4, 16))
+            target = torch.randint(0, 1000, (4, 16))
+            logits = model(x)
+            loss = F.cross_entropy(logits.view(-1, 1000), target.view(-1))
+            loss.backward()
+            optimizer.step()
+            optimizer.zero_grad()
+            print(f"  Step {step + 1}: loss = {loss.item():.4f}")
+    
+    ```
 
-        if self.merged:
-            # If merged, LoRA is already in base weights
-            return base_out
+=== "Step-by-Step"
 
-        # LoRA forward: x -> dropout -> A -> B -> scale
-        lora_out = self.dropout(x)
-        lora_out = F.linear(lora_out, self.lora_A)  # (..., r)
-        lora_out = F.linear(lora_out, self.lora_B)  # (..., out_features)
-        lora_out = lora_out * self.scaling
+    ### 1. Freezing Base Weights
 
-        return base_out + lora_out
+    The base linear layer's weights are frozen (`requires_grad = False`). This means the optimizer only sees the LoRA parameters during training. The pre-trained knowledge is preserved exactly.
 
-    def merge(self):
-        """Merge LoRA weights into the base weight for zero-overhead inference."""
-        if not self.merged:
-            # W_merged = W_0 + (alpha/r) * B @ A
-            delta_w = (self.lora_B @ self.lora_A) * self.scaling
-            self.base.weight.data += delta_w
-            self.merged = True
+    ### 2. Low-Rank Decomposition
 
-    def unmerge(self):
-        """Unmerge LoRA weights from base (for continued training)."""
-        if self.merged:
-            delta_w = (self.lora_B @ self.lora_A) * self.scaling
-            self.base.weight.data -= delta_w
-            self.merged = False
+    Instead of learning $\Delta W \in \mathbb{R}^{d \times k}$, we learn $A \in \mathbb{R}^{r \times k}$ and $B \in \mathbb{R}^{d \times r}$. The product $BA$ has the same shape as $\Delta W$ but only $r(d + k)$ free parameters.
 
+    ### 3. Zero Initialization
 
-def apply_lora_to_model(
-    model: nn.Module,
-    target_modules: list = None,
-    r: int = 8,
-    alpha: float = 16.0,
-    dropout: float = 0.0,
-) -> nn.Module:
-    """
-    Replace target linear layers with LoRA-wrapped versions.
+    $B$ is initialized to zero, so $BA = 0$ at the start. The model begins with exactly the pre-trained behavior. This is critical — random initialization of both A and B would disrupt the pre-trained weights.
 
-    Args:
-        model: the model to wrap
-        target_modules: list of module names to wrap (e.g., ['q_proj', 'v_proj'])
-        r: LoRA rank
-        alpha: scaling factor
-        dropout: dropout probability
-
-    Returns:
-        model with LoRA layers (modifies in-place)
-    """
-    if target_modules is None:
-        target_modules = ['q_proj', 'v_proj']
-
-    lora_layers = []
-
-    for name, module in model.named_modules():
-        if isinstance(module, nn.Linear):
-            # Check if this module's name matches any target
-            for target in target_modules:
-                if target in name:
-                    # Replace with LoRA wrapper
-                    parent_name = '.'.join(name.split('.')[:-1])
-                    child_name = name.split('.')[-1]
-                    parent = dict(model.named_modules())[parent_name] \
-                        if parent_name else model
-
-                    lora_layer = LoRALinear(
-                        module, r=r, alpha=alpha, dropout=dropout
-                    )
-                    setattr(parent, child_name, lora_layer)
-                    lora_layers.append(name)
-                    break
-
-    print(f"Applied LoRA to {len(lora_layers)} layers: {lora_layers}")
-    return model
-
-
-def count_parameters(model: nn.Module) -> dict:
-    """Count total, trainable, and frozen parameters."""
-    total = sum(p.numel() for p in model.parameters())
-    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    frozen = total - trainable
-    return {
-        'total': total,
-        'trainable': trainable,
-        'frozen': frozen,
-        'trainable_pct': 100 * trainable / total if total > 0 else 0,
-    }
-
-
-# --- Demo ---
-if __name__ == "__main__":
-    # Create a simple model to demonstrate LoRA
-    class SimpleTransformer(nn.Module):
-        def __init__(self, d_model=256, n_heads=4, vocab_size=1000):
+    ```python
+        def __init__(
+            self,
+            base_linear: nn.Linear,
+            r: int = 8,
+            alpha: float = 16.0,
+            dropout: float = 0.0,
+        ):
+            """
+            Args:
+                base_linear: the frozen pre-trained linear layer
+                r: rank of the LoRA decomposition
+                alpha: scaling factor (alpha / r)
+                dropout: dropout probability on LoRA input
+            """
             super().__init__()
-            self.embedding = nn.Embedding(vocab_size, d_model)
-            self.q_proj = nn.Linear(d_model, d_model)
-            self.k_proj = nn.Linear(d_model, d_model)
-            self.v_proj = nn.Linear(d_model, d_model)
-            self.out_proj = nn.Linear(d_model, d_model)
-            self.ffn = nn.Sequential(
-                nn.Linear(d_model, d_model * 4),
-                nn.GELU(),
-                nn.Linear(d_model * 4, d_model),
-            )
-            self.head = nn.Linear(d_model, vocab_size)
+            self.base = base_linear
+            self.r = r
+            self.alpha = alpha
+            self.scaling = alpha / r
+            in_features = base_linear.in_features
+            out_features = base_linear.out_features
+            # Freeze base parameters
+            self.base.weight.requires_grad = False
+            if self.base.bias is not None:
+                self.base.bias.requires_grad = False
+            # LoRA matrices
+            self.lora_A = nn.Parameter(torch.empty(r, in_features))
+            self.lora_B = nn.Parameter(torch.zeros(out_features, r))
+            # Initialize A with Kaiming uniform, B with zeros
+            nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+            self.dropout = nn.Dropout(dropout) if dropout > 0 else nn.Identity()
+            self.merged = False
+    ```
 
-        def forward(self, x):
-            h = self.embedding(x)
-            q = self.q_proj(h)
-            k = self.k_proj(h)
-            v = self.v_proj(h)
-            # Simplified attention (just for demo)
-            h = self.out_proj(v)
-            h = self.ffn(h) + h
-            return self.head(h)
+    ### 4. Scaling Factor
 
-    model = SimpleTransformer()
+    The $\alpha / r$ scaling controls how large the LoRA update can be. With $\alpha = r$, the scaling is 1. With $\alpha = 2r$, the update is amplified by 2x. Higher $\alpha$ means the LoRA has more influence.
 
-    print("=== Before LoRA ===")
-    params_before = count_parameters(model)
-    print(f"Total:     {params_before['total']:,}")
-    print(f"Trainable: {params_before['trainable']:,}")
+    ### 5. Merge for Inference
 
-    # Apply LoRA to Q and V projections
-    model = apply_lora_to_model(
-        model,
-        target_modules=['q_proj', 'v_proj'],
-        r=8,
-        alpha=16.0,
-        dropout=0.1,
-    )
+    After training, $BA$ can be added directly to $W_0$:
 
-    print("\n=== After LoRA ===")
-    params_after = count_parameters(model)
-    print(f"Total:     {params_after['total']:,}")
-    print(f"Trainable: {params_after['trainable']:,}")
-    print(f"Frozen:    {params_after['frozen']:,}")
-    print(f"Trainable: {params_after['trainable_pct']:.2f}%")
+    $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
+    <!-- eli5-skip: same merge equation already covered in Key Equations section above -->
 
-    # Verify LoRA starts at zero
-    print("\n=== LoRA Initialization Check ===")
-    for name, module in model.named_modules():
-        if isinstance(module, LoRALinear):
-            delta_w = module.lora_B @ module.lora_A
-            print(f"  {name}: ||BA|| = {delta_w.norm():.6f} (should be ~0)")
+    This eliminates any extra computation during inference — the model runs at the same speed as the original.
 
-    # Test forward pass
-    x = torch.randint(0, 1000, (2, 16))
-    out = model(x)
-    print(f"\nForward pass output shape: {out.shape}")
+    ```python
+        def merge(self):
+            """Merge LoRA weights into the base weight for zero-overhead inference."""
+            if not self.merged:
+                # W_merged = W_0 + (alpha/r) * B @ A
+                delta_w = (self.lora_B @ self.lora_A) * self.scaling
+                self.base.weight.data += delta_w
+                self.merged = True
+    ```
 
-    # Test merge/unmerge
-    print("\n=== Merge/Unmerge Test ===")
-    out_before_merge = model(x).detach()
 
-    for name, module in model.named_modules():
-        if isinstance(module, LoRALinear):
-            module.merge()
-
-    out_after_merge = model(x).detach()
-    merge_diff = (out_before_merge - out_after_merge).abs().max().item()
-    print(f"Max diff after merge: {merge_diff:.2e} (should be ~0)")
-
-    for name, module in model.named_modules():
-        if isinstance(module, LoRALinear):
-            module.unmerge()
-
-    out_after_unmerge = model(x).detach()
-    unmerge_diff = (out_before_merge - out_after_unmerge).abs().max().item()
-    print(f"Max diff after unmerge: {unmerge_diff:.2e} (should be ~0)")
-
-    # Training simulation
-    print("\n=== Training Simulation (3 steps) ===")
-    optimizer = torch.optim.AdamW(
-        [p for p in model.parameters() if p.requires_grad],
-        lr=1e-3,
-    )
-
-    for step in range(3):
-        x = torch.randint(0, 1000, (4, 16))
-        target = torch.randint(0, 1000, (4, 16))
-        logits = model(x)
-        loss = F.cross_entropy(logits.view(-1, 1000), target.view(-1))
-        loss.backward()
-        optimizer.step()
-        optimizer.zero_grad()
-        print(f"  Step {step + 1}: loss = {loss.item():.4f}")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Freezing Base Weights
-
-The base linear layer's weights are frozen (`requires_grad = False`). This means the optimizer only sees the LoRA parameters during training. The pre-trained knowledge is preserved exactly.
-
-### 2. Low-Rank Decomposition
-
-Instead of learning $\Delta W \in \mathbb{R}^{d \times k}$, we learn $A \in \mathbb{R}^{r \times k}$ and $B \in \mathbb{R}^{d \times r}$. The product $BA$ has the same shape as $\Delta W$ but only $r(d + k)$ free parameters.
-
-### 3. Zero Initialization
-
-$B$ is initialized to zero, so $BA = 0$ at the start. The model begins with exactly the pre-trained behavior. This is critical — random initialization of both A and B would disrupt the pre-trained weights.
-
-### 4. Scaling Factor
-
-The $\alpha / r$ scaling controls how large the LoRA update can be. With $\alpha = r$, the scaling is 1. With $\alpha = 2r$, the update is amplified by 2x. Higher $\alpha$ means the LoRA has more influence.
-
-### 5. Merge for Inference
-
-After training, $BA$ can be added directly to $W_0$:
-
-$$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
-<!-- eli5-skip: same merge equation already covered in Key Equations section above -->
-
-This eliminates any extra computation during inference — the model runs at the same speed as the original.
 
 ## Parameter Efficiency
 

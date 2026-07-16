@@ -101,358 +101,749 @@ where $S$ = agent card size, $H$ = history depth, $M$ = message payload, $E$ = n
 !!! warning "In-Memory Only"
     This implementation stores tasks in a Python dict — everything vanishes on restart. Production systems need persistent storage, authentication, and multi-tenant isolation.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import json
-import uuid
-from http.server import HTTPServer, BaseHTTPRequestHandler
-from datetime import datetime, timezone
-
-
-# ---------------------------------------------------------------------------
-# Agent Card — describes what this agent can do
-# ---------------------------------------------------------------------------
-
-AGENT_CARD = {
-    "name": "echo-agent",
-    "description": "A minimal A2A agent that echoes messages back and summarizes documents.",
-    "url": "http://localhost:8000",
-    "version": "1.0.0",
-    "capabilities": {
-        "streaming": True,
-        "pushNotifications": False,
-        "stateTransitionHistory": True,
-    },
-    "skills": [
-        {
-            "id": "echo",
-            "name": "Echo",
-            "description": "Echoes the user's message back as the agent's response.",
-            "tags": ["echo", "test"],
+    ```python
+    import json
+    import uuid
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from datetime import datetime, timezone
+    
+    
+    # ---------------------------------------------------------------------------
+    # Agent Card — describes what this agent can do
+    # ---------------------------------------------------------------------------
+    
+    AGENT_CARD = {
+        "name": "echo-agent",
+        "description": "A minimal A2A agent that echoes messages back and summarizes documents.",
+        "url": "http://localhost:8000",
+        "version": "1.0.0",
+        "capabilities": {
+            "streaming": True,
+            "pushNotifications": False,
+            "stateTransitionHistory": True,
+        },
+        "skills": [
+            {
+                "id": "echo",
+                "name": "Echo",
+                "description": "Echoes the user's message back as the agent's response.",
+                "tags": ["echo", "test"],
+            }
+        ],
+        "defaultInputModes": ["text"],
+        "defaultOutputModes": ["text"],
+    }
+    
+    
+    # ---------------------------------------------------------------------------
+    # In-memory task store
+    # ---------------------------------------------------------------------------
+    
+    tasks: dict[str, dict] = {}
+    
+    
+    def now_iso() -> str:
+        return datetime.now(timezone.utc).isoformat()
+    
+    
+    # ---------------------------------------------------------------------------
+    # Task state machine
+    # ---------------------------------------------------------------------------
+    
+    VALID_TRANSITIONS = {
+        "submitted": {"working", "failed"},
+        "working": {"completed", "failed"},
+        "completed": set(),
+        "failed": set(),
+    }
+    
+    
+    class TaskError(Exception):
+        def __init__(self, code: int, message: str):
+            self.code = code
+            self.message = message
+    
+    
+    def create_task(task_id: str | None = None) -> dict:
+        tid = task_id or str(uuid.uuid4())
+        if tid in tasks:
+            raise TaskError(-32001, f"Task {tid} already exists")
+        task = {
+            "id": tid,
+            "status": {
+                "state": "submitted",
+                "timestamp": now_iso(),
+            },
+            "history": [],
+            "artifacts": [],
         }
-    ],
-    "defaultInputModes": ["text"],
-    "defaultOutputModes": ["text"],
-}
-
-
-# ---------------------------------------------------------------------------
-# In-memory task store
-# ---------------------------------------------------------------------------
-
-tasks: dict[str, dict] = {}
-
-
-def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-# ---------------------------------------------------------------------------
-# Task state machine
-# ---------------------------------------------------------------------------
-
-VALID_TRANSITIONS = {
-    "submitted": {"working", "failed"},
-    "working": {"completed", "failed"},
-    "completed": set(),
-    "failed": set(),
-}
-
-
-class TaskError(Exception):
-    def __init__(self, code: int, message: str):
-        self.code = code
-        self.message = message
-
-
-def create_task(task_id: str | None = None) -> dict:
-    tid = task_id or str(uuid.uuid4())
-    if tid in tasks:
-        raise TaskError(-32001, f"Task {tid} already exists")
-    task = {
-        "id": tid,
-        "status": {
-            "state": "submitted",
+        tasks[tid] = task
+        return task
+    
+    
+    def transition_task(task: dict, new_state: str) -> None:
+        current = task["status"]["state"]
+        if new_state not in VALID_TRANSITIONS.get(current, set()):
+            raise TaskError(
+                -32002,
+                f"Invalid transition: {current} → {new_state}",
+            )
+        task["status"]["state"] = new_state
+        task["status"]["timestamp"] = now_iso()
+    
+    
+    def append_message(task: dict, role: str, text: str) -> None:
+        task["history"].append({
+            "role": role,
+            "parts": [{"type": "text", "text": text}],
             "timestamp": now_iso(),
-        },
-        "history": [],
-        "artifacts": [],
-    }
-    tasks[tid] = task
-    return task
-
-
-def transition_task(task: dict, new_state: str) -> None:
-    current = task["status"]["state"]
-    if new_state not in VALID_TRANSITIONS.get(current, set()):
-        raise TaskError(
-            -32002,
-            f"Invalid transition: {current} → {new_state}",
-        )
-    task["status"]["state"] = new_state
-    task["status"]["timestamp"] = now_iso()
-
-
-def append_message(task: dict, role: str, text: str) -> None:
-    task["history"].append({
-        "role": role,
-        "parts": [{"type": "text", "text": text}],
-        "timestamp": now_iso(),
-    })
-
-
-def process_message(user_text: str) -> tuple[str, list[dict]]:
-    """Run the agent's 'logic' on a user message. Returns (response_text, artifacts)."""
-    if user_text.strip().lower().startswith("summarize:"):
-        doc = user_text.strip()[len("summarize:"):].strip()
-        words = doc.split()
-        summary = " ".join(words[:20]) + ("..." if len(words) > 20 else "")
-        artifacts = [{
-            "name": "summary.txt",
-            "parts": [{"type": "text", "text": summary}],
-        }]
-        return f"I've summarized the document into {len(words[:20])} words.", artifacts
-    return f"Echo: {user_text}", []
-
-
-# ---------------------------------------------------------------------------
-# JSON-RPC dispatch
-# ---------------------------------------------------------------------------
-
-def jsonrpc_error(request_id, code: int, message: str) -> dict:
-    return {
-        "jsonrpc": "2.0",
-        "id": request_id,
-        "error": {"code": code, "message": message},
-    }
-
-
-def jsonrpc_result(request_id, result) -> dict:
-    return {
-        "jsonrpc": "2.0",
-        "id": request_id,
-        "result": result,
-    }
-
-
-def handle_tasks_send(request_id, params: dict) -> dict:
-    task_id = params.get("id") or str(uuid.uuid4())
-    message = params.get("message", {})
-    parts = message.get("parts", [])
-    user_text = ""
-    for part in parts:
-        if part.get("type") == "text":
-            user_text += part.get("text", "")
-
-    # Create or retrieve task
-    if task_id in tasks:
-        task = tasks[task_id]
-    else:
-        task = create_task(task_id)
-
-    # Append user message to history
-    append_message(task, "user", user_text)
-
-    # Transition: submitted → working
-    if task["status"]["state"] == "submitted":
+        })
+    
+    
+    def process_message(user_text: str) -> tuple[str, list[dict]]:
+        """Run the agent's 'logic' on a user message. Returns (response_text, artifacts)."""
+        if user_text.strip().lower().startswith("summarize:"):
+            doc = user_text.strip()[len("summarize:"):].strip()
+            words = doc.split()
+            summary = " ".join(words[:20]) + ("..." if len(words) > 20 else "")
+            artifacts = [{
+                "name": "summary.txt",
+                "parts": [{"type": "text", "text": summary}],
+            }]
+            return f"I've summarized the document into {len(words[:20])} words.", artifacts
+        return f"Echo: {user_text}", []
+    
+    
+    # ---------------------------------------------------------------------------
+    # JSON-RPC dispatch
+    # ---------------------------------------------------------------------------
+    
+    def jsonrpc_error(request_id, code: int, message: str) -> dict:
+        return {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "error": {"code": code, "message": message},
+        }
+    
+    
+    def jsonrpc_result(request_id, result) -> dict:
+        return {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "result": result,
+        }
+    
+    
+    def handle_tasks_send(request_id, params: dict) -> dict:
+        task_id = params.get("id") or str(uuid.uuid4())
+        message = params.get("message", {})
+        parts = message.get("parts", [])
+        user_text = ""
+        for part in parts:
+            if part.get("type") == "text":
+                user_text += part.get("text", "")
+    
+        # Create or retrieve task
+        if task_id in tasks:
+            task = tasks[task_id]
+        else:
+            task = create_task(task_id)
+    
+        # Append user message to history
+        append_message(task, "user", user_text)
+    
+        # Transition: submitted → working
+        if task["status"]["state"] == "submitted":
+            transition_task(task, "working")
+    
+        # Process the message
+        response_text, artifacts = process_message(user_text)
+    
+        # Append agent response to history
+        append_message(task, "agent", response_text)
+    
+        # Attach artifacts
+        task["artifacts"].extend(artifacts)
+    
+        # Transition: working → completed
+        transition_task(task, "completed")
+    
+        return jsonrpc_result(request_id, task)
+    
+    
+    def handle_tasks_get(request_id, params: dict) -> dict:
+        task_id = params.get("id")
+        if not task_id:
+            return jsonrpc_error(request_id, -32602, "Missing task id")
+        task = tasks.get(task_id)
+        if not task:
+            return jsonrpc_error(request_id, -32003, f"Task {task_id} not found")
+        return jsonrpc_result(request_id, task)
+    
+    
+    def dispatch(request_id, method: str, params: dict) -> dict:
+        if method == "tasks/send":
+            return handle_tasks_send(request_id, params)
+        elif method == "tasks/get":
+            return handle_tasks_get(request_id, params)
+        else:
+            return jsonrpc_error(request_id, -32601, f"Method not found: {method}")
+    
+    
+    # ---------------------------------------------------------------------------
+    # SSE helpers
+    # ---------------------------------------------------------------------------
+    
+    def sse_event(event_type: str, data: dict) -> bytes:
+        """Format one SSE event block."""
+        lines = [
+            f"event: {event_type}",
+            f"data: {json.dumps(data)}",
+            "",  # blank line terminates the event
+            "",
+        ]
+        return "\n".join(lines).encode("utf-8")
+    
+    
+    def sse_status_event(task: dict) -> bytes:
+        return sse_event("TaskStatusUpdateEvent", {
+            "jsonrpc": "2.0",
+            "method": "tasks/statusUpdate",
+            "params": {
+                "id": task["id"],
+                "status": task["status"],
+            },
+        })
+    
+    
+    def sse_artifact_event(task_id: str, artifact: dict) -> bytes:
+        return sse_event("TaskArtifactUpdateEvent", {
+            "jsonrpc": "2.0",
+            "method": "tasks/artifactUpdate",
+            "params": {
+                "id": task_id,
+                "artifact": artifact,
+            },
+        })
+    
+    
+    def handle_tasks_send_subscribe(request_id, params: dict, handler: BaseHTTPRequestHandler) -> None:
+        """Handle tasks/sendSubscribe — stream results via SSE."""
+        task_id = params.get("id") or str(uuid.uuid4())
+        message = params.get("message", {})
+        parts = message.get("parts", [])
+        user_text = ""
+        for part in parts:
+            if part.get("type") == "text":
+                user_text += part.get("text", "")
+    
+        # Create or retrieve task
+        if task_id in tasks:
+            task = tasks[task_id]
+        else:
+            task = create_task(task_id)
+    
+        append_message(task, "user", user_text)
+    
+        # Send HTTP headers for SSE
+        handler.send_response(200)
+        handler.send_header("Content-Type", "text/event-stream")
+        handler.send_header("Cache-Control", "no-cache")
+        handler.send_header("Connection", "keep-alive")
+        handler.end_headers()
+    
+        # Event 1: transition to working
         transition_task(task, "working")
-
-    # Process the message
-    response_text, artifacts = process_message(user_text)
-
-    # Append agent response to history
-    append_message(task, "agent", response_text)
-
-    # Attach artifacts
-    task["artifacts"].extend(artifacts)
-
-    # Transition: working → completed
-    transition_task(task, "completed")
-
-    return jsonrpc_result(request_id, task)
-
-
-def handle_tasks_get(request_id, params: dict) -> dict:
-    task_id = params.get("id")
-    if not task_id:
-        return jsonrpc_error(request_id, -32602, "Missing task id")
-    task = tasks.get(task_id)
-    if not task:
-        return jsonrpc_error(request_id, -32003, f"Task {task_id} not found")
-    return jsonrpc_result(request_id, task)
-
-
-def dispatch(request_id, method: str, params: dict) -> dict:
-    if method == "tasks/send":
-        return handle_tasks_send(request_id, params)
-    elif method == "tasks/get":
-        return handle_tasks_get(request_id, params)
-    else:
-        return jsonrpc_error(request_id, -32601, f"Method not found: {method}")
-
-
-# ---------------------------------------------------------------------------
-# SSE helpers
-# ---------------------------------------------------------------------------
-
-def sse_event(event_type: str, data: dict) -> bytes:
-    """Format one SSE event block."""
-    lines = [
-        f"event: {event_type}",
-        f"data: {json.dumps(data)}",
-        "",  # blank line terminates the event
-        "",
-    ]
-    return "\n".join(lines).encode("utf-8")
-
-
-def sse_status_event(task: dict) -> bytes:
-    return sse_event("TaskStatusUpdateEvent", {
-        "jsonrpc": "2.0",
-        "method": "tasks/statusUpdate",
-        "params": {
-            "id": task["id"],
-            "status": task["status"],
-        },
-    })
-
-
-def sse_artifact_event(task_id: str, artifact: dict) -> bytes:
-    return sse_event("TaskArtifactUpdateEvent", {
-        "jsonrpc": "2.0",
-        "method": "tasks/artifactUpdate",
-        "params": {
-            "id": task_id,
-            "artifact": artifact,
-        },
-    })
-
-
-def handle_tasks_send_subscribe(request_id, params: dict, handler: BaseHTTPRequestHandler) -> None:
-    """Handle tasks/sendSubscribe — stream results via SSE."""
-    task_id = params.get("id") or str(uuid.uuid4())
-    message = params.get("message", {})
-    parts = message.get("parts", [])
-    user_text = ""
-    for part in parts:
-        if part.get("type") == "text":
-            user_text += part.get("text", "")
-
-    # Create or retrieve task
-    if task_id in tasks:
-        task = tasks[task_id]
-    else:
-        task = create_task(task_id)
-
-    append_message(task, "user", user_text)
-
-    # Send HTTP headers for SSE
-    handler.send_response(200)
-    handler.send_header("Content-Type", "text/event-stream")
-    handler.send_header("Cache-Control", "no-cache")
-    handler.send_header("Connection", "keep-alive")
-    handler.end_headers()
-
-    # Event 1: transition to working
-    transition_task(task, "working")
-    handler.wfile.write(sse_status_event(task))
-    handler.wfile.flush()
-
-    # Process the message
-    response_text, artifacts = process_message(user_text)
-    append_message(task, "agent", response_text)
-
-    # Event 2: stream each artifact
-    for artifact in artifacts:
-        task["artifacts"].append(artifact)
-        handler.wfile.write(sse_artifact_event(task_id, artifact))
+        handler.wfile.write(sse_status_event(task))
         handler.wfile.flush()
-
-    # Event 3: transition to completed
-    transition_task(task, "completed")
-    handler.wfile.write(sse_status_event(task))
-    handler.wfile.flush()
-
-
-# ---------------------------------------------------------------------------
-# HTTP request handler
-# ---------------------------------------------------------------------------
-
-class A2AHandler(BaseHTTPRequestHandler):
-
-    def do_GET(self):
-        if self.path == "/.well-known/agent.json":
-            body = json.dumps(AGENT_CARD, indent=2).encode("utf-8")
+    
+        # Process the message
+        response_text, artifacts = process_message(user_text)
+        append_message(task, "agent", response_text)
+    
+        # Event 2: stream each artifact
+        for artifact in artifacts:
+            task["artifacts"].append(artifact)
+            handler.wfile.write(sse_artifact_event(task_id, artifact))
+            handler.wfile.flush()
+    
+        # Event 3: transition to completed
+        transition_task(task, "completed")
+        handler.wfile.write(sse_status_event(task))
+        handler.wfile.flush()
+    
+    
+    # ---------------------------------------------------------------------------
+    # HTTP request handler
+    # ---------------------------------------------------------------------------
+    
+    class A2AHandler(BaseHTTPRequestHandler):
+    
+        def do_GET(self):
+            if self.path == "/.well-known/agent.json":
+                body = json.dumps(AGENT_CARD, indent=2).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_error(404, "Not found")
+    
+        def do_POST(self):
+            if self.path != "/a2a":
+                self.send_error(404, "Not found")
+                return
+    
+            content_length = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(content_length)
+    
+            try:
+                request = json.loads(raw)
+            except json.JSONDecodeError:
+                body = json.dumps(jsonrpc_error(None, -32700, "Parse error")).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+    
+            request_id = request.get("id")
+            method = request.get("method", "")
+            params = request.get("params", {})
+    
+            if method == "tasks/sendSubscribe":
+                handle_tasks_send_subscribe(request_id, params, self)
+                return
+    
+            try:
+                response = dispatch(request_id, method, params)
+            except TaskError as e:
+                response = jsonrpc_error(request_id, e.code, e.message)
+    
+            body = json.dumps(response).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-        else:
-            self.send_error(404, "Not found")
-
-    def do_POST(self):
-        if self.path != "/a2a":
-            self.send_error(404, "Not found")
-            return
-
-        content_length = int(self.headers.get("Content-Length", 0))
-        raw = self.rfile.read(content_length)
-
+    
+        def log_message(self, format, *args):
+            print(f"[{now_iso()}] {format % args}")
+    
+    
+    # ---------------------------------------------------------------------------
+    # Entry point
+    # ---------------------------------------------------------------------------
+    
+    def main():
+        server = HTTPServer(("0.0.0.0", 8000), A2AHandler)
+        print("A2A server listening on http://localhost:8000")
+        print("Agent card: http://localhost:8000/.well-known/agent.json")
+        print("JSON-RPC endpoint: POST http://localhost:8000/a2a")
         try:
-            request = json.loads(raw)
-        except json.JSONDecodeError:
-            body = json.dumps(jsonrpc_error(None, -32700, "Parse error")).encode()
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\nShutting down.")
+            server.server_close()
+    
+    
+    if __name__ == "__main__":
+        main()
+    
+    ```
+
+=== "Step-by-Step"
+
+    ### Step 1
+
+    ```python
+    import json
+    import uuid
+    from http.server import HTTPServer, BaseHTTPRequestHandler
+    from datetime import datetime, timezone
+    # ---------------------------------------------------------------------------
+    # Agent Card — describes what this agent can do
+    # ---------------------------------------------------------------------------
+    AGENT_CARD = {
+        "name": "echo-agent",
+        "description": "A minimal A2A agent that echoes messages back and summarizes documents.",
+        "url": "http://localhost:8000",
+        "version": "1.0.0",
+        "capabilities": {
+            "streaming": True,
+            "pushNotifications": False,
+            "stateTransitionHistory": True,
+        },
+        "skills": [
+            {
+                "id": "echo",
+                "name": "Echo",
+                "description": "Echoes the user's message back as the agent's response.",
+                "tags": ["echo", "test"],
+            }
+        ],
+        "defaultInputModes": ["text"],
+        "defaultOutputModes": ["text"],
+    }
+    # ---------------------------------------------------------------------------
+    # In-memory task store
+    # ---------------------------------------------------------------------------
+    tasks: dict[str, dict] = {}
+    ```
+
+    ### now_iso
+
+    ```python
+    def now_iso() -> str:
+        return datetime.now(timezone.utc).isoformat()
+    # ---------------------------------------------------------------------------
+    # Task state machine
+    # ---------------------------------------------------------------------------
+    VALID_TRANSITIONS = {
+        "submitted": {"working", "failed"},
+        "working": {"completed", "failed"},
+        "completed": set(),
+        "failed": set(),
+    }
+    ```
+
+    ### TaskError
+
+    ```python
+    class TaskError(Exception):
+    ```
+
+    ### __init__
+
+    ```python
+        def __init__(self, code: int, message: str):
+            self.code = code
+            self.message = message
+    ```
+
+    ### create_task
+
+    ```python
+    def create_task(task_id: str | None = None) -> dict:
+        tid = task_id or str(uuid.uuid4())
+        if tid in tasks:
+            raise TaskError(-32001, f"Task {tid} already exists")
+        task = {
+            "id": tid,
+            "status": {
+                "state": "submitted",
+                "timestamp": now_iso(),
+            },
+            "history": [],
+            "artifacts": [],
+        }
+        tasks[tid] = task
+        return task
+    ```
+
+    ### transition_task
+
+    ```python
+    def transition_task(task: dict, new_state: str) -> None:
+        current = task["status"]["state"]
+        if new_state not in VALID_TRANSITIONS.get(current, set()):
+            raise TaskError(
+                -32002,
+                f"Invalid transition: {current} → {new_state}",
+            )
+        task["status"]["state"] = new_state
+        task["status"]["timestamp"] = now_iso()
+    ```
+
+    ### append_message
+
+    ```python
+    def append_message(task: dict, role: str, text: str) -> None:
+        task["history"].append({
+            "role": role,
+            "parts": [{"type": "text", "text": text}],
+            "timestamp": now_iso(),
+        })
+    ```
+
+    ### process_message
+
+    ```python
+    def process_message(user_text: str) -> tuple[str, list[dict]]:
+        """Run the agent's 'logic' on a user message. Returns (response_text, artifacts)."""
+        if user_text.strip().lower().startswith("summarize:"):
+            doc = user_text.strip()[len("summarize:"):].strip()
+            words = doc.split()
+            summary = " ".join(words[:20]) + ("..." if len(words) > 20 else "")
+            artifacts = [{
+                "name": "summary.txt",
+                "parts": [{"type": "text", "text": summary}],
+            }]
+            return f"I've summarized the document into {len(words[:20])} words.", artifacts
+        return f"Echo: {user_text}", []
+    # ---------------------------------------------------------------------------
+    # JSON-RPC dispatch
+    # ---------------------------------------------------------------------------
+    ```
+
+    ### jsonrpc_error
+
+    ```python
+    def jsonrpc_error(request_id, code: int, message: str) -> dict:
+        return {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "error": {"code": code, "message": message},
+        }
+    ```
+
+    ### jsonrpc_result
+
+    ```python
+    def jsonrpc_result(request_id, result) -> dict:
+        return {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "result": result,
+        }
+    ```
+
+    ### handle_tasks_send
+
+    ```python
+    def handle_tasks_send(request_id, params: dict) -> dict:
+        task_id = params.get("id") or str(uuid.uuid4())
+        message = params.get("message", {})
+        parts = message.get("parts", [])
+        user_text = ""
+        for part in parts:
+            if part.get("type") == "text":
+                user_text += part.get("text", "")
+        # Create or retrieve task
+        if task_id in tasks:
+            task = tasks[task_id]
+        else:
+            task = create_task(task_id)
+        # Append user message to history
+        append_message(task, "user", user_text)
+        # Transition: submitted → working
+        if task["status"]["state"] == "submitted":
+            transition_task(task, "working")
+        # Process the message
+        response_text, artifacts = process_message(user_text)
+        # Append agent response to history
+        append_message(task, "agent", response_text)
+        # Attach artifacts
+        task["artifacts"].extend(artifacts)
+        # Transition: working → completed
+        transition_task(task, "completed")
+        return jsonrpc_result(request_id, task)
+    ```
+
+    ### handle_tasks_get
+
+    ```python
+    def handle_tasks_get(request_id, params: dict) -> dict:
+        task_id = params.get("id")
+        if not task_id:
+            return jsonrpc_error(request_id, -32602, "Missing task id")
+        task = tasks.get(task_id)
+        if not task:
+            return jsonrpc_error(request_id, -32003, f"Task {task_id} not found")
+        return jsonrpc_result(request_id, task)
+    ```
+
+    ### dispatch
+
+    ```python
+    def dispatch(request_id, method: str, params: dict) -> dict:
+        if method == "tasks/send":
+            return handle_tasks_send(request_id, params)
+        elif method == "tasks/get":
+            return handle_tasks_get(request_id, params)
+        else:
+            return jsonrpc_error(request_id, -32601, f"Method not found: {method}")
+    # ---------------------------------------------------------------------------
+    # SSE helpers
+    # ---------------------------------------------------------------------------
+    ```
+
+    ### sse_event
+
+    ```python
+    def sse_event(event_type: str, data: dict) -> bytes:
+        """Format one SSE event block."""
+        lines = [
+            f"event: {event_type}",
+            f"data: {json.dumps(data)}",
+            "",  # blank line terminates the event
+            "",
+        ]
+        return "\n".join(lines).encode("utf-8")
+    ```
+
+    ### sse_status_event
+
+    ```python
+    def sse_status_event(task: dict) -> bytes:
+        return sse_event("TaskStatusUpdateEvent", {
+            "jsonrpc": "2.0",
+            "method": "tasks/statusUpdate",
+            "params": {
+                "id": task["id"],
+                "status": task["status"],
+            },
+        })
+    ```
+
+    ### sse_artifact_event
+
+    ```python
+    def sse_artifact_event(task_id: str, artifact: dict) -> bytes:
+        return sse_event("TaskArtifactUpdateEvent", {
+            "jsonrpc": "2.0",
+            "method": "tasks/artifactUpdate",
+            "params": {
+                "id": task_id,
+                "artifact": artifact,
+            },
+        })
+    ```
+
+    ### handle_tasks_send_subscribe
+
+    ```python
+    def handle_tasks_send_subscribe(request_id, params: dict, handler: BaseHTTPRequestHandler) -> None:
+        """Handle tasks/sendSubscribe — stream results via SSE."""
+        task_id = params.get("id") or str(uuid.uuid4())
+        message = params.get("message", {})
+        parts = message.get("parts", [])
+        user_text = ""
+        for part in parts:
+            if part.get("type") == "text":
+                user_text += part.get("text", "")
+        # Create or retrieve task
+        if task_id in tasks:
+            task = tasks[task_id]
+        else:
+            task = create_task(task_id)
+        append_message(task, "user", user_text)
+        # Send HTTP headers for SSE
+        handler.send_response(200)
+        handler.send_header("Content-Type", "text/event-stream")
+        handler.send_header("Cache-Control", "no-cache")
+        handler.send_header("Connection", "keep-alive")
+        handler.end_headers()
+        # Event 1: transition to working
+        transition_task(task, "working")
+        handler.wfile.write(sse_status_event(task))
+        handler.wfile.flush()
+        # Process the message
+        response_text, artifacts = process_message(user_text)
+        append_message(task, "agent", response_text)
+        # Event 2: stream each artifact
+        for artifact in artifacts:
+            task["artifacts"].append(artifact)
+            handler.wfile.write(sse_artifact_event(task_id, artifact))
+            handler.wfile.flush()
+        # Event 3: transition to completed
+        transition_task(task, "completed")
+        handler.wfile.write(sse_status_event(task))
+        handler.wfile.flush()
+    # ---------------------------------------------------------------------------
+    # HTTP request handler
+    # ---------------------------------------------------------------------------
+    ```
+
+    ### A2AHandler
+
+    ```python
+    class A2AHandler(BaseHTTPRequestHandler):
+    ```
+
+    ### do_GET
+
+    ```python
+        def do_GET(self):
+            if self.path == "/.well-known/agent.json":
+                body = json.dumps(AGENT_CARD, indent=2).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_error(404, "Not found")
+    ```
+
+    ### do_POST
+
+    ```python
+        def do_POST(self):
+            if self.path != "/a2a":
+                self.send_error(404, "Not found")
+                return
+            content_length = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(content_length)
+            try:
+                request = json.loads(raw)
+            except json.JSONDecodeError:
+                body = json.dumps(jsonrpc_error(None, -32700, "Parse error")).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            request_id = request.get("id")
+            method = request.get("method", "")
+            params = request.get("params", {})
+            if method == "tasks/sendSubscribe":
+                handle_tasks_send_subscribe(request_id, params, self)
+                return
+            try:
+                response = dispatch(request_id, method, params)
+            except TaskError as e:
+                response = jsonrpc_error(request_id, e.code, e.message)
+            body = json.dumps(response).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-            return
+    ```
 
-        request_id = request.get("id")
-        method = request.get("method", "")
-        params = request.get("params", {})
+    ### log_message
 
-        if method == "tasks/sendSubscribe":
-            handle_tasks_send_subscribe(request_id, params, self)
-            return
+    ```python
+        def log_message(self, format, *args):
+            print(f"[{now_iso()}] {format % args}")
+    # ---------------------------------------------------------------------------
+    # Entry point
+    # ---------------------------------------------------------------------------
+    ```
 
+    ### main
+
+    ```python
+    def main():
+        server = HTTPServer(("0.0.0.0", 8000), A2AHandler)
+        print("A2A server listening on http://localhost:8000")
+        print("Agent card: http://localhost:8000/.well-known/agent.json")
+        print("JSON-RPC endpoint: POST http://localhost:8000/a2a")
         try:
-            response = dispatch(request_id, method, params)
-        except TaskError as e:
-            response = jsonrpc_error(request_id, e.code, e.message)
-
-        body = json.dumps(response).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def log_message(self, format, *args):
-        print(f"[{now_iso()}] {format % args}")
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\nShutting down.")
+            server.server_close()
+    if __name__ == "__main__":
+        main()
+    ```
 
 
-# ---------------------------------------------------------------------------
-# Entry point
-# ---------------------------------------------------------------------------
 
-def main():
-    server = HTTPServer(("0.0.0.0", 8000), A2AHandler)
-    print("A2A server listening on http://localhost:8000")
-    print("Agent card: http://localhost:8000/.well-known/agent.json")
-    print("JSON-RPC endpoint: POST http://localhost:8000/a2a")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\nShutting down.")
-        server.server_close()
-
-
-if __name__ == "__main__":
-    main()
-```
 
 ## Test the Implementation
 

@@ -68,277 +68,311 @@ where $B$ = beam width, $V$ = vocab size, $T$ = max sequence length.
 ???+ eli5 "🧸 Explain Like I'm 5"
     Beam search keeps a small leaderboard of the **B** most promising partial answers instead of committing to one or chasing all of them. At each step it extends every one of those **B** candidates by a single token, then keeps only the top **B** by combined score. The raw **score(y)** is the sum of the log-probabilities of each step, **Σ log P(y_i | y_{1:i-1})** — how plausible the whole path is so far. Shorter paths look unfairly good simply because they accumulate fewer negative numbers, so **length normalization** divides by the path length raised to a power **α** to even things out. With **α = 0** there is no correction; with **α = 1** you score pure average quality per step; systems often pick **α = 0.6** as a compromise.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
-from dataclasses import dataclass, field
-from typing import List, Optional, Set, Tuple
-
-
-def log_softmax(logits, axis=-1):
-    """Numerically stable log-softmax."""
-    shifted = logits - np.max(logits, axis=axis, keepdims=True)
-    log_sum = np.log(np.sum(np.exp(shifted), axis=axis, keepdims=True))
-    return shifted - log_sum
-
-
-@dataclass
-class Beam:
-    """A single beam (candidate sequence)."""
-    tokens: List[int]
-    log_prob: float
-    finished: bool = False
-
-    def __len__(self):
-        return len(self.tokens)
-
-    def score(self, length_penalty=0.6):
-        """Length-normalized score."""
-        length = len(self.tokens)
-        if length == 0:
-            return self.log_prob
-        return self.log_prob / (length ** length_penalty)
-
-
-def get_ngrams(tokens, n):
-    """Extract all n-grams from a token sequence."""
-    ngrams = set()
-    for i in range(len(tokens) - n + 1):
-        ngrams.add(tuple(tokens[i:i + n]))
-    return ngrams
-
-
-def apply_ngram_blocking(logits, beam_tokens, no_repeat_ngram_size=2):
-    """
-    Set logit to -inf for tokens that would create a repeated n-gram.
-
-    Args:
-        logits: (vocab_size,)
-        beam_tokens: list of tokens in the current beam
-        no_repeat_ngram_size: n-gram size to block (0 = disabled)
-
-    Returns:
-        (vocab_size,) filtered logits
-    """
-    if no_repeat_ngram_size <= 0 or len(beam_tokens) < no_repeat_ngram_size - 1:
-        return logits
-
-    blocked = logits.copy()
-    n = no_repeat_ngram_size
-
-    # Get all existing n-grams
-    if len(beam_tokens) >= n:
-        # The prefix that would complete an n-gram if matched
-        prefix = tuple(beam_tokens[-(n - 1):]) if n > 1 else ()
-
-        # Find all n-grams that start with this prefix
-        for i in range(len(beam_tokens) - n + 1):
-            ngram = tuple(beam_tokens[i:i + n])
-            if n > 1 and ngram[:-1] == prefix:
-                # The last token of this n-gram would repeat
-                blocked[ngram[-1]] = -np.inf
-            elif n == 1:
-                # For unigrams, block all previously seen tokens
-                blocked[beam_tokens[i]] = -np.inf
-
-    return blocked
-
-
-def beam_search(
-    log_prob_fn,
-    bos_token_id: int,
-    eos_token_id: int,
-    vocab_size: int,
-    beam_width: int = 5,
-    max_len: int = 50,
-    length_penalty: float = 0.6,
-    no_repeat_ngram_size: int = 0,
-    early_stopping: bool = True,
-    num_return_sequences: int = 1,
-) -> List[Beam]:
-    """
-    Beam search decoding.
-
-    Args:
-        log_prob_fn: function(tokens) -> (vocab_size,) log-probabilities
-            Given the current beam's token sequence, return log P(next_token | tokens)
-        bos_token_id: beginning of sequence token
-        eos_token_id: end of sequence token
-        vocab_size: vocabulary size
-        beam_width: number of beams to maintain
-        max_len: maximum generation length
-        length_penalty: alpha for length normalization (0 = none)
-        no_repeat_ngram_size: block repeated n-grams (0 = disabled)
-        early_stopping: stop when beam_width finished sequences found
-        num_return_sequences: how many sequences to return
-
-    Returns:
-        List of Beam objects, sorted by score (best first)
-    """
-    assert num_return_sequences <= beam_width
-
-    # Initialize with BOS token
-    initial_beam = Beam(tokens=[bos_token_id], log_prob=0.0)
-    beams = [initial_beam]
-    finished = []
-
-    for step in range(max_len):
-        if not beams:
-            break
-
-        # Collect all candidates
-        candidates = []
-
-        for beam in beams:
-            if beam.finished:
-                candidates.append(beam)
-                continue
-
-            # Get log-probabilities for next token
-            logits = log_prob_fn(beam.tokens)
-            log_probs = log_softmax(logits)
-
-            # Apply n-gram blocking
-            if no_repeat_ngram_size > 0:
-                log_probs = apply_ngram_blocking(
-                    log_probs, beam.tokens, no_repeat_ngram_size
-                )
-
-            # Expand: top beam_width tokens from this beam
-            top_indices = np.argsort(log_probs)[-beam_width:]
-
-            for idx in top_indices:
-                idx = int(idx)
-                new_log_prob = beam.log_prob + log_probs[idx]
-                new_tokens = beam.tokens + [idx]
-                new_finished = (idx == eos_token_id)
-
-                candidates.append(Beam(
-                    tokens=new_tokens,
-                    log_prob=new_log_prob,
-                    finished=new_finished,
-                ))
-
-        # Score all candidates and keep top beam_width
-        candidates.sort(key=lambda b: b.score(length_penalty), reverse=True)
-
-        beams = []
-        for c in candidates:
-            if c.finished:
-                finished.append(c)
-            else:
-                beams.append(c)
-
-            if len(beams) >= beam_width:
+    ```python
+    import numpy as np
+    from dataclasses import dataclass, field
+    from typing import List, Optional, Set, Tuple
+    
+    
+    def log_softmax(logits, axis=-1):
+        """Numerically stable log-softmax."""
+        shifted = logits - np.max(logits, axis=axis, keepdims=True)
+        log_sum = np.log(np.sum(np.exp(shifted), axis=axis, keepdims=True))
+        return shifted - log_sum
+    
+    
+    @dataclass
+    class Beam:
+        """A single beam (candidate sequence)."""
+        tokens: List[int]
+        log_prob: float
+        finished: bool = False
+    
+        def __len__(self):
+            return len(self.tokens)
+    
+        def score(self, length_penalty=0.6):
+            """Length-normalized score."""
+            length = len(self.tokens)
+            if length == 0:
+                return self.log_prob
+            return self.log_prob / (length ** length_penalty)
+    
+    
+    def get_ngrams(tokens, n):
+        """Extract all n-grams from a token sequence."""
+        ngrams = set()
+        for i in range(len(tokens) - n + 1):
+            ngrams.add(tuple(tokens[i:i + n]))
+        return ngrams
+    
+    
+    def apply_ngram_blocking(logits, beam_tokens, no_repeat_ngram_size=2):
+        """
+        Set logit to -inf for tokens that would create a repeated n-gram.
+    
+        Args:
+            logits: (vocab_size,)
+            beam_tokens: list of tokens in the current beam
+            no_repeat_ngram_size: n-gram size to block (0 = disabled)
+    
+        Returns:
+            (vocab_size,) filtered logits
+        """
+        if no_repeat_ngram_size <= 0 or len(beam_tokens) < no_repeat_ngram_size - 1:
+            return logits
+    
+        blocked = logits.copy()
+        n = no_repeat_ngram_size
+    
+        # Get all existing n-grams
+        if len(beam_tokens) >= n:
+            # The prefix that would complete an n-gram if matched
+            prefix = tuple(beam_tokens[-(n - 1):]) if n > 1 else ()
+    
+            # Find all n-grams that start with this prefix
+            for i in range(len(beam_tokens) - n + 1):
+                ngram = tuple(beam_tokens[i:i + n])
+                if n > 1 and ngram[:-1] == prefix:
+                    # The last token of this n-gram would repeat
+                    blocked[ngram[-1]] = -np.inf
+                elif n == 1:
+                    # For unigrams, block all previously seen tokens
+                    blocked[beam_tokens[i]] = -np.inf
+    
+        return blocked
+    
+    
+    def beam_search(
+        log_prob_fn,
+        bos_token_id: int,
+        eos_token_id: int,
+        vocab_size: int,
+        beam_width: int = 5,
+        max_len: int = 50,
+        length_penalty: float = 0.6,
+        no_repeat_ngram_size: int = 0,
+        early_stopping: bool = True,
+        num_return_sequences: int = 1,
+    ) -> List[Beam]:
+        """
+        Beam search decoding.
+    
+        Args:
+            log_prob_fn: function(tokens) -> (vocab_size,) log-probabilities
+                Given the current beam's token sequence, return log P(next_token | tokens)
+            bos_token_id: beginning of sequence token
+            eos_token_id: end of sequence token
+            vocab_size: vocabulary size
+            beam_width: number of beams to maintain
+            max_len: maximum generation length
+            length_penalty: alpha for length normalization (0 = none)
+            no_repeat_ngram_size: block repeated n-grams (0 = disabled)
+            early_stopping: stop when beam_width finished sequences found
+            num_return_sequences: how many sequences to return
+    
+        Returns:
+            List of Beam objects, sorted by score (best first)
+        """
+        assert num_return_sequences <= beam_width
+    
+        # Initialize with BOS token
+        initial_beam = Beam(tokens=[bos_token_id], log_prob=0.0)
+        beams = [initial_beam]
+        finished = []
+    
+        for step in range(max_len):
+            if not beams:
                 break
+    
+            # Collect all candidates
+            candidates = []
+    
+            for beam in beams:
+                if beam.finished:
+                    candidates.append(beam)
+                    continue
+    
+                # Get log-probabilities for next token
+                logits = log_prob_fn(beam.tokens)
+                log_probs = log_softmax(logits)
+    
+                # Apply n-gram blocking
+                if no_repeat_ngram_size > 0:
+                    log_probs = apply_ngram_blocking(
+                        log_probs, beam.tokens, no_repeat_ngram_size
+                    )
+    
+                # Expand: top beam_width tokens from this beam
+                top_indices = np.argsort(log_probs)[-beam_width:]
+    
+                for idx in top_indices:
+                    idx = int(idx)
+                    new_log_prob = beam.log_prob + log_probs[idx]
+                    new_tokens = beam.tokens + [idx]
+                    new_finished = (idx == eos_token_id)
+    
+                    candidates.append(Beam(
+                        tokens=new_tokens,
+                        log_prob=new_log_prob,
+                        finished=new_finished,
+                    ))
+    
+            # Score all candidates and keep top beam_width
+            candidates.sort(key=lambda b: b.score(length_penalty), reverse=True)
+    
+            beams = []
+            for c in candidates:
+                if c.finished:
+                    finished.append(c)
+                else:
+                    beams.append(c)
+    
+                if len(beams) >= beam_width:
+                    break
+    
+            # Early stopping: enough finished sequences
+            if early_stopping and len(finished) >= beam_width:
+                break
+    
+        # Add any remaining beams as candidates
+        finished.extend(beams)
+    
+        # Sort by score and return top sequences
+        finished.sort(key=lambda b: b.score(length_penalty), reverse=True)
+        return finished[:num_return_sequences]
+    
+    
+    # --- Demo: simulated language model ---
+    if __name__ == "__main__":
+        np.random.seed(42)
+        vocab_size = 20
+        eos_token_id = 0
+        bos_token_id = 1
+    
+        # Simulate a "language model" with a random log-probability function
+        # In practice, this would call the actual model
+        W = np.random.randn(5, vocab_size) * 0.5  # fake weights
+    
+        def fake_log_prob_fn(tokens):
+            """Fake model: log-probs depend on last few tokens."""
+            context = tokens[-5:] if len(tokens) >= 5 else tokens
+            # Pad context
+            while len(context) < 5:
+                context = [0] + context
+            idx = np.array(context)
+            logits = W[np.arange(5), idx].sum(axis=0)
+            # Make EOS more likely as sequence gets longer
+            logits[eos_token_id] += len(tokens) * 0.3
+            return logits
+    
+        print("=== Beam Search (beam_width=3) ===")
+        results = beam_search(
+            fake_log_prob_fn,
+            bos_token_id=bos_token_id,
+            eos_token_id=eos_token_id,
+            vocab_size=vocab_size,
+            beam_width=3,
+            max_len=10,
+            length_penalty=0.6,
+            num_return_sequences=3,
+        )
+    
+        for i, beam in enumerate(results):
+            print(f"  Beam {i+1}: tokens={beam.tokens}, "
+                  f"log_prob={beam.log_prob:.3f}, "
+                  f"score={beam.score(0.6):.3f}")
+    
+        print("\n=== With N-gram Blocking (n=2) ===")
+        results = beam_search(
+            fake_log_prob_fn,
+            bos_token_id=bos_token_id,
+            eos_token_id=eos_token_id,
+            vocab_size=vocab_size,
+            beam_width=3,
+            max_len=10,
+            length_penalty=0.6,
+            no_repeat_ngram_size=2,
+            num_return_sequences=3,
+        )
+    
+        for i, beam in enumerate(results):
+            print(f"  Beam {i+1}: tokens={beam.tokens}, "
+                  f"log_prob={beam.log_prob:.3f}")
+    
+        print("\n=== Greedy (beam_width=1) vs Sampling vs Beam ===")
+        # Greedy
+        greedy_result = beam_search(
+            fake_log_prob_fn, bos_token_id, eos_token_id, vocab_size,
+            beam_width=1, max_len=10, num_return_sequences=1,
+        )
+        print(f"  Greedy: {greedy_result[0].tokens}")
+    
+        # Beam
+        beam_result = beam_search(
+            fake_log_prob_fn, bos_token_id, eos_token_id, vocab_size,
+            beam_width=5, max_len=10, num_return_sequences=1,
+        )
+        print(f"  Beam-5: {beam_result[0].tokens}")
+    
+    ```
 
-        # Early stopping: enough finished sequences
-        if early_stopping and len(finished) >= beam_width:
-            break
+=== "Step-by-Step"
 
-    # Add any remaining beams as candidates
-    finished.extend(beams)
+    ### 1. Initialization
 
-    # Sort by score and return top sequences
-    finished.sort(key=lambda b: b.score(length_penalty), reverse=True)
-    return finished[:num_return_sequences]
+    We start with a single beam containing just the BOS token with log-probability 0. This is the root of our search tree.
+
+    ### 2. Expansion
+
+    Each beam produces $V$ children (one per vocab token). With $B$ beams, this gives $B \times V$ candidates. The log-probability of each child is the parent's log-prob plus the log-prob of the new token.
+
+    ### 3. Pruning
+
+    We sort all $B \times V$ candidates by their length-normalized score and keep only the top $B$. This is where beam search differs from exhaustive search — it prunes the search tree aggressively.
+
+    ### 4. Length Normalization
+
+    Without it, shorter sequences always win because log-probabilities are negative and accumulate. The formula $\frac{\log P(y)}{|y|^\alpha}$ balances sequence quality with length. $\alpha = 0.6$ is a common default (used in the original Transformer paper).
+
+    ### 5. N-gram Blocking
+
+    Before expansion, we check if adding a token would create a repeated n-gram. If so, we set that token's logit to $-\infty$. This prevents common failure modes like "the the the" or "I think I think I think."
+
+    ```python
+    def apply_ngram_blocking(logits, beam_tokens, no_repeat_ngram_size=2):
+        """
+        Set logit to -inf for tokens that would create a repeated n-gram.
+        Args:
+            logits: (vocab_size,)
+            beam_tokens: list of tokens in the current beam
+            no_repeat_ngram_size: n-gram size to block (0 = disabled)
+        Returns:
+            (vocab_size,) filtered logits
+        """
+        if no_repeat_ngram_size <= 0 or len(beam_tokens) < no_repeat_ngram_size - 1:
+            return logits
+        blocked = logits.copy()
+        n = no_repeat_ngram_size
+        # Get all existing n-grams
+        if len(beam_tokens) >= n:
+            # The prefix that would complete an n-gram if matched
+            prefix = tuple(beam_tokens[-(n - 1):]) if n > 1 else ()
+            # Find all n-grams that start with this prefix
+            for i in range(len(beam_tokens) - n + 1):
+                ngram = tuple(beam_tokens[i:i + n])
+                if n > 1 and ngram[:-1] == prefix:
+                    # The last token of this n-gram would repeat
+                    blocked[ngram[-1]] = -np.inf
+                elif n == 1:
+                    # For unigrams, block all previously seen tokens
+                    blocked[beam_tokens[i]] = -np.inf
+        return blocked
+    ```
 
 
-# --- Demo: simulated language model ---
-if __name__ == "__main__":
-    np.random.seed(42)
-    vocab_size = 20
-    eos_token_id = 0
-    bos_token_id = 1
-
-    # Simulate a "language model" with a random log-probability function
-    # In practice, this would call the actual model
-    W = np.random.randn(5, vocab_size) * 0.5  # fake weights
-
-    def fake_log_prob_fn(tokens):
-        """Fake model: log-probs depend on last few tokens."""
-        context = tokens[-5:] if len(tokens) >= 5 else tokens
-        # Pad context
-        while len(context) < 5:
-            context = [0] + context
-        idx = np.array(context)
-        logits = W[np.arange(5), idx].sum(axis=0)
-        # Make EOS more likely as sequence gets longer
-        logits[eos_token_id] += len(tokens) * 0.3
-        return logits
-
-    print("=== Beam Search (beam_width=3) ===")
-    results = beam_search(
-        fake_log_prob_fn,
-        bos_token_id=bos_token_id,
-        eos_token_id=eos_token_id,
-        vocab_size=vocab_size,
-        beam_width=3,
-        max_len=10,
-        length_penalty=0.6,
-        num_return_sequences=3,
-    )
-
-    for i, beam in enumerate(results):
-        print(f"  Beam {i+1}: tokens={beam.tokens}, "
-              f"log_prob={beam.log_prob:.3f}, "
-              f"score={beam.score(0.6):.3f}")
-
-    print("\n=== With N-gram Blocking (n=2) ===")
-    results = beam_search(
-        fake_log_prob_fn,
-        bos_token_id=bos_token_id,
-        eos_token_id=eos_token_id,
-        vocab_size=vocab_size,
-        beam_width=3,
-        max_len=10,
-        length_penalty=0.6,
-        no_repeat_ngram_size=2,
-        num_return_sequences=3,
-    )
-
-    for i, beam in enumerate(results):
-        print(f"  Beam {i+1}: tokens={beam.tokens}, "
-              f"log_prob={beam.log_prob:.3f}")
-
-    print("\n=== Greedy (beam_width=1) vs Sampling vs Beam ===")
-    # Greedy
-    greedy_result = beam_search(
-        fake_log_prob_fn, bos_token_id, eos_token_id, vocab_size,
-        beam_width=1, max_len=10, num_return_sequences=1,
-    )
-    print(f"  Greedy: {greedy_result[0].tokens}")
-
-    # Beam
-    beam_result = beam_search(
-        fake_log_prob_fn, bos_token_id, eos_token_id, vocab_size,
-        beam_width=5, max_len=10, num_return_sequences=1,
-    )
-    print(f"  Beam-5: {beam_result[0].tokens}")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Initialization
-
-We start with a single beam containing just the BOS token with log-probability 0. This is the root of our search tree.
-
-### 2. Expansion
-
-Each beam produces $V$ children (one per vocab token). With $B$ beams, this gives $B \times V$ candidates. The log-probability of each child is the parent's log-prob plus the log-prob of the new token.
-
-### 3. Pruning
-
-We sort all $B \times V$ candidates by their length-normalized score and keep only the top $B$. This is where beam search differs from exhaustive search — it prunes the search tree aggressively.
-
-### 4. Length Normalization
-
-Without it, shorter sequences always win because log-probabilities are negative and accumulate. The formula $\frac{\log P(y)}{|y|^\alpha}$ balances sequence quality with length. $\alpha = 0.6$ is a common default (used in the original Transformer paper).
-
-### 5. N-gram Blocking
-
-Before expansion, we check if adding a token would create a repeated n-gram. If so, we set that token's logit to $-\infty$. This prevents common failure modes like "the the the" or "I think I think I think."
 
 ## Complexity Analysis
 

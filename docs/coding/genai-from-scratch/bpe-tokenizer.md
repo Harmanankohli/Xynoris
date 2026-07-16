@@ -62,256 +62,402 @@ where $M$ is the number of merge operations performed.
 ???+ eli5 "🧸 Explain Like I'm 5"
     BPE builds its vocabulary by repeatedly gluing the most common neighbor pairs. Start with one tile per byte, then scan the whole text for the adjacent duo that appears most often — the **best_pair**, found simply by taking the maximum **count(a, b)**. Glue that pair into a single new tile, drop it back in, and repeat until you have done **M** merges. The final vocabulary then has size **|V| = 256 + M**, the original 256 bytes plus every merged tile. To tokenize a new word later, you replay those same glues in learned order, so frequent words become one token while rare words break into familiar chunks.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import re
-from collections import defaultdict, Counter
-
-
-def bytes_to_unicode():
-    """
-    Build a mapping from byte values (0-255) to unicode characters.
-    This avoids control characters and ensures all tokens are printable.
-    Matches the GPT-2 byte-level encoding approach.
-    """
-    bs = (
-        list(range(ord("!"), ord("~") + 1))
-        + list(range(ord("¡"), ord("¬") + 1))
-        + list(range(ord("®"), ord("ÿ") + 1))
-    )
-    cs = bs[:]
-    n = 0
-    for b in range(2**8):
-        if b not in bs:
-            bs.append(b)
-            cs.append(2**8 + n)
-            n += 1
-    return dict(zip(bs, [chr(c) for c in cs]))
-
-
-def get_pairs(word):
-    """Extract all adjacent pairs from a tuple of symbols."""
-    pairs = set()
-    prev = word[0]
-    for char in word[1:]:
-        pairs.add((prev, char))
-        prev = char
-    return pairs
-
-
-class BPETokenizer:
-    """
-    Byte Pair Encoding tokenizer trained from scratch.
-
-    Usage:
-        tokenizer = BPETokenizer()
-        tokenizer.train(text, vocab_size=300)
-        ids = tokenizer.encode("hello world")
-        text = tokenizer.decode(ids)
-    """
-
-    def __init__(self):
-        self.byte_encoder = bytes_to_unicode()
-        self.byte_decoder = {v: k for k, v in self.byte_encoder.items()}
-        self.merges = []          # list of (token_a, token_b) in merge order
-        self.vocab = {}           # token_string -> token_id
-        self.inverse_vocab = {}   # token_id -> token_string
-        self.merge_ranks = {}     # (token_a, token_b) -> merge priority
-
-    def _build_vocab(self):
-        """Rebuild vocab from base bytes + learned merges."""
-        self.vocab = {}
-        self.inverse_vocab = {}
-
-        # All single-byte tokens
-        idx = 0
-        for byte_val, unicode_char in self.byte_encoder.items():
-            self.vocab[unicode_char] = idx
-            self.inverse_vocab[idx] = unicode_char
-            idx += 1
-
-        # Merged tokens: concat their string representations
-        for a, b in self.merges:
-            merged = a + b
-            if merged not in self.vocab:
-                self.vocab[merged] = idx
-                self.inverse_vocab[idx] = merged
+    ```python
+    import re
+    from collections import defaultdict, Counter
+    
+    
+    def bytes_to_unicode():
+        """
+        Build a mapping from byte values (0-255) to unicode characters.
+        This avoids control characters and ensures all tokens are printable.
+        Matches the GPT-2 byte-level encoding approach.
+        """
+        bs = (
+            list(range(ord("!"), ord("~") + 1))
+            + list(range(ord("¡"), ord("¬") + 1))
+            + list(range(ord("®"), ord("ÿ") + 1))
+        )
+        cs = bs[:]
+        n = 0
+        for b in range(2**8):
+            if b not in bs:
+                bs.append(b)
+                cs.append(2**8 + n)
+                n += 1
+        return dict(zip(bs, [chr(c) for c in cs]))
+    
+    
+    def get_pairs(word):
+        """Extract all adjacent pairs from a tuple of symbols."""
+        pairs = set()
+        prev = word[0]
+        for char in word[1:]:
+            pairs.add((prev, char))
+            prev = char
+        return pairs
+    
+    
+    class BPETokenizer:
+        """
+        Byte Pair Encoding tokenizer trained from scratch.
+    
+        Usage:
+            tokenizer = BPETokenizer()
+            tokenizer.train(text, vocab_size=300)
+            ids = tokenizer.encode("hello world")
+            text = tokenizer.decode(ids)
+        """
+    
+        def __init__(self):
+            self.byte_encoder = bytes_to_unicode()
+            self.byte_decoder = {v: k for k, v in self.byte_encoder.items()}
+            self.merges = []          # list of (token_a, token_b) in merge order
+            self.vocab = {}           # token_string -> token_id
+            self.inverse_vocab = {}   # token_id -> token_string
+            self.merge_ranks = {}     # (token_a, token_b) -> merge priority
+    
+        def _build_vocab(self):
+            """Rebuild vocab from base bytes + learned merges."""
+            self.vocab = {}
+            self.inverse_vocab = {}
+    
+            # All single-byte tokens
+            idx = 0
+            for byte_val, unicode_char in self.byte_encoder.items():
+                self.vocab[unicode_char] = idx
+                self.inverse_vocab[idx] = unicode_char
                 idx += 1
-
-    def train(self, text, vocab_size, verbose=False):
-        """
-        Train BPE on the given text corpus.
-
-        Args:
-            text: training string
-            vocab_size: target vocabulary size (must be >= 256)
-            verbose: print merge progress
-        """
-        assert vocab_size >= 256, "vocab_size must be >= 256 (all bytes)"
-
-        # Convert text to byte-level tokens
-        # Each character in the text becomes a tuple of unicode chars
-        # representing its bytes
-        tokens = []
-        for word in text.split():
-            word_tokens = tuple(
-                self.byte_encoder[b] for b in word.encode("utf-8")
-            )
-            tokens.append(word_tokens)
-
-        num_merges = vocab_size - 256
-
-        for i in range(num_merges):
-            # Count all adjacent pairs
-            pair_counts = Counter()
-            for word in tokens:
-                for j in range(len(word) - 1):
-                    pair_counts[(word[j], word[j + 1])] += 1
-
-            if not pair_counts:
-                break
-
-            # Find most frequent pair
-            best_pair = max(pair_counts, key=pair_counts.get)
-            a, b = best_pair
-
-            if verbose and i < 10:
-                print(f"Merge {i}: {a!r} + {b!r} -> {(a + b)!r} "
-                      f"(count={pair_counts[best_pair]})")
-
-            self.merges.append(best_pair)
-            self.merge_ranks[best_pair] = len(self.merges) - 1
-
-            # Apply merge to all words
-            new_tokens = []
-            for word in tokens:
-                new_word = []
-                j = 0
-                while j < len(word):
-                    if j < len(word) - 1 and word[j] == a and word[j + 1] == b:
-                        new_word.append(a + b)
-                        j += 2
-                    else:
-                        new_word.append(word[j])
-                        j += 1
-                new_tokens.append(tuple(new_word))
-            tokens = new_tokens
-
-        self._build_vocab()
-
-    def encode(self, text):
-        """
-        Encode a string into token IDs.
-
-        Args:
-            text: input string
-
-        Returns:
-            list of token IDs
-        """
-        all_ids = []
-        # Process each word separately (whitespace-split)
-        for word in text.split():
-            # Convert to byte-level tokens
-            word_tokens = tuple(
-                self.byte_encoder[b] for b in word.encode("utf-8")
-            )
-
-            # Apply merges in order of priority
-            while len(word_tokens) >= 2:
-                # Find the pair with the lowest merge rank
-                min_rank = float("inf")
-                best_pair = None
-                for j in range(len(word_tokens) - 1):
-                    pair = (word_tokens[j], word_tokens[j + 1])
-                    if pair in self.merge_ranks:
-                        rank = self.merge_ranks[pair]
-                        if rank < min_rank:
-                            min_rank = rank
-                            best_pair = pair
-
-                if best_pair is None:
-                    break  # No more merges possible
-
-                # Apply the best merge
+    
+            # Merged tokens: concat their string representations
+            for a, b in self.merges:
+                merged = a + b
+                if merged not in self.vocab:
+                    self.vocab[merged] = idx
+                    self.inverse_vocab[idx] = merged
+                    idx += 1
+    
+        def train(self, text, vocab_size, verbose=False):
+            """
+            Train BPE on the given text corpus.
+    
+            Args:
+                text: training string
+                vocab_size: target vocabulary size (must be >= 256)
+                verbose: print merge progress
+            """
+            assert vocab_size >= 256, "vocab_size must be >= 256 (all bytes)"
+    
+            # Convert text to byte-level tokens
+            # Each character in the text becomes a tuple of unicode chars
+            # representing its bytes
+            tokens = []
+            for word in text.split():
+                word_tokens = tuple(
+                    self.byte_encoder[b] for b in word.encode("utf-8")
+                )
+                tokens.append(word_tokens)
+    
+            num_merges = vocab_size - 256
+    
+            for i in range(num_merges):
+                # Count all adjacent pairs
+                pair_counts = Counter()
+                for word in tokens:
+                    for j in range(len(word) - 1):
+                        pair_counts[(word[j], word[j + 1])] += 1
+    
+                if not pair_counts:
+                    break
+    
+                # Find most frequent pair
+                best_pair = max(pair_counts, key=pair_counts.get)
                 a, b = best_pair
-                new_word = []
-                j = 0
-                while j < len(word_tokens):
-                    if (j < len(word_tokens) - 1
-                            and word_tokens[j] == a
-                            and word_tokens[j + 1] == b):
-                        new_word.append(a + b)
-                        j += 2
-                    else:
-                        new_word.append(word_tokens[j])
-                        j += 1
-                word_tokens = tuple(new_word)
+    
+                if verbose and i < 10:
+                    print(f"Merge {i}: {a!r} + {b!r} -> {(a + b)!r} "
+                          f"(count={pair_counts[best_pair]})")
+    
+                self.merges.append(best_pair)
+                self.merge_ranks[best_pair] = len(self.merges) - 1
+    
+                # Apply merge to all words
+                new_tokens = []
+                for word in tokens:
+                    new_word = []
+                    j = 0
+                    while j < len(word):
+                        if j < len(word) - 1 and word[j] == a and word[j + 1] == b:
+                            new_word.append(a + b)
+                            j += 2
+                        else:
+                            new_word.append(word[j])
+                            j += 1
+                    new_tokens.append(tuple(new_word))
+                tokens = new_tokens
+    
+            self._build_vocab()
+    
+        def encode(self, text):
+            """
+            Encode a string into token IDs.
+    
+            Args:
+                text: input string
+    
+            Returns:
+                list of token IDs
+            """
+            all_ids = []
+            # Process each word separately (whitespace-split)
+            for word in text.split():
+                # Convert to byte-level tokens
+                word_tokens = tuple(
+                    self.byte_encoder[b] for b in word.encode("utf-8")
+                )
+    
+                # Apply merges in order of priority
+                while len(word_tokens) >= 2:
+                    # Find the pair with the lowest merge rank
+                    min_rank = float("inf")
+                    best_pair = None
+                    for j in range(len(word_tokens) - 1):
+                        pair = (word_tokens[j], word_tokens[j + 1])
+                        if pair in self.merge_ranks:
+                            rank = self.merge_ranks[pair]
+                            if rank < min_rank:
+                                min_rank = rank
+                                best_pair = pair
+    
+                    if best_pair is None:
+                        break  # No more merges possible
+    
+                    # Apply the best merge
+                    a, b = best_pair
+                    new_word = []
+                    j = 0
+                    while j < len(word_tokens):
+                        if (j < len(word_tokens) - 1
+                                and word_tokens[j] == a
+                                and word_tokens[j + 1] == b):
+                            new_word.append(a + b)
+                            j += 2
+                        else:
+                            new_word.append(word_tokens[j])
+                            j += 1
+                    word_tokens = tuple(new_word)
+    
+                # Convert to IDs
+                for token in word_tokens:
+                    all_ids.append(self.vocab[token])
+    
+            return all_ids
+    
+        def decode(self, ids):
+            """
+            Decode token IDs back to a string.
+    
+            Args:
+                ids: list of token IDs
+    
+            Returns:
+                decoded string
+            """
+            # Map IDs back to unicode token strings
+            tokens = [self.inverse_vocab[id] for id in ids]
+            # Concatenate all token strings
+            text = "".join(tokens)
+            # Convert unicode chars back to bytes, then decode
+            byte_list = [self.byte_decoder[c] for c in text]
+            return bytes(byte_list).decode("utf-8", errors="replace")
+    
+    
+    # --- Demo ---
+    if __name__ == "__main__":
+        corpus = (
+            "the cat sat on the mat. "
+            "the cat ate the rat. "
+            "the cat and the rat sat on the mat."
+        ) * 50  # Repeat to get meaningful frequencies
+    
+        tokenizer = BPETokenizer()
+        tokenizer.train(corpus, vocab_size=300, verbose=True)
+    
+        test = "the cat sat"
+        ids = tokenizer.encode(test)
+        decoded = tokenizer.decode(ids)
+        print(f"\nInput:   {test!r}")
+        print(f"Token IDs: {ids}")
+        print(f"Tokens:    {[tokenizer.inverse_vocab[i] for i in ids]}")
+        print(f"Decoded:   {decoded!r}")
+        assert decoded == test, "Round-trip failed!"
+    
+    ```
 
-            # Convert to IDs
-            for token in word_tokens:
-                all_ids.append(self.vocab[token])
+=== "Step-by-Step"
 
-        return all_ids
+    ### 1. Byte-to-Unicode Mapping
 
-    def decode(self, ids):
+    The `bytes_to_unicode` function maps all 256 byte values to printable unicode characters. This is essential because raw bytes include control characters (0-31) that can't be safely represented as strings. GPT-2 introduced this trick, and it's now standard.
+
+    ```python
+    def bytes_to_unicode():
         """
-        Decode token IDs back to a string.
-
-        Args:
-            ids: list of token IDs
-
-        Returns:
-            decoded string
+        Build a mapping from byte values (0-255) to unicode characters.
+        This avoids control characters and ensures all tokens are printable.
+        Matches the GPT-2 byte-level encoding approach.
         """
-        # Map IDs back to unicode token strings
-        tokens = [self.inverse_vocab[id] for id in ids]
-        # Concatenate all token strings
-        text = "".join(tokens)
-        # Convert unicode chars back to bytes, then decode
-        byte_list = [self.byte_decoder[c] for c in text]
-        return bytes(byte_list).decode("utf-8", errors="replace")
+        bs = (
+            list(range(ord("!"), ord("~") + 1))
+            + list(range(ord("¡"), ord("¬") + 1))
+            + list(range(ord("®"), ord("ÿ") + 1))
+        )
+        cs = bs[:]
+        n = 0
+        for b in range(2**8):
+            if b not in bs:
+                bs.append(b)
+                cs.append(2**8 + n)
+                n += 1
+        return dict(zip(bs, [chr(c) for c in cs]))
+    ```
+
+    ### 2. Training Loop
+
+    Each iteration counts all adjacent pairs across all words, picks the most frequent, and applies that merge globally. The merge rank (order) determines priority during encoding — apply earlier merges first.
+
+    ```python
+        def train(self, text, vocab_size, verbose=False):
+            """
+            Train BPE on the given text corpus.
+            Args:
+                text: training string
+                vocab_size: target vocabulary size (must be >= 256)
+                verbose: print merge progress
+            """
+            assert vocab_size >= 256, "vocab_size must be >= 256 (all bytes)"
+            # Convert text to byte-level tokens
+            # Each character in the text becomes a tuple of unicode chars
+            # representing its bytes
+            tokens = []
+            for word in text.split():
+                word_tokens = tuple(
+                    self.byte_encoder[b] for b in word.encode("utf-8")
+                )
+                tokens.append(word_tokens)
+            num_merges = vocab_size - 256
+            for i in range(num_merges):
+                # Count all adjacent pairs
+                pair_counts = Counter()
+                for word in tokens:
+                    for j in range(len(word) - 1):
+                        pair_counts[(word[j], word[j + 1])] += 1
+                if not pair_counts:
+                    break
+                # Find most frequent pair
+                best_pair = max(pair_counts, key=pair_counts.get)
+                a, b = best_pair
+                if verbose and i < 10:
+                    print(f"Merge {i}: {a!r} + {b!r} -> {(a + b)!r} "
+                          f"(count={pair_counts[best_pair]})")
+                self.merges.append(best_pair)
+                self.merge_ranks[best_pair] = len(self.merges) - 1
+                # Apply merge to all words
+                new_tokens = []
+                for word in tokens:
+                    new_word = []
+                    j = 0
+                    while j < len(word):
+                        if j < len(word) - 1 and word[j] == a and word[j + 1] == b:
+                            new_word.append(a + b)
+                            j += 2
+                        else:
+                            new_word.append(word[j])
+                            j += 1
+                    new_tokens.append(tuple(new_word))
+                tokens = new_tokens
+            self._build_vocab()
+    ```
+
+    ### 3. Greedy Encoding
+
+    Encoding applies merges greedily by rank: always merge the lowest-rank pair first. This is deterministic and produces the same output regardless of input length.
+
+    ```python
+        def encode(self, text):
+            """
+            Encode a string into token IDs.
+            Args:
+                text: input string
+            Returns:
+                list of token IDs
+            """
+            all_ids = []
+            # Process each word separately (whitespace-split)
+            for word in text.split():
+                # Convert to byte-level tokens
+                word_tokens = tuple(
+                    self.byte_encoder[b] for b in word.encode("utf-8")
+                )
+                # Apply merges in order of priority
+                while len(word_tokens) >= 2:
+                    # Find the pair with the lowest merge rank
+                    min_rank = float("inf")
+                    best_pair = None
+                    for j in range(len(word_tokens) - 1):
+                        pair = (word_tokens[j], word_tokens[j + 1])
+                        if pair in self.merge_ranks:
+                            rank = self.merge_ranks[pair]
+                            if rank < min_rank:
+                                min_rank = rank
+                                best_pair = pair
+                    if best_pair is None:
+                        break  # No more merges possible
+                    # Apply the best merge
+                    a, b = best_pair
+                    new_word = []
+                    j = 0
+                    while j < len(word_tokens):
+                        if (j < len(word_tokens) - 1
+                                and word_tokens[j] == a
+                                and word_tokens[j + 1] == b):
+                            new_word.append(a + b)
+                            j += 2
+                        else:
+                            new_word.append(word_tokens[j])
+                            j += 1
+                    word_tokens = tuple(new_word)
+                # Convert to IDs
+                for token in word_tokens:
+                    all_ids.append(self.vocab[token])
+            return all_ids
+    ```
+
+    ### 4. Decoding is Exact
+
+    Because every merge is reversible (we can split a merged token back into its constituents), decoding is lossless. The round-trip `decode(encode(text)) == text` always holds.
+
+    ```python
+        def decode(self, ids):
+            """
+            Decode token IDs back to a string.
+            Args:
+                ids: list of token IDs
+            Returns:
+                decoded string
+            """
+            # Map IDs back to unicode token strings
+            tokens = [self.inverse_vocab[id] for id in ids]
+            # Concatenate all token strings
+            text = "".join(tokens)
+            # Convert unicode chars back to bytes, then decode
+            byte_list = [self.byte_decoder[c] for c in text]
+            return bytes(byte_list).decode("utf-8", errors="replace")
+    ```
 
 
-# --- Demo ---
-if __name__ == "__main__":
-    corpus = (
-        "the cat sat on the mat. "
-        "the cat ate the rat. "
-        "the cat and the rat sat on the mat."
-    ) * 50  # Repeat to get meaningful frequencies
-
-    tokenizer = BPETokenizer()
-    tokenizer.train(corpus, vocab_size=300, verbose=True)
-
-    test = "the cat sat"
-    ids = tokenizer.encode(test)
-    decoded = tokenizer.decode(ids)
-    print(f"\nInput:   {test!r}")
-    print(f"Token IDs: {ids}")
-    print(f"Tokens:    {[tokenizer.inverse_vocab[i] for i in ids]}")
-    print(f"Decoded:   {decoded!r}")
-    assert decoded == test, "Round-trip failed!"
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Byte-to-Unicode Mapping
-
-The `bytes_to_unicode` function maps all 256 byte values to printable unicode characters. This is essential because raw bytes include control characters (0-31) that can't be safely represented as strings. GPT-2 introduced this trick, and it's now standard.
-
-### 2. Training Loop
-
-Each iteration counts all adjacent pairs across all words, picks the most frequent, and applies that merge globally. The merge rank (order) determines priority during encoding — apply earlier merges first.
-
-### 3. Greedy Encoding
-
-Encoding applies merges greedily by rank: always merge the lowest-rank pair first. This is deterministic and produces the same output regardless of input length.
-
-### 4. Decoding is Exact
-
-Because every merge is reversible (we can split a merged token back into its constituents), decoding is lossless. The round-trip `decode(encode(text)) == text` always holds.
 
 ## Complexity Analysis
 
