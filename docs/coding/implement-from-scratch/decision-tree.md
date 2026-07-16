@@ -37,150 +37,235 @@ Gain = I(parent) - (n_left/n)·I(left) - (n_right/n)·I(right)
 
 The best split maximizes gain (equivalently, minimizes weighted child impurity).
 
-## Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
-
-class DecisionTreeClassifier:
-    """
-    A decision tree for classification using information gain (entropy).
-
-    Supports multi-class, handles continuous features via threshold splits.
-    """
-
-    def __init__(self, max_depth=10, min_samples_split=2):
-        self.max_depth = max_depth
-        self.min_samples_split = min_samples_split
-        self.tree = None
-
-    def _entropy(self, y):
-        """Compute entropy of label array y."""
-        # Count occurrences of each class
-        _, counts = np.unique(y, return_counts=True)
-        probs = counts / len(y)
-        # Filter out zero probabilities to avoid log(0)
-        probs = probs[probs > 0]
-        return -np.sum(probs * np.log2(probs))
-
-    def _best_split(self, X, y):
+    ```python
+    import numpy as np
+    
+    class DecisionTreeClassifier:
         """
-        Find the (feature, threshold) that maximizes information gain.
-
-        Returns (best_feature_idx, best_threshold, best_gain).
-        Returns None if no split improves impurity.
+        A decision tree for classification using information gain (entropy).
+    
+        Supports multi-class, handles continuous features via threshold splits.
         """
-        m, n = X.shape
-        parent_entropy = self._entropy(y)
-        best_gain = 0
-        best_feature = None
-        best_threshold = None
+    
+        def __init__(self, max_depth=10, min_samples_split=2):
+            self.max_depth = max_depth
+            self.min_samples_split = min_samples_split
+            self.tree = None
+    
+        def _entropy(self, y):
+            """Compute entropy of label array y."""
+            # Count occurrences of each class
+            _, counts = np.unique(y, return_counts=True)
+            probs = counts / len(y)
+            # Filter out zero probabilities to avoid log(0)
+            probs = probs[probs > 0]
+            return -np.sum(probs * np.log2(probs))
+    
+        def _best_split(self, X, y):
+            """
+            Find the (feature, threshold) that maximizes information gain.
+    
+            Returns (best_feature_idx, best_threshold, best_gain).
+            Returns None if no split improves impurity.
+            """
+            m, n = X.shape
+            parent_entropy = self._entropy(y)
+            best_gain = 0
+            best_feature = None
+            best_threshold = None
+    
+            for feature_idx in range(n):
+                # Try unique values as candidate thresholds
+                thresholds = np.unique(X[:, feature_idx])
+    
+                for threshold in thresholds:
+                    # Split on feature <= threshold vs > threshold
+                    left_mask = X[:, feature_idx] <= threshold
+                    right_mask = ~left_mask
+    
+                    # Skip trivial splits (one side empty)
+                    if left_mask.sum() == 0 or right_mask.sum() == 0:
+                        continue
+    
+                    # Weighted child entropy
+                    n_left = left_mask.sum()
+                    n_right = right_mask.sum()
+                    child_entropy = (
+                        (n_left / m) * self._entropy(y[left_mask]) +
+                        (n_right / m) * self._entropy(y[right_mask])
+                    )
+    
+                    gain = parent_entropy - child_entropy
+                    if gain > best_gain:
+                        best_gain = gain
+                        best_feature = feature_idx
+                        best_threshold = threshold
+    
+            return best_feature, best_threshold, best_gain
+    
+        def _build_tree(self, X, y, depth=0):
+            """
+            Recursively build the tree. Returns a dict:
+              {'leaf': True, 'class': majority_class}
+            or
+              {'leaf': False, 'feature': idx, 'threshold': val,
+               'left': subtree, 'right': subtree}
+            """
+            # --- Stopping conditions ---
+            # Pure node (all same class)
+            if len(np.unique(y)) == 1:
+                return {'leaf': True, 'class': y[0]}
+    
+            # Max depth or too few samples
+            if depth >= self.max_depth or len(y) < self.min_samples_split:
+                # Return majority class
+                classes, counts = np.unique(y, return_counts=True)
+                return {'leaf': True, 'class': classes[np.argmax(counts)]}
+    
+            # --- Find best split ---
+            feature, threshold, gain = self._best_split(X, y)
+    
+            # No useful split found
+            if feature is None:
+                classes, counts = np.unique(y, return_counts=True)
+                return {'leaf': True, 'class': classes[np.argmax(counts)]}
+    
+            # --- Split and recurse ---
+            left_mask = X[:, feature] <= threshold
+            right_mask = ~left_mask
+    
+            left_subtree = self._build_tree(X[left_mask], y[left_mask], depth + 1)
+            right_subtree = self._build_tree(X[right_mask], y[right_mask], depth + 1)
+    
+            return {
+                'leaf': False,
+                'feature': feature,
+                'threshold': threshold,
+                'left': left_subtree,
+                'right': right_subtree
+            }
+    
+        def fit(self, X, y):
+            """Build the decision tree."""
+            self.tree = self._build_tree(np.array(X), np.array(y))
+    
+        def _predict_one(self, x, node):
+            """Traverse the tree for a single sample."""
+            if node['leaf']:
+                return node['class']
+            if x[node['feature']] <= node['threshold']:
+                return self._predict_one(x, node['left'])
+            return self._predict_one(x, node['right'])
+    
+        def predict(self, X):
+            """Return predictions for all samples."""
+            return np.array([self._predict_one(x, self.tree) for x in X])
+    
+    ```
 
-        for feature_idx in range(n):
-            # Try unique values as candidate thresholds
-            thresholds = np.unique(X[:, feature_idx])
+=== "Step-by-Step"
 
-            for threshold in thresholds:
-                # Split on feature <= threshold vs > threshold
-                left_mask = X[:, feature_idx] <= threshold
-                right_mask = ~left_mask
+    ### 1. Entropy Calculation
 
-                # Skip trivial splits (one side empty)
-                if left_mask.sum() == 0 or right_mask.sum() == 0:
-                    continue
+    `_entropy` computes `H = -Σ pᵢ log₂(pᵢ)`. A pure node (one class) has entropy 0. A perfectly balanced binary split has entropy 1. We use `np.unique` to get class counts, then compute probabilities.
 
-                # Weighted child entropy
-                n_left = left_mask.sum()
-                n_right = right_mask.sum()
-                child_entropy = (
-                    (n_left / m) * self._entropy(y[left_mask]) +
-                    (n_right / m) * self._entropy(y[right_mask])
-                )
+    ```python
+        def _entropy(self, y):
+            """Compute entropy of label array y."""
+            # Count occurrences of each class
+            _, counts = np.unique(y, return_counts=True)
+            probs = counts / len(y)
+            # Filter out zero probabilities to avoid log(0)
+            probs = probs[probs > 0]
+            return -np.sum(probs * np.log2(probs))
+    ```
 
-                gain = parent_entropy - child_entropy
-                if gain > best_gain:
-                    best_gain = gain
-                    best_feature = feature_idx
-                    best_threshold = threshold
+    ### 2. Finding the Best Split
 
-        return best_feature, best_threshold, best_gain
+    `_best_split` iterates over every feature and every unique value as a candidate threshold. For each candidate, it splits the data and computes weighted child entropy. The split with the highest information gain wins. This brute-force search is O(m²·n) per node -- expensive but correct.
 
-    def _build_tree(self, X, y, depth=0):
-        """
-        Recursively build the tree. Returns a dict:
-          {'leaf': True, 'class': majority_class}
-        or
-          {'leaf': False, 'feature': idx, 'threshold': val,
-           'left': subtree, 'right': subtree}
-        """
-        # --- Stopping conditions ---
-        # Pure node (all same class)
-        if len(np.unique(y)) == 1:
-            return {'leaf': True, 'class': y[0]}
+    ```python
+        def _best_split(self, X, y):
+            """
+            Find the (feature, threshold) that maximizes information gain.
+            Returns (best_feature_idx, best_threshold, best_gain).
+            Returns None if no split improves impurity.
+            """
+            m, n = X.shape
+            parent_entropy = self._entropy(y)
+            best_gain = 0
+            best_feature = None
+            best_threshold = None
+            for feature_idx in range(n):
+                # Try unique values as candidate thresholds
+                thresholds = np.unique(X[:, feature_idx])
+                for threshold in thresholds:
+                    # Split on feature <= threshold vs > threshold
+                    left_mask = X[:, feature_idx] <= threshold
+                    right_mask = ~left_mask
+                    # Skip trivial splits (one side empty)
+                    if left_mask.sum() == 0 or right_mask.sum() == 0:
+                        continue
+                    # Weighted child entropy
+                    n_left = left_mask.sum()
+                    n_right = right_mask.sum()
+                    child_entropy = (
+                        (n_left / m) * self._entropy(y[left_mask]) +
+                        (n_right / m) * self._entropy(y[right_mask])
+                    )
+                    gain = parent_entropy - child_entropy
+                    if gain > best_gain:
+                        best_gain = gain
+                        best_feature = feature_idx
+                        best_threshold = threshold
+            return best_feature, best_threshold, best_gain
+    ```
 
-        # Max depth or too few samples
-        if depth >= self.max_depth or len(y) < self.min_samples_split:
-            # Return majority class
-            classes, counts = np.unique(y, return_counts=True)
-            return {'leaf': True, 'class': classes[np.argmax(counts)]}
+    ### 3. Recursive Tree Building
 
-        # --- Find best split ---
-        feature, threshold, gain = self._best_split(X, y)
+    `_build_tree` is the core. It checks stopping conditions (pure node, max depth, min samples), finds the best split, partitions the data, and recurses on each partition. The recursion naturally builds a binary tree. Each node stores either a class label (leaf) or a split rule (internal node).
 
-        # No useful split found
-        if feature is None:
-            classes, counts = np.unique(y, return_counts=True)
-            return {'leaf': True, 'class': classes[np.argmax(counts)]}
+    ```python
+        def _build_tree(self, X, y, depth=0):
+            """
+            Recursively build the tree. Returns a dict:
+              {'leaf': True, 'class': majority_class}
+            or
+              {'leaf': False, 'feature': idx, 'threshold': val,
+               'left': subtree, 'right': subtree}
+            """
+    ```
 
-        # --- Split and recurse ---
-        left_mask = X[:, feature] <= threshold
-        right_mask = ~left_mask
+    ### 4. Prediction
 
-        left_subtree = self._build_tree(X[left_mask], y[left_mask], depth + 1)
-        right_subtree = self._build_tree(X[right_mask], y[right_mask], depth + 1)
+    `_predict_one` walks a single sample down the tree: at each internal node, it checks the feature against the threshold and goes left or right. At a leaf, it returns the class.
 
-        return {
-            'leaf': False,
-            'feature': feature,
-            'threshold': threshold,
-            'left': left_subtree,
-            'right': right_subtree
-        }
+    ```python
+        def _predict_one(self, x, node):
+            """Traverse the tree for a single sample."""
+            if node['leaf']:
+                return node['class']
+            if x[node['feature']] <= node['threshold']:
+                return self._predict_one(x, node['left'])
+            return self._predict_one(x, node['right'])
+    ```
 
-    def fit(self, X, y):
-        """Build the decision tree."""
-        self.tree = self._build_tree(np.array(X), np.array(y))
+    ### 5. The Dictionary-Based Tree
 
-    def _predict_one(self, x, node):
-        """Traverse the tree for a single sample."""
-        if node['leaf']:
-            return node['class']
-        if x[node['feature']] <= node['threshold']:
-            return self._predict_one(x, node['left'])
-        return self._predict_one(x, node['right'])
+    Using nested dicts instead of a Node class keeps the implementation minimal. Each dict is either `{'leaf': True, 'class': c}` or `{'leaf': False, 'feature': f, 'threshold': t, 'left': ..., 'right': ...}`.
 
-    def predict(self, X):
-        """Return predictions for all samples."""
-        return np.array([self._predict_one(x, self.tree) for x in X])
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Entropy Calculation
-`_entropy` computes `H = -Σ pᵢ log₂(pᵢ)`. A pure node (one class) has entropy 0. A perfectly balanced binary split has entropy 1. We use `np.unique` to get class counts, then compute probabilities.
-
-### 2. Finding the Best Split
-`_best_split` iterates over every feature and every unique value as a candidate threshold. For each candidate, it splits the data and computes weighted child entropy. The split with the highest information gain wins. This brute-force search is O(m²·n) per node -- expensive but correct.
-
-### 3. Recursive Tree Building
-`_build_tree` is the core. It checks stopping conditions (pure node, max depth, min samples), finds the best split, partitions the data, and recurses on each partition. The recursion naturally builds a binary tree. Each node stores either a class label (leaf) or a split rule (internal node).
-
-### 4. Prediction
-`_predict_one` walks a single sample down the tree: at each internal node, it checks the feature against the threshold and goes left or right. At a leaf, it returns the class.
-
-### 5. The Dictionary-Based Tree
-Using nested dicts instead of a Node class keeps the implementation minimal. Each dict is either `{'leaf': True, 'class': c}` or `{'leaf': False, 'feature': f, 'threshold': t, 'left': ..., 'right': ...}`.
-
+    ```python
+        def _build_tree(self, X, y, depth=0):
+            """
+            Recursively build the tree. Returns a dict:
+              {'leaf': True, 'class': majority_class}
+            or
+              {'leaf': False, 'feature': idx, 'threshold': val,
+               'left': subtree, 'right': subtree}
+            """
+    ```
 ## Complexity Analysis
 
 | Operation | Time | Space |

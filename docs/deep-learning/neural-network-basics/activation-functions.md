@@ -143,96 +143,98 @@ $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}$$
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_i** is the raw score (logit) for class **i** — it can be any real number, positive or negative. **e^{z_i}** exponentiates it, making all values positive. Dividing by **∑_{j=1}^{K} e^{z_j}** (the sum of exponentiated scores across all **K** classes) ensures the outputs add up to exactly 1, turning raw scores into probabilities. If class A's logit is much larger than class B's, exponentiating amplifies that gap — the winner gets a probability close to 1 and the others get near 0. The **K** in the denominator covers all classes, so every class competes for a share of the total probability.
 
-## Key Equations
+## Math & Code
 
-1. **Sigmoid:** $\sigma(z) = \frac{1}{1 + e^{-z}}$
-   - $z$: pre-activation (weighted sum + bias)
+=== "Math"
 
-2. **ReLU:** $\text{ReLU}(z) = \max(0, z)$
+    1. **Sigmoid:** $\sigma(z) = \frac{1}{1 + e^{-z}}$
+       - $z$: pre-activation (weighted sum + bias)
 
-3. **GELU:** $\text{GELU}(z) = z \cdot \Phi(z)$
-   - $\Phi(z)$: CDF of standard normal distribution
+    2. **ReLU:** $\text{ReLU}(z) = \max(0, z)$
 
-4. **Softmax:** $\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j} e^{z_j}}$
-   - $z_i$: logit for class $i$
+    3. **GELU:** $\text{GELU}(z) = z \cdot \Phi(z)$
+       - $\Phi(z)$: CDF of standard normal distribution
 
-5. **Swish:** $\text{Swish}(z) = z \cdot \sigma(z)$
+    4. **Softmax:** $\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j} e^{z_j}}$
+       - $z_i$: logit for class $i$
 
-## Code Implementation
+    5. **Swish:** $\text{Swish}(z) = z \cdot \sigma(z)$
 
-### Using PyTorch
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### Using PyTorch
 
-# In a network — activations as layers
-model = nn.Sequential(
-    nn.Linear(784, 256),
-    nn.ReLU(),                  # most common default
-    nn.Linear(256, 128),
-    nn.GELU(),                  # transformer-style
-    nn.Linear(128, 10),
-    nn.Softmax(dim=1)           # output layer only
-)
+    ```python
+    import torch
+    import torch.nn as nn
 
-# As functional operations
-z = torch.randn(32, 10)
-relu_out = torch.relu(z)
-sigmoid_out = torch.sigmoid(z)
-gelu_out = torch.nn.functional.gelu(z)
-softmax_out = torch.nn.functional.softmax(z, dim=1)
-```
+    # In a network — activations as layers
+    model = nn.Sequential(
+        nn.Linear(784, 256),
+        nn.ReLU(),                  # most common default
+        nn.Linear(256, 128),
+        nn.GELU(),                  # transformer-style
+        nn.Linear(128, 10),
+        nn.Softmax(dim=1)           # output layer only
+    )
 
-### From Scratch (NumPy)
+    # As functional operations
+    z = torch.randn(32, 10)
+    relu_out = torch.relu(z)
+    sigmoid_out = torch.sigmoid(z)
+    gelu_out = torch.nn.functional.gelu(z)
+    softmax_out = torch.nn.functional.softmax(z, dim=1)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (NumPy)
 
-class Activations:
-    @staticmethod
-    def sigmoid(z):
-        return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+    ```python
+    import numpy as np
 
-    @staticmethod
-    def sigmoid_derivative(z):
-        s = Activations.sigmoid(z)
-        return s * (1 - s)
+    class Activations:
+        @staticmethod
+        def sigmoid(z):
+            return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
 
-    @staticmethod
-    def relu(z):
-        return np.maximum(0, z)
+        @staticmethod
+        def sigmoid_derivative(z):
+            s = Activations.sigmoid(z)
+            return s * (1 - s)
 
-    @staticmethod
-    def relu_derivative(z):
-        return (z > 0).astype(float)
+        @staticmethod
+        def relu(z):
+            return np.maximum(0, z)
 
-    @staticmethod
-    def tanh(z):
-        return np.tanh(z)
+        @staticmethod
+        def relu_derivative(z):
+            return (z > 0).astype(float)
 
-    @staticmethod
-    def tanh_derivative(z):
-        return 1 - np.tanh(z) ** 2
+        @staticmethod
+        def tanh(z):
+            return np.tanh(z)
 
-    @staticmethod
-    def gelu(z):
-        from scipy.special import erf
-        return z * 0.5 * (1 + erf(z / np.sqrt(2)))
+        @staticmethod
+        def tanh_derivative(z):
+            return 1 - np.tanh(z) ** 2
 
-    @staticmethod
-    def softmax(z):
-        # Numerically stable softmax
-        shifted = z - np.max(z, axis=0, keepdims=True)
-        exp_z = np.exp(shifted)
-        return exp_z / np.sum(exp_z, axis=0, keepdims=True)
+        @staticmethod
+        def gelu(z):
+            from scipy.special import erf
+            return z * 0.5 * (1 + erf(z / np.sqrt(2)))
 
-# Usage in forward pass
-z = np.array([[2.0, -1.0, 0.5], [0.1, 3.0, -2.0]])
-print("ReLU:", Activations.relu(z))
-print("Sigmoid:", Activations.sigmoid(z))
-print("Softmax (per sample):", Activations.softmax(z))
-```
+        @staticmethod
+        def softmax(z):
+            # Numerically stable softmax
+            shifted = z - np.max(z, axis=0, keepdims=True)
+            exp_z = np.exp(shifted)
+            return exp_z / np.sum(exp_z, axis=0, keepdims=True)
+
+    # Usage in forward pass
+    z = np.array([[2.0, -1.0, 0.5], [0.1, 3.0, -2.0]])
+    print("ReLU:", Activations.relu(z))
+    print("Sigmoid:", Activations.sigmoid(z))
+    print("Softmax (per sample):", Activations.softmax(z))
+    ```
 
 ## Interview Angle
 

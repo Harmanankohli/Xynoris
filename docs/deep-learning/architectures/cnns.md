@@ -22,211 +22,211 @@ Imagine looking at a photo through a small magnifying glass. You scan the image 
 
 The key insight is **weight sharing** — the same filter detects a vertical edge whether it appears in the top-left or bottom-right corner. This massively reduces parameters compared to a fully connected network and gives CNNs their translation equivariance property.
 
-## How It Works
+## Architecture & Equations & Code
 
-### Convolutional Layer
+=== "Architecture"
 
-A convolutional layer slides a set of learnable filters across the input. Each filter has shape $(C_{in}, k_h, k_w)$ where $C_{in}$ is the number of input channels and $k_h \times k_w$ is the kernel size. At each spatial position, the filter computes a dot product with the local patch, producing one value in the output feature map.
+    ### Convolutional Layer
 
-For an input of shape $(C_{in}, H, W)$ with $C_{out}$ filters, the output has shape $(C_{out}, H', W')$ where $H'$ and $W'$ depend on the kernel size, padding, and stride.
+    A convolutional layer slides a set of learnable filters across the input. Each filter has shape $(C_{in}, k_h, k_w)$ where $C_{in}$ is the number of input channels and $k_h \times k_w$ is the kernel size. At each spatial position, the filter computes a dot product with the local patch, producing one value in the output feature map.
 
-**Key hyperparameters:**
-- **Stride**: Step size of the filter. Stride 2 halves spatial dimensions.
-- **Padding**: Zeros added around the border. "Same" padding preserves spatial dimensions.
-- **Dilation**: Gaps between kernel elements, expanding the receptive field without adding parameters.
+    For an input of shape $(C_{in}, H, W)$ with $C_{out}$ filters, the output has shape $(C_{out}, H', W')$ where $H'$ and $W'$ depend on the kernel size, padding, and stride.
 
-### Pooling Layer
+    **Key hyperparameters:**
+    - **Stride**: Step size of the filter. Stride 2 halves spatial dimensions.
+    - **Padding**: Zeros added around the border. "Same" padding preserves spatial dimensions.
+    - **Dilation**: Gaps between kernel elements, expanding the receptive field without adding parameters.
 
-Pooling reduces spatial dimensions by summarizing local regions:
-- **Max pooling**: Takes the maximum value in each window. Captures the most activated feature.
-- **Average pooling**: Takes the mean. Smooths out activations.
-- **Global average pooling**: Averages the entire feature map into a single value per channel. Commonly used to replace fully connected layers before the classifier.
+    ### Pooling Layer
 
-### Building Blocks
+    Pooling reduces spatial dimensions by summarizing local regions:
+    - **Max pooling**: Takes the maximum value in each window. Captures the most activated feature.
+    - **Average pooling**: Takes the mean. Smooths out activations.
+    - **Global average pooling**: Averages the entire feature map into a single value per channel. Commonly used to replace fully connected layers before the classifier.
 
-A typical CNN block follows **Conv → BatchNorm → ReLU**. Modern architectures stack these blocks with increasing channels and decreasing spatial dimensions:
+    ### Building Blocks
 
-```text
-Input (3, 224, 224)
-  → Conv 64 filters, 3×3, pad=1  →  (64, 224, 224)
-  → MaxPool 2×2, stride 2        →  (64, 112, 112)
-  → Conv 128 filters, 3×3, pad=1 →  (128, 112, 112)
-  → MaxPool 2×2, stride 2        →  (128, 56, 56)
-  → ...
-  → GlobalAvgPool                 →  (512,)
-  → FC → Softmax                  →  (num_classes,)
-```
+    A typical CNN block follows **Conv → BatchNorm → ReLU**. Modern architectures stack these blocks with increasing channels and decreasing spatial dimensions:
 
-### Classic Architectures
+    ```text
+    Input (3, 224, 224)
+      → Conv 64 filters, 3×3, pad=1  →  (64, 224, 224)
+      → MaxPool 2×2, stride 2        →  (64, 112, 112)
+      → Conv 128 filters, 3×3, pad=1 →  (128, 112, 112)
+      → MaxPool 2×2, stride 2        →  (128, 56, 56)
+      → ...
+      → GlobalAvgPool                 →  (512,)
+      → FC → Softmax                  →  (num_classes,)
+    ```
 
-| Architecture | Key Innovation | Year |
-|---|---|---|
-| **LeNet-5** | First practical CNN for digit recognition | 1998 |
-| **AlexNet** | ReLU, dropout, GPU training, data augmentation | 2012 |
-| **VGGNet** | Deeper networks with only 3×3 filters | 2014 |
-| **GoogLeNet/Inception** | Multi-scale feature extraction via parallel branches | 2014 |
-| **ResNet** | Skip connections enabling 100+ layer networks | 2015 |
-| **EfficientNet** | Compound scaling of depth, width, and resolution | 2019 |
+    ### Classic Architectures
 
-### Residual Connections (ResNets)
+    | Architecture | Key Innovation | Year |
+    |---|---|---|
+    | **LeNet-5** | First practical CNN for digit recognition | 1998 |
+    | **AlexNet** | ReLU, dropout, GPU training, data augmentation | 2012 |
+    | **VGGNet** | Deeper networks with only 3×3 filters | 2014 |
+    | **GoogLeNet/Inception** | Multi-scale feature extraction via parallel branches | 2014 |
+    | **ResNet** | Skip connections enabling 100+ layer networks | 2015 |
+    | **EfficientNet** | Compound scaling of depth, width, and resolution | 2019 |
 
-ResNets introduced skip connections that solve the degradation problem in deep networks:
+    ### Residual Connections (ResNets)
 
-$$y = F(x, \{W_i\}) + x$$
+    ResNets introduced skip connections that solve the degradation problem in deep networks:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Editing a photo with "apply edits on top of original" mode. The original photo **x** stays intact. Each layer proposes an edit **F(x)** (brighten? sharpen? add contrast?). Final result = original + edit: **y = x + F(x)**. If the edit makes things worse, the layer just learns F(x)=0 (no edit) and the original passes through perfectly. Without this shortcut, 100 layers means the signal travels through 100 transformations — each potentially distorting it. With it, the original always has a clean path forward, and layers only add improvements incrementally.
-where $F(x)$ is the learned residual mapping. Instead of learning the full mapping $H(x)$, the network learns the residual $F(x) = H(x) - x$. If identity is optimal, the network can easily learn $F(x) = 0$.
+    $$y = F(x, \{W_i\}) + x$$
 
-## Key Equations
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Editing a photo with "apply edits on top of original" mode. The original photo **x** stays intact. Each layer proposes an edit **F(x)** (brighten? sharpen? add contrast?). Final result = original + edit: **y = x + F(x)**. If the edit makes things worse, the layer just learns F(x)=0 (no edit) and the original passes through perfectly. Without this shortcut, 100 layers means the signal travels through 100 transformations — each potentially distorting it. With it, the original always has a clean path forward, and layers only add improvements incrementally.
+    where $F(x)$ is the learned residual mapping. Instead of learning the full mapping $H(x)$, the network learns the residual $F(x) = H(x) - x$. If identity is optimal, the network can easily learn $F(x) = 0$.
 
-### Convolution Operation
+=== "Key Equations"
 
-For a single filter $W$ with bias $b$ applied to input $X$:
+    ### Convolution Operation
 
-$$Y[i, j] = b + \sum_{c=0}^{C_{in}-1} \sum_{m=0}^{k_h-1} \sum_{n=0}^{k_w-1} W[c, m, n] \cdot X[c, \, s \cdot i + m, \, s \cdot j + n]$$
+    For a single filter $W$ with bias $b$ applied to input $X$:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    A convolution is a tiny magnifying glass you slide across the image. The filter **W** is a small grid of numbers; you slide it over a photo **X**, and at each stop you multiply the overlapping numbers and add them up, then add the bias **b**. The triple sum over **c**, **m**, **n** just says 'look across every color channel and every cell inside the window.' The stride **s** decides how far you hop between stops. The result is one number **Y[i, j]** in the output feature map — a single 'yes, I found that pattern right here' signal.
-**Variables:**
-- $X[c, h, w]$: Input activation at channel $c$, position $(h, w)$
-- $W[c, m, n]$: Filter weight at channel $c$, offset $(m, n)$
-- $Y[i, j]$: Output at position $(i, j)$
-- $s$: Stride
-- $C_{in}$: Number of input channels
-- $k_h, k_w$: Kernel height and width
+    $$Y[i, j] = b + \sum_{c=0}^{C_{in}-1} \sum_{m=0}^{k_h-1} \sum_{n=0}^{k_w-1} W[c, m, n] \cdot X[c, \, s \cdot i + m, \, s \cdot j + n]$$
 
-### Output Size
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A convolution is a tiny magnifying glass you slide across the image. The filter **W** is a small grid of numbers; you slide it over a photo **X**, and at each stop you multiply the overlapping numbers and add them up, then add the bias **b**. The triple sum over **c**, **m**, **n** just says 'look across every color channel and every cell inside the window.' The stride **s** decides how far you hop between stops. The result is one number **Y[i, j]** in the output feature map — a single 'yes, I found that pattern right here' signal.
+    **Variables:**
+    - $X[c, h, w]$: Input activation at channel $c$, position $(h, w)$
+    - $W[c, m, n]$: Filter weight at channel $c$, offset $(m, n)$
+    - $Y[i, j]$: Output at position $(i, j)$
+    - $s$: Stride
+    - $C_{in}$: Number of input channels
+    - $k_h, k_w$: Kernel height and width
 
-The output spatial dimensions shrink predictably based on the input size, kernel size, padding, and stride:
+    ### Output Size
 
-$$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
+    The output spatial dimensions shrink predictably based on the input size, kernel size, padding, and stride:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    The output-size formula just counts where the window can legally stop. **H′ = ⌊(H + 2p − k) / s⌋ + 1** starts from the image height **H**, adds padding **p** on each side, notes the filter of size **k** occupies **k − 1** spots, and steps by stride **s**. The floor drops any leftover pixels too small for a full step. That's why a 224×224 image becomes 112×112 after a stride-2 convolution — you simply can't fit as many full window-stops.
-**Variables:**
-- $H$: Input height
-- $p$: Padding
-- $k$: Kernel size
-- $s$: Stride
+    $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
 
-### Parameters per Conv Layer
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The output-size formula just counts where the window can legally stop. **H′ = ⌊(H + 2p − k) / s⌋ + 1** starts from the image height **H**, adds padding **p** on each side, notes the filter of size **k** occupies **k − 1** spots, and steps by stride **s**. The floor drops any leftover pixels too small for a full step. That's why a 224×224 image becomes 112×112 after a stride-2 convolution — you simply can't fit as many full window-stops.
+    **Variables:**
+    - $H$: Input height
+    - $p$: Padding
+    - $k$: Kernel size
+    - $s$: Stride
 
-Each convolutional layer adds a specific number of trainable parameters based on its filter dimensions:
+    ### Parameters per Conv Layer
 
-$$\text{Params} = C_{out} \times (C_{in} \times k_h \times k_w + 1)$$
+    Each convolutional layer adds a specific number of trainable parameters based on its filter dimensions:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Each filter's parameter count is just its window times how many it runs. A filter carries **C_in × k_h × k_w** weight numbers — one per color channel and per cell in the window — plus **1** bias, the cost of a single filter. Multiply by **C_out** because you run that many distinct filters, each hunting a different pattern. That's the layer's total bill in learnable numbers. Even though the filter slides over thousands of positions, those same weights are reused at every stop — weight sharing — which is why CNNs stay so parameter-efficient.
-The receptive field then grows with each additional layer:
+    $$\text{Params} = C_{out} \times (C_{in} \times k_h \times k_w + 1)$$
 
-### Receptive Field Growth
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Each filter's parameter count is just its window times how many it runs. A filter carries **C_in × k_h × k_w** weight numbers — one per color channel and per cell in the window — plus **1** bias, the cost of a single filter. Multiply by **C_out** because you run that many distinct filters, each hunting a different pattern. That's the layer's total bill in learnable numbers. Even though the filter slides over thousands of positions, those same weights are reused at every stop — weight sharing — which is why CNNs stay so parameter-efficient.
+    The receptive field then grows with each additional layer:
 
-After $L$ layers with kernel size $k$:
+    ### Receptive Field Growth
 
-$$RF_L = 1 + L \times (k - 1)$$
+    After $L$ layers with kernel size $k$:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Each new layer widens what the network can see. A single 3×3 filter looks at a 3×3 patch — a receptive field of **1 + 1×(3−1) = 3**. Stack a second 3×3 layer and it peers through the first, stretching the view to **1 + 2×(3−1) = 5**. The rule **RF_L = 1 + L×(k−1)** captures it: every added layer contributes **k−1** to the window. Stride-2 pooling accelerates this even faster, because each pool jump skips several pixels at once.
-With stride-2 pooling every $N$ layers, the receptive field grows much faster.
+    $$RF_L = 1 + L \times (k - 1)$$
 
-## Code Implementation
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Each new layer widens what the network can see. A single 3×3 filter looks at a 3×3 patch — a receptive field of **1 + 1×(3−1) = 3**. Stack a second 3×3 layer and it peers through the first, stretching the view to **1 + 2×(3−1) = 5**. The rule **RF_L = 1 + L×(k−1)** captures it: every added layer contributes **k−1** to the window. Stride-2 pooling accelerates this even faster, because each pool jump skips several pixels at once.
+    With stride-2 pooling every $N$ layers, the receptive field grows much faster.
 
-### PyTorch
+=== "Implementation"
 
-```python
-import torch
-import torch.nn as nn
+    ### PyTorch
 
-class SimpleCNN(nn.Module):
-    def __init__(self, num_classes=10):
-        super().__init__()
-        self.features = nn.Sequential(
-            nn.Conv2d(3, 64, kernel_size=3, padding=1),
-            nn.BatchNorm2d(64),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2),
+    ```python
+    import torch
+    import torch.nn as nn
 
-            nn.Conv2d(64, 128, kernel_size=3, padding=1),
-            nn.BatchNorm2d(128),
-            nn.ReLU(inplace=True),
-            nn.MaxPool2d(2, 2),
+    class SimpleCNN(nn.Module):
+        def __init__(self, num_classes=10):
+            super().__init__()
+            self.features = nn.Sequential(
+                nn.Conv2d(3, 64, kernel_size=3, padding=1),
+                nn.BatchNorm2d(64),
+                nn.ReLU(inplace=True),
+                nn.MaxPool2d(2, 2),
 
-            nn.Conv2d(128, 256, kernel_size=3, padding=1),
-            nn.BatchNorm2d(256),
-            nn.ReLU(inplace=True),
-            nn.AdaptiveAvgPool2d(1),
-        )
-        self.classifier = nn.Linear(256, num_classes)
+                nn.Conv2d(64, 128, kernel_size=3, padding=1),
+                nn.BatchNorm2d(128),
+                nn.ReLU(inplace=True),
+                nn.MaxPool2d(2, 2),
 
-    def forward(self, x):
-        x = self.features(x)
-        x = x.view(x.size(0), -1)
-        return self.classifier(x)
+                nn.Conv2d(128, 256, kernel_size=3, padding=1),
+                nn.BatchNorm2d(256),
+                nn.ReLU(inplace=True),
+                nn.AdaptiveAvgPool2d(1),
+            )
+            self.classifier = nn.Linear(256, num_classes)
 
+        def forward(self, x):
+            x = self.features(x)
+            x = x.view(x.size(0), -1)
+            return self.classifier(x)
 
-class ResidualBlock(nn.Module):
-    def __init__(self, channels):
-        super().__init__()
-        self.conv1 = nn.Conv2d(channels, channels, 3, padding=1, bias=False)
-        self.bn1 = nn.BatchNorm2d(channels)
-        self.conv2 = nn.Conv2d(channels, channels, 3, padding=1, bias=False)
-        self.bn2 = nn.BatchNorm2d(channels)
+    class ResidualBlock(nn.Module):
+        def __init__(self, channels):
+            super().__init__()
+            self.conv1 = nn.Conv2d(channels, channels, 3, padding=1, bias=False)
+            self.bn1 = nn.BatchNorm2d(channels)
+            self.conv2 = nn.Conv2d(channels, channels, 3, padding=1, bias=False)
+            self.bn2 = nn.BatchNorm2d(channels)
 
-    def forward(self, x):
-        residual = x
-        out = torch.relu(self.bn1(self.conv1(x)))
-        out = self.bn2(self.conv2(out))
-        return torch.relu(out + residual)
-```
+        def forward(self, x):
+            residual = x
+            out = torch.relu(self.bn1(self.conv1(x)))
+            out = self.bn2(self.conv2(out))
+            return torch.relu(out + residual)
+    ```
 
-### From Scratch (NumPy)
+    ### From Scratch (NumPy)
 
-```python
-import numpy as np
+    ```python
+    import numpy as np
 
-def conv2d_forward(X, W, b, stride=1, pad=0):
-    """
-    X: (C_in, H, W) input
-    W: (C_out, C_in, kH, kW) filters
-    b: (C_out,) bias
-    Returns: (C_out, H_out, W_out)
-    """
-    if pad > 0:
-        X = np.pad(X, ((0, 0), (pad, pad), (pad, pad)), mode='constant')
+    def conv2d_forward(X, W, b, stride=1, pad=0):
+        """
+        X: (C_in, H, W) input
+        W: (C_out, C_in, kH, kW) filters
+        b: (C_out,) bias
+        Returns: (C_out, H_out, W_out)
+        """
+        if pad > 0:
+            X = np.pad(X, ((0, 0), (pad, pad), (pad, pad)), mode='constant')
 
-    C_in, H, W_in = X.shape
-    C_out, _, kH, kW = W.shape
-    H_out = (H - kH) // stride + 1
-    W_out = (W_in - kW) // stride + 1
+        C_in, H, W_in = X.shape
+        C_out, _, kH, kW = W.shape
+        H_out = (H - kH) // stride + 1
+        W_out = (W_in - kW) // stride + 1
 
-    # Unroll into matrix multiply for efficiency
-    cols = np.zeros((C_in * kH * kW, H_out * W_out))
-    col_idx = 0
-    for i in range(0, H - kH + 1, stride):
-        for j in range(0, W_in - kW + 1, stride):
-            patch = X[:, i:i+kH, j:j+kW].reshape(-1)
-            cols[:, col_idx] = patch
-            col_idx += 1
+        # Unroll into matrix multiply for efficiency
+        cols = np.zeros((C_in * kH * kW, H_out * W_out))
+        col_idx = 0
+        for i in range(0, H - kH + 1, stride):
+            for j in range(0, W_in - kW + 1, stride):
+                patch = X[:, i:i+kH, j:j+kW].reshape(-1)
+                cols[:, col_idx] = patch
+                col_idx += 1
 
-    W_flat = W.reshape(C_out, -1)        # (C_out, C_in*kH*kW)
-    out = W_flat @ cols + b.reshape(-1, 1) # (C_out, H_out*W_out)
-    return out.reshape(C_out, H_out, W_out)
+        W_flat = W.reshape(C_out, -1)        # (C_out, C_in*kH*kW)
+        out = W_flat @ cols + b.reshape(-1, 1) # (C_out, H_out*W_out)
+        return out.reshape(C_out, H_out, W_out)
 
+    def max_pool2d(X, pool_size=2, stride=2):
+        C, H, W = X.shape
+        H_out = (H - pool_size) // stride + 1
+        W_out = (W - pool_size) // stride + 1
+        out = np.zeros((C, H_out, W_out))
 
-def max_pool2d(X, pool_size=2, stride=2):
-    C, H, W = X.shape
-    H_out = (H - pool_size) // stride + 1
-    W_out = (W - pool_size) // stride + 1
-    out = np.zeros((C, H_out, W_out))
-
-    for i in range(H_out):
-        for j in range(W_out):
-            h_start, w_start = i * stride, j * stride
-            patch = X[:, h_start:h_start+pool_size, w_start:w_start+pool_size]
-            out[:, i, j] = np.max(patch, axis=(1, 2))
-    return out
-```
+        for i in range(H_out):
+            for j in range(W_out):
+                h_start, w_start = i * stride, j * stride
+                patch = X[:, h_start:h_start+pool_size, w_start:w_start+pool_size]
+                out[:, i, j] = np.max(patch, axis=(1, 2))
+        return out
+    ```
 
 ## Interview Angle
 

@@ -152,78 +152,102 @@ where $p$ is the prior and $a$ is a smoothing parameter. The ordered version use
 - **Tiny datasets (< 100 rows):** Simple models (logistic regression, shallow decision trees) are less likely to overfit.
 - **When you need calibrated probabilities:** Boosted trees are often poorly calibrated — use Platt scaling or isotonic regression.
 
-## Code Implementation
+## Math & Code
 
-### Side-by-Side Training
+=== "Math"
 
-```python
-import numpy as np
-from sklearn.datasets import make_classification
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
+    **Regularized objective:**
+    $$\mathcal{L} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i) + \sum_{k=1}^{K} \Omega(f_k)$$
 
-# Generate synthetic data
-X, y = make_classification(n_samples=10000, n_features=20,
-                           n_informative=10, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
-)
+    **Additive training at round $t$:**
+    $$\mathcal{L}^{(t)} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i^{(t-1)} + f_t(x_i)) + \Omega(f_t)$$
 
-# XGBoost
-import xgboost as xgb
-xgb_model = xgb.XGBClassifier(
-    n_estimators=100, max_depth=6, learning_rate=0.1,
-    subsample=0.8, reg_lambda=1.0, random_state=42
-)
-xgb_model.fit(X_train, y_train)
-print(f"XGBoost accuracy: {accuracy_score(y_test, xgb_model.predict(X_test)):.4f}")
+    **Second-order Taylor approximation:**
+    $$\mathcal{L}^{(t)} \approx \sum_{i=1}^{n} [g_i f_t(x_i) + \frac{1}{2} h_i f_t(x_i)^2] + \Omega(f_t)$$
 
-# LightGBM
-import lightgbm as lgb
-lgb_model = lgb.LGBMClassifier(
-    n_estimators=100, num_leaves=31, learning_rate=0.1,
-    subsample=0.8, reg_lambda=1.0, random_state=42
-)
-lgb_model.fit(X_train, y_train)
-print(f"LightGBM accuracy: {accuracy_score(y_test, lgb_model.predict(X_test)):.4f}")
+    where $g_i = \partial_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$ and $h_i = \partial^2_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$.
 
-# CatBoost
-from catboost import CatBoostClassifier
-cb_model = CatBoostClassifier(
-    iterations=100, depth=6, learning_rate=0.1,
-    l2_leaf_reg=3.0, random_seed=42, verbose=0
-)
-cb_model.fit(X_train, y_train)
-print(f"CatBoost accuracy: {accuracy_score(y_test, cb_model.predict(X_test)):.4f}")
-```
+    **Tree regularization:**
+    $$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2$$
 
-### Categorical Feature Handling (CatBoost)
+    **Optimal leaf weight:**
+    $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
 
-```python
-import pandas as pd
-from catboost import CatBoostClassifier, Pool
+    **CatBoost target statistic:**
+    $$\hat{x}_k^i = \frac{\sum_{j=1}^{n} [x_j^k = x_i^k] \cdot y_j + a \cdot p}{\sum_{j=1}^{n} [x_j^k = x_i^k] + a}$$
 
-# Data with categorical features
-df = pd.DataFrame({
-    'city': ['NYC', 'LA', 'NYC', 'SF', 'LA', 'SF', 'NYC', 'LA'],
-    'device': ['mobile', 'desktop', 'mobile', 'tablet', 'desktop',
-               'mobile', 'tablet', 'desktop'],
-    'age': [25, 34, 28, 45, 31, 22, 38, 29],
-    'purchased': [1, 0, 1, 0, 1, 0, 1, 0]
-})
+=== "Code"
 
-X = df[['city', 'device', 'age']]
-y = df['purchased']
+    ### Side-by-Side Training
 
-# Specify categorical feature indices
-cat_features = [0, 1]  # city, device
+    ```python
+    import numpy as np
+    from sklearn.datasets import make_classification
+    from sklearn.model_selection import train_test_split
+    from sklearn.metrics import accuracy_score
 
-model = CatBoostClassifier(iterations=50, depth=4, verbose=0)
-model.fit(X, y, cat_features=cat_features)
+    # Generate synthetic data
+    X, y = make_classification(n_samples=10000, n_features=20,
+                               n_informative=10, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
 
-# Feature importance shows categorical features handled natively
-print(dict(zip(X.columns, model.feature_importances_)))
-```
+    # XGBoost
+    import xgboost as xgb
+    xgb_model = xgb.XGBClassifier(
+        n_estimators=100, max_depth=6, learning_rate=0.1,
+        subsample=0.8, reg_lambda=1.0, random_state=42
+    )
+    xgb_model.fit(X_train, y_train)
+    print(f"XGBoost accuracy: {accuracy_score(y_test, xgb_model.predict(X_test)):.4f}")
+
+    # LightGBM
+    import lightgbm as lgb
+    lgb_model = lgb.LGBMClassifier(
+        n_estimators=100, num_leaves=31, learning_rate=0.1,
+        subsample=0.8, reg_lambda=1.0, random_state=42
+    )
+    lgb_model.fit(X_train, y_train)
+    print(f"LightGBM accuracy: {accuracy_score(y_test, lgb_model.predict(X_test)):.4f}")
+
+    # CatBoost
+    from catboost import CatBoostClassifier
+    cb_model = CatBoostClassifier(
+        iterations=100, depth=6, learning_rate=0.1,
+        l2_leaf_reg=3.0, random_seed=42, verbose=0
+    )
+    cb_model.fit(X_train, y_train)
+    print(f"CatBoost accuracy: {accuracy_score(y_test, cb_model.predict(X_test)):.4f}")
+    ```
+
+    ### Categorical Feature Handling (CatBoost)
+
+    ```python
+    import pandas as pd
+    from catboost import CatBoostClassifier, Pool
+
+    # Data with categorical features
+    df = pd.DataFrame({
+        'city': ['NYC', 'LA', 'NYC', 'SF', 'LA', 'SF', 'NYC', 'LA'],
+        'device': ['mobile', 'desktop', 'mobile', 'tablet', 'desktop',
+                   'mobile', 'tablet', 'desktop'],
+        'age': [25, 34, 28, 45, 31, 22, 38, 29],
+        'purchased': [1, 0, 1, 0, 1, 0, 1, 0]
+    })
+
+    X = df[['city', 'device', 'age']]
+    y = df['purchased']
+
+    # Specify categorical feature indices
+    cat_features = [0, 1]  # city, device
+
+    model = CatBoostClassifier(iterations=50, depth=4, verbose=0)
+    model.fit(X, y, cat_features=cat_features)
+
+    # Feature importance shows categorical features handled natively
+    print(dict(zip(X.columns, model.feature_importances_)))
+    ```
 
 ## Interview Angle
 

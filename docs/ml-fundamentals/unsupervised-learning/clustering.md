@@ -79,166 +79,168 @@ graph TD
     H --> K[Cut Dendrogram]
 ```
 
-## Key Equations
+## Math & Code
 
-### K-Means Objective (Inertia)
+=== "Math"
 
-K-Means minimizes the sum of squared distances from each point to its assigned centroid:
+    ### K-Means Objective (Inertia)
 
-$$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
+    K-Means minimizes the sum of squared distances from each point to its assigned centroid:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **J** is the total squared distance from every point to its nearest centroid **μᵢ**. Each of the **k** clusters contributes its own subtotal over its assigned points **C_i**, and K-Means keeps swapping points between clusters and re-centering each **μᵢ** until no swap reduces **J** further. Squaring the distance means one outlier far from its centroid costs disproportionately more — a single stray point can drag a centroid off center.
+    $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
 
-- $k$: number of clusters
-- $C_i$: set of points assigned to cluster $i$
-- $\mu_i$: centroid of cluster $i$, computed as $\mu_i = \frac{1}{|C_i|} \sum_{x \in C_i} x$
-- $\| \cdot \|$: Euclidean distance
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **J** is the total squared distance from every point to its nearest centroid **μᵢ**. Each of the **k** clusters contributes its own subtotal over its assigned points **C_i**, and K-Means keeps swapping points between clusters and re-centering each **μᵢ** until no swap reduces **J** further. Squaring the distance means one outlier far from its centroid costs disproportionately more — a single stray point can drag a centroid off center.
 
-### Silhouette Score (per point)
+    - $k$: number of clusters
+    - $C_i$: set of points assigned to cluster $i$
+    - $\mu_i$: centroid of cluster $i$, computed as $\mu_i = \frac{1}{|C_i|} \sum_{x \in C_i} x$
+    - $\| \cdot \|$: Euclidean distance
 
-The silhouette score measures how similar a point is to its own cluster versus the nearest other cluster:
+    ### Silhouette Score (per point)
 
-$$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
+    The silhouette score measures how similar a point is to its own cluster versus the nearest other cluster:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **s(i)** rates whether point **i** was placed in the right cluster. **a(i)** is its average distance to its own cluster-mates — small means it fits tightly. **b(i)** is its average distance to the nearest rival cluster — large means it's safely away from the neighbors. The score divides their difference by the larger of the two, keeping the result in **[−1, 1]**: near **+1** means well-assigned, near **0** means on the boundary, near **−1** means it belongs to the neighboring cluster instead.
+    $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
 
-- $a(i)$: mean distance from point $i$ to all other points in the same cluster (intra-cluster)
-- $b(i)$: mean distance from point $i$ to all points in the nearest neighboring cluster (inter-cluster)
-- Range: $[-1, 1]$. Near $+1$ means well-clustered; near $0$ means on a boundary; near $-1$ means likely misassigned.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **s(i)** rates whether point **i** was placed in the right cluster. **a(i)** is its average distance to its own cluster-mates — small means it fits tightly. **b(i)** is its average distance to the nearest rival cluster — large means it's safely away from the neighbors. The score divides their difference by the larger of the two, keeping the result in **[−1, 1]**: near **+1** means well-assigned, near **0** means on the boundary, near **−1** means it belongs to the neighboring cluster instead.
 
-### DBSCAN Core-Point Condition
+    - $a(i)$: mean distance from point $i$ to all other points in the same cluster (intra-cluster)
+    - $b(i)$: mean distance from point $i$ to all points in the nearest neighboring cluster (inter-cluster)
+    - Range: $[-1, 1]$. Near $+1$ means well-clustered; near $0$ means on a boundary; near $-1$ means likely misassigned.
 
-A point $p$ is a **core point** if:
+    ### DBSCAN Core-Point Condition
 
-$$|N_\epsilon(p)| \geq \text{minPts}$$
+    A point $p$ is a **core point** if:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **|N_ε(p)|** is a headcount: how many data points **q** sit within radius **ε** of point **p**. If that count reaches **minPts**, then **p** is a core point — it lives in a dense region. Sparse fringes where fewer than **minPts** neighbors exist produce border or noise points instead. Clusters form by connecting core points whose ε-neighborhoods overlap, naturally carving out dense blobs of any shape.
+    $$|N_\epsilon(p)| \geq \text{minPts}$$
 
-where $N_\epsilon(p) = \{ q \in D \mid d(p, q) \leq \epsilon \}$.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **|N_ε(p)|** is a headcount: how many data points **q** sit within radius **ε** of point **p**. If that count reaches **minPts**, then **p** is a core point — it lives in a dense region. Sparse fringes where fewer than **minPts** neighbors exist produce border or noise points instead. Clusters form by connecting core points whose ε-neighborhoods overlap, naturally carving out dense blobs of any shape.
 
-### Ward's Linkage (Agglomerative)
+    where $N_\epsilon(p) = \{ q \in D \mid d(p, q) \leq \epsilon \}$.
 
-The merge cost of combining clusters $A$ and $B$ is:
+    ### Ward's Linkage (Agglomerative)
 
-$$\Delta(A, B) = \frac{|A| \cdot |B|}{|A| + |B|} \| \mu_A - \mu_B \|^2$$
+    The merge cost of combining clusters $A$ and $B$ is:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **Δ(A, B)** measures the 'cost' of merging clusters **A** and **B** — the increase in total within-cluster variance. The squared distance between centroids **‖μ_A − μ_B‖²** is how far apart the clusters are; the weight **|A|·|B|/(|A|+|B|)** scales it by how large they are. Agglomerative clustering always picks the pair with the smallest **Δ**, merging the two cheapest neighbors first and building up the dendrogram from there.
+    $$\Delta(A, B) = \frac{|A| \cdot |B|}{|A| + |B|} \| \mu_A - \mu_B \|^2$$
 
-This is the increase in total within-cluster variance after merging.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **Δ(A, B)** measures the 'cost' of merging clusters **A** and **B** — the increase in total within-cluster variance. The squared distance between centroids **‖μ_A − μ_B‖²** is how far apart the clusters are; the weight **|A|·|B|/(|A|+|B|)** scales it by how large they are. Agglomerative clustering always picks the pair with the smallest **Δ**, merging the two cheapest neighbors first and building up the dendrogram from there.
 
-## Code Implementation
+    This is the increase in total within-cluster variance after merging.
 
-### Scikit-Learn
+=== "Code"
 
-```python
-import numpy as np
-from sklearn.cluster import KMeans, DBSCAN, AgglomerativeClustering
-from sklearn.datasets import make_blobs
-from sklearn.metrics import silhouette_score
+    ### Scikit-Learn
 
-# Generate synthetic data
-X, y_true = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=42)
+    ```python
+    import numpy as np
+    from sklearn.cluster import KMeans, DBSCAN, AgglomerativeClustering
+    from sklearn.datasets import make_blobs
+    from sklearn.metrics import silhouette_score
 
-# --- K-Means ---
-kmeans = KMeans(n_clusters=4, init="k-means++", n_init=10, random_state=42)
-labels_km = kmeans.fit_predict(X)
-print(f"K-Means silhouette: {silhouette_score(X, labels_km):.3f}")
+    # Generate synthetic data
+    X, y_true = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=42)
 
-# --- DBSCAN ---
-dbscan = DBSCAN(eps=0.5, min_samples=5)
-labels_db = dbscan.fit_predict(X)
-n_clusters = len(set(labels_db) - {-1})
-n_noise = list(labels_db).count(-1)
-print(f"DBSCAN clusters: {n_clusters}, noise points: {n_noise}")
+    # --- K-Means ---
+    kmeans = KMeans(n_clusters=4, init="k-means++", n_init=10, random_state=42)
+    labels_km = kmeans.fit_predict(X)
+    print(f"K-Means silhouette: {silhouette_score(X, labels_km):.3f}")
 
-# --- Hierarchical (Agglomerative) ---
-agg = AgglomerativeClustering(n_clusters=4, linkage="ward")
-labels_agg = agg.fit_predict(X)
-print(f"Agglomerative silhouette: {silhouette_score(X, labels_agg):.3f}")
-```
+    # --- DBSCAN ---
+    dbscan = DBSCAN(eps=0.5, min_samples=5)
+    labels_db = dbscan.fit_predict(X)
+    n_clusters = len(set(labels_db) - {-1})
+    n_noise = list(labels_db).count(-1)
+    print(f"DBSCAN clusters: {n_clusters}, noise points: {n_noise}")
 
-### From Scratch (K-Means)
+    # --- Hierarchical (Agglomerative) ---
+    agg = AgglomerativeClustering(n_clusters=4, linkage="ward")
+    labels_agg = agg.fit_predict(X)
+    print(f"Agglomerative silhouette: {silhouette_score(X, labels_agg):.3f}")
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (K-Means)
 
-def kmeans(X, k, max_iters=100, tol=1e-4):
-    """K-Means from scratch using K-Means++ initialization."""
-    n, d = X.shape
+    ```python
+    import numpy as np
 
-    # K-Means++ initialization
-    centroids = [X[np.random.randint(n)]]
-    for _ in range(1, k):
-        dists = np.min([np.sum((X - c) ** 2, axis=1) for c in centroids], axis=0)
-        probs = dists / dists.sum()
-        centroids.append(X[np.random.choice(n, p=probs)])
-    centroids = np.array(centroids)
+    def kmeans(X, k, max_iters=100, tol=1e-4):
+        """K-Means from scratch using K-Means++ initialization."""
+        n, d = X.shape
 
-    for iteration in range(max_iters):
-        # Assignment step
-        dists = np.linalg.norm(X[:, np.newaxis] - centroids, axis=2)  # (n, k)
-        labels = np.argmin(dists, axis=1)
+        # K-Means++ initialization
+        centroids = [X[np.random.randint(n)]]
+        for _ in range(1, k):
+            dists = np.min([np.sum((X - c) ** 2, axis=1) for c in centroids], axis=0)
+            probs = dists / dists.sum()
+            centroids.append(X[np.random.choice(n, p=probs)])
+        centroids = np.array(centroids)
 
-        # Update step
-        new_centroids = np.array([
-            X[labels == i].mean(axis=0) if np.any(labels == i) else centroids[i]
-            for i in range(k)
-        ])
+        for iteration in range(max_iters):
+            # Assignment step
+            dists = np.linalg.norm(X[:, np.newaxis] - centroids, axis=2)  # (n, k)
+            labels = np.argmin(dists, axis=1)
 
-        # Convergence check
-        if np.linalg.norm(new_centroids - centroids) < tol:
-            break
-        centroids = new_centroids
+            # Update step
+            new_centroids = np.array([
+                X[labels == i].mean(axis=0) if np.any(labels == i) else centroids[i]
+                for i in range(k)
+            ])
 
-    return labels, centroids
+            # Convergence check
+            if np.linalg.norm(new_centroids - centroids) < tol:
+                break
+            centroids = new_centroids
 
-labels, centroids = kmeans(X, k=4)
-```
+        return labels, centroids
 
-### From Scratch (DBSCAN)
+    labels, centroids = kmeans(X, k=4)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (DBSCAN)
 
-def dbscan(X, eps, min_pts):
-    """DBSCAN from scratch."""
-    n = X.shape[0]
-    labels = np.full(n, -1)  # -1 = unvisited/noise
-    cluster_id = 0
+    ```python
+    import numpy as np
 
-    def region_query(point_idx):
-        return np.where(np.linalg.norm(X - X[point_idx], axis=1) <= eps)[0]
+    def dbscan(X, eps, min_pts):
+        """DBSCAN from scratch."""
+        n = X.shape[0]
+        labels = np.full(n, -1)  # -1 = unvisited/noise
+        cluster_id = 0
 
-    visited = np.zeros(n, dtype=bool)
-    for i in range(n):
-        if visited[i]:
-            continue
-        visited[i] = True
-        neighbors = region_query(i)
-        if len(neighbors) < min_pts:
-            continue  # noise (stays -1)
-        # Start a new cluster
-        labels[i] = cluster_id
-        seeds = set(neighbors.tolist()) - {i}
-        while seeds:
-            q = seeds.pop()
-            if not visited[q]:
-                visited[q] = True
-                q_neighbors = region_query(q)
-                if len(q_neighbors) >= min_pts:
-                    seeds.update(q_neighbors.tolist())
-            if labels[q] == -1:
-                labels[q] = cluster_id
-        cluster_id += 1
+        def region_query(point_idx):
+            return np.where(np.linalg.norm(X - X[point_idx], axis=1) <= eps)[0]
 
-    return labels
+        visited = np.zeros(n, dtype=bool)
+        for i in range(n):
+            if visited[i]:
+                continue
+            visited[i] = True
+            neighbors = region_query(i)
+            if len(neighbors) < min_pts:
+                continue  # noise (stays -1)
+            # Start a new cluster
+            labels[i] = cluster_id
+            seeds = set(neighbors.tolist()) - {i}
+            while seeds:
+                q = seeds.pop()
+                if not visited[q]:
+                    visited[q] = True
+                    q_neighbors = region_query(q)
+                    if len(q_neighbors) >= min_pts:
+                        seeds.update(q_neighbors.tolist())
+                if labels[q] == -1:
+                    labels[q] = cluster_id
+            cluster_id += 1
 
-labels_db = dbscan(X, eps=0.5, min_pts=5)
-```
+        return labels
+
+    labels_db = dbscan(X, eps=0.5, min_pts=5)
+    ```
 
 ## Interview Angle
 

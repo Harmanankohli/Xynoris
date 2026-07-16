@@ -100,132 +100,133 @@ $$\theta_{t+1} = \theta_t - \eta \cdot \phi\left(\frac{\|\theta_t\|}{\|r_t\|}\ri
 
 where $\phi$ is a clipping function (typically identity). The ratio $\|\theta_t\| / \|r_t\|$ ensures that the update magnitude is proportional to the weight magnitude per layer, preventing any single layer from receiving disproportionately large updates. This allows BERT to train in 76 minutes on 1024 TPUs.
 
-## Key Equations
+## Math & Code
 
-**Adam first and second moments:**
-$$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
+=== "Math"
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **m_t** is the first moment — a smoothed, exponentially weighted average of past gradients. **g_t** is the gradient at step **t**. **β₁** (default 0.9) controls how much to trust the old average vs. the new gradient: 90% old, 10% new. This smooths out noisy gradients while tracking the general direction of descent.
+    **Adam first and second moments:**
+    $$m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t$$
 
-The second moment estimates the uncentered variance of gradients:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **m_t** is the first moment — a smoothed, exponentially weighted average of past gradients. **g_t** is the gradient at step **t**. **β₁** (default 0.9) controls how much to trust the old average vs. the new gradient: 90% old, 10% new. This smooths out noisy gradients while tracking the general direction of descent.
 
-$$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
+    The second moment estimates the uncentered variance of gradients:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **v_t** is the second moment — a smoothed average of squared gradients **g_t²**. **β₂** (default 0.999) makes it change very slowly, accumulating a long memory of how large the gradient has been. **√v_t** estimates the typical gradient scale for this parameter. Dividing by √v_t in the Adam update normalizes each parameter by its own historical gradient magnitude — parameters that have seen consistently large gradients take smaller effective steps.
+    $$v_t = \beta_2 v_{t-1} + (1 - \beta_2) g_t^2$$
 
-- $g_t$: gradient at step $t$
-- $\beta_1$: first moment decay (default 0.9)
-- $\beta_2$: second moment decay (default 0.999)
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **v_t** is the second moment — a smoothed average of squared gradients **g_t²**. **β₂** (default 0.999) makes it change very slowly, accumulating a long memory of how large the gradient has been. **√v_t** estimates the typical gradient scale for this parameter. Dividing by √v_t in the Adam update normalizes each parameter by its own historical gradient magnitude — parameters that have seen consistently large gradients take smaller effective steps.
 
-**Bias correction:**
-$$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
+    - $g_t$: gradient at step $t$
+    - $\beta_1$: first moment decay (default 0.9)
+    - $\beta_2$: second moment decay (default 0.999)
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Both moments start at zero at **t = 0**, so early estimates are biased toward zero. At step **t**, the bias factor is **1 − β^t** — for β₁ = 0.9 at t=1, that's 0.1, meaning **m₁** is only 10% of the true running average. Dividing by **(1 − β₁^t)** corrects this: **m̂_t = m_t / (1 − β₁^t)** inflates the early estimates to their true scale. As **t** grows large, **β^t → 0** and the correction factor approaches 1 — no adjustment needed once enough steps have passed.
+    **Bias correction:**
+    $$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$$
 
-**Adam update:**
-$$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Both moments start at zero at **t = 0**, so early estimates are biased toward zero. At step **t**, the bias factor is **1 − β^t** — for β₁ = 0.9 at t=1, that's 0.1, meaning **m₁** is only 10% of the true running average. Dividing by **(1 − β₁^t)** corrects this: **m̂_t = m_t / (1 − β₁^t)** inflates the early estimates to their true scale. As **t** grows large, **β^t → 0** and the correction factor approaches 1 — no adjustment needed once enough steps have passed.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **θ_t** are the current parameters. The step direction is **m̂_t** (bias-corrected gradient direction). The step size is scaled by **1/(√v̂_t + ε)** — dividing by the typical gradient magnitude gives each parameter an effective learning rate proportional to **η / typical_gradient_scale**. Parameters with historically small gradients take bigger steps; those with large gradients take smaller ones. **ε** (typically 10⁻⁸) prevents division by zero.
+    **Adam update:**
+    $$\theta_{t+1} = \theta_t - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
 
-**AdamW update (with decoupled weight decay):**
-$$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **θ_t** are the current parameters. The step direction is **m̂_t** (bias-corrected gradient direction). The step size is scaled by **1/(√v̂_t + ε)** — dividing by the typical gradient magnitude gives each parameter an effective learning rate proportional to **η / typical_gradient_scale**. Parameters with historically small gradients take bigger steps; those with large gradients take smaller ones. **ε** (typically 10⁻⁸) prevents division by zero.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    AdamW adds **λθ_t** directly to the parameter update — weight decay that's independent of the gradient. In standard Adam + L2, the L2 gradient gets absorbed into the adaptive scaling (divided by √v̂_t), shrinking the effective weight decay for parameters with large gradients. AdamW bypasses that by adding **λθ_t** separately — every parameter shrinks by **ηλ** per step regardless of its gradient history. **λ** is the weight decay coefficient (typically 0.01–0.1).
+    **AdamW update (with decoupled weight decay):**
+    $$\theta_{t+1} = \theta_t - \eta \left( \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon} + \lambda \theta_t \right)$$
 
-- $\lambda$: weight decay coefficient
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        AdamW adds **λθ_t** directly to the parameter update — weight decay that's independent of the gradient. In standard Adam + L2, the L2 gradient gets absorbed into the adaptive scaling (divided by √v̂_t), shrinking the effective weight decay for parameters with large gradients. AdamW bypasses that by adding **λθ_t** separately — every parameter shrinks by **ηλ** per step regardless of its gradient history. **λ** is the weight decay coefficient (typically 0.01–0.1).
 
-**LAMB trust ratio:**
-$$\theta_{t+1} = \theta_t - \eta \cdot \frac{\|\theta_t\|_2}{\|r_t\|_2} \cdot r_t$$
+    - $\lambda$: weight decay coefficient
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    LAMB replaces Adam's fixed **η** with a per-layer trust ratio **‖θ_t‖₂ / ‖r_t‖₂**. **r_t** is the AdamW-style update vector (gradient direction scaled by adaptive rates + weight decay). **‖r_t‖₂** is the size of the proposed step. **‖θ_t‖₂** is the current parameter magnitude. The ratio limits how much any layer can change relative to its current scale — if **r_t** is 100× larger than **θ_t**, the ratio damps it back to 1× the weight scale. This makes large-batch training stable because it prevents any single layer's parameters from exploding.
+    **LAMB trust ratio:**
+    $$\theta_{t+1} = \theta_t - \eta \cdot \frac{\|\theta_t\|_2}{\|r_t\|_2} \cdot r_t$$
 
-where $r_t$ is the AdamW-style update.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        LAMB replaces Adam's fixed **η** with a per-layer trust ratio **‖θ_t‖₂ / ‖r_t‖₂**. **r_t** is the AdamW-style update vector (gradient direction scaled by adaptive rates + weight decay). **‖r_t‖₂** is the size of the proposed step. **‖θ_t‖₂** is the current parameter magnitude. The ratio limits how much any layer can change relative to its current scale — if **r_t** is 100× larger than **θ_t**, the ratio damps it back to 1× the weight scale. This makes large-batch training stable because it prevents any single layer's parameters from exploding.
 
-## Code Implementation
+    where $r_t$ is the AdamW-style update.
 
-### PyTorch
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### PyTorch
 
-# Adam (original, with L2 regularization)
-optimizer = torch.optim.Adam(
-    model.parameters(), lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
-    weight_decay=0.0  # L2 reg applied via gradient, not decoupled
-)
+    ```python
+    import torch
+    import torch.nn as nn
 
-# AdamW (decoupled weight decay — recommended default)
-optimizer = torch.optim.AdamW(
-    model.parameters(), lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
-    weight_decay=0.01  # decoupled from gradient
-)
+    # Adam (original, with L2 regularization)
+    optimizer = torch.optim.Adam(
+        model.parameters(), lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
+        weight_decay=0.0  # L2 reg applied via gradient, not decoupled
+    )
 
-# For BERT-style training at scale with LAMB
-# PyTorch doesn't have a built-in LAMB; use a third-party implementation
-# or implement it manually (see from-scratch version below)
-```
+    # AdamW (decoupled weight decay — recommended default)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=1e-3, betas=(0.9, 0.999), eps=1e-8,
+        weight_decay=0.01  # decoupled from gradient
+    )
 
-### From Scratch (Python + NumPy)
+    # For BERT-style training at scale with LAMB
+    # PyTorch doesn't have a built-in LAMB; use a third-party implementation
+    # or implement it manually (see from-scratch version below)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (Python + NumPy)
 
-class Adam:
-    def __init__(self, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8):
-        self.lr = lr
-        self.beta1 = beta1
-        self.beta2 = beta2
-        self.eps = eps
-        self.m = {}
-        self.v = {}
-        self.t = 0
+    ```python
+    import numpy as np
 
-    def step(self, params, grads):
-        self.t += 1
-        for key in params:
-            if key not in self.m:
-                self.m[key] = np.zeros_like(params[key])
-                self.v[key] = np.zeros_like(params[key])
+    class Adam:
+        def __init__(self, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8):
+            self.lr = lr
+            self.beta1 = beta1
+            self.beta2 = beta2
+            self.eps = eps
+            self.m = {}
+            self.v = {}
+            self.t = 0
 
-            self.m[key] = self.beta1 * self.m[key] + (1 - self.beta1) * grads[key]
-            self.v[key] = self.beta2 * self.v[key] + (1 - self.beta2) * grads[key] ** 2
+        def step(self, params, grads):
+            self.t += 1
+            for key in params:
+                if key not in self.m:
+                    self.m[key] = np.zeros_like(params[key])
+                    self.v[key] = np.zeros_like(params[key])
 
-            m_hat = self.m[key] / (1 - self.beta1 ** self.t)
-            v_hat = self.v[key] / (1 - self.beta2 ** self.t)
+                self.m[key] = self.beta1 * self.m[key] + (1 - self.beta1) * grads[key]
+                self.v[key] = self.beta2 * self.v[key] + (1 - self.beta2) * grads[key] ** 2
 
-            params[key] -= self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
+                m_hat = self.m[key] / (1 - self.beta1 ** self.t)
+                v_hat = self.v[key] / (1 - self.beta2 ** self.t)
 
+                params[key] -= self.lr * m_hat / (np.sqrt(v_hat) + self.eps)
 
-class AdamW(Adam):
-    def __init__(self, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8, weight_decay=0.01):
-        super().__init__(lr, beta1, beta2, eps)
-        self.weight_decay = weight_decay
+    class AdamW(Adam):
+        def __init__(self, lr=1e-3, beta1=0.9, beta2=0.999, eps=1e-8, weight_decay=0.01):
+            super().__init__(lr, beta1, beta2, eps)
+            self.weight_decay = weight_decay
 
-    def step(self, params, grads):
-        self.t += 1
-        for key in params:
-            if key not in self.m:
-                self.m[key] = np.zeros_like(params[key])
-                self.v[key] = np.zeros_like(params[key])
+        def step(self, params, grads):
+            self.t += 1
+            for key in params:
+                if key not in self.m:
+                    self.m[key] = np.zeros_like(params[key])
+                    self.v[key] = np.zeros_like(params[key])
 
-            self.m[key] = self.beta1 * self.m[key] + (1 - self.beta1) * grads[key]
-            self.v[key] = self.beta2 * self.v[key] + (1 - self.beta2) * grads[key] ** 2
+                self.m[key] = self.beta1 * self.m[key] + (1 - self.beta1) * grads[key]
+                self.v[key] = self.beta2 * self.v[key] + (1 - self.beta2) * grads[key] ** 2
 
-            m_hat = self.m[key] / (1 - self.beta1 ** self.t)
-            v_hat = self.v[key] / (1 - self.beta2 ** self.t)
+                m_hat = self.m[key] / (1 - self.beta1 ** self.t)
+                v_hat = self.v[key] / (1 - self.beta2 ** self.t)
 
-            # Decoupled weight decay: applied after Adam step
-            params[key] -= self.lr * (
-                m_hat / (np.sqrt(v_hat) + self.eps) + self.weight_decay * params[key]
-            )
-```
+                # Decoupled weight decay: applied after Adam step
+                params[key] -= self.lr * (
+                    m_hat / (np.sqrt(v_hat) + self.eps) + self.weight_decay * params[key]
+                )
+    ```
 
 ## Interview Angle
 

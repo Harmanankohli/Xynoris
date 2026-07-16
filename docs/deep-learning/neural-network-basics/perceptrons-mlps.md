@@ -87,106 +87,108 @@ $$\hat{y} = g\left(\mathbf{W}^{(L)} \mathbf{h}^{(L-1)} + \mathbf{b}^{(L)}\right)
 
 where $g$ is the output activation (softmax for classification, identity for regression).
 
-## Key Equations
+## Math & Code
 
-1. **Perceptron output:** $\hat{y} = \sigma\left(\sum_{i=1}^{n} w_i x_i + b\right)$
-   - $w_i$: weight for input $i$
-   - $x_i$: input feature $i$
-   - $b$: bias term
-   - $\sigma$: activation function
+=== "Math"
 
-2. **Layer computation (vectorized):** $\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$
-   - $\mathbf{W}^{(l)} \in \mathbb{R}^{n_l \times n_{l-1}}$: weight matrix for layer $l$
-   - $\mathbf{b}^{(l)} \in \mathbb{R}^{n_l}$: bias vector
-   - $n_l$: number of neurons in layer $l$
+    1. **Perceptron output:** $\hat{y} = \sigma\left(\sum_{i=1}^{n} w_i x_i + b\right)$
+       - $w_i$: weight for input $i$
+       - $x_i$: input feature $i$
+       - $b$: bias term
+       - $\sigma$: activation function
 
-3. **Parameter count:** $\text{params} = \sum_{l=1}^{L} (n_{l-1} \cdot n_l + n_l)$
-   - $n_0 = d$ (input dimension), $n_L$ = output dimension
+    2. **Layer computation (vectorized):** $\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$
+       - $\mathbf{W}^{(l)} \in \mathbb{R}^{n_l \times n_{l-1}}$: weight matrix for layer $l$
+       - $\mathbf{b}^{(l)} \in \mathbb{R}^{n_l}$: bias vector
+       - $n_l$: number of neurons in layer $l$
 
-4. **Universal approximation (intuition):** For any continuous $f: [0,1]^d \to \mathbb{R}$ and $\epsilon > 0$, there exists a single-hidden-layer network with weights such that $|f(\mathbf{x}) - \hat{f}(\mathbf{x})| < \epsilon$ for all $\mathbf{x}$.
+    3. **Parameter count:** $\text{params} = \sum_{l=1}^{L} (n_{l-1} \cdot n_l + n_l)$
+       - $n_0 = d$ (input dimension), $n_L$ = output dimension
 
-## Code Implementation
+    4. **Universal approximation (intuition):** For any continuous $f: [0,1]^d \to \mathbb{R}$ and $\epsilon > 0$, there exists a single-hidden-layer network with weights such that $|f(\mathbf{x}) - \hat{f}(\mathbf{x})| < \epsilon$ for all $\mathbf{x}$.
 
-### Using PyTorch
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### Using PyTorch
 
-class MLP(nn.Module):
-    def __init__(self, input_dim, hidden_dims, output_dim, activation=nn.ReLU):
-        super().__init__()
-        layers = []
-        prev_dim = input_dim
-        for h_dim in hidden_dims:
-            layers.append(nn.Linear(prev_dim, h_dim))
-            layers.append(activation())
-            prev_dim = h_dim
-        layers.append(nn.Linear(prev_dim, output_dim))
-        self.network = nn.Sequential(*layers)
+    ```python
+    import torch
+    import torch.nn as nn
 
-    def forward(self, x):
-        return self.network(x)
+    class MLP(nn.Module):
+        def __init__(self, input_dim, hidden_dims, output_dim, activation=nn.ReLU):
+            super().__init__()
+            layers = []
+            prev_dim = input_dim
+            for h_dim in hidden_dims:
+                layers.append(nn.Linear(prev_dim, h_dim))
+                layers.append(activation())
+                prev_dim = h_dim
+            layers.append(nn.Linear(prev_dim, output_dim))
+            self.network = nn.Sequential(*layers)
 
-# Binary classification: 10 features, two hidden layers, 1 output
-model = MLP(input_dim=10, hidden_dims=[64, 32], output_dim=1)
+        def forward(self, x):
+            return self.network(x)
 
-# Forward pass
-x = torch.randn(32, 10)  # batch of 32
-logits = model(x)         # shape: (32, 1)
-```
+    # Binary classification: 10 features, two hidden layers, 1 output
+    model = MLP(input_dim=10, hidden_dims=[64, 32], output_dim=1)
 
-### From Scratch (NumPy)
+    # Forward pass
+    x = torch.randn(32, 10)  # batch of 32
+    logits = model(x)         # shape: (32, 1)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (NumPy)
 
-class MLPFromScratch:
-    def __init__(self, layer_dims, activation='relu'):
-        """layer_dims: [input_dim, hidden1, hidden2, ..., output_dim]"""
-        self.weights = []
-        self.biases = []
-        for i in range(len(layer_dims) - 1):
-            # He initialization
-            w = np.random.randn(layer_dims[i+1], layer_dims[i]) * np.sqrt(2.0 / layer_dims[i])
-            b = np.zeros((layer_dims[i+1], 1))
-            self.weights.append(w)
-            self.biases.append(b)
-        self.activation = activation
+    ```python
+    import numpy as np
 
-    def _activate(self, z):
-        if self.activation == 'relu':
-            return np.maximum(0, z)
-        elif self.activation == 'sigmoid':
-            return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
-        return z
+    class MLPFromScratch:
+        def __init__(self, layer_dims, activation='relu'):
+            """layer_dims: [input_dim, hidden1, hidden2, ..., output_dim]"""
+            self.weights = []
+            self.biases = []
+            for i in range(len(layer_dims) - 1):
+                # He initialization
+                w = np.random.randn(layer_dims[i+1], layer_dims[i]) * np.sqrt(2.0 / layer_dims[i])
+                b = np.zeros((layer_dims[i+1], 1))
+                self.weights.append(w)
+                self.biases.append(b)
+            self.activation = activation
 
-    def _activate_derivative(self, z):
-        if self.activation == 'relu':
-            return (z > 0).astype(float)
-        elif self.activation == 'sigmoid':
-            s = self._activate(z)
-            return s * (1 - s)
+        def _activate(self, z):
+            if self.activation == 'relu':
+                return np.maximum(0, z)
+            elif self.activation == 'sigmoid':
+                return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+            return z
 
-    def forward(self, X):
-        """X shape: (n_features, n_samples)"""
-        self.Z = []  # pre-activation values
-        self.A = [X]  # post-activation values (A[0] = input)
+        def _activate_derivative(self, z):
+            if self.activation == 'relu':
+                return (z > 0).astype(float)
+            elif self.activation == 'sigmoid':
+                s = self._activate(z)
+                return s * (1 - s)
 
-        for i, (w, b) in enumerate(zip(self.weights, self.biases)):
-            z = w @ self.A[-1] + b
-            self.Z.append(z)
-            if i < len(self.weights) - 1:
-                self.A.append(self._activate(z))
-            else:
-                self.A.append(z)  # no activation on output
-        return self.A[-1]
+        def forward(self, X):
+            """X shape: (n_features, n_samples)"""
+            self.Z = []  # pre-activation values
+            self.A = [X]  # post-activation values (A[0] = input)
 
-# Usage
-mlp = MLPFromScratch([10, 64, 32, 1])
-X = np.random.randn(10, 32)  # 10 features, 32 samples
-output = mlp.forward(X)       # shape: (1, 32)
-```
+            for i, (w, b) in enumerate(zip(self.weights, self.biases)):
+                z = w @ self.A[-1] + b
+                self.Z.append(z)
+                if i < len(self.weights) - 1:
+                    self.A.append(self._activate(z))
+                else:
+                    self.A.append(z)  # no activation on output
+            return self.A[-1]
+
+    # Usage
+    mlp = MLPFromScratch([10, 64, 32, 1])
+    X = np.random.randn(10, 32)  # 10 features, 32 samples
+    output = mlp.forward(X)       # shape: (1, 32)
+    ```
 
 ## Interview Angle
 

@@ -121,93 +121,95 @@ $$D_{\text{KL}}(P \| Q) = \sum_{k} P(k) \log \frac{P(k)}{Q(k)}$$
 
 Measures how distribution $Q$ diverges from $P$. Used in knowledge distillation, VAEs, and RLHF. Not symmetric: $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$.
 
-## Key Equations
+## Math & Code
 
-1. **MSE:** $\mathcal{L} = \frac{1}{n}\sum(y_i - \hat{y}_i)^2$
-   - Derivative: $\frac{\partial \mathcal{L}}{\partial \hat{y}_i} = \frac{2}{n}(\hat{y}_i - y_i)$
+=== "Math"
 
-2. **Cross-Entropy:** $\mathcal{L} = -\sum_{k} y_k \log(\hat{y}_k)$
-   - With softmax: $\frac{\partial \mathcal{L}}{\partial z_k} = \hat{y}_k - y_k$ (elegant cancellation)
+    1. **MSE:** $\mathcal{L} = \frac{1}{n}\sum(y_i - \hat{y}_i)^2$
+       - Derivative: $\frac{\partial \mathcal{L}}{\partial \hat{y}_i} = \frac{2}{n}(\hat{y}_i - y_i)$
 
-3. **Huber Loss:** quadratic for $|e| \leq \delta$, linear otherwise
-   - $\delta$ controls the transition
+    2. **Cross-Entropy:** $\mathcal{L} = -\sum_{k} y_k \log(\hat{y}_k)$
+       - With softmax: $\frac{\partial \mathcal{L}}{\partial z_k} = \hat{y}_k - y_k$ (elegant cancellation)
 
-4. **Focal Loss:** $-\alpha_t(1-p_t)^\gamma \log(p_t)$
-   - $\gamma$: focusing parameter (typically 2)
+    3. **Huber Loss:** quadratic for $|e| \leq \delta$, linear otherwise
+       - $\delta$ controls the transition
 
-5. **KL Divergence:** $D_{\text{KL}}(P \| Q) = \sum P(k) \log \frac{P(k)}{Q(k)}$
+    4. **Focal Loss:** $-\alpha_t(1-p_t)^\gamma \log(p_t)$
+       - $\gamma$: focusing parameter (typically 2)
 
-## Code Implementation
+    5. **KL Divergence:** $D_{\text{KL}}(P \| Q) = \sum P(k) \log \frac{P(k)}{Q(k)}$
 
-### Using PyTorch
+=== "Code"
 
-```python
-import torch
-import torch.nn as nn
+    ### Using PyTorch
 
-# Regression
-mse_loss = nn.MSELoss()
-mae_loss = nn.L1Loss()
-huber_loss = nn.HuberLoss(delta=1.0)
+    ```python
+    import torch
+    import torch.nn as nn
 
-# Classification
-bce_loss = nn.BCEWithLogitsLoss()  # sigmoid + BCE, numerically stable
-ce_loss = nn.CrossEntropyLoss()     # softmax + CE, numerically stable
+    # Regression
+    mse_loss = nn.MSELoss()
+    mae_loss = nn.L1Loss()
+    huber_loss = nn.HuberLoss(delta=1.0)
 
-# Example: multi-class classification
-logits = torch.randn(32, 10)        # raw model output (batch=32, classes=10)
-labels = torch.randint(0, 10, (32,))  # integer class labels
-loss = ce_loss(logits, labels)
+    # Classification
+    bce_loss = nn.BCEWithLogitsLoss()  # sigmoid + BCE, numerically stable
+    ce_loss = nn.CrossEntropyLoss()     # softmax + CE, numerically stable
 
-# Example: binary classification
-logits_binary = torch.randn(32, 1)
-labels_binary = torch.randint(0, 2, (32, 1)).float()
-loss_binary = bce_loss(logits_binary, labels_binary)
-```
+    # Example: multi-class classification
+    logits = torch.randn(32, 10)        # raw model output (batch=32, classes=10)
+    labels = torch.randint(0, 10, (32,))  # integer class labels
+    loss = ce_loss(logits, labels)
 
-### From Scratch (NumPy)
+    # Example: binary classification
+    logits_binary = torch.randn(32, 1)
+    labels_binary = torch.randint(0, 2, (32, 1)).float()
+    loss_binary = bce_loss(logits_binary, labels_binary)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (NumPy)
 
-class LossFunctions:
-    @staticmethod
-    def mse(y_true, y_pred):
-        return np.mean((y_true - y_pred) ** 2) / 2
+    ```python
+    import numpy as np
 
-    @staticmethod
-    def mse_gradient(y_true, y_pred):
-        return (y_pred - y_true) / y_true.shape[0]
+    class LossFunctions:
+        @staticmethod
+        def mse(y_true, y_pred):
+            return np.mean((y_true - y_pred) ** 2) / 2
 
-    @staticmethod
-    def binary_cross_entropy(y_true, y_pred):
-        eps = 1e-15
-        y_pred = np.clip(y_pred, eps, 1 - eps)
-        return -np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))
+        @staticmethod
+        def mse_gradient(y_true, y_pred):
+            return (y_pred - y_true) / y_true.shape[0]
 
-    @staticmethod
-    def bce_gradient(y_true, y_pred):
-        eps = 1e-15
-        y_pred = np.clip(y_pred, eps, 1 - eps)
-        return (y_pred - y_true) / (y_pred * (1 - y_pred) * y_true.shape[0])
+        @staticmethod
+        def binary_cross_entropy(y_true, y_pred):
+            eps = 1e-15
+            y_pred = np.clip(y_pred, eps, 1 - eps)
+            return -np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))
 
-    @staticmethod
-    def cross_entropy(y_true, y_pred):
-        """y_true: (n_classes, m) one-hot, y_pred: (n_classes, m) softmax probs"""
-        eps = 1e-15
-        y_pred = np.clip(y_pred, eps, 1 - eps)
-        return -np.mean(np.sum(y_true * np.log(y_pred), axis=0))
+        @staticmethod
+        def bce_gradient(y_true, y_pred):
+            eps = 1e-15
+            y_pred = np.clip(y_pred, eps, 1 - eps)
+            return (y_pred - y_true) / (y_pred * (1 - y_pred) * y_true.shape[0])
 
-    @staticmethod
-    def softmax_cross_entropy_gradient(y_true, y_pred):
-        """Combined softmax + CE gradient (the elegant cancellation)"""
-        return (y_pred - y_true) / y_true.shape[1]
+        @staticmethod
+        def cross_entropy(y_true, y_pred):
+            """y_true: (n_classes, m) one-hot, y_pred: (n_classes, m) softmax probs"""
+            eps = 1e-15
+            y_pred = np.clip(y_pred, eps, 1 - eps)
+            return -np.mean(np.sum(y_true * np.log(y_pred), axis=0))
 
-# Usage
-y_true = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])  # 3 samples, 3 classes
-y_pred = np.array([[0.7, 0.1, 0.2], [0.2, 0.7, 0.1], [0.1, 0.2, 0.7]])
-print("CE Loss:", LossFunctions.cross_entropy(y_true, y_pred))
-```
+        @staticmethod
+        def softmax_cross_entropy_gradient(y_true, y_pred):
+            """Combined softmax + CE gradient (the elegant cancellation)"""
+            return (y_pred - y_true) / y_true.shape[1]
+
+    # Usage
+    y_true = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]])  # 3 samples, 3 classes
+    y_pred = np.array([[0.7, 0.1, 0.2], [0.2, 0.7, 0.1], [0.1, 0.2, 0.7]])
+    print("CE Loss:", LossFunctions.cross_entropy(y_true, y_pred))
+    ```
 
 ## Interview Angle
 

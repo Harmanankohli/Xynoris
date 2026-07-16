@@ -111,125 +111,126 @@ Used in training LLMs (e.g., MiniCPM, some Llama variants):
 
 The insight: most of the training happens at a constant rate, and the final decay phase is where most of the "quality" improvement happens.
 
-## Key Equations
+## Math & Code
 
-**Linear warmup:**
-$$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
+=== "Math"
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **η_target** is the full learning rate you eventually want to use. **T_w** is the warmup duration in steps. **t/T_w** is the fraction of warmup complete — linearly increasing from 0 to 1. So **η_t** ramps from 0 at step 0 to **η_target** at step **T_w**. This prevents early training instability: at the start, gradients are noisy and parameter scales are random, so a gentle ramp avoids immediately taking huge, destructive steps.
+    **Linear warmup:**
+    $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
 
-**Step decay:**
-$$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **η_target** is the full learning rate you eventually want to use. **T_w** is the warmup duration in steps. **t/T_w** is the fraction of warmup complete — linearly increasing from 0 to 1. So **η_t** ramps from 0 at step 0 to **η_target** at step **T_w**. This prevents early training instability: at the start, gradients are noisy and parameter scales are random, so a gentle ramp avoids immediately taking huge, destructive steps.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **η₀** is the initial learning rate. **γ** is the decay factor (e.g., 0.1 = drop by 90%). **k** is the step interval (e.g., every 30 epochs). **⌊t/k⌋** is the number of complete intervals elapsed — an integer that increments by 1 every **k** steps. So **η_t = η₀ · γ^⌊t/k⌋**: the learning rate stays constant for **k** steps, then drops by factor **γ**, stays flat another **k** steps, drops again, etc. This gives a staircase schedule.
+    **Step decay:**
+    $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
 
-**Cosine annealing:**
-$$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **η₀** is the initial learning rate. **γ** is the decay factor (e.g., 0.1 = drop by 90%). **k** is the step interval (e.g., every 30 epochs). **⌊t/k⌋** is the number of complete intervals elapsed — an integer that increments by 1 every **k** steps. So **η_t = η₀ · γ^⌊t/k⌋**: the learning rate stays constant for **k** steps, then drops by factor **γ**, stays flat another **k** steps, drops again, etc. This gives a staircase schedule.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **η_max** is the peak learning rate, **η_min** is the floor (often 0). **T** is the total number of training steps. **cos(πt/T)** starts at +1 (when **t=0**) and decreases to −1 (when **t=T**). So **(1 + cos(πt/T))** goes from 2 to 0, and after scaling by ½(η_max − η_min) and shifting by η_min, the learning rate smoothly decays from **η_max** to **η_min**. The cosine shape makes the decay fast in the middle and slow at the start and end — a gentle landing.
+    **Cosine annealing:**
+    $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
 
-**Linear decay:**
-$$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **η_max** is the peak learning rate, **η_min** is the floor (often 0). **T** is the total number of training steps. **cos(πt/T)** starts at +1 (when **t=0**) and decreases to −1 (when **t=T**). So **(1 + cos(πt/T))** goes from 2 to 0, and after scaling by ½(η_max − η_min) and shifting by η_min, the learning rate smoothly decays from **η_max** to **η_min**. The cosine shape makes the decay fast in the middle and slow at the start and end — a gentle landing.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **η_max** is the starting (maximum) learning rate. **t/T** is the fraction of training complete. **(1 − t/T)** linearly decreases from 1 at **t=0** to 0 at **t=T**. The learning rate **η_t** thus ramps down straight from **η_max** to 0 at a constant rate — no warmup, no cosine curve, just a straight line. Simple but effective for fine-tuning and many NLP tasks. The step at any point is proportional to how much training remains.
+    **Linear decay:**
+    $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
 
-These schedules all serve the same purpose — adjusting the learning rate over time to balance early exploration and late convergence:
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **η_max** is the starting (maximum) learning rate. **t/T** is the fraction of training complete. **(1 − t/T)** linearly decreases from 1 at **t=0** to 0 at **t=T**. The learning rate **η_t** thus ramps down straight from **η_max** to 0 at a constant rate — no warmup, no cosine curve, just a straight line. Simple but effective for fine-tuning and many NLP tasks. The step at any point is proportional to how much training remains.
 
-## Code Implementation
+    These schedules all serve the same purpose — adjusting the learning rate over time to balance early exploration and late convergence:
 
-### PyTorch
+=== "Code"
 
-```python
-import torch
-from torch.optim.lr_scheduler import (
-    StepLR, CosineAnnealingLR, LinearLR, SequentialLR, OneCycleLR
-)
+    ### PyTorch
 
-optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
+    ```python
+    import torch
+    from torch.optim.lr_scheduler import (
+        StepLR, CosineAnnealingLR, LinearLR, SequentialLR, OneCycleLR
+    )
 
-# Step decay: multiply by 0.1 every 30 epochs
-scheduler = StepLR(optimizer, step_size=30, gamma=0.1)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
 
-# Cosine annealing
-scheduler = CosineAnnealingLR(optimizer, T_max=100, eta_min=1e-6)
+    # Step decay: multiply by 0.1 every 30 epochs
+    scheduler = StepLR(optimizer, step_size=30, gamma=0.1)
 
-# Linear warmup + cosine decay (common recipe)
-warmup_scheduler = LinearLR(
-    optimizer, start_factor=0.01, total_iters=1000
-)
-cosine_scheduler = CosineAnnealingLR(optimizer, T_max=9000, eta_min=1e-6)
-scheduler = SequentialLR(
-    optimizer,
-    schedulers=[warmup_scheduler, cosine_scheduler],
-    milestones=[1000]
-)
+    # Cosine annealing
+    scheduler = CosineAnnealingLR(optimizer, T_max=100, eta_min=1e-6)
 
-# One-cycle policy
-scheduler = OneCycleLR(
-    optimizer, max_lr=0.01, total_steps=10000
-)
+    # Linear warmup + cosine decay (common recipe)
+    warmup_scheduler = LinearLR(
+        optimizer, start_factor=0.01, total_iters=1000
+    )
+    cosine_scheduler = CosineAnnealingLR(optimizer, T_max=9000, eta_min=1e-6)
+    scheduler = SequentialLR(
+        optimizer,
+        schedulers=[warmup_scheduler, cosine_scheduler],
+        milestones=[1000]
+    )
 
-# Training loop: call scheduler.step() per iteration or per epoch
-for epoch in range(num_epochs):
-    for batch_x, batch_y in dataloader:
-        optimizer.zero_grad()
-        loss = loss_fn(model(batch_x), batch_y)
-        loss.backward()
-        optimizer.step()
-        scheduler.step()  # per-iteration for OneCycle and warmup
-```
+    # One-cycle policy
+    scheduler = OneCycleLR(
+        optimizer, max_lr=0.01, total_steps=10000
+    )
 
-### From Scratch (Python + NumPy)
+    # Training loop: call scheduler.step() per iteration or per epoch
+    for epoch in range(num_epochs):
+        for batch_x, batch_y in dataloader:
+            optimizer.zero_grad()
+            loss = loss_fn(model(batch_x), batch_y)
+            loss.backward()
+            optimizer.step()
+            scheduler.step()  # per-iteration for OneCycle and warmup
+    ```
 
-```python
-import numpy as np
-import math
+    ### From Scratch (Python + NumPy)
 
-class CosineAnnealingWarmup:
-    def __init__(self, optimizer, warmup_steps, total_steps, eta_min=0.0):
-        self.optimizer = optimizer
-        self.warmup_steps = warmup_steps
-        self.total_steps = total_steps
-        self.eta_min = eta_min
-        self.base_lr = optimizer.lr
-        self.step_count = 0
+    ```python
+    import numpy as np
+    import math
 
-    def get_lr(self):
-        if self.step_count < self.warmup_steps:
-            # Linear warmup
-            return self.base_lr * (self.step_count / self.warmup_steps)
-        else:
-            # Cosine decay
-            progress = (self.step_count - self.warmup_steps) / (
-                self.total_steps - self.warmup_steps
+    class CosineAnnealingWarmup:
+        def __init__(self, optimizer, warmup_steps, total_steps, eta_min=0.0):
+            self.optimizer = optimizer
+            self.warmup_steps = warmup_steps
+            self.total_steps = total_steps
+            self.eta_min = eta_min
+            self.base_lr = optimizer.lr
+            self.step_count = 0
+
+        def get_lr(self):
+            if self.step_count < self.warmup_steps:
+                # Linear warmup
+                return self.base_lr * (self.step_count / self.warmup_steps)
+            else:
+                # Cosine decay
+                progress = (self.step_count - self.warmup_steps) / (
+                    self.total_steps - self.warmup_steps
+                )
+                return self.eta_min + 0.5 * (self.base_lr - self.eta_min) * (
+                    1 + math.cos(math.pi * progress)
+                )
+
+        def step(self):
+            self.step_count += 1
+            self.optimizer.lr = self.get_lr()
+
+    class StepDecay:
+        def __init__(self, optimizer, step_size, gamma=0.1):
+            self.optimizer = optimizer
+            self.step_size = step_size
+            self.gamma = gamma
+            self.base_lr = optimizer.lr
+            self.step_count = 0
+
+        def step(self):
+            self.step_count += 1
+            self.optimizer.lr = self.base_lr * (
+                self.gamma ** (self.step_count // self.step_size)
             )
-            return self.eta_min + 0.5 * (self.base_lr - self.eta_min) * (
-                1 + math.cos(math.pi * progress)
-            )
-
-    def step(self):
-        self.step_count += 1
-        self.optimizer.lr = self.get_lr()
-
-
-class StepDecay:
-    def __init__(self, optimizer, step_size, gamma=0.1):
-        self.optimizer = optimizer
-        self.step_size = step_size
-        self.gamma = gamma
-        self.base_lr = optimizer.lr
-        self.step_count = 0
-
-    def step(self):
-        self.step_count += 1
-        self.optimizer.lr = self.base_lr * (
-            self.gamma ** (self.step_count // self.step_size)
-        )
-```
+    ```
 
 ## Interview Angle
 

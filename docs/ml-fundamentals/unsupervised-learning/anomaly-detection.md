@@ -88,212 +88,214 @@ graph TD
     F -->|Yes| H[Isolation Forest / Autoencoder]
 ```
 
-## Key Equations
+## Math & Code
 
-### Isolation Forest Anomaly Score
+=== "Math"
 
-The anomaly score normalizes the average path length so it falls between 0 and 1:
+    ### Isolation Forest Anomaly Score
 
-$$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
+    The anomaly score normalizes the average path length so it falls between 0 and 1:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **E[h(x)]** is the average number of random splits needed to isolate point **x** across all trees. **c(n)** is the expected path length for a random point in a dataset of size **n** — it's the normalization that makes the score comparable across datasets. The formula **2^{−E[h(x)]/c(n)}** maps this ratio to [0, 1]: when **E[h(x)]** is much smaller than **c(n)**, the exponent is a large negative number, so **s → 1** (anomaly). When **E[h(x)] ≈ c(n)**, **s ≈ 0.5** (normal). The key intuition: anomalies stick out, so random cuts isolate them immediately.
+    $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
 
-- $h(x)$: path length of point $x$ in a single isolation tree (number of edges from root to leaf)
-- $E[h(x)]$: average path length across all trees
-- $c(n)$: average path length of unsuccessful search in a BST, used as normalization: $c(n) = 2H(n-1) - \frac{2(n-1)}{n}$, where $H(i) \approx \ln(i) + 0.5772$ (Euler's constant)
-- $s \to 1$: highly anomalous (very short path)
-- $s \approx 0.5$: normal (average path length)
-- $s \to 0$: not anomalous at all (very deep path)
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **E[h(x)]** is the average number of random splits needed to isolate point **x** across all trees. **c(n)** is the expected path length for a random point in a dataset of size **n** — it's the normalization that makes the score comparable across datasets. The formula **2^{−E[h(x)]/c(n)}** maps this ratio to [0, 1]: when **E[h(x)]** is much smaller than **c(n)**, the exponent is a large negative number, so **s → 1** (anomaly). When **E[h(x)] ≈ c(n)**, **s ≈ 0.5** (normal). The key intuition: anomalies stick out, so random cuts isolate them immediately.
 
-### LOF (recap)
+    - $h(x)$: path length of point $x$ in a single isolation tree (number of edges from root to leaf)
+    - $E[h(x)]$: average path length across all trees
+    - $c(n)$: average path length of unsuccessful search in a BST, used as normalization: $c(n) = 2H(n-1) - \frac{2(n-1)}{n}$, where $H(i) \approx \ln(i) + 0.5772$ (Euler's constant)
+    - $s \to 1$: highly anomalous (very short path)
+    - $s \approx 0.5$: normal (average path length)
+    - $s \to 0$: not anomalous at all (very deep path)
 
-The LOF score compares a point's density to its neighbors' densities:
+    ### LOF (recap)
 
-$$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{lrd of } p}$$
+    The LOF score compares a point's density to its neighbors' densities:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Think of **lrd(p)** as how crowded **p**'s neighborhood is. The numerator is the average crowdedness of **p**'s **k** neighbors. Dividing neighbors' average density by **p**'s own density gives **LOF_k(p)**: if **p** is in a sparse area while its neighbors are all packed tightly together, the ratio is large (anomaly). If **p** is as dense as its neighbors, the ratio is near 1 (normal). LOF effectively asks: "Is this point as dense as the company it keeps?"
+    $$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{lrd of } p}$$
 
-- $\text{LOF} \approx 1$: normal density
-- $\text{LOF} \gg 1$: lower density than neighbors → anomaly
-- $\text{LOF} < 1$: higher density than neighbors → very normal
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of **lrd(p)** as how crowded **p**'s neighborhood is. The numerator is the average crowdedness of **p**'s **k** neighbors. Dividing neighbors' average density by **p**'s own density gives **LOF_k(p)**: if **p** is in a sparse area while its neighbors are all packed tightly together, the ratio is large (anomaly). If **p** is as dense as its neighbors, the ratio is near 1 (normal). LOF effectively asks: "Is this point as dense as the company it keeps?"
 
-### Mahalanobis Distance
+    - $\text{LOF} \approx 1$: normal density
+    - $\text{LOF} \gg 1$: lower density than neighbors → anomaly
+    - $\text{LOF} < 1$: higher density than neighbors → very normal
 
-Mahalanobis distance accounts for feature correlations by using the inverse covariance matrix:
+    ### Mahalanobis Distance
 
-$$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
+    Mahalanobis distance accounts for feature correlations by using the inverse covariance matrix:
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **D_M(x)** is Euclidean distance made smarter. Raw Euclidean distance counts every dimension equally, so a feature with high variance (e.g., salary in thousands) drowns out a low-variance feature (e.g., number of logins). **Σ⁻¹** undoes those scale and correlation differences, rotating and stretching the space so each direction contributes proportionally to how surprising it is. The result is a single distance number in "surprise units." Under Gaussian data, **D_M(x)² ~ χ²_d** (chi-squared with **d** degrees of freedom), giving a clean statistical threshold for flagging outliers.
+    $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
 
-- $x$: data point (vector)
-- $\mu$: mean of the distribution
-- $\Sigma^{-1}$: inverse covariance matrix (accounts for feature correlations and scales)
-- Under multivariate normality, $D_M^2 \sim \chi^2_d$ — so you can set a threshold using the chi-squared distribution.
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **D_M(x)** is Euclidean distance made smarter. Raw Euclidean distance counts every dimension equally, so a feature with high variance (e.g., salary in thousands) drowns out a low-variance feature (e.g., number of logins). **Σ⁻¹** undoes those scale and correlation differences, rotating and stretching the space so each direction contributes proportionally to how surprising it is. The result is a single distance number in "surprise units." Under Gaussian data, **D_M(x)² ~ χ²_d** (chi-squared with **d** degrees of freedom), giving a clean statistical threshold for flagging outliers.
 
-### Z-Score
+    - $x$: data point (vector)
+    - $\mu$: mean of the distribution
+    - $\Sigma^{-1}$: inverse covariance matrix (accounts for feature correlations and scales)
+    - Under multivariate normality, $D_M^2 \sim \chi^2_d$ — so you can set a threshold using the chi-squared distribution.
 
-The z-score measures how many standard deviations a point lies from the mean.
+    ### Z-Score
 
-$$z_i = \frac{x_i - \mu}{\sigma}$$
+    The z-score measures how many standard deviations a point lies from the mean.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    **zᵢ** simply asks "how many standard deviations **σ** is this value **xᵢ** away from the average **μ**?" If **zᵢ = 0** the point is exactly average. If **zᵢ = 3**, the point sits three standard deviations above the mean — in a Gaussian, only 0.15% of points fall that high (flagged as anomalous). The threshold **|zᵢ| > 3** is the "three-sigma rule." The formula is a one-liner and works great for a single, roughly Gaussian feature — but fails for multi-feature data with correlated dimensions (use Mahalanobis instead).
+    $$z_i = \frac{x_i - \mu}{\sigma}$$
 
-- $x_i$: individual value
-- $\mu$: mean of the feature
-- $\sigma$: standard deviation
-- Threshold: $|z_i| > 3$ flags the point as anomalous (covers 99.7% of a Gaussian).
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        **zᵢ** simply asks "how many standard deviations **σ** is this value **xᵢ** away from the average **μ**?" If **zᵢ = 0** the point is exactly average. If **zᵢ = 3**, the point sits three standard deviations above the mean — in a Gaussian, only 0.15% of points fall that high (flagged as anomalous). The threshold **|zᵢ| > 3** is the "three-sigma rule." The formula is a one-liner and works great for a single, roughly Gaussian feature — but fails for multi-feature data with correlated dimensions (use Mahalanobis instead).
 
-## Code Implementation
+    - $x_i$: individual value
+    - $\mu$: mean of the feature
+    - $\sigma$: standard deviation
+    - Threshold: $|z_i| > 3$ flags the point as anomalous (covers 99.7% of a Gaussian).
 
-### Scikit-Learn
+=== "Code"
 
-```python
-import numpy as np
-from sklearn.ensemble import IsolationForest
-from sklearn.neighbors import LocalOutlierFactor
-from sklearn.datasets import make_blobs
-from sklearn.covariance import EllipticEnvelope
-from sklearn.metrics import classification_report
+    ### Scikit-Learn
 
-# Generate data with injected anomalies
-np.random.seed(42)
-X_normal, _ = make_blobs(n_samples=300, centers=2, cluster_std=0.5, random_state=42)
-X_anomalies = np.random.uniform(low=-6, high=6, size=(20, 2))
-X = np.vstack([X_normal, X_anomalies])
-y_true = np.array([1] * 300 + [-1] * 20)  # 1=normal, -1=anomaly
+    ```python
+    import numpy as np
+    from sklearn.ensemble import IsolationForest
+    from sklearn.neighbors import LocalOutlierFactor
+    from sklearn.datasets import make_blobs
+    from sklearn.covariance import EllipticEnvelope
+    from sklearn.metrics import classification_report
 
-# --- Isolation Forest ---
-iso_forest = IsolationForest(n_estimators=200, contamination=0.06, random_state=42)
-y_pred_iso = iso_forest.fit_predict(X)
-print("Isolation Forest:")
-print(classification_report(y_true, y_pred_iso, target_names=["Anomaly", "Normal"]))
+    # Generate data with injected anomalies
+    np.random.seed(42)
+    X_normal, _ = make_blobs(n_samples=300, centers=2, cluster_std=0.5, random_state=42)
+    X_anomalies = np.random.uniform(low=-6, high=6, size=(20, 2))
+    X = np.vstack([X_normal, X_anomalies])
+    y_true = np.array([1] * 300 + [-1] * 20)  # 1=normal, -1=anomaly
 
-# --- LOF ---
-lof = LocalOutlierFactor(n_neighbors=20, contamination=0.06)
-y_pred_lof = lof.fit_predict(X)
-scores_lof = lof.negative_outlier_factor_  # lower = more anomalous
+    # --- Isolation Forest ---
+    iso_forest = IsolationForest(n_estimators=200, contamination=0.06, random_state=42)
+    y_pred_iso = iso_forest.fit_predict(X)
+    print("Isolation Forest:")
+    print(classification_report(y_true, y_pred_iso, target_names=["Anomaly", "Normal"]))
 
-# --- Elliptic Envelope (Gaussian assumption) ---
-ee = EllipticEnvelope(contamination=0.06, random_state=42)
-y_pred_ee = ee.fit_predict(X)
-```
+    # --- LOF ---
+    lof = LocalOutlierFactor(n_neighbors=20, contamination=0.06)
+    y_pred_lof = lof.fit_predict(X)
+    scores_lof = lof.negative_outlier_factor_  # lower = more anomalous
 
-### From Scratch (Isolation Forest)
+    # --- Elliptic Envelope (Gaussian assumption) ---
+    ee = EllipticEnvelope(contamination=0.06, random_state=42)
+    y_pred_ee = ee.fit_predict(X)
+    ```
 
-```python
-import numpy as np
+    ### From Scratch (Isolation Forest)
 
-class IsolationTree:
-    def __init__(self, max_depth=10):
-        self.max_depth = max_depth
-        self.split_feature = None
-        self.split_value = None
-        self.left = None
-        self.right = None
-        self.size = 0
+    ```python
+    import numpy as np
 
-    def fit(self, X, depth=0):
-        self.size = len(X)
-        if depth >= self.max_depth or len(X) <= 1:
+    class IsolationTree:
+        def __init__(self, max_depth=10):
+            self.max_depth = max_depth
+            self.split_feature = None
+            self.split_value = None
+            self.left = None
+            self.right = None
+            self.size = 0
+
+        def fit(self, X, depth=0):
+            self.size = len(X)
+            if depth >= self.max_depth or len(X) <= 1:
+                return self
+            n_features = X.shape[1]
+            self.split_feature = np.random.randint(n_features)
+            feat_min, feat_max = X[:, self.split_feature].min(), X[:, self.split_feature].max()
+            if feat_min == feat_max:
+                return self
+            self.split_value = np.random.uniform(feat_min, feat_max)
+            left_mask = X[:, self.split_feature] < self.split_value
+            self.left = IsolationTree(self.max_depth).fit(X[left_mask], depth + 1)
+            self.right = IsolationTree(self.max_depth).fit(X[~left_mask], depth + 1)
             return self
-        n_features = X.shape[1]
-        self.split_feature = np.random.randint(n_features)
-        feat_min, feat_max = X[:, self.split_feature].min(), X[:, self.split_feature].max()
-        if feat_min == feat_max:
+
+        def path_length(self, x, depth=0):
+            if self.left is None and self.right is None:
+                return depth + c_factor(self.size)
+            if x[self.split_feature] < self.split_value:
+                return self.left.path_length(x, depth + 1)
+            else:
+                return self.right.path_length(x, depth + 1)
+
+    def c_factor(n):
+        """Average path length of unsuccessful BST search."""
+        if n <= 1:
+            return 0
+        return 2.0 * (np.log(n - 1) + 0.5772156649) - 2.0 * (n - 1) / n
+
+    class IsolationForestScratch:
+        def __init__(self, n_estimators=100, max_samples=256, max_depth=10):
+            self.n_estimators = n_estimators
+            self.max_samples = max_samples
+            self.max_depth = max_depth
+            self.trees = []
+
+        def fit(self, X):
+            n = len(X)
+            for _ in range(self.n_estimators):
+                sample_idx = np.random.choice(n, size=min(self.max_samples, n), replace=False)
+                tree = IsolationTree(self.max_depth).fit(X[sample_idx])
+                self.trees.append(tree)
             return self
-        self.split_value = np.random.uniform(feat_min, feat_max)
-        left_mask = X[:, self.split_feature] < self.split_value
-        self.left = IsolationTree(self.max_depth).fit(X[left_mask], depth + 1)
-        self.right = IsolationTree(self.max_depth).fit(X[~left_mask], depth + 1)
-        return self
 
-    def path_length(self, x, depth=0):
-        if self.left is None and self.right is None:
-            return depth + c_factor(self.size)
-        if x[self.split_feature] < self.split_value:
-            return self.left.path_length(x, depth + 1)
-        else:
-            return self.right.path_length(x, depth + 1)
+        def score_samples(self, X):
+            avg_lengths = np.array([
+                np.mean([tree.path_length(x) for tree in self.trees])
+                for x in X
+            ])
+            return 2 ** (-avg_lengths / c_factor(self.max_samples))
 
-def c_factor(n):
-    """Average path length of unsuccessful BST search."""
-    if n <= 1:
-        return 0
-    return 2.0 * (np.log(n - 1) + 0.5772156649) - 2.0 * (n - 1) / n
+        def predict(self, X, threshold=None):
+            scores = self.score_samples(X)
+            if threshold is None:
+                threshold = np.percentile(scores, 94)  # ~6% contamination
+            return np.where(scores >= threshold, -1, 1)
 
-class IsolationForestScratch:
-    def __init__(self, n_estimators=100, max_samples=256, max_depth=10):
-        self.n_estimators = n_estimators
-        self.max_samples = max_samples
-        self.max_depth = max_depth
-        self.trees = []
+    iso = IsolationForestScratch(n_estimators=100, max_samples=256)
+    iso.fit(X)
+    y_pred = iso.predict(X)
+    ```
 
-    def fit(self, X):
-        n = len(X)
-        for _ in range(self.n_estimators):
-            sample_idx = np.random.choice(n, size=min(self.max_samples, n), replace=False)
-            tree = IsolationTree(self.max_depth).fit(X[sample_idx])
-            self.trees.append(tree)
-        return self
+    ### From Scratch (LOF)
 
-    def score_samples(self, X):
-        avg_lengths = np.array([
-            np.mean([tree.path_length(x) for tree in self.trees])
-            for x in X
-        ])
-        return 2 ** (-avg_lengths / c_factor(self.max_samples))
+    ```python
+    import numpy as np
 
-    def predict(self, X, threshold=None):
-        scores = self.score_samples(X)
-        if threshold is None:
-            threshold = np.percentile(scores, 94)  # ~6% contamination
-        return np.where(scores >= threshold, -1, 1)
+    def lof(X, k=20):
+        """LOF from scratch."""
+        from sklearn.neighbors import NearestNeighbors
+        n = X.shape[0]
 
-iso = IsolationForestScratch(n_estimators=100, max_samples=256)
-iso.fit(X)
-y_pred = iso.predict(X)
-```
+        # Step 1: k-distance and k-NN for each point
+        nn = NearestNeighbors(n_neighbors=k + 1).fit(X)
+        distances, indices = nn.kneighbors(X)
+        k_distances = distances[:, -1]  # k-th distance for each point
+        neighbors = indices[:, 1:]       # exclude self
 
-### From Scratch (LOF)
+        # Step 2: reachability distance
+        reach_dist = np.zeros((n, k))
+        for i in range(n):
+            for j_idx, j in enumerate(neighbors[i]):
+                reach_dist[i, j_idx] = max(k_distances[j], distances[i, j_idx + 1])
 
-```python
-import numpy as np
+        # Step 3: local reachability density
+        lrd = np.zeros(n)
+        for i in range(n):
+            lrd[i] = k / reach_dist[i].sum()
 
-def lof(X, k=20):
-    """LOF from scratch."""
-    from sklearn.neighbors import NearestNeighbors
-    n = X.shape[0]
+        # Step 4: LOF score
+        lof_scores = np.zeros(n)
+        for i in range(n):
+            lof_scores[i] = lrd[neighbors[i]].mean() / lrd[i]
 
-    # Step 1: k-distance and k-NN for each point
-    nn = NearestNeighbors(n_neighbors=k + 1).fit(X)
-    distances, indices = nn.kneighbors(X)
-    k_distances = distances[:, -1]  # k-th distance for each point
-    neighbors = indices[:, 1:]       # exclude self
+        return lof_scores
 
-    # Step 2: reachability distance
-    reach_dist = np.zeros((n, k))
-    for i in range(n):
-        for j_idx, j in enumerate(neighbors[i]):
-            reach_dist[i, j_idx] = max(k_distances[j], distances[i, j_idx + 1])
-
-    # Step 3: local reachability density
-    lrd = np.zeros(n)
-    for i in range(n):
-        lrd[i] = k / reach_dist[i].sum()
-
-    # Step 4: LOF score
-    lof_scores = np.zeros(n)
-    for i in range(n):
-        lof_scores[i] = lrd[neighbors[i]].mean() / lrd[i]
-
-    return lof_scores
-
-scores = lof(X, k=20)
-```
+    scores = lof(X, k=20)
+    ```
 
 ## Interview Angle
 

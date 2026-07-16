@@ -101,146 +101,147 @@ graph LR
 | `max_features` | N/A | Features per split | Lower = more decorrelation |
 | `n_estimators` | N/A | Number of trees | More = better, diminishing returns |
 
-## Key Equations
+## Math & Code
 
-| Equation | Name | Variables |
-|----------|------|-----------|
-| $G = 1 - \sum_{k=1}^K p_k^2$ | Gini Impurity | $p_k$: fraction of class $k$ |
-| $H = -\sum_{k=1}^K p_k \log_2 p_k$ | Entropy | $p_k$: fraction of class $k$ |
-| $\text{IG} = H_{\text{parent}} - \frac{m_{\text{left}}}{m}H_{\text{left}} - \frac{m_{\text{right}}}{m}H_{\text{right}}$ | Information Gain | $m$: sample count |
-| $\hat{y} = \frac{1}{T}\sum_{t=1}^T h_t(\mathbf{x})$ | Forest Prediction | $T$: number of trees, $h_t$: tree $t$ |
+=== "Math"
 
-## Code Implementation
+    | Equation | Name | Variables |
+    |----------|------|-----------|
+    | $G = 1 - \sum_{k=1}^K p_k^2$ | Gini Impurity | $p_k$: fraction of class $k$ |
+    | $H = -\sum_{k=1}^K p_k \log_2 p_k$ | Entropy | $p_k$: fraction of class $k$ |
+    | $\text{IG} = H_{\text{parent}} - \frac{m_{\text{left}}}{m}H_{\text{left}} - \frac{m_{\text{right}}}{m}H_{\text{right}}$ | Information Gain | $m$: sample count |
+    | $\hat{y} = \frac{1}{T}\sum_{t=1}^T h_t(\mathbf{x})$ | Forest Prediction | $T$: number of trees, $h_t$: tree $t$ |
 
-### Scikit-Learn
+=== "Code"
 
-```python
-from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-from sklearn.model_selection import train_test_split
-from sklearn.datasets import make_classification
-import numpy as np
-import matplotlib.pyplot as plt
+    ### Scikit-Learn
 
-# Generate data
-X, y = make_classification(n_samples=1000, n_features=10, n_informative=5,
-                           n_classes=2, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+    ```python
+    from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree
+    from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+    from sklearn.model_selection import train_test_split
+    from sklearn.datasets import make_classification
+    import numpy as np
+    import matplotlib.pyplot as plt
 
-# Decision Tree
-dt = DecisionTreeClassifier(max_depth=5, min_samples_split=10, random_state=42)
-dt.fit(X_train, y_train)
-print(f"Decision Tree Accuracy: {dt.score(X_test, y_test):.4f}")
+    # Generate data
+    X, y = make_classification(n_samples=1000, n_features=10, n_informative=5,
+                               n_classes=2, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
 
-# Feature importance
-print(f"Feature importances: {dt.feature_importances_}")
+    # Decision Tree
+    dt = DecisionTreeClassifier(max_depth=5, min_samples_split=10, random_state=42)
+    dt.fit(X_train, y_train)
+    print(f"Decision Tree Accuracy: {dt.score(X_test, y_test):.4f}")
 
-# Random Forest
-rf = RandomForestClassifier(n_estimators=100, max_depth=10,
-                            max_features='sqrt', oob_score=True, random_state=42)
-rf.fit(X_train, y_train)
-print(f"Random Forest Accuracy: {rf.score(X_test, y_test):.4f}")
-print(f"OOB Score: {rf.oob_score_:.4f}")
+    # Feature importance
+    print(f"Feature importances: {dt.feature_importances_}")
 
-# Feature importance comparison
-print(f"RF Feature importances: {rf.feature_importances_}")
+    # Random Forest
+    rf = RandomForestClassifier(n_estimators=100, max_depth=10,
+                                max_features='sqrt', oob_score=True, random_state=42)
+    rf.fit(X_train, y_train)
+    print(f"Random Forest Accuracy: {rf.score(X_test, y_test):.4f}")
+    print(f"OOB Score: {rf.oob_score_:.4f}")
 
-# Visualize a single tree
-plt.figure(figsize=(20, 10))
-plot_tree(dt, max_depth=3, feature_names=[f"X{i}" for i in range(10)],
-          class_names=["0", "1"], filled=True, rounded=True)
-plt.tight_layout()
-plt.savefig("decision_tree.png", dpi=100)
-```
+    # Feature importance comparison
+    print(f"RF Feature importances: {rf.feature_importances_}")
 
-### From Scratch
+    # Visualize a single tree
+    plt.figure(figsize=(20, 10))
+    plot_tree(dt, max_depth=3, feature_names=[f"X{i}" for i in range(10)],
+              class_names=["0", "1"], filled=True, rounded=True)
+    plt.tight_layout()
+    plt.savefig("decision_tree.png", dpi=100)
+    ```
 
-```python
-import numpy as np
-from collections import Counter
+    ### From Scratch
 
-class DecisionTreeScratch:
-    def __init__(self, max_depth=10, min_samples_split=2, max_features=None):
-        self.max_depth = max_depth
-        self.min_samples_split = min_samples_split
-        self.max_features = max_features
+    ```python
+    import numpy as np
+    from collections import Counter
 
-    def _gini(self, y):
-        counts = np.bincount(y.astype(int))
-        probs = counts / len(y)
-        return 1 - np.sum(probs ** 2)
+    class DecisionTreeScratch:
+        def __init__(self, max_depth=10, min_samples_split=2, max_features=None):
+            self.max_depth = max_depth
+            self.min_samples_split = min_samples_split
+            self.max_features = max_features
 
-    def _best_split(self, X, y):
-        m, n = X.shape
-        best_gini = float('inf')
-        best_idx, best_thresh = None, None
+        def _gini(self, y):
+            counts = np.bincount(y.astype(int))
+            probs = counts / len(y)
+            return 1 - np.sum(probs ** 2)
 
-        features = np.random.choice(n, self.max_features or n, replace=False)
+        def _best_split(self, X, y):
+            m, n = X.shape
+            best_gini = float('inf')
+            best_idx, best_thresh = None, None
 
-        for feat in features:
-            thresholds = np.unique(X[:, feat])
-            for thresh in thresholds:
-                left_mask = X[:, feat] <= thresh
-                right_mask = ~left_mask
-                if left_mask.sum() == 0 or right_mask.sum() == 0:
-                    continue
-                gini = (left_mask.sum() * self._gini(y[left_mask]) +
-                        right_mask.sum() * self._gini(y[right_mask])) / m
-                if gini < best_gini:
-                    best_gini = gini
-                    best_idx = feat
-                    best_thresh = thresh
-        return best_idx, best_thresh
+            features = np.random.choice(n, self.max_features or n, replace=False)
 
-    def _build_tree(self, X, y, depth=0):
-        if (depth >= self.max_depth or len(y) < self.min_samples_split
-                or len(np.unique(y)) == 1):
-            return {"leaf": True, "value": Counter(y).most_common(1)[0][0]}
+            for feat in features:
+                thresholds = np.unique(X[:, feat])
+                for thresh in thresholds:
+                    left_mask = X[:, feat] <= thresh
+                    right_mask = ~left_mask
+                    if left_mask.sum() == 0 or right_mask.sum() == 0:
+                        continue
+                    gini = (left_mask.sum() * self._gini(y[left_mask]) +
+                            right_mask.sum() * self._gini(y[right_mask])) / m
+                    if gini < best_gini:
+                        best_gini = gini
+                        best_idx = feat
+                        best_thresh = thresh
+            return best_idx, best_thresh
 
-        idx, thresh = self._best_split(X, y)
-        if idx is None:
-            return {"leaf": True, "value": Counter(y).most_common(1)[0][0]}
+        def _build_tree(self, X, y, depth=0):
+            if (depth >= self.max_depth or len(y) < self.min_samples_split
+                    or len(np.unique(y)) == 1):
+                return {"leaf": True, "value": Counter(y).most_common(1)[0][0]}
 
-        left_mask = X[:, idx] <= thresh
-        return {
-            "leaf": False, "feature": idx, "threshold": thresh,
-            "left": self._build_tree(X[left_mask], y[left_mask], depth + 1),
-            "right": self._build_tree(X[~left_mask], y[~left_mask], depth + 1),
-        }
+            idx, thresh = self._best_split(X, y)
+            if idx is None:
+                return {"leaf": True, "value": Counter(y).most_common(1)[0][0]}
 
-    def fit(self, X, y):
-        self.tree = self._build_tree(X, y)
+            left_mask = X[:, idx] <= thresh
+            return {
+                "leaf": False, "feature": idx, "threshold": thresh,
+                "left": self._build_tree(X[left_mask], y[left_mask], depth + 1),
+                "right": self._build_tree(X[~left_mask], y[~left_mask], depth + 1),
+            }
 
-    def _predict_one(self, x, node):
-        if node["leaf"]:
-            return node["value"]
-        if x[node["feature"]] <= node["threshold"]:
-            return self._predict_one(x, node["left"])
-        return self._predict_one(x, node["right"])
+        def fit(self, X, y):
+            self.tree = self._build_tree(X, y)
 
-    def predict(self, X):
-        return np.array([self._predict_one(x, self.tree) for x in X])
+        def _predict_one(self, x, node):
+            if node["leaf"]:
+                return node["value"]
+            if x[node["feature"]] <= node["threshold"]:
+                return self._predict_one(x, node["left"])
+            return self._predict_one(x, node["right"])
 
+        def predict(self, X):
+            return np.array([self._predict_one(x, self.tree) for x in X])
 
-class RandomForestScratch:
-    def __init__(self, n_trees=100, max_depth=10, max_features=None):
-        self.n_trees = n_trees
-        self.max_depth = max_depth
-        self.max_features = max_features
+    class RandomForestScratch:
+        def __init__(self, n_trees=100, max_depth=10, max_features=None):
+            self.n_trees = n_trees
+            self.max_depth = max_depth
+            self.max_features = max_features
 
-    def fit(self, X, y):
-        self.trees = []
-        m = len(y)
-        for _ in range(self.n_trees):
-            indices = np.random.choice(m, m, replace=True)  # bootstrap
-            tree = DecisionTreeScratch(self.max_depth, max_features=self.max_features)
-            tree.fit(X[indices], y[indices])
-            self.trees.append(tree)
+        def fit(self, X, y):
+            self.trees = []
+            m = len(y)
+            for _ in range(self.n_trees):
+                indices = np.random.choice(m, m, replace=True)  # bootstrap
+                tree = DecisionTreeScratch(self.max_depth, max_features=self.max_features)
+                tree.fit(X[indices], y[indices])
+                self.trees.append(tree)
 
-    def predict(self, X):
-        preds = np.array([tree.predict(X) for tree in self.trees])
-        return np.array([Counter(row).most_common(1)[0][0] for row in preds.T])
-```
+        def predict(self, X):
+            preds = np.array([tree.predict(X) for tree in self.trees])
+            return np.array([Counter(row).most_common(1)[0][0] for row in preds.T])
+    ```
 
 ## Interview Angle
 
