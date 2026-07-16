@@ -22,6 +22,18 @@ Loss spikes are like a musician playing a wrong note loudly — the optimizer ov
 
 ## How It Works
 
+```mermaid
+stateDiagram-v2
+    [*] --> Warmup: Initialization
+    Warmup --> RapidDecay: Loss drops fast
+    RapidDecay --> SteadyDecay: Power-law regime
+    SteadyDecay --> Plateau: Slow convergence
+    Plateau --> LossSpike: Numerical instability
+    LossSpike --> SteadyDecay: Gradient clipping
+    Plateau --> Convergence: Training complete
+    Convergence --> [*]: Model ready
+```
+
 ### Loss Curves
 
 A typical pre-training loss curve has three distinct phases:

@@ -26,6 +26,19 @@ Building a post-training pipeline is like building a house — the order matters
 !!! tip "Key Insight"
     The pipeline is not a one-pass process. Modern labs run **iterative loops**: train → evaluate → identify weaknesses → curate data for those weaknesses → retrain. Llama 3's post-training involved multiple rounds of rejection sampling and RLHF, each targeting specific failure modes identified by evaluation.
 
+```mermaid
+stateDiagram-v2
+    [*] --> MidTraining: Data quality ramp
+    MidTraining --> SFT: Supervised fine-tuning
+    SFT --> PreferenceOpt: RLHF / DPO
+    PreferenceOpt --> RLVR: Reasoning & tool use
+    RLVR --> SafetyTraining: Guardrails
+    SafetyTraining --> Evaluation: Measure regressions
+    Evaluation --> MidTraining: Fix regressions
+    Evaluation --> Deployed: Passes all gates
+    Deployed --> [*]: Production
+```
+
 ## Stage-by-Stage Deep Dive
 
 ### Stage 1: Mid-Training / Annealing

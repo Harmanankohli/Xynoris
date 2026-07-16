@@ -25,6 +25,20 @@ A model registry is a package manager + deployment board + audit log for ML mode
 
 ---
 
+```mermaid
+stateDiagram-v2
+    [*] --> Registered: Initial upload
+    Registered --> Validation: Run tests
+    Validation --> Staging: Tests pass
+    Validation --> Rejected: Tests fail
+    Staging --> Production: Approved rollout
+    Production --> Shadow: Shadow deploy
+    Shadow --> Production: Metrics match
+    Shadow --> Staging: Rollback
+    Production --> Archived: Superseded
+    Archived --> [*]: Decommissioned
+```
+
 ## How It Works
 
 ### Core Concepts
