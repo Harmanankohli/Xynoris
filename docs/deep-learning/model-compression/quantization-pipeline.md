@@ -20,6 +20,21 @@ Imagine you have a photograph stored as a RAW file (32 bits per pixel). It captu
 
 Quantization works the same way. Most neural network weights cluster in a narrow range around zero. A 70B model in FP16 needs ~140 GB. At INT8: ~70 GB. At INT4: ~35 GB — fitting on a single high-end GPU. The art is finding the precision level where the output is indistinguishable from the original for your use case, and being smart about which parts of the model can tolerate lower precision.
 
+```mermaid
+stateDiagram-v2
+    [*] --> FP32Model: Trained weights
+    FP32Model --> Calibration: Collect activation stats
+    Calibration --> PTQ: Post-training quant
+    PTQ --> INT8Model: 8-bit weights
+    INT8Model --> AccuracyCheck: Evaluate loss
+    AccuracyCheck --> QAT: Accuracy degraded
+    AccuracyCheck --> Deployed: Accuracy preserved
+    QAT --> Finetuned: Train with fake quant
+    Finetuned --> INT4Model: 4-bit weights
+    INT4Model --> Deployed: Acceptable
+    Deployed --> [*]: Production serving
+```
+
 ## How It Works
 
 ### Uniform Quantization Fundamentals

@@ -29,6 +29,21 @@ Most production systems are not pure craft or pure assembly line — they're hyb
 
 ---
 
+```mermaid
+stateDiagram-v2
+    [*] --> InputReceived: Task arrives
+    InputReceived --> PromptChaining: Fixed sequential steps
+    InputReceived --> DAGWorkflow: Conditional branching
+    InputReceived --> StateMachine: Explicit state model
+    InputReceived --> HybridFlow: Fixed + flexible
+    PromptChaining --> StepComplete: Each step feeds next
+    DAGWorkflow --> StepComplete: Parallel with deps
+    StateMachine --> StepComplete: Transitions per state
+    HybridFlow --> StepComplete: Mix of patterns
+    StepComplete --> AuditCheck: Log all actions
+    AuditCheck --> [*]: Verifiable output
+```
+
 ## How It Works
 
 ### 1. Prompt Chaining (Anthropic Foundational Pattern)
