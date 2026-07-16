@@ -14,6 +14,15 @@ Databricks is the data and AI platform company built on Apache Spark, offering a
 ???+ eli5 "🧸 Explain Like I'm 5"
     Databricks is the plumbing that moves data from raw storage into trained models and back into products. Imagine a water treatment plant: data flows in dirty, gets cleaned and transformed in pipelines, and comes out as predictions. Their interviews check that you understand both the ML side (how models train) and the data side (how to build the pipelines that feed them), because you need both to ship anything real.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Reference Checks]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

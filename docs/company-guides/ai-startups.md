@@ -14,6 +14,15 @@ The AI startup ecosystem — companies like [Perplexity](perplexity.md), [Cursor
 ???+ eli5 "🧸 Explain Like I'm 5"
     AI startups move fast and have small teams, so every hire needs to do a bit of everything — model training, API wiring, product decisions, and customer demos. Their interviews skip the standardized FAANG playbook and instead ask: "Can you build the whole thing yourself, quickly?" Think less whiteboard theory, more "show me a project you shipped end to end."
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Founder Screen]
+  B --> C[Technical Screen]
+  C --> D[Onsite]
+  D --> E[Reference Calls]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process (Common Pattern)
     

@@ -14,6 +14,14 @@ Apple is known for its privacy-first approach to ML, powering Siri, on-device ML
 ???+ eli5 "🧸 Explain Like I'm 5"
     Apple does ML differently: instead of sending your data to the cloud, they run models right on your phone or laptop so your information never leaves your device. Their interviews check that you understand those hardware limits — a model that works on a server may be too slow or too big for a phone chip, so you need to know how to shrink and speed up models without losing accuracy.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

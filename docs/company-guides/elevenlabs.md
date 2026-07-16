@@ -14,6 +14,15 @@ ElevenLabs is the leading voice AI company, building state-of-the-art text-to-sp
 ???+ eli5 "🧸 Explain Like I'm 5"
     ElevenLabs turns text into voices that sound like real humans — a journalist's voice can be cloned to narrate articles in 30 languages. They want engineers who think like founders: you own the whole problem from model architecture to API design to customer feedback. Their interviews check whether you've ever shipped something end-to-end on your own, not just contributed a piece of someone else's project.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Take-Home]
+  C --> D[Technical Coding]
+  D --> E[Product Decomposition]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

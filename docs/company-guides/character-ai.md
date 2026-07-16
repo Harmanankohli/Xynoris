@@ -14,6 +14,15 @@ Character.AI is the leading consumer AI companionship and roleplay platform, whe
 ???+ eli5 "🧸 Explain Like I'm 5"
     Character.AI lets millions of people chat with AI personas — celebrities, fictional characters, custom bots — so the biggest engineering challenge is keeping conversations fast and cheap when millions of users are all talking at once. Their interviews probe whether you know how to shrink models (quantization, caching) so each chat response costs pennies, not dollars, while keeping the conversation feel natural and safe.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Assessment]
+  C --> D[Onsite]
+  D --> E[Reference Checks]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

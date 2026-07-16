@@ -14,6 +14,15 @@ Microsoft has made massive investments in ML through Azure AI, GitHub Copilot, B
 ???+ eli5 "🧸 Explain Like I'm 5"
     Microsoft interviews feel like a well-organized job trial: each round has a clear purpose, the recruiter keeps you informed, and there are fewer "trick" questions than at other big tech companies. They want engineers who can build practical AI products used by enterprise customers — think less research puzzle, more "how do you make Copilot actually useful for millions of business users?"
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[AA Interview]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

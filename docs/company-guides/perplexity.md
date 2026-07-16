@@ -14,6 +14,16 @@ Perplexity is an AI-powered answer engine that synthesizes information from acro
 ???+ eli5 "🧸 Explain Like I'm 5"
     Perplexity replaces "10 blue links" with one cited answer — you ask a question, it searches the web, pulls the best sources, and writes a response that cites each fact. The engineering challenge is doing all of that in under a second, millions of times a day. Their interviews test whether you can design a retrieval-augmented generation pipeline and then make it blazingly fast under real traffic.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Technical Deep Dive]
+  D --> E[Behavioral Round]
+  E --> F[Reference Checks]
+  F --> G[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

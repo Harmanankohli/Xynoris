@@ -14,6 +14,15 @@ The creative and media GenAI category — Runway, Midjourney, Pika, and Luma —
 ???+ eli5 "🧸 Explain Like I'm 5"
     Runway, Midjourney, Pika, and Luma are Photoshop for the AI era — you describe a scene and they generate a video or image. The hard part is that video generation requires enormous GPU clusters and split-second inference. Their interviews probe whether you understand diffusion models (how noise is gradually removed to reveal an image) and whether you can optimize that process to be fast enough for real users.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Screen]
+  C --> D[Onsite]
+  D --> E[Reference Checks]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

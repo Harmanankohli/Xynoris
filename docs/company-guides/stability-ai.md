@@ -17,6 +17,15 @@ Stability AI is the company behind Stable Diffusion, one of the most widely used
 ???+ eli5 "🧸 Explain Like I'm 5"
     Stable Diffusion is the open-source model that lets anyone generate an image from text — "a cat wearing a astronaut helmet" becomes a picture in seconds. Because it's open-source, anyone can run it or build on it. Their interviews check that you understand how diffusion works (starting from random noise and slowly removing it to reveal an image) and how to make it run fast enough for real products.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Screen]
+  C --> D[Onsite]
+  D --> E[Final Chat]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

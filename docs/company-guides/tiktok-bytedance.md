@@ -14,6 +14,15 @@ ByteDance — the parent company of TikTok — is one of the highest-volume ML h
 ???+ eli5 "🧸 Explain Like I'm 5"
     TikTok's "For You" feed is arguably the most powerful recommendation system ever built — it learns what keeps you watching after just a few videos, with no account history needed. Their interviews are coding-heavy and demand deep knowledge of recommendation systems: retrieval, ranking, feature engineering, and online learning. Expect to explain how you'd build a feed that serves a billion people while staying personalized to each one.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Team Match]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

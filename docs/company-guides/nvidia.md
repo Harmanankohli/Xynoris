@@ -14,6 +14,15 @@ NVIDIA is the dominant force in accelerated computing, powering everything from 
 ???+ eli5 "🧸 Explain Like I'm 5"
     NVIDIA makes the GPUs that train every major AI model — they're the picks-and-shovels seller in the AI gold rush. Their interviews go deep on why GPUs are fast: thousands of tiny cores running the same operation in parallel, massive memory bandwidth, and clever tricks to keep those cores busy. The question they love is "why is this CUDA kernel slow?" — knowing the hardware well enough to answer that is the bar.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Team Match]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

@@ -17,6 +17,16 @@ Isomorphic Labs is a DeepMind spin-off focused on AI-driven drug discovery. Foun
 ???+ eli5 "🧸 Explain Like I'm 5"
     Drug discovery normally takes 10–15 years and billions of dollars to find a molecule that cures a disease. Isomorphic uses AlphaFold (which predicts the 3D shape of proteins) to speed that process up by letting computers test millions of molecules virtually before any lab work begins. Their interviews expect you to understand both the ML (graph neural networks, geometric deep learning) and the biology (protein structure, binding pockets) — two fields most engineers know separately, rarely together.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Research Presentation]
+  D --> E[Onsite]
+  E --> F[Final Round]
+  F --> G[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

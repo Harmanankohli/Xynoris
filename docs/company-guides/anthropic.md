@@ -14,6 +14,15 @@ Anthropic is an AI safety company building Claude, one of the most capable AI as
 ???+ eli5 "🧸 Explain Like I'm 5"
     Anthropic is building AI that is safe and honest — like teaching a very powerful tool to always tell the truth and never cause harm. Their interviews probe whether you genuinely care about those properties, not just whether you can train a model. They want researchers who ask "is this actually safe?" before shipping, not after.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Writing Exercise]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

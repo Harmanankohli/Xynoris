@@ -14,6 +14,16 @@ Mistral AI is Europe's leading frontier AI lab, founded in Paris in 2023 by form
 ???+ eli5 "🧸 Explain Like I'm 5"
     Mistral releases powerful language models as open weights — anyone can download and run them, which is unusual for frontier labs. European enterprises love this because data never leaves their servers. Their interviews skip generic coding puzzles and go straight to LLM internals: "How does mixture-of-experts routing work? What does quantization do to model quality?" They want engineers who've actually read the papers, not just used the APIs.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Screen]
+  C --> D[Technical Exercises]
+  D --> E[LLM Knowledge Quiz]
+  E --> F[Values Conversation]
+  F --> G[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

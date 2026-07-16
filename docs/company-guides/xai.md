@@ -14,6 +14,15 @@ xAI, Elon Musk's AI company, builds Grok — a large language model designed to 
 ???+ eli5 "🧸 Explain Like I'm 5"
     xAI built one of the largest GPU clusters on earth (100,000+ H100s) to train Grok, a model focused on reasoning and factual accuracy. Their interviews go deep on training infrastructure — distributed training, memory optimization, RLHF pipelines — and on research thinking around how to improve model reasoning. They move fast and hire people who can operate at extreme hardware scale.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Reference Checks]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

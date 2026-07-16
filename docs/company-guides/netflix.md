@@ -14,6 +14,15 @@ Netflix is a data-driven company where ML powers the recommendation engine, cont
 ???+ eli5 "🧸 Explain Like I'm 5"
     Netflix uses ML to answer: "What should 260 million people watch next?" — and the answer changes by country, time of day, and viewing history. Their interview is conversational, not competitive: they give you a real business problem and want to hear how you think through it, not whether you've memorized sorting algorithms. The goal is finding engineers who care about real user impact over puzzle-solving performance.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Take-Home]
+  D --> E[Onsite]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

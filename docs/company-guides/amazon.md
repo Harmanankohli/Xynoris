@@ -16,6 +16,14 @@ Amazon is the largest employer of ML practitioners in the world, with ML embedde
 ???+ eli5 "🧸 Explain Like I'm 5"
     Amazon interviews are like two exams in one: a technical test (coding + ML) and a values test (Leadership Principles). Imagine a job where your boss cares as much about "did you own the problem?" as "did you solve it correctly?" — that's Amazon. Every behavioral question is really asking: "Does this person act like an owner, or do they wait to be told what to do?"
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Online Assessment]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

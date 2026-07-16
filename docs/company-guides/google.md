@@ -14,6 +14,16 @@ Google is one of the largest employers of machine learning engineers in the worl
 ???+ eli5 "🧸 Explain Like I'm 5"
     Google interviews are like a very thorough school exam: they test the same subjects every time (coding, ML theory, system design, behavioral), and the pass bar is set high because millions of products depend on the engineers they hire. Think of it as proving you know the textbook cold AND can apply it to real problems at planet scale.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Hiring Committee]
+  E --> F[Team Match]
+  F --> G[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

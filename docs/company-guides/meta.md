@@ -14,6 +14,15 @@ Meta (formerly Facebook) is a leader in applied ML, powering the News Feed ranki
 ???+ eli5 "🧸 Explain Like I'm 5"
     Meta needs ML engineers who can ship fast: run an experiment Monday, measure results Friday, and push the winning change to two billion users the next week. Their design round is the main filter — they want to see you think through a full recommendation or ranking system, not just write clean code. Speed and scale are the themes throughout.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Onsite]
+  D --> E[Team Matching]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

@@ -14,6 +14,15 @@ Cursor, built by Anysphere, is the AI-native code editor that has become the fla
 ???+ eli5 "🧸 Explain Like I'm 5"
     Cursor is VS Code with an AI assistant so deeply built in that it rewrites your code as you type. Their interview lets you use Cursor and any AI tool you want during the paid take-home — they're not testing whether you can memorize algorithms, they're testing whether you can ship real features quickly with AI as a collaborator. The skill they want is judgment: knowing when to trust the AI and when to override it.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Tech Screen 1]
+  C --> D[Tech Screen 2]
+  D --> E[Onsite Project]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     

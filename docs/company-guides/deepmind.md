@@ -14,6 +14,15 @@ DeepMind, a subsidiary of Alphabet, is one of the world's premier AI research la
 ???+ eli5 "🧸 Explain Like I'm 5"
     DeepMind is like a university research lab with almost unlimited compute. They built AlphaFold, which solved how proteins fold — a 50-year-old science problem. Their interviews treat you like a PhD candidate: they want original thinking, deep understanding of your research area, and the ability to explain why your work matters beyond the benchmark. Passion for fundamental science is weighed as heavily as coding ability.
 
+```mermaid
+flowchart LR
+  A[Application] --> B[Recruiter Screen]
+  B --> C[Technical Phone]
+  C --> D[Research Presentation]
+  D --> E[Onsite]
+  E --> F[Offer]
+```
+
 === "Phone Screen"
     ## Interview Process
     
