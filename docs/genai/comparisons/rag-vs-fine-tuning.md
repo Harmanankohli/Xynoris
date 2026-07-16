@@ -259,3 +259,13 @@ print(prepare_fine_tuning_data(data))
     "explanation": "Long-context models can process entire document collections in a single prompt, reducing the need for separate retrieval — though cost and latency trade-offs remain."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="rag-vs-fine-tuning" data-cards='[
+  {"front": "What is the rule of thumb for choosing RAG versus fine-tuning?", "back": "RAG for knowledge, fine-tuning for behavior. RAG retrieves external information at inference time. Fine-tuning modifies the model weights to change behavior and output style."},
+  {"front": "When should you use RAG over fine-tuning?", "back": "When knowledge changes frequently, you need source citations, you have a large knowledge base, or you want to reduce hallucination by grounding responses in retrieved evidence."},
+  {"front": "When should you use fine-tuning over RAG?", "back": "When you need a specific output style, domain-specific reasoning, latency is critical, or you need deep behavior changes in how the model thinks and formats responses."},
+  {"front": "When should you combine both RAG and fine-tuning?", "back": "When you need both behavior customization and up-to-date knowledge. Examples: fine-tuned customer support agent with RAG for product docs, or fine-tuned legal model with RAG for case law."},
+  {"front": "What is the main risk of fine-tuning without RAG?", "back": "Knowledge becomes stale and the model may hallucinate without retrieved evidence to ground responses. Fine-tuned models have a static knowledge cutoff date."},
+  {"front": "What emerging alternative reduces the need for RAG?", "back": "Long-context models with million-token context windows that can fit entire knowledge bases in a single prompt, though cost and latency trade-offs remain."},
+  {"front": "What is the cost crossover consideration between approaches?", "back": "RAG has lower setup cost but higher per-query cost due to retrieval. Fine-tuning has higher setup cost but lower per-query cost. Many production systems find the combined approach optimal."}
+]'></div>

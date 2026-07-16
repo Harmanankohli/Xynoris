@@ -179,3 +179,13 @@ def route_query(query: str) -> str:
     "explanation": "Apache 2.0 is the most permissive license — it allows commercial use, fine-tuning, and redistribution with minimal restrictions."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="open-vs-closed-models" data-cards='[
+  {"front": "What are the three tiers of the model openness spectrum?", "back": "Fully closed APIs like GPT-4 and Claude, weights-available models like Llama and Mistral, and fully open models with training data, code, and weights all released."},
+  {"front": "At what query volume does self-hosting become cheaper than APIs?", "back": "Approximately 100,000 queries per month for a 70B model versus GPT-4 API. Below that, APIs are cheaper. Above that, self-hosting wins on cost."},
+  {"front": "What are the main advantages of closed-source APIs?", "back": "Zero ops burden, best-in-class performance, instant deployment in minutes, and provider-managed reliability with 99.9 percent uptime SLAs."},
+  {"front": "What are the main advantages of self-hosted open-weight models?", "back": "Data privacy, full customization including fine-tuning, cost control at scale, no vendor lock-in, and full latency control without relying on provider SLAs."},
+  {"front": "When is a hybrid architecture routing between models useful?", "back": "When query complexity varies. Route simple queries to cheap small models and complex queries to expensive large models, optimizing the cost-quality trade-off across the traffic mix."},
+  {"front": "What is the main risk of self-hosting open-source models?", "back": "Significant operational burden: GPU management, scaling, monitoring, reliability engineering, and infrastructure costs even when GPUs are idle."},
+  {"front": "Which model license allows the most freedom for commercial use?", "back": "Apache 2.0, used by Mistral and Qwen, allows commercial use, fine-tuning, and redistribution with minimal restrictions. Meta Llama license has specific conditions."}
+]'></div>
