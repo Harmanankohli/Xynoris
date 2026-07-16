@@ -6,6 +6,18 @@ tags:
   - "difficulty: beginner"
 last_reviewed: 2026-07
 ---
+## Plan Timeline
+
+```mermaid
+timeline
+    title 12-Week Relaxed Plan
+    Weeks 1-3 : ML Fundamentals : Evaluation
+    Weeks 4-5 : Deep Learning : Training Practices
+    Weeks 6-8 : NLP : GenAI : LLMs
+    Weeks 9-10 : System Design : Production ML
+    Weeks 11-12 : Coding : Mock Interviews : Review
+```
+
 # 12-Week Relaxed Study Plan
 
 For candidates who want to build from fundamentals, have limited daily study time, or prefer a deeper learning pace. Week-by-week structure with extra time for reading papers, building projects, and reinforcing concepts.

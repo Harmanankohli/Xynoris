@@ -20,6 +20,37 @@ Use this to focus your preparation — do not try to study everything equally. T
 
 ## Track Overview
 
+```mermaid
+mindmap
+  root(("ML Role Tracks"))
+    ML Engineer
+      Product ML
+      FAANG & Big Tech
+      System Design
+      Coding
+      ML Fundamentals
+    Applied Scientist
+      DS-ML
+      Amazon, Microsoft
+      Math
+      Experimentation
+      Causal Inference
+    Research Engineer
+      Frontier Labs
+      OpenAI, Anthropic
+      ML Research Depth
+      Reasoning
+      From-scratch Coding
+    AI Engineer
+      Startups, GenAI
+      Agents
+      RAG
+      Evals
+      Production Patterns
+```
+
+## Track Overview
+
 | Track | Typical Title | Primary Employers | Interview Weight |
 |-------|---------------|-------------------|-----------------|
 | ML Engineer (Product ML) | ML Engineer, Software Engineer (ML) | FAANG, large tech | System design, coding, ML fundamentals |

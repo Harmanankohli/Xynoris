@@ -6,6 +6,17 @@ tags:
   - "difficulty: beginner"
 last_reviewed: 2026-07
 ---
+## Plan Timeline
+
+```mermaid
+timeline
+    title 8-Week Standard Plan
+    Weeks 1-2 : ML Fundamentals : Evaluation & Features
+    Weeks 3-4 : Deep Learning : Transformers
+    Weeks 5-6 : GenAI : System Design
+    Weeks 7-8 : Coding : Mock Interviews : Behavioral
+```
+
 # 8-Week Standard Study Plan
 
 The recommended plan for most candidates. Week-by-week structure with daily breakdowns, allowing time for deeper study, more practice problems, and spaced repetition.

@@ -6,6 +6,17 @@ tags:
   - "difficulty: intermediate"
 last_reviewed: 2026-07
 ---
+## Plan Timeline
+
+```mermaid
+timeline
+    title 4-Week Intensive Plan
+    Week 1 : ML Fundamentals : Coding Foundations
+    Week 2 : Deep Learning : NLP & Transformers
+    Week 3 : System Design : GenAI & Production
+    Week 4 : Mock Interviews : Company Prep : Review
+```
+
 # 4-Week Intensive Study Plan
 
 A day-by-day schedule for candidates with interviews in under a month. This plan assumes some prior ML exposure — if you are starting from scratch, consider the [8-week plan](8-week-plan.md) instead.

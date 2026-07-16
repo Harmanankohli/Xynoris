@@ -9,6 +9,20 @@ last_reviewed: 2026-07
 
 Structured preparation schedules for ML/AI/GenAI interviews at top tech companies. Each plan covers the same core material — theory, coding, system design, and behavioral prep — but at different intensities.
 
+## Plan Decision Flow
+
+```mermaid
+flowchart LR
+    Time["How much time?"]
+    Month["< 1 month"] --> Intensive["4-Week<br/>5-6h/day"]
+    TwoMonths["1-2 months"] --> Standard["8-Week<br/>3-4h/day"]
+    ThreeMonths["2-3 months"] --> Relaxed["12-Week<br/>2-3h/day"]
+    Intensive --> Role["Consider Role Tracks"]
+    Standard --> Role
+    Relaxed --> Role
+    Role --> Company["Company-Specific Prep"]
+```
+
 ## Which Plan Is Right for You?
 
 | | [4-Week Intensive](4-week-plan.md) | [8-Week Standard](8-week-plan.md) | [12-Week Relaxed](12-week-plan.md) |

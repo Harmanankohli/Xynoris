@@ -9,6 +9,27 @@ last_reviewed: 2026-07
 
 # Company-Specific Study Paths
 
+## Company Focus Map
+
+```mermaid
+flowchart TB
+    subgraph MAANG["Product ML"]
+        Meta["Meta<br/>ML System Design"]
+        Apple["Apple<br/>Product Sense"]
+        Amazon["Amazon<br/>System Design"]
+        Netflix["Netflix<br/>ML Engineering"]
+    end
+    subgraph Research["Research Labs"]
+        Google["Google<br/>Coding + System Design"]
+        OpenAI["OpenAI<br/>Research Depth"]
+        Anthropic["Anthropic<br/>Safety + RL"]
+    end
+    subgraph Startup["Startup / AI"]
+        StartupRole["Startup AI<br/>Practical GenAI"]
+        AIEng["AI Engineer<br/>RAG + Agents"]
+    end
+```
+
 ## TL;DR
 
 These study paths sequence the most relevant Xynoris content for a specific company's interview loop. Unlike time-based plans (4/8/12-week) that cover everything broadly, company-specific paths focus on what *that company* actually asks. Unlike company guides (which describe the interview process), these paths tell you **what to study and in what order**.
