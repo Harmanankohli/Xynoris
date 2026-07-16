@@ -21,145 +21,68 @@ Think of taking notes in a lecture. You don't transcribe the professor's every w
 
 Good compaction is good note-taking. It preserves what matters, discards what doesn't, and structures the output so you can use it later. Bad compaction — or no compaction — is handing the model a raw lecture transcript every time you ask a question. Most of it is noise.
 
-## When to Summarize vs. Preserve Verbatim
+=== "Preserve vs. Summarize"
 
-```mermaid
-graph TD
-    A["Content to compact"] --> B{Is it a decision, ID, path, or preference?}
-    B -->|Yes| C["Preserve verbatim<br/>(exact string required)"]
-    B -->|No| D{Is it a successful task outcome or error trace?}
-    D -->|Yes| E["Summarize with key result<br/>Preserve error code verbatim"]
-    D -->|No| F{Is it reasoning context or meta-discussion?}
-    F -->|Reasoning| G["Summarize: conclusion + rationale"]
-    F -->|Meta| H["Discard<br/>(pleasantries, confirmations)"]
-```
+    **Decision framework** for what to keep verbatim, summarize, or discard
 
-**Preserve verbatim** when the exact value matters:
+    ```mermaid
+    graph TD
+        A["Content to compact"] --> B{Decision, ID, path, preference?}
+        B -->|Yes| C["Preserve verbatim"]
+        B -->|No| D{Task outcome or error?}
+        D -->|Yes| E["Summarize with key result"]
+        D -->|No| F{Reasoning or meta?}
+        F -->|Reasoning| G["Summarize: conclusion"]
+        F -->|Meta| H["Discard"]
+    ```
 
-- File paths, URLs, IDs, version numbers
-- User preferences ("I prefer dark mode")
-- Decisions with rationale ("use PostgreSQL for the write-heavy workload")
-- Error messages and stack traces
-- Configuration values
+    **Preserve verbatim:** File paths, URLs, IDs, version numbers, user preferences, decisions with rationale, error messages, config values
 
-**Summarize** when the gist matters but the exact words don't:
+    **Summarize:** Task outcomes, reasoning chains, conversation arcs
 
-- Successful task outcomes ("User's login issue resolved — was a Redis connection timeout")
-- Reasoning chains ("Debugged by checking logs → found connection error → restarted service")
-- Conversation arcs ("User asked about pricing, then deployment, then security")
+    **Discard:** Pleasantries, acknowledgments, redundant explanations
 
-**Discard** when it adds no signal:
+    **Recency vs. Importance:** $S(c) = w_r \cdot R(c) + w_i \cdot I(c) + w_t \cdot T(c)$
 
-- Pleasantries ("Thanks!", "Sure, no problem", "Let me know if you need anything else")
-- Acknowledgments ("Got it", "I understand", "OK")
-- Redundant explanations (the same concept explained twice)
+=== "Structured Scratchpads"
 
-### Recency vs. Importance Weighting
+    **A structured note section** — compact, formatted task state that replaces verbose conversation history
 
-Not all old content is worthless and not all recent content is valuable. A ten-turn-old user preference ("I use React with TypeScript") is more valuable than a recent acknowledgment ("OK").
+    ```text
+    Task: Debug database connection failure
+    Status: IN_PROGRESS
+    Steps taken:
+      - Checked connection string (valid)
+      - Checked firewall rules (port 5432 blocked)
+      - Submitted firewall change (ticket #4421)
+    Key files: /etc/postgresql/pg_hba.conf
+    Decisions:
+      - Do not switch to Redis fallback yet
+    ```
 
-The compaction score for any piece of content combines:
+    Scratchpads externalize the agent's working memory. Compaction preserves the current scratchpad + only the most recent turns.
 
-$$S(c) = w_r \cdot R(c) + w_i \cdot I(c) + w_t \cdot T(c)$$
-<!-- eli5-skip: weighting formula, not a standalone equation -->
+=== "Durable Memory"
 
-where $R(c)$ is recency (decayed by turn distance), $I(c)$ is importance (0–1, assigned by LLM at write time or heuristically), and $T(c)$ is type weight (verbatim-preserved types score higher than summarizable types). The weights $w_r$, $w_i$, and $w_t$ sum to 1 and are tuned per use case.
+    **Session summarization** (ephemeral, keeps current conversation within budget) vs **durable memory writes** (permanent, persists across sessions)
 
-Read this as: compaction is a scoring problem. Every piece of content gets a score based on how recent it is, how important the LLM judged it, and what type of content it is. Low-scoring content gets summarized or dropped first.
+    | Operation | When | Storage |
+    |-----------|------|---------|
+    | Session summarization | Every N turns or budget exceeded | In-context |
+    | Durable memory write | Session end or important fact found | Vector store, KG, KVS |
 
-### Structured Scratchpads
+    **Heuristic:** Write only when LLM assigns importance > 0.7 or a new fact contradicts a stored fact.
 
-A scratchpad is a structured note section within the context that the agent writes to as it works. It is not natural language history — it is a compact, formatted record of task state.
+=== "When to Choose"
 
-```text
-Task: Debug database connection failure
-Status: IN_PROGRESS
-Steps taken:
-  - Checked connection string (valid)
-  - Checked firewall rules (port 5432 blocked)
-  - Submitted firewall change request (ticket #4421)
-Next: Verify after firewall change propagates
-Key files: /etc/postgresql/pg_hba.conf, docker-compose.yml
-Decisions:
-  - Do not switch to Redis fallback until firewall change verified
-```
+    **Conversational RAG** — compaction provides retriever with compact summary of discussed content, preventing redundant fetches and disambiguating follow-up queries.
 
-Scratchpads externalize the agent's working memory. Instead of keeping all this in conversation history, the agent maintains a structured document that it updates with each turn. Compaction preserves the current scratchpad and only the most recent turns of conversation.
-
-## Session Summarization vs. Durable Memory Writes
-
-Two different operations that are often confused:
-
-| Operation | When | What It Produces | Storage |
-|-----------|------|-----------------|---------|
-| **Session summarization** | Every N turns, or when budget is exceeded | Condensed history for current context | In-context (replaces raw history) |
-| **Durable memory write** | End of session, or when important fact is discovered | Externalized fact/knowledge for future sessions | Vector store, knowledge graph, or key-value store |
-
-Session compaction is ephemeral — it exists to keep the current conversation within budget. Durable memory writes are permanent — they persist insights across sessions.
-
-```python
-@dataclass
-class MemoryEntry:
-    content: str
-    entry_type: str  # "fact", "preference", "decision", "error_pattern"
-    importance: float
-    sources: list[str]  # session IDs, turn numbers
-
-class MemoryStore:
-    def __init__(self):
-        self.entries: list[MemoryEntry] = []
-
-    def write(self, content: str, entry_type: str, importance: float, sources: list[str]):
-        self.entries.append(MemoryEntry(content, entry_type, importance, sources))
-
-    def search(self, query: str, top_k: int = 5) -> list[MemoryEntry]:
-        scored = []
-        for entry in self.entries:
-            keywords = query.lower().split()
-            matches = sum(1 for k in keywords if k in entry.content.lower())
-            score = matches / len(keywords) if keywords else 0
-            score = score * 0.7 + entry.importance * 0.3
-            scored.append((entry, score))
-        scored.sort(key=lambda x: -x[1])
-        return [e for e, _ in scored[:top_k]]
-
-    def read_relevant(self, query: str) -> str:
-        results = self.search(query)
-        if not results:
-            return ""
-        return "\n".join(f"[{e.entry_type}] {e.content}" for e in results)
-```
-
-Durable writes should not happen on every turn. A common heuristic: only write when the LLM assigns importance > 0.7 on a 0–1 scale, or when a new fact directly contradicts a stored fact (indicating an update).
-
-## Multi-Turn RAG Interaction
-
-Standard RAG retrieves documents once per query, ignoring conversation history. Conversational RAG (context-aware retrieval) uses the conversation state to refine retrieval.
-
-The compaction layer contributes to retrieval quality by providing the retriever with a compact summary of what has already been discussed. This prevents the retriever from fetching documents the agent already has, and helps it disambiguate follow-up queries.
-
-```python
-class ConversationalRAG:
-    def __init__(self, retriever, memory_store):
-        self.retriever = retriever
-        self.memory = memory_store
-
-    def retrieve(self, query: str, conversation_summary: str) -> list[str]:
-        # Expand query with conversation context
-        augmented_query = f"{conversation_summary}\nCurrent question: {query}"
-        docs = self.retriever.retrieve(augmented_query, k=3)
-
-        # Filter out docs already referenced in memory
-        known = set()
-        for entry in self.memory.search(query):
-            for source in entry.sources:
-                known.add(source)
-
-        return [d for d in docs if d.id not in known][:3]
-```
-
-- **[Conversational RAG](../rag/conversational-rag.md)**: Deeper treatment of context-aware retrieval strategies.
-- **[Memory Architectures](../agentic-systems/memory-architectures.md)**: The storage backends that compaction writes to.
+    | Scenario | Recommended |
+    |----------|------------|
+    | Short conversations | Sliding window, no compaction needed |
+    | Medium-length, simple | Summarize + discard strategy |
+    | Long, high-stakes | Scratchpad + durable memory writes |
+    | Multi-turn RAG | Conversational RAG + compaction |
 
 ## Code: Compaction Routine
 

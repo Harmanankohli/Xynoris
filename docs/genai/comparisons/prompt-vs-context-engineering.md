@@ -50,7 +50,7 @@ graph TD
     L -->|No| M["All of the above iteratively"]
 ```
 
-## Comparison Table
+=== "Prompt Engineering"
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Scope","Prompt Engineering":"Single message (system prompt + user prompt)","Context Engineering":"Entire input stream per call"},
@@ -65,34 +65,52 @@ graph TD
   {"Dimension":"Primary artifact","Prompt Engineering":"The prompt string","Context Engineering":"The harness (code that assembles context)"}
 ]'></div>
 
-## When Prompt Engineering Wins
+    **Use when:**
+    - Output format is wrong — format instruction fixes in one try
+    - Tone or style is off — role assignment adjusts tone
+    - Model misses the pattern — few-shot examples clarify
+    - Reasoning quality is low — chain-of-thought improves accuracy
+    - Rapid prototyping — tune prompt before investing in harness infrastructure
 
-Prompt-level fixes are faster, cheaper, and sufficient for many problems. Reach for prompt engineering first in these scenarios:
+=== "Context Engineering"
 
-- **Output format is wrong.** The model returns bullet points when you need JSON. A format instruction in the system prompt fixes it in one try.
-- **Tone or style is off.** The model sounds robotic. A role assignment ("You are a friendly customer support agent") adjusts tone.
-- **The model misses the pattern.** A few-shot example clarifies the expected input-output mapping.
-- **Reasoning quality is low.** Chain-of-thought prompting elicits step-by-step reasoning that improves factual accuracy.
+    **Scope:** Entire input stream per call
+    **What it manages:** Token budget, tool definitions, history, retrieval, memory
+    **Failure modes:** State degradation, budget overflow, context rot, tool chaos
+    **Token impact:** 8K–32K+ tokens
+    **Observability:** Trace every context component per call
+    **Compounds across turns:** Yes — degrades with every turn
+    **Automation:** Programmable (assemblers, compactors, eviction policies)
+    **Primary artifact:** The harness (code that assembles context)
 
-Prompt engineering is also the right tool for rapid prototyping. Tune the prompt before investing in harness infrastructure. A well-crafted prompt with minimal context overhead is the ideal starting point.
+    **Use when:**
+    - Quality degrades over turns — compaction and eviction fix context rot
+    - Token budget exceeded — only context budgeting can reallocate
+    - Wrong tools called — better tool definitions, not better prompts
+    - State contradicts itself — deduplication and conflict resolution
+    - Scale demands automation — automated context assembler
 
-## When Context Engineering Wins
+=== "When to Choose"
 
-Context-level fixes are necessary when the problem is systemic — tied to state, budget, or the multi-turn nature of the interaction.
+    **Verdict:** Prompt engineering and context engineering are complementary, not competing. Prompt engineering builds the foundation — a well-phrased instruction. Context engineering builds the structure — the budget, state, tools, and memory.
 
-- **Quality degrades over turns.** The agent performs well at turn 3 but poorly at turn 15. No prompt rewrite will fix context rot. Compaction and eviction will.
-- **Token budget is exceeded.** Truncation silently loses content. Prompt engineering cannot recover tokens — only context budgeting can reallocate them.
-- **Wrong tools are called.** The model calls `delete_user` when it should call `deactivate_user`. The fix is better tool definitions, not a better prompt.
-- **State contradicts itself.** The model says the user prefers dark mode and light mode in the same response. The prompt didn't cause the contradiction — context does. Deduplication and conflict resolution in the harness fix it.
-- **Scale demands automation.** Thousands of prompts running against diverse contexts cannot be hand-tuned. An automated context assembler with per-component budgets is the only viable approach.
+    **Decision flowchart:**
 
-## Verdict
+    ```mermaid
+    graph TD
+        A[Agent producing bad output?] --> B{Output wrong in style/format/tone?}
+        B -->|Yes| C[Try prompt engineering first]
+        C --> D{Output fixed?}
+        D -->|Yes| E[Done]
+        D -->|No| F{Context issues?}
+        B -->|No| F
+        F -->|Budget exceeded| G[Context budgeting]
+        F -->|Quality degrades over turns| H[Context rot + compaction]
+        F -->|Wrong tools used| I[Harness engineering]
+        F -->|State lost| J[Memory architecture]
+    ```
 
-Prompt engineering and context engineering are complementary, not competing. Prompt engineering builds the foundation — a well-phrased instruction that the model understands. Context engineering builds the structure around it — the budget, the state, the tools, and the memory that make that instruction work across time and complexity.
-
-The progression in practice: start with prompt engineering. When you hit a ceiling — context bloat, multi-turn degradation, tool confusion — layer in context engineering. The best systems use both: a tightly written layered system prompt (prompt engineering) assembled by an automated context manager with budget enforcement and compaction (context engineering).
-
-## Interview Angle
+    **Progression:** Start with prompt engineering. When you hit a ceiling (context bloat, multi-turn degradation, tool confusion), layer in context engineering. Best systems use both.
 
 Interviewers ask comparison questions to test whether you understand the boundary between prompt-level and system-level failures. The wrong answer is "I'd just write a better prompt" for every problem.
 

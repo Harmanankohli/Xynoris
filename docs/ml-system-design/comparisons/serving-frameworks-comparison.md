@@ -17,7 +17,7 @@ Pick your serving framework based on your model type, not your favorite logo. **
 ???+ eli5 "🧸 Explain Like I'm 5"
     Model serving frameworks are the servers that run your trained model in production — accepting requests, running predictions, and returning results. They vary by which types of models they support, how well they batch requests, and how much optimization they apply automatically. vLLM is the go-to for large language models; Triton works across TensorFlow, PyTorch, and ONNX; Ray Serve handles complex pipelines with multiple models chained together.
 
-## Comparison Table
+=== "LLM-Optimized (vLLM, TGI)"
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Framework support","TF Serving":"TensorFlow only","Triton":"TF, PyTorch, ONNX, TensorRT","vLLM":"Any HF model","TGI":"HuggingFace models","Ray Serve":"Any Python model"},
@@ -30,31 +30,47 @@ Pick your serving framework based on your model type, not your favorite logo. **
   {"Dimension":"Best for","TF Serving":"TF models in production","Triton":"Multi-framework, max perf","vLLM":"LLM serving","TGI":"HuggingFace models","Ray Serve":"Complex pipelines"}
 ]'></div>
 
-## Decision Flowchart
+    **Key LLM optimizations:**
+    - **PagedAttention** (vLLM): Dynamically allocates KV-cache in pages, reducing memory waste by 60–80%
+    - **Continuous batching** (both): New requests join batch mid-generation, maximizing GPU utilization
+    - **Quantization:** INT8/INT4 for reduced memory and latency
+    - **Speculative decoding:** Small model drafts, large model verifies
 
-```mermaid
-graph TD
-    A[What are you serving?] --> B{Model framework?}
-    B -->|TensorFlow| C[TensorFlow Serving]
-    B -->|PyTorch/ONNX| D{Serving LLMs?}
-    B -->|HuggingFace| E{Serving LLMs?}
-    D -->|Yes| F[vLLM]
-    D -->|No| G[Triton]
-    E -->|Yes| H[TGI or vLLM]
-    E -->|No| I[TGI]
-    B -->|Multiple models/complex DAG| J[Ray Serve]
-```
+=== "General-Purpose (Triton, TF Serving, Ray Serve)"
 
-## LLM-Specific Considerations
+    **Triton:** TF, PyTorch, ONNX, TensorRT — multi-framework, model ensemble, lowest latency via TensorRT, highest throughput, complex setup
+    **TF Serving:** TensorFlow only — basic GPU optimization, medium ease of use
+    **Ray Serve:** Any Python model — complex multi-model DAGs, medium latency/throughput
 
-For LLM serving, the key differentiators are:
+    **Use when:**
+    - Serving non-LLM models (vision, NLP) across frameworks → Triton
+    - Complex multi-model pipelines → Ray Serve
+    - Pure TensorFlow deployment → TF Serving
 
-- **PagedAttention** (vLLM): Dynamically allocates KV-cache memory, reducing memory waste by 60–80%
-- **Continuous batching** (vLLM, TGI): New requests join the batch mid-generation, maximizing GPU utilization
-- **Quantization support**: INT8/INT4 for reducing memory and latency
-- **Speculative decoding**: Use a small model to draft, large model to verify
+=== "When to Choose"
 
-## Interview Angle
+    **Decision flowchart:**
+
+    ```mermaid
+    graph TD
+        A[What are you serving?] --> B{Model framework?}
+        B -->|TensorFlow| C[TF Serving]
+        B -->|PyTorch/ONNX| D{Serving LLMs?}
+        B -->|HuggingFace| E{Serving LLMs?}
+        D -->|Yes| F[vLLM]
+        D -->|No| G[Triton]
+        E -->|Yes| H[TGI or vLLM]
+        E -->|No| I[TGI]
+        B -->|Multiple models/DAG| J[Ray Serve]
+    ```
+
+    | Scenario | Recommended |
+    |----------|------------|
+    | LLM serving | vLLM |
+    | HuggingFace quick start | TGI |
+    | Multi-framework, max perf | Triton |
+    | Complex multi-model DAG | Ray Serve |
+    | TensorFlow-only shop | TF Serving |
 
 !!! info "What Interviewers Want to Hear"
     - You understand the trade-offs between frameworks

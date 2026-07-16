@@ -20,7 +20,7 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Boosting is like a committee of simple judges who each correct the last judge's mistakes — weak opinions stacked to make a strong one. Deep learning is like training one single expert from scratch on millions of examples until they're brilliant on their own. For a neat spreadsheet of numbers (tabular data), the committee usually wins because it needs less data. For a photo or a paragraph, the single expert wins because they can understand structure that a committee misses.
 
-## Comparison Table
+=== "Boosting"
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Data type","Boosting":"Tabular (structured)","Deep Learning":"Unstructured (images, text, audio)"},
@@ -32,39 +32,54 @@ last_reviewed: 2026-07
   {"Dimension":"When it wins","Boosting":"Tabular, small-medium data, interpretability needed","Deep Learning":"Unstructured, large data, end-to-end learning"}
 ]'></div>
 
-## Decision Flowchart
+    **Why XGBoost/LightGBM still beat neural nets on tabular data:**
+    1. **Inductive bias:** Trees naturally handle mixed feature types without preprocessing
+    2. **Robustness:** Trees are invariant to feature scaling and monotonic transformations
+    3. **Interactions:** Trees capture feature interactions naturally through splits
+    4. **Regularization:** Boosting's sequential nature provides implicit regularization
 
-```mermaid
-graph TD
-    A[What data do you have?] --> B{Data type?}
-    B -->|Tabular / structured| C{Dataset size?}
-    B -->|Images / text / audio| D[Deep Learning]
-    B -->|Mixed| E[Hybrid approach]
-    C -->|<1M rows| F[Boosting]
-    C -->|>1M rows| G{Need interpretability?}
-    G -->|Yes| F
-    G -->|No| H[Try both, compare]
-```
+    **Key research:** Grinsztajn et al. (2022) showed neural nets struggle with irregular optimization landscapes and sensitivity to uninformative features on tabular data.
 
-## The Tabular Data Debate
+=== "Deep Learning"
 
-Why XGBoost/LightGBM still beat neural nets on tabular data:
+    **Data:** Unstructured (images, text, audio)
+    **Sample efficiency:** Low — typically needs 10K+ rows
+    **Interpretability:** Low — black box
+    **Training cost:** High — hours/days on GPU
+    **Inference latency:** Variable — depends on architecture
+    **Feature engineering:** Automatic — learned from raw data
 
-1. **Inductive bias:** Trees naturally handle mixed feature types (categorical, numerical, missing values) without preprocessing
-2. **Robustness:** Trees are invariant to feature scaling and monotonic transformations
-3. **Interactions:** Trees capture feature interactions naturally through splits
-4. **Regularization:** Boosting's sequential nature provides implicit regularization
+    **When deep learning wins on tabular:**
+    - **Very large datasets** (>1M rows): Neural nets learn more complex patterns
+    - **Multi-modal inputs:** Text + tabular + images in the same model
+    - **End-to-end learning:** When raw features need representation learning
+    - **Sequential tabular data:** User behavior sequences, time-series with rich features
 
-**Key research:** Grinsztajn et al. (2022) — "Why do tree-based models still outperform deep learning on tabular data?" — showed that neural nets struggle with irregular optimization landscapes and sensitivity to uninformative features.
+=== "When to Choose"
 
-## When Deep Learning Wins on Tabular
+    ```mermaid
+    graph TD
+        A[What data do you have?] --> B{Data type?}
+        B -->|Tabular / structured| C{Dataset size?}
+        B -->|Images / text / audio| D[Deep Learning]
+        B -->|Mixed| E[Hybrid approach]
+        C -->|<1M rows| F[Boosting]
+        C -->|>1M rows| G{Need interpretability?}
+        G -->|Yes| F
+        G -->|No| H[Try both, compare]
+    ```
 
-- **Very large datasets** (>1M rows): Neural nets can learn more complex patterns with enough data
-- **Multi-modal inputs:** Text + tabular + images in the same model
-- **End-to-end learning:** When raw features need representation learning
-- **Sequential tabular data:** User behavior sequences, time-series with rich features
+    **Hybrid approach:** Neural network embeddings as features for boosting
 
-## Hybrid Approaches
+    ```python
+    embedding_model = train_embedding_network(X_text, y)
+    embeddings = embedding_model.get_embeddings(X_text)
+    X_hybrid = np.concatenate([X_tabular, embeddings], axis=1)
+    model = xgb.XGBClassifier()
+    model.fit(X_hybrid, y)
+    ```
+
+## Interview Angle
 
 ```python
 # Neural network embeddings as features for boosting

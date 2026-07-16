@@ -19,14 +19,20 @@ Don't reach for a feature store until training-serving skew actually hurts you. 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A feature store is a shared database of pre-computed ML input variables — "how many purchases did this user make in the last 7 days?" — so every model team uses the same number instead of computing it differently. Without one, Team A and Team B compute the same feature slightly differently and the model trained on one version behaves unexpectedly in production using the other. Feast, Tecton, and Redis+SQL are common choices depending on your scale.
 
-## What a Feature Store Solves
+=== "Build (Redis + SQL)"
 
-1. **Training-serving skew:** Features computed differently in batch training vs. real-time serving
-2. **Feature reuse:** Same features shared across multiple models
-3. **Point-in-time correctness:** Preventing label leakage when computing historical features
-4. **Feature discovery:** Finding and trusting features across teams
+    **Best for:** < 50 features, single team, batch only
+    **Architecture:** Self-hosted with Redis (online) + PostgreSQL/BigQuery (offline)
+    **Cost:** Infrastructure only — no licensing
+    **Setup complexity:** Moderate — needs infra expertise
+    **Real-time features:** Manual — via Redis updates
+    **Point-in-time correctness:** Manual — must implement yourself
 
-## Comparison Table
+    **Use when:**
+    - Fewer than 50 features
+    - Single model or team
+    - Batch features only (no real-time)
+    - You have infrastructure expertise
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Architecture","Feast":"Open-source, self-hosted","Tecton":"Managed platform","Vertex AI FS":"GCP managed","SageMaker FS":"AWS managed","Hopsworks":"Open-source + managed"},
@@ -38,37 +44,40 @@ Don't reach for a feature store until training-serving skew actually hurts you. 
   {"Dimension":"Best for","Feast":"Vendor-neutral, custom","Tecton":"Production-grade, managed","Vertex AI FS":"GCP shops","SageMaker FS":"AWS shops","Hopsworks":"Full-featured open-source"}
 ]'></div>
 
-## Decision Flowchart
+    **Options:** Feast (open-source), Tecton (managed), Vertex AI FS (GCP), SageMaker FS (AWS), Hopsworks
+    **Architecture:** Managed or self-hosted with dedicated online/offline stores
+    **Cost:** Usage-based or licensing
+    **Setup complexity:** Low to moderate
+    **Real-time features:** Native (Tecton, Hopsworks) or via streaming connector (Feast)
+    **Point-in-time correctness:** Built-in
 
-```mermaid
-graph TD
-    A[Need a feature store?] --> B{Cloud locked?}
-    B -->|GCP| C[Vertex AI Feature Store]
-    B -->|AWS| D[SageMaker Feature Store]
-    B -->|No| E{Budget for managed?}
-    E -->|Yes| F[Tecton]
-    E -->|No, self-host| G{Need real-time features?}
-    G -->|Yes| H[Feast + Redis]
-    G -->|No| I[Feast + file/BigQuery]
-```
+    **Use when:**
+    - 50+ features shared across models
+    - Multiple teams creating features
+    - Real-time features required
+    - Point-in-time correctness critical
 
-## Build vs. Buy
+=== "When to Choose"
 
-**Simple Redis + SQL setup is enough when:**
+    **Decision flowchart:**
 
-- < 50 features
-- Single model or team
-- Batch features only (no real-time)
-- You have infrastructure expertise
+    ```mermaid
+    graph TD
+        A[Need feature store?] --> B{Cloud locked?}
+        B -->|GCP| C[Vertex AI FS]
+        B -->|AWS| D[SageMaker FS]
+        B -->|No| E{Budget for managed?}
+        E -->|Yes| F[Tecton]
+        E -->|No| G{Need real-time?}
+        G -->|Yes| H[Feast + Redis]
+        G -->|No| I[Feast + file/BigQuery]
+    ```
 
-**You need a dedicated feature store when:**
-
-- 50+ features shared across models
-- Multiple teams creating features
-- Real-time features required
-- Point-in-time correctness is critical
-
-## Interview Angle
+    **What a feature store solves:**
+    1. Training-serving skew — consistent features between batch training and real-time serving
+    2. Feature reuse — same features shared across models
+    3. Point-in-time correctness — preventing label leakage
+    4. Feature discovery — finding and trusting features across teams
 
 !!! info "What Interviewers Want to Hear"
     - You understand what a feature store solves (training-serving skew, reuse, point-in-time correctness)

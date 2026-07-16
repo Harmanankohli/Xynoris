@@ -26,7 +26,7 @@ Continual learning is like running a hundred marathons back to back, and you nee
 
 **The key question**: Do you need to keep doing the old task after learning the new one? Yes → continual learning. No → transfer learning.
 
-## Comparison Table
+=== "Transfer Learning"
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Goal","Transfer Learning":"Maximize performance on a single target task by reusing knowledge from a source task","Continual Learning":"Maintain performance across a sequence of tasks without forgetting"},
@@ -43,99 +43,53 @@ Continual learning is like running a hundred marathons back to back, and you nee
   {"Dimension":"Research maturity","Transfer Learning":"Mature \u2014 well-understood, standard practice","Continual Learning":"Active \u2014 open problems in theory, scalability, and LLM applications"}
 ]'></div>
 
-## When to Use Each
+    **Use when:**
+    - You have one specific target task and a pre-trained model from a similar domain
+    - You don't need the model to retain source task performance
+    - You have all your data up front (batch setting)
+    - Your target dataset is small and the source domain is similar
 
-### Use Transfer Learning When:
+=== "Continual Learning"
 
-- You have **one specific target task** and a pre-trained model from a similar domain
-- You **don't need** the model to retain source task performance
-- You have **all your data up front** (batch setting)
-- You're building a **single-purpose model** (classifier, detector, translator)
-- Your target dataset is **small** and the source domain is similar
-- You have limited compute and want the most efficient path to a good model
+    **Goal:** Maintain performance across a sequence of tasks without forgetting
+    **Data availability:** Tasks arrive sequentially; old data may be unavailable
+    **Forgetting risk:** High — the whole problem is preventing forgetting
+    **Number of tasks:** $T$ (can be 10, 100, or more)
+    **Evaluation:** Average accuracy across all tasks, backward/forward transfer
+    **Compute cost:** $T$ training runs with increasing overhead
+    **Memory overhead:** Buffer (replay), Fisher matrix (EWC), or $T$ adapters (LoRA)
 
-### Use Continual Learning When:
+    **Use when:**
+    - Tasks arrive over time and you can't retrain from scratch each time
+    - The model needs to perform well on all tasks simultaneously
+    - Storing all historical data is too expensive or violates privacy
+    - You're deploying an AI agent that learns from ongoing interactions
 
-- Tasks arrive **over time** and you can't retrain from scratch each time
-- The model needs to perform well on **all tasks simultaneously**
-- Storing all historical data is **too expensive or violates privacy**
-- You're building a **multi-purpose model** that gets updated in production
-- You're fine-tuning an LLM and need to **retain general capabilities**
-- You're deploying an **AI agent** that learns from ongoing interactions
+=== "When to Choose"
 
-### The Hybrid Scenario (Most Common in Production)
+    **The LLM Convergence** — LLMs merge both into a single pipeline:
 
-Most real-world systems use both:
+    ```mermaid
+    flowchart LR
+        PT[Pre-training] --> SFT[SFT] --> RLHF[RLHF / DPO] --> Prod[Production]
+        Prod --> Update1[Domain Update]
+        Prod --> Update2[Capability Update: LoRA]
+    ```
 
-1. **Pre-train** on the internet → foundation model (transfer learning at scale)
-2. **Fine-tune** on your domain → domain model (transfer learning)
-3. **Deploy** and collect feedback → continually update (continual learning)
-4. **Add a new task** → fine-tune a LoRA adapter (both transfer and continual)
+    **Hybrid scenario (most common in production):**
+    1. Pre-train on the internet → foundation model (transfer)
+    2. Fine-tune on your domain (transfer)
+    3. Deploy and collect feedback → continually update (continual)
+    4. Add a new task → fine-tune a LoRA adapter (both)
 
-```python
-def choose_strategy(num_tasks, data_available, need_old_tasks=True):
-    if num_tasks == 2 and not need_old_tasks:
-        return "transfer_learning (fine-tune)"
-    elif num_tasks <= 5 and data_available:
-        return "continual_learning_with_replay"
-    elif num_tasks > 5 and not data_available:
-        return "continual_learning_with_lora"
-    else:
-        return "hybrid (pretrain + LoRA + replay)"
-```
+    | You want to... | Use this |
+    |---------------|----------|
+    | Adapt to one new domain | Fine-tuning or LoRA |
+    | Keep all previous domains working | Replay + LoRA + KL reg |
+    | Add a new skill to an existing model | LoRA adapter |
+    | Deploy an agent that learns preferences | External memory + LoRA |
 
-## The LLM Convergence
-
-LLMs are where transfer learning and continual learning merge into a single pipeline:
-
-```mermaid
-flowchart LR
-    PT[Pre-training<br/>Transfer from internet<br/>Massive data, general objective] --> SFT[SFT<br/>Transfer to instruction following<br/>Medium data, task-specific]
-    SFT --> RLHF[RLHF / DPO<br/>Continual adaptation<br/>Ongoing, preference-based]
-    RLHF --> Prod[Production]
-    Prod --> Update1[Domain Update<br/>Continual: new domain data<br/>+ replay + KL reg]
-    Prod --> Update2[Capability Update<br/>Transfer: LoRA adapter<br/>New task, frozen base]
-    Update1 --> Eval{Eval: Forgetting?}
-    Update2 --> Eval
-    Eval -->|Yes| Replay[Mix pre-training data<br/>Add KL regularization]
-    Eval -->|No| Deploy[Deploy]
-    Replay --> Prod
-```
-
-**Five key insights:**
-
-1. **Pre-training IS transfer learning.** The entire foundation model paradigm is a massive transfer learning operation — trillions of tokens transferred from the internet to a general-purpose model. The pre-training objective (next-token prediction) is designed to produce maximally transferable features.
-
-2. **Fine-tuning IS transfer learning (with forgetting risk).** Full fine-tuning on a new domain can destroy general capabilities. This is a transfer learning problem (adapt to a target task) with continual learning considerations (retain pre-training capabilities). The solution: use techniques from both fields — replay (continual) + discriminative LRs (transfer).
-
-3. **RLHF/DPO IS continual learning.** The model is updated based on human preferences. Each update risks forgetting (reward hacking, alignment degradation). Standard practice uses KL divergence from the reference model (a regularization-based continual learning technique) and data replay.
-
-4. **LoRA bridges both worlds.** A frozen base model (from transfer) + lightweight adapters (for each new task). This is both transfer learning (you transfer the base) and continual learning (you add adapters without forgetting). LoRA is the most practical unification of both fields.
-
-5. **The key decision question:** Do you need the model to retain its old capabilities? If yes → use continual learning techniques (replay, regularization, LoRA). If no → simple fine-tuning (transfer learning) is sufficient and cheaper.
-
-## When They Look the Same
-
-There are scenarios where the distinction blurs:
-
-- **Multi-task fine-tuning**: You train a model on 10 tasks simultaneously. This is multi-task learning (a form of transfer — all tasks are available at once). But if tasks arrive one at a time, it becomes continual learning.
-- **LoRA adapter stacking**: Adding a second LoRA adapter to a model that already has one. This looks like transfer (you're using the same base model) but it's actually continual learning (the first adapter must stay intact).
-- **Pre-train then fine-tune**: Pure transfer. But if you value the pre-trained capabilities (general knowledge, safety alignment), it becomes continual learning — you need to retain them.
-
-**The practical distinction**: If you're only evaluating on the new task, it's transfer learning. If you're evaluating on old + new tasks, it's continual learning. The evaluation reveals the true goal.
-
-## Which Technique to Use in Production
-
-| You want to... | This is... | Use this technique |
-|---------------|-----------|-------------------|
-| Adapt a model to one new domain | Transfer learning | Fine-tuning or LoRA |
-| Keep the model working on all previous domains | Continual learning | Replay + LoRA + KL regularization |
-| Launch a foundation model | Transfer learning | Pre-training + SFT |
-| Update a model based on user feedback | Continual learning | RLHF with KL penalty + replay |
-| Add a new skill to an existing model | Both | LoRA adapter (zero forgetting) |
-| Solve a task with 100 labeled examples | Transfer learning | Feature extraction from pre-trained model |
-| Deploy an agent that learns user preferences | Continual learning | External memory (Mem0) + LoRA |
-| Train on 100 tasks arriving over years | Continual learning | LoRA adapters + replay buffer |
+    **Decision:** If evaluating on only the new task → transfer learning. If evaluating on old + new tasks → continual learning.
 
 ## Interview Angle
 

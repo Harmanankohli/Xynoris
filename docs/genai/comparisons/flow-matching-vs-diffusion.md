@@ -27,7 +27,7 @@ Imagine you need to get from a noisy starting point to a clean target.
 
 The difference isn't just speed — it's philosophy. Diffusion embraces noise as a feature (it smooths the learning problem). Flow matching treats noise as something to eliminate by learning the underlying transport.
 
-## Side-by-Side Comparison
+=== "Diffusion"
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Training objective","Diffusion":"Predict noise \u03b5 added at timestep t","Flow Matching":"Predict velocity v from noise to data"},
@@ -48,93 +48,60 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
   {"Dimension":"Ecosystem maturity","Diffusion":"Very mature: SD 1.5/2/XL, LoRAs, ControlNet, IP-Adapter","Flow Matching":"Growing: SD3, Flux, Sora, animation frameworks"}
 ]'></div>
 
-### Training Objective Detail
+    **Loss:**
 
-**Diffusion loss**:
+    $$\mathcal{L}_{\text{diff}} = \mathbb{E}_{t, x_0, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon, t) \|^2 \right]$$
 
-$$\mathcal{L}_{\text{diff}} = \mathbb{E}_{t \sim \mathcal{U}[0,T], x_0, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon, t) \|^2 \right]$$
-<!-- eli5-skip: notation restatement -->
+    **Use when:**
+    - Need backward compatibility with existing SD ecosystem
+    - Stochastic diversity matters
+    - Limited hardware — 50-step DDIM is fast enough
+    - Have mature diffusion pipeline — switching costs outweigh gains
 
-**Flow matching loss**:
+=== "Flow Matching"
 
-$$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t \sim \mathcal{U}[0,1], x_0, x_1} \left[ \| (x_1 - x_0) - v_\theta((1 - t) x_0 + t x_1, t) \|^2 \right]$$
-<!-- eli5-skip: notation restatement -->
+    **Training objective:** Predict velocity $v$ from noise to data
+    **Forward process:** Deterministic interpolation $x_t = (1 - t)x_0 + t x_1$
+    **Path shape:** Straight — linear interpolation, rectified via reflow
+    **Sampling steps:** 1–4 (rectified)
+    **Stochasticity:** None — the process is an ODE
+    **Likelihood:** Exact log-likelihood via change-of-variables
+    **Training stability:** Better — target velocity has lower variance than noise
+    **Noise schedule:** Not needed — linear interpolation works
+    **Scaling:** Better — scales to 8B+ (Flux.1)
+    **Guidance:** CFG with $w = 2\text{–}4$
+    **Convergence speed:** 2–3× faster to same FID
+    **Ecosystem:** Growing — SD3, Flux, Sora
 
-Notice: diffusion requires precomputing $\bar{\alpha}_t$ (cumulative noise schedule); flow matching doesn't. Diffusion targets noise $\epsilon$ (unit Gaussian); flow matching targets velocity $x_1 - x_0$ (data-dependent).
+    **Loss:**
 
-### Sampling Procedure Detail
+    $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, x_0, x_1} \left[ \| (x_1 - x_0) - v_\theta((1 - t) x_0 + t x_1, t) \|^2 \right]$$
 
-**DDPM sampling** (for each step, $t = T$ down to 1):
+    **Use when:**
+    - Starting a new project — flow matching is the new default
+    - Speed critical — 1–4 steps vs 50+ (real-time apps, video)
+    - Video generation — deterministic paths maintain temporal consistency
+    - Scaling to large models — proven at 8B (Flux)
+    - Want simpler training — no noise schedule tuning
 
-$$x_{t-1} = \frac{1}{\sqrt{\alpha_t}} \left( x_t - \frac{1 - \alpha_t}{\sqrt{1 - \bar{\alpha}_t}} \epsilon_\theta(x_t, t) \right) + \sigma_t z$$
-<!-- eli5-skip: notation restatement -->
+=== "When to Choose"
 
-**Rectified flow sampling** (for each step, $i = 0$ to $n-1$):
+    **Decision matrix:**
 
-$$x_{t_{i+1}} = x_{t_i} + \Delta t \cdot v_\theta(x_{t_i}, t_i)$$
+    | Scenario | Recommended |
+    |---|---|
+    | New image generation project | Flow matching |
+    | Community model ecosystem | Diffusion |
+    | Video generation | Flow matching |
+    | Real-time application | Flow matching |
+    | Limited GPU budget | Either |
+    | Research / likelihood eval | Diffusion (ELBO tractable) |
+    | Scaling to 5B+ params | Flow matching |
+    | Existing diffusion pipeline | Diffusion |
 
-The diffusion update has three terms (denoise, correct, add noise). The flow matching update is a single Euler step.
+    **Honest assessment:** Flow matching is an evolution, not a revolution. Gains are real (2–3× training speed, 10–50× sampling speed, simpler pipeline) but distilled diffusion (LCM, DPM-Solver) already achieves 1–4 steps. The difference between 4 steps (flow matching) and 10 steps (DPM-Solver) is ~50ms on an A100 — imperceptible for many use cases.
 
-???+ eli5 "🧸 Explain Like I'm 5"
-    Both methods walk from random noise to a clean image, but diffusion zigzags while flow matching goes straight. Picture two GPS systems: diffusion is an old one that recalculates at every turn — each step denoises the current noisy state using the learned noise predictor, nudges, then sprinkles in a little noise, so it needs hundreds of small corrections. Flow matching is a modern GPS that plotted the whole route up front: each move is one step straight toward the goal along the learned velocity field. That single straight push is why flow matching arrives in 1-4 steps instead of 50-1000.
-
-## When to Use Each
-
-### Use Diffusion When
-
-- **You need backward compatibility**: Existing SD 1.5/XL ecosystem (LoRAs, ControlNets, custom pipelines) is massive. Switching means losing access to thousands of community models.
-- **Stochastic diversity matters**: Diffusion's inherent randomness produces varied outputs from the same input. Flow matching is deterministic — same noise → same image (though you can add noise at test time).
-- **You're on limited hardware**: Diffusion models with 50-step DDIM are still fast enough for many applications. The 1-step advantage of flow matching matters less on consumer GPUs than on server clusters.
-- **You have a mature diffusion pipeline**: If your training, evaluation, and deployment infrastructure is built around diffusion, switching costs may outweigh benefits for marginal quality gains.
-- **You want exact likelihood evaluation**: Diffusion provides an ELBO (which can be tight). Flow matching provides exact likelihoods only through the instantaneous change-of-variables formula, which requires ODE integration with trace estimation.
-
-### Use Flow Matching When
-
-- **You're starting a new project**: Flow matching is the new default. Better FID at same compute, faster sampling, simpler training.
-- **Speed is critical**: 1-4 steps vs. 50+ steps. For real-time applications (interactive image editing, video generation), this is the difference between usable and unusable.
-- **You need video generation**: Sora and other video models use flow matching. The deterministic paths maintain temporal consistency across frames — stochastic diffusion paths cause flickering.
-- **You're scaling to large models**: Flow matching scales more predictably. Flux.1 (8B params) was trained with flow matching; a comparable diffusion model at that scale hasn't been demonstrated.
-- **You want simpler training**: No noise schedule tuning, no variance tracking. The objective is a straightforward MSE on velocity. Less engineering overhead.
-- **You need few-step distillation**: Flow matching models are easier to distill to single-step (consistency models for flow matching are simpler than for diffusion).
-
-### Decision Matrix
-
-| Scenario | Recommended | Why |
-|---|---|---|
-| New image generation project | Flow matching | Better quality, faster sampling, simpler training |
-| Community model ecosystem | Diffusion | Existing SD 1.5/XL models, LoRAs, ControlNets |
-| Video generation | Flow matching | Temporal consistency (Sora, etc.) |
-| Real-time application | Flow matching | 1-4 step sampling |
-| Limited GPU budget | Either | Small models work for both; diffusion has more pre-built options |
-| Research / likelihood eval | Diffusion | ELBO is more tractable than CNF trace estimation |
-| Scaling to 5B+ params | Flow matching | Proven at 8B (Flux); diffusion scaling less explored |
-| Existing diffusion pipeline | Diffusion | Switching cost often exceeds quality gain |
-
-## Honest Assessment
-
-### Flow Matching is the New Default — But Not a Revolution
-
-Flow matching is an evolution, not a revolution. It doesn't unlock capabilities that diffusion fundamentally couldn't achieve — it makes everything faster, simpler, and more scalable. If diffusion is a Toyota Camry (reliable, well-understood, huge ecosystem), flow matching is a Tesla (faster, simpler design, better software). Both get you where you need to go.
-
-The gains are real:
-- 2-3x faster training convergence
-- 10-50x faster sampling (at equivalent quality)
-- Better scaling laws (performance keeps improving with model size)
-- Simpler training pipeline (no noise schedule)
-
-But the gap isn't as large as the hype suggests:
-- Distilled diffusion models (LCM, Consistency Models, DPM-Solver) already achieve 1-4 step generation. The advantage of flow matching's "native" few-step capability is narrowing.
-- Diffusion models with efficient samplers (DPM-Solver++, 10-20 steps) are fast enough for most interactive applications. The difference between 4 steps (flow matching) and 10 steps (DPM-Solver) is ~50ms on an A100 — imperceptible for many use cases.
-- The best diffusion models (Imagen, DALL-E 3) remain highly competitive. Users don't care whether the model uses flow matching or diffusion — they care about output quality.
-
-### The Real Advantage: Simplicity
-
-The strongest argument for flow matching isn't speed — it's simplicity. Training a diffusion model requires:
-1. Choosing a noise schedule (linear, cosine, scaled-linear)
-2. Computing cumulative schedule statistics ($\bar{\alpha}_t$)
-3. Variance prediction / fixing
-4. Loss weighting (simple vs. weighted objectives)
-5. Tuning the schedule for each dataset/resolution
+    **The real advantage is simplicity:** No noise schedule tuning, no variance tracking, no schedule re-tuning per dataset/resolution.
 
 Flow matching requires:
 1. Sample $t \sim \mathcal{U}[0,1]$, compute $x_t = (1-t)x_0 + t x_1$, predict $x_1 - x_0$

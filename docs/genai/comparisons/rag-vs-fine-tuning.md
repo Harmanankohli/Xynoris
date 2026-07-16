@@ -21,32 +21,42 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     RAG is like giving a doctor a medical textbook to reference before answering — the knowledge stays in the book, not in the doctor's head, and can be updated. Fine-tuning is like sending the doctor to medical school — the knowledge becomes part of who they are, making them faster and more natural, but updating it requires more schooling. Use RAG when facts change often; use fine-tuning when you want a specific personality or style baked in.
 
-## Intuition
+=== "RAG"
 
-Imagine training a doctor:
+    **Cost setup:** Low — index documents
+    **Cost per query:** Higher — retrieval + generation
+    **Latency:** Higher — retrieval step adds time
+    **Knowledge freshness:** Real-time — update index instantly
+    **Hallucination risk:** Lower — grounded in retrieved sources
+    **Customization depth:** Shallow — context only
+    **Data requirements:** Documents to index
+    **Time to deploy:** Hours
+    **Source citations:** Native — retrieved docs are citations
 
-- **Fine-tuning** is like going to medical school — the doctor internalizes knowledge and reasoning patterns. They're fast but their knowledge has a cutoff date.
-- **RAG** is like giving the doctor a medical reference library — they look up information as needed. They're always current but slower, and they need to cite their sources.
-- **Both** is like a doctor who went to medical school AND has a reference library — they have strong baseline reasoning plus access to the latest research.
+    **Use when:**
+    - Knowledge changes frequently (product docs, policies, news)
+    - Source citations required (legal, medical, compliance)
+    - Large knowledge base — millions of documents
+    - Low setup cost — documents available but few training examples
+    - Reducing hallucination — grounding responses in evidence
 
-## Decision Flowchart
+=== "Fine-Tuning"
 
-```mermaid
-graph TD
-    A[Need to customize LLM?] --> B{Does the knowledge change frequently?}
-    B -->|Yes| C[RAG]
-    B -->|No| D{Do you need a specific output style/format?}
-    D -->|Yes| E{Do you also need up-to-date knowledge?}
-    D -->|No| F{Do you need source citations?}
-    E -->|Yes| G[Both: Fine-tune + RAG]
-    E -->|No| H[Fine-tuning]
-    F -->|Yes| C
-    F -->|No| I{Is latency critical?}
-    I -->|Yes| H
-    I -->|No| C
-```
+    **Cost setup:** High — GPU training
+    **Cost per query:** Lower — generation only
+    **Latency:** Lower — no retrieval step
+    **Knowledge freshness:** Static — needs retraining
+    **Hallucination risk:** Higher — model may confabulate
+    **Customization depth:** Deep — behavior change
+    **Data requirements:** Training examples (Q&A pairs)
+    **Time to deploy:** Days to weeks
+    **Source citations:** Not possible natively
 
-## Comparison Table
+    **Use when:**
+    - Specific output style needed (JSON, specific tone, structured)
+    - Domain-specific reasoning (medical diagnosis, legal analysis, code)
+    - Latency critical — no time for retrieval
+    - Behavior change — model needs to "think" differently
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Cost setup","RAG":"Low (index documents)","Fine-Tuning":"High (GPU training)","Both":"Highest"},
@@ -61,46 +71,37 @@ graph TD
   {"Dimension":"Source citations","RAG":"Native (retrieved docs)","Fine-Tuning":"Not possible","Both":"Native"}
 ]'></div>
 
-## When to Use RAG
+    **When to combine both:**
+    - Customer support: fine-tune for tone + RAG for product knowledge
+    - Legal analysis: fine-tune for reasoning + RAG for case law
+    - Medical Q&A: fine-tune for clinical reasoning + RAG for latest research
+    - Code generation: fine-tune for style + RAG for internal API docs
 
-- **Knowledge changes frequently:** Product docs, company policies, news
-- **Source citations required:** Legal, medical, compliance
-- **Large knowledge base:** Millions of documents, too large to fine-tune on
-- **Low setup cost:** You have documents but few training examples
-- **Reducing hallucination:** Grounding responses in retrieved evidence
+    **Cost analysis** (10,000 queries/day):
 
-## When to Use Fine-Tuning
+    | Approach | Setup Cost | Monthly Cost | Latency |
+    |----------|-----------|-------------|---------|
+    | RAG | $500 | $3,000 | 2–5s |
+    | Fine-tuned GPT-3.5 | $2,000 | $1,500 | 0.5–1s |
+    | Fine-tuned Llama 3 8B | $500 | $800 | 0.3–0.8s |
+    | RAG + fine-tuned | $2,500 | $2,000 | 1–3s |
 
-- **Specific output style:** JSON format, specific tone, structured responses
-- **Domain-specific reasoning:** Medical diagnosis, legal analysis, code generation
-- **Latency critical:** No time for retrieval step
-- **Behavior change:** The model needs to "think" differently, not just "know" more
-- **Consistent formatting:** Every response must follow a specific schema
+    **Decision flowchart:**
 
-## When to Combine Both
-
-- **Customer support:** Fine-tune for tone and response format + RAG for product knowledge
-- **Legal analysis:** Fine-tune for legal reasoning patterns + RAG for case law
-- **Medical Q&A:** Fine-tune for clinical reasoning + RAG for latest research
-- **Code generation:** Fine-tune for coding style + RAG for internal API documentation
-
-## Cost Analysis
-
-For a realistic enterprise scenario (10,000 queries/day):
-
-| Approach | Setup Cost | Monthly Cost | Latency |
-|----------|-----------|-------------|---------|
-| RAG (OpenAI embeddings + GPT-4) | $500 (indexing) | $3,000 (API) | 2–5s |
-| Fine-tuned GPT-3.5 | $2,000 (training) | $1,500 (API) | 0.5–1s |
-| Fine-tuned Llama 3 8B (self-hosted) | $500 (training) | $800 (GPU) | 0.3–0.8s |
-| RAG + fine-tuned model | $2,500 | $2,000 | 1–3s |
-
-## Emerging Alternatives
-
-- **Long-context models:** Gemini's 1M context window can fit entire knowledge bases, reducing RAG need
-- **Graph RAG:** Knowledge graph-enhanced retrieval for complex multi-hop questions
-- **Cached fine-tuning:** Fine-tune on common queries, use RAG for rare ones
-- **Retrieval-augmented fine-tuning:** Train the model to use retrieved context effectively
+    ```mermaid
+    graph TD
+        A[Need to customize LLM?] --> B{Knowledge change frequently?}
+        B -->|Yes| C[RAG]
+        B -->|No| D{Need specific output style?}
+        D -->|Yes| E{Also need up-to-date knowledge?}
+        D -->|No| F{Need source citations?}
+        E -->|Yes| G[Both]
+        E -->|No| H[Fine-tuning]
+        F -->|Yes| C
+        F -->|No| I{Latency critical?}
+        I -->|Yes| H
+        I -->|No| C
+    ```
 
 ## Code Implementation
 

@@ -18,9 +18,18 @@ Choosing a serving framework is like choosing a car engine. A turbocharged V8 (T
 
 The right choice depends on where you're driving (production datacenter vs. local dev), how fast you need to go (throughput vs. latency), and how much maintenance you're willing to do (operational complexity).
 
-## How It Works
+=== "vLLM"
 
-### Framework Comparison
+    **Primary use:** Production API
+    **Attention:** PagedAttention — KV cache in non-contiguous pages, eliminates fragmentation, enables 2-4x more concurrent requests
+    **Batching:** Continuous — iteration-level scheduling
+    **Prefix cache:** Automatic
+    **Quantization:** GPTQ, AWQ, FP8
+    **Speculative decode:** Yes
+    **TP/PP:** TP, PP
+    **Hardware:** NVIDIA, AMD, CPU
+    **Setup:** Low complexity
+    **License:** Apache 2.0
 
 <div class="comparison-table" data-rows='[
   {"Feature":"Primary use","vLLM":"Production API","TGI":"Production API","TensorRT-LLM":"Max throughput","SGLang":"Structured gen","Ollama":"Local dev"},
@@ -36,106 +45,70 @@ The right choice depends on where you're driving (production datacenter vs. loca
   {"Feature":"License","vLLM":"Apache 2.0","TGI":"Apache 2.0","TensorRT-LLM":"Apache 2.0","SGLang":"Apache 2.0","Ollama":"MIT"}
 ]'></div>
 
-### vLLM
+=== "TGI"
 
-The de facto open-source LLM serving framework. Key innovations:
+    **Primary use:** Production API
+    **Attention:** Paged
+    **Batching:** Continuous
+    **Prefix cache:** Manual
+    **Quantization:** GPTQ, AWQ, bitsandbytes
+    **Speculative decode:** Yes
+    **TP/PP:** TP
+    **Hardware:** NVIDIA, CPU
+    **Setup:** Medium complexity
+    **License:** Apache 2.0
 
-- **PagedAttention**: KV cache stored in non-contiguous "pages" (like OS virtual memory), eliminating memory fragmentation. Enables 2-4x more concurrent requests than naive contiguous allocation.
-- **Continuous batching**: Iteration-level scheduling (Orca-style) with FCFS or priority-based ordering.
-- **Prefix caching**: Automatic detection and reuse of shared prompt prefixes across requests.
-- **Speculative decoding**: Use a small draft model to propose tokens, verify with the large model in parallel.
+    Hugging Face's solution: Token streaming via SSE, FlashAttention 2, custom model support, output watermarking.
 
-```python
-from vllm import LLM, SamplingParams
+    ```bash
+    docker run --gpus all -p 8080:80 ghcr.io/huggingface/text-generation-inference:latest \
+        --model-id meta-llama/Llama-3-8B-Instruct --quantize gptq
+    ```
 
-llm = LLM(
-    model="meta-llama/Llama-3-70B-Instruct",
-    tensor_parallel_size=4,
-    gpu_memory_utilization=0.90,
-    max_num_seqs=256,
-    enable_prefix_caching=True,
-)
+=== "TensorRT-LLM"
 
-params = SamplingParams(temperature=0.7, top_p=0.9, max_tokens=512)
-outputs = llm.generate(["Explain transformers."], params)
-```
+    **Primary use:** Max throughput
+    **Attention:** Fused kernels
+    **Batching:** Continuous (in-flight batching)
+    **Prefix cache:** Automatic
+    **Quantization:** FP8, INT8, INT4
+    **Speculative decode:** Yes
+    **TP/PP:** TP, PP
+    **Hardware:** NVIDIA only
+    **Setup:** High complexity — must build engine
+    **License:** Apache 2.0
 
-### TGI (Text Generation Inference)
+    NVIDIA's engine: Graph optimization fusing ops (LayerNorm + residual, QKV projection), native FP8 on H100, hand-written CUDA kernels.
 
-Hugging Face's production serving solution:
+=== "SGLang"
 
-- **Token streaming**: True streaming with Server-Sent Events (SSE)
-- **Quantization**: Native support for GPTQ, AWQ, EETQ, bitsandbytes
-- **Custom models**: Supports custom model architectures via trust_remote_code
-- **Flash attention**: Integrated FlashAttention 2 for efficient attention
-- **Watermarking**: Optional output watermarking for AI-generated text detection
+    **Primary use:** Structured generation
+    **Attention:** RadixAttention — radix-tree KV cache for automatic prefix sharing
+    **Batching:** Continuous
+    **Prefix cache:** Radix-tree (fine-grained)
+    **Quantization:** GPTQ, AWQ
+    **Speculative decode:** Yes
+    **TP/PP:** TP
+    **Hardware:** NVIDIA, AMD
+    **Setup:** Low complexity
+    **License:** Apache 2.0
 
-```bash
-# Docker deployment
-docker run --gpus all -p 8080:80 \
-    ghcr.io/huggingface/text-generation-inference:latest \
-    --model-id meta-llama/Llama-3-8B-Instruct \
-    --quantize gptq \
-    --max-input-length 4096 \
-    --max-total-tokens 8192
-```
+    Optimized for constrained decoding: Compressed FSM for JSON/regex, native JSON schema enforcement, Python DSL for LLM workflows.
 
-### TensorRT-LLM
+=== "Ollama"
 
-NVIDIA's high-performance inference engine:
+    **Primary use:** Local development
+    **Batching:** Static
+    **Quantization:** GGUF
+    **Speculative decode:** No
+    **TP/PP:** No
+    **Hardware:** CPU, GPU
+    **Setup:** Very low — `ollama run llama3`
+    **License:** MIT
 
-- **Graph optimization**: Fuses multiple operations into single GPU kernels (LayerNorm + residual, QKV projection, etc.)
-- **FP8 on H100**: Native FP8 inference with minimal quality loss
-- **In-flight batching**: NVIDIA's term for continuous batching with optimized scheduling
-- **Custom kernels**: Hand-written CUDA kernels for attention, GEMM, and sampling
+    The Docker of local LLM deployment: one-command setup, model registry (`ollama pull`), OpenAI-compatible API at `localhost:11434`.
 
-```bash
-# Build and run TensorRT-LLM engine
-python build.py --model_dir ./llama3-70b \
-    --dtype float16 \
-    --use_gpt_attention_plugin float16 \
-    --use_gemm_plugin float16 \
-    --output_dir ./trt_engine
-
-python run.py --engine_dir ./trt_engine \
-    --max_output_len 512 \
-    --batch_size 64
-```
-
-### SGLang
-
-A framework optimized for structured generation and complex prompting:
-
-- **RadixAttention**: Radix-tree-based KV cache management for automatic prefix sharing across requests
-- **Compressed FSM**: Finite state machine for constrained generation (JSON, regex) with minimal overhead
-- **Constrained decoding**: Native JSON schema enforcement without post-processing
-- **Frontend language**: Python DSL for composing complex LLM workflows
-
-```python
-import sglang as sgl
-
-@sgl.function
-def multi_turn(s):
-    s += sgl.system("You are a helpful assistant.")
-    s += sgl.user("What is the capital of France?")
-    s += sgl.assistant(sgl.gen("answer1", max_tokens=256))
-    s += sgl.user("What is its population?")
-    s += sgl.assistant(sgl.gen("answer2", max_tokens=256))
-
-runtime = sgl.Runtime(model_path="meta-llama/Llama-3-8B-Instruct")
-state = multi_turn.run(runtime=runtime)
-```
-
-### Ollama
-
-The Docker of local LLM deployment:
-
-- **One-command setup**: `ollama run llama3` downloads and serves the model
-- **GGUF native**: Runs quantized models efficiently on CPU and GPU
-- **Model registry**: Pull models like Docker images (`ollama pull llama3`)
-- **API compatible**: OpenAI-compatible API on `localhost:11434`
-
-Beyond general frameworks, single-model specialist engines exist for specific model families. **Colibri** is a pure-C, zero-dependency engine purpose-built for GLM-5.2-class MoE models. It keeps dense layers in RAM and streams expert weights from NVMe on demand, running 700B+ models on consumer hardware with ~25 GB RAM. See [MoE Offloading & Expert Streaming](moe-inference-offloading.md) for a detailed treatment of the approach.
+    Single-model specialist engines like **Colibri** (pure-C, zero-dependency for MoE models) exist beyond general frameworks. See [MoE Offloading & Expert Streaming](moe-inference-offloading.md).
 
 ```bash
 ollama run llama3:70b --num-gpu 80

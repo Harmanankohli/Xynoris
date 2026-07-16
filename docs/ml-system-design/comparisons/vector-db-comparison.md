@@ -19,11 +19,13 @@ Most teams don't need a vector database — below 100K vectors, brute-force NumP
 ???+ eli5 "🧸 Explain Like I'm 5"
     A vector database stores embeddings — number arrays representing meaning — and finds similar ones fast. "Find products similar to this image" translates to: encode the image into numbers, search the vector database for nearby number arrays. At small scales, a simple list search works; at millions of vectors, you need index structures (HNSW, IVF) to search in milliseconds. Pinecone, Qdrant, and pgvector are popular options with different tradeoffs for managed vs self-hosted.
 
-## What Vector Databases Solve
+=== "Managed (Pinecone, Weaviate Cloud)"
 
-When you have millions of embeddings (document chunks, product images, user profiles), brute-force search is too slow. Vector databases use ANN algorithms (HNSW, IVF-PQ) to find similar vectors in milliseconds, even at billion-scale.
+    **Pinecone:** Fully managed, billions-scale, metadata filters, usage-based pricing — best for quick start
+    **Weaviate:** Both managed and self-host, hybrid search (BM25 + vector), multi-tenancy
 
-## Comparison Table
+    **Pros:** Zero ops, auto-scaling, built-in monitoring
+    **Cons:** Usage costs at scale, vendor lock-in, limited customization
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Managed","Pinecone":"Yes","Qdrant":"No (self-host)","Weaviate":"Both","Milvus":"Both","pgvector":"PostgreSQL ext.","FAISS":"Library"},
@@ -35,38 +37,45 @@ When you have millions of embeddings (document chunks, product images, user prof
   {"Dimension":"Best for","Pinecone":"Quick start, managed","Qdrant":"Self-hosted, advanced","Weaviate":"Hybrid search","Milvus":"Largest scale","pgvector":"Already using PG","FAISS":"Research, pure ANN"}
 ]'></div>
 
-## ANN Algorithm Comparison
+    **Qdrant:** Self-hosted, advanced filtering, millions scale, free
+    **Milvus:** Self-hosted or managed, billions scale, advanced filtering, free self-host
+    **pgvector:** PostgreSQL extension, SQL WHERE filtering, free — best if already using PG
+    **FAISS:** Library (not a DB), billions scale, no filtering, free — best for research/pure ANN
 
-| Algorithm | Recall | Latency | Memory | Build Time | Best For |
-|-----------|--------|---------|--------|------------|----------|
-| HNSW | 95–99% | Low | High | Fast | General use, high recall |
-| IVF-PQ | 85–95% | Low | Low | Medium | Large datasets, memory-constrained |
-| ScaNN | 95–99% | Lowest | Medium | Slow | Latency-critical applications |
+    **Pros:** Full control, no per-query cost, flexible customization
+    **Cons:** Ops burden, scaling responsibility, monitoring setup
 
-## Decision Flowchart
+=== "When to Choose"
 
-```mermaid
-graph TD
-    A[Need vector search?] --> B{How many vectors?}
-    B -->|<100K| C[Brute force is fine — no DB needed]
-    B -->|100K–10M| D{Need filtering?}
-    B -->|>10M| E{Budget for managed?}
-    D -->|Yes| F{Already using PostgreSQL?}
-    D -->|No| G[FAISS]
-    F -->|Yes| H[pgvector]
-    F -->|No| I[Qdrant]
-    E -->|Yes| J[Pinecone]
-    E -->|No| K[Milvus]
-```
+    **ANN algorithm comparison:**
 
-## When NOT to Use a Vector DB
+    | Algorithm | Recall | Latency | Memory | Best For |
+    |-----------|--------|---------|--------|----------|
+    | HNSW | 95–99% | Low | High | General use, high recall |
+    | IVF-PQ | 85–95% | Low | Low | Large datasets, memory-constrained |
+    | ScaNN | 95–99% | Lowest | Medium | Latency-critical apps |
 
-- **Small datasets (<100K vectors):** Brute-force NumPy is faster and simpler
-- **Keyword search only:** Elasticsearch/OpenSearch with BM25 is better
-- **Exact search required:** ANN is approximate — use brute-force for exact results
-- **Simple similarity:** Cosine similarity on a single machine is often enough
+    **Decision flowchart:**
 
-## Interview Angle
+    ```mermaid
+    graph TD
+        A[Need vector search?] --> B{How many vectors?}
+        B -->|<100K| C[Brute force — no DB needed]
+        B -->|100K–10M| D{Need filtering?}
+        B -->|>10M| E{Budget for managed?}
+        D -->|Yes| F{Using PostgreSQL?}
+        D -->|No| G[FAISS]
+        F -->|Yes| H[pgvector]
+        F -->|No| I[Qdrant]
+        E -->|Yes| J[Pinecone]
+        E -->|No| K[Milvus]
+    ```
+
+    **When NOT to use a vector DB:**
+    - <100K vectors — brute-force NumPy is faster
+    - Keyword search only — Elasticsearch BM25 is better
+    - Exact search required — ANN is approximate
+    - Simple similarity — cosine similarity on one machine
 
 !!! info "What Interviewers Want to Hear"
     - You understand ANN algorithms (HNSW vs. IVF-PQ trade-offs)

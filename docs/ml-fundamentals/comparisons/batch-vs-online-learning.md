@@ -16,7 +16,7 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Batch learning is like studying all your flashcards every Sunday night — you're always up to date as of Sunday, but anything that happened Monday through Saturday isn't in your head yet. Online learning is like reading one new card the moment it arrives — always current, but each individual card can shake your memory of everything else if it's weird. Most real systems do something in between: study a fresh stack of recent cards every day.
 
-## Comparison Table
+=== "Batch Learning"
 
 <div class="comparison-table" data-rows='[
   {"Dimension":"Data usage","Batch Learning":"Full dataset each time","Online Learning":"Incremental updates"},
@@ -27,35 +27,36 @@ last_reviewed: 2026-07
   {"Dimension":"Best for","Batch Learning":"Stable distributions, periodic retraining","Online Learning":"Rapidly changing signals, real-time adaptation"}
 ]'></div>
 
-## When to Use Batch
+    - **Stable data distributions:** User demographics, product catalogs
+    - **Periodic retraining is sufficient:** Daily/weekly model updates
+    - **Complex models:** Deep learning, large ensembles — too expensive for online updates
+    - **Audit requirements:** Need to reproduce exact training data
 
-- **Stable data distributions:** User demographics, product catalogs
-- **Periodic retraining is sufficient:** Daily/weekly model updates
-- **Complex models:** Deep learning, large ensembles — too expensive for online updates
-- **Audit requirements:** Need to reproduce exact training data
+=== "Online Learning"
 
-## When to Use Online
+    **Data usage:** Incremental updates per data point
+    **Freshness:** Real-time
+    **Complexity:** Complex — drift detection, catastrophic forgetting
+    **Infrastructure:** Streaming pipelines
+    **Cost:** Variable — depends on data rate
+    **Best for:** Rapidly changing signals, real-time adaptation
 
-- **Rapidly changing signals:** Fraud patterns, trending content, market prices
-- **Real-time personalization:** User behavior changes within a session
-- **High data velocity:** Millions of events per second
-- **Cold start:** New users/items need immediate model adaptation
+    - **Rapidly changing signals:** Fraud patterns, trending content, market prices
+    - **Real-time personalization:** User behavior changes within a session
+    - **High data velocity:** Millions of events per second
+    - **Cold start:** New users/items need immediate model adaptation
 
-## The Mini-Batch Compromise
+=== "When to Choose"
 
-Most production systems use mini-batch: retrain on recent data (last N days) on a schedule, with online updates for urgent signals.
+    Most production systems use **mini-batch**: retrain on recent data (last N days) on a schedule, with online updates for urgent signals.
 
-```python
-# Mini-batch approach
-def retrain_model():
-    # Load last 30 days of data
-    recent_data = load_data(days=30)
-    # Retrain from scratch (or fine-tune)
-    model = train(recent_data)
-    # Evaluate against current model
-    if evaluate(model) > evaluate(current_model):
-        deploy(model)
-```
+    ```python
+    def retrain_model():
+        recent_data = load_data(days=30)
+        model = train(recent_data)
+        if evaluate(model) > evaluate(current_model):
+            deploy(model)
+    ```
 
 ## Interview Angle
 

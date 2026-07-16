@@ -86,208 +86,263 @@ The standard softmax implementation computes $m_i$ in a first pass over the row,
 
 Triton processes each row in tiles (blocks of columns). The online trick computes the maximum incrementally as you load each tile, then corrects the partial sums from earlier tiles. This way you can process a row without knowing the global maximum ahead of time — the kernel naturally handles cases where the row is larger than a single tile.
 
-### Triton Program Model
+## Code Implementation
 
-Triton's programming model differs from CUDA. Instead of blocks and threads, you define:
+=== "Kernel"
 
-- **Program ID** (`pid`): identifies the block of data this program instance processes
-- **Block size** (`BLOCK_SIZE`): the number of elements each program handles
-- **Masking**: handles edge cases where the data doesn't evenly divide the block size
+    Triton's programming model differs from CUDA. Instead of blocks and threads, you define:
 
-```python
-import triton
-import triton.language as tl
+    - **Program ID** (`pid`): identifies the block of data this program instance processes
+    - **Block size** (`BLOCK_SIZE`): the number of elements each program handles
+    - **Masking**: handles edge cases where the data doesn't evenly divide the block size
 
-
-@triton.jit
-def softmax_kernel(
-    x_ptr,       # pointer to input matrix [M, N]
-    y_ptr,       # pointer to output matrix [M, N]
-    stride_x,    # stride between rows in x
-    stride_y,    # stride between rows in y
-    M: tl.constexpr,
-    N: tl.constexpr,
-    BLOCK_SIZE: tl.constexpr,
-):
-    """
-    Row-wise softmax fused kernel.
-
-    Each program processes one row of the matrix.
-    If N > BLOCK_SIZE, the row is processed in tiles and the
-    online max-subtraction trick handles partial accumulation.
-    """
-    pid = tl.program_id(axis=0)
-
-    x_row_ptr = x_ptr + pid * stride_x
-    y_row_ptr = y_ptr + pid * stride_y
-
-    m_i = tl.full([BLOCK_SIZE], float("-inf"), dtype=tl.float32)
-    z_i = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
-
-    for start in range(0, N, BLOCK_SIZE):
-        offsets = start + tl.arange(0, BLOCK_SIZE)
-        mask = offsets < N
-
-        x_tile = tl.load(x_row_ptr + offsets, mask=mask, other=float("-inf"))
-        x_tile = x_tile.to(tl.float32)
-
-        m_new = tl.maximum(m_i, x_tile)
-        alpha = tl.exp(m_i - m_new)
-
-        z_i = z_i * alpha + tl.exp(x_tile - m_new)
-        m_i = m_new
-
-    y_tile = tl.exp(x_tile - m_i) / z_i
-    tl.store(y_row_ptr + offsets, y_tile.to(tl.float16), mask=mask)
-```
-
-The online loop maintains a running maximum `m_i` and a running sum `z_i`. When a new tile arrives with a larger maximum, it corrects the running sum by scaling it down — the `alpha` factor shrinks the contributions from earlier tiles proportionally to the difference between the old and new maximum.
-
-### Full Implementation with Tests
-
-```python
-import torch
-import triton
-import triton.language as tl
+    ```python
+    import triton
+    import triton.language as tl
 
 
-@triton.jit
-def softmax_kernel(
-    x_ptr, y_ptr, stride_x, stride_y,
-    M: tl.constexpr, N: tl.constexpr,
-    BLOCK_SIZE: tl.constexpr,
-):
-    pid = tl.program_id(axis=0)
-    x_row_ptr = x_ptr + pid * stride_x
-    y_row_ptr = y_ptr + pid * stride_y
+    @triton.jit
+    def softmax_kernel(
+        x_ptr,       # pointer to input matrix [M, N]
+        y_ptr,       # pointer to output matrix [M, N]
+        stride_x,    # stride between rows in x
+        stride_y,    # stride between rows in y
+        M: tl.constexpr,
+        N: tl.constexpr,
+        BLOCK_SIZE: tl.constexpr,
+    ):
+        """
+        Row-wise softmax fused kernel.
 
-    m_i = tl.full([BLOCK_SIZE], float("-inf"), dtype=tl.float32)
-    z_i = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
+        Each program processes one row of the matrix.
+        If N > BLOCK_SIZE, the row is processed in tiles and the
+        online max-subtraction trick handles partial accumulation.
+        """
+        pid = tl.program_id(axis=0)
 
-    for start in range(0, N, BLOCK_SIZE):
-        offsets = start + tl.arange(0, BLOCK_SIZE)
-        mask = offsets < N
-        x_tile = tl.load(x_row_ptr + offsets, mask=mask, other=float("-inf"))
-        x_tile = x_tile.to(tl.float32)
+        x_row_ptr = x_ptr + pid * stride_x
+        y_row_ptr = y_ptr + pid * stride_y
 
-        m_new = tl.maximum(m_i, x_tile)
-        alpha = tl.exp(m_i - m_new)
-        z_i = z_i * alpha + tl.exp(x_tile - m_new)
-        m_i = m_new
+        m_i = tl.full([BLOCK_SIZE], float("-inf"), dtype=tl.float32)
+        z_i = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
 
-    y_tile = tl.exp(x_tile - m_i) / z_i
-    tl.store(y_row_ptr + offsets, y_tile.to(tl.float16), mask=mask)
+        for start in range(0, N, BLOCK_SIZE):
+            offsets = start + tl.arange(0, BLOCK_SIZE)
+            mask = offsets < N
 
+            x_tile = tl.load(x_row_ptr + offsets, mask=mask, other=float("-inf"))
+            x_tile = x_tile.to(tl.float32)
 
-def triton_softmax(x: torch.Tensor) -> torch.Tensor:
-    """Wrapper that launches the Triton softmax kernel."""
-    M, N = x.shape
-    y = torch.empty_like(x)
+            m_new = tl.maximum(m_i, x_tile)
+            alpha = tl.exp(m_i - m_new)
 
-    grid = (M,)
-    softmax_kernel[grid](
-        x, y, x.stride(0), y.stride(0),
-        M, N, BLOCK_SIZE=1024,
-    )
-    return y
-
-
-def reference_softmax(x: torch.Tensor) -> torch.Tensor:
-    """PyTorch reference implementation."""
-    return torch.softmax(x, dim=-1, dtype=torch.float32).to(torch.float16)
-
-
-def cpu_softmax_fallback(x: torch.Tensor) -> torch.Tensor:
-    """
-    CPU-simulated fallback for readers without a GPU.
-
-    This implements the same online max-subtraction algorithm
-    in pure NumPy, so you can trace the logic without CUDA.
-    """
-    import numpy as np
-
-    arr = x.float().numpy()
-    M, N = arr.shape
-    result = np.zeros_like(arr, dtype=np.float32)
-
-    for i in range(M):
-        row = arr[i]
-        m_i = float("-inf")
-        z_i = 0.0
-
-        for j in range(N):
-            m_new = max(m_i, row[j])
-            alpha = np.exp(m_i - m_new)
-            z_i = z_i * alpha + np.exp(row[j] - m_new)
+            z_i = z_i * alpha + tl.exp(x_tile - m_new)
             m_i = m_new
 
-        result[i] = np.exp(row - m_i) / z_i
+        y_tile = tl.exp(x_tile - m_i) / z_i
+        tl.store(y_row_ptr + offsets, y_tile.to(tl.float16), mask=mask)
+    ```
 
-    return torch.from_numpy(result).to(torch.float16)
+    The online loop maintains a running maximum `m_i` and a running sum `z_i`. When a new tile arrives with a larger maximum, it corrects the running sum by scaling it down — the `alpha` factor shrinks the contributions from earlier tiles proportionally to the difference between the old and new maximum.
+
+=== "Full Implementation"
+
+    ```python
+    import torch
+    import triton
+    import triton.language as tl
 
 
-if __name__ == "__main__":
-    # Test correctness
-    torch.manual_seed(42)
-    x = torch.randn(4, 8, device="cuda", dtype=torch.float16)
+    @triton.jit
+    def softmax_kernel(
+        x_ptr, y_ptr, stride_x, stride_y,
+        M: tl.constexpr, N: tl.constexpr,
+        BLOCK_SIZE: tl.constexpr,
+    ):
+        pid = tl.program_id(axis=0)
+        x_row_ptr = x_ptr + pid * stride_x
+        y_row_ptr = y_ptr + pid * stride_y
 
-    y_triton = triton_softmax(x)
-    y_ref = reference_softmax(x)
+        m_i = tl.full([BLOCK_SIZE], float("-inf"), dtype=tl.float32)
+        z_i = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
 
-    diff = torch.max(torch.abs(y_triton - y_ref))
-    print(f"Max difference from reference: {diff:.6f}")
-    assert diff < 1e-3, f"Difference too large: {diff}"
+        for start in range(0, N, BLOCK_SIZE):
+            offsets = start + tl.arange(0, BLOCK_SIZE)
+            mask = offsets < N
+            x_tile = tl.load(x_row_ptr + offsets, mask=mask, other=float("-inf"))
+            x_tile = x_tile.to(tl.float32)
 
-    # CPU fallback test
-    x_cpu = x.cpu()
-    y_cpu = cpu_softmax_fallback(x_cpu)
-    y_ref_cpu = reference_softmax(x_cpu.to("cuda")).cpu()
-    diff_cpu = torch.max(torch.abs(y_cpu - y_ref_cpu))
-    print(f"CPU fallback max diff: {diff_cpu:.6f}")
+            m_new = tl.maximum(m_i, x_tile)
+            alpha = tl.exp(m_i - m_new)
+            z_i = z_i * alpha + tl.exp(x_tile - m_new)
+            m_i = m_new
 
-    # Benchmark
-    M, N = 1024, 4096
-    x_big = torch.randn(M, N, device="cuda", dtype=torch.float16)
+        y_tile = tl.exp(x_tile - m_i) / z_i
+        tl.store(y_row_ptr + offsets, y_tile.to(tl.float16), mask=mask)
 
-    # Warmup
-    for _ in range(10):
-        triton_softmax(x_big)
-        reference_softmax(x_big)
 
-    # Timed runs
-    n_trials = 100
-    start_event = [torch.cuda.Event(enable_timing=True) for _ in range(2)]
-    end_event = [torch.cuda.Event(enable_timing=True) for _ in range(2)]
+    def triton_softmax(x: torch.Tensor) -> torch.Tensor:
+        """Wrapper that launches the Triton softmax kernel."""
+        M, N = x.shape
+        y = torch.empty_like(x)
 
-    start_event[0].record()
-    for _ in range(n_trials):
-        reference_softmax(x_big)
-    end_event[0].record()
+        grid = (M,)
+        softmax_kernel[grid](
+            x, y, x.stride(0), y.stride(0),
+            M, N, BLOCK_SIZE=1024,
+        )
+        return y
 
-    start_event[1].record()
-    for _ in range(n_trials):
-        triton_softmax(x_big)
-    end_event[1].record()
 
-    torch.cuda.synchronize()
-    time_ref = start_event[0].elapsed_time(end_event[0]) / n_trials
-    time_triton = start_event[1].elapsed_time(end_event[1]) / n_trials
+    def reference_softmax(x: torch.Tensor) -> torch.Tensor:
+        """PyTorch reference implementation."""
+        return torch.softmax(x, dim=-1, dtype=torch.float32).to(torch.float16)
 
-    speedup = time_ref / time_triton
-    print(f"PyTorch softmax: {time_ref:.2f} ms  |  "
-          f"Triton fused: {time_triton:.2f} ms  |  "
-          f"Speedup: {speedup:.1f}x")
-```
 
-Expected output:
+    def cpu_softmax_fallback(x: torch.Tensor) -> torch.Tensor:
+        """
+        CPU-simulated fallback for readers without a GPU.
 
-```text
-Max difference from reference: 0.000488
-CPU fallback max diff: 0.000488
-PyTorch softmax: 0.82 ms  |  Triton fused: 0.31 ms  |  Speedup: 2.6x
-```
+        This implements the same online max-subtraction algorithm
+        in pure NumPy, so you can trace the logic without CUDA.
+        """
+        import numpy as np
 
-The speedup varies with matrix size. For small matrices ($M=1, N=128$), kernel launch overhead dominates and the speedup is minimal. For large matrices ($M=4096, N=16384$), the fusion advantage grows because the HBM traffic reduction (~3 fewer tensor read/write pairs) compounds.
+        arr = x.float().numpy()
+        M, N = arr.shape
+        result = np.zeros_like(arr, dtype=np.float32)
+
+        for i in range(M):
+            row = arr[i]
+            m_i = float("-inf")
+            z_i = 0.0
+
+            for j in range(N):
+                m_new = max(m_i, row[j])
+                alpha = np.exp(m_i - m_new)
+                z_i = z_i * alpha + np.exp(row[j] - m_new)
+                m_i = m_new
+
+            result[i] = np.exp(row - m_i) / z_i
+
+        return torch.from_numpy(result).to(torch.float16)
+
+
+    if __name__ == "__main__":
+        # Test correctness
+        torch.manual_seed(42)
+        x = torch.randn(4, 8, device="cuda", dtype=torch.float16)
+
+        y_triton = triton_softmax(x)
+        y_ref = reference_softmax(x)
+
+        diff = torch.max(torch.abs(y_triton - y_ref))
+        print(f"Max difference from reference: {diff:.6f}")
+        assert diff < 1e-3, f"Difference too large: {diff}"
+
+        # CPU fallback test
+        x_cpu = x.cpu()
+        y_cpu = cpu_softmax_fallback(x_cpu)
+        y_ref_cpu = reference_softmax(x_cpu.to("cuda")).cpu()
+        diff_cpu = torch.max(torch.abs(y_cpu - y_ref_cpu))
+        print(f"CPU fallback max diff: {diff_cpu:.6f}")
+
+        # Benchmark
+        M, N = 1024, 4096
+        x_big = torch.randn(M, N, device="cuda", dtype=torch.float16)
+
+        # Warmup
+        for _ in range(10):
+            triton_softmax(x_big)
+            reference_softmax(x_big)
+
+        # Timed runs
+        n_trials = 100
+        start_event = [torch.cuda.Event(enable_timing=True) for _ in range(2)]
+        end_event = [torch.cuda.Event(enable_timing=True) for _ in range(2)]
+
+        start_event[0].record()
+        for _ in range(n_trials):
+            reference_softmax(x_big)
+        end_event[0].record()
+
+        start_event[1].record()
+        for _ in range(n_trials):
+            triton_softmax(x_big)
+        end_event[1].record()
+
+        torch.cuda.synchronize()
+        time_ref = start_event[0].elapsed_time(end_event[0]) / n_trials
+        time_triton = start_event[1].elapsed_time(end_event[1]) / n_trials
+
+        speedup = time_ref / time_triton
+        print(f"PyTorch softmax: {time_ref:.2f} ms  |  "
+              f"Triton fused: {time_triton:.2f} ms  |  "
+              f"Speedup: {speedup:.1f}x")
+    ```
+
+    Expected output:
+
+    ```text
+    Max difference from reference: 0.000488
+    CPU fallback max diff: 0.000488
+    PyTorch softmax: 0.82 ms  |  Triton fused: 0.31 ms  |  Speedup: 2.6x
+    ```
+
+    The speedup varies with matrix size. For small matrices ($M=1, N=128$), kernel launch overhead dominates and the speedup is minimal. For large matrices ($M=4096, N=16384$), the fusion advantage grows because the HBM traffic reduction (~3 fewer tensor read/write pairs) compounds.
+
+=== "Fused × V"
+
+    The natural extension is fusing softmax with the subsequent matrix multiplication by V (the value matrix in attention). This is the core idea of FlashAttention.
+
+    Instead of:
+
+    $$S = QK^\top, \quad P = \text{softmax}(S), \quad O = PV$$
+
+    A fused attention kernel loads tiles of Q, K, and V into SRAM, computes S → softmax → O in one pass without materializing the full $N \times N$ attention matrix in HBM.
+
+    ```python
+    @triton.jit
+    def fused_softmax_v_kernel(
+        s_ptr, v_ptr, o_ptr, stride_s, stride_v, stride_o,
+        N: tl.constexpr, D: tl.constexpr, BLOCK_SIZE: tl.constexpr,
+    ):
+        """
+        Fused softmax(S) × V for one row of the attention matrix.
+        S is the pre-softmax score matrix (one row).
+        """
+        pid = tl.program_id(axis=0)
+        s_row = s_ptr + pid * stride_s
+
+        m_i = tl.full([BLOCK_SIZE], float("-inf"), dtype=tl.float32)
+        z_i = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
+        acc = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
+
+        for start in range(0, N, BLOCK_SIZE):
+            offsets = start + tl.arange(0, BLOCK_SIZE)
+            mask = offsets < N
+
+            s_tile = tl.load(s_row + offsets, mask=mask, other=float("-inf"))
+            s_tile = s_tile.to(tl.float32)
+
+            m_new = tl.maximum(m_i, s_tile)
+            alpha = tl.exp(m_i - m_new)
+            p_tile = tl.exp(s_tile - m_new)
+
+            z_i = z_i * alpha + tl.sum(p_tile)
+            m_i = m_new
+
+            # Load corresponding V tile and accumulate
+            v_ptr_offs = v_ptr + offsets[:, None] * stride_v + tl.arange(0, D)[None, :]
+            v_tile = tl.load(v_ptr_offs, mask=mask[:, None], other=0.0)
+            acc = acc * alpha + tl.sum(p_tile[:, None] * v_tile, axis=0)
+
+        o_tile = acc / z_i
+        o_row = o_ptr + pid * stride_o
+        tl.store(o_row + tl.arange(0, D), o_tile.to(tl.float16))
+    ```
+
+    This kernel materializes only $O(N \cdot D)$ memory instead of $O(N^2)$, enabling attention on very long sequences.
 
 ## Complexity
 
@@ -303,60 +358,6 @@ The speedup varies with matrix size. For small matrices ($M=1, N=128$), kernel l
 The Triton kernel doesn't reduce FLOPs — it reduces memory traffic. The speedup is proportional to how much bandwidth you save, which depends on how many intermediate tensors you eliminate.
 
 ## Variations
-
-### Fused Softmax × V — Bridge to FlashAttention
-
-The natural extension is fusing softmax with the subsequent matrix multiplication by V (the value matrix in attention). This is the core idea of FlashAttention:
-
-Instead of:
-
-$$S = QK^\top, \quad P = \text{softmax}(S), \quad O = PV$$
-<!-- eli5-skip: notation restatement of standard attention formula -->
-
-A fused attention kernel loads tiles of Q, K, and V into SRAM, computes S → softmax → O in one pass without materializing the full $N \times N$ attention matrix in HBM.
-
-```python
-@triton.jit
-def fused_softmax_v_kernel(
-    s_ptr, v_ptr, o_ptr, stride_s, stride_v, stride_o,
-    N: tl.constexpr, D: tl.constexpr, BLOCK_SIZE: tl.constexpr,
-):
-    """
-    Fused softmax(S) × V for one row of the attention matrix.
-    S is the pre-softmax score matrix (one row).
-    """
-    pid = tl.program_id(axis=0)
-    s_row = s_ptr + pid * stride_s
-
-    m_i = tl.full([BLOCK_SIZE], float("-inf"), dtype=tl.float32)
-    z_i = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
-    acc = tl.full([BLOCK_SIZE], 0.0, dtype=tl.float32)
-
-    for start in range(0, N, BLOCK_SIZE):
-        offsets = start + tl.arange(0, BLOCK_SIZE)
-        mask = offsets < N
-
-        s_tile = tl.load(s_row + offsets, mask=mask, other=float("-inf"))
-        s_tile = s_tile.to(tl.float32)
-
-        m_new = tl.maximum(m_i, s_tile)
-        alpha = tl.exp(m_i - m_new)
-        p_tile = tl.exp(s_tile - m_new)
-
-        z_i = z_i * alpha + tl.sum(p_tile)
-        m_i = m_new
-
-        # Load corresponding V tile and accumulate
-        v_ptr_offs = v_ptr + offsets[:, None] * stride_v + tl.arange(0, D)[None, :]
-        v_tile = tl.load(v_ptr_offs, mask=mask[:, None], other=0.0)
-        acc = acc * alpha + tl.sum(p_tile[:, None] * v_tile, axis=0)
-
-    o_tile = acc / z_i
-    o_row = o_ptr + pid * stride_o
-    tl.store(o_row + tl.arange(0, D), o_tile.to(tl.float16))
-```
-
-This kernel materializes only $O(N \cdot D)$ memory instead of $O(N^2)$, enabling attention on very long sequences.
 
 ### Alternative Tile Shapes
 

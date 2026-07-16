@@ -77,219 +77,250 @@ treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \
 ???+ eli5 "🧸 Explain Like I'm 5"
     RoPE makes position *relative* for free. Think of each dimension pair in a query or key as a little clock hand; **RoPE** rotates the hand by an angle tied to the token's position **m** and a base frequency **θ_i** — low-index pairs spin fast, high-index pairs spin slowly, together giving each position a unique time signature. The frequency **θ_i = base^{−2i/d}** spreads these speeds geometrically; with **base = 10000**, the slowest pair needs about 10,000 positions for one full turn. In practice this rotation is computed as **f(x, m) = x · e^{imθ}** by treating each dimension pair as a complex number — a faster, numerically cleaner operation than the full matrix multiply. When you take the dot product **(R_m q)^T (R_n k)**, every absolute spin cancels except the *difference* **n − m**, so the attention score naturally encodes relative distance — no extra position bias needed.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
+    ```python
+    import numpy as np
+    
+    
+    def precompute_freqs(dim, max_seq_len, base=10000.0):
+        """
+        Precompute the rotation frequencies for RoPE.
+    
+        Args:
+            dim: model dimension (must be even)
+            max_seq_len: maximum sequence length
+            base: frequency base (default 10000)
+    
+        Returns:
+            freqs: (max_seq_len, dim // 2) rotation angles
+        """
+        assert dim % 2 == 0, "Dimension must be even"
+    
+        # θ_i = base^(-2i/d) for i = 0, 1, ..., d/2 - 1
+        i = np.arange(0, dim, 2, dtype=np.float64)
+        theta = 1.0 / (base ** (i / dim))  # (dim // 2,)
+    
+        # Position indices: m = 0, 1, ..., max_seq_len - 1
+        m = np.arange(max_seq_len, dtype=np.float64)  # (max_seq_len,)
+    
+        # Outer product: freqs[m, i] = m * θ_i
+        freqs = np.outer(m, theta)  # (max_seq_len, dim // 2)
+    
+        return freqs.astype(np.float32)
+    
+    
+    def apply_rope(x, freqs):
+        """
+        Apply rotary position encoding to a tensor.
+    
+        Using the real-valued formulation:
+        For each pair (x[2i], x[2i+1]):
+            x'[2i]   = x[2i] * cos(freq) - x[2i+1] * sin(freq)
+            x'[2i+1] = x[2i] * sin(freq) + x[2i+1] * cos(freq)
+    
+        Args:
+            x: (..., seq_len, dim) -- input tensor (Q or K)
+            freqs: (seq_len, dim // 2) -- precomputed frequencies
+    
+        Returns:
+            (..., seq_len, dim) -- rotated tensor
+        """
+        dim = x.shape[-1]
+        seq_len = x.shape[-2]
+    
+        # Reshape x to separate pairs: (..., seq_len, dim//2, 2)
+        x_pairs = x.reshape(*x.shape[:-1], dim // 2, 2)
+    
+        # Split into even and odd components
+        x_even = x_pairs[..., 0]  # (..., seq_len, dim//2)
+        x_odd = x_pairs[..., 1]   # (..., seq_len, dim//2)
+    
+        # Get cos and sin of frequencies
+        cos_freqs = np.cos(freqs[:seq_len])  # (seq_len, dim//2)
+        sin_freqs = np.sin(freqs[:seq_len])  # (seq_len, dim//2)
+    
+        # Broadcast: add dimensions for batch/heads
+        while cos_freqs.ndim < x_even.ndim:
+            cos_freqs = np.expand_dims(cos_freqs, axis=0)
+            sin_freqs = np.expand_dims(sin_freqs, axis=0)
+    
+        # Apply rotation
+        x_even_rot = x_even * cos_freqs - x_odd * sin_freqs
+        x_odd_rot = x_even * sin_freqs + x_odd * cos_freqs
+    
+        # Interleave back: (..., seq_len, dim//2, 2) -> (..., seq_len, dim)
+        x_rot = np.stack([x_even_rot, x_odd_rot], axis=-1)
+        x_rot = x_rot.reshape(*x_rot.shape[:-2], dim)
+    
+        return x_rot
+    
+    
+    def apply_rope_complex(x, freqs):
+        """
+        Apply RoPE using the complex number formulation.
+        Equivalent to the real version but cleaner math.
+    
+        Treats pairs (x[2i], x[2i+1]) as complex numbers and multiplies
+        by e^(i*m*θ).
+        """
+        dim = x.shape[-1]
+        seq_len = x.shape[-2]
+    
+        # Split into pairs and form complex numbers
+        x_complex = x[..., 0::2] + 1j * x[..., 1::2]  # (..., seq_len, dim//2)
+    
+        # Rotation: e^(i*m*θ)
+        cos_freqs = np.cos(freqs[:seq_len])
+        sin_freqs = np.sin(freqs[:seq_len])
+        rotation = cos_freqs + 1j * sin_freqs  # (seq_len, dim//2)
+    
+        # Broadcast
+        while rotation.ndim < x_complex.ndim:
+            rotation = np.expand_dims(rotation, axis=0)
+    
+        # Apply rotation
+        x_rotated = x_complex * rotation
+    
+        # Convert back to real: interleave real and imaginary parts
+        x_out = np.zeros_like(x)
+        x_out[..., 0::2] = x_rotated.real
+        x_out[..., 1::2] = x_rotated.imag
+    
+        return x_out
+    
+    
+    def verify_relative_position(dim=64, max_len=128):
+        """
+        Verify that the dot product after RoPE depends only on
+        relative position, not absolute position.
+        """
+        freqs = precompute_freqs(dim, max_len)
+    
+        np.random.seed(42)
+        q = np.random.randn(dim).astype(np.float32)
+        k = np.random.randn(dim).astype(np.float32)
+    
+        # Compute dot product at different absolute positions
+        # but same relative distance
+        rel_dist = 5
+        results = []
+    
+        for pos in range(10, 50):
+            q_pos = apply_rope(q[np.newaxis, np.newaxis, :],
+                               freqs[pos:pos+1, :])[0, 0, :]
+            k_pos_plus = apply_rope(k[np.newaxis, np.newaxis, :],
+                                    freqs[pos + rel_dist:pos + rel_dist + 1, :])[0, 0, :]
+            dot = np.dot(q_pos, k_pos_plus)
+            results.append(dot)
+    
+        # All should be approximately equal
+        results = np.array(results)
+        max_diff = np.max(np.abs(results - results[0]))
+        print(f"Relative distance = {rel_dist}")
+        print(f"Dot products across positions: min={results.min():.6f}, "
+              f"max={results.max():.6f}, max_diff={max_diff:.2e}")
+        assert max_diff < 1e-5, f"Dot products differ by {max_diff}!"
+        print("✓ RoPE relative position property verified!")
+    
+    
+    # --- Demo ---
+    if __name__ == "__main__":
+        dim, seq_len, n_heads = 64, 32, 8
+    
+        # Precompute frequencies
+        freqs = precompute_freqs(dim, seq_len, base=10000)
+        print(f"Frequencies shape: {freqs.shape}")
+        print(f"First 5 θ values: {1.0 / (10000 ** (np.arange(5) * 2 / dim))}")
+    
+        # Apply to random Q, K
+        np.random.seed(42)
+        Q = np.random.randn(n_heads, seq_len, dim).astype(np.float32)
+        K = np.random.randn(n_heads, seq_len, dim).astype(np.float32)
+    
+        Q_rot = apply_rope(Q, freqs)
+        K_rot = apply_rope(K, freqs)
+    
+        print(f"\nQ shape: {Q.shape} -> Q_rot shape: {Q_rot.shape}")
+        print(f"K shape: {K.shape} -> K_rot shape: {K_rot.shape}")
+    
+        # Verify: norm should be preserved (rotation is orthogonal)
+        q_norm_before = np.linalg.norm(Q[0, 0])
+        q_norm_after = np.linalg.norm(Q_rot[0, 0])
+        print(f"\nNorm preservation: before={q_norm_before:.6f}, "
+              f"after={q_norm_after:.6f}")
+    
+        # Verify: relative position property
+        print("\n=== Verifying Relative Position Property ===")
+        verify_relative_position(dim=64, max_len=128)
+    
+        # Compare real vs complex implementations
+        print("\n=== Real vs Complex Implementation ===")
+        Q_rot_complex = apply_rope_complex(Q, freqs)
+        diff = np.max(np.abs(Q_rot - Q_rot_complex))
+        print(f"Max difference between real and complex: {diff:.2e}")
+    
+        # Show frequency spectrum
+        print("\n=== Frequency Spectrum ===")
+        for i in [0, dim // 8, dim // 4, dim // 2 - 1]:
+            theta = 1.0 / (10000 ** (2 * i / dim))
+            wavelength = 2 * np.pi / theta
+            print(f"  dim pair {i:2d}: θ={theta:.6f}, wavelength={wavelength:.1f}")
+    
+    ```
+
+=== "Step-by-Step"
+
+    ### 1. Frequency Computation
+
+    The frequencies $\theta_i = 10000^{-2i/d}$ form a geometric sequence from high frequency (near 1) to low frequency (near 0). Low-index dimensions rotate quickly (capturing fine-grained position), high-index dimensions rotate slowly (capturing coarse position). This mirrors the multi-scale nature of sinusoidal encoding.
+
+    ### 2. Pairwise Rotation
+
+    Each pair of dimensions $(x_{2i}, x_{2i+1})$ is treated as a 2D vector and rotated by angle $m \cdot \theta_i$. This is a standard 2D rotation matrix application. The rotation angle is linear in position $m$.
+
+    ### 3. Why It Works for Attention
+
+    When we compute $q^T k$ after RoPE, the rotation matrices cancel except for the relative rotation:
+
+    $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
+    <!-- eli5-skip: notation restatement of relative position property; already covered in earlier sections -->
+
+    This means the attention score naturally encodes relative distance without any explicit position bias.
+
+    ### 4. Complex Number Formulation
+
+    The real-valued rotation is mathematically equivalent to multiplying a complex number by $e^{im\theta}$. The complex version is often more efficient in practice (fewer operations) and is what libraries like PyTorch use internally.
+
+    ```python
+    def apply_rope_complex(x, freqs):
+        """
+        Apply RoPE using the complex number formulation.
+        Equivalent to the real version but cleaner math.
+        Treats pairs (x[2i], x[2i+1]) as complex numbers and multiplies
+        by e^(i*m*θ).
+        """
+        dim = x.shape[-1]
+        seq_len = x.shape[-2]
+        # Split into pairs and form complex numbers
+        x_complex = x[..., 0::2] + 1j * x[..., 1::2]  # (..., seq_len, dim//2)
+        # Rotation: e^(i*m*θ)
+        cos_freqs = np.cos(freqs[:seq_len])
+        sin_freqs = np.sin(freqs[:seq_len])
+        rotation = cos_freqs + 1j * sin_freqs  # (seq_len, dim//2)
+        # Broadcast
+        while rotation.ndim < x_complex.ndim:
+            rotation = np.expand_dims(rotation, axis=0)
+        # Apply rotation
+        x_rotated = x_complex * rotation
+        # Convert back to real: interleave real and imaginary parts
+        x_out = np.zeros_like(x)
+        x_out[..., 0::2] = x_rotated.real
+        x_out[..., 1::2] = x_rotated.imag
+        return x_out
+    ```
 
 
-def precompute_freqs(dim, max_seq_len, base=10000.0):
-    """
-    Precompute the rotation frequencies for RoPE.
-
-    Args:
-        dim: model dimension (must be even)
-        max_seq_len: maximum sequence length
-        base: frequency base (default 10000)
-
-    Returns:
-        freqs: (max_seq_len, dim // 2) rotation angles
-    """
-    assert dim % 2 == 0, "Dimension must be even"
-
-    # θ_i = base^(-2i/d) for i = 0, 1, ..., d/2 - 1
-    i = np.arange(0, dim, 2, dtype=np.float64)
-    theta = 1.0 / (base ** (i / dim))  # (dim // 2,)
-
-    # Position indices: m = 0, 1, ..., max_seq_len - 1
-    m = np.arange(max_seq_len, dtype=np.float64)  # (max_seq_len,)
-
-    # Outer product: freqs[m, i] = m * θ_i
-    freqs = np.outer(m, theta)  # (max_seq_len, dim // 2)
-
-    return freqs.astype(np.float32)
-
-
-def apply_rope(x, freqs):
-    """
-    Apply rotary position encoding to a tensor.
-
-    Using the real-valued formulation:
-    For each pair (x[2i], x[2i+1]):
-        x'[2i]   = x[2i] * cos(freq) - x[2i+1] * sin(freq)
-        x'[2i+1] = x[2i] * sin(freq) + x[2i+1] * cos(freq)
-
-    Args:
-        x: (..., seq_len, dim) -- input tensor (Q or K)
-        freqs: (seq_len, dim // 2) -- precomputed frequencies
-
-    Returns:
-        (..., seq_len, dim) -- rotated tensor
-    """
-    dim = x.shape[-1]
-    seq_len = x.shape[-2]
-
-    # Reshape x to separate pairs: (..., seq_len, dim//2, 2)
-    x_pairs = x.reshape(*x.shape[:-1], dim // 2, 2)
-
-    # Split into even and odd components
-    x_even = x_pairs[..., 0]  # (..., seq_len, dim//2)
-    x_odd = x_pairs[..., 1]   # (..., seq_len, dim//2)
-
-    # Get cos and sin of frequencies
-    cos_freqs = np.cos(freqs[:seq_len])  # (seq_len, dim//2)
-    sin_freqs = np.sin(freqs[:seq_len])  # (seq_len, dim//2)
-
-    # Broadcast: add dimensions for batch/heads
-    while cos_freqs.ndim < x_even.ndim:
-        cos_freqs = np.expand_dims(cos_freqs, axis=0)
-        sin_freqs = np.expand_dims(sin_freqs, axis=0)
-
-    # Apply rotation
-    x_even_rot = x_even * cos_freqs - x_odd * sin_freqs
-    x_odd_rot = x_even * sin_freqs + x_odd * cos_freqs
-
-    # Interleave back: (..., seq_len, dim//2, 2) -> (..., seq_len, dim)
-    x_rot = np.stack([x_even_rot, x_odd_rot], axis=-1)
-    x_rot = x_rot.reshape(*x_rot.shape[:-2], dim)
-
-    return x_rot
-
-
-def apply_rope_complex(x, freqs):
-    """
-    Apply RoPE using the complex number formulation.
-    Equivalent to the real version but cleaner math.
-
-    Treats pairs (x[2i], x[2i+1]) as complex numbers and multiplies
-    by e^(i*m*θ).
-    """
-    dim = x.shape[-1]
-    seq_len = x.shape[-2]
-
-    # Split into pairs and form complex numbers
-    x_complex = x[..., 0::2] + 1j * x[..., 1::2]  # (..., seq_len, dim//2)
-
-    # Rotation: e^(i*m*θ)
-    cos_freqs = np.cos(freqs[:seq_len])
-    sin_freqs = np.sin(freqs[:seq_len])
-    rotation = cos_freqs + 1j * sin_freqs  # (seq_len, dim//2)
-
-    # Broadcast
-    while rotation.ndim < x_complex.ndim:
-        rotation = np.expand_dims(rotation, axis=0)
-
-    # Apply rotation
-    x_rotated = x_complex * rotation
-
-    # Convert back to real: interleave real and imaginary parts
-    x_out = np.zeros_like(x)
-    x_out[..., 0::2] = x_rotated.real
-    x_out[..., 1::2] = x_rotated.imag
-
-    return x_out
-
-
-def verify_relative_position(dim=64, max_len=128):
-    """
-    Verify that the dot product after RoPE depends only on
-    relative position, not absolute position.
-    """
-    freqs = precompute_freqs(dim, max_len)
-
-    np.random.seed(42)
-    q = np.random.randn(dim).astype(np.float32)
-    k = np.random.randn(dim).astype(np.float32)
-
-    # Compute dot product at different absolute positions
-    # but same relative distance
-    rel_dist = 5
-    results = []
-
-    for pos in range(10, 50):
-        q_pos = apply_rope(q[np.newaxis, np.newaxis, :],
-                           freqs[pos:pos+1, :])[0, 0, :]
-        k_pos_plus = apply_rope(k[np.newaxis, np.newaxis, :],
-                                freqs[pos + rel_dist:pos + rel_dist + 1, :])[0, 0, :]
-        dot = np.dot(q_pos, k_pos_plus)
-        results.append(dot)
-
-    # All should be approximately equal
-    results = np.array(results)
-    max_diff = np.max(np.abs(results - results[0]))
-    print(f"Relative distance = {rel_dist}")
-    print(f"Dot products across positions: min={results.min():.6f}, "
-          f"max={results.max():.6f}, max_diff={max_diff:.2e}")
-    assert max_diff < 1e-5, f"Dot products differ by {max_diff}!"
-    print("✓ RoPE relative position property verified!")
-
-
-# --- Demo ---
-if __name__ == "__main__":
-    dim, seq_len, n_heads = 64, 32, 8
-
-    # Precompute frequencies
-    freqs = precompute_freqs(dim, seq_len, base=10000)
-    print(f"Frequencies shape: {freqs.shape}")
-    print(f"First 5 θ values: {1.0 / (10000 ** (np.arange(5) * 2 / dim))}")
-
-    # Apply to random Q, K
-    np.random.seed(42)
-    Q = np.random.randn(n_heads, seq_len, dim).astype(np.float32)
-    K = np.random.randn(n_heads, seq_len, dim).astype(np.float32)
-
-    Q_rot = apply_rope(Q, freqs)
-    K_rot = apply_rope(K, freqs)
-
-    print(f"\nQ shape: {Q.shape} -> Q_rot shape: {Q_rot.shape}")
-    print(f"K shape: {K.shape} -> K_rot shape: {K_rot.shape}")
-
-    # Verify: norm should be preserved (rotation is orthogonal)
-    q_norm_before = np.linalg.norm(Q[0, 0])
-    q_norm_after = np.linalg.norm(Q_rot[0, 0])
-    print(f"\nNorm preservation: before={q_norm_before:.6f}, "
-          f"after={q_norm_after:.6f}")
-
-    # Verify: relative position property
-    print("\n=== Verifying Relative Position Property ===")
-    verify_relative_position(dim=64, max_len=128)
-
-    # Compare real vs complex implementations
-    print("\n=== Real vs Complex Implementation ===")
-    Q_rot_complex = apply_rope_complex(Q, freqs)
-    diff = np.max(np.abs(Q_rot - Q_rot_complex))
-    print(f"Max difference between real and complex: {diff:.2e}")
-
-    # Show frequency spectrum
-    print("\n=== Frequency Spectrum ===")
-    for i in [0, dim // 8, dim // 4, dim // 2 - 1]:
-        theta = 1.0 / (10000 ** (2 * i / dim))
-        wavelength = 2 * np.pi / theta
-        print(f"  dim pair {i:2d}: θ={theta:.6f}, wavelength={wavelength:.1f}")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Frequency Computation
-
-The frequencies $\theta_i = 10000^{-2i/d}$ form a geometric sequence from high frequency (near 1) to low frequency (near 0). Low-index dimensions rotate quickly (capturing fine-grained position), high-index dimensions rotate slowly (capturing coarse position). This mirrors the multi-scale nature of sinusoidal encoding.
-
-### 2. Pairwise Rotation
-
-Each pair of dimensions $(x_{2i}, x_{2i+1})$ is treated as a 2D vector and rotated by angle $m \cdot \theta_i$. This is a standard 2D rotation matrix application. The rotation angle is linear in position $m$.
-
-### 3. Why It Works for Attention
-
-When we compute $q^T k$ after RoPE, the rotation matrices cancel except for the relative rotation:
-
-$$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
-<!-- eli5-skip: notation restatement of relative position property; already covered in earlier sections -->
-
-This means the attention score naturally encodes relative distance without any explicit position bias.
-
-### 4. Complex Number Formulation
-
-The real-valued rotation is mathematically equivalent to multiplying a complex number by $e^{im\theta}$. The complex version is often more efficient in practice (fewer operations) and is what libraries like PyTorch use internally.
 
 ## Complex Formulation
 

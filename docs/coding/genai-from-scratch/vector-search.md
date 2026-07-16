@@ -76,509 +76,512 @@ where $r$ is a random hyperplane normal. Positive means one side of the hyperpla
 
 **HNSW search:** Greedy beam search through layers, expanding neighbors at each layer.
 
-## Code Implementation
+=== "Full Implementation"
 
-```python
-import numpy as np
-from collections import defaultdict
-from typing import List, Tuple, Optional
-
-
-def cosine_similarity(a, b):
-    """
-    Compute cosine similarity between two vectors.
-
-    Args:
-        a: (d,) vector
-        b: (d,) vector or (N, d) matrix
-
-    Returns:
-        scalar or (N,) array of similarities
-    """
-    if b.ndim == 1:
-        return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
-    # Batch: a is (d,), b is (N, d)
-    a_norm = np.linalg.norm(a)
-    b_norms = np.linalg.norm(b, axis=1)
-    return (b @ a) / (a_norm * b_norms + 1e-8)
-
-
-def l2_distance(a, b):
-    """
-    Compute L2 distance between two vectors.
-
-    Args:
-        a: (d,) vector
-        b: (d,) vector or (N, d) matrix
-
-    Returns:
-        scalar or (N,) array of distances
-    """
-    if b.ndim == 1:
-        return np.linalg.norm(a - b)
-    return np.linalg.norm(b - a[np.newaxis, :], axis=1)
-
-
-# ============================================================
-# Brute-Force Nearest Neighbor (Exact)
-# ============================================================
-
-class BruteForceNN:
-    """
-    Exact nearest neighbor search by brute force.
-    Supports cosine similarity and L2 distance.
-    """
-
-    def __init__(self, metric='cosine'):
-        self.metric = metric
-        self.vectors = None
-
-    def fit(self, vectors):
+    ```python
+    import numpy as np
+    from collections import defaultdict
+    from typing import List, Tuple, Optional
+    
+    
+    def cosine_similarity(a, b):
         """
-        Index a set of vectors.
-
+        Compute cosine similarity between two vectors.
+    
         Args:
-            vectors: (N, d) array of database vectors
-        """
-        self.vectors = np.array(vectors, dtype=np.float32)
-        # Pre-normalize for cosine
-        if self.metric == 'cosine':
-            norms = np.linalg.norm(self.vectors, axis=1, keepdims=True)
-            self.vectors_normed = self.vectors / (norms + 1e-8)
-        return self
-
-    def search(self, query, k=5):
-        """
-        Find k nearest neighbors.
-
-        Args:
-            query: (d,) query vector
-            k: number of neighbors
-
+            a: (d,) vector
+            b: (d,) vector or (N, d) matrix
+    
         Returns:
-            (indices, distances) -- (k,) arrays
+            scalar or (N,) array of similarities
         """
-        if self.metric == 'cosine':
-            # Cosine similarity via dot product on normalized vectors
-            query_normed = query / (np.linalg.norm(query) + 1e-8)
-            scores = self.vectors_normed @ query_normed
-            # Top-k by score (highest = most similar)
-            top_k = np.argsort(scores)[-k:][::-1]
-            return top_k, scores[top_k]
-        else:
-            distances = l2_distance(query, self.vectors)
-            # Top-k by distance (lowest = nearest)
-            top_k = np.argsort(distances)[:k]
-            return top_k, distances[top_k]
-
-
-# ============================================================
-# LSH with Random Hyperplanes
-# ============================================================
-
-class LSHIndex:
-    """
-    Locality-Sensitive Hashing using random hyperplanes.
-
-    Each hyperplane divides the space in half. Vectors on the same
-    side get a 1-bit, the other side gets 0-bit. Multiple hyperplanes
-    create a hash code. Only vectors with matching hash codes are
-    compared exactly.
-    """
-
-    def __init__(self, n_hyperplanes=16, metric='cosine'):
+        if b.ndim == 1:
+            return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+        # Batch: a is (d,), b is (N, d)
+        a_norm = np.linalg.norm(a)
+        b_norms = np.linalg.norm(b, axis=1)
+        return (b @ a) / (a_norm * b_norms + 1e-8)
+    
+    
+    def l2_distance(a, b):
         """
+        Compute L2 distance between two vectors.
+    
         Args:
-            n_hyperplanes: number of random hyperplanes (hash bits)
-            metric: 'cosine' or 'l2'
-        """
-        self.n_bits = n_hyperplanes
-        self.metric = metric
-        self.hyperplanes = None
-        self.hash_tables = defaultdict(list)
-        self.vectors = None
-
-    def _hash(self, vectors):
-        """
-        Hash vectors using random hyperplanes.
-
-        Args:
-            vectors: (N, d) or (d,)
-
+            a: (d,) vector
+            b: (d,) vector or (N, d) matrix
+    
         Returns:
-            list of hash codes (tuples of 0/1)
+            scalar or (N,) array of distances
         """
-        # Project onto hyperplanes: (N, n_bits)
-        projections = vectors @ self.hyperplanes.T
-        # Convert to binary: 1 if positive, 0 if negative
-        bits = (projections > 0).astype(int)
-
-        if bits.ndim == 1:
-            return tuple(bits)
-        return [tuple(b) for b in bits]
-
-    def fit(self, vectors):
+        if b.ndim == 1:
+            return np.linalg.norm(a - b)
+        return np.linalg.norm(b - a[np.newaxis, :], axis=1)
+    
+    
+    # ============================================================
+    # Brute-Force Nearest Neighbor (Exact)
+    # ============================================================
+    
+    class BruteForceNN:
         """
-        Index vectors with random hyperplane hashing.
-
-        Args:
-            vectors: (N, d) array
+        Exact nearest neighbor search by brute force.
+        Supports cosine similarity and L2 distance.
         """
-        self.vectors = np.array(vectors, dtype=np.float32)
-        d = self.vectors.shape[1]
-
-        # Generate random hyperplanes
-        self.hyperplanes = np.random.randn(self.n_bits, d).astype(np.float32)
-        self.hyperplanes /= np.linalg.norm(
-            self.hyperplanes, axis=1, keepdims=True
-        )
-
-        # Hash all vectors and build the index
-        self.hash_tables = defaultdict(list)
-        hashes = self._hash(self.vectors)
-        for idx, h in enumerate(hashes):
-            self.hash_tables[h].append(idx)
-
-        return self
-
-    def search(self, query, k=5, n_probe=1):
+    
+        def __init__(self, metric='cosine'):
+            self.metric = metric
+            self.vectors = None
+    
+        def fit(self, vectors):
+            """
+            Index a set of vectors.
+    
+            Args:
+                vectors: (N, d) array of database vectors
+            """
+            self.vectors = np.array(vectors, dtype=np.float32)
+            # Pre-normalize for cosine
+            if self.metric == 'cosine':
+                norms = np.linalg.norm(self.vectors, axis=1, keepdims=True)
+                self.vectors_normed = self.vectors / (norms + 1e-8)
+            return self
+    
+        def search(self, query, k=5):
+            """
+            Find k nearest neighbors.
+    
+            Args:
+                query: (d,) query vector
+                k: number of neighbors
+    
+            Returns:
+                (indices, distances) -- (k,) arrays
+            """
+            if self.metric == 'cosine':
+                # Cosine similarity via dot product on normalized vectors
+                query_normed = query / (np.linalg.norm(query) + 1e-8)
+                scores = self.vectors_normed @ query_normed
+                # Top-k by score (highest = most similar)
+                top_k = np.argsort(scores)[-k:][::-1]
+                return top_k, scores[top_k]
+            else:
+                distances = l2_distance(query, self.vectors)
+                # Top-k by distance (lowest = nearest)
+                top_k = np.argsort(distances)[:k]
+                return top_k, distances[top_k]
+    
+    
+    # ============================================================
+    # LSH with Random Hyperplanes
+    # ============================================================
+    
+    class LSHIndex:
         """
-        Search for k nearest neighbors.
-
-        Args:
-            query: (d,) query vector
-            k: number of neighbors
-            n_probe: number of hash buckets to probe
-
-        Returns:
-            (indices, distances)
+        Locality-Sensitive Hashing using random hyperplanes.
+    
+        Each hyperplane divides the space in half. Vectors on the same
+        side get a 1-bit, the other side gets 0-bit. Multiple hyperplanes
+        create a hash code. Only vectors with matching hash codes are
+        compared exactly.
         """
-        query = query.astype(np.float32)
-
-        # Hash the query
-        query_hash = self._hash(query)
-
-        # Collect candidates from the same bucket (and nearby buckets)
-        candidates = set()
-        candidates.update(self.hash_tables.get(query_hash, []))
-
-        # Probe nearby buckets by flipping bits
-        if n_probe > 1:
-            hash_arr = np.array(query_hash)
-            for i in range(self.n_bits):
-                if len(candidates) >= k * 10:
-                    break
-                flipped = hash_arr.copy()
-                flipped[i] = 1 - flipped[i]
-                candidates.update(
-                    self.hash_tables.get(tuple(flipped), [])
+    
+        def __init__(self, n_hyperplanes=16, metric='cosine'):
+            """
+            Args:
+                n_hyperplanes: number of random hyperplanes (hash bits)
+                metric: 'cosine' or 'l2'
+            """
+            self.n_bits = n_hyperplanes
+            self.metric = metric
+            self.hyperplanes = None
+            self.hash_tables = defaultdict(list)
+            self.vectors = None
+    
+        def _hash(self, vectors):
+            """
+            Hash vectors using random hyperplanes.
+    
+            Args:
+                vectors: (N, d) or (d,)
+    
+            Returns:
+                list of hash codes (tuples of 0/1)
+            """
+            # Project onto hyperplanes: (N, n_bits)
+            projections = vectors @ self.hyperplanes.T
+            # Convert to binary: 1 if positive, 0 if negative
+            bits = (projections > 0).astype(int)
+    
+            if bits.ndim == 1:
+                return tuple(bits)
+            return [tuple(b) for b in bits]
+    
+        def fit(self, vectors):
+            """
+            Index vectors with random hyperplane hashing.
+    
+            Args:
+                vectors: (N, d) array
+            """
+            self.vectors = np.array(vectors, dtype=np.float32)
+            d = self.vectors.shape[1]
+    
+            # Generate random hyperplanes
+            self.hyperplanes = np.random.randn(self.n_bits, d).astype(np.float32)
+            self.hyperplanes /= np.linalg.norm(
+                self.hyperplanes, axis=1, keepdims=True
+            )
+    
+            # Hash all vectors and build the index
+            self.hash_tables = defaultdict(list)
+            hashes = self._hash(self.vectors)
+            for idx, h in enumerate(hashes):
+                self.hash_tables[h].append(idx)
+    
+            return self
+    
+        def search(self, query, k=5, n_probe=1):
+            """
+            Search for k nearest neighbors.
+    
+            Args:
+                query: (d,) query vector
+                k: number of neighbors
+                n_probe: number of hash buckets to probe
+    
+            Returns:
+                (indices, distances)
+            """
+            query = query.astype(np.float32)
+    
+            # Hash the query
+            query_hash = self._hash(query)
+    
+            # Collect candidates from the same bucket (and nearby buckets)
+            candidates = set()
+            candidates.update(self.hash_tables.get(query_hash, []))
+    
+            # Probe nearby buckets by flipping bits
+            if n_probe > 1:
+                hash_arr = np.array(query_hash)
+                for i in range(self.n_bits):
+                    if len(candidates) >= k * 10:
+                        break
+                    flipped = hash_arr.copy()
+                    flipped[i] = 1 - flipped[i]
+                    candidates.update(
+                        self.hash_tables.get(tuple(flipped), [])
+                    )
+    
+            if not candidates:
+                # Fallback: search everything
+                candidates = set(range(len(self.vectors)))
+    
+            candidates = list(candidates)
+    
+            # Exact comparison on candidates
+            candidate_vectors = self.vectors[candidates]
+            if self.metric == 'cosine':
+                scores = cosine_similarity(query, candidate_vectors)
+                top_local = np.argsort(scores)[-k:][::-1]
+                return (
+                    np.array(candidates)[top_local],
+                    scores[top_local],
                 )
-
-        if not candidates:
-            # Fallback: search everything
-            candidates = set(range(len(self.vectors)))
-
-        candidates = list(candidates)
-
-        # Exact comparison on candidates
-        candidate_vectors = self.vectors[candidates]
-        if self.metric == 'cosine':
-            scores = cosine_similarity(query, candidate_vectors)
-            top_local = np.argsort(scores)[-k:][::-1]
-            return (
-                np.array(candidates)[top_local],
-                scores[top_local],
+            else:
+                distances = l2_distance(query, candidate_vectors)
+                top_local = np.argsort(distances)[:k]
+                return (
+                    np.array(candidates)[top_local],
+                    distances[top_local],
+                )
+    
+    
+    # ============================================================
+    # Simplified HNSW
+    # ============================================================
+    
+    class SimpleHNSW:
+        """
+        Simplified Hierarchical Navigable Small World graph.
+    
+        This is a minimal implementation for understanding the core idea:
+        - Build a graph where each node connects to its nearest neighbors
+        - Search by greedy traversal from an entry point
+        - Multi-layer structure: upper layers have long-range links
+        """
+    
+        def __init__(self, max_neighbors=16, ef_construction=50, max_layers=4):
+            """
+            Args:
+                max_neighbors: max connections per node (M in the paper)
+                ef_construction: beam width during construction
+                max_layers: number of layers in the hierarchy
+            """
+            self.M = max_neighbors
+            self.ef = ef_construction
+            self.max_layers = max_layers
+            self.vectors = None
+            self.graph = defaultdict(list)  # node_id -> list of neighbor_ids
+            self.entry_point = 0
+            self.layers = {}  # node_id -> layer assignment
+    
+        def _select_neighbors(self, node_id, candidates, M):
+            """Select M nearest neighbors from candidates."""
+            if len(candidates) <= M:
+                return candidates
+    
+            distances = l2_distance(
+                self.vectors[node_id],
+                self.vectors[np.array(candidates)]
             )
-        else:
-            distances = l2_distance(query, candidate_vectors)
-            top_local = np.argsort(distances)[:k]
-            return (
-                np.array(candidates)[top_local],
-                distances[top_local],
-            )
-
-
-# ============================================================
-# Simplified HNSW
-# ============================================================
-
-class SimpleHNSW:
-    """
-    Simplified Hierarchical Navigable Small World graph.
-
-    This is a minimal implementation for understanding the core idea:
-    - Build a graph where each node connects to its nearest neighbors
-    - Search by greedy traversal from an entry point
-    - Multi-layer structure: upper layers have long-range links
-    """
-
-    def __init__(self, max_neighbors=16, ef_construction=50, max_layers=4):
-        """
-        Args:
-            max_neighbors: max connections per node (M in the paper)
-            ef_construction: beam width during construction
-            max_layers: number of layers in the hierarchy
-        """
-        self.M = max_neighbors
-        self.ef = ef_construction
-        self.max_layers = max_layers
-        self.vectors = None
-        self.graph = defaultdict(list)  # node_id -> list of neighbor_ids
-        self.entry_point = 0
-        self.layers = {}  # node_id -> layer assignment
-
-    def _select_neighbors(self, node_id, candidates, M):
-        """Select M nearest neighbors from candidates."""
-        if len(candidates) <= M:
-            return candidates
-
-        distances = l2_distance(
-            self.vectors[node_id],
-            self.vectors[np.array(candidates)]
-        )
-        sorted_indices = np.argsort(distances)[:M]
-        return [candidates[i] for i in sorted_indices]
-
-    def _search_layer(self, query, entry_points, ef, layer):
-        """
-        Beam search in a single layer.
-
-        Args:
-            query: (d,) query vector
-            entry_points: list of starting node IDs
-            ef: beam width
-            layer: layer number
-
-        Returns:
-            list of nearest node IDs
-        """
-        visited = set(entry_points)
-        candidates = list(entry_points)
-        results = list(entry_points)
-
-        # Compute distances to entry points
-        distances = {
-            ep: l2_distance(query, self.vectors[ep])
-            for ep in entry_points
-        }
-
-        while candidates:
-            # Pick closest candidate
-            candidates.sort(key=lambda x: distances[x])
-            closest = candidates.pop(0)
-
-            # Check if we should stop
-            if results and len(results) >= ef:
-                worst_result = max(results, key=lambda x: distances.get(x, 0))
-                if distances.get(closest, float('inf')) > distances.get(
-                    worst_result, float('inf')
-                ):
-                    break
-
-            # Explore neighbors
-            for neighbor in self.graph.get((closest, layer), []):
-                if neighbor in visited:
-                    continue
-                visited.add(neighbor)
-
-                dist = l2_distance(query, self.vectors[neighbor])
-                distances[neighbor] = dist
-
-                candidates.append(neighbor)
-
-                if len(results) < ef:
-                    results.append(neighbor)
-                else:
-                    worst = max(results, key=lambda x: distances.get(x, 0))
-                    if dist < distances.get(worst, float('inf')):
-                        results.remove(worst)
+            sorted_indices = np.argsort(distances)[:M]
+            return [candidates[i] for i in sorted_indices]
+    
+        def _search_layer(self, query, entry_points, ef, layer):
+            """
+            Beam search in a single layer.
+    
+            Args:
+                query: (d,) query vector
+                entry_points: list of starting node IDs
+                ef: beam width
+                layer: layer number
+    
+            Returns:
+                list of nearest node IDs
+            """
+            visited = set(entry_points)
+            candidates = list(entry_points)
+            results = list(entry_points)
+    
+            # Compute distances to entry points
+            distances = {
+                ep: l2_distance(query, self.vectors[ep])
+                for ep in entry_points
+            }
+    
+            while candidates:
+                # Pick closest candidate
+                candidates.sort(key=lambda x: distances[x])
+                closest = candidates.pop(0)
+    
+                # Check if we should stop
+                if results and len(results) >= ef:
+                    worst_result = max(results, key=lambda x: distances.get(x, 0))
+                    if distances.get(closest, float('inf')) > distances.get(
+                        worst_result, float('inf')
+                    ):
+                        break
+    
+                # Explore neighbors
+                for neighbor in self.graph.get((closest, layer), []):
+                    if neighbor in visited:
+                        continue
+                    visited.add(neighbor)
+    
+                    dist = l2_distance(query, self.vectors[neighbor])
+                    distances[neighbor] = dist
+    
+                    candidates.append(neighbor)
+    
+                    if len(results) < ef:
                         results.append(neighbor)
-
-        # Sort results by distance
-        results.sort(key=lambda x: distances.get(x, float('inf')))
-        return results
-
-    def fit(self, vectors):
-        """
-        Build the HNSW graph.
-
-        Args:
-            vectors: (N, d) array
-        """
-        self.vectors = np.array(vectors, dtype=np.float32)
-        N = len(self.vectors)
-
-        for i in range(N):
-            # Assign layer (exponential distribution)
-            layer = 0
-            while np.random.random() < 0.5 and layer < self.max_layers - 1:
-                layer += 1
-            self.layers[i] = layer
-
-            if i == 0:
-                self.entry_point = 0
-                continue
-
-            # Search from top layer down to layer+1
+                    else:
+                        worst = max(results, key=lambda x: distances.get(x, 0))
+                        if dist < distances.get(worst, float('inf')):
+                            results.remove(worst)
+                            results.append(neighbor)
+    
+            # Sort results by distance
+            results.sort(key=lambda x: distances.get(x, float('inf')))
+            return results
+    
+        def fit(self, vectors):
+            """
+            Build the HNSW graph.
+    
+            Args:
+                vectors: (N, d) array
+            """
+            self.vectors = np.array(vectors, dtype=np.float32)
+            N = len(self.vectors)
+    
+            for i in range(N):
+                # Assign layer (exponential distribution)
+                layer = 0
+                while np.random.random() < 0.5 and layer < self.max_layers - 1:
+                    layer += 1
+                self.layers[i] = layer
+    
+                if i == 0:
+                    self.entry_point = 0
+                    continue
+    
+                # Search from top layer down to layer+1
+                curr_entry = [self.entry_point]
+                for l in range(self.max_layers - 1, layer, -1):
+                    curr_entry = self._search_layer(
+                        self.vectors[i], curr_entry, 1, l
+                    )
+    
+                # Search and connect at each layer
+                for l in range(min(layer, self.max_layers - 1), -1, -1):
+                    neighbors = self._search_layer(
+                        self.vectors[i], curr_entry, self.ef, l
+                    )
+    
+                    # Connect to nearest M neighbors
+                    selected = self._select_neighbors(i, neighbors, self.M)
+                    self.graph[(i, l)] = selected
+    
+                    # Add reverse edges
+                    for nb in selected:
+                        if (nb, l) not in self.graph:
+                            self.graph[(nb, l)] = []
+                        if i not in self.graph[(nb, l)]:
+                            self.graph[(nb, l)].append(i)
+                            # Prune if too many neighbors
+                            if len(self.graph[(nb, l)]) > self.M * 2:
+                                self.graph[(nb, l)] = self._select_neighbors(
+                                    nb, self.graph[(nb, l)], self.M
+                                )
+    
+                    curr_entry = neighbors
+    
+                # Update entry point if this node is at a higher layer
+                if layer > self.layers.get(self.entry_point, 0):
+                    self.entry_point = i
+    
+            return self
+    
+        def search(self, query, k=5):
+            """
+            Search for k nearest neighbors.
+    
+            Args:
+                query: (d,) query vector
+                k: number of neighbors
+    
+            Returns:
+                (indices, distances)
+            """
+            query = query.astype(np.float32)
+    
+            # Search from top layer to layer 1
             curr_entry = [self.entry_point]
-            for l in range(self.max_layers - 1, layer, -1):
-                curr_entry = self._search_layer(
-                    self.vectors[i], curr_entry, 1, l
-                )
+            for l in range(self.max_layers - 1, 0, -1):
+                curr_entry = self._search_layer(query, curr_entry, 1, l)
+    
+            # Search layer 0 with larger beam
+            results = self._search_layer(query, curr_entry, max(self.ef, k * 2), 0)
+    
+            # Return top-k
+            results = results[:k]
+            distances = [l2_distance(query, self.vectors[r]) for r in results]
+            return np.array(results), np.array(distances)
+    
+    
+    # ============================================================
+    # Demo and Comparison
+    # ============================================================
+    
+    if __name__ == "__main__":
+        np.random.seed(42)
+    
+        # Generate random database and query vectors
+        N, d = 5000, 128
+        vectors = np.random.randn(N, d).astype(np.float32)
+        query = np.random.randn(d).astype(np.float32)
+        k = 10
+    
+        # 1. Brute Force (ground truth)
+        print("=== Brute Force (Exact) ===")
+        bf = BruteForceNN(metric='cosine').fit(vectors)
+        bf_indices, bf_scores = bf.search(query, k)
+        print(f"  Top-{k} indices: {bf_indices[:5]}...")
+        print(f"  Top-{k} scores: {bf_scores[:5]}")
+    
+        # 2. LSH
+        print("\n=== LSH (16 hyperplanes) ===")
+        lsh = LSHIndex(n_hyperplanes=16, metric='cosine').fit(vectors)
+        lsh_indices, lsh_scores = lsh.search(query, k, n_probe=4)
+    
+        # Compute recall
+        recall = len(set(bf_indices) & set(lsh_indices)) / k
+        print(f"  Recall@{k}: {recall:.2%}")
+        print(f"  Top-{k} indices: {lsh_indices[:5]}...")
+    
+        # 3. HNSW
+        print("\n=== Simplified HNSW ===")
+        hnsw = SimpleHNSW(max_neighbors=16, ef_construction=50, max_layers=3)
+        hnsw.fit(vectors[:1000])  # Smaller dataset for HNSW demo
+        hnsw_indices, hnsw_distances = hnsw.search(query, k)
+    
+        # Compare against brute force on the same subset
+        bf_sub = BruteForceNN(metric='l2').fit(vectors[:1000])
+        bf_sub_indices, _ = bf_sub.search(query, k)
+    
+        recall_hnsw = len(set(bf_sub_indices) & set(hnsw_indices)) / k
+        print(f"  Recall@{k}: {recall_hnsw:.2%}")
+        print(f"  Top-{k} indices: {hnsw_indices[:5]}...")
+    
+        # 4. Speed comparison
+        import time
+    
+        print("\n=== Speed Comparison (N={}, d={}) ===".format(N, d))
+    
+        # Brute force
+        start = time.time()
+        for _ in range(100):
+            bf.search(query, k)
+        bf_time = (time.time() - start) / 100 * 1000
+        print(f"  Brute Force: {bf_time:.2f} ms/query")
+    
+        # LSH
+        start = time.time()
+        for _ in range(100):
+            lsh.search(query, k, n_probe=4)
+        lsh_time = (time.time() - start) / 100 * 1000
+        print(f"  LSH:         {lsh_time:.2f} ms/query")
+    
+        # HNSW (on subset)
+        start = time.time()
+        for _ in range(100):
+            hnsw.search(query, k)
+        hnsw_time = (time.time() - start) / 100 * 1000
+        print(f"  HNSW:        {hnsw_time:.2f} ms/query (N=1000)")
+    
+        print("\n=== Product Quantization Concept ===")
+        print("PQ divides d-dimensional vectors into m subspaces,")
+        print("quantizes each subspace independently with k-means (256 centroids).")
+        print("Each vector becomes m bytes instead of d*4 floats.")
+        print("Distance is approximated via lookup tables.")
+    
+    ```
 
-            # Search and connect at each layer
-            for l in range(min(layer, self.max_layers - 1), -1, -1):
-                neighbors = self._search_layer(
-                    self.vectors[i], curr_entry, self.ef, l
-                )
+=== "Step-by-Step"
 
-                # Connect to nearest M neighbors
-                selected = self._select_neighbors(i, neighbors, self.M)
-                self.graph[(i, l)] = selected
+    ### 1. Brute Force
 
-                # Add reverse edges
-                for nb in selected:
-                    if (nb, l) not in self.graph:
-                        self.graph[(nb, l)] = []
-                    if i not in self.graph[(nb, l)]:
-                        self.graph[(nb, l)].append(i)
-                        # Prune if too many neighbors
-                        if len(self.graph[(nb, l)]) > self.M * 2:
-                            self.graph[(nb, l)] = self._select_neighbors(
-                                nb, self.graph[(nb, l)], self.M
-                            )
+    The simplest approach: compute the distance from the query to every vector, sort, return the top $k$. This is exact and serves as our ground truth. With numpy, the batch distance computation is fast but still $O(Nd)$ per query.
 
-                curr_entry = neighbors
+    ### 2. LSH
 
-            # Update entry point if this node is at a higher layer
-            if layer > self.layers.get(self.entry_point, 0):
-                self.entry_point = i
+    Random hyperplanes partition the space. Vectors on the same side of all hyperplanes get the same hash code and land in the same bucket. During search, we hash the query, look up the matching bucket, and only compare against those vectors. We also probe nearby buckets (flipping one bit at a time) to improve recall.
 
-        return self
+    **Accuracy vs. Speed**: More hyperplanes produce smaller buckets — faster search but lower recall. Fewer hyperplanes create larger buckets — slower search but higher recall. Tune this to your latency budget.
 
-    def search(self, query, k=5):
-        """
-        Search for k nearest neighbors.
+    ### 3. HNSW
 
-        Args:
-            query: (d,) query vector
-            k: number of neighbors
+    HNSW builds a multi-layer graph. Upper layers have long-range connections (like highways), lower layers have short-range connections (like local streets). Search starts at the top, greedily finding the nearest node, then descends to refine. At layer 0, it does a local beam search to find the true nearest neighbors.
 
-        Returns:
-            (indices, distances)
-        """
-        query = query.astype(np.float32)
+    ### 4. Product Quantization (PQ)
 
-        # Search from top layer to layer 1
-        curr_entry = [self.entry_point]
-        for l in range(self.max_layers - 1, 0, -1):
-            curr_entry = self._search_layer(query, curr_entry, 1, l)
-
-        # Search layer 0 with larger beam
-        results = self._search_layer(query, curr_entry, max(self.ef, k * 2), 0)
-
-        # Return top-k
-        results = results[:k]
-        distances = [l2_distance(query, self.vectors[r]) for r in results]
-        return np.array(results), np.array(distances)
+    PQ compresses vectors by splitting each $d$-dimensional vector into $m$ sub-vectors, running k-means on each sub-space, and storing just the cluster assignment (1 byte each). A 128-dimensional float32 vector (512 bytes) becomes 128 bytes with $m = 128$. Distances are approximated via precomputed lookup tables.
 
 
-# ============================================================
-# Demo and Comparison
-# ============================================================
-
-if __name__ == "__main__":
-    np.random.seed(42)
-
-    # Generate random database and query vectors
-    N, d = 5000, 128
-    vectors = np.random.randn(N, d).astype(np.float32)
-    query = np.random.randn(d).astype(np.float32)
-    k = 10
-
-    # 1. Brute Force (ground truth)
-    print("=== Brute Force (Exact) ===")
-    bf = BruteForceNN(metric='cosine').fit(vectors)
-    bf_indices, bf_scores = bf.search(query, k)
-    print(f"  Top-{k} indices: {bf_indices[:5]}...")
-    print(f"  Top-{k} scores: {bf_scores[:5]}")
-
-    # 2. LSH
-    print("\n=== LSH (16 hyperplanes) ===")
-    lsh = LSHIndex(n_hyperplanes=16, metric='cosine').fit(vectors)
-    lsh_indices, lsh_scores = lsh.search(query, k, n_probe=4)
-
-    # Compute recall
-    recall = len(set(bf_indices) & set(lsh_indices)) / k
-    print(f"  Recall@{k}: {recall:.2%}")
-    print(f"  Top-{k} indices: {lsh_indices[:5]}...")
-
-    # 3. HNSW
-    print("\n=== Simplified HNSW ===")
-    hnsw = SimpleHNSW(max_neighbors=16, ef_construction=50, max_layers=3)
-    hnsw.fit(vectors[:1000])  # Smaller dataset for HNSW demo
-    hnsw_indices, hnsw_distances = hnsw.search(query, k)
-
-    # Compare against brute force on the same subset
-    bf_sub = BruteForceNN(metric='l2').fit(vectors[:1000])
-    bf_sub_indices, _ = bf_sub.search(query, k)
-
-    recall_hnsw = len(set(bf_sub_indices) & set(hnsw_indices)) / k
-    print(f"  Recall@{k}: {recall_hnsw:.2%}")
-    print(f"  Top-{k} indices: {hnsw_indices[:5]}...")
-
-    # 4. Speed comparison
-    import time
-
-    print("\n=== Speed Comparison (N={}, d={}) ===".format(N, d))
-
-    # Brute force
-    start = time.time()
-    for _ in range(100):
-        bf.search(query, k)
-    bf_time = (time.time() - start) / 100 * 1000
-    print(f"  Brute Force: {bf_time:.2f} ms/query")
-
-    # LSH
-    start = time.time()
-    for _ in range(100):
-        lsh.search(query, k, n_probe=4)
-    lsh_time = (time.time() - start) / 100 * 1000
-    print(f"  LSH:         {lsh_time:.2f} ms/query")
-
-    # HNSW (on subset)
-    start = time.time()
-    for _ in range(100):
-        hnsw.search(query, k)
-    hnsw_time = (time.time() - start) / 100 * 1000
-    print(f"  HNSW:        {hnsw_time:.2f} ms/query (N=1000)")
-
-    print("\n=== Product Quantization Concept ===")
-    print("PQ divides d-dimensional vectors into m subspaces,")
-    print("quantizes each subspace independently with k-means (256 centroids).")
-    print("Each vector becomes m bytes instead of d*4 floats.")
-    print("Distance is approximated via lookup tables.")
-```
-
-## Step-by-Step Walkthrough
-
-### 1. Brute Force
-
-The simplest approach: compute the distance from the query to every vector, sort, return the top $k$. This is exact and serves as our ground truth. With numpy, the batch distance computation is fast but still $O(Nd)$ per query.
-
-### 2. LSH
-
-Random hyperplanes partition the space. Vectors on the same side of all hyperplanes get the same hash code and land in the same bucket. During search, we hash the query, look up the matching bucket, and only compare against those vectors. We also probe nearby buckets (flipping one bit at a time) to improve recall.
-
-**Accuracy vs. Speed**: More hyperplanes produce smaller buckets — faster search but lower recall. Fewer hyperplanes create larger buckets — slower search but higher recall. Tune this to your latency budget.
-
-### 3. HNSW
-
-HNSW builds a multi-layer graph. Upper layers have long-range connections (like highways), lower layers have short-range connections (like local streets). Search starts at the top, greedily finding the nearest node, then descends to refine. At layer 0, it does a local beam search to find the true nearest neighbors.
-
-### 4. Product Quantization (PQ)
-
-PQ compresses vectors by splitting each $d$-dimensional vector into $m$ sub-vectors, running k-means on each sub-space, and storing just the cluster assignment (1 byte each). A 128-dimensional float32 vector (512 bytes) becomes 128 bytes with $m = 128$. Distances are approximated via precomputed lookup tables.
 
 ## Comparison Table
 

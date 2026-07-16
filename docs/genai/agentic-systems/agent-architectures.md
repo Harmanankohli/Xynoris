@@ -35,107 +35,102 @@ Think of different ways to run a kitchen:
 
 ---
 
-## How It Works
+=== "ReAct"
 
-### 1. ReAct (Reasoning + Acting)
+    **Pattern:** Think → Act → Observe — alternating reasoning, tool use, and observation
 
-The original agent pattern. The model alternates between:
-- **Thought**: reasoning about what to do
-- **Action**: calling a tool or taking an action
-- **Observation**: receiving the result
+    The original agent pattern. The model alternates between thought, action, and observation until the task is complete.
 
-This loop continues until the task is complete.
+    ```text
+    Thought: I need to find the population of France.
+    Action: search("population of France 2024")
+    Observation: 68.17 million (2024 estimate)
+    Thought: I have the answer now.
+    Action: finish("The population of France is approximately 68.17 million.")
+    ```
 
-```text
-Thought: I need to find the population of France.
-Action: search("population of France 2024")
-Observation: 68.17 million (2024 estimate)
-Thought: I have the answer now.
-Action: finish("The population of France is approximately 68.17 million.")
-```
+    - **Cost:** ~$0.02 per query, 5-10 cycles
+    - **Latency:** 3-8 sec
+    - **Best for:** Simple to moderate tasks, single-domain problems, interpretability needed
+    - **Limitation:** No global plan — can loop, waste steps, miss coordination
 
-**When to use**: Simple to moderate tasks, single-domain problems, when you need interpretability (the chain of thought is visible).
+=== "Plan-and-Execute"
 
-**Limitation**: No global plan. The agent can get stuck in loops, waste steps on irrelevant explorations, or fail on tasks requiring multi-step coordination.
+    **Pattern:** Plan all → Execute step → Replan → Continue
 
-### 2. Plan-and-Execute
+    Separates planning from execution. A planner generates a full plan, then an executor runs each step with optional replanning after each.
 
-Separates planning from execution:
-1. **Planner**: Generates a full plan (list of steps)
-2. **Executor**: Executes each step, potentially using ReAct
-3. **Replanner**: After each step, can revise the remaining plan
+    ```mermaid
+    flowchart TD
+        U[User Query] --> P[Planner LLM]
+        P --> E1["Executor: Step 1"]
+        E1 --> R1{Replanner}
+        R1 --> E2["Executor: Step 2"]
+        R2 --> E3["Executor: Step 3"]
+        E3 --> F[Final Answer]
+    ```
 
-```mermaid
-flowchart TD
-    U[User Query] --> P[Planner LLM]
-    P -->|"Plan: [Step1, Step2, Step3]"| E1["Executor: Step 1"]
-    E1 -->|Result 1| R1{Replanner}
-    R1 -->|Revised plan| E2["Executor: Step 2"]
-    E2 -->|Result 2| R2{Replanner}
-    R2 -->|Final plan| E3["Executor: Step 3"]
-    E3 -->|Result 3| F[Final Answer]
-```
+    - **Cost:** ~$0.01 (plan) + execution
+    - **Best for:** Complex multi-step tasks, explicit planning visibility, dependent steps
+    - **Limitation:** Upfront plan can be wrong; bad plan cascades; over/under-specification
 
-**When to use**: Complex multi-step tasks, when you want explicit planning visibility, tasks where steps have dependencies.
+=== "Supervisor"
 
-**Cost vs. correctness**: Upfront planning can be wrong, and replanning adds latency. A bad plan cascades through every step. The planner may also over-specify or under-specify steps, leaving no middle ground.
+    **Pattern:** Route → Sub-agents → Synthesize — top-level coordinator delegates to specialists
 
-### 3. Supervisor
+    The supervisor decides routing, handles handoffs, and synthesizes results from specialist sub-agents with their own tools and expertise.
 
-A top-level agent that does not act directly — it delegates to specialist sub-agents:
+    ```mermaid
+    flowchart TD
+        U[User Query] --> S[Supervisor Agent]
+        S --> A1[Research Agent]
+        S --> A2[Code Agent]
+        S --> A3[Writer Agent]
+        A1 --> S
+        A2 --> S
+        A3 --> S
+        S --> F[Final Response]
+    ```
 
-```mermaid
-flowchart TD
-    U[User Query] --> S[Supervisor Agent]
-    S -->|Task: research| A1[Research Agent]
-    S -->|Task: code| A2[Code Agent]
-    S -->|Task: write| A3[Writer Agent]
-    A1 -->|Findings| S
-    A2 -->|Code output| S
-    A3 -->|Draft| S
-    S -->|Synthesized| F[Final Response]
-```
+    - **Cost:** ~$0.05-0.10 (coordination overhead)
+    - **Best for:** Diverse expertise needed, independent sub-tasks, separation of concerns
+    - **Limitation:** Supervisor bottleneck; routing errors compound; coordination overhead grows with agent count
 
-Each sub-agent has its own tools, system prompt, and expertise. The supervisor decides routing, handles handoffs, and synthesizes results.
+=== "When to Choose"
 
-**When to use**: Tasks requiring diverse expertise, when sub-tasks are independent, when you want separation of concerns.
+    **Deep Agent** (Autonomous Loop) — long-running agent with self-reflection and memory:
 
-**Limitation**: Supervisor becomes a bottleneck. Routing errors compound. Coordination overhead grows with agent count.
+    - **Cost:** $5-50 per task (100+ cycles)
+    - **Best for:** Research tasks, open-ended problems, code gen with testing, quality > speed
+    - **Limitation:** Expensive, unpredictable runtime, hard to debug
 
-### 4. Deep Agent (Autonomous Loop)
+    **Architecture comparison:**
 
-Long-running agent with self-reflection, memory, and iterative improvement:
+    ```mermaid
+    flowchart LR
+        subgraph ReAct
+            R1[Think] --> R2[Act] --> R3[Observe] --> R1
+        end
+        subgraph PlanExecute
+            P1[Plan All] --> P2[Exec 1] --> P3[Exec 2] --> P4[Exec 3]
+        end
+        subgraph Supervisor
+            S1[Route] --> S2[Agent A] --> S4[Synthesize]
+            S1 --> S3[Agent B] --> S4
+        end
+        subgraph DeepAgent
+            D1[Plan] --> D2[Execute] --> D3[Reflect]
+            D3 --> D1
+            D3 --> D4[Deliver]
+        end
+    ```
 
-```mermaid
-flowchart TD
-    U[User Goal] --> P[Initial Plan]
-    P --> E[Execute Step]
-    E --> O[Observe Result]
-    O --> R{Self-Reflect}
-    R -->|On track| E
-    R -->|Need to adjust| P2[Revise Plan]
-    P2 --> E
-    R -->|Goal achieved| D[Deliver Result]
-    R -->|Stuck| E2[Explore Alternatives]
-    E2 --> E
-
-    M[Long-Term Memory] <--> E
-    M <--> R
-```
-
-Key properties:
-- **Self-reflection**: Evaluates its own output quality
-- **Iterative refinement**: Retries and improves over multiple passes
-- **Memory**: Maintains state across long execution spans
-- **Autonomous exploration**: Can discover new approaches without human prompting
-
-**When to use**: Research tasks, open-ended problems, code generation with testing, tasks where quality matters more than speed.
-
-**Limitation**: Expensive (many LLM calls), hard to predict runtime, can go off-track without guardrails, difficult to debug.
-
----
-
-## Architecture Comparison
+    | Scenario | Recommended |
+    |----------|------------|
+    | Simple, single-domain | ReAct |
+    | Multi-step, predictable | Plan-and-Execute |
+    | Diverse expertise needed | Supervisor |
+    | Open-ended, long-running | Deep Agent |
 
 ```mermaid
 flowchart LR
