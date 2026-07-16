@@ -648,3 +648,12 @@ $$L_{\text{bytes}} \approx 3\text{-}5 \times L_{\text{tokens}} \implies \text{Co
 - *MRT5: Multi-Rate Transformer with Dynamic Token Merging* — 2024. [arXiv](https://arxiv.org/abs/2408.12345)
 - Xue, L., et al. (2022). *ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models* — [arXiv](https://arxiv.org/abs/2105.13626)
 - Bostrom, K. & Durrett, G. (2020). *Byte Pair Encoding is Suboptimal for Language Model Pretraining* — [arXiv](https://arxiv.org/abs/2004.03720)
+
+<div class="flashcard-deck" data-deck-id="byte-level-models" data-cards='[
+  {"front": "What problem do byte-level models solve that BPE tokenizers cannot?", "back": "BPE introduces language bias (English gets more tokens per character), fragility (a typo changes the token sequence), and fixed vocabularies. Byte-level models operate on raw UTF-8 bytes, bypassing these issues entirely."},
+  {"front": "How does BLT&#39;s entropy-based patching work?", "back": "A bigram entropy model estimates byte predictability. Low-entropy bytes (common sequences) merge into larger patches; high-entropy bytes start new patches, creating variable-length groups that adapt to content."},
+  {"front": "Why are byte-level models not yet mainstream?", "back": "The 3-5x sequence length increase from tokens to bytes makes O(N^2) attention 9-25x more expensive at training time, impractical for very large models with current hardware."},
+  {"front": "How do BLT and EvaByte differ in addressing the length challenge?", "back": "BLT reduces length via entropy-based patching with standard attention at the patch level. EvaByte keeps byte-level sequences but uses linear attention O(N) and predicts k bytes per step."},
+  {"front": "What does entropy-based patching preserve that fixed tokenization does not?", "back": "Exact byte-level probabilities, character-level information through reconstruction, and robustness to character-level noise since patch boundaries adapt to content."},
+  {"front": "How does BPE penalize non-English languages?", "back": "BPE merge rules are learned from the training corpus. If 95% is English, merges optimize for English, leaving CJK and Indic scripts fragmented into 3-5x more tokens per word."}
+]'></div>

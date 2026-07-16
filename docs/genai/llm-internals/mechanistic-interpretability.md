@@ -327,3 +327,12 @@ def compute_patching_effect(model, clean_input, corrupt_input, layer_module,
 
 ??? question "How could mechanistic interpretability help with AI safety?"
     Mech interp can: (1) detect memorized private data or biased associations in internal representations; (2) identify features tracking deception or sycophancy, enabling monitoring; (3) enable steering by adding feature directions during inference to bias toward desired behaviors; (4) reveal internal computations that differ between testing and deployment contexts (deception detection). It provides a window into the model's actual reasoning, not just its outputs.
+
+<div class="flashcard-deck" data-deck-id="mechanistic-interpretability" data-cards='[
+  {"front": "What is mechanistic interpretability?", "back": "The study of reverse-engineering neural network internal computations to understand how they produce specific behaviors through analyzing weights, activations, and circuits."},
+  {"front": "What is superposition and why does it matter?", "back": "Networks represent more features than neurons by encoding them in nearly-orthogonal activation directions. This explains why individual neurons are polysemantic and not the right unit of analysis."},
+  {"front": "What are induction heads and what do they do?", "back": "A two-step circuit implementing pattern matching: a previous-token head copies token info, then an induction head matches current tokens to past occurrences and predicts the next token. They enable in-context learning."},
+  {"front": "How do sparse autoencoders discover features?", "back": "SAEs project activations into a higher-dimensional space with a sparsity penalty. Each latent dimension corresponds to a feature direction, and examining which inputs activate it reveals interpretable concepts."},
+  {"front": "What is activation patching?", "back": "A causal intervention that replaces activations in a corrupted run with clean activations. If the target behavior recovers, those activations are causally important for it."},
+  {"front": "What is the difference between probing and mechanistic interpretability?", "back": "Probing tests if information is present in representations (correlational). Mech interp traces actual computation to understand information flow (causal)."}
+]'></div>
