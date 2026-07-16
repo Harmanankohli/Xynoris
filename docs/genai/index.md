@@ -85,6 +85,31 @@ The definitive GenAI interview prep section — from LLM internals to production
 | [Alignment](alignment/index.md) | RLHF failure modes, scalable oversight, alignment open problems | 4 |
 | [Evaluation](evaluation/llm-evaluation-frameworks.md) | LLM evaluation frameworks, human evaluation, benchmarks, agent evaluation, benchmark contamination, dynamic evaluation | 6 |
 
+```mermaid
+mindmap
+  root(Generative AI)
+    LLM Internals
+      Tokenization
+      KV-Cache
+      MoE
+    Inference Optimization
+      Quantization
+      Serving
+      GPU Memory
+    RAG
+      Retrieval
+      Generation
+      Evaluation
+    Agentic Systems
+      Tool Use
+      Multi-Agent
+      Memory
+    Safety
+      Hallucination
+      Alignment
+      Red Teaming
+```
+
 ---
 
 ## Learning Paths

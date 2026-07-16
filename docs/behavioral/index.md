@@ -97,6 +97,26 @@ Behavioral questions unique to ML roles: explaining failed models, disagreements
 - Prepare questions for your interviewers
 - Get rest — behavioral performance drops sharply when you're tired
 
+```mermaid
+mindmap
+  root(Behavioral Interviews)
+    STAR Method
+      Situation
+      Task
+      Action
+      Result
+    Common Questions
+      Failure
+      Conflict
+      Leadership
+    Leadership Principles
+      Amazon LPs
+      Google Attributes
+    ML-Specific
+      Model Failures
+      Ethical Dilemmas
+```
+
 ## Common Mistakes
 
 **Being too humble.** Saying "we" when you mean "I" makes it sound like you didn't do anything. The interviewer wants to know what *you* contributed.

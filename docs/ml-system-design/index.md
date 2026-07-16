@@ -142,6 +142,29 @@ flowchart TB
 
 ---
 
+```mermaid
+mindmap
+  root(ML System Design)
+    Framework
+      Requirements
+      Metrics
+      Data Strategy
+      Model Selection
+      Serving
+    Domains
+      Recommendation
+      Search
+      Ads
+      Fraud Detection
+    GenAI Systems
+      RAG Case Studies
+      Production Systems
+    Infrastructure
+      Feature Stores
+      Experimentation
+      MLOps
+```
+
 ## Quick Navigation
 
 | Area | Pages | Best For |

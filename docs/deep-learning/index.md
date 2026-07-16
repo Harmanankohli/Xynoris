@@ -69,6 +69,27 @@ Deep learning powers the most impactful ML systems today: LLMs, image recognitio
 5. **When would you use transfer learning vs. training from scratch?**
    → [Transfer Learning](training-practices/transfer-learning.md)
 
+```mermaid
+mindmap
+  root(Deep Learning)
+    Neural Network Basics
+      Perceptrons
+      Backpropagation
+      Loss Functions
+    Optimization
+      SGD Variants
+      Adam
+      LR Schedules
+    Architectures
+      CNNs
+      RNNs
+      Transformers
+    Training Practices
+      Transfer Learning
+      Mixed Precision
+      Distributed Training
+```
+
 ## Subsections
 
 ### [:material-brain: Neural Network Basics](neural-network-basics/perceptrons-mlps.md)

@@ -65,6 +65,28 @@ NLP is the backbone of GenAI. Understanding how tokenization works, why BERT use
 5. **How do you evaluate LLM outputs when there's no single correct answer?**
    → [LLM as Judge](evaluation/llm-as-judge.md)
 
+```mermaid
+mindmap
+  root(Natural Language Processing)
+    Text Preprocessing
+      Tokenization
+      Embeddings
+    Classical NLP
+      TF-IDF
+      NER
+    Language Models
+      BERT
+      GPT
+      T5
+    Fine-Tuning
+      Full Fine-Tuning
+      LoRA
+      RLHF
+    Evaluation
+      Perplexity
+      BLEU
+```
+
 ## Subsections
 
 ### [:material-text-box: Text Preprocessing](text-preprocessing/tokenization.md)

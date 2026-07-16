@@ -39,6 +39,29 @@ Each guide follows the same structure:
 !!! note "AI-Native Interviews"
     Some companies (Cursor, Sierra) now allow or encourage AI tooling during interviews. These guides cover how to prepare for that format — practicing with coding agents is a different skill from LeetCode.
 
+```mermaid
+mindmap
+  root(Company Guides)
+    Big Tech ML
+      Google
+      Meta
+      Amazon
+      Apple
+      Microsoft
+    Frontier Labs
+      OpenAI
+      Anthropic
+      DeepMind
+    GenAI Products
+      Perplexity
+      Cursor
+      Scale AI
+    Infrastructure
+      Databricks
+      Hugging Face
+      Cohere
+```
+
 ## Company Guides
 
 ### Big Tech ML

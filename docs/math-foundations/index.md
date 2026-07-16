@@ -74,6 +74,26 @@ graph TD
     style IT fill:#fff3d5,stroke:#f57f17
 ```
 
+```mermaid
+mindmap
+  root(Math Foundations)
+    Linear Algebra
+      Vectors
+      Matrices
+      Eigenvalues
+    Calculus
+      Derivatives
+      Gradients
+      Chain Rule
+    Probability
+      Bayes Theorem
+      Distributions
+      Estimation
+    Information Theory
+      Entropy
+      KL Divergence
+```
+
 ## Subsections
 
 ### [:material-vector-line: Linear Algebra](linear-algebra/vectors-matrices.md)

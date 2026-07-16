@@ -36,6 +36,31 @@ ML coding interviews are different from generic software engineering interviews.
 5. **Implement KV-cache for transformer inference.**
    → [KV-Cache](genai-from-scratch/kv-cache.md)
 
+```mermaid
+mindmap
+  root(Coding for ML)
+    Python for ML
+      NumPy
+      Pandas
+      PyTorch
+    Implement from Scratch
+      Linear Regression
+      Neural Network
+      Transformer
+    GenAI from Scratch
+      BPE Tokenizer
+      KV-Cache
+      LoRA
+    DSA Patterns
+      Arrays
+      Trees
+      Graphs
+      DP
+    SQL for ML
+      Window Functions
+      Aggregation
+```
+
 ## Subsections
 
 ### [:material-language-python: Python for ML](python-for-ml/numpy-essentials.md)
