@@ -359,6 +359,69 @@ A: Starting with $\mathbf{r}^{(0)} = \sum c_i \mathbf{v}_i$, after $k$ iteration
     Converges to $\lambda_1 \approx 4.618$ and $\mathbf{v}_1 \approx [0.899, 0.437]^T$ in **10 iterations**.
 
 
+## Walkthrough
+
+???+ example "Step 1: $2 \times 2$ matrix eigendecomposition"
+    
+    $$A = \begin{bmatrix} 4 & 2 \\ 1 & 3 \end{bmatrix}$$
+    
+    Find eigenvalues $\lambda$ such that $\det(A - \lambda I) = 0$:
+    $$\det\left(\begin{bmatrix} 4-\lambda & 2 \\ 1 & 3-\lambda \end{bmatrix}\right) = (4-\lambda)(3-\lambda) - 2 = \lambda^2 - 7\lambda + 10 = 0$$
+    
+    $$\lambda_1 = 5, \quad \lambda_2 = 2$$
+
+??? example "Step 2: Find eigenvectors"
+    
+    For $\lambda_1 = 5$: solve $(A - 5I)\mathbf{v}_1 = 0$
+    $$\begin{bmatrix} -1 & 2 \\ 1 & -2 \end{bmatrix} \mathbf{v}_1 = 0 \quad\Rightarrow\quad \mathbf{v}_1 = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$$
+    
+    For $\lambda_2 = 2$: solve $(A - 2I)\mathbf{v}_2 = 0$
+    $$\begin{bmatrix} 2 & 2 \\ 1 & 1 \end{bmatrix} \mathbf{v}_2 = 0 \quad\Rightarrow\quad \mathbf{v}_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}$$
+    
+    Verify: $A\mathbf{v}_1 = [4\times2+2\times1, 1\times2+3\times1]^T = [10, 5]^T = 5\mathbf{v}_1$ ✓
+
+??? example "Step 3: Reconstruct $A$ and analyze"
+    
+    $$A = Q\Lambda Q^{-1} = \begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix} \begin{bmatrix} 5 & 0 \\ 0 & 2 \end{bmatrix} \begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}^{-1}$$
+    
+    $Q^{-1} = \frac{1}{-3} \begin{bmatrix} -1 & -1 \\ -1 & 2 \end{bmatrix} = \begin{bmatrix} 0.333 & 0.333 \\ 0.333 & -0.667 \end{bmatrix}$
+    
+    $$A = \begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix} \begin{bmatrix} 5 & 0 \\ 0 & 2 \end{bmatrix} \begin{bmatrix} 0.333 & 0.333 \\ 0.333 & -0.667 \end{bmatrix} = \begin{bmatrix} 4 & 2 \\ 1 & 3 \end{bmatrix}$$
+    
+    ✓ $A$ is diagonalizable (2 distinct eigenvalues → 2 independent eigenvectors).
+    Condition number: $\kappa = |\lambda_1|/|\lambda_2| = 5/2 = 2.5$.
+
+??? example "Step 4: Symmetric matrix — spectral theorem"
+    
+    $$S = \begin{bmatrix} 4 & 1 \\ 1 & 3 \end{bmatrix}$$
+    
+    Eigenvalues: $\det(S - \lambda I) = (4-\lambda)(3-\lambda) - 1 = \lambda^2 - 7\lambda + 11 = 0$
+    $$\lambda_1 = \frac{7 + \sqrt{5}}{2} \approx 4.618, \quad \lambda_2 = \frac{7 - \sqrt{5}}{2} \approx 2.382$$
+    
+    Eigenvectors (orthogonal!): $\mathbf{v}_1 \approx [0.851, 0.526]^T$, $\mathbf{v}_2 \approx [-0.526, 0.851]^T$
+    
+    Verify orthogonality: $\mathbf{v}_1 \cdot \mathbf{v}_2 = 0.851 \times (-0.526) + 0.526 \times 0.851 \approx 0$ ✓
+    
+    $S = Q\Lambda Q^T$ with $Q^T = Q^{-1}$ — spectral theorem holds.
+
+??? example "Step 5: Power iteration for dominant eigenvector"
+    
+    Find $\lambda_1$ of $S$ without computing $\det$ — power iteration:
+    
+    Start $\mathbf{r}^{(0)} = [1, 0]^T$.
+    
+    | Iteration | $\mathbf{r}^{(k)}$ (unnormalized) | $\mathbf{r}^{(k)}$ (normalized) | Rayleigh Quotient |
+    |-----------|----------------------------------|--------------------------------|-------------------|
+    | 0 | [1.000, 0.000] | [1.000, 0.000] | — |
+    | 1 | [4.000, 1.000] | [0.970, 0.243] | 4.000 |
+    | 2 | [4.121, 1.699] | [0.925, 0.381] | 4.524 |
+    | 3 | [4.106, 1.948] | [0.903, 0.428] | 4.600 |
+    | 5 | [4.089, 1.988] | [0.899, 0.437] | 4.616 |
+    | 10 | [4.088, 1.989] | [0.899, 0.437] | 4.618 |
+    
+    Converges to $\lambda_1 \approx 4.618$ and $\mathbf{v}_1 \approx [0.899, 0.437]^T$ in **10 iterations**.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "How does PCA use eigendecomposition to find principal components?", "options": ["PCA computes the SVD of the raw data matrix", "PCA computes eigenvectors of the covariance matrix; these are orthogonal directions of maximum variance, and eigenvalues equal the variance along each direction", "PCA finds the eigenvectors of the inverse covariance matrix", "PCA uses power iteration on the data matrix directly"], "correct": 1, "explanation": "The sample covariance matrix C = X^T X / (n-1) is symmetric PSD. Its eigenvectors form an orthogonal basis of directions of maximum variance, and each eigenvalue equals the variance explained along that direction. Projecting onto the top-k eigenvectors reduces dimensionality."}, {"question": "What does the spectral theorem guarantee for symmetric matrices?", "options": ["All eigenvalues are complex numbers", "Eigenvectors may not exist for repeated eigenvalues", "All eigenvalues are real, eigenvectors for distinct eigenvalues are orthogonal, and A = Q Lambda Q^T with Q orthogonal", "The matrix is always invertible"], "correct": 2, "explanation": "The spectral theorem guarantees that symmetric matrices have real eigenvalues, orthogonal eigenvectors, and can be decomposed as A = Q Lambda Q^T where Q is orthogonal. This is why PCA always yields orthogonal principal components."}, {"question": "How does PageRank use eigendecomposition?", "options": ["PageRank computes all eigenvectors of the web graph adjacency matrix", "PageRank finds the dominant eigenvector (eigenvalue 1) of the stochastic transition matrix, which represents the stationary distribution of a random walk", "PageRank uses the smallest eigenvalue to rank pages", "PageRank decomposes the Laplacian matrix of the web graph"], "correct": 1, "explanation": "The web graph transition matrix P is stochastic with dominant eigenvalue lambda_1 = 1. The corresponding eigenvector r is the PageRank vector — the stationary distribution of a random walk on the web. Power iteration r^{(t+1)} = P r^{(t)} converges to this eigenvector."}, {"question": "What&#39;s the connection between eigenvalues and matrix conditioning?", "options": ["The condition number kappa(A) = |lambda_max| / |lambda_min|, measuring sensitivity to perturbation", "Eigenvalues are unrelated to conditioning", "Condition number is always 1 for all matrices", "A large condition number means the matrix is well-conditioned"], "correct": 0, "explanation": "The condition number kappa(A) = |lambda_max| / |lambda_min| is the ratio of largest to smallest eigenvalue magnitude. A large condition number means the matrix is ill-conditioned — small perturbations in the input cause large changes in the output. This is why collinear features (causing near-zero eigenvalues) make normal equations numerically unstable."}]'>
