@@ -351,3 +351,6 @@ Harness engineering questions test architectural judgment — how to structure a
     "explanation": "Context tracing records every component of the assembled input. Without it, debugging is guessing. The first step is always to inspect what the model actually received."
   }
 ]'></div>
+
+<div class="flashcard-deck" data-deck-id="agent-harness-engineering" data-cards='[{"front": "What is the recommended system prompt structure?", "back": "Three layers: Layer 1 (Base Constitution), Layer 2 (Session Context), Layer 3 (Turn-Level Instructions). Layer 1 overrides 2 overrides 3."}, {"front": "How to reduce tool-definition token bloat?", "back": "Progressive disclosure through skills: load only tools needed for the current task phase."}, {"front": "What should a sub-agent inherit from parent?", "back": "Only task instructions, task data, and system constraints. Never full history, tool list, or memory."}, {"front": "What makes a good tool description?", "back": "It answers when to call the tool and what happens when you call it. Implementation details are noise."}, {"front": "First step debugging a failed agent decision?", "back": "Replay the context trace to see exactly what the model saw."}, {"front": "What is least-privilege context?", "back": "Give each sub-agent only necessary context. Full parent history causes confusion and security risks."}]'></div>
+
