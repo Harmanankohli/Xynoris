@@ -8,6 +8,19 @@ last_reviewed: 2026-07
 ---
 # Trust and Safety
 
+## Detection Pipeline
+
+```mermaid
+flowchart LR
+    Content["User Content"] --> Rules["Rule-based Filters"]
+    Rules --> ML["ML Classifier"]
+    ML --> Risk["Risk Scoring"]
+    Risk --> Action["Action<br/>Block / Flag / Allow"]
+    Action --> Review["Human Review<br/>Appeals"]
+    Review --> Train["Improve Model"]
+    Train --> ML
+```
+
 ## Why Trust and Safety Matters
 
 Trust and safety is one of the fastest-growing areas in ML system design. Every platform that handles user-generated content, financial transactions, or user identity needs robust trust and safety systems. As platforms scale to billions of users, manual moderation becomes impossible — ML is essential.

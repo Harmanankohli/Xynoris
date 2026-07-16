@@ -7,6 +7,19 @@ tags:
 last_reviewed: 2026-07
 ---
 
+## Ad System Pipeline
+
+```mermaid
+flowchart LR
+    User["User Visit"] --> Retrieve["Retrieve Ads<br/>Candidate Generation"]
+    Retrieve --> Rank["Rank Candidates<br/>CTR, CVR Models"]
+    Rank --> Auction["Auction<br/>Bid × P(click)"]
+    Auction --> Serve["Serve Winning Ad"]
+    Serve --> Log["Log Events"]
+    Log --> Train["Train / Update Models"]
+    Train --> Rank
+```
+
 # Ads & Monetization
 
 Computational advertising is one of the largest and most sophisticated applications of machine learning. Digital advertising generates over $600 billion annually, and nearly every decision in the ad delivery pipeline — from which ad to show, to how much to charge, to whether the ad is high-quality — is powered by ML systems.

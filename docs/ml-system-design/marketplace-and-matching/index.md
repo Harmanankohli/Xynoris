@@ -9,6 +9,18 @@ last_reviewed: 2026-07
 
 # Marketplace and Matching Systems
 
+## Matching Flow
+
+```mermaid
+flowchart LR
+    User["User / Request"] --> Query["Query Building"]
+    Query --> Candidates["Candidate Generation"]
+    Candidates --> Rank["Ranking & Scoring"]
+    Rank --> Match["Match / Assignment"]
+    Match --> Price["Pricing & Incentives"]
+    Price --> Fulfill["Fulfillment"]
+```
+
 ## Overview
 
 Two-sided marketplace ML systems connect providers with consumers — drivers with riders, hosts with guests, sellers with buyers, candidates with employers. These systems must balance the needs of both sides while optimizing for marketplace health. They are a popular ML system design interview topic because they combine recommendation, optimization, economics, and fairness.
