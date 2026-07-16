@@ -59,6 +59,28 @@ Rewritten: "What was Microsoft's revenue in 2025?"
 
 **2. Template-based**: For simpler systems, use regex and slot-filling. This is brittle but zero-cost.
 
+### Query Contextualization Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant CR as Contextualizer
+    participant R as Retriever
+    participant M as Memory Store
+    participant L as LLM
+
+    U->>CR: Follow-up query
+    CR->>CR: Load history
+    CR->>CR: Rewrite query
+    CR->>R: Search documents
+    CR->>M: Retrieve memories
+    R-->>CR: Relevant chunks
+    M-->>CR: User context
+    CR->>L: Full context
+    L-->>U: Context-aware answer
+    CR->>M: Update memory
+```
+
 ### Session Memory Architecture
 
 Three tiers of memory, each with different persistence:

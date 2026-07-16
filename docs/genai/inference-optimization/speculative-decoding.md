@@ -53,6 +53,28 @@ flowchart LR
     Draft --> Verify --> Result
 ```
 
+### Draft-Verify Loop Detail
+
+```mermaid
+sequenceDiagram
+    participant D as Draft Model
+    participant T as Target Model
+    participant S as Sampling Gate
+
+    D->>D: Auto-regressive k tokens
+    D->>T: Candidate sequence
+    T->>T: Single forward pass
+    T->>S: Accept/reject per token
+    alt All accepted
+        S->>T: Generate bonus token
+        T-->>D: k+1 tokens output
+    else Reject at position i
+        S->>T: Resample token i
+        T-->>D: i accepted tokens
+    end
+    D->>D: Continue drafting
+```
+
 ### The Acceptance Theorem
 
 **Claim**: The rejection sampling procedure produces tokens distributed exactly according to the target model $p$, regardless of the draft model $q$.

@@ -93,6 +93,31 @@ data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"ty
 
 You accumulate the name and arguments separately, then execute once complete.
 
+### Client-Server Streaming with Tool Interruption
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    participant L as LLM
+    participant T as Tool Executor
+
+    C->>S: POST /chat stream=true
+    S->>L: stream=True
+    L-->>S: token: "The"
+    S-->>C: data: {"delta":"The"}
+    L-->>S: token: " answer"
+    S-->>C: data: {"delta":" answer"}
+    L-->>S: token: tool_call
+    S->>T: Execute tool
+    T-->>S: Tool result
+    S->>L: Feed result back
+    L-->>S: token: " is"
+    S-->>C: data: {"delta":" is"}
+    L-->>S: [DONE]
+    S-->>C: data: [DONE]
+```
+
 ### 6. Backend Architecture
 
 ```mermaid

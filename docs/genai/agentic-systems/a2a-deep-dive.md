@@ -418,6 +418,26 @@ For multi-organization agent communication:
 - **OAuth 2.0**: Token-based access with scoped permissions
 - **Federated identity**: Agents present credentials from their home org
 
+### Agent-to-Agent Task Handoff
+
+```mermaid
+sequenceDiagram
+    participant C as Client Agent
+    participant A as Agent Alpha
+    participant B as Agent Beta
+    participant R as Agent Gamma
+
+    C->>A: tasks/send: Research topic
+    A-->>C: Accepted (working)
+    A->>B: tasks/send: Find sources
+    B-->>A: Relevant sources
+    A->>R: tasks/send: Verify facts
+    R-->>A: Fact-check report
+    A-->>C: Task result: completed
+    C->>A: tasks/get: Fetch artifacts
+    A-->>C: Final research document
+```
+
 ### Multi-Party Delegation Chains
 
 ```mermaid

@@ -21,6 +21,25 @@ Imagine an open-book exam. A student who memorized a textbook (pure LLM) might c
 
 ### The RAG Pipeline
 
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant Q as Query Processor
+    participant R as Retriever
+    participant V as Vector Store
+    participant L as LLM
+
+    U->>Q: Ask question
+    Q->>Q: Embed query
+    Q->>R: Search similar
+    R->>V: Vector similarity
+    V-->>R: Top-k chunks
+    R-->>Q: Retrieved documents
+    Q->>Q: Augment prompt
+    Q->>L: Prompt + context
+    L-->>U: Grounded answer
+```
+
 1. **Indexing (offline)**: Split documents into chunks, embed each chunk into a dense vector via an embedding model, and store the vectors in a vector database alongside the raw text. Store metadata (source, page number, timestamp) as payload.
 
 2. **Query Processing (online)**: Embed the user's question with the same embedding model. Optionally, apply query transformations (rewriting, HyDE, decomposition) first.

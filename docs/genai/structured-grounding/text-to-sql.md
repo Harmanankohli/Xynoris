@@ -65,6 +65,32 @@ orders.total_amount → order total in USD before tax
 
 For large schemas (1000+ tables), you can't fit everything in context. Use **schema linking**: retrieve the most relevant tables and columns based on the user's question before generation.
 
+### Schema Linking and Query Execution
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant L as LLM
+    participant S as Schema Store
+    participant D as Database
+
+    U->>L: Natural language question
+    L->>S: Retrieve relevant schemas
+    S-->>L: Table definitions
+    L->>L: Generate SQL
+    L->>D: Execute query
+    alt Success
+        D-->>L: Result set
+        L-->>U: Natural language answer
+    else Error
+        D-->>L: Error message
+        L->>L: Fix SQL
+        L->>D: Re-execute
+        D-->>L: Result set
+        L-->>U: Corrected answer
+    end
+```
+
 ### 2. Query Generation Pipeline
 
 ```mermaid

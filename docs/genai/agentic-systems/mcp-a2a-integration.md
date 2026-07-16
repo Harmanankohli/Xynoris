@@ -435,6 +435,25 @@ graph TB
 
 ## Cross-Cutting Concerns
 
+### Gateway Agent Interaction Flow
+
+```mermaid
+sequenceDiagram
+    participant EA as External Agent
+    participant GW as Gateway Agent
+    participant MC as MCP Client
+    participant MS as MCP Server
+
+    EA->>GW: A2A tasks/send
+    GW->>GW: Parse task
+    GW->>MC: Prepare tool call
+    MC->>MS: tools/call
+    MS-->>MC: Tool result
+    MC-->>GW: Structured data
+    GW->>GW: Format response
+    GW-->>EA: A2A TaskResult
+```
+
 ### Unified Auth
 
 Both MCP and A2A should authenticate through the same OAuth 2.1 provider:

@@ -65,6 +65,37 @@ flowchart TB
 
 This separation means servers are reusable across hosts, and hosts can compose multiple servers without servers knowing about each other.
 
+### Multi-Server Composition
+
+```mermaid
+sequenceDiagram
+    participant LLM as LLM
+    participant H as Host
+    participant C1 as Client A
+    participant C2 as Client B
+    participant S1 as Server A
+    participant S2 as Server B
+
+    LLM->>H: Need data from DB and GitHub
+    H->>C1: Initialize session
+    H->>C2: Initialize session
+    C1->>S1: capabilities negotiate
+    C2->>S2: capabilities negotiate
+    S1-->>C1: tools, resources
+    S2-->>C2: tools, resources
+    C1-->>H: Ready
+    C2-->>H: Ready
+    LLM->>C1: tool_call: query_db
+    LLM->>C2: tool_call: search_issues
+    C1->>S1: Execute
+    C2->>S2: Execute
+    S1-->>C1: Results
+    S2-->>C2: Results
+    C1-->>LLM: Data
+    C2-->>LLM: Issues
+    LLM->>H: Combined response
+```
+
 ### Capability Negotiation
 
 During initialization, the client and server exchange capability manifests:

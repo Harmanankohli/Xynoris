@@ -53,6 +53,28 @@ Approval gates are appropriate when actions cannot be undone — payments, delet
 
 **Implementation concern**: The agent must serialize its state before pausing and resume later. More on this below.
 
+### Confidence-Based Escalation Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as Agent
+    participant C as Confidence Gate
+    participant H as Human
+
+    U->>A: Execute action
+    A->>C: Classify confidence
+    alt High confidence
+        C->>A: Auto-execute
+        A-->>U: Action done
+    else Low confidence
+        C->>H: Escalate for review
+        H->>H: Evaluate context
+        H->>A: Approve or reject
+        A-->>U: Result
+    end
+```
+
 ### 2. Confidence-Based Escalation
 
 The agent has a confidence threshold. Above it, execute autonomously. Below it, escalate to a human.
