@@ -300,6 +300,122 @@ graph LR
 - Continue your journey with [Gradient Boosting](./gradient-boosting.md)
 - Explore [Ensemble Methods & Random Forests](../comparisons/boosting-vs-deep-learning.md)
 
+## Walkthrough
+
+???+ example "Step 1: Dataset for a single split"
+    
+    Loan approval dataset: **m = 500** applicants, class distribution 280 approved (0) vs 220 denied (1).
+    Features: income ($x_1$), credit score ($x_2$), debt-to-income ratio ($x_3$).
+    
+    At the root node we have all 500 samples: 280 class 0, 220 class 1.
+    
+    Root Gini impurity: $G_{\text{root}} = 1 - (\frac{280}{500})^2 - (\frac{220}{500})^2 = 0.4928$
+
+??? example "Step 2: Evaluate candidate splits"
+    
+    Try split on income $> 50K$:
+    - Left (income $\leq 50K$): 300 samples (120 approved, 180 denied) → $G_L = 1 - (\frac{120}{300})^2 - (\frac{180}{300})^2 = 0.4800$
+    - Right (income $> 50K$): 200 samples (160 approved, 40 denied) → $G_R = 1 - (\frac{160}{200})^2 - (\frac{40}{200})^2 = 0.3200$
+    
+    Weighted Gini: $G_{\text{split}} = \frac{300}{500} \cdot 0.4800 + \frac{200}{500} \cdot 0.3200 = 0.4160$
+    
+    Information Gain: $\Delta G = 0.4928 - 0.4160 = 0.0768$
+
+??? example "Step 3: Compare multiple splits"
+    
+    | Split Feature | Threshold | Left Gini | Right Gini | Weighted Gini | Gain |
+    |---------------|-----------|-----------|------------|---------------|------|
+    | Income | 50K | 0.4800 | 0.3200 | **0.4160** | **0.0768** |
+    | Credit Score | 700 | 0.4600 | 0.3700 | 0.4240 | 0.0688 |
+    | Credit Score | 650 | 0.4300 | 0.4100 | 0.4220 | 0.0708 |
+    | DTI Ratio | 0.4 | 0.4700 | 0.3800 | 0.4340 | 0.0588 |
+    
+    Best split: **Income $> 50K$** with gain 0.0768.
+
+??? example "Step 4: Grow the tree recursively"
+    
+    Left child (income $\leq 50K$, 300 samples with Gini 0.4800):
+    - Next best split: credit score $> 650$ → gain 0.0352
+    - Left-left (credit $\leq 650$): 180 samples → Gini 0.3457 → leaf predict class 1
+    - Left-right (credit $> 650$): 120 samples → Gini 0.2986 → leaf predict class 0
+    
+    Right child (income $> 50K$, 200 samples with Gini 0.3200):
+    - DTI ratio $> 0.35$ → gain 0.0214
+    
+    Final tree depth: 3, leaves: 6.
+
+??? example "Step 5: Build a Random Forest (100 trees)"
+    
+    For each of **T = 100** trees:
+    - Bootstrap sample: draw **500** samples with replacement ($\approx 63.2\%$ unique)
+    - At each split, consider $k = \lfloor \sqrt{3} \rfloor = 1$ random feature
+    
+    Out-of-bag (OOB) samples per tree: $\approx 500 \times 0.368 \approx 184$ samples.
+    
+    OOB accuracy estimate: **86.7%**
+    
+    Ensemble prediction: majority vote across 100 trees.
+    Test accuracy: **88.3%** (vs single tree at **79.5%**)
+
+
+## Walkthrough
+
+???+ example "Step 1: Dataset for a single split"
+    
+    Loan approval dataset: **m = 500** applicants, class distribution 280 approved (0) vs 220 denied (1).
+    Features: income ($x_1$), credit score ($x_2$), debt-to-income ratio ($x_3$).
+    
+    At the root node we have all 500 samples: 280 class 0, 220 class 1.
+    
+    Root Gini impurity: $G_{\text{root}} = 1 - (\frac{280}{500})^2 - (\frac{220}{500})^2 = 0.4928$
+
+??? example "Step 2: Evaluate candidate splits"
+    
+    Try split on income $> 50K$:
+    - Left (income $\leq 50K$): 300 samples (120 approved, 180 denied) → $G_L = 1 - (\frac{120}{300})^2 - (\frac{180}{300})^2 = 0.4800$
+    - Right (income $> 50K$): 200 samples (160 approved, 40 denied) → $G_R = 1 - (\frac{160}{200})^2 - (\frac{40}{200})^2 = 0.3200$
+    
+    Weighted Gini: $G_{\text{split}} = \frac{300}{500} \cdot 0.4800 + \frac{200}{500} \cdot 0.3200 = 0.4160$
+    
+    Information Gain: $\Delta G = 0.4928 - 0.4160 = 0.0768$
+
+??? example "Step 3: Compare multiple splits"
+    
+    | Split Feature | Threshold | Left Gini | Right Gini | Weighted Gini | Gain |
+    |---------------|-----------|-----------|------------|---------------|------|
+    | Income | 50K | 0.4800 | 0.3200 | **0.4160** | **0.0768** |
+    | Credit Score | 700 | 0.4600 | 0.3700 | 0.4240 | 0.0688 |
+    | Credit Score | 650 | 0.4300 | 0.4100 | 0.4220 | 0.0708 |
+    | DTI Ratio | 0.4 | 0.4700 | 0.3800 | 0.4340 | 0.0588 |
+    
+    Best split: **Income $> 50K$** with gain 0.0768.
+
+??? example "Step 4: Grow the tree recursively"
+    
+    Left child (income $\leq 50K$, 300 samples with Gini 0.4800):
+    - Next best split: credit score $> 650$ → gain 0.0352
+    - Left-left (credit $\leq 650$): 180 samples → Gini 0.3457 → leaf predict class 1
+    - Left-right (credit $> 650$): 120 samples → Gini 0.2986 → leaf predict class 0
+    
+    Right child (income $> 50K$, 200 samples with Gini 0.3200):
+    - DTI ratio $> 0.35$ → gain 0.0214
+    
+    Final tree depth: 3, leaves: 6.
+
+??? example "Step 5: Build a Random Forest (100 trees)"
+    
+    For each of **T = 100** trees:
+    - Bootstrap sample: draw **500** samples with replacement ($\approx 63.2\%$ unique)
+    - At each split, consider $k = \lfloor \sqrt{3} \rfloor = 1$ random feature
+    
+    Out-of-bag (OOB) samples per tree: $\approx 500 \times 0.368 \approx 184$ samples.
+    
+    OOB accuracy estimate: **86.7%**
+    
+    Ensemble prediction: majority vote across 100 trees.
+    Test accuracy: **88.3%** (vs single tree at **79.5%**)
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "How do random forests reduce variance compared to a single decision tree?", "options": ["By pruning individual trees to reduce their depth", "By training each tree on a bootstrap sample with random feature subsets, then averaging predictions, which decorrelates the trees", "By using a different impurity measure such as entropy instead of Gini", "By limiting the maximum number of leaves per tree"], "correct": 1, "explanation": "Random forests use two sources of randomness: bagging (bootstrap samples) and random feature subsets at each split. This decorrelates the trees so their errors don&#39;t align. Averaging many decorrelated predictions significantly reduces variance compared to a single tree."}, {"question": "What is out-of-bag (OOB) error and why is it useful?", "options": ["The error on the training set after the model has converged", "The error estimated using the ~36.8% of samples not included in each tree&#39;s bootstrap sample, providing a free validation estimate without needing a separate hold-out set", "The difference between training and test accuracy", "The error rate of the ensemble after removing the worst-performing trees"], "correct": 1, "explanation": "Each bootstrap sample includes ~63.2% of the data, leaving ~36.8% out-of-bag. Each tree can be evaluated on its OOB samples, and aggregating these predictions gives an unbiased estimate of generalization error — essentially a free cross-validation."}, {"question": "What is the difference between Gini impurity and entropy as splitting criteria?", "options": ["Gini always produces better accuracy than entropy", "They are mathematically equivalent and always produce identical trees", "Gini is computationally faster (no logarithm) and typically produces very similar results; entropy tends to produce slightly more balanced trees", "Entropy can only be used for binary classification while Gini works for multiclass"], "correct": 2, "explanation": "Both measure node impurity and produce very similar trees in practice. Gini avoids the logarithm computation, making it slightly faster. Entropy tends to favor more balanced splits. In scikit-learn, the default is Gini due to its computational efficiency."}, {"question": "Why can&#39;t random forests extrapolate to values outside the training range for regression?", "options": ["The ensemble averaging operation limits predictions to the training range", "Each tree predicts the mean of training samples in a leaf node, which is always within the range of training labels; trees can only partition the feature space into regions seen during training", "Random forests use a sigmoid output that bounds predictions", "Extrapolation is prevented by the bootstrap sampling procedure"], "correct": 1, "explanation": "Decision trees predict by averaging (regression) or voting (classification) within leaf nodes formed from training data. Since leaf values are derived from training labels, predictions cannot exceed the training label range. For time series with trends, gradient boosting or linear models are better choices."}, {"question": "How does the max_features hyperparameter affect a random forest?", "options": ["It limits the total number of features in the dataset", "It controls how many features are randomly considered at each split, with lower values increasing decorrelation between trees at the cost of potentially higher bias", "It determines how many trees use each feature in total", "It sets the minimum number of features required for a valid split"], "correct": 1, "explanation": "At each split, only max_features are randomly selected as candidates. Lower values force trees to use different features, increasing decorrelation and reducing overfitting. The default sqrt(n) for classification balances decorrelation with maintaining enough feature options per split."}]'></div>

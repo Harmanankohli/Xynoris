@@ -14,6 +14,21 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Advanced heap problems use a priority queue as the core data structure for simulation or scheduling. A heap is like a bucket where the lightest (or heaviest) ball always floats to the top. "Task Scheduler" simulates a CPU: at each time unit, the heap pops the most frequent remaining task, runs it, and cools it down. These problems track multiple competing priorities at once — the heap handles the "always process the most urgent thing next" logic automatically.
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Tasks["Task Frequencies"] --> Heap["Max-Heap"]
+    Heap --> Schedule["Pop Most Frequent"]
+    Schedule --> Execute["Execute Task"]
+    Execute --> Cooldown["Add to Cooldown Queue"]
+    Cooldown --> Check{"Cooldown Ready?"}
+    Check -->|Yes| RePush["Push Back to Heap"]
+    Check -->|No| Schedule
+    RePush --> Time["Increment Time"]
+    Time --> Heap
+```
+
 ## 5. Task Scheduler (Medium)
 
 **Problem:** Given tasks and cooldown `n`, find the minimum time to complete all tasks (same task must have at least `n` units between executions).

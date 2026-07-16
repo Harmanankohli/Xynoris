@@ -11,6 +11,20 @@ last_reviewed: 2026-07
 
 # Trie Patterns
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Insert["Insert Word"] --> Traverse["Traverse Characters"]
+    Traverse --> Check{"Node Exists?"}
+    Check -->|No| Create["Create New Node"]
+    Check -->|Yes| Next["Move to Next"]
+    Create --> Next
+    Next --> End{"All Chars?"}
+    End -->|No| Traverse
+    End -->|Yes| Mark["Mark as Word End"]
+```
+
 ## Pattern Overview
 
 A **trie** (prefix tree) is a tree-like data structure for efficient string operations. Each node represents a character, and paths from root to marked nodes form stored words.

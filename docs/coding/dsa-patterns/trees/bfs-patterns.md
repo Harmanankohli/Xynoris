@@ -14,6 +14,20 @@ last_reviewed: 2026-07
 ???+ eli5 "🧸 Explain Like I'm 5"
     Tree BFS visits nodes level by level — like reading a family tree generation by generation. You use a queue: start with the root, then process each node, adding its children to the back of the queue before moving on. By the time you pop a node, all its siblings from the same generation have already been processed. This naturally answers "print all nodes by depth" and "find the shortest path in an unweighted tree."
 
+## Algorithm Flow
+
+```mermaid
+flowchart TD
+    Root["Root"] --> Queue["Init Queue"]
+    Queue --> Loop{"Queue Empty?"}
+    Loop -->|No| Level["Process Level"]
+    Level --> Nodes["Pop All Nodes at Level"]
+    Nodes --> Children["Add Children to Queue"]
+    Children --> Record["Record Level Values"]
+    Record --> Loop
+    Loop -->|Yes| Result["Return Levels"]
+```
+
 ## 7. Binary Tree Level Order Traversal (Medium)
 
 **Problem:** Return the level order traversal of a binary tree's node values.

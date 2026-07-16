@@ -298,6 +298,146 @@ graph TD
 - Continue your journey with [Feature Selection](../feature-engineering/feature-selection.md)
 - Explore [Clustering with Reduced Dimensions](./clustering.md)
 
+## Walkthrough
+
+???+ example "Step 1: 4D dataset, reduce to 2D"
+    
+    Iris-like dataset: **m = 150** flowers, **n = 4** features (sepal length, sepal width, petal length, petal width).
+    
+    Data matrix $X \in \mathbb{R}^{150 \times 4}$. First center the data by subtracting the mean:
+    
+    $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
+    
+    Compute covariance matrix $\Sigma = \frac{1}{149} \sum_{i=1}^{150} (\mathbf{x}^{(i)} - \bar{\mathbf{x}})(\mathbf{x}^{(i)} - \bar{\mathbf{x}})^T$
+    
+    $$\Sigma = \begin{bmatrix} 0.68 & -0.04 & 1.27 & 0.52 \\ -0.04 & 0.19 & -0.33 & -0.12 \\ 1.27 & -0.33 & 3.10 & 1.29 \\ 0.52 & -0.12 & 1.29 & 0.58 \end{bmatrix}$$
+
+??? example "Step 2: Eigendecomposition of covariance"
+    
+    Solve $\det(\Sigma - \lambda I) = 0$ for eigenvalues $\lambda$.
+    
+    Eigenvalues:
+    $$\lambda = [4.22, 0.24, 0.08, 0.01]$$
+    
+    Explained variance ratio:
+    $$\text{PC1}: \frac{4.22}{4.55} = 92.7\%, \quad \text{PC2}: \frac{0.24}{4.55} = 5.3\%$$
+    
+    First 2 PCs capture **98.0%** of total variance.
+    
+    Corresponding eigenvectors (principal components):
+    $$\mathbf{v}_1 = [0.36, -0.08, 0.86, 0.36]^T, \quad \mathbf{v}_2 = [-0.66, -0.73, 0.18, 0.08]^T$$
+
+??? example "Step 3: Project data to 2D"
+    
+    Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2] \in \mathbb{R}^{4 \times 2}$.
+    
+    $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
+    
+    First 5 projected points:
+    ```
+    Sample 1: Z = [-2.68,  0.32]  (setosa)
+    Sample 2: Z = [-2.72, -0.19]  (setosa)
+    Sample 3: Z = [ 0.84, -0.23]  (versicolor)
+    Sample 4: Z = [ 1.43, -0.41]  (versicolor)
+    Sample 5: Z = [ 3.12,  0.15]  (virginica)
+    ```
+    
+    Three species become well-separated in 2D space.
+
+??? example "Step 4: Reconstruction error"
+    
+    Reconstruct: $\hat{X} = Z W_2^T + \bar{\mathbf{x}}$.
+    
+    Reconstruction error (mean squared):
+    $$\text{MSE} = \frac{1}{150 \times 4} \sum_{i=1}^{150} \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2 = 0.02$$
+    
+    Since we kept 98% of variance, the reconstruction is very close to the original.
+    
+    If we kept only PC1 (92.7%): MSE = 0.07 — still reasonable for many use cases.
+
+??? example "Step 5: Comparison with t-SNE"
+    
+    t-SNE on same data (perplexity = 30, 1,000 iterations):
+    
+    | Method | Time (ms) | Preserves Global Structure | Has Transform |
+    |--------|-----------|--------------------------|---------------|
+    | PCA | 2.1 | Yes | Yes |
+    | t-SNE | 1,240 | No | No |
+    
+    PCA is **590× faster** and provides a reusable projection matrix.
+    t-SNE reveals non-linear structure but cannot embed new points.
+
+
+## Walkthrough
+
+???+ example "Step 1: 4D dataset, reduce to 2D"
+    
+    Iris-like dataset: **m = 150** flowers, **n = 4** features (sepal length, sepal width, petal length, petal width).
+    
+    Data matrix $X \in \mathbb{R}^{150 \times 4}$. First center the data by subtracting the mean:
+    
+    $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
+    
+    Compute covariance matrix $\Sigma = \frac{1}{149} \sum_{i=1}^{150} (\mathbf{x}^{(i)} - \bar{\mathbf{x}})(\mathbf{x}^{(i)} - \bar{\mathbf{x}})^T$
+    
+    $$\Sigma = \begin{bmatrix} 0.68 & -0.04 & 1.27 & 0.52 \\ -0.04 & 0.19 & -0.33 & -0.12 \\ 1.27 & -0.33 & 3.10 & 1.29 \\ 0.52 & -0.12 & 1.29 & 0.58 \end{bmatrix}$$
+
+??? example "Step 2: Eigendecomposition of covariance"
+    
+    Solve $\det(\Sigma - \lambda I) = 0$ for eigenvalues $\lambda$.
+    
+    Eigenvalues:
+    $$\lambda = [4.22, 0.24, 0.08, 0.01]$$
+    
+    Explained variance ratio:
+    $$\text{PC1}: \frac{4.22}{4.55} = 92.7\%, \quad \text{PC2}: \frac{0.24}{4.55} = 5.3\%$$
+    
+    First 2 PCs capture **98.0%** of total variance.
+    
+    Corresponding eigenvectors (principal components):
+    $$\mathbf{v}_1 = [0.36, -0.08, 0.86, 0.36]^T, \quad \mathbf{v}_2 = [-0.66, -0.73, 0.18, 0.08]^T$$
+
+??? example "Step 3: Project data to 2D"
+    
+    Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2] \in \mathbb{R}^{4 \times 2}$.
+    
+    $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
+    
+    First 5 projected points:
+    ```
+    Sample 1: Z = [-2.68,  0.32]  (setosa)
+    Sample 2: Z = [-2.72, -0.19]  (setosa)
+    Sample 3: Z = [ 0.84, -0.23]  (versicolor)
+    Sample 4: Z = [ 1.43, -0.41]  (versicolor)
+    Sample 5: Z = [ 3.12,  0.15]  (virginica)
+    ```
+    
+    Three species become well-separated in 2D space.
+
+??? example "Step 4: Reconstruction error"
+    
+    Reconstruct: $\hat{X} = Z W_2^T + \bar{\mathbf{x}}$.
+    
+    Reconstruction error (mean squared):
+    $$\text{MSE} = \frac{1}{150 \times 4} \sum_{i=1}^{150} \|\mathbf{x}^{(i)} - \hat{\mathbf{x}}^{(i)}\|^2 = 0.02$$
+    
+    Since we kept 98% of variance, the reconstruction is very close to the original.
+    
+    If we kept only PC1 (92.7%): MSE = 0.07 — still reasonable for many use cases.
+
+??? example "Step 5: Comparison with t-SNE"
+    
+    t-SNE on same data (perplexity = 30, 1,000 iterations):
+    
+    | Method | Time (ms) | Preserves Global Structure | Has Transform |
+    |--------|-----------|--------------------------|---------------|
+    | PCA | 2.1 | Yes | Yes |
+    | t-SNE | 1,240 | No | No |
+    
+    PCA is **590× faster** and provides a reusable projection matrix.
+    t-SNE reveals non-linear structure but cannot embed new points.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What does PCA maximize, and what mathematical operation does it perform?", "options": ["It maximizes the separation between classes using eigendecomposition of the between-class scatter matrix", "It maximizes variance by finding eigenvectors of the covariance matrix, projecting data onto the directions of greatest spread", "It minimizes reconstruction error using gradient descent", "It maximizes mutual information between features using SVD"], "correct": 1, "explanation": "PCA centers the data, computes the covariance matrix Σ = (1/(n-1)) X^T X, then finds its eigenvectors (principal components) and eigenvalues (variance explained). Projecting onto the top-d eigenvectors maximizes the captured variance, equivalent to finding the best rank-d approximation (Eckart-Young theorem)."}, {"question": "Why can&#39;t t-SNE be used as a preprocessing step for feature engineering the way PCA can?", "options": ["t-SNE is too slow for production use", "t-SNE learns an embedding for the training set only — there is no transform() method to map new data points, and it is non-deterministic", "t-SNE can only reduce to 2 dimensions, not arbitrary dimensions", "t-SNE requires labeled data while PCA does not"], "correct": 1, "explanation": "t-SNE optimizes an embedding for a fixed set of points by minimizing KL divergence. It has no explicit mapping function, so new data cannot be projected without re-running the entire algorithm. PCA, by contrast, produces a projection matrix that can be applied to any new data."}, {"question": "What is the curse of dimensionality and how does it affect clustering?", "options": ["More dimensions always improve clustering accuracy", "In high dimensions, all pairwise distances converge to similar values, making distance-based methods unreliable — dimensionality reduction is often needed first", "The curse of dimensionality only affects linear models, not clustering", "Having more features than samples always causes the curse of dimensionality"], "correct": 1, "explanation": "As dimensionality increases, the ratio of the distance to the nearest and farthest neighbors converges to 1 for all points. This means distance metrics become uninformative, undermining algorithms like K-Means and DBSCAN. PCA or UMAP can project data to lower dimensions where distances are meaningful."}, {"question": "Why does t-SNE use a Student t-distribution (heavy-tailed) in the low-dimensional space instead of a Gaussian?", "options": ["The t-distribution is computationally cheaper to evaluate", "The heavy tails prevent the crowding problem — without them, moderate-distance points in high-D would crush together in low-D because there isn&#39;t enough room", "The t-distribution ensures the KL divergence is symmetric", "The Gaussian distribution cannot be used with gradient descent optimization"], "correct": 1, "explanation": "In low-dimensional space, there isn&#39;t enough room to faithfully represent all pairwise distances from high-D. The heavy-tailed t-distribution allows moderate-distance points in high-D to be placed farther apart in low-D, preventing them from all crowding into the same region."}, {"question": "What is the relationship between PCA and SVD?", "options": ["PCA and SVD are completely unrelated techniques", "PCA on centered data is equivalent to computing the SVD of X — the right singular vectors are the principal components, and singular values squared (divided by n-1) are the eigenvalues", "SVD is a special case of PCA that only works for square matrices", "PCA uses eigendecomposition while SVD uses gradient descent"], "correct": 1, "explanation": "For centered data X, SVD gives X = UΣV^T. The columns of V are the principal components (eigenvectors of X^TX), and the singular values relate to eigenvalues by λ_i = s_i²/(n-1). SVD is often preferred numerically since it avoids explicitly forming the covariance matrix."}]'></div>

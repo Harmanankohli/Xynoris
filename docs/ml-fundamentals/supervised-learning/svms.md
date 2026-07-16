@@ -314,6 +314,122 @@ graph TD
 - Continue your journey with [Decision Trees & Random Forests](./decision-trees-random-forests.md)
 - Explore [Kernel Methods & Feature Transformation](../feature-engineering/feature-transformation.md)
 
+## Walkthrough
+
+???+ example "Step 1: 2D linearly separable data"
+    
+    15 points in 2D: class +1 (blue, 8 points) and class −1 (red, 7 points).
+    
+    Blue points: [2,3], [3,3], [2.5,4], [3.5,3.5], [2.8,4.2], [3.2,4.5], [4,4], [3.8,3.2]
+    Red points: [1,1], [2,1.5], [1.5,2], [0.5,1.5], [1.8,0.8], [2.2,1.2], [1.2,0.5]
+    
+    Data is linearly separable — SVG can find a hard margin.
+
+??? example "Step 2: Primal — margin width computation"
+    
+    Decision hyperplane: $\mathbf{w}^T \mathbf{x} + b = 0$. Margin: $\frac{2}{\|\mathbf{w}\|}$.
+    
+    For a candidate $\mathbf{w} = [1, -1]$, $b = -1$:
+    - $\|\mathbf{w}\| = \sqrt{1^2 + (-1)^2} = 1.414$
+    - Margin width = $2 / 1.414 = 1.414$
+    - Support vectors: points closest to boundary
+    
+    Check constraint $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$ for blue point [3,3]:
+    $(1) \cdot ([1,-1] \cdot [3,3] - 1) = (3-3-1) = -1$, violates constraint!
+
+??? example "Step 3: Find optimal hyperplane"
+    
+    Solve $\min \frac{1}{2}\|\mathbf{w}\|^2$ s.t. $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$.
+    
+    Optimal solution: $\mathbf{w} = [1.2, -1.8]$, $b = -0.6$
+    - $\|\mathbf{w}\| = 2.16$, Margin = $2 / 2.16 = 0.926$
+    - 3 support vectors: [2.5, 4.0] (blue), [3.5, 3.5] (blue), [2.0, 1.5] (red)
+    
+    Decision function: $f(\mathbf{x}) = \text{sign}(1.2x_1 - 1.8x_2 - 0.6)$
+
+??? example "Step 4: Soft margin with slack variables"
+    
+    Add 2 noisy points: blue at [0.8, 1.2] (would be on red side) and red at [4.5, 3.8] (would be on blue side).
+    Data is no longer perfectly separable. Use soft margin with $C = 10$:
+    
+    $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
+    
+    Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$
+    - Margin shrinks to $2 / 1.80 = 1.11$
+    - 5 support vectors (3 original + 2 noisy)
+
+??? example "Step 5: RBF kernel for non-linear data"
+    
+    Concentric circles: blue (inner ring, $r < 1$), red (outer ring, $1 < r < 2$), 200 points.
+    
+    RBF kernel: $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)$
+    
+    With $\gamma = 1.0$, $C = 1.0$:
+    - 56 support vectors (28% of data)
+    - Training accuracy: 96.5%
+    - Test accuracy: 94.0%
+    
+    Decision boundary maps to a circle in the original space — not possible with linear kernel.
+
+
+## Walkthrough
+
+???+ example "Step 1: 2D linearly separable data"
+    
+    15 points in 2D: class +1 (blue, 8 points) and class −1 (red, 7 points).
+    
+    Blue points: [2,3], [3,3], [2.5,4], [3.5,3.5], [2.8,4.2], [3.2,4.5], [4,4], [3.8,3.2]
+    Red points: [1,1], [2,1.5], [1.5,2], [0.5,1.5], [1.8,0.8], [2.2,1.2], [1.2,0.5]
+    
+    Data is linearly separable — SVG can find a hard margin.
+
+??? example "Step 2: Primal — margin width computation"
+    
+    Decision hyperplane: $\mathbf{w}^T \mathbf{x} + b = 0$. Margin: $\frac{2}{\|\mathbf{w}\|}$.
+    
+    For a candidate $\mathbf{w} = [1, -1]$, $b = -1$:
+    - $\|\mathbf{w}\| = \sqrt{1^2 + (-1)^2} = 1.414$
+    - Margin width = $2 / 1.414 = 1.414$
+    - Support vectors: points closest to boundary
+    
+    Check constraint $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$ for blue point [3,3]:
+    $(1) \cdot ([1,-1] \cdot [3,3] - 1) = (3-3-1) = -1$, violates constraint!
+
+??? example "Step 3: Find optimal hyperplane"
+    
+    Solve $\min \frac{1}{2}\|\mathbf{w}\|^2$ s.t. $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$.
+    
+    Optimal solution: $\mathbf{w} = [1.2, -1.8]$, $b = -0.6$
+    - $\|\mathbf{w}\| = 2.16$, Margin = $2 / 2.16 = 0.926$
+    - 3 support vectors: [2.5, 4.0] (blue), [3.5, 3.5] (blue), [2.0, 1.5] (red)
+    
+    Decision function: $f(\mathbf{x}) = \text{sign}(1.2x_1 - 1.8x_2 - 0.6)$
+
+??? example "Step 4: Soft margin with slack variables"
+    
+    Add 2 noisy points: blue at [0.8, 1.2] (would be on red side) and red at [4.5, 3.8] (would be on blue side).
+    Data is no longer perfectly separable. Use soft margin with $C = 10$:
+    
+    $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
+    
+    Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$
+    - Margin shrinks to $2 / 1.80 = 1.11$
+    - 5 support vectors (3 original + 2 noisy)
+
+??? example "Step 5: RBF kernel for non-linear data"
+    
+    Concentric circles: blue (inner ring, $r < 1$), red (outer ring, $1 < r < 2$), 200 points.
+    
+    RBF kernel: $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}_j\|^2)$
+    
+    With $\gamma = 1.0$, $C = 1.0$:
+    - 56 support vectors (28% of data)
+    - Training accuracy: 96.5%
+    - Test accuracy: 94.0%
+    
+    Decision boundary maps to a circle in the original space — not possible with linear kernel.
+
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the kernel trick and why is it useful in SVMs?", "options": ["It transforms the labels into a higher-dimensional space for better separation", "It computes dot products in a high-dimensional feature space without explicitly mapping the data into that space, enabling non-linear decision boundaries efficiently", "It selects the best kernel function automatically during training", "It reduces the number of support vectors needed for classification"], "correct": 1, "explanation": "The kernel trick exploits the fact that many algorithms only need dot products between data points. A kernel function K(x_i, x_j) = φ(x_i)^T φ(x_j) computes the dot product in the transformed space without ever computing φ explicitly. This makes high-dimensional (even infinite-dimensional) mappings tractable."}, {"question": "What are support vectors in an SVM?", "options": ["The features with the highest variance in the dataset", "The data points closest to the decision boundary that define its position and orientation; removing all other points would not change the boundary", "All training points that are correctly classified", "The hyperparameters that control the margin width"], "correct": 1, "explanation": "Support vectors are the training points that lie on or within the margin boundaries. They are the only points that influence the decision boundary — their Lagrange multipliers α_i > 0. This sparsity makes SVMs memory-efficient at prediction time."}, {"question": "How does the C parameter in a soft-margin SVM affect the model?", "options": ["C controls the number of support vectors directly", "Large C creates a narrow margin with fewer violations (risk of overfitting), while small C creates a wide margin allowing more violations (better generalization)", "C is the number of classes in multiclass classification", "C determines the kernel bandwidth for the RBF kernel"], "correct": 1, "explanation": "C penalizes margin violations (slack variables ξ_i). Large C means high penalty, forcing the model to classify more training points correctly at the cost of a narrower margin. Small C tolerates more violations for a wider, more generalizable margin."}, {"question": "Why must features be scaled before training an SVM, especially with an RBF kernel?", "options": ["SVMs require features to have zero mean for the optimization to converge", "SVMs use distance-based computations; unscaled features with larger ranges dominate the distance calculation, biasing the model", "Feature scaling is only needed for the linear kernel, not RBF", "Scaling converts the SVM from a convex to a non-convex optimization problem"], "correct": 1, "explanation": "The RBF kernel computes K(x_i, x_j) = exp(-γ||x_i - x_j||²). If one feature has a much larger scale, it dominates the Euclidean distance, effectively ignoring other features. Standardizing ensures all features contribute equally to the distance computation."}, {"question": "What is the computational complexity of standard SVM training, and what alternatives exist for large datasets?", "options": ["O(n log n); no alternatives needed", "O(n) for all kernel types; GPU acceleration is the only bottleneck", "O(n²) to O(n³); use LinearSVC (O(mn)) or SGDClassifier with hinge loss for large datasets", "O(n d) where d is the number of features; kernel approximation methods are never needed"], "correct": 2, "explanation": "Standard SVM training via SMO has O(n²) to O(n³) complexity due to the kernel matrix computation, making it impractical for datasets with >100K samples. LinearSVC uses liblinear which scales as O(mn). SGDClassifier with hinge loss provides a stochastic alternative for very large datasets."}]'></div>
