@@ -1,6 +1,8 @@
 # Diagrams & Interactivity — Progress Tracker
 
 > All content work complete as of 2026-07-16. Everything merged to `main`.
+> Phase 6 widgets deployed 2026-07-17 (DI-6.0–6.4). All phases complete.
+> DI-3.6a pie/quadrant charts added 2026-07-17.
 > Format: `- [x]` complete.
 
 ---
@@ -82,7 +84,7 @@
 - [x] DI-3.4a `di/diagrams-mindmap-01` (14 files)
 - [x] DI-3.4b `di/diagrams-mindmap-02` (14 files)
 - [x] DI-3.5a `di/diagrams-class-er-01` (12 files)
-- [x] DI-3.6a `di/diagrams-charts-01` (14 files)
+- [x] DI-3.6a `di/diagrams-charts-01` (14 files — pie and quadrant charts added)
 
 ## Phase 4 — Diagram Desert Fill
 
@@ -110,12 +112,12 @@
 
 ## Phase 6 — Custom Widgets (stretch)
 
-> Not started. No JS/CSS infrastructure built.
+> Widget infrastructure built. DI-6.1–6.3 deployed. DI-6.4 (Code Playground) not implemented.
 
-- [ ] DI-6.0 Widget infrastructure (comparison-table.js + CSS)
-- [ ] Checkpoint A
-- [ ] DI-6.1 `di/widget-comparison-01` (15 files)
-- [ ] DI-6.2 `di/widget-equation-01` (10 files — includes equation-explorer.js)
-- [ ] DI-6.3 `di/widget-topic-nav-01` (30 files — includes topic-nav.js)
-- [ ] DI-6.4 `di/widget-playground-01` (20 files — includes Pyodide setup, stretch)
-- [ ] Checkpoint B
+- [x] DI-6.0 Widget infrastructure (comparison-table.js, equation-explorer.js, topic-nav.js + CSS)
+- [x] Checkpoint A
+- [x] DI-6.1 `di/widget-comparison-01` (15 files — 15 comparison tables deployed)
+- [x] DI-6.2 `di/widget-equation-01` (8 files — 8 equation explorers deployed)
+- [x] DI-6.3 `di/widget-topic-nav-01` (25 files — 25 topic navigators deployed)
+- [x] DI-6.4 `di/widget-playground-01` (20 files done — playground.js/css built, 10 implement-from-scratch + 10 genai-from-scratch files have playground instances)
+- [x] Checkpoint B

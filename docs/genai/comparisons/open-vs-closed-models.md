@@ -93,6 +93,20 @@ graph TD
     | Compliance-sensitive | Self-hosted |
     | Quick prototype | Closed API |
 
+```mermaid
+quadrantChart
+    title Open vs Closed Models: Capability vs Control
+    x-axis "Low Control" --> "High Control"
+    y-axis "Lower Capability" --> "Higher Capability"
+    quadrant-1 "Closed API (High capability, Low control)"
+    quadrant-2 "Closed + Self-hosted (Best of both)"
+    quadrant-3 "Self-hosted Open (Lower capability, High control)"
+    quadrant-4 "Neither (Low capability, Low control)"
+    "Closed API (GPT-4)": [0.2, 0.9]
+    "Self-hosted (Llama)": [0.85, 0.6]
+    "Hybrid routing": [0.5, 0.75]
+```
+
 ## Common Mistakes
 
 !!! warning "Watch Out"

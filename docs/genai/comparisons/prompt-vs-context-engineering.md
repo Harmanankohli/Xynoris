@@ -112,6 +112,20 @@ graph TD
 
     **Progression:** Start with prompt engineering. When you hit a ceiling (context bloat, multi-turn degradation, tool confusion), layer in context engineering. Best systems use both.
 
+```mermaid
+quadrantChart
+    title Prompt vs Context Engineering: Simplicity vs Power
+    x-axis "Low Power" --> "High Power"
+    y-axis "Complex" --> "Simple"
+    quadrant-1 "Prompt Engineering (Simple, Low power)"
+    quadrant-2 "Both (Best of both)"
+    quadrant-3 "Context Engineering (Complex, High power)"
+    quadrant-4 "Neither (Complex, Low power)"
+    "Prompt Engineering": [0.25, 0.85]
+    "Context Engineering": [0.8, 0.2]
+    "Both combined": [0.7, 0.6]
+```
+
 Interviewers ask comparison questions to test whether you understand the boundary between prompt-level and system-level failures. The wrong answer is "I'd just write a better prompt" for every problem.
 
 **Common question phrasings:**

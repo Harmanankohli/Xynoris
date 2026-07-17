@@ -482,4 +482,71 @@ For $d = k = 4096$: Full = 16.8M, LoRA-8 = 65K (256x reduction).
 
 <div class="quiz" data-questions='[{"question": "Why is matrix B initialized to zeros in LoRA, while matrix A uses Kaiming uniform initialization?", "options": ["To reduce memory usage during initialization", "To ensure the LoRA contribution starts at zero so the model begins with pre-trained behavior", "To make the gradient computation simpler during backpropagation", "To ensure both matrices have the same norm at the start"], "correct": 1, "explanation": "If both A and B were randomly initialized, the initial output would be W₀x + random noise, disrupting pre-trained weights. Zero-initializing B ensures BA = 0 at the start, so the model behaves exactly like the original pre-trained model."}, {"question": "What is the parameter count reduction ratio of LoRA compared to full fine-tuning for a layer with dimensions d × k?", "options": ["LoRA uses r × d parameters, saving a factor of k/r", "LoRA uses r × (d + k) parameters, giving approximately 2r/min(d,k) ratio", "LoRA uses d × k / r parameters, saving a factor of r", "LoRA uses r² parameters regardless of d and k"], "correct": 1, "explanation": "Full fine-tuning requires d × k parameters. LoRA decomposes the update into A (r × k) and B (d × r), totaling r(d + k) parameters. The ratio r(d + k)/(dk) ≈ 2r/min(d, k) when d ≈ k, yielding 100-1000x reduction for typical ranks."}, {"question": "Why can LoRA adapters be merged into base weights for inference with zero overhead?", "options": ["The LoRA matrices are deleted after training", "The merged weight W₀ + (α/r)BA is a single matrix multiplication, identical in cost to the original model", "The base weights are quantized after merging", "The LoRA rank is automatically set to 0 during inference"], "correct": 1, "explanation": "After merging, W_merged = W₀ + (α/r)BA is a single weight matrix of the same shape as the original. The forward pass uses this merged weight directly, so there is no additional computation compared to the base model."}, {"question": "Which linear layers in a transformer does the original LoRA paper recommend applying LoRA to for best results?", "options": ["Only the output projection and FFN layers", "Both Q and V projections in the attention mechanism", "All linear layers in the model equally", "Only the embedding layer and final classification head"], "correct": 1, "explanation": "The original paper&#39;s ablations show that applying LoRA to both Q and V projections gives the best results. Q controls what to attend to and V controls what information is retrieved — adapting both captures most task-specific behavior."}, {"question": "What does the scaling factor α/r control in LoRA, and what happens when α = r?", "options": ["It controls the learning rate of matrix A; when α = r, learning rate is doubled", "It controls the magnitude of the LoRA update; when α = r, the scaling is 1 so the update is used as-is", "It controls the rank of the decomposition; when α = r, the rank doubles", "It controls dropout probability; when α = r, dropout is disabled"], "correct": 1, "explanation": "The scaling factor α/r multiplies the LoRA output BAx to control how much influence the adaptation has. When α = r, the scaling equals 1, meaning the LoRA update is applied at its natural magnitude. Setting α = 2r amplifies the update by 2x."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+class LoRALayer:
+    def __init__(self, d_in, d_out, rank=4, alpha=1.0):
+        self.d_in = d_in
+        self.d_out = d_out
+        self.rank = rank
+        self.alpha = alpha
+        self.scaling = alpha / rank
+        
+        # Initialize A with Kaiming uniform
+        self.A = np.random.randn(rank, d_in) * np.sqrt(2.0 / d_in)
+        
+        # Initialize B to zero (so LoRA contribution starts at zero)
+        self.B = np.zeros((d_out, rank))
+    
+    def forward(self, x):
+        # LoRA path: x -> A -> B -> output
+        # x shape: (batch, d_in)
+        # A shape: (rank, d_in)
+        # B shape: (d_out, rank)
+        
+        h = x @ self.A.T  # (batch, rank)
+        delta = h @ self.B.T  # (batch, d_out)
+        
+        return delta * self.scaling
+    
+    def merge_weight(self, W_base):
+        \"\"\"Merge LoRA into base weight for inference.\"\"\"
+        delta_W = self.B @ self.A * self.scaling
+        return W_base + delta_W
+
+# Example
+np.random.seed(42)
+batch_size = 4
+d_in = 16
+d_out = 16
+rank = 4
+
+# Create LoRA layer
+lora = LoRALayer(d_in, d_out, rank=rank, alpha=2.0)
+
+# Random input
+x = np.random.randn(batch_size, d_in)
+
+# Forward pass
+delta = lora.forward(x)
+
+print('LoRA Layer Example')
+print(f'  Input shape: {x.shape}')
+print(f'  Output shape: {delta.shape}')
+print(f'  Rank: {rank}')
+print(f'  Scaling (alpha/r): {lora.scaling:.2f}')
+print(f'  A shape: {lora.A.shape}')
+print(f'  B shape: {lora.B.shape}')
+print(f'  LoRA params: {lora.A.size + lora.B.size}')
+print(f'  Full matrix params: {d_in * d_out}')
+print(f'  Reduction: {d_in * d_out / (lora.A.size + lora.B.size):.1f}x')
+print()
+print(f'  Output sample (first 2): {np.round(delta[:2, :4], 3)}')
+print()
+print('Key insight: B starts at zero, so LoRA contribution starts at zero.')
+print('During training, B learns non-zero values to adapt the model.')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="lora-layer" data-cards='[{"front": "Why is matrix B initialized to zeros while A uses Kaiming uniform in LoRA?", "back": "To ensure the LoRA contribution starts at zero (BA = 0), so the model begins with exactly the pre-trained behavior without disruption."}, {"front": "What is the parameter count reduction ratio of LoRA compared to full fine-tuning?", "back": "LoRA uses r * (d + k) parameters vs d * k for full fine-tuning. The ratio is approximately 2r/min(d,k), yielding 100-1000x reduction for typical ranks."}, {"front": "Why can LoRA adapters be merged into base weights for zero inference overhead?", "back": "The merged weight W_merged = W_0 + (alpha/r)*BA is a single matrix of the same shape. Forward pass uses this directly with no extra computation."}, {"front": "Which linear projections are LoRA typically applied to in transformers?", "back": "The Q and V projections. Q controls what to attend to, V controls what information is retrieved. Adapting both captures most task-specific behavior."}, {"front": "What rank r is typically sufficient for LoRA?", "back": "Start with r=8. For simple tasks r=4 may suffice. For complex tasks r=16-64. Going beyond 64 rarely helps and approaches full fine-tuning cost."}, {"front": "What is QLoRA?", "back": "QLoRA quantizes the base model to 4-bit (NF4) and applies LoRA on top. This reduces memory by ~4x while maintaining quality."}, {"front": "What happens if you forget the scaling factor alpha/r in LoRA?", "back": "Training can become unstable. Too small scaling (e.g., alpha=1, r=16 gives 0.0625) makes updates too small. Too large can overshoot."}]'></div>

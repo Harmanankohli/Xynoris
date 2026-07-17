@@ -101,6 +101,20 @@ last_reviewed: 2026-07
     - Tool restrictions: only safe, reversible tools
     - Observability: log every action and reasoning step
 
+```mermaid
+quadrantChart
+    title Agents vs Pipelines: Flexibility vs Reliability
+    x-axis "Low Reliability" --> "High Reliability"
+    y-axis "Low Flexibility" --> "High Flexibility"
+    quadrant-1 "Agents (High flexibility, Low reliability)"
+    quadrant-2 "Constrained Agents (Best of both)"
+    quadrant-3 "Pipelines (Low flexibility, High reliability)"
+    quadrant-4 "Neither (Low flexibility, Low reliability)"
+    "Pure Pipeline": [0.9, 0.1]
+    "Pure Agent": [0.2, 0.9]
+    "Constrained Agent": [0.7, 0.7]
+```
+
 ## Common Mistakes
 
 !!! warning "Watch Out"

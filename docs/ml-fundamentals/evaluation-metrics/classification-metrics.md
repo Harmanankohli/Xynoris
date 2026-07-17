@@ -39,6 +39,14 @@ Every classification metric derives from the confusion matrix, which cross-tabul
 | **Actual Positive** | TP (true positive) | FN (false negative) |
 | **Actual Negative** | FP (false positive) | TN (true negative) |
 
+```mermaid
+pie title Confusion Matrix Distribution
+    "True Positives" : 95
+    "False Negatives" : 25
+    "False Positives" : 10
+    "True Negatives" : 70
+```
+
 ### Precision and Recall
 
 **Precision** is the fraction of predicted positives that are correct. It penalizes false positives — important when the cost of a false alarm is high (e.g., wrongly flagging a legitimate transaction as fraud).

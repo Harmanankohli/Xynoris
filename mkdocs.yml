@@ -115,6 +115,7 @@ extra_css:
   - assets/stylesheets/comparison-table.css
   - assets/stylesheets/equation-explorer.css
   - assets/stylesheets/topic-nav.css
+  - assets/stylesheets/playground.css
 
 extra_javascript:
   - assets/javascripts/mathjax.js
@@ -125,6 +126,7 @@ extra_javascript:
   - assets/javascripts/equation-explorer.js
   - assets/javascripts/topic-nav.js
   - assets/javascripts/diagram-zoom.js
+  - assets/javascripts/playground.js
 
 nav:
   - Home:

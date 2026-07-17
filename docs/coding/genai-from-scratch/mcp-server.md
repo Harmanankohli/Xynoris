@@ -523,5 +523,150 @@ This sends initialize, initialized (notification), tools/list, and tools/call in
 
 <div class="quiz" data-questions='[{"question": "What is the key difference between a JSON-RPC request and a notification?", "options": ["Requests use POST, notifications use GET", "Requests have an &#39;id&#39; field and expect a response; notifications have no &#39;id&#39; and expect no response", "Requests are synchronous, notifications are asynchronous", "Requests contain a &#39;method&#39; field, notifications do not"], "correct": 1, "explanation": "The presence of the &#39;id&#39; field is the sole discriminator. If &#39;id&#39; exists, it&#39;s a request and the server must respond with the same &#39;id&#39;. If &#39;id&#39; is absent, it&#39;s a notification — the server must not respond, and the client is not waiting for one."}, {"question": "Why must you call sys.stdout.flush() after writing a response?", "options": ["To ensure the response is encoded in UTF-8", "To prevent the output buffer from holding the response until it fills up, which would cause the client to hang waiting", "To add a newline delimiter to the message", "To reset the stdin buffer for the next message"], "correct": 1, "explanation": "Python&#39;s sys.stdout is line-buffered when connected to a pipe (not a terminal). Without flush(), the response stays in the buffer indefinitely. The client reads from the pipe and sees nothing, causing a deadlock. Calling flush() forces the buffer to be written to the underlying file descriptor immediately."}, {"question": "What error code should you return when a client calls a method that doesn&#39;t exist?", "options": ["-32600 (Invalid Request)", "-32601 (Method Not Found)", "-32602 (Invalid Params)", "-32000 (Server Error)"], "correct": 1, "explanation": "JSON-RPC 2.0 reserves -32601 specifically for &#39;Method not found&#39;. -32600 is for malformed JSON-RPC envelopes, -32602 is for wrong parameter types, and -32000 is for server-defined errors (we use it for tool execution failures). Using the wrong code breaks client-side error handling logic."}, {"question": "During the MCP handshake, what is the purpose of the &#39;initialized&#39; notification?", "options": ["It carries the client&#39;s tool preferences", "It confirms the client received the server&#39;s capabilities and is ready to proceed", "It triggers the server to start listening for requests", "It authenticates the client to the server"], "correct": 1, "explanation": "The &#39;initialized&#39; notification is a confirmation signal. After the server responds to &#39;initialize&#39; with its capabilities, the client sends &#39;initialized&#39; (with no id, so no response) to acknowledge it received and processed the server&#39;s capabilities. Only after this does tool listing and calling begin."}, {"question": "What happens if a tool function raises an exception during execution?", "options": ["The server crashes and stops responding", "The server returns a JSON-RPC error with code -32000 and a message describing the failure", "The server returns an empty result", "The server retries the tool call automatically"], "correct": 1, "explanation": "Tool execution errors must be caught and converted to JSON-RPC errors. Using code -32000 (the start of the server-defined range) signals this is a tool-level failure, not a protocol error. The error message should describe what went wrong so the client (or LLM) can decide whether to retry or report the failure."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import json
+import sys
+from io import StringIO
+
+class MCPServer:
+    def __init__(self, name, version=\"1.0.0\"):
+        self.name = name
+        self.version = version
+        self.tools = {}
+        self.capabilities = {\"tools\": {\"listChanged\": False}}
+    
+    def register_tool(self, name, description, input_schema):
+        \"\"\"Register a tool with the server.\"\"\"
+        self.tools[name] = {
+            \"name\": name,
+            \"description\": description,
+            \"inputSchema\": input_schema
+        }
+    
+    def handle_request(self, request):
+        \"\"\"Handle a JSON-RPC request.\"\"\"
+        method = request.get(\"method\")
+        params = request.get(\"params\", {})
+        id = request.get(\"id\")
+        
+        # Handle initialize
+        if method == \"initialize\":
+            return self._handle_initialize(id, params)
+        
+        # Handle tools/list
+        elif method == \"tools/list\":
+            return self._handle_tools_list(id)
+        
+        # Handle tools/call
+        elif method == \"tools/call\":
+            return self._handle_tools_call(id, params)
+        
+        # Method not found
+        else:
+            return self._error(id, -32601, f\"Method not found: {method}\")
+    
+    def _handle_initialize(self, id, params):
+        return {
+            \"jsonrpc\": \"2.0\",
+            \"id\": id,
+            \"result\": {
+                \"protocolVersion\": \"2024-11-05\",
+                \"capabilities\": self.capabilities,
+                \"serverInfo\": {
+                    \"name\": self.name,
+                    \"version\": self.version
+                }
+            }
+        }
+    
+    def _handle_tools_list(self, id):
+        return {
+            \"jsonrpc\": \"2.0\",
+            \"id\": id,
+            \"result\": {
+                \"tools\": list(self.tools.values())
+            }
+        }
+    
+    def _handle_tools_call(self, id, params):
+        tool_name = params.get(\"name\")
+        arguments = params.get(\"arguments\", {})
+        
+        if tool_name not in self.tools:
+            return self._error(id, -32602, f\"Tool not found: {tool_name}\")
+        
+        try:
+            # Execute tool
+            result = self.tools[tool_name][\"function\"](arguments)
+            return {
+                \"jsonrpc\": \"2.0\",
+                \"id\": id,
+                \"result\": {
+                    \"content\": [{\"type\": \"text\", \"text\": str(result)}]
+                }
+            }
+        except Exception as e:
+            return self._error(id, -32000, f\"Tool execution error: {str(e)}\")
+    
+    def _error(self, id, code, message):
+        return {
+            \"jsonrpc\": \"2.0\",
+            \"id\": id,
+            \"error\": {\"code\": code, \"message\": message}
+        }
+
+# Example usage
+server = MCPServer(\"demo-server\", \"1.0.0\")
+
+# Register tools
+server.register_tool(
+    \"add\",
+    \"Add two numbers\",
+    {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"number\"}, \"b\": {\"type\": \"number\"}}}
+)
+server.tools[\"add\"][\"function\"] = lambda args: args[\"a\"] + args[\"b\"]
+
+server.register_tool(
+    \"greet\",
+    \"Greet a person\",
+    {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}}}
+)
+server.tools[\"greet\"][\"function\"] = lambda args: f\"Hello, {args['name']}!\"
+
+# Simulate client requests
+print('=== MCP Server Demo ===')
+print()
+
+# 1. Initialize
+init_request = {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"initialize\", \"params\": {}}
+init_response = server.handle_request(init_request)
+print('1. Initialize:')
+print(f'   Server: {init_response[\"result\"][\"serverInfo\"][\"name\"]}')
+print(f'   Version: {init_response[\"result\"][\"serverInfo\"][\"version\"]}')
+print()
+
+# 2. List tools
+list_request = {\"jsonrpc\": \"2.0\", \"id\": 2, \"method\": \"tools/list\"}
+list_response = server.handle_request(list_request)
+print('2. Available tools:')
+for tool in list_response[\"result\"][\"tools\"]:
+    print(f'   - {tool[\"name\"]}: {tool[\"description\"]}')
+print()
+
+# 3. Call tool
+call_request = {\"jsonrpc\": \"2.0\", \"id\": 3, \"method\": \"tools/call\", \"params\": {\"name\": \"add\", \"arguments\": {\"a\": 5, \"b\": 3}}}
+call_response = server.handle_request(call_request)
+print('3. Call add(5, 3):')
+print(f'   Result: {call_response[\"result\"][\"content\"][0][\"text\"]}')
+print()
+
+# 4. Call another tool
+call_request2 = {\"jsonrpc\": \"2.0\", \"id\": 4, \"method\": \"tools/call\", \"params\": {\"name\": \"greet\", \"arguments\": {\"name\": \"World\"}}}
+call_response2 = server.handle_request(call_request2)
+print('4. Call greet(\"World\"):')
+print(f'   Result: {call_response2[\"result\"][\"content\"][0][\"text\"]}')
+\"></div>
+
 <div class="flashcard-deck" data-deck-id="mcp-server" data-cards='[{"front": "What is the key difference between a JSON-RPC request and a notification?", "back": "Requests have an 'id' field and expect a response. Notifications have no 'id' and expect no response (fire-and-forget)."}, {"front": "Why must sys.stdout.flush() be called after writing an MCP response?", "back": "Python's stdout is line-buffered when piped. Without flush(), the response stays in the buffer and the client never receives it, causing a deadlock."}, {"front": "What error code should you return when a client calls an unknown method?", "back": "-32601 (Method Not Found). JSON-RPC 2.0 reserves this code specifically for unknown methods."}, {"front": "What is the MCP initialize/initialized handshake?", "back": "The client sends 'initialize' with its capabilities and protocol version. The server responds with its capabilities. The client then sends 'initialized' notification to confirm."}, {"front": "Why must tool execution be wrapped in try/except in MCP?", "back": "A tool that raises an unhandled exception crashes the entire server. Always catch exceptions and return a proper JSON-RPC error (-32000 for tool execution errors)."}, {"front": "What transport does MCP use by default?", "back": "Newline-delimited JSON-RPC 2.0 over stdio. Each message is a single line of JSON followed by a newline. Production servers may use async I/O over network."}]'></div>
 

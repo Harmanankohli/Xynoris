@@ -449,4 +449,74 @@ where $B$ = beam width, $V$ = vocab size, $T$ = output length, $T_{\text{model}}
 
 <div class="quiz" data-questions='[{"question": "Why is length normalization necessary in beam search?", "options": ["To reduce memory usage during generation", "To prevent shorter sequences from always scoring higher due to accumulating negative log-probabilities", "To speed up the beam search algorithm", "To ensure all beams produce the same length output"], "correct": 1, "explanation": "Log-probabilities are negative and accumulate over time, so shorter sequences naturally have higher (less negative) scores. Length normalization divides by |y|^α to penalize shorter sequences and balance quality with length."}, {"question": "What is the time complexity of beam search per generation step?", "options": ["O(V × T)", "O(B × V)", "O(B² × V)", "O(B × T)"], "correct": 1, "explanation": "At each step, each of the B beams is expanded into V candidates (one per vocab token), giving B × V candidates. Sorting and pruning these candidates is O(B × V log(B × V)), but the dominant term per step is O(B × V)."}, {"question": "How does n-gram blocking prevent repetitive output in beam search?", "options": ["It removes duplicate tokens from the vocabulary", "It sets the logit to -∞ for tokens that would create a repeated n-gram in the current beam", "It reduces the beam width when repetition is detected", "It adds a penalty to the length normalization formula"], "correct": 1, "explanation": "N-gram blocking checks if adding a token would complete an n-gram that already exists in the beam. If so, that token&#39;s logit is set to -∞, effectively preventing the model from selecting it and breaking repetitive loops."}, {"question": "Why is beam search considered a heuristic search rather than an optimal one?", "options": ["It only works for translation tasks", "It prunes beams at each step, potentially discarding intermediate steps that lead to the globally best sequence", "It requires a fixed beam width determined at compile time", "It cannot handle variable-length output sequences"], "correct": 1, "explanation": "Beam search keeps only the top B candidates at each step. The globally best sequence might require passing through a locally suboptimal intermediate step that gets pruned. Exhaustive search would find the true optimum but is exponential."}, {"question": "What is the recommended length penalty α value from the original Transformer paper, and what does α = 0 represent?", "options": ["α = 1.0; α = 0 means maximum length penalty", "α = 0.6; α = 0 means no length normalization", "α = 0.5; α = 0 means equal weighting of all tokens", "α = 0.6; α = 0 means only shortest sequences are returned"], "correct": 1, "explanation": "The original Transformer paper uses α = 0.6 as a common default. When α = 0, the denominator becomes |y|^0 = 1, so there is no length normalization at all and shorter sequences are naturally favored."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+def softmax(x, axis=-1):
+    exp_x = np.exp(x - np.max(x, axis=axis, keepdims=True))
+    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+
+def beam_search(vocab_size, log_probs_fn, beam_width=3, max_len=5, length_penalty=0.6):
+    \"\"\"Simple beam search demonstration.\"\"\"
+    # Start with empty sequence
+    beams = [(0.0, [])]  # (score, sequence)
+    
+    for step in range(max_len):
+        all_candidates = []
+        
+        for score, seq in beams:
+            # Get log probs for next token
+            logits = log_probs_fn(seq)
+            log_probs = logits - np.log(np.sum(np.exp(logits)))  # normalize
+            
+            # Expand beam
+            for token in range(vocab_size):
+                new_seq = seq + [token]
+                new_score = score + log_probs[token]
+                all_candidates.append((new_score, new_seq))
+        
+        # Apply length normalization
+        scored = []
+        for score, seq in all_candidates:
+            length = len(seq)
+            if length > 0:
+                normalized_score = score / (length ** length_penalty)
+            else:
+                normalized_score = score
+            scored.append((normalized_score, score, seq))
+        
+        # Sort and keep top beams
+        scored.sort(reverse=True, key=lambda x: x[0])
+        beams = [(s[1], s[2]) for s in scored[:beam_width]]
+    
+    return beams
+
+# Example: simple language model
+np.random.seed(42)
+vocab_size = 5
+tokens = ['the', 'cat', 'sat', 'on', 'mat']
+
+def log_probs_fn(seq):
+    \"\"\"Dummy log probability function.\"\"\"
+    logits = np.random.randn(vocab_size)
+    if len(seq) > 0:
+        # Bias toward continuing sequence
+        logits[seq[-1]] += 1.0
+    return logits
+
+# Run beam search
+print('Beam Search Results (beam_width=3):')
+results = beam_search(vocab_size, log_probs_fn, beam_width=3, max_len=4)
+
+for i, (score, seq) in enumerate(results):
+    token_str = ' '.join([tokens[t] for t in seq])
+    print(f'  Beam {i+1}: score={score:.3f}, tokens={seq}, text=\"{token_str}\"')
+
+print()
+print('Comparison: Greedy vs Beam Search')
+print('Greedy picks highest prob token at each step')
+print('Beam search keeps top-k candidates and explores more paths')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="beam-search" data-cards='[{"front": "Why is length normalization necessary in beam search?", "back": "Log-probabilities are negative and accumulate, so shorter sequences always score higher. Length normalization divides by |y|^alpha to balance quality with length."}, {"front": "What is the time complexity of beam search per generation step?", "back": "O(B * V): each of B beams is expanded into V candidates (one per vocab token), then sorted and pruned."}, {"front": "How does n-gram blocking prevent repetitive output in beam search?", "back": "It sets the logit to -inf for tokens that would create a repeated n-gram in the current beam, preventing the model from selecting them."}, {"front": "Why is beam search considered a heuristic rather than optimal?", "back": "It prunes beams at each step, potentially discarding intermediate steps that lead to the globally best sequence. Exhaustive search would find it but is exponential."}, {"front": "What is the default length penalty alpha value used in the original Transformer paper?", "back": "alpha = 0.6. This balances sequence quality with length, penalizing shorter sequences without being too aggressive."}, {"front": "When would you use beam search vs sampling?", "back": "Beam search for tasks with clear correct answers (translation, summarization). Sampling for creative generation (storytelling, dialogue)."}]'></div>

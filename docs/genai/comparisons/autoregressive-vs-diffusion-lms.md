@@ -89,7 +89,21 @@ Imagine writing a novel vs. restoring a damaged manuscript.
     | High-throughput serving | dLLM (compute-bound) |
     | Infilling tasks | dLLM (native) |
     | Fine-tuning/RLHF needed | AR (mature stack) |
-    | Existing production | AR
+    | Existing production | AR |
+
+```mermaid
+quadrantChart
+    title AR vs Diffusion LMs: Maturity vs Innovation
+    x-axis "Lower Maturity" --> "Higher Maturity"
+    y-axis "Less Innovative" --> "More Innovative"
+    quadrant-1 "Diffusion LM (Innovative, Less mature)"
+    quadrant-2 "Hybrid (Best of both)"
+    quadrant-3 "Autoregressive (Mature, Less innovative)"
+    quadrant-4 "Neither (Less innovative, Less mature)"
+    "AR (GPT/Claude)": [0.9, 0.2]
+    "dLLM (DiffusionGemma)": [0.3, 0.85]
+    "Hybrid (AR + dLLM refinement)": [0.6, 0.65]
+```
 
 ### Current Quality Gap (Mid-2026)
 

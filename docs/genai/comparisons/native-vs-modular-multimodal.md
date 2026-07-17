@@ -29,6 +29,20 @@ Modular multimodal (2023–2024) connects separate encoders to an LLM via projec
   {"Dimension":"Production maturity","Modular Multimodal":"Proven (LLaVA, Qwen-VL, GPT-4V)","Native Multimodal":"Emerging (Gemini 2.5, Qwen3.5-Omni, GPT-4o)"}
 ]'></div>
 
+```mermaid
+quadrantChart
+    title Native vs Modular Multimodal: Integration vs Modularity
+    x-axis "Low Modularity" --> "High Modularity"
+    y-axis "Low Integration" --> "High Integration"
+    quadrant-1 "Native (High integration, Low modularity)"
+    quadrant-2 "Hybrid (Best of both)"
+    quadrant-3 "Modular (Low integration, High modularity)"
+    quadrant-4 "Neither (Low integration, Low modularity)"
+    "Modular (LLaVA)": [0.85, 0.3]
+    "Native (Gemini)": [0.2, 0.9]
+    "Hybrid": [0.5, 0.7]
+```
+
 ## When to Choose Each
 
 **Choose modular when:**

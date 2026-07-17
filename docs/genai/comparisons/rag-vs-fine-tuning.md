@@ -71,6 +71,20 @@ last_reviewed: 2026-07
   {"Dimension":"Source citations","RAG":"Native (retrieved docs)","Fine-Tuning":"Not possible","Both":"Native"}
 ]'></div>
 
+```mermaid
+quadrantChart
+    title RAG vs Fine-Tuning: Cost vs Customization
+    x-axis "Low Customization" --> "High Customization"
+    y-axis "Low Cost" --> "High Cost"
+    quadrant-1 "Fine-Tuning (Deep customization, Higher cost)"
+    quadrant-2 "RAG + Fine-Tuning (Best of both)"
+    quadrant-3 "RAG (Shallow customization, Lower cost)"
+    quadrant-4 "Neither (Low customization, Low cost)"
+    "RAG only": [0.25, 0.3]
+    "Fine-Tuning only": [0.8, 0.7]
+    "RAG + Fine-Tuning": [0.7, 0.5]
+```
+
     **When to combine both:**
     - Customer support: fine-tune for tone + RAG for product knowledge
     - Legal analysis: fine-tune for reasoning + RAG for case law

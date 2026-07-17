@@ -531,4 +531,48 @@ For very large matrices, use randomized SVD (Halko et al., 2011) to approximate 
 
 <div class="quiz" data-questions='[{"question": "Why is SVD preferred over eigendecomposition of the covariance matrix for computing PCA?", "options": ["SVD is always faster", "SVD avoids forming X^T X, which squares the condition number and can cause numerical instability", "Eigendecomposition cannot handle more than 100 features", "SVD produces more components than eigendecomposition"], "correct": 1, "explanation": "Forming the covariance matrix X^T X squares the singular values of X, effectively doubling the dynamic range. For data with singular values spanning 10^-4 to 10^4, the covariance matrix spans 10^-8 to 10^8, pushing near float32 limits. SVD works on X directly and avoids this squaring."}, {"question": "What happens if you forget to center the data before PCA?", "options": ["PCA still works correctly", "The principal directions are biased toward the origin, capturing the mean offset instead of true variance directions", "The eigenvalues become negative", "PCA automatically centers the data"], "correct": 1, "explanation": "Without centering, the covariance matrix includes the squared mean, which inflates variance along the direction of the mean vector. The first principal component points toward the origin rather than along the direction of maximum data spread."}, {"question": "In PCA whitening, what operation is applied after the standard PCA projection?", "options": ["Multiply each component by its eigenvalue", "Divide each component by the square root of its eigenvalue", "Subtract the mean of each component", "Apply softmax to the projected values"], "correct": 1, "explanation": "Whitening divides each projected feature by sqrt(λ_i), transforming the variance from λ_i to 1. This produces features with unit variance and zero correlation, which is useful for models sensitive to feature scales."}, {"question": "How do you choose the number of principal components k?", "options": ["Always use k = 2 for visualization", "Use as many as possible", "Pick the smallest k such that the cumulative explained variance ratio exceeds a threshold (e.g., 0.95)", "Set k equal to the number of samples"], "correct": 2, "explanation": "The explained variance ratio tells you how much information each component captures. Cumulative ratio lets you choose k to retain a desired fraction (e.g., 95%) of the total variance. This balances dimensionality reduction with information preservation."}]</div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+# Generate correlated 2D data
+np.random.seed(42)
+n = 100
+mean = [0, 0]
+cov = [[1, 0.8], [0.8, 1]]  # Strong positive correlation
+X = np.random.multivariate_normal(mean, cov, n)
+
+# Center the data
+X_centered = X - np.mean(X, axis=0)
+
+# Method 1: Eigendecomposition of covariance matrix
+cov_matrix = np.cov(X_centered.T)
+eigenvalues, eigenvectors = np.linalg.eigh(cov_matrix)
+
+# Sort by descending eigenvalue
+idx = np.argsort(eigenvalues)[::-1]
+eigenvalues = eigenvalues[idx]
+eigenvectors = eigenvectors[:, idx]
+
+# Method 2: SVD of centered data
+U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+svd_eigenvalues = (S ** 2) / (n - 1)
+
+# Project onto first principal component
+X_projected = X_centered @ eigenvectors[:, 0]
+
+print('Original data shape:', X.shape)
+print('Projected data shape:', X_projected.shape)
+print()
+print('Eigenvalues (eigendecomposition):', np.round(eigenvalues, 4))
+print('Eigenvalues (SVD):', np.round(svd_eigenvalues, 4))
+print()
+print('First principal component:', np.round(eigenvectors[:, 0], 4))
+print('Explained variance ratio:', np.round(eigenvalues[0] / eigenvalues.sum(), 4))
+print()
+print('Correlation between methods:')
+print('  Eigenvalues match:', np.allclose(eigenvalues, svd_eigenvalues))
+print('  First PC norm:', np.round(np.linalg.norm(eigenvectors[:, 0]), 4))
+"></div>
+
 <div class="flashcard-deck" data-deck-id="pca" data-cards='[{"front": "Why is SVD preferred over eigendecomposition for PCA?", "back": "SVD avoids forming X^T X, which squares the condition number and amplifies numerical instability. SVD operates on X directly."}, {"front": "What happens if you forget to center data before PCA?", "back": "Principal directions are biased toward the origin, capturing the mean offset instead of true variance directions. This is the most common PCA bug."}, {"front": "What does whitening add beyond standard PCA projection?", "back": "Whitening divides each projected component by sqrt(eigenvalue), transforming each to unit variance while keeping them uncorrelated."}, {"front": "How do you choose the number of principal components k?", "back": "Pick the smallest k where the cumulative explained variance ratio exceeds a threshold such as 0.95 or 0.99."}, {"front": "Why use np.linalg.eigh instead of np.linalg.eig for covariance matrices?", "back": "The covariance matrix is symmetric positive semi-definite. eigh exploits symmetry for guaranteed real eigenvalues and better stability."}, {"front": "What is the eigenvalue ordering returned by np.linalg.eigh?", "back": "eigh returns eigenvalues in ascending order (smallest first). You must reverse them to get the largest eigenvalues first for PCA."}]'></div>

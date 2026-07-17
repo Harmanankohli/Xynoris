@@ -656,4 +656,76 @@ where $N$ = dataset size, $d$ = dimension, $B$ = number of hash bits, $M$ = max 
 
 <div class="quiz" data-questions='[{"question": "How does Locality-Sensitive Hashing (LSH) with random hyperplanes work for approximate nearest neighbor search?", "options": ["It clusters vectors using k-means and searches only the nearest cluster", "It projects vectors onto random hyperplanes, assigns binary hash codes based on which side they fall on, and only compares vectors in the same bucket", "It builds a tree structure where each node splits on the highest-variance dimension", "It quantizes each vector dimension to a single bit using threshold values"], "correct": 1, "explanation": "LSH generates random hyperplane normals, computes the dot product of each vector with each hyperplane, and assigns a 1-bit if positive or 0-bit if negative. Vectors with the same hash code land in the same bucket and are likely nearby, so only those are compared exactly during search."}, {"question": "Why must vectors be normalized before using cosine similarity in a brute-force search index?", "options": ["Normalization reduces the dimensionality of the vectors", "Without normalization, the dot product does not equal cosine similarity, since cosine divides by the product of norms", "Normalized vectors use less memory in the index", "Normalization is only required for L2 distance, not cosine similarity"], "correct": 1, "explanation": "Cosine similarity is defined as (a · b) / (||a|| × ||b||). If vectors are pre-normalized to unit length, the denominator becomes 1 and the dot product directly equals cosine similarity. Without normalization, the raw dot product would be incorrect."}, {"question": "What is the key structural advantage of HNSW over LSH for vector search?", "options": ["HNSW uses random projections while LSH uses graphs", "HNSW builds a multi-layer graph with long-range links on top layers and short-range links on lower layers, enabling O(log N) greedy search", "HNSW always achieves 100% recall while LSH is approximate", "HNSW requires no build time while LSH requires indexing"], "correct": 1, "explanation": "HNSW creates a hierarchical graph where upper layers have long-range connections (like highways) for coarse navigation, and lower layers have short-range connections for fine-grained local search. This structure enables greedy search that converges in O(log N) steps with 95-99% recall."}, {"question": "How does Product Quantization (PQ) compress vectors?", "options": ["It removes dimensions with the lowest variance using PCA", "It splits each vector into m sub-vectors, runs k-means on each sub-space, and stores only the cluster assignment (1 byte each)", "It stores only the top-k largest values in each vector", "It converts floating-point vectors to integer representations"], "correct": 1, "explanation": "PQ divides a d-dimensional vector into m sub-vectors, independently clusters each sub-space into 256 centroids (k-means), and replaces each sub-vector with its 1-byte cluster ID. A 128-dim float32 vector (512 bytes) becomes 128 bytes, with distances approximated via precomputed lookup tables."}, {"question": "What is the query time complexity of HNSW compared to brute-force search?", "options": ["HNSW is O(N·d), same as brute force", "HNSW is O(log N), dramatically faster than brute force O(N·d) for large datasets", "HNSW is O(1) constant time regardless of dataset size", "HNSW is O(N·M) where M is the number of neighbors, always slower than brute force"], "correct": 1, "explanation": "HNSW achieves O(log N) query time by greedily navigating a hierarchical graph from long-range to short-range connections. For 1M vectors, this means ~20 steps instead of 1M comparisons, making it roughly 100x faster than brute force in practice."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+from collections import defaultdict
+
+def cosine_similarity(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+def brute_force_search(query, database, k=5):
+    \"\"\"Brute force nearest neighbor search.\"\"\"
+    similarities = [cosine_similarity(query, vec) for vec in database]
+    top_k_indices = np.argsort(similarities)[-k:][::-1]
+    return top_k_indices, [similarities[i] for i in top_k_indices]
+
+def lsh_search(query, database, hyperplanes, k=5):
+    \"\"\"LSH with random hyperplanes.\"\"\"
+    def hash_vector(v, planes):
+        return tuple((v @ planes.T > 0).astype(int))
+    
+    # Hash query
+    query_hash = hash_vector(query, hyperplanes)
+    
+    # Find similar vectors (same hash or 1-bit flip)
+    candidates = []
+    for i, vec in enumerate(database):
+        vec_hash = hash_vector(vec, hyperplanes)
+        # Check Hamming distance
+        hamming = sum(a != b for a, b in zip(query_hash, vec_hash))
+        if hamming <= 1:  # same or 1-bit flip
+            candidates.append(i)
+    
+    if not candidates:
+        candidates = list(range(len(database)))
+    
+    # Score candidates
+    similarities = [(cosine_similarity(query, database[i]), i) for i in candidates]
+    similarities.sort(reverse=True)
+    return [i for _, i in similarities[:k]], [s for s, _ in similarities[:k]]
+
+# Example
+np.random.seed(42)
+n_vectors = 100
+d = 16
+
+# Generate random database
+database = np.random.randn(n_vectors, d)
+
+# Generate query
+query = np.random.randn(d)
+
+# Brute force
+bf_indices, bf_sims = brute_force_search(query, database, k=3)
+print('Brute Force Search:')
+for i, (idx, sim) in enumerate(zip(bf_indices, bf_sims)):
+    print(f'  {i+1}. Index {idx}, similarity: {sim:.3f}')
+
+print()
+
+# LSH
+n_hyperplanes = 8
+hyperplanes = np.random.randn(n_hyperplanes, d)
+lsh_indices, lsh_sims = lsh_search(query, database, hyperplanes, k=3)
+print('LSH Search (8 hyperplanes):')
+for i, (idx, sim) in enumerate(zip(lsh_indices, lsh_sims)):
+    print(f'  {i+1}. Index {idx}, similarity: {sim:.3f}')
+
+print()
+print(f'Brute force found: {bf_indices}')
+print(f'LSH found: {lsh_indices}')
+print(f'Overlap: {len(set(bf_indices) & set(lsh_indices))}/3')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="vector-search" data-cards='[{"front": "How does Locality-Sensitive Hashing (LSH) with random hyperplanes work?", "back": "It projects vectors onto random hyperplanes and assigns binary hash codes based on which side they fall on. Only vectors in the same bucket are compared exactly."}, {"front": "Why must vectors be normalized before using cosine similarity in a search index?", "back": "Without normalization, the dot product does not equal cosine similarity. Cosine similarity divides by the product of norms; pre-normalization makes dot product sufficient."}, {"front": "What is the key structural advantage of HNSW over LSH for vector search?", "back": "HNSW builds a multi-layer graph with long-range links on top layers and short-range links on lower layers, enabling O(log N) greedy search with >95% recall."}, {"front": "What is Product Quantization (PQ) and what does it compress?", "back": "PQ splits d-dimensional vectors into m sub-vectors, runs k-means on each subspace, and stores just the cluster assignment (1 byte each). A 128-dim float32 vector becomes 128 bytes."}, {"front": "What is the time complexity of brute-force nearest neighbor search?", "back": "O(N * d) per query: compute distance from query to each of N database vectors, each distance computation being O(d)."}, {"front": "Why is HNSW considered the gold standard for approximate nearest neighbor search?", "back": "It achieves O(log N) query time with >95% recall, making it the best accuracy-speed tradeoff. Used by Pinecone, Weaviate, and Milvus."}, {"front": "What is IVF (Inverted File Index) and how does it work?", "back": "IVF partitions the vector space with k-means clusters. During search, only the nearest clusters are checked. Simpler than HNSW but less accurate."}]'></div>

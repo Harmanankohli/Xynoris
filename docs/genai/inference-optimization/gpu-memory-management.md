@@ -45,6 +45,15 @@ graph TD
 
 **KV cache is the dominant variable cost.** Weights are fixed; KV cache scales with batch size and sequence length.
 
+```mermaid
+pie title GPU Memory Allocation (70B Model, FP16)
+    "Model weights" : 140
+    "KV cache (batch=64)" : 84
+    "Activations" : 3
+    "Framework overhead" : 3
+    "Free memory" : 30
+```
+
 ### KV Cache Size Calculation
 
 For a transformer with $L$ layers, $h_{kv}$ KV heads, and head dimension $d_{head}$:

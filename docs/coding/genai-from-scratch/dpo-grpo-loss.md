@@ -718,4 +718,80 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
 
 <div class="quiz" data-questions='[{"question": "Why does DPO not need a reward model?", "options": ["DPO uses human feedback directly without any reward signal", "DPO derives a closed-form mapping between the optimal policy and the reward function, optimizing the policy directly on preference pairs", "DPO uses a simpler reward model that doesn’t need training", "DPO replaces the reward model with a value function"], "correct": 1, "explanation": "DPO shows that for a Bradley-Terry preference model, the optimal reward is r*(x,y) = β log(π(y|x)/π_ref(y|x)) + β log Z(x). By substituting this into the preference likelihood, DPO optimizes the policy directly without explicitly learning a reward function."}, {"question": "How does GRPO compute advantages without a critic?", "options": ["GRPO uses the reward directly as the advantage", "GRPO samples G responses per prompt and normalizes rewards within the group: A_i = (r_i - mean) / std", "GRPO uses the reference model as a critic", "GRPO doesn’t compute advantages at all"], "correct": 1, "explanation": "GRPO’s key innovation is group-relative advantage estimation. By sampling multiple responses per prompt and normalizing within the group, advantages are automatically zero-centered and scale-invariant, eliminating the need for a learned value function."}, {"question": "What happens if you forget the reference model in DPO?", "options": ["Nothing — the reference model is optional", "The loss degenerates to maximizing log π(y_w) - log π(y_l), which the policy can game by assigning near-zero probability to all responses", "The loss becomes identical to supervised fine-tuning", "The training becomes more stable"], "correct": 1, "explanation": "Without the reference model, the policy can minimize the loss by making π(y_l) extremely small (near zero) regardless of π(y_w). The reference model anchors the log-ratios, preventing this degenerate solution."}, {"question": "What does the β parameter control in DPO?", "options": ["The learning rate", "The batch size", "How much the policy can deviate from the reference model — smaller β means tighter constraint", "The number of preference pairs used"], "correct": 2, "explanation": "β scales the reward margin. Small β (e.g., 0.01) produces a weak preference signal, keeping the policy close to the reference. Large β (e.g., 1.0) amplifies preferences, allowing more divergence. Typical values are 0.1-0.5."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+def dpo_loss(policy_chosen_logps, policy_rejected_logps, 
+             ref_chosen_logps, ref_rejected_logps, beta=0.1):
+    \"\"\"Compute DPO loss.\"\"\"
+    # Log ratios
+    chosen_log_ratio = policy_chosen_logps - ref_chosen_logps
+    rejected_log_ratio = policy_rejected_logps - ref_rejected_logps
+    
+    # DPO loss
+    logits = beta * (chosen_log_ratio - rejected_log_ratio)
+    loss = -np.mean(np.log(sigmoid(logits)))
+    
+    # Metrics
+    chosen_rewards = beta * chosen_log_ratio
+    rejected_rewards = beta * rejected_log_ratio
+    reward_margin = np.mean(chosen_rewards - rejected_rewards)
+    accuracy = np.mean(logits > 0)
+    
+    return loss, reward_margin, accuracy
+
+def grpo_loss(policy_logps, rewards, beta=0.1, clip_range=0.2):
+    \"\"\"Compute GRPO loss.\"\"\"
+    # Group normalize advantages
+    mean_reward = np.mean(rewards)
+    std_reward = np.std(rewards) + 1e-8
+    advantages = (rewards - mean_reward) / std_reward
+    
+    # PPO-style clipped objective
+    ratio = np.exp(policy_logps - np.mean(policy_logps))
+    clipped_ratio = np.clip(ratio, 1 - clip_range, 1 + clip_range)
+    
+    loss = -np.mean(np.minimum(ratio * advantages, clipped_ratio * advantages))
+    
+    return loss, advantages
+
+# Example DPO
+np.random.seed(42)
+n_pairs = 100
+
+# Simulate policy and reference log-probs
+policy_chosen = np.random.randn(n_pairs) - 0.5  # Policy likes chosen
+policy_rejected = np.random.randn(n_pairs) - 1.5  # Policy dislikes rejected
+
+ref_chosen = np.random.randn(n_pairs) - 1.0
+ref_rejected = np.random.randn(n_pairs) - 1.0
+
+print('=== DPO Loss Example ===')
+loss, margin, acc = dpo_loss(policy_chosen, policy_rejected, ref_chosen, ref_rejected, beta=0.1)
+print(f'DPO Loss: {loss:.4f}')
+print(f'Reward Margin: {margin:.4f}')
+print(f'Accuracy (chosen preferred): {acc:.2%}')
+print()
+
+# Example GRPO
+n_samples = 10
+policy_logps = np.random.randn(n_samples) - 1.0
+rewards = np.random.randn(n_samples)
+
+print('=== GRPO Loss Example ===')
+loss, advantages = grpo_loss(policy_logps, rewards, beta=0.1)
+print(f'GRPO Loss: {loss:.4f}')
+print(f'Advantages: {np.round(advantages, 3)}')
+print(f'Advantage mean: {np.mean(advantages):.4f}')
+print(f'Advantage std: {np.std(advantages):.4f}')
+print()
+
+print('Key insight: DPO trains on fixed preference pairs (offline)')
+print('GRPO samples responses and normalizes within group (online)')
+\"></div>
+
 <div class="flashcard-deck" data-deck-id="dpo-grpo-loss" data-cards='[{"front": "Why does DPO not need a reward model?", "back": "DPO derives a closed-form mapping between the optimal policy and the reward function, optimizing the policy directly on preference pairs without explicit reward learning."}, {"front": "How does GRPO compute advantages without a critic?", "back": "It samples G responses per prompt and normalizes rewards within the group: A_i = (r_i - mean) / std. The group itself supplies the baseline."}, {"front": "What happens if you forget the reference model in DPO?", "back": "The loss degenerates to maximizing log pi(y_w) - log pi(y_l), which the policy can game by assigning near-zero probability to all responses."}, {"front": "What does the beta parameter control in DPO?", "back": "Beta controls how much the policy can deviate from the reference. Small beta (0.01) = weak preference, large beta (1.0) = strong preference, typical range 0.1-0.5."}, {"front": "How does compute_logprobs handle autoregressive models?", "back": "Logits are shifted by 1 position (predict token t from position t-1) and per-token log-probs are summed across non-padding tokens (-100 labels are masked)."}, {"front": "What is the GRPO clipped objective identical to?", "back": "PPO's clipped surrogate: L = min(rho*A, clip(rho, 1-eps, 1+eps)*A) where rho = pi_theta / pi_old is the importance sampling ratio."}, {"front": "What is the key difference between DPO and GRPO regarding online sampling?", "back": "DPO is offline (trains on fixed preference pairs). GRPO is online (samples responses from the current policy and scores them with a reward function)."}]'></div>

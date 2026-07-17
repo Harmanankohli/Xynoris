@@ -990,5 +990,118 @@ You should see two SSE events: a `TaskStatusUpdateEvent` (working) followed by a
 
 <div class="quiz" data-questions='[{"question": "Where does an A2A server publish its Agent Card?", "options": ["/api/agent", "/.well-known/agent.json", "/a2a/card", "/agent.json"], "correct": 1, "explanation": "The A2A spec requires the Agent Card to be served at /.well-known/agent.json — a well-known URI pattern (like robots.txt or sitemap.xml). This lets any client discover agent capabilities via a simple GET request without prior configuration."}, {"question": "What HTTP content type must an SSE response use?", "options": ["application/json", "text/plain", "text/event-stream", "application/stream"], "correct": 2, "explanation": "Server-Sent Events require the Content-Type header to be set to text/event-stream. This tells the client to parse the response as a stream of events rather than a single JSON document. Missing this header is one of the most common SSE bugs."}, {"question": "What is the correct state transition for a new task?", "options": ["working → submitted → completed", "submitted → completed → working", "submitted → working → completed", "submitted → working → submitted → completed"], "correct": 2, "explanation": "Tasks start in the submitted state, transition to working when processing begins, and then move to either completed (success) or failed (error). The submitted → working → completed path is the happy path. Tasks cannot move backward (e.g., completed → working)."}, {"question": "Why must SSE events be terminated with a blank line (\\n\\n)?", "options": ["It is a convention from the HTML spec but has no functional purpose", "The SSE specification uses the blank line as the event boundary delimiter so the client knows where one event ends and the next begins", "Python requires it for buffer flushing", "It reduces network packet size"], "correct": 1, "explanation": "The SSE wire format uses a blank line (two consecutive newlines) as the delimiter between events. The client parser reads lines until it hits an empty line, at which point it dispatches the accumulated event. Without the delimiter, the client cannot determine where one event ends and the next begins."}, {"question": "How does A2A differ from MCP (Model Context Protocol)?", "options": ["A2A connects agents to tools; MCP connects agents to other agents", "A2A connects agents to agents; MCP connects agents to tools and resources", "They are identical protocols with different names", "A2A is for synchronous communication; MCP is for asynchronous communication"], "correct": 1, "explanation": "A2A and MCP are complementary protocols. A2A defines how agents discover and communicate with each other (agent-to-agent). MCP defines how agents connect to external tools, data sources, and resources (agent-to-environment). Together they form the full agent communication stack."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import json
+from datetime import datetime
+
+class A2AServer:
+    def __init__(self, name, description, url):
+        self.name = name
+        self.description = description
+        self.url = url
+        self.tasks = {}
+    
+    def get_agent_card(self):
+        \"\"\"Return the Agent Card for discovery.\"\"\"
+        return {
+            \"name\": self.name,
+            \"description\": self.description,
+            \"url\": self.url,
+            \"version\": \"1.0.0\",
+            \"skills\": [
+                {\"name\": \"summarize\", \"description\": \"Summarize a document\"},
+                {\"name\": \"translate\", \"description\": \"Translate text between languages\"}
+            ],
+            \"defaultInputModes\": [\"text\"],
+            \"defaultOutputModes\": [\"text\"]
+        }
+    
+    def handle_task(self, method, params):
+        \"\"\"Handle a JSON-RPC task request.\"\"\"
+        if method == \"tasks/send\":
+            return self._send_task(params)
+        elif method == \"tasks/get\":
+            return self._get_task(params)
+        else:
+            return {\"error\": {\"code\": -32601, \"message\": f\"Method not found: {method}\"}}
+    
+    def _send_task(self, params):
+        task_id = params.get(\"id\", \"task-1\")
+        message = params.get(\"message\", {})
+        
+        # Create or retrieve task
+        if task_id not in self.tasks:
+            self.tasks[task_id] = {
+                \"id\": task_id,
+                \"status\": {\"state\": \"submitted\"},
+                \"messages\": []
+            }
+        
+        task = self.tasks[task_id]
+        task[\"messages\"].append(message)
+        
+        # Process task
+        task[\"status\"][\"state\"] = \"working\"
+        
+        # Simulate processing
+        result = f\"Processed: {message.get('content', 'No content')}\"
+        task[\"status\"][\"state\"] = \"completed\"
+        task[\"artifacts\"] = [{\"type\": \"text\", \"content\": result}]
+        
+        return {
+            \"id\": task_id,
+            \"status\": task[\"status\"],
+            \"artifacts\": task[\"artifacts\"]
+        }
+    
+    def _get_task(self, params):
+        task_id = params.get(\"id\")
+        if task_id in self.tasks:
+            return self.tasks[task_id]
+        return {\"error\": {\"code\": -32602, \"message\": f\"Task not found: {task_id}\"}}
+
+# Example usage
+server = A2AServer(
+    name=\"research-agent\",
+    description=\"An agent that researches and summarizes topics\",
+    url=\"http://localhost:8000\"
+)
+
+print('=== A2A Server Demo ===')
+print()
+
+# 1. Get Agent Card
+card = server.get_agent_card()
+print('1. Agent Card:')
+print(f'   Name: {card[\"name\"]}')
+print(f'   Description: {card[\"description\"]}')
+print(f'   Skills: {[s[\"name\"] for s in card[\"skills\"]]}')
+print()
+
+# 2. Send a task
+task_request = {
+    \"id\": \"task-1\",
+    \"method\": \"tasks/send\",
+    \"params\": {
+        \"id\": \"task-1\",
+        \"message\": {\"role\": \"user\", \"content\": \"Summarize the latest AI research\"}
+    }
+}
+result = server.handle_task(task_request[\"method\"], task_request[\"params\"])
+print('2. Send task:')
+print(f'   Task ID: {result[\"id\"]}')
+print(f'   Status: {result[\"status\"][\"state\"]}')
+print(f'   Result: {result[\"artifacts\"][0][\"content\"]}')
+print()
+
+# 3. Get task status
+get_request = {\"method\": \"tasks/get\", \"params\": {\"id\": \"task-1\"}}
+task_status = server.handle_task(get_request[\"method\"], get_request[\"params\"])
+print('3. Get task status:')
+print(f'   State: {task_status[\"status\"][\"state\"]}')
+print(f'   Messages: {len(task_status[\"messages\"])}')
+\"></div>
+
 <div class="flashcard-deck" data-deck-id="a2a-server" data-cards='[{"front": "Where does an A2A server publish its Agent Card?", "back": "At /.well-known/agent.json. This well-known URI pattern lets any client discover agent capabilities via a simple GET request without prior configuration."}, {"front": "What HTTP content type must an SSE response use?", "back": "text/event-stream. This tells the client to parse the response as a stream of events rather than a single JSON document."}, {"front": "What is the correct state transition for a new task in A2A?", "back": "submitted -> working -> completed (happy path) or submitted -> working -> failed (error path). Tasks cannot move backward."}, {"front": "Why must SSE events be terminated with a blank line (\\n\\n)?", "back": "The SSE specification uses the blank line as the event boundary delimiter. The client parser reads lines until it hits an empty line, then dispatches the event."}, {"front": "What is the difference between A2A and MCP?", "back": "MCP connects agents to tools. A2A connects agents to agents. They are complementary protocols for different interoperability needs."}, {"front": "How does an A2A server handle task ID collisions?", "back": "If a client reuses a task ID with tasks/send, the server retrieves the existing task and appends the new message rather than creating a duplicate."}, {"front": "What are the three JSON-RPC methods defined by A2A?", "back": "tasks/send (send message, get result synchronously), tasks/get (retrieve current task state), tasks/sendSubscribe (send message and receive updates via SSE)."}]'></div>
 

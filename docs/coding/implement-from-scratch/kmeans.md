@@ -300,4 +300,59 @@ Typically t << m, so K-Means scales linearly with dataset size.
 
 <div class="quiz" data-questions='[{"question": "What is the key idea behind K-Means++ initialization compared to random initialization?", "options": ["It runs faster than random initialization", "It picks initial centroids that are spread apart, proportional to squared distance from existing centroids", "It guarantees finding the global optimum", "It only selects centroids from the boundary of the data"], "correct": 1, "explanation": "K-Means++ selects each subsequent centroid with probability proportional to its squared distance from the nearest existing centroid. This spreads them apart and provably gives an O(log K)-competitive approximation, avoiding the pitfall of all centroids landing in the same region."}, {"question": "What happens if a cluster becomes empty during the update step of K-Means?", "options": ["The algorithm terminates with an error", "The empty cluster keeps its previous centroid or is reinitialized to a random data point", "The cluster is removed and K is decremented", "All points are reassigned to fill the cluster"], "correct": 1, "explanation": "If no points are assigned to a centroid, np.mean of an empty array would return NaN. The implementation handles this by reinitializing the empty centroid to a random data point, preventing NaN propagation."}, {"question": "Why does K-Means use squared Euclidean distance instead of Euclidean distance?", "options": ["Squared distance is faster to compute and preserves the argmin ordering", "Euclidean distance cannot be computed in high dimensions", "Squared distance is required for the update step", "They produce different cluster assignments"], "correct": 0, "explanation": "Both distances produce the same argmin for assignment, but squared distance avoids the expensive square root operation. The K-Means objective (inertia) is defined in terms of squared distances, and the mean-based update step is optimal for minimizing squared error."}, {"question": "How does the convergence check work in the K-Means implementation?", "options": ["It checks if labels stop changing between iterations", "It checks if the total centroid shift (sum of squared differences) falls below a tolerance", "It checks if inertia reaches zero", "It checks if the number of iterations exceeds max_iter"], "correct": 1, "explanation": "The convergence check computes Σ(μ_new - μ_old)² across all centroids. When this total shift drops below tol, centroids have stabilized. K-Means is guaranteed to converge because the objective is bounded below and non-increasing at each step."}, {"question": "Why is the outer n_init loop necessary when fitting K-Means?", "options": ["It improves the time complexity", "It reduces the chance of getting stuck in a bad local minimum by running multiple times with different initializations", "It is required for K-Means++ to work", "It handles the empty cluster problem"], "correct": 1, "explanation": "K-Means is sensitive to initialization and can converge to poor local minima. Running n_init independent runs and keeping the lowest-inertia result significantly reduces the probability of a bad outcome. A single run can produce terrible clusters."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+# Generate synthetic clustered data
+np.random.seed(42)
+n_points = 150
+X = np.vstack([
+    np.random.randn(50, 2) + [0, 0],
+    np.random.randn(50, 2) + [5, 5],
+    np.random.randn(50, 2) + [10, 0]
+])
+
+# K-Means from scratch
+def kmeans(X, K, max_iters=100):
+    m, n = X.shape
+    
+    # K-Means++ initialization
+    centroids = [X[np.random.randint(m)]]
+    for _ in range(1, K):
+        dists = np.min([np.sum((X - c)**2, axis=1) for c in centroids], axis=0)
+        probs = dists / dists.sum()
+        idx = np.random.choice(m, p=probs)
+        centroids.append(X[idx])
+    centroids = np.array(centroids)
+    
+    for _ in range(max_iters):
+        # Assignment step
+        distances = np.sqrt(((X[:, np.newaxis] - centroids[np.newaxis, :]) ** 2).sum(axis=2))
+        labels = np.argmin(distances, axis=1)
+        
+        # Update step
+        new_centroids = np.array([X[labels == k].mean(axis=0) if np.sum(labels == k) > 0 
+                                  else centroids[k] for k in range(K)])
+        
+        # Check convergence
+        if np.allclose(centroids, new_centroids):
+            break
+        centroids = new_centroids
+    
+    # Compute inertia
+    inertia = np.sum((X - centroids[labels]) ** 2)
+    return labels, centroids, inertia
+
+# Run K-Means with K=3
+labels, centroids, inertia = kmeans(X, K=3)
+
+print(f'Data shape: {X.shape}')
+print(f'Number of clusters: {len(np.unique(labels))}')
+print(f'Cluster sizes: {[np.sum(labels == k) for k in range(3)]}')
+print(f'Inertia (sum of squared distances): {inertia:.2f}')
+print(f'Centroids:')
+print(np.round(centroids, 2))
+"></div>
+
 <div class="flashcard-deck" data-deck-id="kmeans" data-cards='[{"front": "What is the key idea behind K-Means++ initialization?", "back": "Centroids are spread apart by sampling each subsequent centroid with probability proportional to squared distance from existing centroids."}, {"front": "What happens if a cluster becomes empty during the update step?", "back": "The empty centroid is reinitialized to a random data point to prevent NaN propagation from np.mean of an empty array."}, {"front": "Why does K-Means use squared Euclidean distance instead of Euclidean distance?", "back": "Squared distance is faster (avoids sqrt) and preserves the argmin ordering. The K-Means objective is defined in terms of squared distances."}, {"front": "How does the convergence check work in K-Means?", "back": "It computes the total centroid shift sum of squared differences between old and new centroids. When shift falls below tol, it stops."}, {"front": "Why is the outer n_init loop necessary in K-Means?", "back": "K-Means is sensitive to initialization and can converge to poor local minima. Multiple runs reduce the chance of a bad outcome."}, {"front": "How is vectorized distance computation achieved in K-Means?", "back": "X[:, np.newaxis] - centroids[np.newaxis, :] broadcasts to (m, 1, n) - (1, K, n) = (m, K, n), then sums over features."}, {"front": "What assumption does K-Means make about cluster shapes?", "back": "It assumes spherical clusters of similar size and density. It fails on elongated, irregularly shaped, or variably sized clusters."}]'></div>

@@ -79,6 +79,20 @@ Don't reach for a feature store until training-serving skew actually hurts you. 
     3. Point-in-time correctness — preventing label leakage
     4. Feature discovery — finding and trusting features across teams
 
+```mermaid
+quadrantChart
+    title Feature Store: Cost vs Features
+    x-axis "Fewer Features" --> "More Features"
+    y-axis "Lower Cost" --> "Higher Cost"
+    quadrant-1 "Managed (Tecton, SageMaker) (More features, Higher cost)"
+    quadrant-2 "Hybrid (Best of both)"
+    quadrant-3 "DIY (Feast + Redis) (Fewer features, Lower cost)"
+    quadrant-4 "None (Few features, Low cost)"
+    "DIY (Feast)": [0.35, 0.25]
+    "Managed (Tecton)": [0.85, 0.8]
+    "Cloud-native (Vertex AI)": [0.7, 0.6]
+```
+
 !!! info "What Interviewers Want to Hear"
     - You understand what a feature store solves (training-serving skew, reuse, point-in-time correctness)
     - You can explain build vs. buy trade-offs

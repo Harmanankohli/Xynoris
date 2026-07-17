@@ -99,6 +99,20 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
     | Scaling to 5B+ params | Flow matching |
     | Existing diffusion pipeline | Diffusion |
 
+```mermaid
+quadrantChart
+    title Flow Matching vs Diffusion: Speed vs Quality
+    x-axis "Lower Quality" --> "Higher Quality"
+    y-axis "Slower" --> "Faster"
+    quadrant-1 "Flow matching (Faster, Higher quality)"
+    quadrant-2 "Hybrid (Best of both)"
+    quadrant-3 "Diffusion (Slower, Lower quality)"
+    quadrant-4 "Neither (Slower, Lower quality)"
+    "Flow matching": [0.8, 0.85]
+    "Diffusion": [0.6, 0.3]
+    "Distilled Diffusion (LCM)": [0.65, 0.7]
+```
+
     **Honest assessment:** Flow matching is an evolution, not a revolution. Gains are real (2–3× training speed, 10–50× sampling speed, simpler pipeline) but distilled diffusion (LCM, DPM-Solver) already achieves 1–4 steps. The difference between 4 steps (flow matching) and 10 steps (DPM-Solver) is ~50ms on an A100 — imperceptible for many use cases.
 
     **The real advantage is simplicity:** No noise schedule tuning, no variance tracking, no schedule re-tuning per dataset/resolution.

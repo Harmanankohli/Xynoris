@@ -272,4 +272,86 @@ For a full Transformer with L blocks, multiply by L.
 
 <div class="quiz" data-questions='[{"question": "In the Pre-Norm Transformer block, where is layer normalization applied relative to the residual connection?", "options": ["After the residual addition, before the next sublayer", "Before the sublayer (attention or FFN), on the input to that sublayer, then the residual is added to the original input", "Only at the very end of the block, after both sublayers", "Layer norm is applied to the residual connection itself, not the sublayer input"], "correct": 1, "explanation": "In Pre-Norm, the input X is normalized before each sublayer: normed = LayerNorm(X), then the sublayer output is added back: X = X + sublayer(normed). The residual path is clean — no normalization on the skip connection — allowing gradients to flow unimpeded, which enables training of very deep Transformers."}, {"question": "Why is layer normalization preferred over batch normalization in Transformers?", "options": ["Layer norm has fewer parameters than batch norm", "Layer norm operates per-sample and per-position, so it works with variable-length sequences and does not depend on batch statistics", "Batch norm cannot be applied to the feature dimension", "Layer norm is faster to compute than batch norm"], "correct": 1, "explanation": "Batch normalization computes statistics across the batch dimension, which is problematic for variable-length sequences (different sequences have different lengths) and for autoregressive generation (batch size of 1 at inference). Layer norm normalizes across the feature dimension per sample, avoiding both issues."}, {"question": "In a Transformer block, what is the role of the position-wise feedforward network (FFN)?", "options": ["It mixes information across different token positions", "It transforms each token&#39;s features independently through two linear layers with a nonlinearity, acting as a per-token feature transformation", "It computes the attention weights between tokens", "It applies the causal mask to prevent future token access"], "correct": 1, "explanation": "The FFN applies two linear transformations with GELU activation to each token position independently — no information flows between positions in the FFN. Attention mixes information across positions; the FFN transforms the mixed representation per position. The FFN is hypothesized to store factual knowledge in its parameters."}, {"question": "Why are residual connections essential in deep Transformer architectures?", "options": ["They reduce the number of parameters in the model", "They allow gradients to flow directly through skip connections, solving the vanishing gradient problem and enabling training of 100+ layer networks", "They are required for the softmax to function correctly", "They ensure the output dimension matches the input dimension"], "correct": 1, "explanation": "Without residual connections, gradients must flow through every layer&#39;s computation during backpropagation, causing vanishing gradients in deep networks. Residual connections create a direct gradient highway through the skip path, allowing gradients to bypass complex sublayer computations and enabling training of very deep Transformers."}, {"question": "In a Transformer block, which component contains the majority of the model parameters?", "options": ["The multi-head attention projections (W_Q, W_K, W_V, W_O)", "The position-wise feedforward network (W_ff1, W_ff2)", "The layer normalization parameters (gamma, beta)", "The residual connections"], "correct": 1, "explanation": "The FFN has 2 × d_model × d_ff parameters. With d_ff = 4 × d_model, this equals 8 × d_model². The attention projections have 4 × d_model² parameters. So the FFN contains roughly twice as many parameters as attention. For d_model=512 and d_ff=2048: FFN has ~2.1M params vs attention&#39;s ~1M params."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+def softmax(x, axis=-1):
+    exp_x = np.exp(x - np.max(x, axis=axis, keepdims=True))
+    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+
+def layer_norm(x, gamma, beta, eps=1e-5):
+    mean = np.mean(x, axis=-1, keepdims=True)
+    var = np.var(x, axis=-1, keepdims=True)
+    return gamma * (x - mean) / np.sqrt(var + eps) + beta
+
+def gelu(x):
+    return 0.5 * x * (1 + np.tanh(np.sqrt(2/np.pi) * (x + 0.044715 * x**3)))
+
+def transformer_block(X, W_Q, W_K, W_V, W_O, W1, W2, b1, b2, gamma1, beta1, gamma2, beta2):
+    seq_len, d_model = X.shape
+    
+    # Multi-head self-attention
+    Q = X.dot(W_Q)
+    K = X.dot(W_K)
+    V = X.dot(W_V)
+    
+    # Scaled dot-product attention
+    scores = Q.dot(K.T) / np.sqrt(d_model)
+    weights = softmax(scores)
+    attn_output = weights.dot(V)
+    
+    # Output projection
+    attn_output = attn_output.dot(W_O)
+    
+    # Residual connection
+    H1 = X + attn_output
+    
+    # Layer norm
+    H1_norm = layer_norm(H1, gamma1, beta1)
+    
+    # Feedforward network
+    FFN_output = gelu(H1_norm.dot(W1) + b1).dot(W2) + b2
+    
+    # Residual connection
+    H2 = H1_norm + FFN_output
+    
+    # Layer norm
+    H2_norm = layer_norm(H2, gamma2, beta2)
+    
+    return H2_norm
+
+# Example
+np.random.seed(42)
+seq_len = 3
+d_model = 8
+
+# Input
+X = np.random.randn(seq_len, d_model)
+
+# Initialize weights
+W_Q = np.random.randn(d_model, d_model) * 0.1
+W_K = np.random.randn(d_model, d_model) * 0.1
+W_V = np.random.randn(d_model, d_model) * 0.1
+W_O = np.random.randn(d_model, d_model) * 0.1
+W1 = np.random.randn(d_model, 4 * d_model) * 0.1
+W2 = np.random.randn(4 * d_model, d_model) * 0.1
+b1 = np.zeros(4 * d_model)
+b2 = np.zeros(d_model)
+gamma1 = np.ones(d_model)
+beta1 = np.zeros(d_model)
+gamma2 = np.ones(d_model)
+beta2 = np.zeros(d_model)
+
+# Forward pass
+output = transformer_block(X, W_Q, W_K, W_V, W_O, W1, W2, b1, b2, gamma1, beta1, gamma2, beta2)
+
+print('Input shape:', X.shape)
+print('Output shape:', output.shape)
+print('Output (first token):', np.round(output[0], 3))
+print('Layer norm ensures output mean ~0, std ~1:')
+print('  Mean:', np.round(np.mean(output, axis=-1), 4))
+print('  Std:', np.round(np.std(output, axis=-1), 4))
+"></div>
+
 <div class="flashcard-deck" data-deck-id="transformer-block" data-cards='[{"front": "Where is layer normalization applied in the Pre-Norm Transformer block?", "back": "Before each sublayer (attention and FFN). The residual is then added to the original input, keeping the skip connection clean."}, {"front": "Why is layer normalization preferred over batch normalization in Transformers?", "back": "Layer norm operates per-sample and per-position, working with variable-length sequences without depending on batch statistics."}, {"front": "What is the role of the position-wise feedforward network (FFN)?", "back": "It transforms each token features independently through two linear layers with GELU activation. Attention mixes signals across positions; FFN transforms per position."}, {"front": "Why are residual connections essential in deep Transformer architectures?", "back": "They allow gradients to flow directly through skip connections, bypassing complex sublayer computations and enabling training of very deep networks."}, {"front": "Which component contains more parameters: attention or FFN?", "back": "The FFN has 8 x d_model^2 parameters (2 x d_model x d_ff with d_ff = 4 x d_model). Attention has 4 x d_model^2. FFN has roughly 2x the params."}, {"front": "What does GELU activation provide compared to ReLU?", "back": "GELU is a smoother activation function used in BERT and GPT. It has a non-zero gradient everywhere, unlike ReLU which is flat for negative inputs."}, {"front": "How does each position get processed in the FFN?", "back": "The FFN is applied independently per position with no mixing across positions. Each token passes through the same linear transformations independently."}]'></div>

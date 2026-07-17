@@ -1,0 +1,125 @@
+.playground-container {
+  border: 1px solid var(--md-typeset-table-color, #ccc);
+  border-radius: 8px;
+  margin: 1rem 0;
+  overflow: hidden;
+}
+
+.playground-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--md-typeset-table-color, #f5f5f5);
+  border-bottom: 1px solid var(--md-typeset-table-color, #ccc);
+}
+
+.playground-run-btn,
+.playground-reset-btn {
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.playground-run-btn {
+  background: var(--md-accent-fg-color, #1976d2);
+  color: var(--md-accent-bg-color, #fff);
+}
+
+.playground-run-btn:hover {
+  background: var(--md-accent-fg-color--dark, #1565c0);
+}
+
+.playground-reset-btn {
+  background: var(--md-typeset-table-color, #e0e0e0);
+  color: var(--md-typeset-color, #333);
+}
+
+.playground-reset-btn:hover {
+  background: var(--md-typeset-table-color--dark, #d0d0d0);
+}
+
+.playground-editor {
+  width: 100%;
+  min-height: 150px;
+  padding: 1rem;
+  border: none;
+  border-bottom: 1px solid var(--md-typeset-table-color, #ccc);
+  font-family: var(--md-code-font-family, "Roboto Mono", monospace);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  resize: vertical;
+  background: var(--md-code-bg-color, #f8f8f8);
+  color: var(--md-code-color, #333);
+  tab-size: 4;
+}
+
+.playground-editor:focus {
+  outline: 2px solid var(--md-accent-fg-color, #1976d2);
+  outline-offset: -2px;
+}
+
+.playground-output {
+  margin: 0;
+  padding: 1rem;
+  min-height: 60px;
+  max-height: 300px;
+  overflow: auto;
+  font-family: var(--md-code-font-family, "Roboto Mono", monospace);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  background: var(--md-code-bg-color, #f8f8f8);
+  color: var(--md-code-color, #333);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.playground-output.loading {
+  color: var(--md-accent-fg-color, #1976d2);
+  font-style: italic;
+}
+
+.playground-output.running {
+  color: var(--md-accent-fg-color, #1976d2);
+}
+
+.playground-output.success {
+  color: var(--md-code-color, #333);
+}
+
+.playground-output.error {
+  color: #d32f2f;
+  background: #ffebee;
+}
+
+/* Dark mode adjustments */
+[data-md-color-scheme="slate"] .playground-toolbar {
+  background: #2d2d2d;
+  border-bottom-color: #444;
+}
+
+[data-md-color-scheme="slate"] .playground-editor {
+  background: #1e1e1e;
+  color: #d4d4d4;
+}
+
+[data-md-color-scheme="slate"] .playground-output {
+  background: #1e1e1e;
+  color: #d4d4d4;
+}
+
+[data-md-color-scheme="slate"] .playground-output.error {
+  background: #3e1a1a;
+  color: #ff6b6b;
+}
+
+[data-md-color-scheme="slate"] .playground-reset-btn {
+  background: #444;
+  color: #d4d4d4;
+}
+
+[data-md-color-scheme="slate"] .playground-reset-btn:hover {
+  background: #555;
+}

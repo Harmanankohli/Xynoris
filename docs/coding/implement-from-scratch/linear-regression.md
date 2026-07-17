@@ -173,4 +173,35 @@ For large datasets, consider stochastic gradient descent (SGD) which computes gr
 
 <div class="quiz" data-questions='[{"question": "Why is the loss function multiplied by 1/2 in linear regression?", "options": ["To normalize the loss to [0,1]", "To simplify the gradient by canceling the 2 from the derivative of the squared term", "To make the loss convex", "To prevent numerical overflow"], "correct": 1, "explanation": "The derivative of (1/2)(ŷ - y)² with respect to ŷ is (ŷ - y). Without the 1/2 factor, the gradient would have a coefficient of 2. The 1/2 cancels this, giving a cleaner gradient formula. It does not change the optimal solution."}, {"question": "What is the shape of the gradient dw = X.T.dot(error) / m when X is (m, n) and error is (m,)?", "options": ["(m, n)", "(n, m)", "(n,)", "(m,)"], "correct": 2, "explanation": "X.T has shape (n, m) and error has shape (m,). The dot product (n, m) @ (m,) yields shape (n,), which is one gradient value per weight. This is the vectorized form of the gradient across all samples."}, {"question": "What is the most common shape mismatch bug in linear regression gradient computation?", "options": ["Using X.dot(error) instead of X.T.dot(error)", "Forgetting to divide by m", "Using y_pred instead of error", "Adding bias to the gradient"], "correct": 0, "explanation": "X.dot(error) attempts (m, n) @ (m,) which has incompatible inner dimensions. The correct form X.T.dot(error) is (n, m) @ (m,). This is the number one shape mismatch bug candidates introduce."}, {"question": "Why is zero initialization acceptable for linear regression but not for neural networks?", "options": ["Linear regression uses a smaller learning rate", "Linear regression has a convex loss surface, so initialization does not affect the final solution", "Neural networks require He initialization by definition", "Zero initialization makes linear regression converge faster"], "correct": 1, "explanation": "Linear regression has a convex loss surface with a single global minimum, so any initialization converges to the same solution. Neural networks have non-convex loss surfaces where zero initialization causes symmetry — all neurons learn identical features."}, {"question": "What is the consequence of forgetting to divide the gradient by m (number of samples)?", "options": ["The model will not converge", "The effective learning rate scales with dataset size, causing instability on larger datasets", "The loss becomes negative", "The weights are updated in the wrong direction"], "correct": 1, "explanation": "Without dividing by m, the gradient is a sum rather than an average. This means larger datasets produce larger gradients, making the effective learning rate proportional to dataset size. Training becomes unstable as the dataset grows."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+# Generate synthetic data
+np.random.seed(42)
+X = 2 * np.random.rand(100, 1)
+y = 4 + 3 * X + np.random.randn(100, 1)
+
+# Add bias column
+X_b = np.c_[np.ones((100, 1)), X]
+
+# Normal equation (closed-form solution)
+theta_best = np.linalg.inv(X_b.T.dot(X_b)).dot(X_b.T).dot(y)
+print('Closed-form solution:', theta_best.flatten())
+
+# Gradient descent
+learning_rate = 0.1
+n_iterations = 1000
+m = len(X_b)
+
+theta = np.random.randn(2, 1)  # random initialization
+
+for iteration in range(n_iterations):
+    gradients = 2/m * X_b.T.dot(X_b.dot(theta) - y)
+    theta = theta - learning_rate * gradients
+
+print('Gradient descent solution:', theta.flatten())
+print('Expected: [4, 3]')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="linear-regression" data-cards='[{"front": "Why is the loss function multiplied by 1/2 in linear regression?", "back": "To simplify the gradient by canceling the 2 from the derivative of the squared term. It does not change the optimal solution."}, {"front": "What is the shape of dw = X.T.dot(error) / m when X is (m, n)?", "back": "Shape (n,) -- one gradient value per weight. X.T is (n, m), error is (m,), so the result is (n,)."}, {"front": "What is the most common shape mismatch bug in linear regression gradient computation?", "back": "Using X.dot(error) instead of X.T.dot(error). X.dot(error) has incompatible inner dimensions: (m, n) @ (m,) fails."}, {"front": "Why is zero initialization acceptable for linear regression but not neural networks?", "back": "Linear regression has a convex loss surface with a single global minimum. Neural networks are non-convex and zero init causes symmetry."}, {"front": "What happens if you forget to divide the gradient by m (number of samples)?", "back": "The effective learning rate scales with dataset size, causing instability on larger datasets since the gradient is a sum not an average."}, {"front": "What does the 1/2 factor in the loss function actually do?", "back": "It cancels the 2 that appears when differentiating the squared error, giving the clean gradient formula dw = X.T.dot(error) / m."}]'></div>

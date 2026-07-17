@@ -299,4 +299,103 @@ The bottleneck is `_best_split` iterating over all unique thresholds. Real imple
 
 <div class="quiz" data-questions='[{"question": "What does a perfectly balanced binary node have as its entropy value?", "options": ["0", "1", "0.5", "log₂(2)"], "correct": 1, "explanation": "A perfectly balanced binary split has equal probabilities (p₁ = p₂ = 0.5). Plugging into entropy: H = -(0.5·log₂(0.5) + 0.5·log₂(0.5)) = 1. A pure node has entropy 0."}, {"question": "Why does the implementation use <= threshold for the left split instead of < threshold?", "options": ["It is faster to compute", "It ensures identical samples go to the same branch", "It produces higher information gain", "It is required by the entropy formula"], "correct": 1, "explanation": "Using <= ensures that all samples with the same feature value end up in the same branch. Using < could split identical samples across branches, which is inconsistent and can cause bugs in prediction."}, {"question": "What is the time complexity of _best_split for one node in the worst case?", "options": ["O(m·n)", "O(m·n·log m)", "O(m²·n)", "O(n·m²·log m)"], "correct": 2, "explanation": "For each of n features, the code iterates over all unique thresholds (up to m values). For each threshold, computing entropy on the split subsets costs O(m). This gives O(m·n·m) = O(m²·n) per node."}, {"question": "What happens when _best_split finds no split that improves impurity?", "options": ["It raises an error", "It returns (None, None, 0) and the node becomes a leaf", "It splits on the first feature", "It increases max_depth"], "correct": 1, "explanation": "The method initializes best_gain to 0 and only updates when gain > 0. If no split improves impurity, feature and threshold remain None. The caller _build_tree checks for feature is None and returns a leaf with the majority class."}, {"question": "Why are decision trees considered a greedy algorithm?", "options": ["They use gradient descent to minimize loss", "Each split is chosen to be locally optimal without considering future splits", "They always find the globally optimal tree", "They process data in random order"], "correct": 1, "explanation": "Decision trees select the best split at each node based only on the current impurity reduction, without considering how future splits will be affected. This greedy approach does not guarantee a globally optimal tree, but it is computationally tractable."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+from collections import Counter
+
+class DecisionTree:
+    def __init__(self, max_depth=3):
+        self.max_depth = max_depth
+    
+    def entropy(self, y):
+        counts = np.bincount(y)
+        probs = counts[counts > 0] / len(y)
+        return -np.sum(probs * np.log2(probs))
+    
+    def best_split(self, X, y):
+        n_samples, n_features = X.shape
+        best_gain = -1
+        best_feature, best_threshold = None, None
+        
+        current_entropy = self.entropy(y)
+        
+        for feature in range(n_features):
+            thresholds = np.unique(X[:, feature])
+            for threshold in thresholds:
+                left_mask = X[:, feature] <= threshold
+                right_mask = ~left_mask
+                
+                if np.sum(left_mask) == 0 or np.sum(right_mask) == 0:
+                    continue
+                
+                left_entropy = self.entropy(y[left_mask])
+                right_entropy = self.entropy(y[right_mask])
+                
+                gain = current_entropy - (
+                    np.sum(left_mask) / n_samples * left_entropy +
+                    np.sum(right_mask) / n_samples * right_entropy
+                )
+                
+                if gain > best_gain:
+                    best_gain = gain
+                    best_feature = feature
+                    best_threshold = threshold
+        
+        return best_feature, best_threshold, best_gain
+    
+    def build_tree(self, X, y, depth=0):
+        if depth >= self.max_depth or len(np.unique(y)) == 1:
+            return {'leaf': True, 'value': Counter(y).most_common(1)[0][0]}
+        
+        feature, threshold, gain = self.best_split(X, y)
+        
+        if feature is None or gain <= 0:
+            return {'leaf': True, 'value': Counter(y).most_common(1)[0][0]}
+        
+        left_mask = X[:, feature] <= threshold
+        return {
+            'leaf': False,
+            'feature': feature,
+            'threshold': threshold,
+            'left': self.build_tree(X[left_mask], y[left_mask], depth + 1),
+            'right': self.build_tree(X[~left_mask], y[~left_mask], depth + 1)
+        }
+    
+    def fit(self, X, y):
+        self.tree = self.build_tree(X, y)
+    
+    def predict_one(self, x, node):
+        if node['leaf']:
+            return node['value']
+        if x[node['feature']] <= node['threshold']:
+            return self.predict_one(x, node['left'])
+        return self.predict_one(x, node['right'])
+    
+    def predict(self, X):
+        return np.array([self.predict_one(x, self.tree) for x in X])
+
+# Generate spiral dataset
+np.random.seed(42)
+n_points = 50
+X = np.vstack([
+    np.random.randn(n_points, 2) + [0, 0],
+    np.random.randn(n_points, 2) + [3, 3]
+])
+y = np.array([0]*n_points + [1]*n_points)
+
+# Train
+tree = DecisionTree(max_depth=5)
+tree.fit(X, y)
+
+# Predict
+predictions = tree.predict(X)
+accuracy = np.mean(predictions == y)
+
+print(f'Decision Tree (max_depth=5)')
+print(f'Training accuracy: {accuracy:.2%}')
+print(f'Number of training samples: {len(X)}')
+print(f'Unique classes: {np.unique(y)}')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="decision-tree" data-cards='[{"front": "What is the entropy of a perfectly balanced binary split?", "back": "H = -(0.5 * log2(0.5) + 0.5 * log2(0.5)) = 1. A pure node has entropy 0."}, {"front": "Why does the implementation use <= threshold for the left split instead of <?", "back": "To ensure identical samples with the same feature value end up in the same branch, preventing consistency bugs during prediction."}, {"front": "What is the worst-case time complexity of _best_split for one node?", "back": "O(m^2 * n): for each of n features, iterate over up to m unique thresholds, and computing entropy costs O(m) per threshold."}, {"front": "What happens when _best_split finds no split that improves impurity?", "back": "It returns (None, None, 0) and the caller creates a leaf node with the majority class label."}, {"front": "Why are decision trees considered a greedy algorithm?", "back": "Each split is chosen to be locally optimal without considering future splits. This does not guarantee a globally optimal tree."}, {"front": "What stopping conditions are checked before recursing in _build_tree?", "back": "Pure node (all same class), max depth reached, or too few samples (min_samples_split)."}, {"front": "What is the difference between information gain and gain ratio?", "back": "Gain ratio normalizes by the splits intrinsic entropy, penalizing high-cardinality features. Standard information gain does not normalize."}]'></div>

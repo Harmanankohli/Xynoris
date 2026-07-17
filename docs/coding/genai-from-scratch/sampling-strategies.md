@@ -373,4 +373,72 @@ where $V$ = vocab size (~50k for GPT-2, ~128k for LLaMA 3), $H$ = history length
 
 <div class="quiz" data-questions='[{"question": "What happens to the sampling distribution as temperature T approaches 0?", "options": ["The distribution becomes uniform (all tokens equally likely)", "The distribution becomes one-hot, equivalent to greedy decoding (always picking the argmax)", "The distribution becomes undefined", "The model outputs random tokens"], "correct": 1, "explanation": "As T → 0, dividing logits by T amplifies the difference between the highest logit and all others, making the softmax output approach a one-hot vector on the argmax token. This is mathematically equivalent to greedy decoding. T=1 leaves the distribution unchanged; T>1 flattens it."}, {"question": "What is the key advantage of top-p (nucleus) sampling over top-k sampling?", "options": ["Top-p is computationally cheaper than top-k", "Top-p is adaptive — when the model is confident fewer tokens survive, when uncertain more survive, while top-k always keeps exactly k tokens regardless of confidence", "Top-p always produces higher quality output than top-k", "Top-p does not require temperature scaling"], "correct": 1, "explanation": "Top-p adapts to the model&#39;s confidence: when one token has 95% probability, only that token survives at p=0.9; when probabilities are spread across many tokens, more survive. Top-k always keeps exactly k tokens regardless of distribution shape, which can be too restrictive (cutting similar-probability tokens) or too permissive."}, {"question": "In the standard sampling pipeline, in what order should the operations be applied to the logits?", "options": ["Temperature → Top-k → Top-p → Repetition penalty → Softmax", "Repetition penalty → Temperature → Top-k → Top-p → Softmax → Sample", "Top-k → Top-p → Temperature → Repetition penalty → Softmax", "Softmax → Temperature → Top-k → Top-p → Repetition penalty"], "correct": 1, "explanation": "The standard pipeline is: repetition penalty → temperature → top-k → top-p → softmax → sample. Repetition penalty operates on raw logits before any transformation. Temperature then scales the distribution. Top-k and top-p truncate. Finally softmax converts to probabilities for sampling. The order matters — for example, temperature before top-k means temperature affects which tokens make it into the top-k set."}, {"question": "Why might greedy decoding (always picking the argmax token) produce suboptimal text?", "options": ["Greedy decoding is too slow for real-time generation", "The highest-probability sequence often requires occasionally picking lower-probability tokens at individual steps — locally optimal choices can be globally suboptimal", "Greedy decoding introduces too much randomness", "Greedy decoding cannot handle multi-byte unicode characters"], "correct": 1, "explanation": "This is the greedy trap: the token with the highest probability at each step may not lead to the highest probability complete sequence. For example, choosing a slightly less likely word at step 3 might set up a much better continuation at steps 4-10. Sampling explores these alternatives."}, {"question": "How does the repetition penalty work and when is it applied in the sampling pipeline?", "options": ["It reduces the probability of all tokens equally, applied after softmax", "It scales down logits for previously generated tokens — dividing by penalty if logit > 0, multiplying if logit < 0 — applied to raw logits before temperature scaling", "It removes previously generated tokens from the vocabulary entirely", "It increases the probability of previously generated tokens to maintain context"], "correct": 1, "explanation": "Repetition penalty operates on raw logits (not probabilities) before any other transformation. For each previously generated token, if its logit is positive, it is divided by the penalty factor (>1), reducing it; if negative, it is multiplied by the penalty, making it more negative. Both cases reduce the probability of re-sampling that token."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+def softmax(x, axis=-1):
+    exp_x = np.exp(x - np.max(x, axis=axis, keepdims=True))
+    return exp_x / np.sum(exp_x, axis=axis, keepdims=True)
+
+def temperature_scale(logits, temperature):
+    return softmax(logits / temperature)
+
+def top_k_filter(logits, k):
+    top_k_indices = np.argsort(logits)[-k:]
+    filtered = np.full_like(logits, -np.inf)
+    filtered[top_k_indices] = logits[top_k_indices]
+    return filtered
+
+def top_p_filter(logits, p):
+    probs = softmax(logits)
+    sorted_indices = np.argsort(probs)[::-1]
+    cumprobs = np.cumsum(probs[sorted_indices])
+    
+    # Find cutoff
+    cutoff_idx = np.searchsorted(cumprobs, p) + 1
+    keep_indices = sorted_indices[:cutoff_idx]
+    
+    filtered = np.full_like(logits, -np.inf)
+    filtered[keep_indices] = logits[keep_indices]
+    return filtered
+
+# Example logits (simulating model output)
+np.random.seed(42)
+vocab_size = 10
+logits = np.random.randn(vocab_size)
+tokens = [f'token_{i}' for i in range(vocab_size)]
+
+print('Original logits:', np.round(logits, 3))
+print()
+
+# Greedy
+greedy_idx = np.argmax(logits)
+print(f'Greedy: {tokens[greedy_idx]} (logit: {logits[greedy_idx]:.3f})')
+
+# Temperature scaling
+for T in [0.5, 1.0, 2.0]:
+    probs = temperature_scale(logits, T)
+    print(f'Temperature {T}: top token = {tokens[np.argmax(probs)]}, '
+          f'max prob = {probs.max():.3f}, entropy = {-np.sum(probs * np.log2(probs + 1e-10)):.3f}')
+
+print()
+
+# Top-k
+for k in [2, 3, 5]:
+    filtered = top_k_filter(logits, k)
+    probs = softmax(filtered)
+    print(f'Top-k={k}: kept tokens = {np.sum(probs > 0)}, '
+          f'prob sum = {probs.sum():.3f}')
+
+print()
+
+# Top-p
+for p in [0.5, 0.8, 0.9]:
+    filtered = top_p_filter(logits, p)
+    probs = softmax(filtered)
+    print(f'Top-p={p}: kept tokens = {np.sum(probs > 0)}, '
+          f'prob sum = {probs.sum():.3f}')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="sampling-strategies" data-cards='[{"front": "What happens to the sampling distribution as temperature T approaches 0?", "back": "The distribution becomes one-hot, equivalent to greedy decoding (always picking the argmax). T=1 leaves unchanged; T>1 flattens."}, {"front": "What is the key advantage of top-p (nucleus) sampling over top-k?", "back": "Top-p is adaptive: when confident, fewer tokens survive; when uncertain, more survive. Top-k always keeps exactly k tokens regardless of confidence."}, {"front": "What is the correct order of operations in the standard sampling pipeline?", "back": "Repetition penalty -> Temperature -> Top-k -> Top-p -> Softmax -> Sample."}, {"front": "Why is repetition penalty applied to raw logits, not probabilities?", "back": "The penalty is multiplicative on logits (dividing by theta). Applying it to probabilities has a different and usually weaker effect."}, {"front": "What is the greedy trap in decoding?", "back": "Greedy decoding picks the highest-probability token at each step, but the highest-probability sequence often requires occasionally picking lower-probability tokens."}, {"front": "How does temperature scaling mathematically work?", "back": "Dividing logits by T before softmax: p_i = exp(z_i/T) / sum(exp(z_j/T)). Small T sharpens, large T flattens the distribution."}, {"front": "What is min-p sampling?", "back": "A newer strategy that keeps tokens with probability >= p_min * p_max where p_max is the most probable token's probability. It adapts to confidence like top-p but is simpler."}]'></div>

@@ -77,6 +77,22 @@ Most teams don't need a vector database — below 100K vectors, brute-force NumP
     - Exact search required — ANN is approximate
     - Simple similarity — cosine similarity on one machine
 
+```mermaid
+quadrantChart
+    title Vector DB: Scale vs Cost
+    x-axis "Lower Cost" --> "Higher Cost"
+    y-axis "Smaller Scale" --> "Larger Scale"
+    quadrant-1 "Managed (Pinecone, Weaviate Cloud) (Larger scale, Higher cost)"
+    quadrant-2 "Hybrid (Best of both)"
+    quadrant-3 "Self-hosted (Milvus, Qdrant) (Smaller scale, Lower cost)"
+    quadrant-4 "None (Smallest scale, Lowest cost)"
+    "FAISS": [0.1, 0.2]
+    "pgvector": [0.2, 0.35]
+    "Qdrant": [0.4, 0.5]
+    "Milvus": [0.5, 0.85]
+    "Pinecone": [0.8, 0.9]
+```
+
 !!! info "What Interviewers Want to Hear"
     - You understand ANN algorithms (HNSW vs. IVF-PQ trade-offs)
     - You can choose based on scale, filtering needs, and infrastructure

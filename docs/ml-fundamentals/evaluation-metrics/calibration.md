@@ -41,6 +41,20 @@ A perfectly calibrated model produces points on the diagonal ($y = x$). Points a
 
 **Adaptive binning** (quantile-based) ensures each bin has roughly the same number of samples, reducing noise in sparse regions of the probability distribution.
 
+```mermaid
+pie title Calibration Bucket Distribution
+    "0-10% confidence" : 120
+    "10-20% confidence" : 85
+    "20-30% confidence" : 95
+    "30-40% confidence" : 110
+    "40-50% confidence" : 130
+    "50-60% confidence" : 125
+    "60-70% confidence" : 105
+    "70-80% confidence" : 90
+    "80-90% confidence" : 80
+    "90-100% confidence" : 60
+```
+
 ### Expected Calibration Error (ECE)
 
 ECE condenses the reliability diagram into a single number by computing the weighted average gap between predicted probabilities and observed frequencies across bins:

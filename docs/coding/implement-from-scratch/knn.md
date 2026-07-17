@@ -514,4 +514,69 @@ Instead of fixed $k$, use all points within a fixed radius $\epsilon$. Adapts to
 
 <div class="quiz" data-questions='[{"question": "Why is the trick ||a-b||² = ||a||² + ||b||² - 2a·b important for KNN?", "options": ["It reduces the number of features", "It converts pairwise distance computation into a matrix multiplication, enabling vectorized implementation without Python loops", "It makes the distance metric more accurate", "It reduces memory usage"], "correct": 1, "explanation": "Expanding the squared distance lets us express all pairwise distances as X_test_sq + X_train_sq - 2 * (X_test @ X_train.T). The matrix multiplication X_test @ X_train.T is the key — it leverages optimized BLAS routines and avoids nested Python loops."}, {"question": "Why should features be standardized before applying KNN?", "options": ["Standardization speeds up computation", "Features with larger ranges dominate the distance calculation, making smaller-range features irrelevant", "KNN requires normally distributed features", "Standardization reduces the number of neighbors needed"], "correct": 1, "explanation": "KNN uses distance metrics where features with larger magnitudes contribute more to the total distance. If one feature ranges [0, 1000] and another [0, 1], the first feature alone determines the neighbors. Z-score standardization puts all features on the same scale."}, {"question": "What is the time complexity of predicting a single point with brute-force KNN?", "options": ["O(k)", "O(n log n)", "O(nd) where n is training size and d is feature dimension", "O(d²)"], "correct": 2, "explanation": "Brute-force KNN must compute the distance from the test point to every training point. Each distance computation is O(d) for d-dimensional data. With n training points, this is O(nd). Finding the k smallest is O(n) with argpartition."}, {"question": "Why does KNN degrade in high dimensions (curse of dimensionality)?", "options": ["KNN runs out of memory", "In high dimensions, all pairwise distances converge to similar values, making nearest-neighbor distinctions meaningless", "KNN requires more neighbors in high dimensions", "The distance computation becomes slower in high dimensions"], "correct": 1, "explanation": "As dimensionality increases, the ratio of the distance to the nearest and farthest neighbors approaches 1. All points become approximately equidistant, so the notion of nearest neighbor loses meaning. This is a fundamental limitation of distance-based methods in high dimensions."}]</div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+from collections import Counter
+
+class KNNClassifier:
+    def __init__(self, k=3):
+        self.k = k
+    
+    def fit(self, X, y):
+        self.X_train = X
+        self.y_train = y
+    
+    def predict(self, X_test):
+        # Vectorized distance computation
+        # ||a-b||^2 = ||a||^2 + ||b||^2 - 2*a.b
+        X_train_sq = np.sum(self.X_train ** 2, axis=1)
+        X_test_sq = np.sum(X_test ** 2, axis=1)
+        distances_sq = X_test_sq[:, np.newaxis] + X_train_sq - 2 * X_test.dot(self.X_train.T)
+        
+        # Find k nearest neighbors
+        predictions = []
+        for i in range(len(X_test)):
+            # Use argpartition for O(n) selection
+            k_idx = np.argpartition(distances_sq[i], self.k)[:self.k]
+            k_labels = self.y_train[k_idx]
+            # Majority vote
+            most_common = Counter(k_labels).most_common(1)[0][0]
+            predictions.append(most_common)
+        
+        return np.array(predictions)
+
+# Generate spiral dataset
+np.random.seed(42)
+n_points = 50
+X = np.vstack([
+    np.random.randn(n_points, 2) + [0, 0],
+    np.random.randn(n_points, 2) + [3, 3],
+    np.random.randn(n_points, 2) + [6, 0]
+])
+y = np.array([0]*n_points + [1]*n_points + [2]*n_points)
+
+# Train-test split
+X_train, X_test = X[:100], X[100:]
+y_train, y_test = y[:100], y[100:]
+
+# Standardize
+mean, std = X_train.mean(axis=0), X_train.std(axis=0)
+X_train_std = (X_train - mean) / std
+X_test_std = (X_test - mean) / std
+
+# Predict
+knn = KNNClassifier(k=5)
+knn.fit(X_train_std, y_train)
+predictions = knn.predict(X_test_std)
+
+accuracy = np.mean(predictions == y_test)
+print(f'KNN with k=5')
+print(f'Training samples: {len(X_train)}')
+print(f'Test samples: {len(X_test)}')
+print(f'Accuracy: {accuracy:.2%}')
+print(f'Predictions: {predictions}')
+print(f'True labels: {y_test}')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="knn" data-cards='[{"front": "Why is the trick ||a-b||^2 = ||a||^2 + ||b||^2 - 2a.b important for KNN?", "back": "It converts pairwise distance computation into matrix multiplication, enabling vectorized implementation without Python loops."}, {"front": "Why should features be standardized before applying KNN?", "back": "Features with larger ranges dominate the distance calculation. Z-score standardization puts all features on equal footing."}, {"front": "What is the time complexity of predicting one point with brute-force KNN?", "back": "O(nd): compute distance to each of n training points, with each distance computation being O(d)."}, {"front": "Why does KNN performance degrade in high dimensions?", "back": "All pairwise distances converge to similar values in high dimensions, making nearest-neighbor distinctions meaningless (curse of dimensionality)."}, {"front": "What is the difference between argpartition and argsort for finding k nearest neighbors?", "back": "argpartition is O(n) vs argsort O(n log n). argpartition finds the k smallest without fully sorting the entire array."}, {"front": "Why is KNN called a lazy learner?", "back": "It has no training phase. It simply stores the training data and does all computation at prediction time."}, {"front": "What is weighted KNN and when would you use it?", "back": "Weighted KNN weights each neighbor vote by 1/distance, so closer neighbors have more influence on the prediction than farther ones."}]'></div>

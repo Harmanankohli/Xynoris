@@ -374,4 +374,90 @@ Total: O(m · (forward + backward)) per epoch, same order as the model itself.
 
 <div class="quiz" data-questions='[{"question": "Why must data be shuffled at the start of every epoch, not just once before training?", "options": ["Shuffling once is sufficient and this is redundant", "Without re-shuffling, the same batch order repeats each epoch, creating periodic biases in gradient estimates", "Shuffling improves the loss function", "The model requires different data each epoch"], "correct": 1, "explanation": "If data is shuffled only once, every epoch sees the same batch sequence. The model can learn artifacts of this ordering rather than the true data distribution. Re-shuffling each epoch ensures independent mini-batch composition across epochs."}, {"question": "During early stopping, why is it important to restore the best model parameters rather than keeping the last epoch&#39;s parameters?", "options": ["The last epoch is always underfit", "The last epoch&#39;s parameters have overfit further — the best parameters correspond to the lowest validation loss", "Restoring is faster than continuing training", "The best parameters use less memory"], "correct": 1, "explanation": "Early stopping triggers when validation loss has not improved for `patience` epochs. The last epoch&#39;s model has continued to overfit during those unproductive epochs. Restoring the snapshot from the epoch with the lowest validation loss gives the best generalizing model."}, {"question": "What is the difference between the training phase and validation phase in each epoch?", "options": ["They use different batch sizes", "Training updates weights via forward+backward pass; validation only does a forward pass without gradient computation", "Validation uses a different loss function", "Training uses the full dataset while validation uses mini-batches"], "correct": 1, "explanation": "The training phase performs forward pass, loss computation, backward pass (gradient computation), and weight updates for each batch. The validation phase only performs a forward pass to compute loss and accuracy — no gradients, no weight updates. This prevents information from the validation set from influencing the model."}, {"question": "Why does the cross-entropy loss implementation use np.arange(m) indexing to select the log-probabilities of the correct classes?", "options": ["To one-hot encode the targets", "To select the predicted probability assigned to the true class for each sample, computing the negative log-likelihood", "To normalize the probabilities", "To compute accuracy simultaneously"], "correct": 1, "explanation": "preds_safe[np.arange(m), targets] selects the probability the model assigned to the correct class for each of the m samples. The negative log-likelihood of these probabilities is the cross-entropy loss. This is more efficient than multiplying the full one-hot matrix."}, {"question": "What can happen if batch_size is larger than the number of training samples?", "options": ["The algorithm crashes with an error", "You get one batch per epoch, which is valid but suboptimal — it becomes full-batch gradient descent", "The model cannot learn", "The gradients become zero"], "correct": 1, "explanation": "When batch_size > m, the loop `for start in range(0, m, batch_size)` produces a single iteration covering all samples. This is mathematically valid (equivalent to batch gradient descent) but loses the regularization benefit of mini-batch noise and is slower per epoch than multiple smaller batches."}]'></div>
 
+## Try It Yourself
+
+<div class="playground" data-code="import numpy as np
+
+# Simple neural network
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+def sigmoid_derivative(a):
+    return a * (1 - a)
+
+# Generate data
+np.random.seed(42)
+X = np.random.randn(200, 2)
+y = ((X[:, 0] ** 2 + X[:, 1] ** 2) > 1).astype(int).reshape(-1, 1)
+
+# Initialize weights
+W1 = np.random.randn(2, 4) * 0.5
+b1 = np.zeros((1, 4))
+W2 = np.random.randn(4, 1) * 0.5
+b2 = np.zeros((1, 1))
+
+# Training loop
+learning_rate = 0.1
+batch_size = 32
+n_epochs = 100
+history = {'train_loss': [], 'train_acc': []}
+
+for epoch in range(n_epochs):
+    # Shuffle data
+    indices = np.random.permutation(len(X))
+    X_shuffled = X[indices]
+    y_shuffled = y[indices]
+    
+    epoch_loss = 0
+    epoch_correct = 0
+    
+    for i in range(0, len(X), batch_size):
+        # Mini-batch
+        X_batch = X_shuffled[i:i+batch_size]
+        y_batch = y_shuffled[i:i+batch_size]
+        
+        # Forward pass
+        z1 = X_batch.dot(W1) + b1
+        a1 = sigmoid(z1)
+        z2 = a1.dot(W2) + b2
+        a2 = sigmoid(z2)
+        
+        # Compute loss (binary cross-entropy)
+        m = len(X_batch)
+        loss = -np.mean(y_batch * np.log(a2 + 1e-15) + (1 - y_batch) * np.log(1 - a2 + 1e-15))
+        epoch_loss += loss
+        
+        # Compute accuracy
+        predictions = (a2 >= 0.5).astype(int)
+        epoch_correct += np.sum(predictions == y_batch)
+        
+        # Backward pass
+        dz2 = a2 - y_batch
+        dW2 = a1.T.dot(dz2) / m
+        db2 = np.mean(dz2, axis=0, keepdims=True)
+        
+        da1 = dz2.dot(W2.T)
+        dz1 = da1 * sigmoid_derivative(a1)
+        dW1 = X_batch.T.dot(dz1) / m
+        db1 = np.mean(dz1, axis=0, keepdims=True)
+        
+        # Update weights
+        W1 -= learning_rate * dW1
+        b1 -= learning_rate * db1
+        W2 -= learning_rate * dW2
+        b2 -= learning_rate * db2
+    
+    # Record metrics
+    avg_loss = epoch_loss / (len(X) // batch_size)
+    accuracy = epoch_correct / len(X)
+    history['train_loss'].append(avg_loss)
+    history['train_acc'].append(accuracy)
+
+print(f'Training complete!')
+print(f'Final loss: {history[\"train_loss\"][-1]:.4f}')
+print(f'Final accuracy: {history[\"train_acc\"][-1]:.2%}')
+print(f'Loss decreased from {history[\"train_loss\"][0]:.4f} to {history[\"train_loss\"][-1]:.4f}')
+print(f'Accuracy increased from {history[\"train_acc\"][0]:.2%} to {history[\"train_acc\"][-1]:.2%}')
+"></div>
+
 <div class="flashcard-deck" data-deck-id="training-loop" data-cards='[{"front": "Why must data be shuffled at the start of every epoch?", "back": "Without re-shuffling, the same batch order repeats each epoch, creating periodic biases in gradient estimates from correlated batches."}, {"front": "Why is it important to restore the best model parameters in early stopping?", "back": "The last epoch model overfit further during unproductive epochs. Restoring the epoch with lowest validation loss gives the best generalization."}, {"front": "What is the difference between the training phase and validation phase?", "back": "Training: forward pass, loss, backward pass, and weight updates. Validation: forward pass only with no gradients or weight updates."}, {"front": "Why use np.arange(m) indexing in cross-entropy loss computation?", "back": "It selects the predicted probability assigned to the true class for each sample, efficiently computing the negative log-likelihood."}, {"front": "What happens if batch_size exceeds the number of training samples?", "back": "You get one batch per epoch, effectively performing full-batch gradient descent. Valid but loses mini-batch noise regularization benefits."}, {"front": "What is the purpose of the patience counter in early stopping?", "back": "It allows validation loss to plateau for a specified number of epochs before stopping, preventing premature termination on noise."}]'></div>

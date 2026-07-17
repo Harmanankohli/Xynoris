@@ -50,6 +50,14 @@ $$\text{Cost} = \frac{P_{\text{in}} \times N_{\text{input}} + P_{\text{out}} \ti
 
 The total cost scales linearly with the number of input and output tokens.
 
+```mermaid
+pie title Typical LLM Cost Distribution
+    "Input tokens (prefill)" : 35
+    "Output tokens (generation)" : 45
+    "KV cache storage" : 10
+    "Overhead (routing, logging)" : 10
+```
+
 ### Prompt Caching Strategies
 
 **1. KV Cache Prefix Caching**

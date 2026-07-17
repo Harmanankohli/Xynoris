@@ -72,6 +72,22 @@ Pick your serving framework based on your model type, not your favorite logo. **
     | Complex multi-model DAG | Ray Serve |
     | TensorFlow-only shop | TF Serving |
 
+```mermaid
+quadrantChart
+    title Serving Frameworks: Specialization vs Flexibility
+    x-axis "Low Flexibility" --> "High Flexibility"
+    y-axis "Specialized" --> "General"
+    quadrant-1 "Triton (General, High flexibility)"
+    quadrant-2 "Ray Serve (General, High flexibility)"
+    quadrant-3 "vLLM/TGI (Specialized for LLMs)"
+    quadrant-4 "TF Serving (Specialized for TF)"
+    "vLLM": [0.2, 0.15]
+    "TGI": [0.25, 0.2]
+    "Triton": [0.8, 0.7]
+    "Ray Serve": [0.9, 0.85]
+    "TF Serving": [0.3, 0.1]
+```
+
 !!! info "What Interviewers Want to Hear"
     - You understand the trade-offs between frameworks
     - You can choose based on model type, scale, and infrastructure
