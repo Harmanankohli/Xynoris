@@ -62,6 +62,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
     **Mean Squared Error (MSE)**
 
     $$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         For each example, **(yᵢ − ŷᵢ)** is the raw prediction error. Squaring it does two things: negatives can't cancel positives, and large errors are punished disproportionately — a miss of 10 contributes 100 while a miss of 1 contributes only 1. MSE averages those squared penalties over all **n** examples. The squaring is also why MSE is differentiable everywhere, making it the default training loss for gradient-based optimization.
@@ -69,6 +70,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
     **Root Mean Squared Error (RMSE)**
 
     $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         RMSE is MSE with a square root applied at the end, bringing the error back to the same units as **yᵢ** and **ŷᵢ**. If you're predicting house prices in dollars, MSE is in dollars-squared (hard to interpret), but RMSE is in dollars. Everything else is identical to MSE — same sensitivity to large **(yᵢ − ŷᵢ)** errors, same gradient behavior during training.
@@ -76,6 +78,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
     **Mean Absolute Error (MAE)**
 
     $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **|yᵢ − ŷᵢ|** takes the absolute value of each error instead of squaring it, so a miss of 10 is exactly twice as bad as a miss of 5 — no superlinear punishment. Averaging these over **n** examples gives MAE. The tradeoff: MAE is more robust to outliers (one extreme miss won't dominate), but it's not differentiable at zero, which complicates gradient-based training. This is why MAE is preferred for evaluation and reporting but MSE is preferred as a training loss.
@@ -83,6 +86,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
     **R-squared (Coefficient of Determination)**
 
     $$R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = 1 - \frac{\text{SS}_{\text{res}}}{\text{SS}_{\text{tot}}}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **SS_res = Σ(yᵢ − ŷᵢ)²** is the variance your model failed to explain — its residual errors. **SS_tot = Σ(yᵢ − ȳ)²** is the total variance in the data, which is the error a model that always predicts the mean **ȳ** would make. **R²= 1 − SS_res / SS_tot** compares your model against that lazy baseline: at 1.0 your model is perfect; at 0 you're no better than the mean; below 0 the mean actually beats your model.
@@ -92,6 +96,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
     **Mean Absolute Percentage Error (MAPE)**
 
     $$\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         MAPE divides each error **(yᵢ − ŷᵢ)** by the true value **yᵢ** before taking the absolute value, turning it into a percentage error. A \$10k miss on a \$100k prediction (10%) and a \$10k miss on a \$1M prediction (1%) are treated very differently — which is the whole point. MAPE's fatal flaw: when any **yᵢ = 0**, you're dividing by zero and the metric explodes. Use SMAPE or MSLE instead when targets can be zero or near-zero.
@@ -99,6 +104,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
     **Huber Loss**
 
     $$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **a = yᵢ − ŷᵢ** is the raw error for one prediction. For small errors (**|a| ≤ δ**) the loss is **½a²** — smooth and quadratic like MSE, giving clean gradients. For large errors (**|a| > δ**) it switches to a linear penalty **δ(|a| − ½δ)**, so one massive outlier contributes only proportionally rather than quadratically. The threshold **δ** is the knob: high **δ** behaves mostly like MSE, low **δ** behaves mostly like MAE.
@@ -108,6 +114,7 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
     **Mean Squared Logarithmic Error (MSLE)**
 
     $$\text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} (\log(1 + y_i) - \log(1 + \hat{y}_i))^2$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         MSLE applies MSE to the log-transformed values. The **+1** inside **log(1 + yᵢ)** prevents log-of-zero when **yᵢ = 0**. Because log compresses large values and stretches small ones, predicting 900 instead of 1000 and predicting 9 instead of 10 produce similar MSLE penalties — both are 10% errors. This makes MSLE the right choice when your targets span orders of magnitude (e.g., revenue from $10 to $10M) and relative accuracy matters more than absolute accuracy.
@@ -218,4 +225,5 @@ Interviewers focus on:
 <div class="quiz" data-questions='[{"question": "What does a negative R-squared value on test data indicate?", "options": ["The model has overfit the training data", "There is a bug in the R-squared calculation", "The model performs worse than a baseline that always predicts the mean", "The target variable needs to be log-transformed"], "correct": 2, "explanation": "R-squared compares the model to a naive baseline that always predicts the target mean. R-squared < 0 means the model&#39;s residual sum of squares exceeds the total sum of squares, meaning the mean would be a more accurate predictor. This is a useful diagnostic, not a bug."}, {"question": "Why is MSE more commonly used as a training loss than MAE despite MAE being more robust to outliers?", "options": ["MSE always produces lower loss values", "MSE is differentiable everywhere and convex, making gradient-based optimization straightforward", "MAE cannot handle negative errors", "MSE is more interpretable since it uses squared units"], "correct": 1, "explanation": "MSE is differentiable everywhere (including at zero error) and is convex, which makes gradient descent optimization well-behaved. MAE is not differentiable at zero (the absolute value function has a kink), which complicates gradient-based training. This mathematical property is why MSE is the default training loss."}, {"question": "Under what condition does MAPE produce undefined or infinite values?", "options": ["When predictions are negative", "When the target variable has outliers", "When any actual value is zero or near-zero", "When the model has high bias"], "correct": 2, "explanation": "MAPE divides by the actual value (|y_true - y_pred| / |y_true|), so when y_true is zero or near-zero, the metric explodes to infinity. This is MAPE&#39;s critical flaw — use SMAPE or a log-based metric when targets can be zero."}, {"question": "What does Huber loss combine, and why is it useful?", "options": ["It combines R-squared and MAE for better interpretability", "It uses MSE for small errors (differentiable, convex) and MAE for large errors (outlier-robust)", "It combines MSE and MAPE to handle both absolute and percentage errors", "It uses L1 regularization with L2 loss for feature selection during training"], "correct": 1, "explanation": "Huber loss is quadratic (like MSE) for small errors below a threshold delta, giving it smooth gradients for optimization. For large errors above delta, it becomes linear (like MAE), preventing outliers from dominating the loss. This gives you differentiability plus outlier robustness."}, {"question": "If two features have wildly different scales (e.g., income in thousands and age in years), which regression metric is most affected?", "options": ["MAE, because it uses absolute differences", "R-squared, because it normalizes by total variance", "MSE, because large-scale features will dominate the squared errors", "All metrics are equally affected since they all use raw differences"], "correct": 2, "explanation": "MSE squares the errors, so features with larger scales produce disproportionately large squared errors that dominate the loss. A $10k error on income (squared = 100M) dwarfs a 5-year error on age (squared = 25). This is why feature scaling matters for MSE-based training."}]'></div>
 
 <div class="flashcard-deck" data-deck-id="regression-metrics" data-cards='[{"front": "What is the key difference between MSE and MAE in handling errors?", "back": "MSE squares errors, punishing large mistakes quadratically so outliers dominate the metric. MAE treats errors linearly, making it robust to outliers but not differentiable at zero."}, {"front": "What does a negative R-squared value on test data indicate?", "back": "A negative R-squared means the model performs worse than a baseline that always predicts the mean. The model residual sum of squares exceeds the total sum of squares."}, {"front": "Why is MSE preferred as a training loss over MAE?", "back": "MSE is differentiable everywhere and convex, making gradient-based optimization straightforward. MAE is not differentiable at zero, which complicates gradient-based training."}, {"front": "When does MAPE produce undefined values?", "back": "MAPE divides by the actual value, so when any true value is zero or near-zero, the metric explodes to infinity. Use SMAPE or a log-based metric instead for such cases."}, {"front": "What does Huber loss combine and why is it useful?", "back": "Huber loss combines MSE for small errors with MAE for large errors. The delta parameter controls the threshold, giving smooth gradients with outlier robustness."}, {"front": "What does an R-squared value of 0.85 mean?", "back": "It means the model captures 85 percent of the variance in the target variable that a mean-predicting baseline would miss. Higher is better, but values below zero are possible when the model is worse than the mean."}]'></div>
+
 

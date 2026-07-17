@@ -30,23 +30,27 @@ An autoencoder has two components:
 
 **Encoder** $f_\phi$: Maps input $x$ to a latent code $z$
 $$z = f_\phi(x)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of describing a photo to someone over the phone. You can't send the full image (784 pixels), so you compress it into key details (32 numbers): "red car, sunny day, mountains in background." That's the encoder **f_ϕ** creating code **z**. By forcing yourself to use only 32 numbers, you must pick the most important features. The decoder's job is to recreate the photo from just these clues.
 
 **Decoder** $g_\theta$: Reconstructs input from the latent code
 $$\hat{x} = g_\theta(z)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     An autoencoder compresses then reconstructs, like a game of telephone. You whisper a complex story **x** into someone's ear — that's the encoder **f_ϕ** — and they scribble a short note **z** capturing the gist. A second person reads the note and tries to retell the full story — the decoder **g_θ** — producing **x̂**. If the retelling sounds close to the original, the note **z** must have captured the important details. The encoder and decoder train together, each pushing the other to make **z** as informative as possible while staying short.
 **Training objective**: Minimize reconstruction loss
 $$\mathcal{L}_{\text{recon}} = \|x - \hat{x}\|^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x** is the original input, **x̂** is the reconstruction the decoder produced, and **‖x − x̂‖²** sums the squared error across every pixel. Each pixel that's off by 0.1 costs 0.01; one off by 1.0 costs 1.0 — the squaring penalizes big mistakes disproportionately. Minimizing this forces the encoder to put enough info into **z** so the decoder can get every pixel close to the original.
 
 or for binary inputs, binary cross-entropy:
 $$\mathcal{L}_{\text{recon}} = -\sum_i [x_i \log \hat{x}_i + (1 - x_i) \log(1 - \hat{x}_i)]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The loss is a report card on how well the reconstruction matches. For continuous data, mean squared error **‖x − x̂‖²** measures the average gap between the original and the reconstruction — small gaps mean a good note. For binary data like black-and-white images, binary cross-entropy does the same job, penalizing hard when the model says 'definitely yes' but the truth was 'definitely no,' and vice versa. Both objectives push the encoder to pack the most useful information into **z** so the decoder can rebuild **x**.
@@ -58,6 +62,7 @@ The bottleneck dimension $d_z \ll d_x$ forces the network to learn a compressed 
 
 **Sparse AE**: Adds a sparsity penalty on the latent activations:
 $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \sum_i |z_i|$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A sparse autoencoder forces the code to use only a few active features. Most of the bulbs in the note stay dark, so it tacks a penalty **λ Σ|zᵢ|** onto the usual reconstruction loss, charging you for every active neuron in the latent code **z**. The network thus learns to describe each input with only a handful of lit-up features, leaving the rest blank. It's like writing with a limited vocabulary — you choose the most expressive words and skip the rest, forcing the model to find the truly salient patterns in **z**.
@@ -65,6 +70,7 @@ This encourages the network to use only a few active neurons for each input, eve
 
 **Denoising AE (DAE)**: Trained to reconstruct clean input from corrupted input. The encoder learns to undo noise, capturing robust features:
 $$\mathcal{L} = \|x - g_\theta(f_\phi(\tilde{x}))\|^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Denoising autoencoders learn the clean signal underneath the noise. You smudge a photo with static — that is the corrupted input **x̃** — and hand it to the autoencoder. The encoder **f_ϕ** tries to see past the static, and the decoder **g_θ** attempts to recover the original clean image **x**. The loss **‖x − x̂‖²** measures how close the cleaned-up version is to the real thing. By training on millions of noisy examples, the network learns what the true image is supposed to look like, capturing features that are robust rather than superficial.
@@ -72,6 +78,7 @@ where $\tilde{x}$ is a corrupted version of $x$ (e.g., with added Gaussian noise
 
 **Contractive AE**: Adds a penalty on the Jacobian of the encoder, encouraging the learned representation to be locally invariant:
 $$\mathcal{L} = \|x - \hat{x}\|^2 + \lambda \left\|\frac{\partial f_\phi(x)}{\partial x}\right\|_F^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A contractive autoencoder keeps the encoder smooth so tiny input nudges don't explode. Imagine a rubber sheet stretched over the input. The Jacobian norm **‖∂f_ϕ(x)/∂x‖²_F** measures how much that sheet stretches when you poke it — a big stretch means a tiny input change causes a large jump in the latent code of the encoder **f_ϕ**. The contractive penalty squashes that stretch, forcing the encoder to be smooth: nearby inputs produce nearby codes. This makes the learned features robust and insensitive to small perturbations, exactly what you want for stable representations.
@@ -83,11 +90,13 @@ The VAE replaces the deterministic encoder with a probabilistic one. Instead of 
 
 **Encoder** outputs parameters of a Gaussian:
 $$q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \text{diag}(\sigma_\phi^2(x)))$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A VAE doesn't write one fixed note; it writes a fuzzy region. Instead of a point, the encoder gives a fuzzy instruction: 'the note should be centered at **μ_ϕ(x)** with a spread of **σ_ϕ(x)**.' That fuzzy region is the Gaussian **q_ϕ(z|x)**. The decoder then picks a random point **z** from inside it and tries to reconstruct the image. Because the region is probabilistic, similar inputs produce overlapping fuzzy blobs in latent space — which is exactly what lets you generate new data by sampling from the space, not just reconstructing what you've seen.
 **Decoder** reconstructs from a sample:
 $$p_\theta(x|z) = \mathcal{N}(x; \mu_\theta(z), \sigma^2 I) \quad \text{(for continuous data)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The decoder doesn't output a fixed reconstruction — it outputs a distribution over plausible images. **p_θ(x|z)** is a Gaussian centered at **μ_θ(z)** (the decoder network's prediction, with learned parameters **θ**) with a fixed spread **σ²I** (identity noise on every pixel). Training maximizes the log-probability that the real **x** was generated from this Gaussian — which is equivalent to minimizing MSE when **σ** is constant. The Gaussian assumption is what makes MSE the natural reconstruction loss for continuous data.
@@ -96,6 +105,7 @@ or a Bernoulli distribution for binary data.
 
 **Training objective**: Maximize the Evidence Lower Bound (ELBO):
 $$\mathcal{L}(\phi, \theta; x) = \underbrace{\mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{reconstruction}} - \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{regularization}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The ELBO is two teams tugging in opposite directions. The **reconstruction term** rewards the decoder for producing images that look like the originals — the 'did you get it right?' score. The **KL penalty** punishes the encoder if its fuzzy regions drift from being simple bell curves centered at zero — the 'stay organized' penalty. Together they force the latent space to be both useful for reconstruction and smooth enough to sample from anywhere.
@@ -107,6 +117,7 @@ where $p(z) = \mathcal{N}(0, I)$ is the prior.
 
 For a Gaussian encoder and standard normal prior, the KL divergence has a closed form:
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The KL term has a tidy closed form you can differentiate directly. It measures how far the encoder's fuzzy blob **q_ϕ(z|x)** has drifted from the standard bell curve **N(0, I)**. The formula **−½ Σ(1 + log σⱼ² − μⱼ² − σⱼ²)** boils down to a simple rule: if a dimension's mean **μⱼ** sits far from zero or its variance **σⱼ²** strays from one, the penalty grows. Because it's closed form, you compute and differentiate the regularization cheaply during training — no sampling needed, just arithmetic on **μⱼ** and **σⱼ**.
@@ -118,6 +129,7 @@ The problem: we need to backpropagate through a sampling step $z \sim \mathcal{N
 
 The solution: reparameterize $z$ as a deterministic function of a noise variable:
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     To inject randomness without breaking gradients, roll the die outside the network. You want to sample, but rolling is random and you can't push gradients through randomness. The trick is to draw **ε ~ N(0, I)** outside, then use **μ** and **σ** to shift and stretch the result into the right spot. The formula **z = μ + σ ⊙ ε** turns **z** into a deterministic, differentiable function of the encoder's parameters. Gradients flow cleanly through **μ** and **σ**, while the randomness lives in **ε**, resampled every time and never needing a gradient.
@@ -127,6 +139,7 @@ Now $z$ is differentiable with respect to $\mu$ and $\sigma$, and the randomness
 
 Extends the VAE by conditioning on additional information $c$ (e.g., class label):
 $$q_\phi(z|x, c), \quad p_\theta(x|z, c)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A CVAE just threads a label **c** (say, digit class "3") through both networks. The encoder **q_ϕ(z|x, c)** compresses the image **x** while knowing it's a "3," so **z** only needs to encode within-class variation (stroke thickness, tilt). The decoder **p_θ(x|z, c)** gets both **z** and the class **c**, so at generation time you pick **z ~ N(0, I)** and set **c = "3"** to produce a new "3." The label does the heavy lifting on class identity; **z** handles the style.
@@ -137,6 +150,7 @@ This allows controlled generation: sample $z$ from the prior and specify $c$ to 
 
 Adds a weight $\beta > 1$ to the KL term:
 $$\mathcal{L} = \mathbb{E}[\log p_\theta(x|z)] - \beta \cdot D_{KL}(q_\phi(z|x) \| p(z))$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **β** is a dial that controls the tug-of-war between reconstruction and organization. At **β = 1** you get a standard VAE. Crank **β > 1** and the KL penalty **D_KL(q_ϕ(z|x) ∥ p(z))** is amplified — the encoder must stay very close to the prior **p(z) = N(0,I)** with less room to be "informative." This pressure forces each latent dimension **zⱼ** to capture only one independent factor (smile vs. age vs. lighting), since entangled dimensions would waste precious budget. The cost: reconstruction quality drops because the encoder can't use **z** as flexibly.
@@ -150,6 +164,7 @@ Higher $\beta$ encourages more disentangled representations, where each latent d
 The variational bound we maximize states that the log-likelihood is at least:
 
 $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{KL}(q_\phi(z|x) \| p(z))$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The ELBO is a lower bound on the true log-likelihood **log p(x)** — it's guaranteed to be ≤ the real thing, so maximizing it pushes **log p(x)** up too. **ϕ** are the encoder's parameters, **θ** the decoder's. The first term **E[log p_θ(x|z)]** measures reconstruction quality: how well does the decoder recover **x** from a code **z** sampled from the encoder **q_ϕ(z|x)**? The second term **D_KL(q_ϕ(z|x) ∥ p(z))** penalizes how far the encoder's posterior drifts from the simple prior **p(z) = N(0, I)**. The ≥ sign is why this is called the *lower bound*.
@@ -168,6 +183,7 @@ $$\log p(x) \geq \mathcal{L}(\phi, \theta; x) = \mathbb{E}_{q_\phi(z|x)}[\log p_
 For two Gaussians, the KL divergence simplifies to a clean expression:
 
 $$D_{KL} = -\frac{1}{2} \sum_{j=1}^{d_z} (1 + \log \sigma_j^2 - \mu_j^2 - \sigma_j^2)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     This sum runs over all **d_z** latent dimensions **j**. For each dimension: **μⱼ** is the encoder's predicted mean and **σⱼ²** is its predicted variance. If **μⱼ = 0** and **σⱼ² = 1** (exactly the prior), then **1 + log(1) − 0 − 1 = 0** — no penalty. Any deviation adds cost: **μⱼ²** penalizes means away from zero, **σⱼ²** and **log σⱼ²** together penalize variances straying from 1. Sum these cheap scalar arithmetic terms over all **j** and you have the full KL — no integrals needed.
@@ -179,6 +195,7 @@ Plugging this into the ELBO gives us a tractable objective.
 We make the sampling step differentiable by expressing the latent variable as a deterministic function of noise:
 
 $$z = \mu + \sigma \odot \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **μ** and **σ** are the encoder's outputs — the center and spread of the latent Gaussian. **ε** is fresh noise drawn from a standard normal each forward pass, completely outside the network. The element-wise product **σ ⊙ ε** stretches the noise by the predicted spread, then **+ μ** shifts it to the predicted center. The key insight: **μ** and **σ** appear in a plain arithmetic formula, so `d(z)/d(μ) = 1` and `d(z)/d(σ) = ε` — both perfectly differentiable. The randomness is in **ε**, which needs no gradient.
@@ -190,6 +207,7 @@ Gradient flows through $z \to \mu, \sigma$; $\epsilon$ is sampled fresh each for
 When we assume Gaussian decoder noise, the log-likelihood becomes:
 
 $$\log p_\theta(x|z) = -\frac{1}{2\sigma^2} \|x - \mu_\theta(z)\|^2 + \text{const}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Under the Gaussian decoder assumption, the log-probability of the real **x** given the decoder's output **μ_θ(z)** is just a scaled negative MSE. **μ_θ(z)** is the decoder network's predicted mean; **σ²** is the assumed noise level (often set to 1 for simplicity). The term **‖x − μ_θ(z)‖²** is the squared pixel-by-pixel distance, and **1/(2σ²)** is the scale factor. Maximizing this is identical to minimizing MSE — which is why MSE reconstruction loss and maximum likelihood are the same thing for Gaussian decoders.
@@ -201,6 +219,7 @@ For unit variance, this simplifies to MSE loss.
 Combining both terms gives the complete training objective:
 
 $$\mathcal{L} = \underbrace{\frac{1}{N}\sum_{i=1}^{N} \|x_i - \hat{x}_i\|^2}_{\text{MSE reconstruction}} + \underbrace{\frac{1}{N}\sum_{i=1}^{N} \left(-\frac{1}{2}\sum_{j=1}^{d_z}(1 + \log \sigma_{ij}^2 - \mu_{ij}^2 - \sigma_{ij}^2)\right)}_{\text{KL regularization}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The total loss is two bills added across the whole batch. The first — the MSE reconstruction — charges for every pixel the decoder got wrong across all **N** samples: **Σ‖xᵢ − x̂ᵢ‖²** (or binary cross-entropy for black-and-white data). The second — the KL regularization — charges for how far each sample's latent blob drifted from the standard bell curve, summed over every latent dimension **d_z** and every sample. The network learns to minimize both at once: reconstruct sharply while keeping the latent space tidy and centered.
@@ -407,3 +426,4 @@ class VAECell:
   {"front": "How does beta-VAE differ from standard VAE?", "back": "beta-VAE adds a weight beta > 1 to the KL term, encouraging more disentangled latent representations where each dimension captures an independent factor of variation. The tradeoff is lower reconstruction quality."},
   {"front": "What is the conditional VAE (CVAE)?", "back": "CVAE conditions both encoder and decoder on additional information c (e.g., class label). This enables controlled generation by specifying c at inference time while sampling z from the prior."}
 ]'></div>
+

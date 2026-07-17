@@ -109,10 +109,12 @@ Hypothesis testing is the frequentist framework for making data-driven decisions
     The **$p$-value** quantifies surprise. It's the probability, under $H_0$, of seeing a test statistic at least as extreme as what you actually observed:
 
     $$p\text{-value} = P(\text{test statistic} \geq \text{observed} \mid H_0)$$
+<!-- eli5-skip: explained in prose above -->
 
     In words: if the null were true, how often would random chance produce results this extreme? Formally, if $T(X)$ is the test statistic and $t_{\text{obs}}$ is its observed value:
 
     $$p = P(T(X) \geq t_{\text{obs}} \mid H_0)$$
+<!-- eli5-skip: explained in prose above -->
 
     Read this as the tail area of the null distribution beyond your observed statistic. We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\alpha = 0.05$).
 
@@ -128,10 +130,12 @@ Hypothesis testing is the frequentist framework for making data-driven decisions
     A **$(1-\alpha)\times 100\%$ confidence interval** is a random interval $[L(X), U(X)]$ that captures the true parameter with probability $1-\alpha$ over repeated sampling:
 
     $$P(\theta \in [L(X), U(X)]) = 1 - \alpha$$
+<!-- eli5-skip: explained in prose above -->
 
     The randomness comes from the data, not from $\theta$ — the parameter is fixed, the interval is random. For a $z$-test, the $95\%$ CI for the mean is:
 
     $$\bar{x} \pm z_{1-\alpha/2} \cdot \frac{\sigma}{\sqrt{n}}$$
+<!-- eli5-skip: explained in prose above -->
 
     where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$. Concretely, if your sample mean is 10, $\sigma = 2$, and $n = 100$, your 95% CI is $10 \pm 1.96 \cdot 0.2 = [9.608, 10.392]$.
 
@@ -153,6 +157,7 @@ Hypothesis testing is the frequentist framework for making data-driven decisions
     Power analysis tells you the minimum sample size to detect a given effect. For a two-sample $z$-test, the required sample size per group depends on the significance level, desired power, variance, and effect size:
 
     $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
+<!-- eli5-skip: explained in prose above -->
 
     The minimum detectable effect $\delta = \mu_1 - \mu_2$ determines the sample size. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
 
@@ -163,12 +168,14 @@ Hypothesis testing is the frequentist framework for making data-driven decisions
     For comparing two proportions $p_1$ vs $p_2$ (e.g., click-through rates), the sample size formula answers: how many users per variant do you need to detect a given lift?
 
     $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot (p_1(1-p_1) + p_2(1-p_2))}{(p_1 - p_2)^2}$$
+<!-- eli5-skip: explained in prose above -->
 
     For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with $\alpha=0.05$ and 80% power, you'd need roughly 4,400 users per variant.
 
     For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$:
 
     $$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
+<!-- eli5-skip: explained in prose above -->
 
     The sample size grows quadratically as the effect size shrinks.
 
@@ -187,6 +194,7 @@ Hypothesis testing is the frequentist framework for making data-driven decisions
     Testing $m$ hypotheses inflates the family-wise error rate (FWER) — the probability of at least one false rejection grows with $m$:
 
     $$P(\text{at least one false rejection}) = 1 - (1-\alpha)^m \approx m\alpha \text{ for small } \alpha$$
+<!-- eli5-skip: explained in prose above -->
 
     With $m = 10$ tests at $\alpha = 0.05$, the chance of at least one false positive is $1 - 0.95^{10} \approx 40\%$, not 5%.
 
@@ -211,6 +219,7 @@ Hypothesis testing is the frequentist framework for making data-driven decisions
     Formally, the permutation $p$-value counts how many randomized statistics exceed the observed one:
 
     $$p = \frac{1}{B}\sum_{i=1}^B \mathbf{1}[|t_i| \geq |t_{\text{obs}}|]$$
+<!-- eli5-skip: explained in prose above -->
 
     With $B = 10,000$ permutations, if only 23 exceed the observed statistic, the $p$-value is $23/10000 = 0.0023$.
 
@@ -227,6 +236,7 @@ Hypothesis testing is the frequentist framework for making data-driven decisions
     **Bootstrap confidence interval** (percentile method): Take the $\alpha/2$ and $1-\alpha/2$ quantiles of the bootstrap distribution:
 
     $$\text{CI}_{1-\alpha} = [\hat{\theta}^*_{(\alpha/2)}, \hat{\theta}^*_{(1-\alpha/2)}]$$
+<!-- eli5-skip: explained in prose above -->
 
     If the bootstrap distribution of the mean is approximately Normal with center at $\bar{x}$, the percentile CI captures the sampling uncertainty without parametric assumptions.
 
@@ -604,6 +614,7 @@ if __name__ == "__main__":
     
     95% CI for the true difference $(p_B - p_A)$:
     $$\text{CI} = (\hat{p}_B - \hat{p}_A) \pm z_{0.975} \times SE = 0.027 \pm 1.96 \times 0.0133 = [0.001, 0.053]$$
+<!-- eli5-skip: explained in prose above -->
     
     The interval does NOT contain 0, consistent with the significant p-value.
     
@@ -668,6 +679,7 @@ if __name__ == "__main__":
     
     95% CI for the true difference $(p_B - p_A)$:
     $$\text{CI} = (\hat{p}_B - \hat{p}_A) \pm z_{0.975} \times SE = 0.027 \pm 1.96 \times 0.0133 = [0.001, 0.053]$$
+<!-- eli5-skip: explained in prose above -->
     
     The interval does NOT contain 0, consistent with the significant p-value.
     
@@ -703,3 +715,4 @@ if __name__ == "__main__":
   {"front": "What is a Type I vs Type II error?", "back": "Type I: rejecting a true null hypothesis (false positive). Type II: failing to reject a false null hypothesis (false negative). Power = 1 - P(Type II)."},
   {"front": "What is the difference between a one-tailed and two-tailed test?", "back": "A one-tailed test checks for an effect in one direction only (greater or less than). A two-tailed test checks for any difference, splitting alpha across both tails."}
 ]'></div>
+

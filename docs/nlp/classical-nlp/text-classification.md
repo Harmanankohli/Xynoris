@@ -126,6 +126,7 @@ where $p_t$ is the model's predicted probability for the true class, and $\gamma
 This loss measures how far the predicted probability distribution is from the true class label, penalizing low confidence on the correct answer.
 
 $$\mathcal{L} = -\log \frac{\exp(z_y)}{\sum_{c=1}^{C} \exp(z_c)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to penalize the model for not being confident about the correct class. **z_y** is the logit (raw score) for the true class, and **Σ exp(z_c)** sums the exponentiated logits for all **C** classes. Their ratio **exp(z_y) / Σ exp(z_c)** is the softmax probability for the correct class — near 1 if the model is confident, near 0 if it is confused. Taking **−log** flips probability to loss: confident correct prediction → loss near 0; wrong and confused → large loss. Minimizing pushes the model to make **z_y** much larger than all other **z_c**.
@@ -139,6 +140,7 @@ Minimizing this loss pushes the model to assign high probability to the correct 
 This loss treats each class as an independent binary decision, penalizing the model separately for each incorrect prediction.
 
 $$\mathcal{L} = -\frac{1}{C} \sum_{c=1}^{C} \left[ y_c \log \sigma(z_c) + (1 - y_c) \log(1 - \sigma(z_c)) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to score each label independently: is the document tagged with class **c** or not? **y_c** is 1 if the document truly has label **c**, 0 otherwise. **σ(z_c)** is the sigmoid probability for label **c** — how confident the model is that label **c** applies. When **y_c = 1** the term becomes **−log σ(z_c)**, punishing low confidence on a true label. When **y_c = 0** it becomes **−log(1 − σ(z_c))**, punishing high confidence on a false label. Averaging over all **C** classes gives an equal vote to every label regardless of how often it appears.
@@ -150,6 +152,7 @@ Unlike softmax, this formulation allows multiple classes to be active simultaneo
 **Micro F1:** Compute TP, FP, FN globally across all classes, then calculate F1. Dominated by frequent classes.
 
 $$F_1^{\text{micro}} = \frac{2 \cdot \sum_c \text{TP}_c}{2 \cdot \sum_c \text{TP}_c + \sum_c \text{FP}_c + \sum_c \text{FN}_c$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to pool all prediction outcomes first, then compute one F1. **TP_c** is the count of true positives for class **c** — examples correctly predicted as class **c**. **FP_c** is false positives (predicted **c** but wrong) and **FN_c** is false negatives (missed true **c** examples). Summing **Σ TP_c**, **Σ FP_c**, **Σ FN_c** across all classes merges everything into one big confusion tally before computing F1. This means a class with 1000 examples swamps a class with 10, so micro F1 is dominated by the most frequent classes.
@@ -157,6 +160,7 @@ $$F_1^{\text{micro}} = \frac{2 \cdot \sum_c \text{TP}_c}{2 \cdot \sum_c \text{TP
 Micro F1 is dominated by frequent classes. Macro F1 computes F1 per class and averages, treating all classes equally.
 
 $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} F_{1,c}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to give every class an equal vote regardless of how often it appears. **F_{1,c}** is the ordinary F1 score computed separately for class **c** alone. The formula just averages those **C** per-class F1 scores. A rare class with 10 examples counts just as much as a common class with 10,000. That makes macro F1 more sensitive to how well the model handles tail classes — if it ignores a rare class entirely, **F_{1,c} = 0** drags the average down hard.
@@ -168,6 +172,7 @@ Macro F1 treats each class equally regardless of its frequency.
 This classifier selects the class with the highest combined log-probability from the class prior and the word-count-weighted likelihood of each word.
 
 $$\hat{c} = \arg\max_c \left[ \log P(c) + \sum_{i=1}^{V} x_i \log P(w_i | c) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to pick the class whose prior plus word evidence add up to the highest log-score. **log P(c)** is the log prior — how often class **c** appears in training data regardless of word content. For each word **i** in the vocabulary, **x_i** is its count in the current document and **log P(wᵢ | c)** is the log-probability that class **c** produces word **i**. Multiplying count by log-probability and summing is the log of the multinomial likelihood. Adding the prior makes it Bayes' rule in log space: class with highest combined score wins. Working in log space turns the product of many small probabilities into a sum, avoiding underflow.
@@ -175,6 +180,7 @@ $$\hat{c} = \arg\max_c \left[ \log P(c) + \sum_{i=1}^{V} x_i \log P(w_i | c) \ri
 where $x_i$ is the count of word $i$ in the document. The word probability given the class is estimated with Laplace smoothing:
 
 $$P(w_i | c) = \frac{\text{count}(w_i, c) + \alpha}{\sum_j \text{count}(w_j, c) + \alpha V}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to prevent any word from getting probability 0 by pretending to have seen every word **α** extra times. **count(wᵢ, c)** is how many times word **i** actually appeared in class **c** training documents. Adding **α** (usually 1) to the numerator ensures even unseen words get a small nonzero count. The denominator **Σⱼ count(wⱼ, c) + αV** rescales so all word probabilities still sum to 1, where **V** is the vocabulary size. Without this smoothing, a word missing from any class's training data would give **log P(wᵢ | c) = −∞**, making the whole class score −∞ — one unseen word kills the classifier.
@@ -364,3 +370,4 @@ class MultinomialNB:
   {"front": "What is the difference between fine-tuning BERT and training from scratch for text classification?", "back": "Pre-trained models converge faster and generalize better with limited labeled data. Training from scratch requires orders of magnitude more data. Fine-tuning with LR above 5e-5 causes catastrophic forgetting."},
   {"front": "How do you deal with domain-specific text like medical or legal?", "back": "Domain-specific pre-trained models (BioBERT, LegalBERT) significantly outperform general models. If none exists, continue pre-training BERT on domain text before fine-tuning on the classification task."}
 ]'></div>
+

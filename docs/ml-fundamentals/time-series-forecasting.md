@@ -29,6 +29,7 @@ A time series is **stationary** if its statistical properties (mean, variance, a
 **Decomposition** splits a series into components:
 
 $$y_t = T_t + S_t + R_t$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to pull a messy sales curve apart into manageable pieces. An ice-cream shop's daily sales **yₜ** split into three layers: a slow upward drift **Tₜ** as the business grows, a repeating summer bump **Sₜ** from seasonality, and a random blip **Rₜ** like a one-off street fair. The additive form **yₜ = Tₜ + Sₜ + Rₜ** stacks those layers so you can model each separately and then recombine them into a forecast. Because each piece has its own pattern, the model doesn't have to learn everything at once.
@@ -58,6 +59,7 @@ graph TD
 **ARIMA(p, d, q)** combines three components:
 
 $$\underbrace{\Phi(B)}_{\text{AR}(p)} (1-B)^d y_t = \underbrace{\Theta(B)}_{\text{MA}(q)} \epsilon_t$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     ARIMA is really three fixes bolted together. The **AR(p)** part says today's value **yₜ** is a weighted mix of the last **p** days. The **I(d)** part differences the series **d** times to strip away trend, leaving it flat enough to model. The **MA(q)** part says today's surprise **εₜ** is blended with the last **q** surprises. Packing all three into **Φ(B)(1−B)ᵈyₜ = Θ(B)εₜ** lets one compact line capture both yesterday's echo and today's shock.
@@ -198,6 +200,7 @@ MAPE is undefined when the actual is zero, penalizes under-forecasting more than
 For quantile forecasts, pinball loss measures the cost of over- and under-prediction asymmetrically:
 
 $$\rho_\tau(u) = \begin{cases} \tau \cdot u & \text{if } u \geq 0 \\ (\tau - 1) \cdot u & \text{if } u < 0 \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The point is to punish under-forecasts harder than over-forecasts when overshooting is dangerous. If you forecast the 90th-percentile demand **τ=0.90**, an over-forecast **u ≥ 0** costs only **0.90 · u** — a small slap. An under-forecast **u < 0** costs **−0.10 · u**, ten times harsher, because missing peak demand is far costlier. This asymmetry in **ρτ(u)** lets you tune exactly how much the model should fear undershooting versus overshooting.
@@ -211,6 +214,7 @@ This loss function is used to train and evaluate models that output prediction i
 ARIMA combines autoregressive terms, differencing, and moving-average errors into a single expression:
 
 $$(1 - \phi_1 B - \ldots - \phi_p B^p)(1 - B)^d y_t = (1 + \theta_1 B + \ldots + \theta_q B^q)\epsilon_t$$
+<!-- eli5-skip: explained in prose above -->
 
 This expresses how past values and past errors combine to produce the current value in a stationary series.
 
@@ -219,6 +223,7 @@ This expresses how past values and past errors combine to produce the current va
 Mean Absolute Percentage Error measures forecast accuracy as a percentage:
 
 $$\text{MAPE} = \frac{100}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     MAPE just averages how wrong you were, as a percentage of the true value. Predict 90 umbrellas, sell 100 — that's a 10 % miss, **|yᵢ−ŷᵢ|/yᵢ** — and MAPE averages those across all days, times 100. It feels natural, but if the actual count **yᵢ** is zero the formula blows up, and it unfairly punishes under-forecasts more than equal over-forecasts. That's why MASE is usually the safer choice.
@@ -230,6 +235,7 @@ MAPE is intuitive — percentage error — but fails when actual values are near
 Pinball loss evaluates quantile forecasts asymmetrically — over- and under-prediction carry different costs depending on the quantile:
 
 $$\rho_\tau(u) = u(\tau - \mathbb{1}_{u < 0})$$
+<!-- eli5-skip: explained in prose above -->
 
 The cost differs depending on whether the prediction over- or under-shoots the actual value.
 
@@ -238,6 +244,7 @@ The cost differs depending on whether the prediction over- or under-shoots the a
 Mean Absolute Scaled Error compares your model's MAE against a naive forecast's MAE:
 
 $$\text{MASE} = \frac{\frac{1}{n}\sum|y_i - \hat{y}_i|}{\frac{1}{n-1}\sum_{i=2}^{n}|y_i - y_{i-1}|}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     MASE answers the only fair question: how good am I versus doing nothing clever? A naive forecast that just repeats yesterday would average an error of 5 umbrellas; your model averages 3. MASE is simply **3/5 = 0.6** — you're 40 % better than the baseline. Because the denominator **Σ|yᵢ−yᵢ₋₁|/(n−1)** captures the series' natural scale, a MASE of 0.6 means the same thing whether you're selling umbrellas or aeroplanes.
@@ -362,3 +369,4 @@ print(f"\nAverage: MAE={np.mean([r['MAE'] for r in results]):.2f}")
 - For a complete glossary of terms, see the [Glossary](../resources/glossary.md)
 
 <div class="flashcard-deck" data-deck-id="time-series-forecasting" data-cards='[{"front": "Why can you not use random cross-validation for time series?", "back": "Random cross-validation leaks future information into training because the model may be trained on future data and tested on past data. Temporal splits ensure training data always precedes test data."}, {"front": "What is the difference between MAPE and MASE, and when would you prefer MASE?", "back": "MAPE measures percentage error but is undefined for zero values. MASE divides by the naive forecast error, making it scale-free and comparable across series. Prefer MASE when zero values are present."}, {"front": "When would you choose gradient boosting over ARIMA for forecasting?", "back": "When you have multiple related series, exogenous features like price or weather, or complex nonlinear patterns. ARIMA is better for individual univariate series with limited data."}, {"front": "How do you properly backtest a forecasting model?", "back": "Use temporal splits with either expanding window or sliding window approaches. Train on data up to time t, test on the horizon, and always compare against naive baselines."}, {"front": "What are foundation models for time series and when would you use them?", "back": "Models like TimesFM and Chronos are pretrained on large time series corpora for zero-shot forecasting. Use them for many short series where individual model training is impractical."}, {"front": "How do you handle intermittent demand with many zero values?", "back": "Standard methods fail because MAPE is undefined at zero. Use Croston method with separate models for demand size and interval, or gradient boosting with Poisson or negative binomial loss."}]'></div>
+

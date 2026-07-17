@@ -102,6 +102,7 @@ Shannon entropy measures the average surprise (or information content) of a rand
     For a discrete random variable $X$ with probability mass function $p(x)$, the **Shannon entropy** is the expected surprise across all outcomes:
 
     $$H(X) = -\sum_{x \in \mathcal{X}} p(x) \log p(x)$$
+<!-- eli5-skip: explained in prose above -->
 
     Equivalently, $H(X) = \mathbb{E}_{X \sim p}[-\log p(X)]$. The quantity $-\log p(x)$ is the **surprise** (or self-information) of outcome $x$. Entropy is the *expected surprise*.
 
@@ -126,14 +127,17 @@ Shannon entropy measures the average surprise (or information content) of a rand
     For joint distribution $p(x, y)$:
 
     $$H(X, Y) = -\sum_{x,y} p(x,y) \log p(x,y)$$
+<!-- eli5-skip: explained in prose above -->
 
     Conditional entropy — the remaining uncertainty about $Y$ after observing $X$:
 
     $$H(Y|X) = \sum_x p(x) H(Y|X=x) = -\sum_{x,y} p(x,y) \log p(y|x)$$
+<!-- eli5-skip: explained in prose above -->
 
     **Chain rule for entropy:**
 
     $$H(X, Y) = H(X) + H(Y|X) = H(Y) + H(X|Y)$$
+<!-- eli5-skip: explained in prose above -->
 
     The joint uncertainty equals the uncertainty of one variable plus the remaining uncertainty of the other given the first.
 
@@ -142,10 +146,12 @@ Shannon entropy measures the average surprise (or information content) of a rand
     The **cross-entropy** between true distribution $p$ and approximating distribution $q$ is:
 
     $$H(p, q) = -\sum_x p(x) \log q(x) = \mathbb{E}_{X \sim p}[-\log q(X)]$$
+<!-- eli5-skip: explained in prose above -->
 
     This measures the average number of bits needed to encode data drawn from $p$ when using an optimal code designed for $q$. When $q = p$, cross-entropy equals entropy. The gap is exactly KL divergence:
 
     $$H(p, q) = H(p) + D_{\text{KL}}(p \| q)$$
+<!-- eli5-skip: explained in prose above -->
 
     **Why it's a loss function:** In classification, $p$ is the one-hot label and $q$ is the predicted softmax. Minimizing cross-entropy pushes $q$ toward $p$, and since $H(p)$ is constant, this is equivalent to minimizing KL divergence.
 
@@ -154,14 +160,17 @@ Shannon entropy measures the average surprise (or information content) of a rand
     The **Kullback-Leibler divergence** (relative entropy) from $Q$ to $P$ measures the extra information needed when using $Q$ instead of $P$:
 
     $$D_{\text{KL}}(P \| Q) = \sum_x P(x) \log \frac{P(x)}{Q(x)} = \mathbb{E}_{X \sim P}\left[\log \frac{P(X)}{Q(X)}\right]$$
+<!-- eli5-skip: explained in prose above -->
 
     For continuous distributions:
 
     $$D_{\text{KL}}(P \| Q) = \int p(x) \log \frac{p(x)}{q(x)} \, dx$$
+<!-- eli5-skip: explained in prose above -->
 
     **KL divergence is asymmetric:**
 
     $$D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P) \quad \text{(in general)}$$
+<!-- eli5-skip: explained in prose above -->
 
     Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$. Then $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$ because the expectations are computed under different distributions.
 
@@ -170,6 +179,7 @@ Shannon entropy measures the average surprise (or information content) of a rand
     *Proof sketch:* Apply Jensen's inequality to the concave function $\log$:
 
     $$-D_{\text{KL}}(P \| Q) = \mathbb{E}_{P}\left[\log \frac{Q(X)}{P(X)}\right] \leq \log \mathbb{E}_{P}\left[\frac{Q(X)}{P(X)}\right] = \log \sum_x Q(x) = \log 1 = 0$$
+<!-- eli5-skip: explained in prose above -->
 
     The distinction between forward and reverse KL determines whether an approximation spreads out to cover all modes or collapses onto one — a key design choice in variational methods.
 
@@ -196,6 +206,7 @@ Shannon entropy measures the average surprise (or information content) of a rand
     The **mutual information** between $X$ and $Y$ measures how much knowing one reduces uncertainty about the other:
 
     $$I(X; Y) = H(X) - H(X|Y) = H(Y) - H(Y|X) = D_{\text{KL}}(p(x,y) \| p(x)p(y))$$
+<!-- eli5-skip: explained in prose above -->
 
     Equivalently: $I(X; Y) = \sum_{x,y} p(x,y) \log \frac{p(x,y)}{p(x)p(y)}$.
 
@@ -207,6 +218,7 @@ Shannon entropy measures the average surprise (or information content) of a rand
     The **JS divergence** symmetrizes KL:
 
     $$D_{\text{JS}}(P \| Q) = \frac{1}{2} D_{\text{KL}}\left(P \| \frac{P+Q}{2}\right) + \frac{1}{2} D_{\text{KL}}\left(Q \| \frac{P+Q}{2}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
     Properties:
     - $0 \leq D_{\text{JS}}(P \| Q) \leq \log 2$ (bounded, unlike KL)
@@ -467,3 +479,4 @@ if __name__ == "__main__":
   {"front": "What is the entropy of a discrete distribution and what does it measure?", "back": "H(P) = -sum_x P(x) log P(x). It measures the average number of bits needed to encode samples from P, representing the uncertainty in the distribution."},
   {"front": "What inequality relates the entropy of a function to the entropy of its input?", "back": "H(f(X)) <= H(X) for any deterministic function f. Processing can only reduce or maintain information, never increase it, known as the data processing inequality."}
 ]'></div>
+

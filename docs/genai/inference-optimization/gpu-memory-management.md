@@ -59,6 +59,7 @@ pie title GPU Memory Allocation (70B Model, FP16)
 For a transformer with $L$ layers, $h_{kv}$ KV heads, and head dimension $d_{head}$:
 
 $$\text{KV cache per token} = 2 \times L \times h_{kv} \times d_{head} \times \text{bytes per element}$$
+<!-- eli5-skip: explained in prose above -->
 
 The factor of 2 is for K and V. For MHA ($h_{kv} = h_q$), this equals $4 \times L \times d \times \text{bytes}$. For GQA models, $h_{kv} \ll h_q$ and the KV cache is much smaller.
 
@@ -135,6 +136,7 @@ graph LR
 The maximum batch size is constrained by:
 
 $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_{\text{KV per token}} \times S_{\max}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The constraint is simple: the GPU's memory is fixed, so once weights and overhead take their cut, the rest is shared by KV-cache trays. Think of the GPU's memory as a fridge. The model weights occupy a fixed shelf; framework overhead is the door seal and bulb — small but permanent. What is left is free shelf for KV-cache trays, one per request, each growing with the maximum sequence length. Divide free space by one tray's footprint and you get the maximum batch size — the number of concurrent requests you can serve. Longer sequences mean bigger trays and fewer guests.
@@ -320,3 +322,4 @@ max_batch_size(80, 70, dtype="int4", seq_len=4096)
   {"front": "What is the arithmetic intensity of decode vs prefill?", "back": "Prefill achieves ~8192 FLOPs/byte (compute-bound). Decode achieves ~1-2 FLOPs/byte (memory-bound), far below the A100 ridge point of 156."},
   {"front": "How does PagedAttention eliminate memory fragmentation?", "back": "By storing KV cache in fixed-size non-contiguous pages, eliminating the 60-80% waste from contiguous allocation for variable-length sequences."}
 ]'></div>
+

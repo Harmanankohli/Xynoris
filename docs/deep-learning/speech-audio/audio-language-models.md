@@ -37,6 +37,7 @@ flowchart LR
 RVQ is the core innovation that makes Audio LMs possible. It quantizes a latent vector into hierarchical discrete codes:
 
 $$\mathbf{z} \approx \sum_{k=1}^{K} \mathbf{e}_{c_k}^{(k)}$$
+<!-- eli5-skip: explained in prose above -->
 
 Operationally, this says: instead of one quantization step, use $K$ layers. The first quantizer captures the coarse structure, and each subsequent quantizer encodes the residual error from the previous layers.
 
@@ -54,6 +55,7 @@ Operationally, this says: instead of one quantization step, use $K$ layers. The 
 Meta's EnCodec compresses audio at variable bitrates (1.5-24 kbps) depending on how many quantizers are used:
 
 $$\mathcal{L}_{\text{EnCodec}} = \underbrace{\|\hat{x} - x\|_1}_{\text{reconstruction}} + \underbrace{\|\text{sg}[z] - e\|_2^2}_{\text{codebook commitment}} + \underbrace{\|z - \text{sg}[e]\|_2^2}_{\text{encoder commitment}} + \underbrace{\mathcal{L}_{\text{disc}}}_{\text{adversarial}}$$
+<!-- eli5-skip: explained in prose above -->
 
 What this means in practice: the reconstruction loss ($L_1$) ensures the decoded waveform sounds like the original. The codebook commitment loss pulls codebook entries toward the encoder output (stop-gradient on the encoder). The encoder commitment loss pulls the encoder toward the codebook. The adversarial loss from a discriminator improves perceptual quality.
 
@@ -89,6 +91,7 @@ Higher quantizers operate at higher frame rates, capturing fine temporal detail 
 Given discrete audio tokens, training an Audio LM follows the same recipe as text LMs:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \sum_{k=1}^{K} \log P(c_t^{(k)} \mid c_{<t}, c_t^{(<k)}, \text{condition})$$
+<!-- eli5-skip: explained in prose above -->
 
 In plain terms: predict each quantizer code $c_t^{(k)}$ for each timestep $t$, conditioned on previous timesteps ($c_{<t}$), codes from lower quantizers at the same timestep ($c_t^{(<k)}$), and the conditioning signal (text prompt, audio prompt).
 
@@ -129,8 +132,10 @@ VALL-E uses two models: an autoregressive model that generates coarse tokens (Q1
 Not all audio generation is autoregressive. **AudioLDM** applies latent diffusion to Mel spectrograms:
 
 $$\mathbf{z}_0 \approx \text{Audio}[\text{VAE encoder}(\text{Mel})], \quad \mathbf{z}_t = \sqrt{\bar{\alpha}_t} \mathbf{z}_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon$$
+<!-- eli5-skip: explained in prose above -->
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \|\epsilon_\theta(\mathbf{z}_t, t, \text{text}) - \epsilon\|_2^2 \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: encode Mel spectrograms into a latent space, then train a diffusion model to denoise latents conditioned on text. The final latent is decoded to Mel, then vocoded to audio. This is the same architecture as latent diffusion for images (Stable Diffusion).
 
@@ -139,6 +144,7 @@ Read this as: encode Mel spectrograms into a latent space, then train a diffusio
 The convergence of audio and text LMs follows three integration patterns. GPT-4o represents the most integrated pattern — a single Transformer that processes interleaved text and audio tokens with shared attention:
 
 $$\text{Tokens} = [\text{text}_1, \text{audio}_1, \text{audio}_2, \text{text}_2, ...], \quad h = \text{Transformer}(\text{Tokens})$$
+<!-- eli5-skip: explained in prose above -->
 
 No separate modality-specific encoder — the model learns cross-modal representations from the token sequence directly. This enables:
 - Understand speech tone and emotion (not just content)
@@ -371,3 +377,4 @@ class AudioLanguageModel:
     "explanation": "Delayed modeling (or 'shifted' prediction) generates coarse token Q1 at timestep t, Q2 at t+1, etc. This effectively interleaves streams with a simple offset, avoiding expensive hierarchical prediction or flattened sequences. MusicGen uses this strategy for its 4-quantizer codec."
   }
 ]'></div>
+

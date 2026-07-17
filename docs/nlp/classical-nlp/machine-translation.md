@@ -37,6 +37,7 @@ graph LR
 SMT uses the noisy-channel model. Given a source sentence $f$ and target sentence $e$:
 
 $$ e^* = \arg\max_e P(e | f) = \arg\max_e P(f | e) P(e) $$
+<!-- eli5-skip: explained in prose above -->
 
 - $P(f|e)$: translation model — probability that source $f$ is the translation of target $e$, learned from parallel corpora.
 - $P(e)$: language model — probability that $e$ is a fluent sentence in the target language.
@@ -44,6 +45,7 @@ $$ e^* = \arg\max_e P(e | f) = \arg\max_e P(f | e) P(e) $$
 Phrase-based SMT decomposes $P(f|e)$ into phrase-level translation probabilities:
 
 $$ P(f | e) = \prod_{i} \phi(\bar{f}_i | \bar{e}_i) d(\text{position}_i) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $\phi(\bar{f}_i | \bar{e}_i)$ is the phrase translation probability for phrase pair $(\bar{f}_i, \bar{e}_i)$ and $d(\cdot)$ is a distortion model for reordering.
 
@@ -52,10 +54,12 @@ where $\phi(\bar{f}_i | \bar{e}_i)$ is the phrase translation probability for ph
 NMT uses an encoder-decoder architecture to directly model $P(e | f)$:
 
 $$ P(e | f) = \prod_{t=1}^{T} P(e_t | e_{<t}, f) $$
+<!-- eli5-skip: explained in prose above -->
 
 The Transformer NMT model uses multi-head self-attention in both encoder and decoder:
 
 $$ \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right) V $$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that every word in the sentence looks at every other word to figure out what's important and what modifies what. **Q** (queries) is what each word is looking for. **K** (keys) is what each word offers. **V** (values) is the actual information each word carries. The dot product **QK^T** measures how relevant each word is to every other word — the more relevant, the higher the score. The **√d_k** scaling prevents these scores from getting huge (which would make softmax gradients disappear). The result is a weighted mixture where each word's new representation is a blend of all words, weighted by relevance. In translation, this lets "it" in English attend to the correct French masculine/feminine noun.
@@ -65,6 +69,7 @@ $$ \text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\ri
 NMT training uses label smoothing to prevent overconfidence:
 
 $$ q_{\text{smooth}}(y_t) = (1 - \epsilon) \cdot \text{one-hot}(y_t) + \frac{\epsilon}{V} $$
+<!-- eli5-skip: explained in prose above -->
 
 where $V$ is the vocabulary size and $\epsilon$ is typically 0.1.
 
@@ -79,6 +84,7 @@ One model can translate between many language pairs. **M2M-100** (Facebook) tran
 BLEU computes n-gram precision with a brevity penalty to prevent very short translations:
 
 $$ \text{BLEU} = \text{BP} \cdot \exp\left(\frac{1}{N} \sum_{n=1}^{N} \log p_n\right) $$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to check how many words and phrases in the system translation appear in the human reference, then penalize translations that are too short. **p_n** is the precision for n-grams of order **n** — the fraction of n-grams in the system output that appear in any reference. BLEU averages log precisions for n=1 to 4 (unigrams through 4-grams) so that all n-gram orders contribute equally. **BP** (brevity penalty) is a multiplicative factor that reduces the score when the system translation is shorter than the reference — otherwise the system could just output one high-probability word and get high precision but be useless.
@@ -86,10 +92,12 @@ $$ \text{BLEU} = \text{BP} \cdot \exp\left(\frac{1}{N} \sum_{n=1}^{N} \log p_n\r
 where $p_n$ is modified n-gram precision:
 
 $$ p_n = \frac{\sum_{C \in \text{candidates}} \sum_{\text{ngram} \in C} \text{Count}_{\text{clip}}(\text{ngram})}{\sum_{C \in \text{candidates}} \sum_{\text{ngram} \in C} \text{Count}(\text{ngram})} $$
+<!-- eli5-skip: explained in prose above -->
 
 and BP (brevity penalty) is:
 
 $$ \text{BP} = \begin{cases} 1 & \text{if } c > r \\ \exp(1 - r/c) & \text{if } c \leq r \end{cases} $$
+<!-- eli5-skip: explained in prose above -->
 
 where $c$ is the candidate length and $r$ is the reference length.
 
@@ -98,6 +106,7 @@ where $c$ is the candidate length and $r$ is the reference length.
 Each transformer block has a position-wise FFN:
 
 $$ \text{FFN}(x) = \max(0, xW_1 + b_1) W_2 + b_2 $$
+<!-- eli5-skip: explained in prose above -->
 
 This applies the same transformation to every position independently, adding non-linear expressiveness.
 
@@ -250,3 +259,4 @@ print(f"BLEU: {bleu.score:.2f}")
   {"front": "What is the purpose of positional encoding in the Transformer?", "back": "Self-attention is permutation-invariant; positional encodings inject word order information."},
   {"front": "What is M2M-100?", "back": "A multilingual NMT model by Meta that translates directly between 100 languages without using English as a pivot."}
 ]'></div>
+

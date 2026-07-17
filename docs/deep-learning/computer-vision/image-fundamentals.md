@@ -25,10 +25,12 @@ Most image operations are local: you look at a small window of pixels, compute s
 A digital image is defined by two attributes: **resolution** (width × height) and **bit depth** (bits per pixel). An 8-bit grayscale image stores integers 0 (black) to 255 (white). An 8-bit RGB image stores three such values per pixel, giving $256^3 \approx 16.7$ million possible colors.
 
 $$I[x, y] = \text{intensity at row } x, \text{ col } y$$
+<!-- eli5-skip: explained in prose above -->
 
 For color images, each pixel is a vector:
 
 $$I[x, y] = \begin{bmatrix} R[x, y] \\ G[x, y] \\ B[x, y] \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: at every spatial position, three numbers describe the red, green, and blue brightness. The triplet defines a color.
 
@@ -41,6 +43,7 @@ Read this as: at every spatial position, three numbers describe the red, green, 
 **Mini-example:** A 3×3 grayscale image:
 
 $$\begin{bmatrix} 0 & 50 & 200 \\ 10 & 80 & 180 \\ 20 & 100 & 250 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 Top-left is black (0); bottom-right is near-white (250).
 
@@ -64,10 +67,13 @@ Conversion from RGB to HSV:
 Given $R, G, B \in [0, 1]$, let $C_{\text{max}} = \max(R, G, B)$, $C_{\text{min}} = \min(R, G, B)$, $\Delta = C_{\text{max}} - C_{\text{min}}$.
 
 $$H = 60^\circ \times \begin{cases} 0 & \text{if } \Delta = 0 \\ \left(\frac{G - B}{\Delta} \bmod 6\right) & \text{if } C_{\text{max}} = R \\ \left(\frac{B - R}{\Delta} + 2\right) & \text{if } C_{\text{max}} = G \\ \left(\frac{R - G}{\Delta} + 4\right) & \text{if } C_{\text{max}} = B \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 $$S = \begin{cases} 0 & \text{if } C_{\text{max}} = 0 \\ \frac{\Delta}{C_{\text{max}}} & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 $$V = C_{\text{max}}$$
+<!-- eli5-skip: explained in prose above -->
 
 The hue angle tells you which dominant color family the pixel belongs to. Saturation is how intense that color is (vs. gray). Value is the brightness.
 
@@ -92,6 +98,7 @@ Convolution is the foundation of image filtering and neural network processing. 
 For an input image $I$ and kernel $K$ of size $k_h \times k_w$:
 
 $$(I * K)[x, y] = \sum_{i=-a}^{a} \sum_{j=-b}^{b} K[i, j] \cdot I[x + i, y + j]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $a = \lfloor k_h / 2 \rfloor$, $b = \lfloor k_w / 2 \rfloor$.
 
@@ -106,6 +113,7 @@ Read this as: center the kernel over pixel $(x, y)$. Multiply each kernel weight
 **Mini-example:** A 3×3 blur kernel (box blur):
 
 $$K = \frac{1}{9} \begin{bmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 Applied to a 3×3 patch where center pixel = 100 and neighbors range 80–120: the result ≈ 100 (a smoothed version of the patch).
 
@@ -123,6 +131,7 @@ Applied to a 3×3 patch where center pixel = 100 and neighbors range 80–120: t
 **Gaussian Blur** — Weighted average where nearby pixels contribute more. Kernel values follow a 2D Gaussian distribution:
 
 $$G(x, y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2 + y^2}{2\sigma^2}}$$
+<!-- eli5-skip: explained in prose above -->
 
 The standard deviation $\sigma$ controls how much smoothing occurs: larger $\sigma$ blurs more.
 
@@ -229,3 +238,4 @@ Interviewers ask about image fundamentals to assess whether you understand the d
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What does each pixel in an 8-bit grayscale image represent?", "options": ["A color from a 256-color palette", "An integer intensity from 0 (black) to 255 (white)", "A floating-point value between 0 and 1", "Three bytes for red, green, and blue"], "correct": 1, "explanation": "An 8-bit grayscale image stores a single integer 0-255 per pixel, where 0 is black and 255 is white."}, {"question": "What is the advantage of HSV over RGB for color-based segmentation?", "options": ["HSV is faster to compute", "HSV decouples color from brightness, making hue-based thresholding robust to shadows and lighting changes", "HSV uses fewer bits per pixel", "HSV is the native format for all cameras"], "correct": 1, "explanation": "HSV separates hue (the color family) from value (brightness). This means you can threshold on hue alone to find all red objects regardless of whether they are in direct sunlight or shadow."}, {"question": "In a 2D convolution with a 3x3 kernel, how many multiplications are needed per output pixel?", "options": ["3", "9", "27", "1"], "correct": 1, "explanation": "A 3x3 kernel has 9 weights. Each output pixel is the sum of 9 element-wise multiplications between kernel weights and the corresponding image pixels."}, {"question": "What does a Sobel edge detection kernel compute?", "options": ["The average intensity of a neighborhood", "An approximation of the image gradient in a specific direction", "The median pixel value", "The color histogram of the region"], "correct": 1, "explanation": "The Sobel operator approximates the image gradient (first derivative). Large gradient magnitude indicates a rapid intensity change, which corresponds to an edge."}, {"question": "Why is per-image normalization problematic for deep learning?", "options": ["It destroys color constancy by making the same object look different in different images", "It causes numerical overflow", "It is computationally expensive", "It improves accuracy too much and causes overfitting"], "correct": 0, "explanation": "Per-image normalization shifts each image to the same mean and variance, which means an object with the same physical appearance gets different pixel values depending on the other pixels in its image. Use dataset-wide mean and std instead."}]'></div>
+

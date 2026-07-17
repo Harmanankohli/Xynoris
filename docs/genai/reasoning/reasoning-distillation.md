@@ -68,6 +68,7 @@ graph TD
 Fine-tune the student model on the filtered traces:
 
 $$\mathcal{L}_{\text{SFT}} = -\sum_{(x, y) \in \mathcal{D}} \sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $y$ includes the full chain-of-thought reasoning, not just the final answer.
 
@@ -130,6 +131,7 @@ This is the DeepSeek-R1-Distill recipe: SFT on teacher traces, then optional RL 
 In classic knowledge distillation (Hinton et al., 2015), the student learns from the teacher's **soft output probabilities**:
 
 $$\mathcal{L}_{\text{KD}} = \alpha \, \mathcal{L}_{\text{CE}}(y, \hat{y}_{\text{student}}) + (1 - \alpha) \, T^2 \, D_{\text{KL}}(p_{\text{teacher}}^{(T)} \| p_{\text{student}}^{(T)})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $T$ is a temperature that softens the distributions.
 
@@ -364,3 +366,4 @@ def distill_reasoning(
 ??? question "5. What are the key quality filters for teacher traces?"
     (1) Correctness: only keep traces where the final answer is verified correct. (2) Length: remove too-short (insufficient reasoning) and too-long (padded) traces. (3) Diversity: cover different reasoning approaches. (4) Difficulty: span the full difficulty range. (5) Deduplication: remove near-duplicates to prevent overfitting.
 <div class="flashcard-deck" data-deck-id="reasoning-distillation" data-cards='[{"front": "What is reasoning distillation and how does it work?", "back": "Generating chain-of-thought reasoning traces from a large teacher model (e.g., R1-671B), filtering for correctness, and SFT fine-tuning a smaller student model on these traces. The student learns reasoning patterns without RL exploration."}, {"front": "Why does distillation often outperform direct RL on small models?", "back": "Small models lack capacity to explore complex reasoning strategies via RL. Distillation provides a strong prior with proven reasoning patterns, like learning chess from a grandmaster annotated games rather than random play."}, {"front": "How does reasoning distillation differ from classic knowledge distillation?", "back": "Classic KD uses soft logits from the teacher and requires the teacher at training time. Reasoning distillation uses full text traces and only needs the teacher generated text once, making it much cheaper."}, {"front": "What is the hybrid approach combining distillation and RL?", "back": "First distill via SFT on teacher traces for a strong starting point, then refine with GRPO on verifiable rewards to potentially exceed the teacher on specific domains."}, {"front": "How do you curate high-quality traces for distillation?", "back": "Rejection sampling to keep only correct traces, length filtering to remove too-short and too-long traces, diversity sampling for varied reasoning approaches, difficulty stratification, and deduplication."}, {"front": "When does distillation fail and direct RL is preferred?", "back": "When no good teacher exists for your domain, when you need to exceed the teacher capabilities, when the student is large enough (32B+) for direct RL, or when you have domain-specific verifiable rewards."}]'></div>
+

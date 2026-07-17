@@ -126,6 +126,7 @@ This means the marginal cost of verifying $k$ tokens is roughly the same as gene
 The effective speedup of speculative decoding depends on the acceptance rate $\alpha$ (probability that a draft token is accepted):
 
 $$\text{Speedup} \approx \frac{k \cdot \alpha + 1}{1 + c \cdot k}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is that a cheap model drafts several tokens, and one expensive check either accepts them all or corrects the first mistake. Picture a relay where the draft runner sprints ahead several steps carrying the baton, and the expensive anchor runner verifies each hand-off. If the drafts are good (high acceptance rate), most hand-offs pass and you win big; if they stumble (low acceptance rate), the anchor spends more time fixing than running. The small cost of running the draft runner — negligible next to the anchor's, but not zero — is why the speedup isn't unlimited.
@@ -162,6 +163,7 @@ In practice, serving frameworks like vLLM implement speculative decoding at the 
 
 **Acceptance probability**:
 $$P(\text{accept } x_i) = \min\left(1, \frac{p(x_i \mid x_{<i})}{q(x_i \mid x_{<i})}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A junior typist (**draft model**) rushes through a sentence and hands it to a senior editor (**target model**). The editor compares each word to what they would have written. If the junior's word is the same, it stays. If it is different, the editor **rejects** it and writes their own. The acceptance probability says: the more the junior's guess matches the editor's, the more words you keep — and the fewer times the editor has to type from scratch.
@@ -172,6 +174,7 @@ $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x'} \max(0, p(x') - q(x'))}$$
 
 **Expected accepted tokens per round**:
 $$\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{k+1}}{1 - \alpha}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Flip a biased coin that lands heads with some probability (the acceptance rate). How many heads do you expect before the first tail in a fixed number of flips? That is exactly what this formula answers. A higher acceptance rate means more accepted tokens before a rejection, so each speculative round produces more output — the sweet spot of speculative decoding.
@@ -344,3 +347,4 @@ for alpha in [0.5, 0.6, 0.7, 0.8, 0.9]:
   {"front": "What is the ideal acceptance rate for speculative decoding?", "back": "Acceptance rate should exceed 70% for effective speedup. Below that, the draft model is a poor match for the target and speedup diminishes."},
   {"front": "How does speculative decoding interact with the KV cache?", "back": "The draft and target models typically share the same KV cache structure. The draft&#39;s proposed tokens are verified by the target, and the KV cache is updated with the final accepted tokens."}
 ]'></div>
+

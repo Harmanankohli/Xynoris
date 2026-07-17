@@ -41,12 +41,14 @@ Designed to preserve variance through sigmoid and tanh activations.
 
 **Uniform variant:**
 $$W \sim \mathcal{U}\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}, \; \sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **n_in** is the number of inputs to this layer (fan-in) and **n_out** is the number of outputs (fan-out). **W** is sampled uniformly at random from the range **[−limit, +limit]** where **limit = √(6 / (n_in + n_out))**. The idea: the bigger the layer (more connections), the smaller each individual weight should be, so the variance of the output stays close to the variance of the input. Using both **n_in** and **n_out** balances the signal in both the forward pass and the backward pass.
 
 **Normal variant:**
 $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}} + n_{\text{out}}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Same goal, different shape: weights are drawn from a normal (bell-curve) distribution centered at 0 with variance **2 / (n_in + n_out)**. Larger layers get smaller variance so activations don't explode. The 2 in the numerator comes from the math of variance preservation through symmetric activations like sigmoid and tanh. In practice, the uniform and normal variants perform similarly — PyTorch's `xavier_uniform_` and `xavier_normal_` implement these directly.
@@ -61,6 +63,7 @@ Designed specifically for ReLU and its variants. Accounts for the fact that ReLU
 
 **Normal variant:**
 $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     ReLU kills roughly half its inputs (the negative ones), which halves the variance of the layer's output. He initialization compensates by doubling the variance target: **2 / n_in** instead of Xavier's **2 / (n_in + n_out)**. Only **n_in** (fan-in) appears because the forward-pass variance depends on how many inputs each neuron receives, not how many outputs it produces. The result: activations stay at a usable scale — not shrinking to zero, not exploding — even in 50+ layer ReLU networks.
@@ -72,6 +75,7 @@ $$W \sim \mathcal{N}\left(0, \frac{2}{n_{\text{in}}}\right)$$
 For Leaky ReLU with negative slope $a$:
 
 $$\text{Var}(w) = \frac{2}{(1 + a^2) \cdot n_{\text{in}}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **a** is the negative slope of Leaky ReLU (typically 0.01). Standard He uses **2 / n_in** because ReLU kills exactly half the activations (slope = 0 on the negative side). Leaky ReLU keeps a fraction **a** of the signal on the negative side, so it doesn't kill quite half — the effective fraction killed is **(1 − a²) / 2** less. The denominator **(1 + a²) · n_in** adjusts for this: when **a = 0**, it collapses to **2 / n_in** (standard He); when **a = 0.01**, the adjustment is tiny (≈ 2.0001 / n_in).
@@ -417,3 +421,4 @@ Initializes weight matrices as orthogonal (or semi-orthogonal) matrices. Preserv
   {"front": "Why should biases generally be initialized to zero?", "back": "Biases are additive terms that do not affect variance propagation. Symmetry breaking comes from random weight matrices, so zero-initialized biases are safe and standard."},
   {"front": "What symptom would you expect from a 50-layer sigmoid network initialized with N(0, 0.01^2) weights?", "back": "Activations in deep layers shrink toward zero because each small random matrix multiplication reduces variance, causing vanishing gradients that stall training."}
 ]'></div>
+

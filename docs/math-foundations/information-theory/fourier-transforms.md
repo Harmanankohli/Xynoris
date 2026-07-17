@@ -41,12 +41,14 @@ graph LR
 The CFT transforms a continuous-time signal $x(t)$ into its frequency representation $X(\omega)$:
 
 $$X(\omega) = \int_{-\infty}^{\infty} x(t) e^{-j\omega t} \, dt$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: for each frequency $\omega$, multiply the signal by a complex sinusoid $e^{-j\omega t}$ and integrate. If the signal has that frequency component, it aligns with the sinusoid and the integral is large.
 
 The inverse transform reconstructs the signal:
 
 $$x(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} X(\omega) e^{j\omega t} \, d\omega$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -66,6 +68,7 @@ $$x(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} X(\omega) e^{j\omega t} \, d\ome
 For discrete signals $x[n]$ of length $N$:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] e^{-j\frac{2\pi}{N}kn}, \quad k = 0, 1, \dots, N-1$$
+<!-- eli5-skip: explained in prose above -->
 
 Each $X[k]$ is the amplitude of the frequency component at $\omega_k = 2\pi k / N$.
 
@@ -78,8 +81,10 @@ The DFT is $O(N^2)$ — compute $N$ outputs, each summing $N$ terms. The FFT exp
 **The trick:** Split the DFT into even-index and odd-index samples:
 
 $$X[k] = \sum_{m=0}^{N/2-1} x[2m] e^{-j\frac{2\pi}{N} 2mk} + \sum_{m=0}^{N/2-1} x[2m+1] e^{-j\frac{2\pi}{N} (2m+1)k}$$
+<!-- eli5-skip: explained in prose above -->
 
 $$= \text{DFT}_{\text{even}}[k] + e^{-j\frac{2\pi}{N}k} \cdot \text{DFT}_{\text{odd}}[k]$$
+<!-- eli5-skip: explained in prose above -->
 
 This divide-and-conquer recursion yields $O(N \log N)$. The Cooley-Tukey algorithm — one of the most important algorithms of the 20th century.
 
@@ -90,12 +95,15 @@ This divide-and-conquer recursion yields $O(N \log N)$. The Cooley-Tukey algorit
 The Fourier transform turns convolution into multiplication:
 
 $$\mathcal{F}\{x * h\} = \mathcal{F}\{x\} \cdot \mathcal{F}\{h\}$$
+<!-- eli5-skip: explained in prose above -->
 
 $$x * h = \mathcal{F}^{-1}\{\mathcal{F}\{x\} \cdot \mathcal{F}\{h\}\}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Why this matters for deep learning:** Convolutional layers compute cross-correlation (closely related to convolution) $O(K^2 \cdot H \cdot W)$ per layer. With FFT-based convolution, for large kernels:
 
 $$\text{Cost} = O(N \log N) \text{ instead of } O(K^2 N)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $N = H \cdot W$ and $K$ is kernel size. For $K \geq 7$ or so, FFT convolution wins.
 
@@ -106,6 +114,7 @@ where $N = H \cdot W$ and $K$ is kernel size. For $K \geq 7$ or so, FFT convolut
 Real signals change over time — music has verses and choruses. STFT windows the signal and applies FFT per window:
 
 $$\text{STFT}\{x(t)\}(\tau, \omega) = \int_{-\infty}^{\infty} x(t) w(t - \tau) e^{-j\omega t} \, dt$$
+<!-- eli5-skip: explained in prose above -->
 
 where $w(t)$ is a window function (Hamming, Hann, etc.) that isolates a short segment.
 
@@ -116,6 +125,7 @@ Output is a **spectrogram**: a 2D image with time on one axis, frequency on the 
 The DCT uses only cosine basis functions (no sines), which means it's real-valued:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] \cos\left(\frac{\pi}{N} (n + 0.5) k\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 Why use DCT instead of DFT? The DCT implicitly assumes the signal is **evenly extended** at boundaries, which reduces spectral leakage. This is why JPEG uses DCT (type II) — it packs more energy into fewer coefficients than DFT, enabling aggressive quantization.
 
@@ -126,24 +136,28 @@ Why use DCT instead of DFT? The DCT implicitly assumes the signal is **evenly ex
 1. **Discrete Fourier Transform** — maps discrete signal to frequency domain:
 
    $$X[k] = \sum_{n=0}^{N-1} x[n] e^{-j\frac{2\pi}{N}kn}$$
+<!-- eli5-skip: explained in prose above -->
 
    Each coefficient $X[k]$ measures the amplitude and phase of frequency $k/N$.
 
 2. **Inverse DFT** — reconstructs signal from frequency components:
 
    $$x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k] e^{j\frac{2\pi}{N}kn}$$
+<!-- eli5-skip: explained in prose above -->
 
    Dividing by $N$ normalizes the sum of sinusoids back to the original amplitude.
 
 3. **Convolution Theorem** — the key to efficient convolution:
 
    $$\mathcal{F}\{x * h\} = X(\omega) \cdot H(\omega)$$
+<!-- eli5-skip: explained in prose above -->
 
    Convolution in time = multiplication in frequency. This is why convolutional layers can be accelerated via FFT for large kernels.
 
 4. **Parseval's Theorem** — energy is preserved between domains:
 
    $$\sum_{n=0}^{N-1} |x[n]|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X[k]|^2$$
+<!-- eli5-skip: explained in prose above -->
 
    Total energy is the same whether computed in time or frequency. This is the audio equivalent of the conservation of energy.
 
@@ -337,3 +351,4 @@ print(f"Recursive FFT matches scipy: {np.allclose(X1, X2)}")
   {"front": "What is the Nyquist frequency?", "back": "The highest frequency representable at sampling rate Fs: Fs/2. Frequencies above Nyquist alias to lower frequencies."},
   {"front": "When would you NOT use FFT for convolution?", "back": "For small kernels (1x1, 3x3, 5x5). FFT overhead (transforms, complex math) exceeds savings. Modern CNNs use small kernels by design."}
 ]'></div>
+

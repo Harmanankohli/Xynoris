@@ -167,6 +167,7 @@ Domains like design, writing, or physical tasks lack most of these properties, w
 
 **Agent iteration model** (probability of success after $k$ attempts):
 $$P(	ext{success by step } k) = 1 - (1 - p)^k$$
+<!-- eli5-skip: explained in prose above -->
 
 where $p$ is the per-iteration success probability (depends on test feedback quality).
 
@@ -175,11 +176,13 @@ where $p$ is the per-iteration success probability (depends on test feedback qua
 
 **Token budget**:
 $$	ext{Cost} = \sum_{i=1}^{N} (c_{	ext{input}} \cdot n_{	ext{input},i} + c_{	ext{output}} \cdot n_{	ext{output},i})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $N$ is the number of LLM calls, and $n_{	ext{input}}, n_{	ext{output}}$ are token counts per call.
 
 **Context utilization**:
 $$	ext{Utilization} = rac{	ext{relevant tokens in context}}{	ext{total tokens in context}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Higher utilization → better decisions per token → fewer iterations needed.
 
@@ -383,3 +386,4 @@ def verify_agent_solution(workspace: str, test_file: str) -> dict:
 ## Flashcard Deck
 
 <div class="flashcard-deck" data-deck-id="coding-agents" data-cards='[{"front": "What are the four design elements that make coding agents work?", "back": "Harness design (what tools the agent gets), repo context strategies (understanding a large codebase efficiently), verification loops (edit-test-iterate), and safety sandboxing for code execution."}, {"front": "Why are coding agents more reliable than agents in other domains?", "back": "Code is verifiable with tests providing binary pass-fail feedback, reversible with git, structured with ASTs and linters, and sandboxable in isolated containers. These properties create a tight feedback loop that other domains lack."}, {"front": "What is the edit-test-iterate loop?", "back": "The agent edits code, runs the test suite, analyzes failures, and edits again. This loop converges because tests provide automatic deterministic feedback without human judgment, and the agent does not need to get it right the first time."}, {"front": "What are the main limitations of SWE-bench?", "back": "Python-only, pre-filtered issues with clear reproduction steps that are easier than real debugging, potential test leakage from pretraining data, no design or architecture tasks, and single-issue scope that does not test long-term codebase understanding."}, {"front": "What is context utilization?", "back": "The fraction of context tokens that are actually relevant to the task. Higher utilization means better decisions per token and fewer iterations needed. An agent that reads too much wastes tokens; too little makes wrong assumptions."}, {"front": "How do you handle repo context for large codebases?", "back": "Start from the error message or test failure, search for relevant code using grep, read relevant files fully rather than compressing, and if the issue spans multiple files, read each one. Be lazy about what to read but thorough when you do read."}, {"front": "When would you give a coding agent full autonomy?", "back": "For low-risk tasks with good test coverage: type annotations, lint fixes, boilerplate, and dependency updates. Never for database migrations, security-sensitive code, infrastructure changes, or code without tests."}, {"front": "What is the verification layer hierarchy?", "back": "Lint catches style and simple bugs in seconds. Type check catches type errors in seconds. Unit tests catch logic errors in minutes. Integration tests catch system-level bugs and take the longest."}, {"front": "How do tool descriptions affect agent performance?", "back": "Specific descriptions with examples dramatically improve tool use reliability over vague descriptions. Replace edit a file with replace the first occurrence of old_string with new_string in the file at path."}, {"front": "How does sandboxing protect against code execution risks?", "back": "Run code in Docker containers with no network access, memory limits, read-only filesystem, and strict timeout. For higher security, use gVisor or Firecracker micro-VMs. Log every execution attempt."}]'></div>
+

@@ -52,6 +52,7 @@ $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_
 <!-- eli5-skip: notation restatement -->
 
 $$P_{\text{new}} = \text{diag}(l_{\text{old}} / l_{\text{new}})^{-1} P_{\text{old}} + \text{diag}(l_{\text{tile}} / l_{\text{new}})^{-1} P_{\text{tile}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $m$ is the running max and $l$ is the running sum of exponentials. This guarantees numerical stability and exact (up to floating-point) results.
 
@@ -125,6 +126,7 @@ Full attention is $O(N^2)$. Sparse patterns reduce this by only computing a subs
 Each token attends to a fixed window of $w$ neighbors:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w]}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is to cap how far each word looks back, trading a little context for a huge speedup. Imagine reading a very long sentence but only ever glancing at the five words to your left and five to your right, skipping everything else. That is sliding window attention: each query attends only to keys inside a nearby window, not the whole sequence. The cost drops from quadratic to linear in sequence length. With 32 layers and a window of 4096 tokens, information still reaches 131K tokens because it hops one window per layer — like a message passed down a long chain of people.
@@ -595,3 +597,4 @@ print(f"Ring vs Standard max diff: {(O_ring - O_standard).abs().max().item():.2e
   {"front": "How does Ring Attention enable million-token sequences?", "back": "It distributes attention computation across multiple GPUs by partitioning the sequence and passing KV blocks in a ring, with communication-computation overlap."},
   {"front": "Are these attention optimization techniques mutually exclusive?", "back": "No. They combine: FlashAttention for the dense kernel, sparse patterns for the algorithm, and Ring Attention for multi-GPU scope."}
 ]'></div>
+

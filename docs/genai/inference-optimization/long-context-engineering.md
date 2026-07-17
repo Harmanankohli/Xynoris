@@ -62,6 +62,7 @@ $$f(x) = x \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
 For a 4K-trained model extended to 128K:
 
 $$\alpha = \frac{128000}{4096} = 31.25$$
+<!-- eli5-skip: explained in prose above -->
 
 Positions 0-128K map to 0-4K. The model never sees a position beyond its training range.
 
@@ -77,6 +78,7 @@ RoPE's frequency spectrum has a specific structure: high frequencies capture loc
 The key parameter is the RoPE base frequency $\theta$. Increasing the base extends the effective context:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\alpha = L_{\text{target}} / L_{\text{train}}$.
 
@@ -111,6 +113,7 @@ $$t = 0.1 \ln(\alpha) + 1$$
 The attention logits are divided by $t$:
 
 $$\text{Attn} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Stretching position encodings to cover a longer context also flattens the attention distribution — scores become less distinct, and the model gets uncertain about which positions actually matter. A temperature correction factor compensates by slightly sharpening the distribution back. You apply it by dividing attention scores by a factor slightly above 1. Extending 8× uses a correction of about 1.21. Without this, long-extended models tend to spread attention too uniformly and miss the ability to focus sharply on relevant positions.
@@ -122,6 +125,7 @@ $$\text{Attn} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
 Instead of adding position information to the embeddings, ALiBi biases the attention scores directly:
 
 $$\text{Attn}(q_i, K) = \text{softmax}\left(\frac{q_i K^T}{\sqrt{d_k}} - m \cdot (i - j)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $m$ is a head-specific slope.
 
@@ -310,6 +314,7 @@ $L$ = layers, $n_{\text{kv}}$ = KV heads, $d_{\text{head}}$ = head dim, $N$ = se
 **Example** (LLaMA 3.1 405B, $N = 1M$):
 
 $$M = 2 \times 126 \times 8 \times 128 \times 10^6 \times 2 = 516 \text{ GB}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Every token you process leaves a stored "sticky note" in the KV cache — two vectors (key and value) per attention group, per layer. For a 1-million-token context on a large model like LLaMA 3.1 405B, that works out to roughly 516 GB just for the cache — far more than fits on a single GPU's memory. The math: 126 layers × 8 key-value groups × 128 numbers per vector × 1,000,000 tokens × 2 bytes × 2 (keys + values) = 516 GB. That's why long-context inference requires either aggressive compression or distributing the cache across many GPUs.
@@ -657,3 +662,4 @@ logits, kv_cache = chunked_prefill(model, long_prompt, chunk_size=16384)
   {"front": "What is the difference between chunked prefill and disaggregated serving?", "back": "Chunked prefill processes prompts in pieces to manage OOM. Disaggregated serving separates prefill and decode onto different GPUs to prevent head-of-line blocking."},
   {"front": "Which major models support million-token contexts as of 2026?", "back": "Gemini 2.5 Pro (2M), Claude Sonnet 4 (1M), and GPT-5 (512K)."}
 ]'></div>
+

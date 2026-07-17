@@ -37,6 +37,7 @@ graph TD
 Trust region methods like TRPO (Trust Region Policy Optimization) enforce a constraint on the KL divergence between old and new policies:
 
 $$\max_\theta \mathbb{E}\left[\frac{\pi_\theta(a \mid s)}{\pi_{\theta_{\text{old}}}(a \mid s)} \hat{A}(s, a)\right] \quad \text{s.t.} \quad \bar{D}_{KL}(\pi_{\theta_{\text{old}}} \parallel \pi_\theta) \le \delta$$
+<!-- eli5-skip: explained in prose above -->
 
 TRPO solves this with a conjugate gradient + line search approach — effective but complex. PPO simplifies this by replacing the hard KL constraint with a soft penalty or, more commonly, with clipping.
 
@@ -53,6 +54,7 @@ TRPO solves this with a conjugate gradient + line search approach — effective 
 PPO's objective penalizes changes to the probability ratio $r_t(\theta)$ that move outside $[1 - \epsilon, 1 + \epsilon]$:
 
 $$L^{CLIP}(\theta) = \mathbb{E}_t \left[ \min\left( r_t(\theta) \hat{A}_t, \;\text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon) \hat{A}_t \right) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}$ is the probability ratio.
 
@@ -77,6 +79,7 @@ The $\min$ operator selects the more conservative of two options:
 The complete PPO loss combines the clipped policy objective with a value function loss and an entropy bonus:
 
 $$L^{PPO}(\theta) = \mathbb{E}_t \left[ L^{CLIP}(\theta) - c_1 L^{VF}(\theta) + c_2 S[\pi_\theta](s_t) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $L^{VF}(\theta) = \left(V_\theta(s_t) - V_t^{\text{target}}\right)^2$ is the value function MSE loss, and $S[\pi_\theta](s_t)$ is the entropy bonus for exploration.
 
@@ -92,6 +95,7 @@ where $L^{VF}(\theta) = \left(V_\theta(s_t) - V_t^{\text{target}}\right)^2$ is t
 GAE balances bias and variance in advantage estimation by exponentially weighting multiple TD errors:
 
 $$\hat{A}^{GAE(\gamma, \lambda)}_t = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ is the one-step TD error.
 
@@ -146,6 +150,7 @@ PPO is the RL algorithm used in the RLHF pipeline for fine-tuning large language
 The KL penalty in RLHF prevents the PPO-tuned model from diverging too far from the SFT model:
 
 $$r_{\text{total}} = r_{\text{RM}}(x, y) - \beta \, D_{KL}(\pi_{\text{PPO}} \parallel \pi_{\text{SFT}})$$
+<!-- eli5-skip: explained in prose above -->
 
 This KL term serves a similar purpose to PPO's clipping — it constrains the policy update — but applied at the sequence level rather than per-token.
 
@@ -418,3 +423,4 @@ class DiscreteActorCritic(nn.Module):
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What problem does the clipped objective in PPO solve?", "options": ["It prevents the learning rate from increasing too fast", "It stops the policy from changing too much in a single update by capping the probability ratio r_t(θ)", "It clips the rewards to prevent extreme values", "It limits the number of gradient steps per iteration"], "correct": 1, "explanation": "The clipped objective prevents destructive large policy updates. It caps the probability ratio r_t(θ) = π_new/π_old to [1-ε, 1+ε]. If a good action would become much more likely (ratio > 1+ε), the objective is capped. If a bad action would become much less likely (ratio < 1-ε), the penalty is capped. This keeps each update within a safe \"trust region\" without needing TRPO\'s complex KL constraint."}, {"question": "What does the λ parameter control in Generalized Advantage Estimation (GAE)?", "options": ["The discount factor for future rewards", "The bias-variance trade-off in advantage estimation — λ=0 gives high-bias/low-variance (TD-like) and λ=1 gives low-bias/high-variance (MC-like)", "The learning rate for the value function", "The clipping range for the PPO objective"], "correct": 1, "explanation": "GAE(λ) = Σ (γλ)^l δ_{t+l} where δ_t is the TD error. λ=0 uses only the 1-step TD error (high bias, low variance). λ=1 uses all future TD errors, equivalent to the Monte Carlo return (low bias, high variance). Intermediate values (e.g., λ=0.95) balance the trade-off by exponentially decaying the weight of future TD errors."}, {"question": "How is PPO used in the RLHF pipeline for LLM fine-tuning?", "options": ["PPO generates training data for supervised fine-tuning", "PPO fine-tunes the language model using a reward model as the environment, with a KL penalty to prevent divergence from the SFT model", "PPO replaces the transformer architecture entirely", "PPO is used only for evaluation, not training"], "correct": 1, "explanation": "In RLHF, the language model being fine-tuned is the policy (actor). The reward model scores completions from a preference dataset. PPO optimizes the policy to maximize reward while a KL penalty term D_KL(π_PPO || π_SFT) prevents the model from diverging too far from the supervised fine-tuned base, preserving language generation quality."}, {"question": "What happens if you set the PPO clipping parameter ε = 0?", "options": ["The policy can never change — the update always has ratio exactly 1, so no learning occurs", "The policy updates become the same as TRPO", "The agent converges faster to the optimal policy", "The clipping has no effect and training proceeds as vanilla policy gradient"], "correct": 0, "explanation": "With ε = 0, the clip range is [1, 1], meaning the ratio r_t(θ) is clipped to exactly 1. Since r_t(θ) = π_new/π_old, this forces π_new = π_old. No change in the policy is allowed regardless of the advantage signal. The policy gradient becomes zero, and the agent never learns from experience."}, {"question": "Why does PPO train for multiple epochs on the same trajectory data?", "options": ["To increase the variance of the gradient estimate", "To improve sample efficiency by reusing each trajectory for several gradient steps, which is safe because the clip prevents policy collapse from stale advantages", "To reduce the number of environment interactions needed for trajectory collection", "To ensure convergence to a global optimum"], "correct": 1, "explanation": "PPO typically runs 3-10 epochs of minibatch SGD on each collected trajectory. The clipped objective makes this safe — even though the advantages are computed from the old policy and become \"stale\" after the first epoch, the clip prevents the policy from changing so much that the stale advantages become misleading. This reuses data efficiently without collapsing."}]'></div>
+

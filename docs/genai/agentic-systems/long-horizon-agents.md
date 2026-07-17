@@ -111,10 +111,12 @@ flowchart TD
 The key equations for STaR: Given a model $M_\theta$, a question $q$, and a ground-truth answer $a^*$, the model generates a rationale $r$ and answer $a$:
 
 $$r, a \sim M_\theta(\cdot \mid q)$$
+<!-- eli5-skip: explained in prose above -->
 
 Keep the pair $(q, r)$ only if $a = a^*$. The fine-tuning loss is the standard language modeling loss on the kept rationales:
 
 $$\mathcal{L}(\theta) = -\mathbb{E}_{(q, r) \in \mathcal{D}_{\text{kept}}} \left[ \log P_\theta(r \mid q) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: the loss only sees rationales that actually led to correct answers. The model learns to reproduce reasoning patterns that work.
 
@@ -138,6 +140,7 @@ V-STaR extends STaR with a value function that scores rationale quality, even wh
 V-STaR trains a value model $V_\phi(r \mid q)$ that predicts whether a rationale $r$ will lead to the correct answer. The training data: generate multiple rationales per question, label each with whether it produced the correct answer, and train $V_\phi$ as a binary classifier:
 
 $$\mathcal{L}_{\text{value}}(\phi) = -\mathbb{E}_{(q, r, y)} \left[ y \log V_\phi(r \mid q) + (1 - y) \log(1 - V_\phi(r \mid q)) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 Here $y = 1$ if the rationale led to the correct answer, $y = 0$ otherwise. At inference time, sample $K$ rationales, score each with $V_\phi$, and fine-tune on the highest-scoring ones.
 
@@ -494,3 +497,4 @@ A: When a 500-step trajectory fails, which step caused it? The error might have 
     {"front": "What is the credit assignment problem in long-horizon agents?", "back": "When a 500-step trajectory fails, identifying which step caused the failure. The error at step 50 may only manifest at step 450. Solutions include dense reward signals and trajectory replay."},
     {"front": "What three stages does a long-horizon agent use for failure recovery?", "back": "Detect (monitor identifies stalled progress), diagnose (determine if local retry or full replan needed), recover (backtrack to checkpoint and retry, or replan from current state)."}
 ]'></div>
+

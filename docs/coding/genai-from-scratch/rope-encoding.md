@@ -47,6 +47,7 @@ flowchart LR
 For a 2D vector $[x_1, x_2]$ at position $m$, RoPE applies:
 
 $$R_m \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     RoPE's basic move is a spin: it turns each 2D pair of vector components by an angle set by its position. Picture a 2D arrow with components **x_1** and **x_2** at position **m**; RoPE spins it by the angle **m·θ** — the further along the sequence, the more it turns. The rotation matrix **R_m** is the standard 2D spinner: its top row mixes **x_1·cos(mθ)** and **−x_2·sin(mθ)** to produce the new first component, and its bottom row mixes **x_1·sin(mθ)** and **x_2·cos(mθ)** for the second — spinning the pair like clock hands at a speed tied to position **m**. Spinning every dimension pair while keeping the vector's length unchanged gives each position a unique spin fingerprint. When two tokens later compare their spun vectors by dot product, only the *difference* in their spins matters — which is exactly their relative distance.
@@ -86,6 +87,7 @@ $$R_m = \begin{bmatrix} \cos(m\theta_0) & -\sin(m\theta_0) & & \\ \sin(m\theta_0
 **Complex number formulation** (equivalent but more efficient):
 
 $$f(x, m) = x \cdot e^{im\theta}$$
+<!-- eli5-skip: explained in prose above -->
 
 treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \cdot j$.
 
@@ -342,13 +344,16 @@ treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \
 The rotation can be written compactly using complex arithmetic. Treating each pair as $z = x_{2i} + x_{2i+1}j$:
 
 $$z' = z \cdot e^{im\theta_i} = z \cdot (\cos(m\theta_i) + j\sin(m\theta_i))$$
+<!-- eli5-skip: explained in prose above -->
 
 Expanding:
 $$\text{Re}(z') = x_{2i}\cos(m\theta_i) - x_{2i+1}\sin(m\theta_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 The imaginary part follows the same structure with swapped signs:
 
 $$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The same rotation can be written more compactly with complex numbers. Treat each pair **(x_{2i}, x_{2i+1})** as a single complex number **z**; multiplying by **e^{imθ_i}** — which is just **cos(mθ_i) + j·sin(mθ_i)** — rotates that number by angle **m·θ_i** in one step. Expanding shows it is identical to the 2×2 matrix: the real part **Re(z')** is **x_{2i}·cos − x_{2i+1}·sin** (the top row), and the imaginary part **Im(z')** is **x_{2i}·sin + x_{2i+1}·cos** (the bottom row). Same rotation, same result, just tidier notation that libraries like PyTorch actually use.
@@ -495,3 +500,4 @@ print('For example, q@pos0 . k@pos2 ≈ q@pos1 . k@pos3 (both have relative dist
 "></div>
 
 <div class="flashcard-deck" data-deck-id="rope-encoding" data-cards='[{"front": "What key property does RoPE provide when computing the dot product of rotated query and key vectors?", "back": "The dot product depends only on the relative position (n - m) between Q and K, not absolute positions. (R_m q)^T (R_n k) = q^T R_{n-m} k."}, {"front": "Why is RoPE applied only to Q and K, and not to V?", "back": "V is used in a weighted sum, not a dot product, so position encoding on V would not contribute to the relative position property."}, {"front": "What is the formula for computing the frequency theta_i in RoPE?", "back": "theta_i = base^(-2i/d) where base = 10000. This creates a geometric sequence from high frequency (near 1) to low frequency (near 0)."}, {"front": "How does position interpolation extend RoPE to longer contexts?", "back": "Scaling frequencies by L_train/L_target squeezes the encoding into the trained range. For example, scaling frequencies by 4x extends 4K context to 16K."}, {"front": "Why should you not apply RoPE to cached keys again during decode?", "back": "Cached keys already have RoPE applied at their original positions. Re-applying RoPE would corrupt the position information."}, {"front": "What is the complex number formulation of RoPE?", "back": "Treat each dimension pair as a complex number z = x_{2i} + x_{2i+1}*j and rotate by multiplying by e^{i*m*theta_i}. Mathematically equivalent to the matrix rotation."}]'></div>
+

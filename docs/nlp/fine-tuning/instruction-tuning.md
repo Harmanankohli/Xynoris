@@ -103,6 +103,7 @@ This is how Alpaca, Vicuna, and many open-source chat models were created. The c
 This loss computes the negative log-likelihood of each output token conditioned on the prompt and all previously generated output tokens.
 
 $$\mathcal{L}_{\text{SFT}} = -\sum_{t=1}^{|y|} \log P_\theta(y_t | y_{<t}, x_{\text{prompt}})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to penalize the model for not predicting the correct response one token at a time. **x_prompt** is the formatted instruction and any input text — the question asked of the model. **y_t** is the t-th token of the human-written gold response — the exact word the model should output at step t. **y_{<t}** is every output token that came before position t — the response so far. **P_θ(y_t | y_{<t}, x_prompt)** is how confident the model is about the right next word given the question and the response so far; **−log** converts low confidence into a high penalty. Summing over all output positions **t = 1 … |y|** means every word in the target response must be predicted well. Crucially, the sum only runs over the output tokens **y**, not over the prompt **x_prompt** — this stops the model from wasting capacity learning to repeat the instruction rather than generating the answer.
@@ -320,3 +321,4 @@ def create_instruction_mixture(datasets_dict, strategy="proportional"):
   {"front": "How many instruction examples are typically needed?", "back": "For simple tasks, 100-500 high-quality examples can suffice. For broad instruction following, 10K-100K diverse examples is typical. Quality matters more than quantity - 10K curated examples outperform 1M low-quality ones."},
   {"front": "What is the self-instruct paradigm?", "back": "Start with a small seed set of human-written instructions, use a strong LLM to generate new instructions and outputs, filter for quality, and fine-tune on the filtered dataset. This made instruction tuning accessible at low cost."}
 ]'></div>
+

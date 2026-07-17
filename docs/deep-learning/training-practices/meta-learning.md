@@ -39,6 +39,7 @@ $N$ is typically 5–20; $K$ is 1–5. A 5-way 1-shot episode means 5 classes, 1
 **Prototypical Networks** learn an embedding function $f_\phi$ that maps inputs to a representation space. For each class $c$, the prototype is the mean of its support embeddings:
 
 $$p_c = \frac{1}{|S_c|} \sum_{(x_i, y_i) \in S_c} f_\phi(x_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: the prototype for class $c$ is the average embedding of all support examples belonging to that class. Each class's cluster center in embedding space.
 
@@ -48,6 +49,7 @@ Read this as: the prototype for class $c$ is the average embedding of all suppor
 Classify a query point $x_q$ by softmax over distances to prototypes:
 
 $$p(y = c \mid x_q) = \frac{\exp(-d(f_\phi(x_q), p_c))}{\sum_{c'} \exp(-d(f_\phi(x_q), p_{c'}))}$$
+<!-- eli5-skip: explained in prose above -->
 
 Distance $d$ is typically squared Euclidean. The model learns the embedding such that query points are close to their correct prototype and far from others.
 
@@ -60,12 +62,14 @@ Distance $d$ is typically squared Euclidean. The model learns the embedding such
 **Inner loop** (task-specific adaptation): for task $\mathcal{T}_i$, compute adapted parameters $\theta_i'$:
 
 $$\theta_i' = \theta - \alpha \nabla_\theta \mathcal{L}_{\mathcal{T}_i}(f_\theta)$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: start from the shared initialization $\theta$, take one gradient step toward solving task $\mathcal{T}_i$, and call the resulting parameters $\theta_i'$. The learning rate $\alpha$ is typically small.
 
 **Outer loop** (meta-optimization): update the initialization to minimize the loss *after* adaptation:
 
 $$\theta \leftarrow \theta - \beta \nabla_\theta \sum_{\mathcal{T}_i} \mathcal{L}_{\mathcal{T}_i}(f_{\theta_i'})$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: after adapting to each task, compute the loss on fresh query examples from that task using the adapted parameters. Then backpropagate through the entire inner-loop gradient step to update the initialization. This is a gradient through a gradient — a second-order derivative.
 
@@ -316,3 +320,4 @@ if __name__ == "__main__":
   {"front": "Where does classic meta-learning still beat ICL?", "back": "In robotics (non-textual data), cold-start personalization (model structure adapts), and drug discovery (few labeled compounds that do not fit text format)."},
   {"front": "What is the difference between meta-learning and transfer learning?", "back": "Transfer learning fine-tunes a single pre-trained model for one target task. Meta-learning trains across many tasks so the model can adapt to any new task quickly."}
 ]'></div>
+

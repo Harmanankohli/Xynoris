@@ -45,6 +45,7 @@ $$\bar{m}_i^{(l)} = \text{AGG}^{(l)}(\{m_{j \to i}^{(l)} : j \in \mathcal{N}(i)\
 
 **3. Update**: Combine aggregated messages with current representation:
 $$h_i^{(l+1)} = \text{UPD}^{(l)}(h_i^{(l)}, \bar{m}_i^{(l)})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Social network where people update their profiles based on friends. Node i (you) with 3 friends j₁, j₂, j₃. Layer 0: Everyone starts with initial features hⱼ⁰. Layer 1: (1) **MSG**: Each friend j sends you a message m_{j→i} = f(hⱼ⁰, hᵢ⁰). (2) **AGG**: You collect all 3 messages, sum them → m̄ᵢ. (3) **UPD**: Blend your old profile with aggregate: hᵢ¹ = g(hᵢ₀, m̄ᵢ). Layer 2: Repeat with h¹ values. After 2 layers, your profile incorporates info from friends-of-friends. After k layers: k-hop neighborhood.
@@ -55,6 +56,7 @@ where $\mathcal{N}(i)$ is the set of neighbors of node $i$, and $h_i^{(0)} = x_i
 The simplest and most widely used GNN. The message function is a simple linear transformation, and aggregation is a normalized sum:
 
 $$H^{(l+1)} = \sigma(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(l)} W^{(l)})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A GCN layer is a two-step recipe: transform, then mix with neighbors. First, multiply the node features **H^(l)** by a weight matrix **W^(l)**, which reshapes each node's own description. Then multiply by the normalized adjacency **D̃^{−½} Ã D̃^{−½}**, which blends every node's transformed features with those of its neighbors. The normalization **D̃^{−½}** stops popular, highly-connected nodes from drowning out quieter ones by scaling each link by the inverse square root of both degrees. The activation **σ** adds nonlinearity so the model can learn complex patterns, and stacking layers carries information further across the graph.
@@ -67,6 +69,7 @@ $$H^{(l+1)} = \sigma(\tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2} H^{(l)} W^{(l)}
 
 **Per-node computation:**
 $$h_i^{(l+1)} = \sigma\left(W^{(l)} \sum_{j \in \mathcal{N}(i) \cup \{i\}} \frac{1}{\sqrt{\tilde{D}_{ii} \tilde{D}_{jj}}} h_j^{(l)}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     This is the per-node view of a GCN update. Node **i** collects features **hⱼ^(l)** from each neighbor **j ∈ N(i)** — including itself (the self-loop). Before adding, each neighbor's contribution is scaled by **1 / √(D̃ᵢᵢ · D̃ⱼⱼ)** — divide by the square root of both endpoints' degrees. If node **j** has 100 friends and node **i** has 4, that neighbor's message is dampened so it doesn't swamp **i**'s representation. Sum everything, apply the weight matrix **W^(l)** to project to the new feature size, and pass through **σ** for nonlinearity.
@@ -78,12 +81,14 @@ The normalization $\frac{1}{\sqrt{\tilde{D}_{ii} \tilde{D}_{jj}}}$ prevents node
 Instead of fixed normalization, GAT learns attention weights between neighbors:
 
 $$h_i^{(l+1)} = \sigma\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij} W^{(l)} h_j^{(l)}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instead of treating all neighbors equally, a GAT lets each node play favorites. The update sums over neighbors **j ∈ N(i)**, but each neighbor's contribution is scaled by an attention weight **αᵢⱼ** between 0 and 1. That weight comes from comparing the transformed features **Whᵢ** and **Whⱼ** through a learned vector **a**, with **LeakyReLU** allowing a little negativity so the model can say 'I actively dislike this neighbor.' A **softmax** across all neighbors forces those percentages to add to 1, yielding a weighted blend that focuses on the most relevant connections.
 where attention coefficients are computed as:
 
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(a^T [Wh_i \| Wh_k]))}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Computing attention scores step by step. Whᵢ = [0.2, 0.5, 0.7], Whⱼ₁ = [0.8, 0.3, 0.1]. Concatenate: [0.2, 0.5, 0.7, 0.8, 0.3, 0.1] (length 6). Learned attention vector a (length 6): [0.4, -0.2, 0.3, 0.5, 0.1, -0.3]. Dot product: aᵀ[Whᵢ ‖ Whⱼ₁] = 0.2*0.4 + 0.5*(-0.2) + ... = 0.35. LeakyReLU(0.35) = 0.35. Repeat for all neighbors: eᵢⱼ₁=0.35, eᵢⱼ₂=-0.1 → LeakyReLU(-0.1)=-0.01, eᵢⱼ₃=0.25. Softmax: αᵢⱼ₁=exp(0.35)/[exp(0.35)+exp(-0.01)+exp(0.25)] ≈ 0.39, αᵢⱼ₂≈0.28, αᵢⱼ₃≈0.33.
@@ -99,12 +104,14 @@ GAT extends multi-head attention to graphs — each attention head computes inde
 
 GraphSAGE (Sample and Aggregate) uses neighborhood sampling and aggregation functions designed for inductive learning (generalizing to unseen nodes):
 $$h_{\mathcal{N}(i)}^{(l)} = \text{AGG}(\{h_j^{(l)} : j \in \mathcal{S}(i)\})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     GraphSAGE polls a random sample instead of chatting with everyone. Rather than message all neighbors, it samples a set **S(i)** — like surveying a few friends instead of the whole school. The **AGG** function bundles those sampled replies into one summary **h_{N(i)}**, by averaging, maxing, or even running an **LSTM** over them. The node then concatenates that summary with its own features and passes the mix through a neural network. This sampling trick is what lets the model scale to huge graphs and generalize to nodes it never saw during training.
 Then it concatenates the aggregated neighbor representation with the node's own features and applies a linear transformation and nonlinearity:
 
 $$h_i^{(l+1)} = \sigma(W^{(l)} [h_i^{(l)} \| h_{\mathcal{N}(i)}^{(l)}])$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     After aggregating sampled neighbors into the summary **h_{N(i)}**, GraphSAGE says: "don't forget who you were." It concatenates **‖** node **i**'s own current features **hᵢ^(l)** with the neighbor summary **h_{N(i)}^(l)** — combining self-knowledge with community knowledge. The joint vector then goes through weight matrix **W^(l)** (which projects and blends the two halves) and activation **σ**, producing the new node embedding **hᵢ^(l+1)**. This concatenation (rather than pure aggregation) is why GraphSAGE keeps a node's own identity distinct from its neighbors'.
@@ -131,6 +138,7 @@ where $\phi$ and $\psi$ are learnable functions (MLPs).
 For graph-level tasks (e.g., molecular property prediction), we need to aggregate all node representations into a single graph representation:
 
 $$h_G = \text{READOUT}(\{h_i^{(L)} : i \in V\})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     After **L** layers of message passing every node **i** in vertex set **V** has a final embedding **hᵢ^(L)** that encodes its own features plus its neighborhood context. But for graph-level tasks — "is this molecule toxic?" — you need one single vector for the whole graph, not N separate ones. **READOUT** collapses that set of node vectors into **h_G**: sum them (to count how many atoms have a property), average them (size-invariant fingerprint), or max them (which node screams loudest). **h_G** then feeds into a classifier or regressor for the graph-level prediction.
@@ -157,6 +165,7 @@ A critical issue with deep GNNs: as the number of layers increases, all node rep
 The GCN layer applies a normalized adjacency to propagate and transform node features:
 
 $$H^{(l+1)} = \sigma(\hat{A} H^{(l)} W^{(l)})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     This is the matrix-batch version of a GCN layer for all N nodes at once. **H^(l)** is an N×d_l table of node features. **W^(l)** transforms each row from d_l to d_{l+1} dimensions. **Â** (the normalized adjacency with self-loops) then mixes each node's transformed features with its neighbors' — one matrix multiply that updates every node simultaneously. **σ** adds nonlinearity. Reading right to left: transform → mix → activate. The two multiplications can be done in either order; the cheap order depends on graph size vs. feature size.
@@ -176,6 +185,7 @@ where $\hat{A} = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}$ is the normalized 
 GAT computes a normalized attention weight for each neighbor using a learned attention vector:
 
 $$\alpha_{ij} = \frac{\exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\text{LeakyReLU}(\vec{a}^T [W h_i \| W h_k]))}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Why learn attention instead of fixed normalization? GCN treats all edges equally (after degree normalization). GAT asks: "Which neighbors are actually relevant for this task?" In a citation network predicting paper topics: Maybe papers citing you from the same field matter more than random citations. GAT learns this: If paper i is about ML and neighbor j₁ is also ML (high similarity), αᵢⱼ₁ might be 0.6. If j₂ is physics (low similarity), αᵢⱼ₂ might be 0.1. Task-specific attention > fixed normalization.
@@ -190,12 +200,14 @@ The 1-WL test iteratively refines node labels by aggregating neighbor labels. A 
 Each GNN variant has a distinct parameter count based on its architecture:
 
 $$\text{GCN: } d_l \times d_{l+1}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A GCN layer is lean because it does one cheap transform. It needs just one weight matrix with **d_l × d_{l+1}** parameters — the cost of mapping each node's features from the input dimension to the output dimension. The neighbor mixing costs nothing extra because the adjacency matrix is precomputed once. That's why GCNs scale well to large graphs. GAT pays a bit more for its learned attention vector **a**, but the core transform is still the same compact **d_l × d_{l+1}**.
 GAT adds extra parameters for the learned attention mechanism:
 
 $$\text{GAT: } d_l \times d_{l+1} + 2d_{l+1} \text{ (per head)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A GAT layer pays **d_l × d_{l+1}** for the same transform as a GCN, plus an extra **2d_{l+1}** for the attention vector **a**. That vector is length **2d'** (d' = d_{l+1}), but split into two halves — one dot-producted against the source node's features, one against the target's — which is equivalent to **2d_{l+1}** extra scalars. Per attention head that's the full cost; with **K** heads you scale by **K**. Still cheap compared to the quadratic self-attention in Transformers, because each node only attends to its local neighborhood, not all N nodes.
@@ -203,6 +215,7 @@ $$\text{GAT: } d_l \times d_{l+1} + 2d_{l+1} \text{ (per head)}$$
 MPNN parameter count depends on the chosen message and update functions:
 
 $$\text{MPNN: depends on } \phi \text{ and } \psi$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     MPNN is a framework, not a fixed architecture — so its cost is "it depends." **φ** is the message function (an MLP from (hᵢ, hⱼ, eᵢⱼ) to a message vector) and **ψ** is the update function (an MLP or GRU from (hᵢ, m̄ᵢ) to the new hᵢ). Each of those MLPs has its own parameters. If **φ** is a 2-layer MLP of width 128, that's 2 × 128² parameters. The framework deliberately leaves this open so you can trade off capacity and speed — simple φ and ψ give a GCN-like model; expressive ones can match any neighborhood function.
@@ -396,3 +409,4 @@ def gat_layer(H, A, W, a, num_heads=4):
   {"front": "What is the Weisfeiler-Leman (WL) test limitation for GNNs?", "back": "Message-passing GNNs are at most as powerful as the 1-WL test for distinguishing graph structures. They cannot distinguish graphs that 1-WL cannot, limiting their expressiveness for certain isomorphism tasks."},
   {"front": "What is the difference between transductive and inductive GNN settings?", "back": "Transductive (GCN) trains and tests on the same graph. Inductive (GraphSAGE) generalizes to unseen graphs or nodes. This distinction affects batching, neighbor sampling, and model architecture choices."}
 ]'></div>
+

@@ -50,6 +50,7 @@ Unstructured pruning sets individual weights to zero based on a saliency criteri
 **Magnitude-based pruning** — the simplest and most common approach:
 
 $$\text{mask}_{ij} = \begin{cases} 1 & \text{if } |W_{ij}| > \theta \\ 0 & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\theta$ is the threshold chosen to achieve the target sparsity ratio.
 

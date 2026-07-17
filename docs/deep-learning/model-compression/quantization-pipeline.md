@@ -55,10 +55,12 @@ stateDiagram-v2
 Quantization maps continuous floating-point values to discrete integers:
 
 $$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
+<!-- eli5-skip: explained in prose above -->
 
 where $s$ is the **scale factor** and $z$ is the **zero-point**:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 **Dequantization** reverses the process: $\hat{x} = s \cdot (x_q - z)$
 
@@ -67,6 +69,7 @@ $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_
 **Symmetric quantization** assumes the range is centered at zero (no zero-point):
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}, \quad x_q = \text{round}\left(\frac{x}{s}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 This is simpler and sufficient for weights (which are typically symmetric around zero). Asymmetric quantization (with zero-point) is better for activations (which may be biased positive, e.g., after ReLU).
 

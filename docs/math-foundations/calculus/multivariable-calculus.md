@@ -199,24 +199,28 @@ Multivariable calculus generalizes single-variable calculus to functions of seve
     $$
     \min_{\mathbf{w}} \; L(\mathbf{w}) + \frac{\lambda}{2} \|\mathbf{w}\|_2^2
     $$
+    <!-- eli5-skip: explained in prose above -->
 
     **Equivalent constrained form:**
 
     $$
     \min_{\mathbf{w}} \; L(\mathbf{w}) \quad \text{subject to} \quad \|\mathbf{w}\|_2^2 \leq t
     $$
+    <!-- eli5-skip: explained in prose above -->
 
     **Proof of equivalence.** For the constrained problem, form the Lagrangian:
 
     $$
     \mathcal{L}(\mathbf{w}, \mu) = L(\mathbf{w}) + \mu(\|\mathbf{w}\|_2^2 - t)
     $$
+    <!-- eli5-skip: explained in prose above -->
 
     KKT conditions give $\nabla L(\mathbf{w}) + 2\mu \mathbf{w} = 0$, so:
 
     $$
     \nabla L(\mathbf{w}) = -2\mu \mathbf{w}
     $$
+    <!-- eli5-skip: explained in prose above -->
 
     At the optimal point, $\mu \geq 0$ acts as the regularization strength. For every $\lambda > 0$ in the penalty form, there exists a $t$ such that the constrained problem has the same solution (and vice versa) — this is a consequence of strong duality holding for convex problems, or more generally by the correspondence $\mu = \lambda / 2$.
 

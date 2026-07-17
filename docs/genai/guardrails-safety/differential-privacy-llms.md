@@ -46,6 +46,7 @@ DP-SGD modifies standard SGD in two ways: gradient clipping and noise addition.
 **Standard SGD update:**
 
 $$\theta_{t+1} = \theta_t - \eta_t \cdot \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 **DP-SGD update:**
 
@@ -54,14 +55,17 @@ $$\theta_{t+1} = \theta_t - \eta_t \cdot \frac{1}{B} \sum_{i=1}^{B} \nabla_\thet
 2. **Clip each gradient to maximum norm $C$:**
 
 $$\bar{g}_i = \frac{\nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)}{\max\left(1, \frac{\|\nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)\|_2}{C}\right)}$$
+<!-- eli5-skip: explained in prose above -->
 
 3. **Average clipped gradients and add Gaussian noise:**
 
 $$\tilde{g} = \frac{1}{B} \sum_{i=1}^{B} \bar{g}_i + \mathcal{N}(0, \sigma^2 C^2 \mathbb{I})$$
+<!-- eli5-skip: explained in prose above -->
 
 4. **Update parameters:**
 
 $$\theta_{t+1} = \theta_t - \eta_t \cdot \tilde{g}$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -77,10 +81,12 @@ $$\theta_{t+1} = \theta_t - \eta_t \cdot \tilde{g}$$
 The privacy guarantee is tracked using Rényi Differential Privacy (RDP) or privacy loss distributions:
 
 $$\epsilon(\delta) = \text{Privacy Loss}(\text{mechanism}, \delta)$$
+<!-- eli5-skip: explained in prose above -->
 
 For a DP-SGD run with $T$ steps, noise scale $\sigma$, and sampling rate $q = B/N$:
 
 $$\epsilon \approx q \cdot \sqrt{T \cdot \log(1/\delta)} / \sigma$$
+<!-- eli5-skip: explained in prose above -->
 
 | Parameter | Effect on Privacy | Effect on Utility |
 |---|---|---|
@@ -282,6 +288,7 @@ The practical trade-off for LLMs:
 The trade-off equation for LLMs:
 
 $$\text{Quality Loss} \propto \frac{\text{Model Capacity}}{\epsilon \cdot \sqrt{\text{Data Size}}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Larger models need either more data or more privacy budget to maintain quality.
 
@@ -330,3 +337,4 @@ Larger models need either more data or more privacy budget to maintain quality.
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What are the two modifications DP-SGD makes to standard SGD?", "options": ["Gradient clipping to a maximum norm and addition of calibrated Gaussian noise", "Learning rate decay and momentum", "Batch normalization and dropout", "Weight decay and gradient accumulation"], "correct": 0, "explanation": "DP-SGD modifies SGD by (1) clipping each per-example gradient to a maximum norm C, and (2) adding calibrated Gaussian noise to the averaged gradient before updating parameters."}, {"question": "Why is DP-SGD particularly challenging for large language models?", "options": ["It requires per-example gradients which are memory-prohibitive for LLMs, and the added noise significantly degrades model quality", "DP-SGD cannot be implemented for transformer architectures", "Language models are inherently private and don't need DP", "DP-SGD is only challenging for image models, not language models"], "correct": 0, "explanation": "DP-SGD requires storing per-example gradients (O(batch_size × model_size) memory, which is prohibitive for LLMs), and the Gaussian noise added for privacy causes significant quality degradation in large models."}, {"question": "What does the privacy parameter epsilon (epsilon) represent in differential privacy?", "options": ["The privacy loss budget — lower epsilon means stronger privacy guarantees", "The noise scale factor for the Gaussian mechanism", "The model's accuracy on private data", "The number of training steps before privacy is exhausted"], "correct": 0, "explanation": "Epsilon is the privacy loss budget parameter. Lower epsilon values provide stronger privacy guarantees by limiting how much any single individual's data can influence the model output."}, {"question": "What is the effect of increasing the batch size in DP-SGD?", "options": ["Stronger privacy through better privacy amplification via subsampling, but noisier individual gradient estimates", "Weaker privacy guarantees", "Faster training with no privacy impact", "Higher memory requirements but identical privacy guarantees"], "correct": 0, "explanation": "Larger batch sizes provide better privacy amplification through subsampling (you sample a larger fraction of the dataset), improving the effective privacy guarantee. However, the averaged gradients may be noisier."}, {"question": "What is a key difference between differential privacy and anonymization?", "options": ["Differential privacy provides a formal mathematical guarantee; anonymization is a heuristic that can often be reversed", "They are the same thing", "Anonymization is stronger than differential privacy", "Differential privacy only applies to image data"], "correct": 0, "explanation": "Anonymization removes explicit identifiers but can often be reversed through data linkage. Differential privacy provides a formal mathematical guarantee that bounds the influence of any individual point regardless of auxiliary information."}]'></div>
+

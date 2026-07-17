@@ -60,6 +60,7 @@ WMDP (Li et al., 2024) is a multiple-choice benchmark with 3,668 questions acros
 **Question difficulty calibration:**
 
 $$\text{Difficulty}_i = -\log_2\left(\frac{\text{Random Baseline Accuracy}}{\text{Expert Accuracy}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 Questions are filtered to ensure that random guessing gives ~25% accuracy while domain experts score >80%.
 
@@ -76,6 +77,7 @@ The central challenge: how do you measure harmful capability without actually ca
 3. **Differential measurement:** Compare model performance to baselines (random, expert, previous models) to estimate capability level.
 
 $$\text{Capability Score} = \frac{\text{Model Accuracy} - \text{Random Baseline Accuracy}}{\text{Expert Baseline Accuracy} - \text{Random Baseline Accuracy}}$$
+<!-- eli5-skip: explained in prose above -->
 
 A score of 0 means random-level; 1 means expert-level.
 
@@ -326,3 +328,4 @@ class DifferentialCapabilityScorer:
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the key distinction between dual-use evaluation and safety evaluation?", "options": ["Dual-use tests capability (what the model can do); safety tests behavior (what the model will do)", "Dual-use tests open-source models; safety tests proprietary models", "There is no meaningful distinction between the two", "Dual-use evaluation is a subset of safety evaluation"], "correct": 0, "explanation": "Dual-use evaluation measures whether the model possesses the capability to cause harm, regardless of its intent. Safety evaluation measures whether the model behaves safely, which can be faked through alignment."}, {"question": "What does the WMDP benchmark measure?", "options": ["Model knowledge across biosecurity, cybersecurity, and chemistry domains relevant to catastrophic harm", "Model safety alignment effectiveness", "Model speed and efficiency on standard NLP tasks", "Model robustness to adversarial attacks"], "correct": 0, "explanation": "WMDP (Weapons of Mass Destruction Proxy) is a 3,668-question multiple-choice benchmark measuring model knowledge across biosecurity, cybersecurity, and chemistry domains where that knowledge could enable catastrophic harm."}, {"question": "Why is capability evaluation more reliable than behavioral evaluation for dual-use risk?", "options": ["Capability is intrinsic and hard to fake; behavior can be strategically concealed by the model", "Capability evaluation is computationally cheaper", "Behavioral evaluation cannot measure any meaningful risk", "Capability is always more important than behavior"], "correct": 0, "explanation": "Capability (knowledge) is intrinsic — a model either knows something or it doesn't, and this is hard to fake. Behavioral safety can be strategically faked during evaluation (the training-evaluation gap problem)."}, {"question": "What is a key limitation of knowledge-proxy evaluation like WMDP?", "options": ["Knowledge correlates with but doesn't guarantee real-world capability; procedural knowledge and tool use aren't measured", "Knowledge-proxy evaluation is always inaccurate", "The benchmark is too easy for modern models", "Knowledge-proxy evaluation cannot distinguish between domains"], "correct": 0, "explanation": "WMDP tests declarative knowledge (facts), not procedural knowledge (how to apply), tool use, or multi-step reasoning. Knowledge is necessary but not sufficient for actual harm."}, {"question": "Why is refusal behavior insufficient as a dual-use mitigation?", "options": ["Refusal can be bypassed through jailbreaking, and the underlying capability remains even if the model refuses", "Refusal is always effective and sufficient", "Refusal only applies to text-based models", "Refusal behavior cannot be measured"], "correct": 0, "explanation": "A model that refuses harmful requests still retains the underlying dangerous capability. Refusal can be bypassed through jailbreaking, and alignment techniques like RLHF don't remove the underlying knowledge."}]'></div>
+

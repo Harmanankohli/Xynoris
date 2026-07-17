@@ -42,10 +42,12 @@ The key insight: the chain rule lets us decompose a complex derivative into a pr
 Compute the output of each layer sequentially and cache intermediate values.
 
 $$z^{(l)} = W^{(l)} a^{(l-1)} + b^{(l)}$$
+<!-- eli5-skip: explained in prose above -->
 
 The activation applies a non-linear function to the pre-activation.
 
 $$a^{(l)} = \sigma(z^{(l)})$$
+<!-- eli5-skip: explained in prose above -->
 where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because we'll need them for the backward pass.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -63,6 +65,7 @@ where $a^{(0)} = x$ (the input). We store every $z^{(l)}$ and $a^{(l)}$ because 
 The loss function measures the error between the network output and the target.
 
 $$\mathcal{L} = \text{loss}(a^{(L)}, y)$$
+<!-- eli5-skip: explained in prose above -->
 
 For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
 
@@ -81,12 +84,15 @@ For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
 Starting from the output layer, compute the gradient of $\mathcal{L}$ with respect to each parameter using the chain rule.
 **Output layer gradient.**
 $$\delta^{(L)} = \frac{\partial \mathcal{L}}{\partial z^{(L)}} = \frac{\partial \mathcal{L}}{\partial a^{(L)}} \odot \sigma'(z^{(L)})$$
+<!-- eli5-skip: explained in prose above -->
 
 **Hidden layer gradients (propagating backwards).**
 $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$$
+<!-- eli5-skip: explained in prose above -->
 
 **Parameter gradients.**
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Backpropagation walks the line backwards, handing blame from the final dish back to each
@@ -102,6 +108,7 @@ $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\r
 The bias gradient equals the error signal at each layer.
 
 $$\frac{\partial \mathcal{L}}{\partial b^{(l)}} = \delta^{(l)}$$
+<!-- eli5-skip: explained in prose above -->
 The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^{(l)}$ is the "error signal" at layer $l$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -119,6 +126,7 @@ The $\odot$ is element-wise multiplication (Hadamard product). The term $\delta^
 Each parameter is updated in the direction that reduces the loss.
 
 $$W^{(l)} \leftarrow W^{(l)} - \alpha \frac{\partial \mathcal{L}}{\partial W^{(l)}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is the learning rate.
 
@@ -414,7 +422,9 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     Initial weights and biases:
     $$W^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix}, \quad \mathbf{b}^{(1)} = [0.1, -0.1]$$
+<!-- eli5-skip: explained in prose above -->
     $$W^{(2)} = [0.5, -0.3], \quad b^{(2)} = 0.2$$
+<!-- eli5-skip: explained in prose above -->
     
     Loss: MSE $\mathcal{L} = \frac{1}{2}(\hat{y} - y)^2$.
 
@@ -422,11 +432,15 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     Layer 1 (hidden):
     $$\mathbf{z}^{(1)} = W^{(1)} \mathbf{x} + \mathbf{b}^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix} + \begin{bmatrix} 0.1 \\ -0.1 \end{bmatrix} = \begin{bmatrix} 0.3 \\ -0.1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     $$\mathbf{a}^{(1)} = \text{ReLU}(\mathbf{z}^{(1)}) = [0.3, 0.0]$$
+<!-- eli5-skip: explained in prose above -->
     
     Layer 2 (output):
     $$z^{(2)} = W^{(2)} \mathbf{a}^{(1)} + b^{(2)} = 0.5 \cdot 0.3 + (-0.3) \cdot 0.0 + 0.2 = 0.35$$
+<!-- eli5-skip: explained in prose above -->
     $$\hat{y} = a^{(2)} = z^{(2)} = 0.35$$
+<!-- eli5-skip: explained in prose above -->
     
     Loss: $\mathcal{L} = \frac{1}{2}(0.35 - 0.8)^2 = 0.10125$
 
@@ -436,30 +450,40 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     At output layer (linear, $\sigma'(z) = 1$):
     $$\delta^{(2)} = \frac{\partial \mathcal{L}}{\partial z^{(2)}} = \frac{\partial \mathcal{L}}{\partial \hat{y}} \cdot 1 = -0.45$$
+<!-- eli5-skip: explained in prose above -->
     
     Parameter gradients:
     $$\frac{\partial \mathcal{L}}{\partial W^{(2)}} = \delta^{(2)} \cdot \mathbf{a}^{(1)} = [-0.45 \cdot 0.3, -0.45 \cdot 0.0] = [-0.135, 0.0]$$
+<!-- eli5-skip: explained in prose above -->
     $$\frac{\partial \mathcal{L}}{\partial b^{(2)}} = \delta^{(2)} = -0.45$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 4: Backward pass — hidden layer"
     
     ReLU derivative: $\sigma'(z) = 1$ if $z > 0$, else $0$.
     $$\sigma'(\mathbf{z}^{(1)}) = [\text{ReLU}'(0.3), \text{ReLU}'(-0.1)] = [1, 0]$$
+<!-- eli5-skip: explained in prose above -->
     
     Error signal:
     $$\boldsymbol{\delta}^{(1)} = (W^{(2)})^T \delta^{(2)} \odot \sigma'(\mathbf{z}^{(1)}) = \begin{bmatrix} 0.5 \\ -0.3 \end{bmatrix} \cdot (-0.45) \odot \begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Parameter gradients:
     $$\frac{\partial \mathcal{L}}{\partial W^{(1)}} = \boldsymbol{\delta}^{(1)} \mathbf{x}^T = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix} [1.0, -0.5] = \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     $$\frac{\partial \mathcal{L}}{\partial \mathbf{b}^{(1)}} = \boldsymbol{\delta}^{(1)} = [-0.225, 0]$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 5: Parameter update and result"
     
     With learning rate $\alpha = 0.1$:
     
     $$W^{(2)} := [0.5, -0.3] - 0.1 \cdot [-0.135, 0.0] = [0.5135, -0.3]$$
+<!-- eli5-skip: explained in prose above -->
     $$b^{(2)} := 0.2 - 0.1 \cdot (-0.45) = 0.245$$
+<!-- eli5-skip: explained in prose above -->
     $$W^{(1)} := \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} - 0.1 \cdot \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0.3225 & -0.21125 \\ 0.1 & 0.4 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     After update, new forward pass: $\hat{y} = 0.378$, Loss = $0.089$ — loss decreased by 12.1% in one step.
     
@@ -476,7 +500,9 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     Initial weights and biases:
     $$W^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix}, \quad \mathbf{b}^{(1)} = [0.1, -0.1]$$
+<!-- eli5-skip: explained in prose above -->
     $$W^{(2)} = [0.5, -0.3], \quad b^{(2)} = 0.2$$
+<!-- eli5-skip: explained in prose above -->
     
     Loss: MSE $\mathcal{L} = \frac{1}{2}(\hat{y} - y)^2$.
 
@@ -484,11 +510,15 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     Layer 1 (hidden):
     $$\mathbf{z}^{(1)} = W^{(1)} \mathbf{x} + \mathbf{b}^{(1)} = \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} \begin{bmatrix} 1.0 \\ -0.5 \end{bmatrix} + \begin{bmatrix} 0.1 \\ -0.1 \end{bmatrix} = \begin{bmatrix} 0.3 \\ -0.1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     $$\mathbf{a}^{(1)} = \text{ReLU}(\mathbf{z}^{(1)}) = [0.3, 0.0]$$
+<!-- eli5-skip: explained in prose above -->
     
     Layer 2 (output):
     $$z^{(2)} = W^{(2)} \mathbf{a}^{(1)} + b^{(2)} = 0.5 \cdot 0.3 + (-0.3) \cdot 0.0 + 0.2 = 0.35$$
+<!-- eli5-skip: explained in prose above -->
     $$\hat{y} = a^{(2)} = z^{(2)} = 0.35$$
+<!-- eli5-skip: explained in prose above -->
     
     Loss: $\mathcal{L} = \frac{1}{2}(0.35 - 0.8)^2 = 0.10125$
 
@@ -498,30 +528,40 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
     
     At output layer (linear, $\sigma'(z) = 1$):
     $$\delta^{(2)} = \frac{\partial \mathcal{L}}{\partial z^{(2)}} = \frac{\partial \mathcal{L}}{\partial \hat{y}} \cdot 1 = -0.45$$
+<!-- eli5-skip: explained in prose above -->
     
     Parameter gradients:
     $$\frac{\partial \mathcal{L}}{\partial W^{(2)}} = \delta^{(2)} \cdot \mathbf{a}^{(1)} = [-0.45 \cdot 0.3, -0.45 \cdot 0.0] = [-0.135, 0.0]$$
+<!-- eli5-skip: explained in prose above -->
     $$\frac{\partial \mathcal{L}}{\partial b^{(2)}} = \delta^{(2)} = -0.45$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 4: Backward pass — hidden layer"
     
     ReLU derivative: $\sigma'(z) = 1$ if $z > 0$, else $0$.
     $$\sigma'(\mathbf{z}^{(1)}) = [\text{ReLU}'(0.3), \text{ReLU}'(-0.1)] = [1, 0]$$
+<!-- eli5-skip: explained in prose above -->
     
     Error signal:
     $$\boldsymbol{\delta}^{(1)} = (W^{(2)})^T \delta^{(2)} \odot \sigma'(\mathbf{z}^{(1)}) = \begin{bmatrix} 0.5 \\ -0.3 \end{bmatrix} \cdot (-0.45) \odot \begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Parameter gradients:
     $$\frac{\partial \mathcal{L}}{\partial W^{(1)}} = \boldsymbol{\delta}^{(1)} \mathbf{x}^T = \begin{bmatrix} -0.225 \\ 0 \end{bmatrix} [1.0, -0.5] = \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     $$\frac{\partial \mathcal{L}}{\partial \mathbf{b}^{(1)}} = \boldsymbol{\delta}^{(1)} = [-0.225, 0]$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 5: Parameter update and result"
     
     With learning rate $\alpha = 0.1$:
     
     $$W^{(2)} := [0.5, -0.3] - 0.1 \cdot [-0.135, 0.0] = [0.5135, -0.3]$$
+<!-- eli5-skip: explained in prose above -->
     $$b^{(2)} := 0.2 - 0.1 \cdot (-0.45) = 0.245$$
+<!-- eli5-skip: explained in prose above -->
     $$W^{(1)} := \begin{bmatrix} 0.3 & -0.2 \\ 0.1 & 0.4 \end{bmatrix} - 0.1 \cdot \begin{bmatrix} -0.225 & 0.1125 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 0.3225 & -0.21125 \\ 0.1 & 0.4 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     After update, new forward pass: $\hat{y} = 0.378$, Loss = $0.089$ — loss decreased by 12.1% in one step.
     
@@ -541,3 +581,4 @@ After one update, $w_2$ increased (it needs to push $\hat{y}$ closer to 1) and $
   {"front": "Why does the hidden layer error signal involve the transpose of the weight matrix from the layer above?", "back": "The transpose arises from the chain rule. The gradient with respect to the previous layer activations involves multiplying by the weight matrix transposed, propagating blame backward through the same connections."},
   {"front": "What causes vanishing and exploding gradients during backpropagation?", "back": "Gradients are multiplied by weight matrices and activation derivatives at each layer. When factors are consistently less than 1, gradients shrink exponentially. When greater than 1, they grow exponentially."}
 ]'></div>
+

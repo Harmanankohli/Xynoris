@@ -50,6 +50,7 @@ AR generation is a sequential chain: you can't start the $n$th token until you'v
 The forward (corruption) process replaces tokens with a special `[MASK]` token. Let $\mathbf{x}_0$ be a sequence of $N$ tokens. At each continuous timestep $t \in [0, 1]$, we independently mask each token with probability $t$:
 
 $$q(x_{t,i} \mid x_{0,i}) = \begin{cases} \delta_{[\text{MASK}]} & \text{with prob } t \\ \delta_{x_{0,i}} & \text{with prob } 1-t \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 The masking probability increases linearly with $t$. At $t=0$ nothing is masked; at $t=1$ everything is masked.
 
@@ -72,6 +73,7 @@ Read this as: for each position independently, flip a coin with weight $t$. If h
 The model $p_\theta$ takes a corrupted sequence $\mathbf{x}_t$ and timestep $t$, and predicts the original tokens at **masked positions only**. The loss is the cross-entropy averaged over masked positions:
 
 $$\mathcal{L}_{\text{mask}}(\theta) = \mathbb{E}_{t, \mathbf{x}_0} \left[ \frac{1}{|\mathcal{M}_t|} \sum_{i \in \mathcal{M}_t} -\log p_\theta(x_{0,i} \mid \mathbf{x}_t, t) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{M}_t = \{ i \mid x_{t,i} = [\text{MASK}] \}$ is the set of masked positions at timestep $t$.
 
@@ -372,3 +374,4 @@ The trade-off: dLLMs trade **peak memory** (no KV-cache, larger attention comput
   {"front": "Where do dLLMs still trail AR models as of 2026?", "back": "At frontier scale (7B+), dLLMs trail on long-form coherence, multi-step reasoning, and MMLU by ~3 points. They win on infilling, short-form latency, and batched throughput."},
   {"front": "What is the fixed-length block problem in dLLMs?", "back": "You must decide the generation length N in advance. To generate more, you either over-generate and truncate or run multiple rounds, unlike AR models which use an EOS token naturally."}
 ]'></div>
+

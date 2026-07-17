@@ -29,6 +29,7 @@ The deeper lesson: **managing the KV cache is a memory management problem, not a
 For a single layer of a transformer, the KV cache for one request is:
 
 $$\text{KV}_\text{layer} = 2 \times n_\text{kv heads} \times s \times d_\text{head} \times \text{dtype bytes}$$
+<!-- eli5-skip: explained in prose above -->
 
 Two matrices (keys + values) × number of KV heads × sequence length × head dimension × bytes per element.
 
@@ -271,6 +272,7 @@ Where $B_s$ is the block size (typically 16 or 32 tokens). For $s = 8192, B_s = 
 **Throughput improvement from PagedAttention:**
 
 $$\text{Speedup} = \frac{\text{fragmentation overhead}_\text{naive}}{\text{fragmentation overhead}_\text{paged}} \times \frac{\text{batch size}_\text{paged}}{\text{batch size}_\text{naive}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Typical: $2 \times$ to $4 \times$.
 
@@ -280,6 +282,7 @@ Typical: $2 \times$ to $4 \times$.
 **KV cache after quantization:**
 
 $$\text{KV}_\text{quant} = \text{KV}_\text{FP16} \times \frac{\text{bytes}_\text{quant}}{2}$$
+<!-- eli5-skip: explained in prose above -->
 
 INT8: 2x reduction. FP8: 2x reduction. INT4: 4x reduction.
 
@@ -561,3 +564,4 @@ print(f"Quantization error (MAE): {error:.6f}")
   {"front": "How does copy-on-write work in PagedAttention for shared prefixes?", "back": "Multiple requests share physical blocks via block tables. When one writes to a shared block, a new block is allocated and that request&#39;s block table is updated; others keep referencing the original."},
   {"front": "What combination gives the best KV cache reduction with minimal quality loss?", "back": "GQA (~8x) + FP8 quantization on older tokens (~2x) + eviction of middle-context tokens while preserving attention sinks and recent tokens (~2x) = ~32x total."}
 ]'></div>
+

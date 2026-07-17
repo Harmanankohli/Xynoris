@@ -83,6 +83,7 @@ Common pitfalls that trip up practitioners:
 **BPE merge objective** — at each step, select the pair $(a, b)$ that maximizes:
 
 $$(a^*, b^*) = \arg\max_{(a,b)} \text{count}(a, b)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     BPE builds a vocabulary by greedily merging the most common character pairs, one at a time. Start with every character as its own symbol. Count how often each adjacent pair appears across all your training text. Merge the most frequent pair into one new symbol ("t" + "h" → "th"). Re-count, find the next most frequent pair, merge that. Repeat thousands of times. After enough rounds, common patterns like "ing," "the," "tion" become single tokens. Rare or unusual sequences stay as individual characters. The result: a vocabulary that compresses frequent English patterns tightly while still able to spell out anything character-by-character as a fallback.
@@ -90,6 +91,7 @@ $$(a^*, b^*) = \arg\max_{(a,b)} \text{count}(a, b)$$
 **Unigram model objective** (SentencePiece variant) — maximize the log-likelihood of the corpus under a unigram language model:
 
 $$\mathcal{L} = \sum_{i=1}^{|D|} \log P(x_i) = \sum_{i=1}^{|D|} \log \left( \sum_{s \in S(x_i)} \prod_{j} P(s_j) \right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Unigram tokenization starts with a large vocabulary and prunes it. The key insight: any word can be split into subwords in many different ways. "unhappiness" could be ["un", "happy", "ness"], ["un", "happi", "ness"], ["unhap", "pi", "ness"], etc. Each splitting option has a probability (multiply the independent probabilities of each piece). The objective picks the vocabulary — and each piece's probability — that makes all these splits as probable as possible across the whole training corpus. During inference, use the most likely splitting. This naturally drops rare, redundant subwords and keeps the most useful ones.
@@ -97,6 +99,7 @@ $$\mathcal{L} = \sum_{i=1}^{|D|} \log P(x_i) = \sum_{i=1}^{|D|} \log \left( \sum
 **Token-to-cost mapping** (for API billing):
 
 $$\text{Cost} = \frac{n_{\text{prompt tokens}} \times p_{\text{prompt}} + n_{\text{completion tokens}} \times p_{\text{completion}}}{1000}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     API pricing is a taxi meter: one rate for input (what you send in) and a higher rate for output (what the model generates). Multiply each count by its rate, add them up. A "token" is roughly a word-piece — about 1.3 tokens per English word. The same content in Chinese might be 2–3× more tokens because CJK characters often map to multiple byte-tokens in GPT-family tokenizers. This is a real cost difference: the same conversation is structurally more expensive in some languages. Output is priced 3–5× higher than input because generation is memory-bandwidth-bound and slower — every output token requires a full model pass.
@@ -250,3 +253,4 @@ def encode_bpe(text: str, merges: list[tuple[str, str]]) -> list[str]:
   {"front": "Why did LLaMA 3 increase its vocabulary to 128K tokens?", "back": "A larger vocabulary reduces tokens per sequence for multilingual text and code, lowering inference cost and effectively extending the context window while speeding up decoding."},
   {"front": "Can you change a model&#39;s tokenizer after training?", "back": "Not easily. The embedding matrix and output head are tied to the vocabulary. Changing requires retraining or at minimum fine-tuning those layers, though some projects do tokenizer surgery to extend vocabularies."}
 ]'></div>
+

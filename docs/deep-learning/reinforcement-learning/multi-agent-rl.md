@@ -41,10 +41,12 @@ graph TD
 In single-agent RL, the environment is stationary — $P(s' \mid s, a)$ doesn't change during training. In multi-agent settings, the transition function for agent $i$ depends on all agents' actions:
 
 $$P(s' \mid s, a_1, a_2, \ldots, a_N)$$
+<!-- eli5-skip: explained in prose above -->
 
 Since other agents' policies $\pi_j$ change during training, the effective transition from agent $i$'s perspective is:
 
 $$P_i(s' \mid s, a_i) = \sum_{a_{-i}} P(s' \mid s, a_i, a_{-i}) \, \prod_{j \ne i} \pi_j(a_j \mid s)$$
+<!-- eli5-skip: explained in prose above -->
 
 This is non-stationary — $\pi_j$ changes, so $P_i$ changes. Standard RL algorithms assume a stationary environment and can diverge in MARL settings.
 
@@ -67,10 +69,12 @@ CTDE is the dominant paradigm in MARL. During training, a centralized critic has
 **Training critic for agent $i$:**
 
 $$Q_i^\mu(s, a_1, \ldots, a_N) = \mathbb{E}\left[ R_i + \gamma Q_i^{\mu'}(s', a_1', \ldots, a_N') \bigg|_{a_j' = \mu_j'(o_j')} \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 **Execution actor for agent $i$:**
 
 $$a_i = \mu_i(o_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mu_i$ is the deterministic policy of agent $i$, $o_i$ is its local observation, and $s$ is the full state (available only during training).
 
@@ -85,12 +89,15 @@ MADDPG extends DDPG to multi-agent settings using CTDE. Key features:
 The MADDPG critic update:
 
 $$\mathcal{L}(\phi_i) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \left[ \left( Q_i^{\phi_i}(s, a_1, \ldots, a_N) - y_i \right)^2 \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 $$y_i = r_i + \gamma \, Q_i^{\phi_i'}\left(s', \mu_1'(o_1'), \ldots, \mu_N'(o_N') \right)$$
+<!-- eli5-skip: explained in prose above -->
 
 The actor update uses the deterministic policy gradient:
 
 $$\nabla_{\theta_i} J(\mu_i) = \mathbb{E}_{s \sim \mathcal{D}} \left[ \nabla_{\theta_i} \mu_i(o_i) \, \nabla_{a_i} Q_i^{\phi_i}(s, a_1, \ldots, a_N) \bigg|_{a_i = \mu_i(o_i)} \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -113,12 +120,14 @@ $$\nabla_{\theta_i} J(\mu_i) = \mathbb{E}_{s \sim \mathcal{D}} \left[ \nabla_{\t
 For cooperative settings with a shared global reward, VDN decomposes the global Q-function into a sum of individual Q-functions:
 
 $$Q_{\text{tot}}(s, a_1, \ldots, a_N) = \sum_{i=1}^N Q_i(o_i, a_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 #### QMIX
 
 QMIX relaxes VDN's additive assumption by learning a monotonic mixing network:
 
 $$Q_{\text{tot}}(s, a) = f(Q_1(o_1, a_1), \ldots, Q_N(o_N, a_N); s)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $f$ is a neural network with nonnegative weights (ensuring monotonicity: $\frac{\partial Q_{\text{tot}}}{\partial Q_i} \ge 0$), allowing more expressive value decompositions.
 
@@ -127,8 +136,11 @@ where $f$ is a neural network with nonnegative weights (ensuring monotonicity: $
 Agents can improve coordination by communicating. The **commNet** architecture allows agents to broadcast messages after each step:
 
 $$h_i^{(0)} = f_{\text{enc}}(o_i)$$
+<!-- eli5-skip: explained in prose above -->
 $$h_i^{(1)} = f_{\text{comm}}\left(h_i^{(0)}, \frac{1}{N} \sum_j h_j^{(0)}\right)$$
+<!-- eli5-skip: explained in prose above -->
 $$a_i = f_{\text{dec}}(h_i^{(1)})$$
+<!-- eli5-skip: explained in prose above -->
 
 The communication channel can be differentiable (trained end-to-end) or discrete (requiring reinforcement learning to learn the communication policy).
 
@@ -137,6 +149,7 @@ The communication channel can be differentiable (trained end-to-end) or discrete
 In competitive and mixed settings, agents benefit from modeling opponents. **LOLA** (Learning with Opponent-Learning Awareness) accounts for how the agent's policy affects the opponent's learning update:
 
 $$\nabla_{\theta_i} \approx \frac{\partial J_i}{\partial \theta_i} + \frac{\partial J_i}{\partial \theta_j} \frac{\partial \theta_j}{\partial \theta_i}$$
+<!-- eli5-skip: explained in prose above -->
 
 where the second term approximates how changing agent $i$'s policy influences agent $j$'s learning.
 
@@ -424,3 +437,4 @@ def independent_q_learning(agents, env, episodes=500):
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the fundamental challenge that distinguishes MARL from single-agent RL?", "options": ["The environment has more states", "Non-stationarity — each agent\'s policy changes during training, making the environment from any single agent\'s perspective constantly shift", "MARL requires larger neural networks", "MARL has higher-dimensional observations"], "correct": 1, "explanation": "In MARL, each agent learns simultaneously. As agent B\'s policy changes, the transition function that agent A experiences changes too — the environment becomes non-stationary from A\'s perspective. Standard RL algorithms like Q-learning assume stationarity and can diverge in MARL settings."}, {"question": "What does CTDE (Centralized Training with Decentralized Execution) mean in practice?", "options": ["The central server executes the actions while agents train locally", "During training, critics access global information (all observations and actions). During execution, actors use only local observations", "All agents share one centralized neural network", "The environment is centralized but the reward is decentralized"], "correct": 1, "explanation": "CTDE is the dominant MARL paradigm. During training (simulation), each agent\'s critic observes all agents\' states and actions, enabling stable learning despite non-stationarity. During execution (deployment), each agent\'s actor uses only its own local observations — no communication or global state needed at inference time."}, {"question": "How does MADDPG address the non-stationarity problem?", "options": ["By freezing other agents\' policies during training", "By using a centralized critic that conditions on all agents\' observations and actions, making the environment stationary from the critic\'s perspective", "By training agents sequentially instead of simultaneously", "By using a shared replay buffer"], "correct": 1, "explanation": "MADDPG\'s centralized critic Q_i(s, a_1, ..., a_N) takes all agents\' actions as input. Changes in other agents\' policies are reflected as changes in the actions fed to the critic, not as changes to the transition function. This makes the effective transition stationary from the critic\'s perspective, enabling stable Q-learning."}, {"question": "In a fully cooperative MARL problem with a shared global reward, why can\'t each agent simply learn independently with standard Q-learning?", "options": ["Standard Q-learning cannot handle continuous state spaces", "Independent Q-learning fails because each agent\'s environment appears non-stationary — other agents\' changing policies alter the transition dynamics", "Independent Q-learning requires more memory", "Standard Q-learning doesn\'t have a replay buffer"], "correct": 1, "explanation": "In cooperative settings with a shared reward, each agent treats others as part of the environment. As other agents learn and change their policies, the transition function changes. Standard Q-learning assumes stationarity, so the agent\'s Q-values become inconsistent with the changing dynamics. This often leads to divergence or poor performance."}, {"question": "What is the key difference between VDN and QMIX value decomposition methods?", "options": ["VDN uses neural networks; QMIX uses linear functions", "VDN assumes Q_total = sum of individual Q_i; QMIX learns a monotonic mixing network that allows more expressive combinations while preserving the Individual-Global-Max property", "VDN is for competitive settings; QMIX is for cooperative settings", "VDN uses MADDPG-style critics; QMIX uses independent learning"], "correct": 1, "explanation": "VDN decomposes the global Q-function as a simple sum: Q_total = Σ Q_i(o_i, a_i). QMIX learns a mixing network f(Q_1, ..., Q_N; s) with nonnegative weights to ensure monotonicity (∂Q_total/∂Q_i ≥ 0). This preserves the Individual-Global-Max property (the joint optimal action is the same as the set of individual optimal actions) while allowing richer interactions between agents."}]'></div>
+

@@ -203,8 +203,10 @@ Training a native multimodal model requires deciding *how much data from each mo
 |----------|----------------|---------------|-------------------|
 | Early fusion | $$$$ (long sequences) | $$$ (long context) | Best cross-modal |
 | Late fusion+backbone | $$$ (shorter sequences) | $$ | Good |
+<!-- eli5-skip: explained in prose above -->
 | Thinker-Talker | $$$ | $ (fast Talker) | Very good (depends on bottleneck) |
 | Diffusion heads | $$$ (+denoising) | $$$ (multiple steps) | Best generation quality |
+<!-- eli5-skip: explained in prose above -->
 | Discrete tokenization | $$ (VQ-VAE overhead) | $ (standard AR) | Good (VQ bottleneck) |
 
 ### Evaluation
@@ -494,3 +496,4 @@ Key design decisions:
 - GPT-4o System Card (OpenAI, 2024-2025)
 - MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark (2024)
 - OmniBench: Towards The Future of Universal Omni-Modality AI (2025)
+

@@ -153,6 +153,7 @@ graph TD
 **MoE layer output**:
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine a restaurant with many specialist chefs — one for Italian, one for Japanese, one for pastry, etc. Each incoming order (one token) goes to a router that selects the 1 or 2 most relevant chefs. Each selected chef prepares their version of the dish, and the final plate is a weighted blend of their contributions — the router's confidence scores determine the blend ratio. Most chefs are idle for any given order, which is exactly the efficiency gain: all their expertise is available when needed, but you only pay to run the ones that are relevant.
@@ -160,6 +161,7 @@ $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 **Router gating (top-k)**:
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The router is a reception desk that gives each expert a relevance score for the incoming token. A learned weight matrix (the router's parameters) computes one score per expert. Softmax converts those scores into a probability distribution — a "confidence percentage" per expert. Top-K then zeroes out everything except the highest-scoring few. The winning experts process the token and their outputs are blended by those confidence percentages. Some systems add a small learned bias per expert to nudge underused specialists into getting more traffic, preventing the system from funneling everything to a handful of popular experts.
@@ -167,6 +169,7 @@ $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
 **Load-balancing loss**:
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Without intervention, routers tend to collapse: a few popular experts get most of the traffic while others starve. The load-balancing loss penalizes this by measuring, for each expert, the product of how many tokens it actually received and how much the router wanted to send to it. When both are high for the same expert — high traffic and high router preference — the penalty spikes. The ideal is every expert receiving exactly its fair share of tokens, which minimizes this loss. A small weight on this loss (alongside the main training loss) keeps experts from atrophying due to under-use.
@@ -174,6 +177,7 @@ $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 **FLOPs per token** (MoE layer):
 
 $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_{\text{router}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     In a dense model, every token runs through the entire feed-forward network every layer. In an MoE model, each token only activates a few experts — say 2 out of 8. The compute per token is therefore roughly 2× one expert's cost, plus a tiny routing step. Compare that to running all 8 experts: an 8-expert top-2 layer uses only 25% of a dense model's compute per token. Yet the model has 8 experts' worth of knowledge in its parameters — it just accesses the right subset for each token. Same or better quality at a fraction of the per-token compute cost.
@@ -181,6 +185,7 @@ $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_
 **Efficiency ratio**:
 
 $$\text{Efficiency} = \frac{\text{Quality}_{\text{MoE}}}{\text{Quality}_{\text{dense}}} \quad \text{at same FLOPs per token}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The efficiency ratio answers: for the same compute budget, which model scores better? If an MoE model hits 70 on a benchmark and a dense model hits 60 at the same compute cost, the ratio is 1.17 — anything above 1.0 means MoE wins. Why? The MoE model stores far more total knowledge in its parameters even though each token only uses a few of them. It's like comparing a library of 8 specialized sections to one general-purpose shelf — same time to read, but the specialist library has much more depth to draw from for any given topic.
@@ -375,3 +380,4 @@ class TransformerBlock(nn.Module):
   {"front": "How does DeepSeek&#39;s load balancing differ from auxiliary loss?", "back": "DeepSeek uses a learnable bias term in the router adjusted by expert utilization. This is simpler and more stable than tuning an auxiliary loss coefficient."},
   {"front": "Why does fine-grained MoE (256 experts) outperform coarse MoE (8 experts)?", "back": "More, smaller experts allow more flexible specialization and combinatorial routing options, improving quality per FLOP compared to fewer large experts."}
 ]'></div>
+

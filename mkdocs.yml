@@ -132,6 +132,7 @@ nav:
   - Home:
     - index.md
     - How to Use: how-to-use.md
+    - FAQ: faq.md
     - Study Plans:
       - study-plans/index.md
       - 4-Week Plan: study-plans/4-week-plan.md

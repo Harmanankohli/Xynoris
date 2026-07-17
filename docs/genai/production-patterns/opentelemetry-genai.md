@@ -139,6 +139,7 @@ Beyond traces, OTel GenAI defines metrics for aggregated observability:
 **Cost estimation from token counts:**
 
 $$C = P_{tokens} \times R_{prompt} + C_{tokens} \times R_{completion}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: the cost of a GenAI request is the prompt token count times the prompt rate plus the completion token count times the completion rate. Most providers charge different rates for input and output tokens.
 
@@ -155,6 +156,7 @@ Read this as: the cost of a GenAI request is the prompt token count times the pr
 **Latency percentile calculation:**
 
 $$P_{95} = \text{value at position } \lceil 0.95 \times n \rceil \text{ in sorted latency array}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: sort all request latencies, take the value at the 95th percentile position. This tells you the latency that 95% of requests fall under — the "worst typical case."
 
@@ -166,6 +168,7 @@ Read this as: sort all request latencies, take the value at the 95th percentile 
 **Error rate by error type:**
 
 $$E_{type} = \frac{N_{type}}{N_{total}} \times 100$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: error rate for a specific error type (rate limit, content filter, timeout) is the count of that error divided by total requests.
 
@@ -481,3 +484,4 @@ A: Streaming adds complexity — you need to capture latency milestones (TTFT, p
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What are the three span types in the OTel GenAI trace pattern?", "options": ["Input span, processing span, output span", "Root span (gen_ai.request), model call span (gen_ai.model.call), tool execution span (gen_ai.tool.call)", "HTTP span, database span, cache span", "Prompt span, response span, error span"], "correct": 1, "explanation": "The three-span pattern consists of: a root span covering the full request lifecycle, a model call span for each LLM interaction (capturing token counts and latency), and tool execution spans for each function call the model makes. This structure provides complete visibility into every component of a GenAI request."}, {"question": "Why is tracking prompt tokens separately from completion tokens important?", "options": ["They are the same — no need to separate them", "Prompt and completion tokens have different costs and different optimization strategies (caching for prompts, shorter responses for completions)", "Completion tokens are always more important", "Only prompt tokens affect latency"], "correct": 1, "explanation": "Prompt tokens cost less per token than completion tokens at most providers. Optimization strategies also differ: prompt caching reduces prompt token counts, while response formatting and max_tokens constraints reduce completion tokens. Tracking them separately enables targeted optimization."}, {"question": "What does TTFT measure and why is it important for user experience?", "options": ["Total tokens from the full trace", "Time to first token — the delay from request submission to the first response token, which determines perceived latency", "Training time for the fine-tuning task", "Time the tool took to execute"], "correct": 1, "explanation": "TTFT (time to first token) measures the delay from request submission to receiving the first token of the response. It determines the user&#39;s perceived latency — a 2-second TTFT feels slow even if the full generation is fast. High TTFT often indicates provider contention or network issues."}, {"question": "How should you handle PII in GenAI OTel traces?", "options": ["Store everything — PII is fine in observability data", "Configure attribute filtering to redact sensitive fields, or sample content at low rates while keeping structural data at full fidelity", "PII handling is not the concern of observability", "Only store PII for error traces"], "correct": 1, "explanation": "By default, messages and responses contain user data. Configure OTel attribute filtering to strip message content while retaining metadata (token counts, model, latency). Use tail-based sampling: retain full traces only for a sample of requests (1-10%) or for traces with errors, and metadata-only for the rest."}, {"question": "What is the risk of only tracking average latency for GenAI requests?", "options": ["Average latency is always sufficient", "Average latency hides slow requests — a 500ms average with a 5s p99 is a serious problem that the average doesn&#39;t reveal", "Average latency overestimates performance", "Average latency is more reliable than percentiles"], "correct": 1, "explanation": "Average latency masks the tail. A request stream with p50=200ms and p99=5s has a reasonable average but terrible worst-case experience. Always track p50, p95, and p99 to understand the full latency distribution. The tail (p95/p99) is what users actually experience as slow."}]'></div>
+

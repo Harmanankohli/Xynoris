@@ -29,6 +29,7 @@ Pix2Pix pushes this further: instead of a class label, the conditioning is a ful
 Both the generator and discriminator receive the conditioning variable $c$:
 
 $$ \min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x \mid c)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z \mid c) \mid c))] $$
+<!-- eli5-skip: explained in prose above -->
 
 The discriminator now scores pairs $(x, c)$ — real images consistent with the condition, not just real images in general. The generator produces $G(z, c)$ mapping noise and condition to an output.
 
@@ -45,10 +46,13 @@ Pix2Pix uses a U-Net generator with skip connections and a PatchGAN discriminato
 | **Discriminator** | PatchGAN — classify $N \times N$ image patches as real/fake | Enforces local realism (high-frequency structure) while letting L1 handle global coherence (low frequencies) |
 
 $$ \mathcal{L}_{\text{Pix2Pix}} = \mathcal{L}_{\text{cGAN}}(G, D) + \lambda \; \mathcal{L}_{L1}(G) $$
+<!-- eli5-skip: explained in prose above -->
 
 $$ \mathcal{L}_{\text{cGAN}}(G, D) = \mathbb{E}_{x, y}[\log D(x, y)] + \mathbb{E}_{x, z}[\log(1 - D(x, G(x, z)))] $$
+<!-- eli5-skip: explained in prose above -->
 
 $$ \mathcal{L}_{L1}(G) = \mathbb{E}_{x, y, z}\left[ \| y - G(x, z) \|_1 \right] $$
+<!-- eli5-skip: explained in prose above -->
 
 The L1 loss encourages the generator to stay near the ground truth $y$ in pixel space. The adversarial loss encourages sharp, realistic outputs. Together they solve the blur-vs-sharp tradeoff — L1 alone produces blur because it averages over plausible outputs; the adversarial term picks one plausible sharp output.
 
@@ -249,3 +253,4 @@ for epoch in range(200):
     {"question": "What is the role of dropout in the Pix2Pix U-Net generator?", "options": ["Dropout prevents overfitting during training only", "Dropout acts as the noise injection mechanism for stochastic generation; it is enabled at both training and inference time to produce diverse outputs", "Dropout reduces the model size to fit on smaller GPUs", "Dropout is an optional component that slightly improves image quality"], "correct": 1, "explanation": "In Pix2Pix, dropout layers in the decoder serve as the source of randomness z. They are kept active during inference so different dropout masks produce different outputs for the same input image. Without inference-time dropout, the generator becomes deterministic and cannot produce diverse translations."},
     {"question": "What happens if you remove the L1 loss from Pix2Pix and use only the adversarial loss?", "options": ["The generator produces realistic images that may not correspond to the input condition", "Training becomes more stable and converges faster", "The discriminator can no longer distinguish real from fake", "The generator produces blurry outputs"], "correct": 0, "explanation": "Without L1 loss, the adversarial loss alone encourages realism but provides no incentive for the output to match the input structure. The generator learns to produce realistic images that ignore the conditioning — realism without faithfulness. The L1 term is what anchors the output to the input condition."}
 ]'></div>
+

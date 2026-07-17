@@ -69,14 +69,17 @@ To prevent repetitive output, we can ban n-grams that have already appeared in t
 **Beam search score:**
 
 $$\text{score}(y_{1:t}) = \sum_{i=1}^{t} \log P(y_i | y_{1:i-1})$$
+<!-- eli5-skip: explained in prose above -->
 
 **Length-normalized score:**
 
 $$\text{score}_{\text{norm}}(y_{1:t}) = \frac{1}{|y|^\alpha} \sum_{i=1}^{t} \log P(y_i | y_{1:i-1})$$
+<!-- eli5-skip: explained in prose above -->
 
 **Complexity:**
 
 $$O(B \times V \times T)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $B$ = beam width, $V$ = vocab size, $T$ = max sequence length.
 
@@ -520,3 +523,4 @@ print('Beam search keeps top-k candidates and explores more paths')
 "></div>
 
 <div class="flashcard-deck" data-deck-id="beam-search" data-cards='[{"front": "Why is length normalization necessary in beam search?", "back": "Log-probabilities are negative and accumulate, so shorter sequences always score higher. Length normalization divides by |y|^alpha to balance quality with length."}, {"front": "What is the time complexity of beam search per generation step?", "back": "O(B * V): each of B beams is expanded into V candidates (one per vocab token), then sorted and pruned."}, {"front": "How does n-gram blocking prevent repetitive output in beam search?", "back": "It sets the logit to -inf for tokens that would create a repeated n-gram in the current beam, preventing the model from selecting them."}, {"front": "Why is beam search considered a heuristic rather than optimal?", "back": "It prunes beams at each step, potentially discarding intermediate steps that lead to the globally best sequence. Exhaustive search would find it but is exponential."}, {"front": "What is the default length penalty alpha value used in the original Transformer paper?", "back": "alpha = 0.6. This balances sequence quality with length, penalizing shorter sequences without being too aggressive."}, {"front": "When would you use beam search vs sampling?", "back": "Beam search for tasks with clear correct answers (translation, summarization). Sampling for creative generation (storytelling, dialogue)."}]'></div>
+

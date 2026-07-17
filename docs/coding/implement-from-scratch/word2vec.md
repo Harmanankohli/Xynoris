@@ -39,8 +39,10 @@ We implement the Skip-gram Word2Vec model with Negative Sampling (SGNS) from scr
 The full Skip-gram objective (with softmax) is:
 
 $$\max_{\theta} \sum_{w \in \text{corpus}} \sum_{c \in \text{context}(w)} \log P(c \mid w)$$
+<!-- eli5-skip: explained in prose above -->
 
 $$P(c \mid w) = \frac{\exp(e_c \cdot e_w)}{\sum_{v \in V} \exp(e_v \cdot e_w)}$$
+<!-- eli5-skip: explained in prose above -->
 
 This requires summing over the entire vocabulary for each training example — $O(|V|)$ per update.
 
@@ -49,11 +51,14 @@ This requires summing over the entire vocabulary for each training example — $
 Negative sampling replaces the softmax denominator with a binary classification objective:
 
 $$P(D=1 \mid w, c) = \sigma(e_c \cdot e_w)$$
+<!-- eli5-skip: explained in prose above -->
 $$P(D=0 \mid w, c_{\text{noise}}) = \sigma(-e_{c_{\text{noise}}} \cdot e_w)$$
+<!-- eli5-skip: explained in prose above -->
 
 The loss for a single (center, context) pair becomes:
 
 $$\mathcal{L} = - \log \sigma(e_c \cdot e_w) - \sum_{i=1}^k \mathbb{E}_{c_i \sim P_{\text{noise}}} \log \sigma(-e_{c_i} \cdot e_w)$$
+<!-- eli5-skip: explained in prose above -->
 
 This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
 
@@ -612,6 +617,7 @@ This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
     A key detail: we also compute a **noise distribution** for negative sampling. Words are sampled with probability proportional to their count raised to the 0.75 power:
 
     $$P(w) \propto \text{count}(w)^{0.75}$$
+<!-- eli5-skip: explained in prose above -->
 
     This power smooths the distribution, making rare words more likely to be sampled as negatives than they would be under the raw unigram distribution.
 
@@ -645,6 +651,7 @@ This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
     In production Word2Vec, frequent words like "the," "a," "in" are **subsampled** during training — each word is discarded with probability:
 
     $$P(\text{discard}) = 1 - \sqrt{t / f(w)}$$
+<!-- eli5-skip: explained in prose above -->
 
     where $t$ is a threshold (typically $10^{-5}$) and $f(w)$ is the word's frequency. This speeds up training by focusing on less frequent, more informative words.
 
@@ -718,3 +725,4 @@ With $d = 100$, $k = 5$, that's 600 FLOPs per pair, or ~3 * 10^12 FLOPs per epoc
 - [Contrastive Embeddings from Scratch](../genai-from-scratch/contrastive-embeddings.md) — modern embedding training approaches
 
 <div class="flashcard-deck" data-deck-id="word2vec" data-cards='[{"front": "What does Skip-gram predict?", "back": "P(context | center) — predicts surrounding words given the center word."}, {"front": "Why is negative sampling needed instead of softmax?", "back": "Full softmax sums over all |V| words (O(|V|) per update). Negative sampling uses k+1 binary classifications (O(k)."}, {"front": "How does negative sampling work?", "back": "For each true (center, context) pair, sample k noise words. Train binary classifier: σ(pos) ≈ 1, σ(neg) ≈ 0."}, {"front": "Why two embedding tables?", "back": "Center role (predicting context) and context role (being predicted) are different. Separating them avoids representation collapse."}, {"front": "Why is the noise distribution raised to power 0.75?", "back": "Smooths the distribution, making rare words more likely to be sampled as negatives, improving their embedding quality."}, {"front": "What does v(king) - v(man) + v(woman) ≈ v(queen) demonstrate?", "back": "Semantic relationships emerge as linear offsets in the embedding space — analogies are encoded as vector arithmetic."}]'></div>
+

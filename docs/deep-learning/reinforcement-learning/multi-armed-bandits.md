@@ -30,6 +30,7 @@ The key tension: pure exploitation (always pick the current best) might miss a r
 **Regret definition:**
 
 $$\text{Regret}(T) = T \cdot \mu^* - \sum_{t=1}^{T} \mu_{A_t}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mu^* = \max_i \mu_i$ is the optimal arm's mean reward and $\mu_{A_t}$ is the mean of the arm you pulled.
 
@@ -64,6 +65,7 @@ The simplest strategy: with probability $\epsilon$, pull a random arm; otherwise
 UCB implements **optimism in the face of uncertainty**: for each arm, maintain an upper confidence bound on its mean reward, and always pull the arm with the highest bound.
 
 $$A_t = \arg\max_i \left[\hat{\mu}_i + \sqrt{\frac{2 \ln t}{N_i(t)}}\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\hat{\mu}_i$ is the observed mean reward of arm $i$ and $N_i(t)$ is the number of times arm $i$ has been pulled.
 
@@ -137,6 +139,7 @@ In many real problems, you have features (context) that inform the decision. A c
 **LinUCB**: Assume the reward for arm $i$ in context $x_t$ is linear: $r_{t,i} = x_t^T \theta_i + \epsilon$. Maintain a ridge regression estimate for each arm:
 
 $$A_t = \arg\max_i \left[x_t^T \hat{\theta}_i + \alpha \sqrt{x_t^T A_i^{-1} x_t}\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $A_i = X_i^T X_i + I$ is the regularized design matrix for arm $i$.
 
@@ -335,3 +338,4 @@ print(f"UCB1              — Final regret: {ucb_regrets[-1]:.1f}, Pulls: {ucb_p
   {"front": "What is the Lai-Robbins lower bound on regret?", "back": "Any consistent strategy has regret at least O(log T). UCB and Thompson sampling both achieve this optimal rate, while fixed-epsilon-greedy achieves linear regret."},
   {"front": "How do you handle non-stationary bandit problems?", "back": "Use sliding windows (last W observations), exponential decay weighting, or change-point detection. Thompson sampling adapts naturally with a discount factor on Beta parameters."}
 ]'></div>
+

@@ -54,10 +54,12 @@ The cache starts with the full prompt's keys and values, so decoding can begin w
 For each new token, compute only the new token's query, key, and value. Append the new key and value to the cache, then attend against the full cached context:
 
 $$q_t = x_t W_Q, \quad k_t = x_t W_K, \quad v_t = x_t W_V$$
+<!-- eli5-skip: explained in prose above -->
 
 Append the new key to the cache:
 
 $$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 Append the new value in the same way:
 
@@ -67,6 +69,7 @@ $$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
 Then compute the attention output using the full cached context:
 
 $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}}\right) V_{\text{cache}}$$
+<!-- eli5-skip: explained in prose above -->
 
 The new query attends to all cached keys, producing a context-aware output vector.
 
@@ -78,16 +81,19 @@ The new query attends to all cached keys, producing a context-aware output vecto
 **Without KV cache** — total attention compute for $T$ tokens:
 
 $$\sum_{t=1}^{T} O(t \cdot d) = O(T^2 \cdot d)$$
+<!-- eli5-skip: explained in prose above -->
 
 **With KV cache** — prefill + decode:
 
 $$O(P^2 \cdot d) + \sum_{t=1}^{T} O(t \cdot d) = O(P^2 \cdot d + T \cdot P \cdot d)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $P$ is the prompt length and $T$ is the number of generated tokens.
 
 **Memory per layer** for the KV cache:
 
 $$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq\_len} \times \text{precision\_bytes}$$
+<!-- eli5-skip: explained in prose above -->
 
 The factor of 2 is for both K and V.
 
@@ -522,3 +528,4 @@ print(f'For T tokens: without cache = O(T^2), with cache = O(T) per step')
 "></div>
 
 <div class="flashcard-deck" data-deck-id="kv-cache" data-cards='[{"front": "What is the main purpose of the KV cache during autoregressive generation?", "back": "To avoid recomputing key and value tensors for previous tokens at each step, reducing total compute from O(T^3) to O(T^2)."}, {"front": "What is the difference between prefill and decode phases?", "back": "Prefill processes the entire prompt in one forward pass, populating the cache. Decode generates one token at a time, appending to the cache."}, {"front": "How much GPU memory does a KV cache use for a 70B model with 80 layers, 64 heads, d_k=128, seq_len=4096 in FP16?", "back": "Approximately 10.7 GB: 2 x 80 x 64 x 128 x 4096 x 2 bytes. This is why GQA and MQA exist to reduce KV heads."}, {"front": "Why must cached keys already have RoPE applied?", "back": "Cached keys retain their RoPE encoding from their original position. New queries get RoPE at the current position, and the dot product naturally produces the correct relative distance."}, {"front": "What is the memory-to-compute tradeoff of the KV cache?", "back": "Memory grows linearly with sequence length (O(T) per layer). Compute drops from O(T^2) to O(T) per decode step since K,V are not recomputed."}, {"front": "What happens when the KV cache fills up?", "back": "Strategies include truncation (drop oldest tokens), sliding window attention, or advanced eviction (H2O, StreamingLLM)."}, {"front": "What is paged attention as used in vLLM?", "back": "PagedAttention divides the KV cache into fixed-size blocks (like OS pages) with a block table for indirection, eliminating memory fragmentation."}]'></div>
+

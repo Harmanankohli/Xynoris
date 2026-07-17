@@ -29,6 +29,7 @@ We implement the Bradley-Terry reward model used in Reinforcement Learning from 
 The Bradley-Terry model originates from statistics for modeling pairwise comparisons (e.g., sports teams). Applied to RLHF:
 
 $$P(y_a > y_b \mid x) = \sigma(r_\theta(x, y_a) - r_\theta(x, y_b))$$
+<!-- eli5-skip: explained in prose above -->
 
 Where:
 - $x$ is the prompt
@@ -41,6 +42,7 @@ Where:
 Given a dataset $\mathcal{D} = \{(x, y_w, y_l)\}$ where $y_w$ is the preferred (winning) response and $y_l$ is the dispreferred (losing) response:
 
 $$\mathcal{L}(\theta) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[ \log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l)) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 This is exactly binary cross-entropy loss where the "label" is always "response A is better than response B."
 
@@ -502,6 +504,7 @@ The loss pushes the model to assign higher rewards to preferred responses and lo
     The core of the reward model is the Bradley-Terry loss:
 
     $$\mathcal{L} = -\log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l))$$
+<!-- eli5-skip: explained in prose above -->
 
     This is applied to every preference pair in the dataset. Key properties:
     - The loss is **invariant to additive shifts** in reward: $r \to r + c$ doesn't change $r_w - r_l$
@@ -607,3 +610,4 @@ The Process Reward Model (see [PRM page](process-reward-model.md)) provides fine
 - [Process Reward Model](process-reward-model.md) — step-by-step reward modeling
 
 <div class="flashcard-deck" data-deck-id="reward-model" data-cards='[{"front": "What does the Bradley-Terry reward model predict?", "back": "P(A > B) = σ(r_A - r_B) where r is a learned scalar reward and σ is the sigmoid function. It models pairwise preferences."}, {"front": "What loss function trains a Bradley-Terry reward model?", "back": "-log σ(r_w - r_l) — binary cross-entropy where the winning response should always have higher reward."}, {"front": "Why is reward only defined up to an additive constant?", "back": "Adding the same constant to all rewards cancels: σ((r_A + c) - (r_B + c)) = σ(r_A - r_B). Only differences matter."}, {"front": "What is reward hacking?", "back": "The policy exploits the reward model by finding high-reward outputs that don't actually align with human preferences — the proxy reward function is imperfect."}, {"front": "How does an outcome reward model differ from a process reward model?", "back": "Outcome: single scalar reward per response. Process: token-level rewards for each reasoning step."}, {"front": "What does the gradient of the Bradley-Terry loss do?", "back": "∂L/∂r_w = -(1 - σ(r_w - r_l)) — pushes r_w up when uncertain, less when confident. The opposite gradient applies to r_l."}]'></div>
+

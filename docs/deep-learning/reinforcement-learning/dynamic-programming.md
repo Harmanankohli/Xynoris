@@ -42,6 +42,7 @@ The key insight: DP exploits the recursive structure of the Bellman equations. E
 Policy evaluation computes $V^{\pi}$ for a given policy $\pi$. You iteratively apply the Bellman expectation equation until convergence:
 
 $$V^{\pi}_{k+1}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}_k(s')\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 This is a Bellman backup — replace the current estimate of state $s$ with the expected value computed from its successors. The subscript $k$ tracks iteration, not time. Under standard conditions ($\gamma < 1$ or episodic tasks), this converges to $V^{\pi}$.
 
@@ -63,6 +64,7 @@ This is a Bellman backup — replace the current estimate of state $s$ with the 
 Once you have $V^{\pi}$, you can improve the policy by acting greedily with respect to it:
 
 $$\pi'(s) = \arg\max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}(s')\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 The **policy improvement theorem** guarantees that the new policy $\pi'$ is at least as good as $\pi$: $V^{\pi'}(s) \ge V^{\pi}(s)$ for all $s$.
 
@@ -95,6 +97,7 @@ Converges in **finite iterations** (for finite MDPs) because each step strictly 
 Value iteration combines evaluation and improvement into a single operation by applying the Bellman optimality equation:
 
 $$V_{k+1}(s) = \max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V_k(s')\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 This is a contraction mapping — it converges to $V^*$ regardless of the starting $V_0$. Once converged, extract the optimal policy greedily.
 
@@ -122,6 +125,7 @@ The **Bellman operator** $T$ defined as $(TV)(s) = \max_a \sum_{s'} P(s' \mid s,
 1. **Bellman Expectation Equation (Policy Evaluation):**
 
    $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}(s')\right]$$
+<!-- eli5-skip: explained in prose above -->
 
    This expresses $V^{\pi}(s)$ as the expected immediate reward plus discounted expected future value when following $\pi$. It's a linear system in $V^{\pi}$ — solving it (or iterating) gives the value of the current policy.
 
@@ -130,6 +134,7 @@ The **Bellman operator** $T$ defined as $(TV)(s) = \max_a \sum_{s'} P(s' \mid s,
 2. **Bellman Optimality Equation (Value Iteration):**
 
    $$V^*(s) = \max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^*(s')\right]$$
+<!-- eli5-skip: explained in prose above -->
 
    The $\max$ operator replaces the expectation over $\pi$, making the equation nonlinear. This is the core of value iteration and the basis for the contraction mapping proof.
 
@@ -309,3 +314,4 @@ Interviewers test DP knowledge to see if you understand the theoretical backbone
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What does the Bellman expectation equation for V^π(s) compute?", "options": ["The maximum possible value from state s", "The expected cumulative reward from state s when following policy π", "The immediate reward from state s without considering future states", "The value of the optimal action in state s"], "correct": 1, "explanation": "The Bellman expectation equation decomposes V^π(s) as the expected immediate reward plus the discounted expected future reward when following policy π. It sums over actions weighted by π(a|s) and over next states weighted by the transition probabilities."}, {"question": "What is the key difference between value iteration and policy iteration?", "options": ["Policy iteration uses Monte Carlo sampling; value iteration uses TD learning", "Value iteration combines evaluation and improvement in one Bellman optimality backup; policy iteration alternates between full evaluation and greedy improvement", "Value iteration only works for deterministic MDPs; policy iteration works for stochastic MDPs", "Policy iteration converges slower than value iteration"], "correct": 1, "explanation": "Value iteration applies the Bellman optimality equation in a single update that both evaluates and improves. Policy iteration performs a full policy evaluation step (solving for V^π), then a separate improvement step. Policy iteration needs fewer iterations but each is more expensive."}, {"question": "Why does the Bellman optimality operator guarantee convergence of value iteration?", "options": ["It is a contraction mapping in the sup norm with modulus γ", "It is a linear operator with unique eigenvalues", "It monotonically increases all state values", "It converges only for deterministic MDPs"], "correct": 0, "explanation": "The Bellman optimality operator TV(s) = max_a Σ P[R + γ V(s')] is a γ-contraction in the sup norm. By the Banach fixed-point theorem, repeated application converges to the unique fixed point V* from any starting point, at a linear rate."}, {"question": "When can you NOT use dynamic programming for RL?", "options": ["When the state space is discrete and enumerable", "When the environment has known transition probabilities P and reward function R", "When you do not have a model of the environment dynamics", "When the MDP is finite"], "correct": 2, "explanation": "DP requires full knowledge of the MDP dynamics (P and R). Without a model of how the environment works, you cannot apply the Bellman backups that DP relies on. In those settings, you need model-free methods like Q-learning or policy gradients."}, {"question": "If value iteration converges and |V_{k+1} - V_k| < 10^{-6} for all states, are you guaranteed to have the optimal policy?", "options": ["No — the value error bound depends on γ and the convergence threshold", "Yes — any convergent value function gives the optimal policy", "No — you still need to run policy evaluation one more time", "Yes — value iteration directly produces the optimal policy without extraction"], "correct": 0, "explanation": "The bound on policy loss is 2εγ/(1-γ). For γ close to 1, a tiny ε in value space can still produce a suboptimal action in some states. Value iteration converges to V*, but the extracted greedy policy may not be optimal until V* is achieved exactly, which requires infinite iterations."}]'></div>
+

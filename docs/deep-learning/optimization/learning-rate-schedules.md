@@ -34,6 +34,7 @@ Schedules solve both: small at the start, large in the middle, small at the end.
 Warmup linearly (or gradually) increases the learning rate from near-zero to the target rate over the first $T_w$ steps:
 
 $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **η_t** is the learning rate at step **t**. **η_target** is the full learning rate you want to reach (e.g., 3e-4). **T_w** is the total number of warmup steps. **t / T_w** is simply how far through warmup you are — 0 at the start, 1 at the end. At step 0, **η_0 = 0** (no update). At step **T_w**, **η_{T_w} = η_target** (full rate). Linear warmup gives a straight ramp from zero to the target, so the model starts with tiny steps and gradually builds up to full speed.
@@ -48,6 +49,7 @@ $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
 The simplest decay: multiply the learning rate by $\gamma$ every $k$ epochs:
 
 $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **η_0** is the starting learning rate. **γ** (gamma) is the decay factor (e.g., 0.1 to cut the rate by 10×). **k** is how many steps between each decay. **⌊t / k⌋** is the floor division — it equals 0 for the first **k** steps, 1 for the next **k** steps, 2 for the next, and so on. So after each group of **k** steps, the rate is multiplied by another **γ**. After 3 drops, the rate is **η_0 · γ³**. The floor function makes this a staircase — the rate holds constant for **k** steps then drops suddenly.
@@ -61,6 +63,7 @@ Common in ResNet training: divide by 10 every 30 epochs. Simple and effective bu
 Smoothly decays the learning rate following a cosine curve:
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **η_max** is the peak learning rate, **η_min** is the floor (often 0 or a small value). **T** is the total training steps. **cos(πt/T)** starts at +1 (when t=0) and ends at −1 (when t=T). So the full expression goes from **η_min + (η_max − η_min) · 1 = η_max** at the start, to **η_min + (η_max − η_min) · 0 = midpoint**, to **η_min + 0 = η_min** at the end. The cosine shape decays slowly at first, then faster, then slowly again — naturally spending more time near the extremes and racing through the middle.
@@ -76,6 +79,7 @@ where $T$ is the total number of steps. The rate starts at $\eta_{\max}$, decays
 Simply interpolates linearly from $\eta_{\max}$ to 0 (or $\eta_{\min}$):
 
 $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **η_max** is the starting learning rate. **t/T** is the fraction of training completed — 0 at the start, 1 at the end. So **(1 − t/T)** starts at 1 and decreases linearly to 0. At the very last step **t = T**, the learning rate is 0. This is the simplest possible schedule after warmup: a straight ramp down. No fancy math, no periodic resets — just a steady reduction in step size as training progresses.
@@ -117,24 +121,28 @@ The insight: most of the training happens at a constant rate, and the final deca
 
     **Linear warmup:**
     $$\eta_t = \eta_{\text{target}} \cdot \frac{t}{T_w}, \quad t \leq T_w$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η_target** is the full learning rate you eventually want to use. **T_w** is the warmup duration in steps. **t/T_w** is the fraction of warmup complete — linearly increasing from 0 to 1. So **η_t** ramps from 0 at step 0 to **η_target** at step **T_w**. This prevents early training instability: at the start, gradients are noisy and parameter scales are random, so a gentle ramp avoids immediately taking huge, destructive steps.
 
     **Step decay:**
     $$\eta_t = \eta_0 \cdot \gamma^{\lfloor t / k \rfloor}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η₀** is the initial learning rate. **γ** is the decay factor (e.g., 0.1 = drop by 90%). **k** is the step interval (e.g., every 30 epochs). **⌊t/k⌋** is the number of complete intervals elapsed — an integer that increments by 1 every **k** steps. So **η_t = η₀ · γ^⌊t/k⌋**: the learning rate stays constant for **k** steps, then drops by factor **γ**, stays flat another **k** steps, drops again, etc. This gives a staircase schedule.
 
     **Cosine annealing:**
     $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η_max** is the peak learning rate, **η_min** is the floor (often 0). **T** is the total number of training steps. **cos(πt/T)** starts at +1 (when **t=0**) and decreases to −1 (when **t=T**). So **(1 + cos(πt/T))** goes from 2 to 0, and after scaling by ½(η_max − η_min) and shifting by η_min, the learning rate smoothly decays from **η_max** to **η_min**. The cosine shape makes the decay fast in the middle and slow at the start and end — a gentle landing.
 
     **Linear decay:**
     $$\eta_t = \eta_{\max} \cdot \left(1 - \frac{t}{T}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **η_max** is the starting (maximum) learning rate. **t/T** is the fraction of training complete. **(1 − t/T)** linearly decreases from 1 at **t=0** to 0 at **t=T**. The learning rate **η_t** thus ramps down straight from **η_max** to 0 at a constant rate — no warmup, no cosine curve, just a straight line. Simple but effective for fine-tuning and many NLP tasks. The step at any point is proportional to how much training remains.
@@ -281,3 +289,4 @@ The insight: most of the training happens at a constant rate, and the final deca
   {"front": "Why does warmup matter less for SGD on small-batch vision tasks than for Adam on transformers?", "back": "SGD does not have adaptive rates that amplify noisy early gradient estimates. The learning rate directly controls step size without the amplification mechanism that makes warmup critical for Adam."},
   {"front": "How do you correctly resume a learning rate schedule from a checkpoint?", "back": "Set the scheduler last_epoch parameter to the saved step count so it continues from where it left off. Without this, the scheduler resets and applies warmup again."}
 ]'></div>
+

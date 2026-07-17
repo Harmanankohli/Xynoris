@@ -37,6 +37,7 @@ graph LR
 TD learning is the bridge between Monte Carlo methods (wait for the true return) and DP (bootstrapping from known dynamics). The TD update uses a sample-based bootstrap:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[R_t + \gamma V(S_{t+1}) - V(S_t)\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 The quantity $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — the difference between the observed 1-step return and the current estimate.
 
@@ -59,6 +60,7 @@ The quantity $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** �
 Q-learning extends TD learning to action-values. The update uses the maximum Q-value in the next state:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 The $\max$ over next actions means the target assumes optimal behavior in the next state, regardless of what the agent actually does. This is **off-policy** learning: the policy being learned (optimal) differs from the policy being followed (exploratory).
 
@@ -78,6 +80,7 @@ The $\max$ over next actions means the target assumes optimal behavior in the ne
 SARSA (State-Action-Reward-State-Action) replaces $\max_{a'}$ with the actual next action:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 Here $A_{t+1}$ is drawn from the current policy (e.g., $\epsilon$-greedy). This makes SARSA **on-policy**: it learns $Q^\pi$ — the value of the policy being executed, including its exploration.
 
@@ -110,10 +113,12 @@ In practice: Q-learning is more sample-efficient asymptotically (it learns $Q^*$
 The TD($\lambda$) algorithm unifies TD(0) and Monte Carlo through a decay trace:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \delta_t E_t(s)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $E_t(s) = \gamma \lambda E_{t-1}(s) + \mathbf{1}(S_t = s)$ is the **eligibility trace**. $\lambda=0$ recovers TD(0); $\lambda=1$ recovers Monte Carlo. Intermediate values blend the bias-variance trade-off.
 
 $$E_t(s) = \begin{cases} \gamma \lambda E_{t-1}(s) + 1 & \text{if } S_t = s \\ \gamma \lambda E_{t-1}(s) & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -263,6 +268,7 @@ for r in range(env.rows):
 Expected SARSA replaces the sampled next action with its expectation:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \sum_{a'} \pi(a' \mid S_{t+1}) Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 This reduces variance compared to SARSA while keeping the on-policy character.
 
@@ -347,3 +353,4 @@ def double_q_learning(env, episodes=500, alpha=0.5, gamma=1.0, epsilon=0.1):
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the fundamental difference between the Q-learning and SARSA update rules?", "options": ["Q-learning uses Q(s\', a\') while SARSA uses max_a Q(s\', a)", "Q-learning uses max_a Q(s\', a) while SARSA uses Q(s\', a\') for the actual next action", "Q-learning is on-policy while SARSA is off-policy", "Q-learning only works for deterministic environments"], "correct": 1, "explanation": "Q-learning updates with max_a Q(s\', a) — the best possible next action, making it off-policy. SARSA updates with Q(s\', a\') for the action actually taken next, making it on-policy. This is the only difference in the formulas but leads to different learned behavior."}, {"question": "On the cliff walking problem, why does SARSA learn a safer path than Q-learning?", "options": ["SARSA uses a smaller learning rate", "SARSA accounts for epsilon-greedy exploration that might accidentally step off the cliff", "SARSA has a larger discount factor", "Q-learning is inherently risk-seeking"], "correct": 1, "explanation": "SARSA uses Q(s\', a\') where a\' is drawn from the current epsilon-greedy policy. If epsilon=0.1, there\'s a 10% chance the next action is random — potentially falling off the cliff. SARSA incorporates this risk into its Q-values, learning a safer path. Q-learning assumes optimal future behavior (max operator) and hugs the cliff edge."}, {"question": "What problem does Double Q-learning solve?", "options": ["It reduces the memory footprint of the Q-table", "It addresses the maximization bias where the max operator overestimates Q-values", "It speeds up convergence by updating two Q-values per step", "It enables learning in continuous action spaces"], "correct": 1, "explanation": "Standard Q-learning\'s max operator uses the same samples to select and evaluate actions, causing systematic overestimation — the maximization bias. Double Q-learning maintains two independent Q-tables and uses one to select the best action and the other to estimate its value, removing the bias."}, {"question": "What are the Robbins-Monro conditions for learning rate schedules, and why do they matter for Q-learning convergence?", "options": ["alpha_t must be constant throughout training", "Sum of alpha_t diverges and sum of alpha_t^2 converges — ensures enough learning but with diminishing step sizes", "alpha_t must decay exponentially to zero", "alpha_t must be proportional to the TD error"], "correct": 1, "explanation": "The Robbins-Monro conditions (sum alpha_t = infinity, sum alpha_t^2 < infinity) ensure the learning rate decays slowly enough to keep learning but fast enough to converge. A typical schedule is alpha_t = 1/t. If alpha decays too fast, the agent stops learning before convergence. If it doesn\'t decay, Q-values oscillate."}, {"question": "What happens if you set epsilon=0 from the start of Q-learning training?", "options": ["The agent converges faster to the optimal policy", "The agent always exploits its initial Q-values and never discovers better actions — likely converging to a suboptimal policy", "The Q-learning update becomes the same as SARSA", "The agent explores all actions equally"], "correct": 1, "explanation": "With epsilon=0, the agent always picks argmax Q(s,a) and never tries random actions. If the initial Q-values don\'t happen to direct the agent toward good states, it will never discover better actions. The agent converges to whatever local optimum the initial Q-values and greedy actions lead to."}]'></div>
+

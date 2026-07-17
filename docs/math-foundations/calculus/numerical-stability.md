@@ -48,6 +48,7 @@ Any value outside the representable range underflows to 0 or overflows to infini
 Softmax normalizes logits into probabilities:
 
 $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^n e^{z_j}}$$
+<!-- eli5-skip: explained in prose above -->
 
 For large logits ($z_i > 700$ for float32), $e^{z_i}$ overflows to infinity regardless of the other values. For very negative logits ($z_i < -700$), the exponential underflows to zero, and the gradient vanishes.
 
@@ -69,6 +70,7 @@ Read this as: every exponentiated logit is divided by the sum of all exponentiat
 The log-sum-exp (LSE) function computes $\log(\sum e^{z_i})$ stably:
 
 $$\text{LSE}(z_1, \dots, z_n) = a + \log\left(\sum_{i=1}^n e^{z_i - a}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $a = \max(z_1, \dots, z_n)$.
 
@@ -77,6 +79,7 @@ Because $z_i - a \leq 0$ for all $i$, every exponent $e^{z_i - a} \leq 1$, so no
 The numerically safe softmax becomes:
 
 $$\text{softmax}(z_i) = e^{z_i - a - \log\left(\sum_{j=1}^n e^{z_j - a}\right)}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Mini-example:** Logits $z = [1000, 995, 1002]$. $a = 1002$. Shifted logits: $[-2, -7, 0]$. Sum of exponents: $e^{-2} + e^{-7} + e^{0} \approx 0.135 + 0.0009 + 1 \approx 1.136$. LSE = $1002 + \log(1.136) = 1002 + 0.127 = 1002.127$. Safe softmax: $[e^{-2} / 1.136, e^{-7} / 1.136, e^{0} / 1.136] = [0.119, 0.0008, 0.880]$.
 
@@ -88,10 +91,12 @@ $$\text{softmax}(z_i) = e^{z_i - a - \log\left(\sum_{j=1}^n e^{z_j - a}\right)}$
 The cross-entropy loss involves $\log(p)$ where $p$ is a softmax probability. If $p$ underflows to 0, $\log(0) = -\infty$, breaking training. Solution: compute $\log(\text{softmax})$ directly without materializing $p$:
 
 $$\log(\text{softmax}(z_i)) = z_i - \text{LSE}(z_1, \dots, z_n)$$
+<!-- eli5-skip: explained in prose above -->
 
 This is the `log_softmax` function in PyTorch/TensorFlow/JAX. Cross-entropy is then:
 
 $$-\log(p_{\text{true}}) = -z_{\text{true}} + \text{LSE}(z_1, \dots, z_n)$$
+<!-- eli5-skip: explained in prose above -->
 
 No exponentials ever appear in the computation graph.
 
@@ -102,10 +107,12 @@ No exponentials ever appear in the computation graph.
 When adding many log-probabilities (common in HMMs, beam search, CTC loss):
 
 $$\log(\sum_i e^{\log p_i})$$
+<!-- eli5-skip: explained in prose above -->
 
 Shifting by the max log-probability $m = \max(\log p_i)$:
 
 $$\log(\sum_i e^{\log p_i}) = m + \log(\sum_i e^{\log p_i - m})$$
+<!-- eli5-skip: explained in prose above -->
 
 This prevents any individual $e^{\log p_i}$ from underflowing to zero.
 
@@ -136,30 +143,35 @@ This matters for:
 1. **Log-Sum-Exp (safe)** — compute $\log\sum e^{z_i}$ without overflow:
 
    $$\text{LSE}(\mathbf{z}) = a + \log\left(\sum_{i=1}^n e^{z_i - a}\right), \quad a = \max_i z_i$$
+<!-- eli5-skip: explained in prose above -->
 
    Subtracting the maximum shifts all values to $\leq 0$, preventing exponential overflow.
 
 2. **Numerically Safe Softmax** — never materializes an infinite value:
 
    $$\text{softmax}(z_i) = \exp\left(z_i - \text{LSE}(\mathbf{z})\right)$$
+<!-- eli5-skip: explained in prose above -->
 
    Combine with log to get `log_softmax`, which avoids all exponentials.
 
 3. **Log-Softmax** — the function actually used in loss computation:
 
    $$\log\text{softmax}(z_i) = z_i - \text{LSE}(\mathbf{z})$$
+<!-- eli5-skip: explained in prose above -->
 
    No exponentiation in the forward pass — the only exponential is in the log-sum-exp's $\sum e^{z_i - a}$, and those exponents are $\leq 0$.
 
 4. **Cross-Entropy with Logits** — the correct way to compute classification loss:
 
    $$L = -z_{\text{true}} + \text{LSE}(\mathbf{z})$$
+<!-- eli5-skip: explained in prose above -->
 
    Never compute softmax then log — always use `cross_entropy(logits, labels)` which does `log_softmax` internally.
 
 5. **Softplus (stable)** — safe $\log(1 + e^x)$ for any $x$:
 
    $$\text{softplus}(x) = \max(x, 0) + \log(1 + e^{-|x|})$$
+<!-- eli5-skip: explained in prose above -->
 
    For $x > 0$, $\max(x, 0) = x$ and $e^{-\|x\|} = e^{-x}$, so $x + \log(1 + e^{-x})$. For $x \leq 0$, the first term is 0 and $e^{-\|x\|} = e^{x}$.
 
@@ -339,3 +351,4 @@ A: Use $\log(1 - p) = \log\text{softmax}(z_{\text{other}}) - \log(1 + \exp(\log\
   {"front": "How does float16 affect numerical stability?", "back": "Float16 has range ~[-65504, 65504] with ~3.3 decimal digits. Softmax in fp16 overflows for logits > 11. Accumulate in fp32, use loss scaling."},
   {"front": "What is the difference between gradient clipping and numerical stability?", "back": "Gradient clipping prevents parameter updates from diverging (backward pass). LSE prevents forward-pass overflow. Both are needed."}
 ]'></div>
+

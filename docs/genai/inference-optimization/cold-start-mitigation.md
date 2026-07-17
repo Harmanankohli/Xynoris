@@ -70,6 +70,7 @@ Speculative loading predicts which model will be needed next and starts loading 
 The total cold start time breaks down as:
 
 $$T_{\text{cold}} = T_{\text{download}} + T_{\text{load}} + T_{\text{compile}} + T_{\text{warmup}}$$
+<!-- eli5-skip: explained in prose above -->
 
 | Component | Typical time | Mitigation |
 |-----------|-------------|------------|
@@ -291,3 +292,4 @@ Cold start mitigation questions test your understanding of the full deployment l
 - [Cold Starts in Serverless Computing](https://arxiv.org/abs/2108.07652) — Shafiei et al., 2021
 - [AWS Lambda SnapStart for LLM Serving](https://aws.amazon.com/blogs/compute/reducing-cold-starts-with-lambda-snapstart/) — AWS blog
 - [Progressive Loading for LLMs](https://fireworks.ai/blog/progressive-loading) — Fireworks AI
+

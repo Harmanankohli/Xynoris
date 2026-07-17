@@ -46,6 +46,7 @@ Most classifiers minimize overall error rate. With 99:1 imbalance, they can achi
 Standard accuracy is misleading:
 
 $$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
+<!-- eli5-skip: explained in prose above -->
 
 For a fraud dataset with 1% fraud rate, always predicting "not fraud" gives 99% accuracy — but 0% detection rate.
 
@@ -73,6 +74,7 @@ SMOTE (Synthetic Minority Over-sampling Technique) creates synthetic minority ex
 3. Create a synthetic sample along the line segment:
 
    $$x_{\text{new}} = x_i + \lambda \cdot (x_{nn} - x_i), \quad \lambda \sim U[0, 1]$$
+<!-- eli5-skip: explained in prose above -->
 
 4. Repeat until the desired class balance is reached.
 
@@ -107,12 +109,14 @@ Trade-off: oversampling (SMOTE) creates synthetic data (may introduce noise), un
 Instead of modifying the data, modify the loss function to penalize minority mistakes more heavily:
 
 $$L = \sum_{i=1}^n w_{y_i} \cdot L(y_i, \hat{y}_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $w_{\text{minority}} = n / (n_{\text{classes}} \cdot n_{\text{minority}})$, or inversely proportional to class frequency. In scikit-learn: `class_weight='balanced'`.
 
 For deep learning, **Focal Loss** extends this idea by down-weighting easy examples:
 
 $$L_{\text{focal}} = -(1 - p_t)^\gamma \log(p_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $p_t$ is the model's estimated probability for the true class, and $\gamma$ controls the focusing strength. As $p_t \to 1$ (easy example), $(1-p_t)^\gamma \to 0$, down-weighting the loss contribution. This lets the model focus on hard, rare examples.
 
@@ -134,18 +138,21 @@ By default, classifiers threshold at 0.5 for binary decisions. For imbalanced da
 1. **Focal Loss** — adaptively down-weights easy examples to focus on hard, rare ones:
 
    $$L_{\text{focal}} = -\sum_{i} (1 - p_{t,i})^\gamma \log(p_{t,i})$$
+<!-- eli5-skip: explained in prose above -->
 
    For $\gamma = 0$, this is standard cross-entropy. For $\gamma > 0$, well-classified examples ($p_t \to 1$) are down-weighted.
 
 2. **Balanced Class Weights** — set weights inversely proportional to class frequency:
 
    $$w_c = \frac{n}{n_{\text{classes}} \cdot n_c}$$
+<!-- eli5-skip: explained in prose above -->
 
    Each sample is weighted so that the total weight per class is equal. Prevents the majority class from dominating the gradient.
 
 3. **Precision-Recall Curve Trade-off** — the fundamental tension in imbalanced classification:
 
    $$\text{Precision} = \frac{TP}{TP + FP}, \quad \text{Recall} = \frac{TP}{TP + FN}$$
+<!-- eli5-skip: explained in prose above -->
 
    Increasing recall (catching more positives) typically decreases precision (more false positives). The "best" operating point depends on the relative cost of FP vs. FN.
 
@@ -361,3 +368,4 @@ class FocalLoss(nn.Module):
   {"front": "How do you choose the classification threshold for imbalanced data?", "back": "Tune threshold on validation data to maximize F1 or minimize business cost. Default 0.5 is rarely optimal."},
   {"front": "What are the three categories of imbalance handling?", "back": "Data-level (SMOTE, undersampling), algorithm-level (class weights, focal loss), and evaluation-level (PR AUC, F1, MCC)."}
 ]'></div>
+

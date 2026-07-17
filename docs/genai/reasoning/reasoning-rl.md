@@ -86,6 +86,7 @@ Problems for reasoning:
 GRPO eliminates the value network entirely. For each prompt $x$, sample $G$ completions $\{y_1, \ldots, y_G\}$ from the current policy. Compute rewards $\{r_1, \ldots, r_G\}$. The advantage for each sample is.
 
 $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, \ldots, r_G\})}{\text{std}(\{r_1, \ldots, r_G\})}$$
+<!-- eli5-skip: explained in prose above -->
 
 That's it. The group mean is the baseline. No value network needed.
 
@@ -184,6 +185,7 @@ Let me verify this by checking... Yes, x = 5. Let me also verify...
 The simplest and most effective for math/code:
 
 $$r(x, y) = \begin{cases} 1 & \text{if answer}(y) = \text{gold}(x) \\ 0 & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The binary verifiable reward is brutally simple: get the final answer exactly right and score 1; everything else scores 0. No partial credit, no style points, no subjective judgment. If the model writes "42" and the answer is "42" — reward. If the model writes "43" or even "42.0" — no reward. This is harsh but unchallengeable: the verifier can't be tricked by clever-sounding reasoning. The catch is that nine perfect reasoning steps followed by one wrong conclusion still scores zero — which is why this only works cleanly for tasks with objectively verifiable answers like math and code.
@@ -450,3 +452,4 @@ RLVR doesn't replace RLHF — they solve different problems. RLHF aligns the mod
 ??? question "5. What emergent behaviors appear during reasoning RL training?"
     Four key emergent behaviors: (1) Long chain-of-thought — the model discovers thinking more leads to better answers. (2) Self-verification — the model spontaneously checks its own work. (3) Backtracking — the model abandons failed reasoning paths. (4) Reflection — the model says "wait, let me reconsider" and explores alternatives. None of these are explicitly programmed — they emerge because they increase rewards.
 <div class="flashcard-deck" data-deck-id="reasoning-rl" data-cards='[{"front": "What is RLVR and how does it differ from RLHF?", "back": "RLVR (Reinforcement Learning from Verifiable Rewards) uses objective correctness signals like math answers or code tests, while RLHF uses subjective human preferences. RLVR replaces human judges with automated verifiers."}, {"front": "How does GRPO eliminate the value network required by PPO?", "back": "GRPO samples G completions per prompt and uses the group mean reward as the baseline instead of a learned value function. This eliminates the need for a separate critic model, reducing memory and improving stability."}, {"front": "What is the cold-start SFT phase in the R1 training pipeline?", "back": "A small SFT phase (1000-10000 examples) teaches the base model the format of structured reasoning before RL begins. Without this, the RL exploration space is too vast for the model to discover reasoning patterns."}, {"front": "What emergent behaviors arise from reasoning RL training?", "back": "Long chain-of-thought, self-verification (checking own work), backtracking (abandoning failed paths), and reflection (reconsidering approach). These emerge because they lead to higher rewards."}, {"front": "What is length hacking and how is it mitigated?", "back": "The model learns longer responses correlate with higher rewards and produces verbose padding. Mitigations include length penalties, length-controlled sampling, reward normalization by length, and token budgets."}, {"front": "How does the GRPO loss prevent the policy from collapsing?", "back": "A KL penalty term keeps the policy close to a frozen reference model, while PPO-style clipping limits per-step probability shifts. Together these prevent mode collapse and maintain language quality."}]'></div>
+

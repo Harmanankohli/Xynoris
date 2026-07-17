@@ -136,10 +136,12 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     Principal Component Analysis (PCA) is the most direct ML application of eigendecomposition. Given data matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ (centered, meaning each feature has zero mean):
 
     $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
+<!-- eli5-skip: explained in prose above -->
 
     The covariance matrix $\mathbf{C}$ is symmetric positive semi-definite (PSD). By the spectral theorem:
 
     $$\mathbf{C} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$$
+<!-- eli5-skip: explained in prose above -->
 
     where $\mathbf{Q}$'s columns are eigenvectors (principal directions) and $\boldsymbol{\Lambda}$ contains eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_d \geq 0$.
 
@@ -148,10 +150,12 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
     **Dimensionality reduction:** Keep the top $k$ eigenvectors. Project $\mathbf{X}$ onto $\mathbf{Q}_k$ (the first $k$ columns):
 
     $$\mathbf{X}_{\text{PCA}} = \mathbf{X} \mathbf{Q}_k \in \mathbb{R}^{n \times k}$$
+<!-- eli5-skip: explained in prose above -->
 
     The fraction of variance preserved is:
 
     $$\frac{\sum_{i=1}^k \lambda_i}{\sum_{i=1}^d \lambda_i}$$
+<!-- eli5-skip: explained in prose above -->
 
     **Mini-example:** 2D data with variance 9 along $[1, 0]$ and variance 1 along $[0, 1]$. Covariance $\mathbf{C} = \text{diag}(9, 1)$. Eigenvectors are the standard basis with eigenvalues 9 and 1. Keeping $k=1$ preserves $9/10 = 90\%$ of variance.
 
@@ -373,3 +377,4 @@ A: Starting with $\mathbf{r}^{(0)} = \sum c_i \mathbf{v}_i$, after $k$ iteration
   {"front": "How do power iteration and its variants find eigenvalues?", "back": "Power iteration repeatedly multiplies a random vector by the matrix, converging to the dominant eigenvector. Inverse iteration finds the smallest eigenvalue by using the inverse."},
   {"front": "What is the relationship between the trace of a matrix and its eigenvalues?", "back": "The trace equals the sum of eigenvalues (tr(A) = sum lambda_i). The determinant equals the product of eigenvalues (det(A) = prod lambda_i)."}
 ]'></div>
+

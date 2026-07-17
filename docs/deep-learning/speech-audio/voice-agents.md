@@ -39,6 +39,7 @@ VAD determines whether someone is speaking. It's the cheapest component (50ms bu
 **Energy-based VAD:** Simple threshold on signal energy. Fails in noisy environments.
 
 $$E(t) = \sum_{n=t}^{t+N} x[n]^2, \quad \text{VAD}(t) = \begin{cases} \text{speech}, & E(t) > \theta \\ \text{silence}, & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: sum the squared samples in a window. If the energy is above a threshold, label it as speech.
 
@@ -84,6 +85,7 @@ Each component streams partial results:
 ### Latency Budget
 
 $$L_{\text{total}} = L_{\text{VAD}} + L_{\text{ASR}} + L_{\text{LLM}} + L_{\text{TTS}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Earliest usable response: LLM first-token + TTS first-chunk. Target: <500ms total perceived latency.
 
@@ -103,6 +105,7 @@ The cascade architecture has fundamental limits: each component is independently
 Native speech-to-speech models process audio tokens directly:
 
 $$P(y_{\text{audio}} \mid x_{\text{audio}}) = \prod_{t=1}^{T} P(\text{token}_t \mid \text{token}_{<t}, x_{\text{audio}})$$
+<!-- eli5-skip: explained in prose above -->
 
 In plain terms: the model receives audio tokens (from a neural codec like EnCodec), and generates audio tokens autoregressively. No intermediate text step. This preserves emotion, tone, and speaking rate — the model can laugh, whisper, or speed up.
 
@@ -330,3 +333,4 @@ class BargeInDetector:
     "explanation": "Native speech-to-speech models encode audio into discrete tokens (via EnCodec), process them with a multimodal Transformer, and decode back to audio. No intermediate text step means tone, emotion, speaking rate, and background sounds are preserved — the model can laugh, whisper, or sing naturally."
   }
 ]'></div>
+

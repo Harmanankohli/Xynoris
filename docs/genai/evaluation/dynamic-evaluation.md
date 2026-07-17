@@ -236,6 +236,7 @@ Where $s_{\text{anchor}, 0}$ is the score on the static anchor in the first roun
 **Adversarial generator optimization**:
 
 $$q_{t+1} = \arg\max_{q \in \mathcal{Q}} \left[ P(\text{model}(q) \neq a(q)) - \alpha \cdot \text{sim}(q, q_{\text{prev}}) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 The generator selects questions that maximize the probability of the model being wrong while being dissimilar to previous questions.
 
@@ -649,3 +650,4 @@ if __name__ == "__main__":
 - Bowman & Dahl (2021). "What Will It Take to Fix Benchmarking in Natural Language Understanding?" — Classic critique of static benchmarking that inspired the dynamic evaluation movement.
 - Srivastava et al. (2023). "Beyond the Imitation Game: Quantifying and Extrapolating the Capabilities of Language Models." — BIG-bench and canary strings, early contamination resistance methods.
 - Kiela et al. (2021). "Dynabench: Rethinking Benchmarking in NLP." — Early dynamic benchmarking framework, precursor to LiveBench and AdEval.
+

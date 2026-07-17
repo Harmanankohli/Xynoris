@@ -30,6 +30,7 @@ Federated learning is like asking 1000 people to each compute a summary of their
 A mechanism $\mathcal{M}$ satisfies $(\varepsilon, \delta)$-differential privacy if for all neighboring datasets $D, D'$ (differing in one record) and all subsets $S$:
 
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core promise is that no single person's data can be detected in the output. Picture a jar of red and blue marbles: an auditor peeks, one marble is swapped, and peeks again — yet cannot say which one changed. Differential privacy **(ε, δ)** formalizes this: swapping one record **D ↔ D′** changes any output's probability by at most a factor of **e^ε**, plus a tiny slip chance **δ**. A smaller **ε** means the results look nearly identical whether or not your data is in the jar, so your presence stays hidden.
@@ -66,12 +67,14 @@ DP-SGD (Abadi et al., 2016) is the standard method for training neural networks 
 
 1. **Per-sample gradient clipping**: Clip each sample's gradient to have norm at most $C$:
 $$\tilde{g}_i = g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The idea is to stop any one data point from shouting louder than the rest. Each point contributes a gradient **gᵢ**, but a rare outlier could whisper (or rather, shout) so loudly it dominates the update. Clipping caps every gradient at volume **C**: when **‖gᵢ‖** exceeds **C**, the formula scales it down so no single voice overwhelms the choir. Without the cap, the noise we later add would have to be tuned to the loudest whisper and would drown out everyone else.
 
 2. **Gaussian noise addition**: Add noise to the average gradient:
 $$\tilde{g} = \frac{1}{B}\left(\sum_i \tilde{g}_i + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Once every gradient is clipped to **C**, the algorithm averages them and stirs in Gaussian noise of standard deviation **σC**. That noise is calibrated so swapping one person's data barely moves the final average — the useful signal survives while individual contributions dissolve into static. A bigger **σ** means more static and stronger privacy, but at the cost of fuzzier learning.
@@ -159,6 +162,7 @@ Large language models memorize training data verbatim. Carlini et al. (2021) sho
 This is the core definition — the probability of any output changes by at most a factor of $e^\varepsilon$ when you add or remove one record:
 
 $$P[\mathcal{M}(D) \in S] \leq e^\varepsilon \cdot P[\mathcal{M}(D') \in S] + \delta$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The guarantee is that publishing a statistic shouldn't reveal whether any one household was in the data. A census worker reports average income, and removing one household should barely change it. The formula **P[M(D) ∈ S] ≤ e^ε · P[M(D′) ∈ S] + δ** makes that formal: the odds of any report change by at most a factor of **e^ε** when a single record **D ↔ D′** is swapped, up to a small failure chance **δ**. Your income stays hidden in the crowd because the report moves so little.
@@ -170,6 +174,7 @@ This ensures individual records have negligible influence on the output.
 To achieve DP, add Gaussian noise calibrated to the function's sensitivity. The noise standard deviation scales with sensitivity and the desired privacy level:
 
 $$\mathcal{M}(D) = f(D) + \mathcal{N}\left(0, \sigma^2 I\right), \quad \sigma = \frac{\Delta f \sqrt{2\ln(1.25/\delta)}}{\varepsilon}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The recipe is: compute the true answer, then blur it just enough to hide one person. You calculate the exact average **f(D)** and add bell-curve noise **𝒩(0, σ²I)**. The noise width **σ** is derived from how much the answer can swing when one person enters or leaves — the sensitivity **Δf** — together with the privacy level **ε** and slip chance **δ**. A larger **Δf** or stricter **ε** demands louder noise, so the census stays accurate on average yet no individual is pin-downable.
@@ -181,6 +186,7 @@ where $\Delta f = \max_{D, D'} \|f(D) - f(D')\|_2$ is the L2 sensitivity.
 The DP-SGD gradient clips each per-sample gradient, averages them, and adds Gaussian noise to hide individual contributions:
 
 $$\tilde{g} = \frac{1}{B}\left(\sum_i g_i \cdot \min\left(1, \frac{C}{\|g_i\|}\right) + \mathcal{N}(0, \sigma^2 C^2 I)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The goal is a group average where no single member can hijack the direction. Picture **B** hikers reporting distances, some wildly exaggerated. The algorithm first caps each report at **C** via the clipping step **min(1, C/‖gᵢ‖)**, then averages the capped values and adds Gaussian noise **𝒩(0, σ²C²I)** scaled to that cap. Because every hiker's influence is bounded by **C** before noise is added, one extreme hiker can't steer the group.
@@ -192,6 +198,7 @@ The clipping bounds each sample's influence, and the noise hides individual cont
 FedAvg averages model updates from all devices, weighted by their data fractions:
 
 $$w_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n} w_t^k$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to learn together without anyone sharing their private notes. In a group study, each student reviews a different chapter and writes summary **w_t^k**; the teacher blends all summaries, weighting each by **nₖ/n** according to how much that student read. The combined summary **w_{t+1}** beats any single student's notes. In federated learning each phone is such a student — it trains locally and shares only its summary, never the raw data.
@@ -352,3 +359,4 @@ for step in range(10):
     LLMs can memorize and regenerate verbatim training passages, especially duplicated or unique sequences. Attackers can extract this data through targeted prompting or by generating many completions and checking against known sources. Defenses include: data deduplication (removing repeated passages), DP training (limiting per-example influence), canary insertion (detecting memorization), and output filtering (blocking sensitive content in completions).
 
 <div class="flashcard-deck" data-deck-id="privacy-preserving-ml" data-cards='[{"front": "What does epsilon-delta differential privacy guarantee?", "back": "For any two datasets differing in one record, the probability of any output changes by at most a factor of e to the epsilon plus delta. No single record can significantly change the output distribution."}, {"front": "Why does DP-SGD clip gradients before adding noise?", "back": "Clipping bounds each sample contribution to the gradient update, preventing any single sample from having outsized influence. This makes the sensitivity bounded so calibrated noise can be added."}, {"front": "How does federated learning differ from standard distributed training?", "back": "In federated learning, data stays on each device and never leaves. Only model updates are communicated, adding challenges of non-IID data, communication constraints, and heterogeneous compute."}, {"front": "What is a membership inference attack and how does DP defend against it?", "back": "An attacker determines if a record was in training data by exploiting higher model confidence on training examples. DP bounds the attacker advantage by e to the epsilon minus one."}, {"front": "How do LLMs memorize and leak training data?", "back": "LLMs can regenerate verbatim training passages, especially duplicated or unique sequences. Defenses include data deduplication, DP training, canary insertion, and output filtering."}, {"front": "What is the privacy-utility tradeoff?", "back": "Stronger privacy requires more noise, which degrades model accuracy. There is no way to achieve both perfect privacy and perfect utility. The goal is finding the smallest epsilon for meaningful privacy."}]'></div>
+

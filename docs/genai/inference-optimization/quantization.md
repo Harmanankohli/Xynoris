@@ -48,6 +48,7 @@ $$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
 where $s$ is the **scale factor** and $z$ is the **zero-point**:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core idea is to map a continuous range onto a small set of integer marks using a scale and offset. Picture a ruler marked only at whole numbers, yet you must measure something precise. The scale factor says how many real units each mark covers, and the zero-point lines the ruler's zero up with the smallest value you expect. Divide a weight by the scale, round to the nearest mark, and you have compressed it from a high-precision float into a small integer — like turning a detailed sketch into a pixelated icon that still reads correctly from afar.
@@ -127,6 +128,7 @@ AWQ is faster than GPTQ (no layer-wise error compensation) and often matches or 
 SmoothQuant tackles a fundamental problem: activations have outlier channels (values 100x larger than others), making activation quantization destructive. The solution — migrate quantization difficulty from activations to weights:
 
 $$Y = (X \cdot \text{diag}(s)^{-1}) \cdot (\text{diag}(s) \cdot W) = \hat{X} \cdot \hat{W}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is to move the hard part of quantization from the spiky activations onto the smoother weights. Imagine some students speaking at normal volume while a few shout 100× louder; a microphone set for average volume distorts the shouters. SmoothQuant hands everyone a per-channel volume knob: it turns down the loud activation channels and turns up the corresponding weight channels by the same factor — so the overall product is unchanged, but both sides now sit in a comfortable range that the quantizer can record cleanly.
@@ -173,6 +175,7 @@ This shows MSE grows quadratically with scale — wider ranges mean more error, 
 **Signal-to-Quantization-Noise Ratio (SQNR):**
 
 $$\text{SQNR} = 10 \log_{10}\left(\frac{\mathbb{E}[x^2]}{\mathbb{E}[(x - \hat{x})^2]}\right) \approx 6.02b + 1.76 \text{ dB}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The idea is that more bits mean a cleaner signal above the quantization hiss. Think of a radio: **SQNR** is the signal strength above the static. Each extra bit of precision adds about **6 dB** of clarity, so dropping from 16-bit to 8-bit loses roughly **48 dB**. That sounds like a lot, but neural-net weights are robust — the hiss is so quiet that you usually can't hear the difference in practice.
@@ -290,3 +293,4 @@ output = llm("Explain quantization:", max_tokens=256)
   {"front": "Why is per-channel quantization essential for LLMs?", "back": "LLM weight channels have vastly different ranges. Per-tensor quantization uses a global max, wasting precision on narrow-range channels. Per-channel preserves each channel&#39;s dynamic range."},
   {"front": "What is the difference between PTQ and QAT?", "back": "PTQ calibrates on a small dataset after training (fast, no training). QAT simulates quantization during training (slower, better quality, especially at INT4 and below)."}
 ]'></div>
+

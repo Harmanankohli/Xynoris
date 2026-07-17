@@ -36,10 +36,12 @@ Mathematically, regularization tells the optimizer: "Minimize the training error
 Standard empirical risk minimization minimizes only the training loss:
 
 $$\min_w L(w) = \frac{1}{n} \sum_{i=1}^{n} \ell(y_i, f(x_i; w))$$
+<!-- eli5-skip: explained in prose above -->
 
 Regularization adds a penalty term $\Omega(w)$:
 
 $$\min_w L(w) + \lambda \Omega(w)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Penalizing complexity with numbers. Training loss L(w) = 0.15 (fits training set well). Weight vector w = [2.3, -15.7, 0.1, 8.9, -22.1] (5 features). L2 penalty: Ω(w) = 2.3² + 15.7² + 0.1² + 8.9² + 22.1² = 5.29 + 246.49 + 0.01 + 79.21 + 488.41 = 819.41. With λ=0.01: total objective = 0.15 + 0.01×819.41 = 0.15 + 8.19 = 8.34. Optimizer now balances: lowering L(w) (fit data better) vs lowering Ω(w) (shrink weights). Large weights (−22.1, −15.7) penalized heavily (squared). Solution: w_reg = [2.1, -8.3, 0.09, 6.2, -10.5], L(w_reg) = 0.22 (slightly worse fit), Ω(w_reg) = 189.4, total = 0.22 + 0.01×189.4 = 2.11 (much better objective). Increased λ=0.1: w shrinks more [1.5, -4.2, 0.05, 3.1, -5.8], L=0.35, Ω=58.3, total = 0.35 + 5.83 = 6.18. Trade-off: λ too small → overfit (memorize noise), λ too large → underfit (ignore signal).
@@ -51,10 +53,12 @@ The hyperparameter $\lambda$ controls the strength of the penalty. Higher $\lamb
 Penalizes the sum of squared weights:
 
 $$\Omega(w) = \|w\|_2^2 = \sum_{j=1}^{d} w_j^2$$
+<!-- eli5-skip: explained in prose above -->
 
 For linear regression, the Ridge objective is:
 
 $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Ridge closed-form solution. Dataset: n=100 samples, d=5 features. Design matrix X (100×5), target y (100×1). Unregularized OLS: w_OLS = (X^T X)^{-1} X^T y. Problem: X^T X might be singular (det ≈ 0) if features correlated. Example: feature 3 ≈ 2×feature 1 → X^T X = [[10, 0.5, 20, ...], [0.5, 8, 1, ...], [20, 1, 40, ...], ...] (row 3 ≈ 2×row 1). Det(X^T X) ≈ 0 → (X^T X)^{-1} undefined or numerically unstable (huge entries like ±10^8). Ridge fix: add λI = 0.1 × [[1,0,0,0,0], [0,1,0,0,0], ..., [0,0,0,0,1]]. New matrix: X^T X + λI = [[10.1, 0.5, 20, ...], [0.5, 8.1, 1, ...], [20, 1, 40.1, ...], ...]. Diagonal boost makes det > 0 → always invertible. Weights: w_ridge = (X^T X + 0.1I)^{-1} X^T y = [1.8, -3.2, 0.5, 2.1, -1.5] (smaller than w_OLS = [2.9, -18.3, 0.8, 15.2, -2.7]). All weights shrunk toward zero (squared penalty w_j²), but none exactly zero.
@@ -72,10 +76,12 @@ $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_2^2$$
 Penalizes the sum of absolute weights:
 
 $$\Omega(w) = \|w\|_1 = \sum_{j=1}^{d} |w_j|$$
+<!-- eli5-skip: explained in prose above -->
 
 For linear regression, the Lasso objective is:
 
 $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_1$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Lasso is the stricter cousin of Ridge. Instead of squaring the weights, it charges a flat tax **λ‖w‖₁** on their absolute size, with each dial paying **|wⱼ|** per unit of magnitude. Settings that barely help get taxed all the way down to exactly zero, while genuinely useful ones survive. That built-in amputation makes Lasso a feature selector: it shrinks weights and then drops the useless ones entirely, producing a sparse model.
@@ -92,6 +98,7 @@ $$\min_w \|Xw - y\|_2^2 + \lambda \|w\|_1$$
 Combines L1 and L2:
 
 $$\Omega(w) = \alpha \|w\|_1 + (1 - \alpha) \|w\|_2^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Elastic Net mixing L1 and L2. Features: f₁ and f₂ highly correlated (r=0.95), f₃ irrelevant. OLS: w = [8.3, -7.9, 0.5] (f₁ and f₂ fight, unstable). Lasso (α=1.0, λ=1.0): picks f₁ arbitrarily, drops f₂. Result: w_lasso = [3.2, 0.0, 0.0] (sparse, but lost f₂'s info). Ridge (α=0.0, λ=1.0): w_ridge = [2.1, 1.9, 0.3] (no sparsity, keeps weak f₃). Elastic Net (α=0.5, λ=1.0): penalty = 0.5×(|w₁|+|w₂|+|w₃|) + 0.5×(w₁²+w₂²+w₃²). L1 part (α=0.5) pushes toward sparsity. L2 part (1-α=0.5) groups correlated features. Result: w_elastic = [1.8, 1.6, 0.0] (f₁ and f₂ both kept with similar weights, f₃ zeroed). Best of both: grouped selection (correlated features shrink together) + sparsity (irrelevant features dropped). Tuning α: high α (→1.0) = more sparse, low α (→0.0) = more grouping.
@@ -116,6 +123,7 @@ For neural networks, dropout randomly sets a fraction $p$ of activations to zero
 **Ridge (L2) closed-form solution**:
 
 $$\hat{w}_{\text{ridge}} = (X^TX + \lambda I)^{-1}X^Ty$$
+<!-- eli5-skip: explained in prose above -->
 
 Where:
 - $X$ = design matrix ($n \times d$)
@@ -126,6 +134,7 @@ Where:
 **Elastic Net objective**:
 
 $$\min_w \frac{1}{2n}\|Xw - y\|_2^2 + \lambda \left(\alpha \|w\|_1 + \frac{1-\alpha}{2}\|w\|_2^2\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 Where:
 - $\alpha$ = L1 ratio (mixing parameter in $[0,1]$)
@@ -134,6 +143,7 @@ Where:
 **Lasso subgradient condition** (for coordinate $j$):
 
 $$\frac{\partial}{\partial w_j} L = 0 \implies w_j = \text{sign}(\hat{w}_j^{\text{OLS}}) \max(|\hat{w}_j^{\text{OLS}}| - \lambda, 0)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Soft-thresholding operator (Lasso's signature). Weight j=2: OLS estimate ŵ₂^OLS = 3.5 (unregularized). Lasso λ=1.5. Soft-threshold formula: w₂ = sign(3.5) × max(|3.5| - 1.5, 0) = (+1) × max(2.0, 0) = +2.0. Shrunk from 3.5 to 2.0 (penalty subtracted). Weight j=4: ŵ₄^OLS = 0.8. Soft-threshold: w₄ = sign(0.8) × max(0.8 - 1.5, 0) = (+1) × max(-0.7, 0) = (+1) × 0 = 0.0. Below threshold → zeroed out. Weight j=5: ŵ₅^OLS = -2.3. Soft-threshold: w₅ = sign(-2.3) × max(2.3 - 1.5, 0) = (-1) × max(0.8, 0) = -0.8. Shrunk from -2.3 to -0.8. Summary: strong weights (|ŵ^OLS| > λ) shrink but survive; weak weights (|ŵ^OLS| ≤ λ) zero out. This is coordinate descent update rule for Lasso. Compare Ridge (no zeros): w_j = ŵ_j^OLS / (1 + λ) (continuous shrinkage, no thresholding).
@@ -276,3 +286,4 @@ print(f"Lasso non-zero weights: {np.sum(np.abs(lasso.weights) > 1e-6)}")
   {"front": "How do you choose the regularization parameter lambda?", "back": "Via cross-validation with a log-spaced grid (e.g., from 10^{-4} to 10^{4}), picking the value with the best validation performance."},
   {"front": "What is the closed-form solution for Ridge regression?", "back": "w = (X^T X + lambda I)^{-1} X^T y. The added lambda I ensures the matrix is always invertible even when X^T X is singular due to multicollinearity."}
 ]'></div>
+

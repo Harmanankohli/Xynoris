@@ -90,6 +90,7 @@ This prevents the optimistic bias that occurs when you use the same data for hyp
 **K-fold CV estimate of generalization error**:
 
 $$\text{CV}_{(k)} = \frac{1}{k} \sum_{i=1}^{k} L(\hat{f}_{-i}, D_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **CV(k)** is the average loss across **k** rounds. In round **i**, the model **f̂_{−i}** is trained on every fold except fold **i**, then evaluated on held-out fold **D_i** using loss **L**. Summing over all **k** rounds and dividing gives an estimate that uses every data point for both training and testing — just never at the same time. The result is a much more reliable estimate than a single train/test split, especially for small datasets.
@@ -103,6 +104,7 @@ Where:
 **Variance of the CV estimator**:
 
 $$\text{Var}(\text{CV}_{(k)}) \approx \frac{1}{k} \sigma^2 + \frac{k-1}{k} \rho \sigma^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The variance of the CV estimate has two components. **σ²/k** is the lucky part — averaging **k** independent scores would reduce variance by a factor of **k**. But the training sets for each fold overlap heavily, so their losses are correlated. **ρ** is that correlation: when **k** is large, almost all training data is shared across folds, so **ρ → 1** and averaging barely helps. When **k** is small, training sets differ more (**ρ** lower) but each fold trains on less data — raising bias. The **k = 5 or 10** sweet spot balances both terms.
@@ -431,3 +433,4 @@ def nested_cv(X, y, model_class, param_grid, outer_k=5, inner_k=5, scoring='accu
   {"front": "What is data leakage in cross-validation and how do you prevent it?", "back": "Leakage occurs when preprocessing like scaling or feature selection is fit on the entire dataset before splitting. Each folds preprocessing must be fit only on the training portion."},
   {"front": "How many folds should you use for different dataset sizes?", "back": "Small datasets under 500 samples: 10-fold or LOO. Medium 500 to 10K: 5-fold or 10-fold. Large over 10K: 5-fold or even a single hold-out set."}
 ]'></div>
+

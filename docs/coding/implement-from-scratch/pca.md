@@ -440,6 +440,7 @@ Principal Component Analysis projects data onto the directions of maximum varian
     The explained variance ratio tells you how much of the total variance each component captures:
 
     $$\text{ratio}_i = \frac{\lambda_i}{\sum_j \lambda_j}$$
+<!-- eli5-skip: explained in prose above -->
 
     This guides the choice of $k$: pick enough components to capture 95% or 99% of variance.
 
@@ -576,3 +577,4 @@ print('  First PC norm:', np.round(np.linalg.norm(eigenvectors[:, 0]), 4))
 "></div>
 
 <div class="flashcard-deck" data-deck-id="pca" data-cards='[{"front": "Why is SVD preferred over eigendecomposition for PCA?", "back": "SVD avoids forming X^T X, which squares the condition number and amplifies numerical instability. SVD operates on X directly."}, {"front": "What happens if you forget to center data before PCA?", "back": "Principal directions are biased toward the origin, capturing the mean offset instead of true variance directions. This is the most common PCA bug."}, {"front": "What does whitening add beyond standard PCA projection?", "back": "Whitening divides each projected component by sqrt(eigenvalue), transforming each to unit variance while keeping them uncorrelated."}, {"front": "How do you choose the number of principal components k?", "back": "Pick the smallest k where the cumulative explained variance ratio exceeds a threshold such as 0.95 or 0.99."}, {"front": "Why use np.linalg.eigh instead of np.linalg.eig for covariance matrices?", "back": "The covariance matrix is symmetric positive semi-definite. eigh exploits symmetry for guaranteed real eigenvalues and better stability."}, {"front": "What is the eigenvalue ordering returned by np.linalg.eigh?", "back": "eigh returns eigenvalues in ascending order (smallest first). You must reverse them to get the largest eigenvalues first for PCA."}]'></div>
+

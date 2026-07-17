@@ -28,6 +28,7 @@ Start with an initial prediction (e.g., the mean for regression). Then iterate:
 
 1. Compute the negative gradient (pseudo-residuals) of the loss function:
    $$r_i^{(t)} = -\frac{\partial L(y_i, F(\mathbf{x}_i))}{\partial F(\mathbf{x}_i)} \bigg|_{F = F_{t-1}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core metaphor is walking downhill toward the right answer, but you can only see the slope under your feet. In boosting, the 'landscape' is the loss **L** and your 'position' is the current prediction **F**. Each step, you measure the slope **∂L/∂F** for every data point, flip it to its negative, and that becomes the pseudo-residual **r_i** — the direction each point wants you to move. The learning rate **η** is your step size: too big and you overshoot the valley, too small and you're still walking tomorrow.
@@ -36,6 +37,7 @@ Start with an initial prediction (e.g., the mean for regression). Then iterate:
 
 3. Update the ensemble:
    $$F_t(\mathbf{x}) = F_{t-1}(\mathbf{x}) + \eta \cdot h_t(\mathbf{x})$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        The updated model **Fₜ** is the previous model **F_{t−1}** plus a small correction: the new tree **hₜ** scaled by the learning rate **η**. Adding the full tree at once would overshoot — like a student who rewrites their entire answer after every correction. Multiplying by **η < 1** makes each new tree contribute only a fraction of its prediction, so improvements accumulate gradually and overfitting is controlled.
@@ -57,6 +59,7 @@ XGBoost (eXtreme Gradient Boosting) adds several innovations over vanilla gradie
 **Regularized Objective:**
 
 $$\mathcal{L}^{(t)} = \sum_{i=1}^m L(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)) + \Omega(f_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     At round **t**, XGBoost wants a new tree **fₜ** that reduces the total loss when added to the current ensemble **ŷ^(t−1)**. The term **L(yᵢ, ŷ^(t−1) + fₜ(xᵢ))** measures how well the updated prediction fits each label **yᵢ**. The penalty **Ω(fₜ)** taxes the complexity of the new tree. Minimizing **L^(t)** means finding a tree that improves the fit without becoming too complex — XGBoost solves this efficiently using second-order Taylor approximations of **L**.
@@ -64,6 +67,7 @@ $$\mathcal{L}^{(t)} = \sum_{i=1}^m L(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i))
 where the regularization term penalizes tree complexity:
 
 $$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda\sum_{j=1}^{T}w_j^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **Ω(fₜ)** has two parts. The first, **γT**, charges a flat fee for each leaf — higher **γ** prunes more aggressively, creating smaller trees. The second, **½λ Σ wⱼ²**, applies L2 regularization to the leaf output values **wⱼ**, shrinking them toward zero the way Ridge regression shrinks weights. Together they prevent each new tree from being too deep or too extreme, keeping the ensemble from overfitting.
@@ -75,6 +79,7 @@ $T$ = number of leaves, $w_j$ = leaf weights, $\gamma$ = complexity penalty, $\l
 Uses both first ($g_i$) and second ($h_i$) derivatives of the loss for more accurate splits:
 
 $$g_i = \frac{\partial L}{\partial \hat{y}_i}, \quad h_i = \frac{\partial^2 L}{\partial \hat{y}_i^2}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **gᵢ** is the first derivative of the loss with respect to the current prediction **ŷᵢ** — the slope, telling you which direction to correct. **hᵢ** is the second derivative — the curvature, telling you how sharp the loss bowl is around the current prediction. Using both together (Newton's method) gives a better approximation of the optimal step than the gradient alone, leading to faster convergence and more accurate split decisions.
@@ -82,6 +87,7 @@ $$g_i = \frac{\partial L}{\partial \hat{y}_i}, \quad h_i = \frac{\partial^2 L}{\
 **Optimal Split Gain:**
 
 $$\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **Gain** measures how much a proposed split improves the objective. **G_L = Σgᵢ** and **G_R = Σgᵢ** are the gradient sums for the left and right children; **H_L** and **H_R** are the hessian sums. The terms **G²/(H+λ)** are the optimal loss reductions for each child (derived from the Taylor expansion), and **λ** provides L2 regularization on leaf values. Subtracting the pre-split score **(G_L+G_R)²/(H_L+H_R+λ)** gives the net improvement. If that improvement doesn't exceed **γ** (the leaf cost), the split is rejected.
@@ -320,6 +326,7 @@ graph TD
     Use learning rate $\eta = 0.1$ (shrinkage).
     
     $$F_1(\mathbf{x}) = F_0(\mathbf{x}) + \eta \cdot h_1(\mathbf{x})$$
+<!-- eli5-skip: explained in prose above -->
     
     Sample 3 (leaf 1): $F_1 = 3.8 + 0.1 \times 0.42 = 3.842$
     Sample 1 (leaf 2): $F_1 = 3.8 + 0.1 \times (-0.18) = 3.782$
@@ -399,6 +406,7 @@ graph TD
     Use learning rate $\eta = 0.1$ (shrinkage).
     
     $$F_1(\mathbf{x}) = F_0(\mathbf{x}) + \eta \cdot h_1(\mathbf{x})$$
+<!-- eli5-skip: explained in prose above -->
     
     Sample 3 (leaf 1): $F_1 = 3.8 + 0.1 \times 0.42 = 3.842$
     Sample 1 (leaf 2): $F_1 = 3.8 + 0.1 \times (-0.18) = 3.782$
@@ -538,3 +546,4 @@ This avoids the target leakage problem of simple mean encoding while retaining i
   {"front": "Why does XGBoost use second-order gradients (Hessian) in its optimization?", "back": "Newton method using both gradient and Hessian provides a better approximation of the optimal step, leading to faster convergence and more accurate split decisions."},
   {"front": "Is feature scaling needed for gradient boosting models?", "back": "No. Tree-based models are invariant to monotonic transformations of features, so scaling is not required."}
 ]'></div>
+

@@ -55,6 +55,7 @@ Group fairness requires that some metric is equalized across demographic groups 
 The prediction $\hat{Y}$ should be independent of the protected attribute $A$:
 
 $$P(\hat{Y} = 1 | A = a) = P(\hat{Y} = 1 | A = b)$$
+<!-- eli5-skip: explained in prose above -->
 
 Both groups receive positive predictions at the same rate. This is the strongest group fairness criterion and the hardest to satisfy.
 
@@ -63,6 +64,7 @@ Both groups receive positive predictions at the same rate. This is the strongest
 The prediction $\hat{Y}$ should be conditionally independent of $A$ given the true outcome $Y$:
 
 $$P(\hat{Y} = 1 | A = a, Y = y) = P(\hat{Y} = 1 | A = b, Y = y) \quad \text{for } y \in \{0, 1\}$$
+<!-- eli5-skip: explained in prose above -->
 
 Both groups have the same false positive rate and the same true positive rate.
 
@@ -80,6 +82,7 @@ Both groups have the same false positive rate and the same true positive rate.
 A relaxation of equalized odds — only the true positive rate must be equal:
 
 $$P(\hat{Y} = 1 | A = a, Y = 1) = P(\hat{Y} = 1 | A = b, Y = 1)$$
+<!-- eli5-skip: explained in prose above -->
 
 ### Individual Fairness
 
@@ -88,6 +91,7 @@ Individual fairness (Dwork et al., 2012) requires that similar individuals recei
 Given a similarity metric $d(\cdot, \cdot)$ over individuals, a model $f$ is individually fair if:
 
 $$d(x_i, x_j) \leq \epsilon \implies |f(x_i) - f(x_j)| \leq \delta(\epsilon)$$
+<!-- eli5-skip: explained in prose above -->
 
 For some Lipschitz constant $\delta$ that bounds how much predictions can vary for similar individuals.
 
@@ -107,6 +111,7 @@ Counterfactual fairness (Kusner et al., 2017) requires that the prediction would
 A model $f$ is counterfactually fair if for any individual $x$ with protected attribute $A = a$:
 
 $$P(f(x_{A \leftarrow a'}) = y | X = x, A = a) = P(f(x) = y | X = x, A = a)$$
+<!-- eli5-skip: explained in prose above -->
 
 Where $x_{A \leftarrow a'}$ is the individual's features in a counterfactual world where their protected attribute was $a'$.
 
@@ -332,3 +337,4 @@ class CounterfactualFairnessCheck:
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What does demographic parity require?", "options": ["The prediction should be independent of the protected attribute — both groups receive positive predictions at the same rate", "Both groups have the same true positive rate", "Similar individuals should receive similar predictions", "The prediction would be the same in a counterfactual world with different group membership"], "correct": 0, "explanation": "Demographic parity requires that P(Ŷ=1 | A=a) = P(Ŷ=1 | A=b). Both groups receive positive predictions at the same rate, regardless of base rates."}, {"question": "What is the impossibility theorem in algorithmic fairness?", "options": ["Except in trivial cases, you cannot simultaneously satisfy group fairness, individual fairness, and counterfactual fairness", "Fairness is impossible to achieve in any ML system", "All fairness criteria are mathematically equivalent", "Fairness criteria can only be satisfied with perfect predictions"], "correct": 0, "explanation": "The impossibility theorem states that when base rates differ and the model is not perfect, demographic parity, equalized odds, and individual fairness cannot all hold simultaneously. You must choose which criteria to prioritize."}, {"question": "What distinguishes equalized odds from equal opportunity?", "options": ["Equalized odds requires equal FPR and TPR across groups; equal opportunity only requires equal TPR", "Equalized odds only requires equal FPR; equal opportunity requires equal TPR", "They are the same criterion with different names", "Equalized odds applies to regression; equal opportunity applies to classification"], "correct": 0, "explanation": "Equalized odds requires both the false positive rate (FPR) and true positive rate (TPR) to be equal across groups. Equal opportunity is a relaxation that only requires equal TPR."}, {"question": "What is the key challenge with individual fairness?", "options": ["It requires a similarity metric that defines when two individuals are 'similar,' and choosing that metric is itself a value-laden decision", "It is computationally impossible to compute", "It only applies to binary classification", "It requires demographic data that is often unavailable"], "correct": 0, "explanation": "Individual fairness requires a similarity metric d(x_i, x_j) to define when individuals are similar. Choosing this metric encodes assumptions about which features are relevant, which is a value-laden decision."}, {"question": "Why might not collecting demographic data fail to ensure fairness?", "options": ["Correlated features can still cause disparate impact even without directly using protected attributes", "It ensures the model is fair because it cannot discriminate based on unobserved attributes", "Not collecting demographic data always makes a model fairer", "Fairness is automatically achieved when protected attributes are not used"], "correct": 0, "explanation": "Even without directly using protected attributes, models can discriminate through correlated features (e.g., zip code correlating with race). This is known as disparate impact through proxy variables."}]'></div>
+

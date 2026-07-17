@@ -32,6 +32,7 @@ High variance means you need more traffic (or longer experiments) to detect real
 CUPED adjusts the outcome variable using pre-experiment data to reduce variance:
 
 $$\hat{Y}_{\text{CUPED}} = Y - \theta (X - \mathbb{E}[X])$$
+<!-- eli5-skip: explained in prose above -->
 
 where $X$ is a pre-experiment covariate (e.g., the user's metric from the week before the experiment) and $\theta = \text{Cov}(Y, X) / \text{Var}(X)$.
 
@@ -63,6 +64,7 @@ graph LR
 Instead of computing one overall treatment effect, compute it within strata (subgroups) and average:
 
 $$\hat{\tau}_{\text{strat}} = \sum_s w_s \cdot (\bar{Y}_{s,\text{treat}} - \bar{Y}_{s,\text{control}})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $w_s = n_s / N$ is the stratum weight.
 
@@ -95,6 +97,7 @@ Standard A/B testing assumes **SUTVA** (Stable Unit Treatment Value Assumption):
 Instead of randomizing at the user level, randomize at the **cluster** level (e.g., city, school, device group). All users in a cluster get the same treatment.
 
 $$\hat{\tau} = \frac{1}{K} \sum_{c=1}^{K} (\bar{Y}_{c,\text{treat}} - \bar{Y}_{c,\text{control}})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $K$ is the number of clusters.
 
@@ -138,6 +141,7 @@ Hour 1: Treatment    Hour 2: Control    Hour 3: Treatment    ...
 When you can't randomize (e.g., a city-level policy change), construct a **synthetic control** — a weighted combination of untreated units that best matches the treated unit's pre-intervention trajectory.
 
 $$\hat{Y}_{\text{counterfactual}} = \sum_{j \in \text{control}} w_j Y_j$$
+<!-- eli5-skip: explained in prose above -->
 
 where weights $w_j$ are chosen to minimize the pre-intervention difference between the treated unit and the synthetic control.
 
@@ -161,12 +165,14 @@ Sequential testing methods provide p-values that are valid at *every* peek, not 
 **Always-valid inference (AVI)**: Construct a confidence sequence that holds at all times simultaneously:
 
 $$P\left(\tau \in \hat{\tau}_t \pm z_{\alpha/2} \sqrt{\frac{2\sigma^2 \log(1/\alpha)}{N_t}} \cdot \frac{1}{\sqrt{t}} \quad \forall t\right) \geq 1 - \alpha$$
+<!-- eli5-skip: explained in prose above -->
 
 **Sequential probability ratio test (SPRT)**: Compare the likelihood of the data under $H_1$ vs $H_0$. Stop when the likelihood ratio crosses a threshold.
 
 **Mixture SPRT (mSPRT)**: Used by companies like Netflix and Google. Mix the likelihood ratio over a prior on the effect size:
 
 $$\Lambda_t = \int \frac{P(\text{data} \mid \tau)}{P(\text{data} \mid \tau = 0)} d\pi(\tau)$$
+<!-- eli5-skip: explained in prose above -->
 
 When $\Lambda_t > 1/\alpha$, stop and reject $H_0$. This controls the type I error rate regardless of when you peek.
 
@@ -298,3 +304,4 @@ If the long-term metric (e.g., 90-day retention) takes too long to observe, use 
   {"front": "How do you measure long-term effects of a model change?", "back": "Use long-term holdouts (1-5% of users who never get the new model) and compare 90-day metrics, with surrogate metrics for faster iteration."},
   {"front": "What is synthetic control and when should you use it?", "back": "A weighted combination of untreated units matching the treated unit&#39;s pre-intervention trajectory. Used when randomization is impossible, like city-level policy changes."}
 ]'></div>
+

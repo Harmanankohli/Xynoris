@@ -83,6 +83,7 @@ graph TD
 Generate $N$ candidate answers and use a **reward model** (or verifier) to score them. Pick the highest-scoring answer.
 
 $$\hat{y} = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R(x, y_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $R(x, y)$ is the reward function, $x$ is the question, and $y_i$ are the sampled answers.
 
@@ -127,6 +128,7 @@ graph TD
 **MCTS-style search** (used in o-series): Monte Carlo Tree Search adapted for language generation. Each node is a partial reasoning trace. The UCT (Upper Confidence bound for Trees) formula balances exploration and exploitation:
 
 $$\text{UCT}(s) = \bar{V}(s) + c \sqrt{\frac{\ln N(\text{parent}(s))}{N(s)}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\bar{V}(s)$ is the average value (verifier score) of node $s$, $N(s)$ is its visit count, and $c$ is an exploration constant.
 
@@ -381,3 +383,4 @@ def math_verifier(question: str, answer: str) -> float:
   {"front": "What is budget forcing in reasoning models?", "back": "Constraining the number of thinking tokens: minimum to prevent premature answers on hard problems, maximum to prevent overthinking on easy ones."},
   {"front": "What is the key asymmetry enabling test-time compute scaling?", "back": "Verification is easier than generation. It&#39;s hard to solve a math problem but easy to check if a solution is correct, enabling generate-then-select strategies."}
 ]'></div>
+

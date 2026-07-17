@@ -70,6 +70,7 @@ The learned coefficients determine each model's contribution to the final merged
 Each fine-tuned model is represented as a **task vector** — the difference from the base model:
 
 $$\tau_i = \theta_i - \theta_0$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
 
@@ -79,6 +80,7 @@ where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
 **Task addition**: Combine capabilities by adding task vectors:
 
 $$\theta_{\text{merged}} = \theta_0 + \alpha \sum_{i=1}^{N} \tau_i$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
 
@@ -125,6 +127,7 @@ $$\tau_{\text{TIES}} = \text{Resolve}(\text{Elect}(\text{Trim}(\tau_1, \ldots, \
 2. **Rescale**: Multiply the remaining parameters by $\frac{1}{1-p}$ (where $p$ is the drop rate) to preserve the expected output.
 
 $$\tau_{\text{DARE}} = \text{Rescale}(\text{Drop}(\tau, p))$$
+<!-- eli5-skip: explained in prose above -->
 
 **Key insight**: Most parameter changes are redundant — the same capability can be achieved with many different weight configurations. Dropping random parameters barely hurts individual model quality but dramatically reduces interference during merging.
 
@@ -375,3 +378,4 @@ def merge_lora_adapters(
 ??? question "5. How do you merge LoRA adapters into a base model?"
     For each adapter: load it onto the base model, scale the LoRA weights by the desired coefficient, then merge-and-unload (this adds the LoRA deltas to the base weights). Repeat for each adapter. The result is a single dense model with all adapter capabilities baked in. This is useful for multi-task serving without adapter swapping overhead.
 <div class="flashcard-deck" data-deck-id="model-merging" data-cards='[{"front": "Why does model merging work for fine-tuned models from the same base?", "back": "Linear mode connectivity holds: for models sharing initialization, the loss landscape between them is approximately flat. Task vectors are computed relative to the same reference point in the same coordinate system."}, {"front": "What is a task vector and how is it used?", "back": "A task vector is the difference between a fine-tuned model and its base: theta_finetuned - theta_base. Task arithmetic adds them: theta_merged = theta_base + alpha times (tau_1 + tau_2). Vectors can also be subtracted to remove capabilities."}, {"front": "What problem does TIES-Merging solve?", "back": "When merging 3+ models, naive averaging is hurt by redundant small changes and conflicting signs. TIES trims small changes, elects the majority sign, and resolves conflicts by keeping only sign-agreeing values."}, {"front": "When would you choose model merging over multi-task retraining?", "back": "When you cannot afford retraining due to lack of data, compute, or time. When combining independently trained models or merging LoRA adapters for multi-task serving. Cheaper but has a quality trade-off."}, {"front": "How does DARE improve model merging?", "back": "DARE randomly drops 90% of task vector parameters and rescales the remainder. Most parameter changes are redundant, so dropping them barely hurts individual quality but dramatically reduces interference during merging."}, {"front": "How do you merge multiple LoRA adapters into a base model?", "back": "For each adapter, load it onto the base model, scale the LoRA weights by the desired coefficient, then merge-and-unload. The result is a single dense model with all adapter capabilities baked in."}, {"front": "When does model merging typically fail?", "back": "When models come from different base checkpoints without shared initialization, have very different training objectives causing heavy task vector conflicts, or when merging too many models overwhelms the base model."}]'></div>
+

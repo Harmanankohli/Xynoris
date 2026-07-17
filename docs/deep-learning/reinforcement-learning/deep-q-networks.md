@@ -49,6 +49,7 @@ DQN introduces two mechanisms to address these: the **experience replay buffer**
 Store transitions $(s, a, r, s')$ in a fixed-size buffer $\mathcal{D}$ (typically $10^5$ to $10^6$ transitions). During training, sample random mini-batches uniformly from $\mathcal{D}$:
 
 $$\text{Loss}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^{-}) - Q(s, a; \theta)\right)^2\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -74,6 +75,7 @@ Without a target network, the TD target $r + \gamma \max_{a'} Q(s', a'; \theta)$
 The target network breaks this loop by fixing the target for $C$ steps:
 
 $$L(\theta) = \mathbb{E}\left[\left(\underbrace{r + \gamma \max_{a'} Q(s', a'; \theta^{-})}_{\text{fixed target}} - Q(s, a; \theta)\right)^2\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The target network is like having a practice target in archery that stays still while you adjust your aim. If the target moved every time you released an arrow, you'd never learn where to aim. The target network is the frozen practice target — it sits still for a while so you can get your bearings. Every so often you move it to where you're now aiming (copy the weights), and practice again. Over time, both your aim and the target improve together.
@@ -105,6 +107,7 @@ For episode = 1 to M:
 Standard DQN suffers from **overestimation bias**: the $\max$ operator uses the same Q-network to both select and evaluate the best action, systematically overestimating Q-values. Double DQN decouples selection from evaluation:
 
 $$y_t = r_t + \gamma Q(s_{t+1}, \arg\max_{a} Q(s_{t+1}, a; \theta); \theta^{-})$$
+<!-- eli5-skip: explained in prose above -->
 
 The current network $\theta$ selects the best action; the target network $\theta^{-}$ evaluates it. This simple change reduces overestimation and often improves performance.
 
@@ -123,6 +126,7 @@ The current network $\theta$ selects the best action; the target network $\theta
 The Dueling architecture splits the Q-network into two streams that are recombined at the output:
 
 $$Q(s, a; \theta, \alpha, \beta) = V(s; \theta, \beta) + \left(A(s, a; \theta, \alpha) - \frac{1}{|\mathcal{A}|} \sum_{a'} A(s, a'; \theta, \alpha)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -143,12 +147,14 @@ The advantage stream is **centered** by subtracting the mean advantage across ac
 Not all transitions are equally useful. Some have high TD error (the network was surprised) and contain more learning signal. Prioritized replay samples transitions with probability proportional to their TD error:
 
 $$P(i) = \frac{p_i^\alpha}{\sum_k p_k^\alpha}, \quad p_i = |\delta_i| + \epsilon$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\delta_i$ is the TD error for transition $i$, $\alpha$ controls how much prioritization to use ($\alpha=0$ is uniform), and $\epsilon$ ensures non-zero probability for all transitions.
 
 Since prioritization introduces bias toward high-error transitions, importance sampling weights correct for this:
 
 $$w_i = \left(\frac{1}{N} \cdot \frac{1}{P(i)}\right)^\beta$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\beta$ is annealed from 0.4 to 1.0 during training.
 
@@ -364,3 +370,4 @@ class DuelingQNetwork(nn.Module):
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What problem does the experience replay buffer solve in DQN?", "options": ["It reduces the memory requirements of the neural network", "It breaks the correlation between consecutive training samples by storing past transitions and sampling randomly", "It stores only high-reward transitions for better learning", "It replaces the need for a target network"], "correct": 1, "explanation": "Consecutive game frames are highly correlated (frame t and t+1 differ by a few pixels). Training on correlated samples causes the network to overfit to recent transitions. The replay buffer stores past experiences and samples random mini-batches, decorrelating the training data."}, {"question": "Why does DQN need a separate target network?", "options": ["To double the training speed by using two networks in parallel", "To provide a stable TD target that does not change every gradient step, preventing oscillation and divergence", "To store the optimal policy after training", "To evaluate the agent during testing"], "correct": 1, "explanation": "Without a target network, the TD target r + γ max Q(s\', a\') depends on the same parameters being updated. Every gradient step changes the target, creating a moving-target problem that causes oscillation and divergence. The target network provides a frozen copy for computing targets, updated periodically to stay current."}, {"question": "How does Double DQN reduce overestimation bias compared to standard DQN?", "options": ["It trains two independent Q-networks and averages their outputs", "It uses the online network to select the best action and the target network to evaluate it, decoupling selection from evaluation", "It adds a penalty term to the loss function for high Q-values", "It reduces the learning rate for actions with high Q-values"], "correct": 1, "explanation": "Standard DQN\'s max operator selects and evaluates actions using the same network, systematically overestimating Q-values. Double DQN decouples these: the online network selects the action (argmax_a Q(s\', a; θ)), and the target network evaluates it (Q(s\', action; θ⁻)). This prevents overestimates in selection from propagating to evaluation."}, {"question": "What is the purpose of the advantage stream in the Dueling DQN architecture?", "options": ["To reduce the number of parameters in the network", "To learn how good each action is relative to the average action in that state, separate from the state\'s overall value", "To compute the TD error more efficiently", "To replace the target network"], "correct": 1, "explanation": "The Dueling architecture splits Q(s,a) = V(s) + A(s,a) - mean(A). V(s) learns the state\'s overall value (how good is this situation). A(s,a) learns the relative advantage of each action (how much better is this move than average). This helps in states where actions don\'t matter much — the value stream captures the state quality while the advantage stream focuses on action differences."}, {"question": "What is the deadly triad in deep RL and why does it matter for DQN?", "options": ["Function approximation, bootstrapping, and off-policy learning together can cause divergence", "Three specific hyperparameters that must be carefully tuned together", "The three loss functions DQN optimizes simultaneously", "The three types of exploration strategies needed for convergence"], "correct": 0, "explanation": "The deadly triad refers to the combination of function approximation, bootstrapping, and off-policy learning. Any two are stable, but the combination of all three can lead to divergence. DQN mitigates this through the replay buffer (making data more i.i.d.) and target network (stabilizing the bootstrap target), but theoretical convergence guarantees for neural network Q-learning remain an open problem."}]'></div>
+

@@ -59,6 +59,7 @@ Build a multi-layer graph where each node connects to nearby nodes. Search start
 Cosine similarity measures the angle between two vectors, ignoring their magnitude.
 
 $$\text{cosine}(a, b) = \frac{a \cdot b}{\|a\| \cdot \|b\|}$$
+<!-- eli5-skip: explained in prose above -->
 
 A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
 
@@ -70,6 +71,7 @@ A value of 1 means identical direction; 0 means orthogonal; -1 means opposite.
 L2 distance measures the straight-line distance between two points in vector space.
 
 $$\text{L2}(a, b) = \sqrt{\sum_i (a_i - b_i)^2}$$
+<!-- eli5-skip: explained in prose above -->
 
 This is the Euclidean distance from geometry, generalized to d dimensions.
 
@@ -81,6 +83,7 @@ This is the Euclidean distance from geometry, generalized to d dimensions.
 The hash function projects a vector onto a random hyperplane and records which side it lands on.
 
 $$h(v) = \text{sign}(r \cdot v)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $r$ is a random hyperplane normal. Positive means one side of the hyperplane; negative means the other.
 
@@ -729,3 +732,4 @@ print(f'Overlap: {len(set(bf_indices) & set(lsh_indices))}/3')
 "></div>
 
 <div class="flashcard-deck" data-deck-id="vector-search" data-cards='[{"front": "How does Locality-Sensitive Hashing (LSH) with random hyperplanes work?", "back": "It projects vectors onto random hyperplanes and assigns binary hash codes based on which side they fall on. Only vectors in the same bucket are compared exactly."}, {"front": "Why must vectors be normalized before using cosine similarity in a search index?", "back": "Without normalization, the dot product does not equal cosine similarity. Cosine similarity divides by the product of norms; pre-normalization makes dot product sufficient."}, {"front": "What is the key structural advantage of HNSW over LSH for vector search?", "back": "HNSW builds a multi-layer graph with long-range links on top layers and short-range links on lower layers, enabling O(log N) greedy search with >95% recall."}, {"front": "What is Product Quantization (PQ) and what does it compress?", "back": "PQ splits d-dimensional vectors into m sub-vectors, runs k-means on each subspace, and stores just the cluster assignment (1 byte each). A 128-dim float32 vector becomes 128 bytes."}, {"front": "What is the time complexity of brute-force nearest neighbor search?", "back": "O(N * d) per query: compute distance from query to each of N database vectors, each distance computation being O(d)."}, {"front": "Why is HNSW considered the gold standard for approximate nearest neighbor search?", "back": "It achieves O(log N) query time with >95% recall, making it the best accuracy-speed tradeoff. Used by Pinecone, Weaviate, and Milvus."}, {"front": "What is IVF (Inverted File Index) and how does it work?", "back": "IVF partitions the vector space with k-means clusters. During search, only the nearest clusters are checked. Simpler than HNSW but less accurate."}]'></div>
+

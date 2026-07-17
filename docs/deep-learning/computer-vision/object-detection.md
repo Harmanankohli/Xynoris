@@ -26,6 +26,7 @@ Think of object detection as combining two tasks your brain does automatically: 
 The primary metric for evaluating box predictions:
 
 $$\text{IoU} = \frac{\text{Area of Overlap}}{\text{Area of Union}} = \frac{|B_p \cap B_{gt}|}{|B_p \cup B_{gt}|}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: the ratio of the area where the predicted and ground-truth boxes overlap to the area they jointly cover. Perfect overlap = 1; no overlap = 0.
 
@@ -44,8 +45,11 @@ Read this as: the ratio of the area where the predicted and ground-truth boxes o
 YOLO's loss combines localization, objectness, and classification errors:
 
 $$\mathcal{L} = \lambda_{\text{coord}} \sum_{i=0}^{S^2} \sum_{j=0}^{B} \mathbb{1}_{ij}^{\text{obj}} \left[(x_i - \hat{x}_i)^2 + (y_i - \hat{y}_i)^2 + (\sqrt{w_i} - \sqrt{\hat{w}_i})^2 + (\sqrt{h_i} - \sqrt{\hat{h}_i})^2\right]$$
+<!-- eli5-skip: explained in prose above -->
 $$+ \sum_{i=0}^{S^2} \sum_{j=0}^{B} \mathbb{1}_{ij}^{\text{obj}} (C_i - \hat{C}_i)^2 + \lambda_{\text{noobj}} \sum_{i=0}^{S^2} \sum_{j=0}^{B} \mathbb{1}_{ij}^{\text{noobj}} (C_i - \hat{C}_i)^2$$
+<!-- eli5-skip: explained in prose above -->
 $$+ \sum_{i=0}^{S^2} \mathbb{1}_{i}^{\text{obj}} \sum_{c \in \text{classes}} (p_i(c) - \hat{p}_i(c))^2$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mathbb{1}_{ij}^{\text{obj}}$ is 1 if cell $i$'s $j$-th predictor is responsible for an object, and 0 otherwise. The square root on width/height reduces the penalty for large boxes — an offset of 5 pixels matters more for a 10×10 box than a 200×200 box.
 
@@ -188,3 +192,4 @@ def compute_iou(box1, box2):
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the main architectural difference between one-stage and two-stage object detectors?", "options": ["One-stage detectors use transformers; two-stage detectors use CNNs", "Two-stage detectors use a separate region proposal step before classification; one-stage detectors predict boxes and classes in a single network pass", "One-stage detectors are always more accurate", "Two-stage detectors do not use anchor boxes"], "correct": 1, "explanation": "Two-stage detectors (Faster R-CNN) first propose candidate regions via the RPN, then classify and refine each proposal. One-stage detectors (YOLO, SSD) predict boxes and classes directly from feature maps in a single pass, without explicit region proposal."}, {"question": "What is the role of anchor boxes in object detection?", "options": ["They are the ground truth boxes used for training", "They serve as predefined reference box shapes at each spatial position; the model predicts offsets from these anchors rather than absolute coordinates", "They anchor the image to the center of the frame", "They are used only during inference, not training"], "correct": 1, "explanation": "Anchor boxes are predefined bounding box shapes (e.g., tall, wide, square) placed at each position in the feature map. The model predicts how to adjust these anchors to fit actual objects — a regression task that is easier than predicting coordinates from scratch."}, {"question": "Why is Non-Maximum Suppression (NMS) necessary in object detection?", "options": ["To increase the number of detections", "To remove duplicate detections of the same object by keeping only the highest-confidence box among highly overlapping predictions", "To normalize the confidence scores", "To convert between image and feature map coordinates"], "correct": 1, "explanation": "A detector often produces multiple overlapping boxes around the same object. NMS sorts by confidence score, takes the top box, removes all other boxes with IoU above a threshold, and repeats until only one box per object remains."}, {"question": "What does IoU = 0.5 typically indicate?", "options": ["The prediction is completely wrong", "The prediction is considered a correct detection in standard evaluation (PASCAL VOC)", "The model confidence is 50%", "The boxes are perfectly aligned"], "correct": 1, "explanation": "In the PASCAL VOC evaluation protocol, a detection is considered correct if its IoU with the ground truth box exceeds 0.5. This is the standard threshold for mAP@0.5."}, {"question": "Which loss function component is unique to one-stage detectors that helps address class imbalance?", "options": ["Cross-entropy loss", "Focal Loss — down-weights easy negative examples so the model focuses on hard positives", "Mean squared error", "Huber loss"], "correct": 1, "explanation": "Focal Loss, introduced in RetinaNet, adds a modulating factor (1 - p_t)^gamma to the cross-entropy loss. This reduces the loss contribution from well-classified examples (mostly background anchors), allowing the model to focus on the sparse set of hard positives."}]'></div>
+

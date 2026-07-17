@@ -83,6 +83,7 @@ graph TD
 
 1. **Data Parallelism — Gradient All-Reduce:**
    $$\nabla_\theta L = \frac{1}{N} \sum_{i=1}^{N} \nabla_\theta L_i$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **N** is the number of GPUs. Each GPU **i** trains on its own mini-batch and computes a local gradient **∇_θL_i**. All-reduce synchronizes these gradients: every GPU sends its gradient to all others, and all get back the average **∇_θL = (1/N) ∑ ∇_θL_i**. Every GPU then takes the exact same gradient step, so all replicas stay in sync. The benefit: you effectively use a batch that's **N × B_local** large, with no extra communication beyond the gradient sync.
@@ -93,6 +94,7 @@ graph TD
 
 2. **Effective Batch Size:**
    $$B_{\text{eff}} = B_{\text{local}} \times N \times G_{\text{accum}}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **B_local** is how many examples one GPU can hold in memory. **N** is the number of GPUs. **G_accum** is gradient accumulation steps — how many mini-batches you run before updating. Multiplying gives the total effective batch size: the number of examples that collectively contribute to one gradient update. Larger **B_eff** means more stable gradient estimates but requires linear scaling of the learning rate to maintain training dynamics.
@@ -103,6 +105,7 @@ graph TD
 
 3. **Communication Volume (All-Reduce):**
    $$V_{\text{all-reduce}} = 2 \cdot \frac{N-1}{N} \cdot |\theta| \cdot \text{sizeof(dtype)}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **|θ|** is the number of model parameters. **sizeof(dtype)** is bytes per parameter (4 for FP32, 2 for FP16). A ring all-reduce sends each parameter around a ring of **N** GPUs, with each of the **N−1** hops receiving and forwarding. The factor **(N−1)/N** captures the efficiency of the ring (not 1.0 because there are N−1 hops, not N). The factor of **2** accounts for two phases: reduce-scatter (aggregate) and all-gather (distribute). For large models this can be GB of data per step, making network bandwidth a key bottleneck.
@@ -113,6 +116,7 @@ graph TD
 
 4. **ZeRO Memory Savings (Stage 3):**
    $$\text{Memory per GPU} = \frac{|\theta| \cdot (2 + 2 + K)}{N}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **|θ|** is the parameter count. Each parameter needs: 2 bytes for FP16 weights, 2 bytes for FP16 gradients, and **K** bytes for optimizer states (**K = 8** for Adam: 4 bytes for FP32 momentum + 4 bytes for FP32 variance). Without ZeRO, every GPU stores all of this. ZeRO Stage 3 shards everything across **N** GPUs, so each GPU only holds **1/N** of the total. For 64 GPUs, each GPU uses **1/64** of the memory — making it possible to train models that don't fit on a single GPU.
@@ -125,6 +129,7 @@ graph TD
 
 5. **Pipeline Bubble Fraction:**
    $$\text{Bubble} \approx \frac{p - 1}{m + p - 1}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **p** is the number of pipeline stages (GPUs in the pipeline). **m** is the number of micro-batches per batch. In pipeline parallelism, the first stage must finish before stage 2 can start — there's a startup delay of **(p−1)** idle steps at the beginning and end. The "bubble" is that wasted time as a fraction of total time. With **m** micro-batches, useful work fills **(m + p − 1)** slots and waste fills **(p − 1)**. Making **m ≫ p** drives the bubble fraction toward zero — the pipeline stays full.
@@ -336,3 +341,4 @@ def compute_communication_volume(num_params, world_size, dtype_bytes=2):
   {"front": "What is gradient accumulation?", "back": "Accumulate gradients over multiple micro-batches before performing an optimizer step. Simulates larger batch sizes without requiring more GPU memory. Increases effective batch size without increasing per-GPU memory."},
   {"front": "What is the difference between synchronous and asynchronous SGD?", "back": "Sync SGD waits for all workers to complete before updating, preserving single-GPU training semantics. Async SGD updates immediately per worker, increasing throughput but risking stale gradient issues."}
 ]'></div>
+

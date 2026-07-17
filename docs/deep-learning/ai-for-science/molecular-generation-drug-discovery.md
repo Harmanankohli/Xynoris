@@ -66,6 +66,7 @@ Encode a molecule into a continuous latent vector, decode to generate new molecu
 **Loss function**:
 
 $$\mathcal{L} = \underbrace{-\mathbb{E}_{z \sim q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{Reconstruction}} + \underbrace{\beta \cdot D_{KL}(q_\phi(z|x) \parallel p(z))}_{\text{KL regularization}} + \underbrace{\lambda \cdot \mathcal{L}_{\text{validity}}}_{\text{Validity constraint}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     This extends the standard VAE loss with a chemistry-specific third term. **−E[log p_θ(x|z)]** is reconstruction: how accurately can the decoder regenerate molecule **x** from latent code **z** sampled by the encoder **q_ϕ(z|x)**? **β · D_KL(q_ϕ(z|x) ∥ p(z))** is the KL regularization with weight **β** — pushing the encoder's distribution toward the standard Gaussian prior **p(z)** so the latent space is smooth and sample-able. **λ · ℒ_validity** is the new term: a penalty that fires whenever the decoder outputs a chemically impossible molecule (invalid SMILES, broken valence rules). **λ** controls how strictly chemistry must be obeyed.
@@ -96,6 +97,7 @@ The current state-of-the-art for molecular generation. Learn to denoise random n
 **DDPM objective for molecules**:
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon, \mathcal{M}} \left[ \| \epsilon - \epsilon_\theta(\mathcal{M}_t, t) \|^2 \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **ℳ** is a real molecule from the training set. **t** is a diffusion step drawn randomly from 1 to T. **ε** is the noise added to create **ℳ_t** (the noisy molecule at step **t**). **ε_θ(ℳ_t, t)** is the denoising network's prediction of what noise was added. The loss **‖ε − ε_θ(ℳ_t, t)‖²** squares the difference between the real noise and the predicted noise. Minimizing it trains the network to reverse diffusion — to "imagine" the clean molecule underneath any level of noise. At generation time, start from pure noise and repeatedly apply the denoiser.
@@ -111,11 +113,13 @@ Quantitative Structure-Activity/Property Relationships predict molecular propert
 Message-passing GNNs are the current state-of-the-art for molecular property prediction:
 
 $$h_v^{(k)} = \text{UPDATE}^{(k)}\left( h_v^{(k-1)}, \sum_{u \in \mathcal{N}(v)} \text{MESSAGE}^{(k)}(h_v^{(k-1)}, h_u^{(k-1)}, e_{uv}) \right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **h_v^(k)** is atom **v**'s feature vector after **k** message-passing layers. **MESSAGE^(k)** takes atom **v**'s current features **h_v^(k-1)**, neighbor **u**'s features **h_u^(k-1)**, and the bond features **e_{uv}** (bond type, length) to produce a message from **u** to **v**. Summing over all neighbors **N(v)** aggregates their chemical context. **UPDATE^(k)** then combines the aggregate with the atom's own features, producing a richer representation that now "knows" about the local chemical neighborhood.
 
 $$y = \text{READOUT}(\{h_v^{(L)} : v \in V\})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     After **L** layers, each atom **v** in the molecule (**V** = all atoms) has a final embedding **h_v^(L)** encoding its chemical context. **READOUT** collapses these atom vectors into a single molecular property prediction **y** — e.g., sum them (size-sensitive) or average them (size-invariant). This vector goes into a final MLP to predict the property of interest (LogP, toxicity, binding affinity). The whole pipeline: atoms → message passing → molecule vector → property.
@@ -127,6 +131,7 @@ $$y = \text{READOUT}(\{h_v^{(L)} : v \in V\})$$
 Train one model to predict many properties simultaneously. This improves generalization (shared representations) and handles missing labels (some molecules have only a subset of properties measured).
 
 $$\mathcal{L} = \sum_{t=1}^T w_t \cdot \mathcal{L}_t(y_t, \hat{y}_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **T** is the number of molecular properties being predicted simultaneously (e.g., T=5: LogP, toxicity, solubility, potency, selectivity). For each task **t**, **ℒ_t(y_t, ŷ_t)** measures the prediction error between the true property **y_t** and the predicted property **ŷ_t**. **w_t** is a task weight — upweight rarer or more important properties. The total loss sums all task losses; gradients from all tasks flow back into the shared molecular encoder, forcing it to learn representations that are useful for predicting all properties at once rather than just one.
@@ -444,3 +449,4 @@ class MolecularPropertyPredictor(nn.Module):
 - Shi, C. et al. (2020). "GraphAF: a Flow-based Autoregressive Model for Molecular Graph Generation." *ICLR*. — Flow-based molecular generation.
 - Gilmer, J. et al. (2017). "Neural Message Passing for Quantum Chemistry." *ICML*. — MPNN framework.
 - Ramsundar, B. et al. (2019). "Deep Learning for the Life Sciences." O'Reilly. — Practical guide to AI in drug discovery.
+

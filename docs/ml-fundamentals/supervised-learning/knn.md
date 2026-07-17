@@ -44,12 +44,14 @@ KNN requires three things: $k$ (number of neighbors), a distance metric, and a d
 **For classification:**
 
 $$\hat{y}(\mathbf{x}) = \text{mode}\{y_i : \mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})\}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{N}_k(\mathbf{x})$ is the set of $k$ nearest neighbors of $\mathbf{x}$.
 
 **For regression:**
 
 $$\hat{y}(\mathbf{x}) = \frac{1}{k} \sum_{\mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})} y_i$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -89,6 +91,7 @@ All features should be standardized to zero mean and unit variance — otherwise
 Instead of majority vote, give closer neighbors more influence:
 
 $$\hat{y}(\mathbf{x}) = \text{mode}\{w_i \cdot y_i : \mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})\}, \quad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)^2}$$
+<!-- eli5-skip: explained in prose above -->
 
 or with inverse distance weighting. This smooths the decision boundary and often improves accuracy for small $k$.
 
@@ -113,18 +116,22 @@ For large datasets, use approximate nearest neighbor (ANN) methods: HNSW, FAISS,
 1. **Euclidean Distance** — standard straight-line distance:
 
    $$d(\mathbf{x}, \mathbf{y}) = \sqrt{\sum_{i=1}^d (x_i - y_i)^2}$$
+<!-- eli5-skip: explained in prose above -->
 
 2. **Minkowski Distance** — general $L_p$ distance:
 
    $$d(\mathbf{x}, \mathbf{y}) = \left(\sum_{i=1}^d |x_i - y_i|^p\right)^{1/p}$$
+<!-- eli5-skip: explained in prose above -->
 
 3. **Weighted KNN Prediction** — closer neighbors contribute more:
 
    $$\hat{y}(\mathbf{x}) = \frac{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i \cdot y_i}{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i}, \quad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)^2 + \epsilon}$$
+<!-- eli5-skip: explained in prose above -->
 
 4. **Bias-Variance Decomposition of KNN** — expected error for $k$-NN:
 
    $$\text{Err}(\mathbf{x}) = \sigma^2 + \left(f(\mathbf{x}) - \frac{1}{k}\sum_{i \in \mathcal{N}_k} f(\mathbf{x}_i)\right)^2 + \frac{\sigma^2}{k}$$
+<!-- eli5-skip: explained in prose above -->
 
    Bias increases with $k$ (smoother estimate), variance decreases with $k$ (more averaging).
 
@@ -322,3 +329,4 @@ for k in [1, 3, 5, 10, 20, 50]:
   {"front": "How does weighted KNN differ from standard KNN?", "back": "Weighted KNN gives closer neighbors more influence, typically via 1/distance^2 weighting. Reduces sensitivity to k and smooths the boundary."},
   {"front": "When would you NOT use KNN?", "back": "High dimensions (d > 20 without reduction), large datasets (n > 100K without ANN), when model interpretability is needed, or when prediction latency is critical."}
 ]'></div>
+

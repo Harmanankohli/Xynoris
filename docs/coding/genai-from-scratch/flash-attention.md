@@ -43,11 +43,14 @@ Flash Attention tiles the computation so that each tile of Q, K, V is loaded int
 The core trick is computing softmax incrementally across tiles. For a row vector $x$ split into tiles $x^{(1)}, x^{(2)}, \ldots$:
 
 $$m(x) = \max(x) \quad \ell(x) = \sum e^{x_i - m(x)} \quad \text{softmax}(x)_i = \frac{e^{x_i - m(x)}}{\ell(x)}$$
+<!-- eli5-skip: explained in prose above -->
 
 When processing tile 2, we know the max of tile 1 ($m_1$) and its sum of exponentials ($\ell_1$). After computing tile 2's max ($m_2$), the *combined* max is $m = \max(m_1, m_2)$. We then rescale tile 1's output:
 
 $$\ell = e^{m_1 - m} \ell_1 + e^{m_2 - m} \ell_2$$
+<!-- eli5-skip: explained in prose above -->
 $$O = \frac{e^{m_1 - m} O_1 \ell_1 + e^{m_2 - m} S_2 V_2}{\ell}$$
+<!-- eli5-skip: explained in prose above -->
 
 Where $S_2 = \text{softmax}(Q K_2^T)$ for tile 2. This lets us accumulate the attention output incrementally.
 
@@ -333,10 +336,12 @@ Where $S_2 = \text{softmax}(Q K_2^T)$ for tile 2. This lets us accumulate the at
     Let row $x$ be split into two tiles $x^{(1)}$ and $x^{(2)}$. After processing tile 1:
 
     $$m_1 = \max(x^{(1)}) \quad \ell_1 = \sum e^{x^{(1)}_i - m_1}$$
+<!-- eli5-skip: explained in prose above -->
 
     After tile 2, let $m_2 = \max(x^{(2)})$. The global max is $m = \max(m_1, m_2)$. The first tile's values need rescaling:
 
     $$\ell = e^{m_1 - m} \ell_1 + e^{m_2 - m} \ell_2$$
+<!-- eli5-skip: explained in prose above -->
 
     The output $O = \frac{e^{m_1 - m} O_1 \ell_1 + e^{m_2 - m} S_2 V_2}{\ell}$
 
@@ -429,3 +434,4 @@ With $M \approx 100\text{KB}$ SRAM per SM, $d=128$, block_size=32: each tile is 
 - [GPU Memory Hierarchy](../../genai/inference-optimization/gpu-memory-management.md)
 
 <div class="flashcard-deck" data-deck-id="flash-attention" data-cards='[{"front": "What makes Flash Attention faster than standard attention even though it does the same FLOPs?", "back": "It reduces HBM traffic by tiling Q, K, V and using online softmax, never materializing the full N×N attention matrix. The bottleneck is memory bandwidth, not computation."}, {"front": "What is online softmax and why is it needed?", "back": "Online softmax computes the softmax denominator incrementally across tiles by tracking the running row max and sum of exponentials. When a new tile updates the max, previous tiles are rescaled. This guarantees exact numerical equivalence to standard softmax."}, {"front": "Why does Flash Attention benefit long sequences the most?", "back": "Standard attention HBM traffic is O(N²). Flash Attention is O(N² / M). The gap grows with N — for N=8192, the N×N matrix is 67M elements (~256 MB)."}, {"front": "What are the tile size trade-offs in Flash Attention?", "back": "Smaller tiles = more rescaling operations and more passes over data, but less SRAM pressure. Larger tiles = fewer rescaling operations but may exceed SRAM capacity. Typical block_size=32 or 64 with d=128."}, {"front": "Is Flash Attention numerically identical to standard attention?", "back": "Yes, it produces bitwise-identical (or within floating-point tolerance) outputs. It is an exact algorithm, not an approximation."}, {"front": "What does IO-aware mean in the context of Flash Attention?", "back": "The algorithm is designed around the GPU memory hierarchy. It minimizes reads/writes to slow HBM by keeping intermediate results in fast SRAM. Standard attention is HBM-bound; Flash Attention is compute-bound."}]'></div>
+

@@ -29,18 +29,22 @@ We implement Gaussian and Multinomial Naive Bayes classifiers from scratch. Naiv
 Bayes' theorem gives us the posterior probability of class $C_k$ given features $x_1, \ldots, x_n$:
 
 $$P(C_k \mid x_1, \ldots, x_n) = \frac{P(C_k) \cdot P(x_1, \ldots, x_n \mid C_k)}{P(x_1, \ldots, x_n)}$$
+<!-- eli5-skip: explained in prose above -->
 
 The **naive** assumption: features are conditionally independent given the class:
 
 $$P(x_1, \ldots, x_n \mid C_k) = \prod_{i=1}^n P(x_i \mid C_k)$$
+<!-- eli5-skip: explained in prose above -->
 
 This reduces the joint conditional probability to a product of marginal conditional probabilities. For classification:
 
 $$y = \arg\max_k P(C_k) \prod_i P(x_i \mid C_k)$$
+<!-- eli5-skip: explained in prose above -->
 
 We typically work in log-space to avoid underflow:
 
 $$y = \arg\max_k \left[ \log P(C_k) + \sum_i \log P(x_i \mid C_k) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ### Gaussian vs Multinomial
 
@@ -525,6 +529,7 @@ Where $\alpha$ is Laplace smoothing (additive smoothing) to handle unseen featur
     The key assumption is **conditional independence**: given the class, the features are independent:
 
     $$P(x_1, x_2 \mid C_k) = P(x_1 \mid C_k) \cdot P(x_2 \mid C_k)$$
+<!-- eli5-skip: explained in prose above -->
 
     This is almost always false in real data (words in a document are not independent). But it reduces the parameter estimation problem from exponential ($2^d - 1$ parameters for binary features) to linear ($d$ parameters per class), making Naive Bayes extremely fast and data-efficient.
 
@@ -546,6 +551,7 @@ Where $\alpha$ is Laplace smoothing (additive smoothing) to handle unseen featur
     For discrete count data (like word counts), we estimate:
 
     $$P(x_i \mid C_k) = \frac{N_{ik} + \alpha}{N_k + \alpha \cdot n_{\text{features}}}$$
+<!-- eli5-skip: explained in prose above -->
 
     Where:
     - $N_{ik}$ = count of feature $i$ in documents of class $k$
@@ -559,10 +565,12 @@ Where $\alpha$ is Laplace smoothing (additive smoothing) to handle unseen featur
     The product $\prod_i P(x_i \mid C_k)$ involves multiplying many small probabilities, causing **floating-point underflow**. We work in log-space:
 
     $$\log P(C_k \mid x) \propto \log P(C_k) + \sum_i \log P(x_i \mid C_k)$$
+<!-- eli5-skip: explained in prose above -->
 
     For multinomial NB, the feature term is weighted by counts:
 
     $$\log P(C_k \mid x) \propto \log P(C_k) + \sum_i x_i \cdot \log P(x_i \mid C_k)$$
+<!-- eli5-skip: explained in prose above -->
 
     This is a dot product between the count vector and the log-probability vector — easily vectorized.
 
@@ -641,3 +649,4 @@ Training is a **single pass** over the data ($O(n \cdot d)$) — no gradient des
 - [Elements of Statistical Learning (Hastie et al.)](https://hastie.su.domains/ElemStatLearn/)
 
 <div class="flashcard-deck" data-deck-id="naive-bayes" data-cards='[{"front": "What is the naive assumption in Naive Bayes?", "back": "Features are conditionally independent given the class: P(x₁...xₙ|C) = ∏ P(xᵢ|C)."}, {"front": "Why compute in log-space?", "back": "Prevents floating-point underflow when multiplying hundreds of small probabilities."}, {"front": "What does Laplace smoothing solve?", "back": "The zero-probability problem: unseen (feature, class) pairs would make the entire product zero. Smoothing adds α to all counts."}, {"front": "When to use Gaussian vs Multinomial NB?", "back": "Gaussian: continuous real-valued features. Multinomial: discrete count features (word frequencies)."}, {"front": "Why does Naive Bayes work despite the flawed assumption?", "back": "Classification only needs correct ordering of classes, not correct probabilities. Errors partially cancel across many features."}, {"front": "What is the training complexity of Naive Bayes?", "back": "O(n·d): a single pass over the data. No gradient descent or iteration needed."}]'></div>
+

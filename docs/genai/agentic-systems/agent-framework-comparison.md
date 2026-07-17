@@ -229,7 +229,7 @@ agent.print_response("Summarize our Q3 financial report")
 
 ### Decision Tree
 
-```
+```text
 Is your task single-agent?
 ├── Is your stack OpenAI-only?
 │   ├── Yes → OpenAI SDK

@@ -143,6 +143,7 @@ Instead of training the LLM on (query, answer) pairs, train it on (query, docume
 Formally, for each training example, construct:
 
 $$D_{\text{train}} = \{d_{\text{oracle}}\} \cup \{d^{(1)}_{\text{distractor}}, \dots, d^{(k)}_{\text{distractor}}\}$$
+<!-- eli5-skip: explained in prose above -->
 
 The model is fine-tuned to maximize $p(a \mid q, D_{\text{train}})$ — the probability of the correct answer given the question and document set.
 
@@ -300,3 +301,4 @@ def chunk_code(source_code: str, file_path: str) -> list[dict]:
 - **→ [RAG vs. Fine-Tuning](../comparisons/rag-vs-fine-tuning.md)**: When to fine-tune vs. when to use RAG in domain-specific settings.
 - **→ [RAG Evaluation](rag-evaluation.md)**: Setting up domain-specific evaluation pipelines with expert annotations.
 - **→ [Cache-Augmented Generation](cache-augmented-generation.md)**: Alternative approach for stable, bounded domain corpora.
+

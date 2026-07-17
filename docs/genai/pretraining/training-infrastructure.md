@@ -222,6 +222,7 @@ At 10,000+ GPU scale, hardware failures are *expected*, not exceptional. A 70B t
 **Cost formula:**
 
 $$\text{Cost} = \frac{6 \times N \times D}{\text{FLOPS}_{\text{GPU}} \times T_{\text{util}} \times N_{\text{GPU}}} \times \text{Price}_{\text{GPU/hour}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $N$ is parameters, $D$ is tokens, $T_{\text{util}}$ is MFU (typically 30-50%), and the factor of 6 accounts for forward + backward + parameter update.
 
@@ -233,6 +234,7 @@ where $N$ is parameters, $D$ is tokens, $T_{\text{util}}$ is MFU (typically 30-5
 **MFU (Model FLOPs Utilization):**
 
 $$\text{MFU} = \frac{6 \cdot N \cdot D}{T \cdot N_{\text{GPU}} \cdot \text{PeakFLOPS}_{\text{GPU}}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $N$ is parameters, $D$ is tokens processed in time $T$, and the factor 6 comes from each token requiring ~6 FLOPs per parameter (2 for forward, 4 for backward). Typical MFU: 30-50% for large-scale training.
 
@@ -249,6 +251,7 @@ where $|G|$ is the gradient size in bytes and $N$ is the number of GPUs. The fac
 **Pipeline parallelism bubble fraction:**
 
 $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $p$ is the number of pipeline stages and $m$ is the number of micro-batches. With $m \gg p$, the bubble becomes negligible.
 
@@ -400,3 +403,4 @@ def load_checkpoint(model, optimizer, path):
   {"front": "What is the advantage of async checkpointing?", "back": "Copies state to CPU memory in the background and writes to storage while training continues, avoiding multi-minute blocking for large model checkpoints."},
   {"front": "What is ZeRO-3 and how does it reduce memory?", "back": "ZeRO-3 shards optimizer states, gradients, AND parameters across GPUs. Parameters are AllGathered on-demand per layer, using less memory but more communication."}
 ]'></div>
+

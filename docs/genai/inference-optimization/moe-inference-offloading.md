@@ -30,6 +30,7 @@ The key insight is simple arithmetic. A dense 744B-parameter model requires ~1.5
 For a model with $L$ MoE layers, $E$ experts per layer, top-$k$ routing, and $P$ parameters per expert:
 
 $$\text{Active params} = P_{\text{dense}} + k \times P_{\text{expert}} \times L$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of a school with 100 classrooms full of teachers (**experts**) but a single front office (**dense layers**). Every student that walks in only needs to talk to 2 teachers (top-k), not all 100. The school could have 10,000 teachers on its payroll, but at any moment only a handful are working — the rest are in the break room. That is why one small building can serve a huge staff: you only pay for the chairs that are actually warm at any given second.
@@ -308,3 +309,4 @@ for cap in [4, 8, 16, 24, 32]:
   {"front": "What is the key serving challenge unique to MoE models?", "back": "Memory capacity vs compute utilization imbalance. All experts must fit in GPU memory but only a fraction are active per token, wasting memory bandwidth on inactive experts."},
   {"front": "What determines which experts are loaded for a given token?", "back": "The router network computes affinity scores for all experts and selects the top-k (typically 2). The selection depends on the token&#39;s embedding in the current context."}
 ]'></div>
+

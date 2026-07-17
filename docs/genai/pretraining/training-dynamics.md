@@ -93,6 +93,7 @@ graph LR
 - After warmup, decay LR following a cosine curve:
 
 $$\eta_t = \eta_{\text{min}} + \frac{1}{2}(\eta_{\text{max}} - \eta_{\text{min}})\left(1 + \cos\left(\frac{t - T_w}{T - T_w}\pi\right)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\eta_{\text{max}}$ is peak LR, $\eta_{\text{min}}$ is minimum LR (typically $\eta_{\text{max}}/10$), $T_w$ is warmup steps, and $T$ is total steps.
 
@@ -114,6 +115,7 @@ Gradient clipping prevents individual large gradients from destabilizing trainin
 **Global norm clipping:**
 
 $$\hat{g} = g \cdot \frac{\text{max\_norm}}{\max(\|g\|, \text{max\_norm})}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\|g\|$ is the global gradient norm (across all parameters and all GPUs). If $\|g\| \leq \text{max\_norm}$, gradients are unchanged. Otherwise, they're scaled down proportionally.
 
@@ -171,6 +173,7 @@ where norm is typically RMSNorm or L2 normalization. This keeps attention logits
 An auxiliary loss that penalizes large logit magnitudes:
 
 $$\mathcal{L}_z = \alpha \cdot \log^2\left(\sum_i \exp(z_i)\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $z_i$ are the output logits and $\alpha$ is a small coefficient (typically $10^{-4}$). This encourages the model to keep logits small, preventing the softmax from saturating and the cross-entropy loss from becoming numerically unstable.
 
@@ -186,6 +189,7 @@ Scaling laws describe how model performance (loss) improves with compute, parame
 **Kaplan et al. (2020) — OpenAI's scaling laws:**
 
 $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), and $\alpha_N \approx 0.076$, $\alpha_D \approx 0.095$, $\alpha_C \approx 0.050$.
 
@@ -197,6 +201,7 @@ where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), a
 **Chinchilla (Hoffmann et al., 2022) — DeepMind's correction:**
 
 $$N_{\text{opt}} \propto C^{0.5}, \quad D_{\text{opt}} \propto C^{0.5}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Chinchilla's conclusion:** Parameters and data should scale *equally*. The optimal model for a given compute budget has 20× fewer parameters than Kaplan suggested but is trained on 20× more data.
 
@@ -434,3 +439,4 @@ def compute_optimal_allocation(compute_budget, fitted_params):
   {"front": "What does frequent gradient clipping (>20% of steps) indicate?", "back": "Training instability. Likely causes: learning rate too high, data quality issues, or numerical instabilities in attention layers. Fix the root cause, don&#39;t raise the threshold."},
   {"front": "What is the difference between loss plateauing and loss diverging?", "back": "Plateau: loss stops decreasing but stays stable (suggests LR decay or more capacity needed). Diverging: loss increases (suggests LR too high, batch norm issues, or data corruption)."}
 ]'></div>
+

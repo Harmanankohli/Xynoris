@@ -44,6 +44,7 @@ flowchart LR
 For a frozen pre-trained weight $W_0 \in \mathbb{R}^{d \times k}$, the forward pass becomes:
 
 $$h = W_0 x + \frac{\alpha}{r} \cdot BAx$$
+<!-- eli5-skip: explained in prose above -->
 
 where:
 
@@ -71,6 +72,7 @@ The factor $\alpha / r$ controls the magnitude of the LoRA update. Common practi
 **Forward pass:**
 
 $$h = (W_0 + \frac{\alpha}{r} BA) x$$
+<!-- eli5-skip: explained in prose above -->
 
 **Parameter count:**
 
@@ -81,6 +83,7 @@ $$h = (W_0 + \frac{\alpha}{r} BA) x$$
 **Merge for inference:**
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The forward pass **h = (W_0 + α/r · BA) x** means: take the original weight **W_0**, glue the tiny LoRA patch **α/r · BA** onto it, then multiply by the input **x**. During training the patch stays separate, so only the small **A** and **B** matrices update while **W_0** stays frozen. After training you can fold the patch permanently into **W_0** — the merged weight **W_merged** is one matrix as large as the original, so inference runs at full speed with no extra cost. The parameter count shows why this pays off: a full **d × k** matrix might hold 16 million parameters, but LoRA stores only **r × (d + k)** — about 65 thousand for rank 8, a 256× reduction — while most of the model stays frozen.
@@ -550,3 +553,4 @@ print('During training, B learns non-zero values to adapt the model.')
 "></div>
 
 <div class="flashcard-deck" data-deck-id="lora-layer" data-cards='[{"front": "Why is matrix B initialized to zeros while A uses Kaiming uniform in LoRA?", "back": "To ensure the LoRA contribution starts at zero (BA = 0), so the model begins with exactly the pre-trained behavior without disruption."}, {"front": "What is the parameter count reduction ratio of LoRA compared to full fine-tuning?", "back": "LoRA uses r * (d + k) parameters vs d * k for full fine-tuning. The ratio is approximately 2r/min(d,k), yielding 100-1000x reduction for typical ranks."}, {"front": "Why can LoRA adapters be merged into base weights for zero inference overhead?", "back": "The merged weight W_merged = W_0 + (alpha/r)*BA is a single matrix of the same shape. Forward pass uses this directly with no extra computation."}, {"front": "Which linear projections are LoRA typically applied to in transformers?", "back": "The Q and V projections. Q controls what to attend to, V controls what information is retrieved. Adapting both captures most task-specific behavior."}, {"front": "What rank r is typically sufficient for LoRA?", "back": "Start with r=8. For simple tasks r=4 may suffice. For complex tasks r=16-64. Going beyond 64 rarely helps and approaches full fine-tuning cost."}, {"front": "What is QLoRA?", "back": "QLoRA quantizes the base model to 4-bit (NF4) and applies LoRA on top. This reduces memory by ~4x while maintaining quality."}, {"front": "What happens if you forget the scaling factor alpha/r in LoRA?", "back": "Training can become unstable. Too small scaling (e.g., alpha=1, r=16 gives 0.0625) makes updates too small. Too large can overshoot."}]'></div>
+

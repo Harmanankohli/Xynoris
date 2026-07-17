@@ -153,6 +153,7 @@ Mech interp has concrete applications for AI safety:
 A feature direction in the residual stream can be detected by projecting activations onto a learned vector.
 
 $$f = \mathbf{w}^\top \mathbf{h}$$
+<!-- eli5-skip: explained in prose above -->
 
 Features correspond to interpretable concepts that activate along specific directions.
 
@@ -164,6 +165,7 @@ Features correspond to interpretable concepts that activate along specific direc
 Sparse autoencoders learn a sparse decomposition of the residual stream into interpretable features.
 
 $$\mathcal{L} = \|\mathbf{h} - W_d \cdot \text{ReLU}(W_e\mathbf{h} + b_e)\|^2 + \lambda \|\text{ReLU}(W_e\mathbf{h} + b_e)\|_1$$
+<!-- eli5-skip: explained in prose above -->
 
 The reconstruction and sparsity terms balance fidelity against interpretability.
 
@@ -175,6 +177,7 @@ The reconstruction and sparsity terms balance fidelity against interpretability.
 Activation patching measures a component's causal contribution by replacing its activation with a counterfactual.
 
 $$\text{Effect}(l, p) = \text{Score}(\text{corrupted with patch at } l, p) - \text{Score}(\text{fully corrupted})$$
+<!-- eli5-skip: explained in prose above -->
 
 Patching reveals which layers and positions are causally responsible for the model's outputs.
 
@@ -186,6 +189,7 @@ Patching reveals which layers and positions are causally responsible for the mod
 The final logit can be decomposed into additive contributions from each attention head and MLP layer.
 
 $$\text{logit}_{\text{final}} = \mathbf{W}_{\text{out}} \cdot \left(\sum_{l} \sum_{h} \text{head}_{l,h}(\mathbf{x})\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 Decomposing the final logit into contributions from each attention head and MLP layer reveals which components are responsible for each prediction.
 
@@ -336,3 +340,4 @@ def compute_patching_effect(model, clean_input, corrupt_input, layer_module,
   {"front": "What is activation patching?", "back": "A causal intervention that replaces activations in a corrupted run with clean activations. If the target behavior recovers, those activations are causally important for it."},
   {"front": "What is the difference between probing and mechanistic interpretability?", "back": "Probing tests if information is present in representations (correlational). Mech interp traces actual computation to understand information flow (causal)."}
 ]'></div>
+

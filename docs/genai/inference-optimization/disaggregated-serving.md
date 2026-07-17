@@ -185,6 +185,7 @@ This is a key cost advantage: you don't need the same GPU type for both phases. 
 
 **Prefill FLOPS for a prompt of length $n$**:
 $$\text{FLOPS}_{\text{prefill}} \approx 2 \times n \times d_{\text{model}}^2 \times L \times 3$$
+<!-- eli5-skip: explained in prose above -->
 
 where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, and the factor of 3 accounts for QKV projections, attention, and FFN.
 
@@ -199,6 +200,7 @@ Every parameter must be read from HBM for each decoded token (no reuse across to
 
 **KV cache transfer time**:
 $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text{head}} \times n_{\text{tokens}} \times \text{bytes}}{\text{bandwidth}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The point is that shipping the KV cache between machines takes time proportional to its raw size divided by link speed. Think of moving a library between buildings: the KV cache is the books and the interconnect is the truck. Total cargo is proportional to the number of layers × number of attention heads × head width × number of tokens × bytes per element. Divide that by the truck's speed (bandwidth) and you get the transfer time. A fat pipe (RDMA at 400 Gbps) moves the library far faster than a slow van (TCP at 10 Gbps).
@@ -352,3 +354,4 @@ for bw_gbps in [10, 100, 400, 900]:
   {"front": "What happens to prefix caching in a disaggregated architecture?", "back": "The cached prefix must be transferred from prefill to decode cluster, or independently cached on each cluster. LMCache solves this with local decode caches and proactive transfer."},
   {"front": "How does disaggregation affect cost?", "back": "Allows matching hardware to workload: fewer, compute-optimized GPUs for prefill; many, memory-bandwidth-optimized GPUs for decode. Can reduce total cost by 30-50%."}
 ]'></div>
+

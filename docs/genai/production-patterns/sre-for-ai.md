@@ -100,6 +100,7 @@ LLM incidents have unique characteristics:
 **SLO burn rate alerting** — Adapted from Google SRE:
 
 $$B = \frac{E_{window}}{SLO_{\text{error budget}} \times \text{window duration}}$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -115,6 +116,7 @@ $$B = \frac{E_{window}}{SLO_{\text{error budget}} \times \text{window duration}}
 **Capacity planning for LLM serving**:
 
 $$N_{\text{GPUs}} = \frac{\text{Peak RPS} \times \text{avg\_tokens\_per\_request}}{\text{Max throughput per GPU} \times \text{utilization\_target}}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Mini-example:** Peak 100 RPS, avg 500 tokens/request, each H100 handles 2000 tok/s for your model, target 70% utilization: N = (100 × 500) / (2000 × 0.7) = 35.7 → 36 GPUs.
 
@@ -370,3 +372,4 @@ SRE for AI interviews test your ability to apply production engineering rigor to
 - [Chaos Engineering for AI Systems](https://principlesofchaos.org/) — Principles of Chaos Engineering
 - [LLM SRE at Scale](https://www.anthropic.com/research/reliability) — Anthropic
 - [Everybody Gets to Be an SRE](https://huyenchip.com/2024/07/25/genai-platform.html) — Chip Huyen
+

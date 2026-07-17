@@ -53,6 +53,7 @@ Contrastive learning learns an embedding space where similar (positive) pairs ar
 **InfoNCE loss** (van den Oord et al., 2018):
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(z_i, z_j^+) / \tau)}{\sum_{k=1}^{2N} \mathbb{1}_{[k \neq i]} \exp(\text{sim}(z_i, z_k) / \tau)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_i** is the embedding of an anchor image (after the encoder). **z_j⁺** is the embedding of a positive — a differently-augmented view of the same image. **sim(z_i, z_j⁺)** is the cosine similarity between them: +1 if they point the same direction, 0 if orthogonal. Dividing by **τ** (tau, temperature) sharpens or softens the distribution — smaller **τ** means the model must be more precise. The numerator pushes the anchor toward its positive. The denominator sums over all **2N−1** other embeddings in the batch (the negatives). The **𝟙[k≠i]** indicator just excludes the anchor itself. Minimizing the loss means: make the positive pair more similar than all negatives.
@@ -102,6 +103,7 @@ Momentum Contrast (He et al., 2020) addresses SimCLR's batch size requirement:
 - **Two branches**: One augmented view goes through the online encoder; the other through the momentum encoder
 
 $$\theta_{\text{momentum}} \leftarrow m \cdot \theta_{\text{momentum}} + (1 - m) \cdot \theta_{\text{online}}, \quad m = 0.999$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **θ_online** is the main encoder trained by gradient descent. **θ_momentum** is a slow-moving copy. **m = 0.999** means: keep 99.9% of the old momentum encoder, and update it with 0.1% of the current online encoder. The momentum encoder barely changes each step — it provides stable, consistent embeddings of past images stored in the queue. If it updated as fast as the online encoder, the negatives in the queue would be stale and misleading. The high **m** keeps the queue's embeddings consistent.
@@ -121,6 +123,7 @@ This allows effective contrastive learning with much smaller batch sizes (256 vs
 CLIP (Radford et al., 2021) extends contrastive learning to image-text pairs:
 
 $$\mathcal{L}_{\text{CLIP}} = \frac{1}{2}\left(\mathcal{L}_{\text{img→txt}} + \mathcal{L}_{\text{txt→img}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     CLIP computes two InfoNCE losses: **ℒ_img→txt** (for each image, how well does it retrieve its paired text vs. all other texts in the batch?) and **ℒ_txt→img** (for each text, how well does it retrieve its paired image?). Averaging the two makes the loss symmetric — both directions are equally trained. This means the shared embedding space must satisfy two simultaneous constraints: matching in both the image-to-text and text-to-image directions.
@@ -143,6 +146,7 @@ Embedding models for search and retrieval (e.g., text embeddings for RAG) use SS
 **Mined hard negatives loss** (e.g., InfoNCE with hard negatives):
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(q, d^+) / \tau)}{\exp(\text{sim}(q, d^+) / \tau) + \sum_{d^- \in \mathcal{N}} \exp(\text{sim}(q, d^-) / \tau)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **q** is the query embedding, **d⁺** is the positive document embedding (the correct match). **𝒩** is the set of negative documents — both random in-batch negatives and mined hard negatives. The numerator is the similarity between query and its correct document, exponentiated. The denominator adds up similarities to all negatives. Hard negatives in **𝒩** are important: they force the model to distinguish subtle differences rather than just separating completely unrelated documents.
@@ -161,6 +165,7 @@ where $\mathcal{N}$ includes both in-batch negatives and mined hard negatives.
 The InfoNCE loss maximizes similarity between positive pairs relative to all negative pairs in the batch.
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(z_i, z_j^+) / \tau)}{\sum_{k=1}^{2N} \mathbb{1}_{[k \neq i]} \exp(\text{sim}(z_i, z_k) / \tau)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_i** is the embedding of anchor view **i**. **z_j⁺** is the embedding of its positive pair (another view of the same image). **sim(·,·)** is cosine similarity. **τ** (tau) is temperature: smaller τ sharpens the distribution, making the model more decisive about which is the positive. The numerator **exp(sim(z_i, z_j⁺)/τ)** is how strongly the positive pair agrees. The denominator sums **exp(sim(z_i, z_k)/τ)** over all **2N** samples in the batch except **i** itself (the **𝟙_{k≠i}** indicator). Taking **−log(numerator/denominator)** converts this into a loss: minimized when the positive pair is far more similar than all negatives.
@@ -172,6 +177,7 @@ InfoNCE is a lower bound on the mutual information between the two views. Maximi
 The mutual information between a sample and its positive pair is bounded below by the InfoNCE loss.
 
 $$I(x; x^+) \geq \log(N) - \mathcal{L}_{\text{InfoNCE}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **I(x; x⁺)** is the mutual information between the two augmented views — how much knowing one view tells you about the other. **ℒ_InfoNCE** is the loss value (lower is better). **log(N)** is the maximum information possible given **N** negatives in the batch. The bound says: the true mutual information is at least **log(N) − ℒ_InfoNCE**. A lower InfoNCE loss means a higher lower bound — the model has learned to encode more shared information between views. More negatives (larger **N**) raises the ceiling, making the bound tighter and the training signal richer.
@@ -185,6 +191,7 @@ MoCo uses a momentum encoder to maintain a consistent representation of negative
 The momentum encoder parameters are updated as an exponential moving average of the online encoder.
 
 $$\theta_{\text{momentum}} \leftarrow m \cdot \theta_{\text{momentum}} + (1 - m) \cdot \theta_{\text{online}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **θ_online** is the main encoder updated by gradients. **m** (momentum) is 0.999. Each step, the momentum encoder keeps 99.9% of its old value and absorbs 0.1% of the online encoder. This is an exponential moving average: the momentum encoder is effectively the online encoder averaged over the last ~1000 steps. Slow updates ensure that all the embeddings in the negative queue were computed by nearly the same encoder — keeping comparisons fair and consistent.
@@ -198,6 +205,7 @@ CLIP extends contrastive learning to the vision-language setting with a symmetri
 CLIP uses a symmetric contrastive loss that matches images to texts and texts to images.
 
 $$\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\left[\log \frac{\exp(\text{sim}(I_i, T_i)/\tau)}{\sum_j \exp(\text{sim}(I_i, T_j)/\tau)} + \log \frac{\exp(\text{sim}(T_i, I_i)/\tau)}{\sum_j \exp(\text{sim}(T_i, I_j)/\tau)}\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **I_i** is image **i**'s embedding, **T_i** is its paired text embedding. **sim(I_i, T_i)** is their cosine similarity. The first log term asks: given image **i**, how well does it retrieve its correct text **T_i** vs. all other texts **T_j** in the batch? The second log term asks the reverse: given text **i**, how well does it retrieve its correct image? Summing both and averaging over all **N** pairs with **τ** (temperature) means the model trains equally hard at both image-to-text and text-to-image retrieval. This is why CLIP embeds images and text in the same space.
@@ -358,3 +366,4 @@ SimCLR's augmentation policy (random crop + color jitter + blur + grayscale) was
   {"front": "What is the role of augmentation in contrastive learning?", "back": "Augmentations define what the model should be invariant to: random crop = position invariance, color jitter = color invariance, blur = texture invariance. The policy must be strong enough to prevent shortcuts but not so strong it destroys semantic content."},
   {"front": "How does CLIP enable zero-shot classification?", "back": "CLIP learns a shared embedding space for images and text by contrasting matched vs non-matched pairs. At inference, embed the image and text prompts for each class, then classify by cosine similarity. No task-specific training needed."}
 ]'></div>
+

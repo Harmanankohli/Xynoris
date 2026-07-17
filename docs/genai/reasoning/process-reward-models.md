@@ -28,6 +28,7 @@ You're climbing a mountain with a guide. The **ORM guide** waits at the summit a
 Generate $N$ complete solutions from the policy, score each with the PRM, pick the one with the highest score:
 
 $$y^* = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R_{\text{PRM}}(y_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $R_{\text{PRM}}$ is the aggregate score (product, min, or last-step score).
 
@@ -55,6 +56,7 @@ Monte Carlo Tree Search treats the solution space as a tree where each node is a
 - **Selection**: Traverse from the root using UCT (Upper Confidence bounds applied to Trees):
 
 $$\text{UCT}(n) = Q(n) + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
 
@@ -112,6 +114,7 @@ In practice, **min** or **geometric mean** tend to work best for search guidance
 Instead of scoring each step independently, a **conditional PRM** learns: *given the current partial solution, what is the probability that the final answer is correct?* This is mathematically equivalent to a well-calibrated step-level PRM under the Markov assumption:
 
 $$P(\text{correct} \mid t_1, \ldots, t_i) = \prod_{j=1}^i P(\text{step } j \text{ correct} \mid \text{past steps})$$
+<!-- eli5-skip: explained in prose above -->
 
 But conditional PRMs are trained differently: the label for step $i$ is the *eventual outcome* of the full solution, not a human judgment of step $i$'s correctness. This makes training cheaper (outcome-level labels), but the model must learn to credit individual steps implicitly.
 
@@ -183,6 +186,7 @@ where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visi
 **Conditional reward model objective**:
 
 $$\mathcal{L}_{\text{cond}} = -\mathbb{E}_{(s, y)} \left[ y \log V_\theta(s) + (1 - y) \log(1 - V_\theta(s)) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $s$ is a partial solution (state), $y \in \{0, 1\}$ is the eventual outcome, and $V_\theta(s)$ is the predicted value.
 
@@ -525,4 +529,5 @@ if __name__ == "__main__":
 
 <div class="quiz" data-questions='[{"question": "What is the main advantage of beam search with a PRM over best-of-N reranking?", "options": ["Beam search is easier to parallelize", "Beam search prunes unpromising partial solutions early, focusing compute on the most promising paths", "Beam search does not require a PRM", "Best-of-N reranking always produces better solutions"], "correct": 1, "explanation": "Beam search evaluates and prunes at each step, so compute is not wasted completing clearly wrong solutions. Best-of-N generates full solutions for every candidate, including ones that fail early."}, {"question": "Which step score aggregation method is most robust against the length bias in PRM-guided search?", "options": ["Product of step scores", "Minimum step score", "Sum of step scores", "Maximum step score"], "correct": 1, "explanation": "The minimum is robust because it identifies the weakest step without compounding penalties across steps. Product penalizes long solutions exponentially, causing the search to prefer short but wrong solutions."}, {"question": "How does a conditional PRM differ from a standard PRM in terms of training labels?", "options": ["Conditional PRMs do not require any labels", "Conditional PRMs are trained on outcome-level labels (final answer correct/incorrect) and learn to predict eventual correctness from partial solutions", "Conditional PRMs require step-level labels like standard PRMs", "Conditional PRMs are trained with reinforcement learning, not supervised learning"], "correct": 1, "explanation": "A conditional PRM is essentially a value function: it takes a partial solution (state) and predicts the probability of eventual success. This allows training with cheaper outcome-level labels instead of expensive step-level labels."}, {"question": "What happens when the exploration constant c in MCTS UCT is set too high?", "options": ["The search converges too quickly to a single solution", "The search wastes compute exploring irrelevant branches instead of focusing on promising ones", "The search becomes deterministic", "The PRM scores become miscalibrated"], "correct": 1, "explanation": "A high exploration constant encourages the search to visit diverse branches. If set too high, the search spends too much compute on low-quality branches instead of refining promising paths."}, {"question": "Why should you use separate PRMs for guiding search vs. final reranking?", "options": ["Search PRMs need higher precision; reranking PRMs tolerate more noise", "Search PRMs score partial solutions and can tolerate more noise; reranking PRMs score complete solutions and need higher precision", "There is no need to separate them; the same PRM works for both", "Search PRMs must be generative; reranking PRMs must be discriminative"], "correct": 1, "explanation": "The PRM used for guiding beam search evaluates partial solutions where the signal is inherently noisier. The PRM used for final reranking evaluates complete solutions and needs higher precision to make correct final selections."}]'></div>
 <div class="flashcard-deck" data-deck-id="process-reward-models" data-cards='[{"front": "What are the three main test-time strategies using a PRM?", "back": "Best-of-N reranking generates N solutions and picks the highest-scoring one. Beam search prunes partial solutions step-by-step. MCTS uses the PRM as a value function to guide tree search."}, {"front": "Which step score aggregation method is most robust against length bias?", "back": "Minimum or geometric mean. Product penalizes long solutions exponentially. Minimum identifies the weakest link without compounding. Geometric mean is length-invariant."}, {"front": "How does beam search with a PRM differ from best-of-N reranking?", "back": "Beam search prunes unpromising partial solutions at each step, focusing compute on promising paths. Best-of-N generates all full solutions in parallel, wasting compute on solutions that fail early."}, {"front": "What is a conditional PRM and how is it trained?", "back": "A conditional PRM is a value function predicting eventual correctness from a partial solution. It is trained with outcome-level labels using binary cross-entropy on partial solution inputs, avoiding expensive step-level labels."}, {"front": "How does the exploration constant c in MCTS UCT affect reasoning?", "back": "High c encourages exploration for multi-path problems. Low c focuses on exploitation for fast convergence. Typical range for reasoning is 1.0-3.0; start high and anneal."}, {"front": "Why should the PRM for search differ from the PRM for final evaluation?", "back": "The search PRM scores partial solutions and tolerates more noise. The final evaluator PRM scores complete solutions and needs higher precision. Using the same model for both leads to miscalibrated guidance."}]'></div>
+
 

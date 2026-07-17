@@ -47,6 +47,7 @@ Each task has its own parameters, but a regularizer (e.g., $\ell_2$ distance, tr
 **MMoE (Multi-gate Mixture-of-Experts)** replaces the single shared bottom with multiple expert networks and a per-task gating network. Each task learns which experts to route through:
 
 $$y_k = g_k(x) \cdot E(x)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $E(x)$ is the vector of expert outputs and $g_k(x)$ is the softmax gating vector for task $k$.
 
@@ -328,3 +329,4 @@ if __name__ == "__main__":
   {"front": "What is the difference between hard and soft parameter sharing?", "back": "Hard sharing uses one shared network with separate output heads per task. Soft sharing gives each task its own parameters with regularization encouraging similarity between them."},
   {"front": "When might all gates in MMoE output uniform weights and what does it indicate?", "back": "Uniform gate weights mean MMoE has collapsed to a shared-bottom model, indicating the tasks do not need the routing flexibility that MMoE provides."}
 ]'></div>
+

@@ -30,16 +30,21 @@ The Kalman filter predicts the current state from the previous state, then corre
 **Prediction step:**
 
 $$\hat{x}_{t|t-1} = F \cdot \hat{x}_{t-1|t-1}$$
+<!-- eli5-skip: explained in prose above -->
 
 $$P_{t|t-1} = F \cdot P_{t-1|t-1} \cdot F^T + Q$$
+<!-- eli5-skip: explained in prose above -->
 
 **Update step:**
 
 $$K_t = P_{t|t-1} \cdot H^T \cdot (H \cdot P_{t|t-1} \cdot H^T + R)^{-1}$$
+<!-- eli5-skip: explained in prose above -->
 
 $$\hat{x}_{t|t} = \hat{x}_{t|t-1} + K_t \cdot (z_t - H \cdot \hat{x}_{t|t-1})$$
+<!-- eli5-skip: explained in prose above -->
 
 $$P_{t|t} = (I - K_t \cdot H) \cdot P_{t|t-1}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: predict where the object should be based on a constant-velocity model ($F$). The prediction has uncertainty ($P$). When a new detection arrives as measurement $z_t$, compute the optimal blending factor $K_t$ (Kalman gain) between prediction and measurement. More certain prediction → trust prediction more; more certain measurement → trust measurement more.
 
@@ -64,6 +69,7 @@ Read this as: predict where the object should be based on a constant-velocity mo
 Given a cost matrix $C$ of size $N_{\text{tracks}} \times N_{\text{detections}}$ (cost = 1 - IoU for SORT, or a weighted combination of appearance and motion distance for DeepSORT), the optimal assignment minimizes the total cost:
 
 $$\min_{\pi} \sum_{i=1}^{N_{\text{tracks}}} C[i, \pi(i)]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\pi$ is a one-to-one assignment function. The Hungarian algorithm solves this in $O(n^3)$ time, but with at most a few hundred tracks/detections per frame, this is effectively real-time.
 
@@ -245,3 +251,4 @@ def associate_detections_to_tracks(detections, tracks, iou_threshold=0.3):
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the core idea of tracking-by-detection?", "options": ["Train a single model that predicts tracks directly from video", "Run an object detector on each frame, then associate detections across frames into tracks using motion and/or appearance models", "Track objects using optical flow only", "Detect objects only in the first frame and predict their positions in all subsequent frames"], "correct": 1, "explanation": "Tracking-by-detection decouples the problem into: (1) detect objects in each frame independently, (2) associate detections over time into consistent tracks. This leverages powerful image-based detectors and allows the tracking module to be detection-agnostic."}, {"question": "What is the main weakness of SORT (using only IoU + Kalman filter)?", "options": ["It is too slow for real-time use", "It produces many identity switches (ID switches) during occlusion because it has no appearance model and terminates tracks after a single miss", "It cannot handle multiple objects", "It requires a GPU"], "correct": 1, "explanation": "SORT uses only spatial overlap (IoU) for association. When an object is occluded, its track is terminated after Amax=1 frame. When it reappears, it gets a new ID. There is no appearance model to recognize that the reappearing object is the same one. DeepSORT fixes this with ReID features."}, {"question": "How does ByteTrack reduce ID switches compared to SORT?", "options": ["It uses a deeper ReID network", "It does not discard low-confidence detections — it uses a second matching stage to associate low-confidence detections with unmatched tracks from the first stage", "It replaces the Kalman filter with a particle filter", "It uses optical flow for association"], "correct": 1, "explanation": "SORT discards all detections below a confidence threshold, losing partially occluded objects. ByteTrack uses two stages: match high-confidence detections first, then match low-confidence detections with tracks that were unmatched in the first stage. This recovers objects under occlusion."}, {"question": "What does the Hungarian algorithm compute in MOT?", "options": ["The velocity of each object", "The optimal one-to-one assignment between tracks and detections that minimizes the total matching cost", "The probability that two detections belong to the same object", "The Kalman gain for each track"], "correct": 1, "explanation": "The Hungarian algorithm takes a cost matrix of shape (N_tracks, N_detections) where cost[i,j] = 1 - IoU(track_i, detection_j) (or a combined appearance+motion cost). It finds the minimum-cost one-to-one assignment, which is the most likely matching between existing tracks and new detections."}, {"question": "What is the purpose of the appearance feature (ReID embedding) in DeepSORT?", "options": ["To improve detection accuracy", "To reduce ID switches by recognizing objects based on visual appearance even when they are temporarily occluded or when spatial overlap fails", "To speed up the Kalman filter", "To resize detection boxes"], "correct": 1, "explanation": "DeepSORT adds a CNN-based ReID model that extracts an appearance feature vector for each detection. Each track maintains a gallery of recent appearance features. The association cost includes both Mahalanobis distance (motion) and cosine distance (appearance), enabling the tracker to re-identify objects after occlusion."}]'></div>
+

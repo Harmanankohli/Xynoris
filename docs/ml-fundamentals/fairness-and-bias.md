@@ -63,12 +63,14 @@ Let $A$ be the protected attribute (e.g., gender, race), $\hat{Y}$ the model pre
 **Demographic parity (statistical parity):**
 
 $$P(\hat{Y}=1|A=0) = P(\hat{Y}=1|A=1)$$
+<!-- eli5-skip: explained in prose above -->
 
 The model approves the same fraction of each group. Simple but ignores actual qualifications — a model that randomly approves 50% of each group satisfies this.
 
 **Equalized odds:**
 
 $$P(\hat{Y}=1|A=0, Y=y) = P(\hat{Y}=1|A=1, Y=y) \quad \forall y \in \{0,1\}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain goal is that a model's decisions don't unfairly favor one group. **Demographic parity** insists the pass rate be the same for every group **A**, even ignoring who was actually ready. **Equalized odds** is stricter: among students who truly know the material **Y=1**, pass rates must match, and among those who don't **Y=0**, false-pass rates must match too. Parity is easy to measure; equalized odds is far harder to satisfy when groups start from different places, because it demands the model be equally accurate for everyone.
@@ -78,12 +80,14 @@ Both true positive rate and false positive rate are equal across groups. The mod
 **Equal opportunity (relaxed equalized odds):**
 
 $$P(\hat{Y}=1|A=0, Y=1) = P(\hat{Y}=1|A=1, Y=1)$$
+<!-- eli5-skip: explained in prose above -->
 
 Only requires equal true positive rates — the model correctly identifies qualified candidates at the same rate across groups.
 
 **Calibration across groups:**
 
 $$P(Y=1|\hat{Y}=p, A=0) = P(Y=1|\hat{Y}=p, A=1) \quad \forall p$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The aim is that a stated probability means the same thing for every patient. When a doctor says '80 % chance of disease,' calibration demands that predicted probability **p** line up with the same actual rate across groups **A**. Equal opportunity focuses narrowly on catching true positives fairly, while calibration makes the entire probability scale honest for everyone. You can only satisfy both at once when the underlying base rates happen to be equal.
@@ -93,6 +97,7 @@ Among examples the model scores as $p$ probability of positive, the actual posit
 **Individual fairness:**
 
 $$d(\hat{Y}_i, \hat{Y}_j) \leq L \cdot d(x_i, x_j)$$
+<!-- eli5-skip: explained in prose above -->
 
 Similar individuals should receive similar predictions. The challenge: defining the distance metric $d$.
 
@@ -128,9 +133,11 @@ This means fairness is a **choice**, not a property you can optimize for free. Y
 
 - **Constrained optimization:** Add fairness constraints to the loss function:
   $$\min_\theta \mathcal{L}(\theta) \quad \text{s.t.} \quad |\text{DP}_0 - \text{DP}_1| \leq \epsilon$$
+<!-- eli5-skip: explained in prose above -->
 - **Adversarial debiasing:** Train the model to predict the target while a discriminator tries to predict the protected attribute from the model's internal representations. The model learns representations that are useful for prediction but not for identifying the protected group.
 - **Fairness regularization:** Add a fairness penalty to the loss:
   $$\mathcal{L}_{\text{fair}} = \mathcal{L}_{\text{task}} + \lambda \cdot \text{FairnessPenalty}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **Constrained optimization** is like a chef told "make the dish taste great, but keep the salt within epsilon of two spoons." The optimizer minimizes error **L(θ)** while promising the gap in approval rates **|DP₀ − DP₁|** never exceeds **ε**. **Fairness regularization** takes a softer route — it adds a penalty **λ · FairnessPenalty** to the normal loss, so the model pays a price whenever it treats groups differently. A higher **λ** pushes harder toward parity, even if accuracy dips.
@@ -378,4 +385,5 @@ def train_fair_model(X, y, a, epochs=100, lambda_fair=1.0):
   {"front": "How does adversarial debiasing work?", "back": "A predictor model learns to predict the target while an adversary tries to predict the protected attribute from the predictor internal representations. The predictor is trained to maximize the adversary loss, learning representations that are useful for prediction but not for identifying the protected group."},
   {"front": "What are the main sources of bias in ML systems?", "back": "Training data bias (historical discrimination reflected in data), label bias (missing outcomes for unobserved cases), representation bias (underrepresented groups), measurement bias (proxies for protected attributes), and aggregation bias (one model does not fit all groups)."}
 ]'></div>
+
 

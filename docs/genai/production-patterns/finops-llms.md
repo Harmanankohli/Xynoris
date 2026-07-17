@@ -44,6 +44,7 @@ pie title LLM Serving Cost Breakdown
 The fundamental equation for LLM unit economics:
 
 $$C_{\text{query}} = C_{\text{input}} + C_{\text{output}} = (n_{\text{input}} \times p_{\text{input}}) + (n_{\text{output}} \times p_{\text{output}})$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -58,10 +59,12 @@ $$C_{\text{query}} = C_{\text{input}} + C_{\text{output}} = (n_{\text{input}} \t
 For self-hosted models:
 
 $$C_{\text{query}} = \frac{\text{GPU\_cost\_per\_hour} \times \text{GPU\_hours\_per\_query}}{\text{num\_GPUs}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Where:
 
 $$\text{GPU\_hours\_per\_query} = \frac{n_{\text{input}} + n_{\text{output}}}{\text{throughput\_tok\_per\_sec\_per\_GPU} \times 3600}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Mini-example:** Self-hosted Llama-70B on 2×H100 ($8/hr total), 2000 tok/s total throughput. A 1000-token query takes 0.5 seconds. Cost = $8/hr × (0.5 / 3600) = $0.0011 per query.
 
@@ -87,6 +90,7 @@ $$\text{GPU\_hours\_per\_query} = \frac{n_{\text{input}} + n_{\text{output}}}{\t
 **Per-user cost tracking** — Every request is tagged with user_id, feature_id, model_id. Cost is allocated by summing token counts per tag:
 
 $$\text{Cost}_{\text{user}} = \sum_{\text{requests by user}} (n_{\text{input}} \times p_{\text{input}} + n_{\text{output}} \times p_{\text{output}})$$
+<!-- eli5-skip: explained in prose above -->
 
 **Chargeback model** — Each team or product pays for the LLM resources they consume. This creates incentive to optimize. Without chargeback, teams treat LLM calls as free and costs spiral.
 
@@ -361,3 +365,4 @@ FinOps for LLMs tests your understanding of the business side of AI — not just
 - [LLM Cost Calculator](https://huyenchip.com/2024/07/25/genai-platform.html) — Chip Huyen
 - [Understanding LLM Inference Costs](https://www.anyscale.com/blog/understanding-llm-inference-costs) — Anyscale
 - [AWS Well-Architected for ML](https://docs.aws.amazon.com/wellarchitected/latest/machine-learning-lens/) — AWS
+

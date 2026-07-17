@@ -191,6 +191,7 @@ graph TD
 **Serving throughput:**
 
 $$\text{Throughput} = \frac{\text{Total tokens generated}}{\text{Wall clock time}} = \frac{\sum_i \text{tokens}_i}{T}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The basic idea is that throughput measures total useful output per unit time, and you raise it by packing more work and keeping the machine busy. Imagine a factory conveyor belt making toy cars: **Throughput** is the total cars off the belt divided by the hours the factory ran. Cram more cars on at once (bigger batch) and keep the belt running non-stop (continuous batching) and you ship more cars per hour — higher throughput.
@@ -215,6 +216,7 @@ PagedAttention eliminates internal fragmentation (typically 60-80% waste with co
 **TTFT decomposition:**
 
 $$\text{TTFT} = T_{\text{queue}} + T_{\text{prefill}} + T_{\text{scheduling}}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is that both latency and memory waste break into a few independent pieces you can attack separately. Walking into a coffee shop, the wait before your first sip has three parts: the queue time, the barista making the drink (prefill), and the hand-off when they call your name (scheduling) — shorten any one and coffee arrives faster. Likewise, PagedAttention replaces one giant reserved block with many small fixed-size pages, killing the 60–80% internal fragmentation of contiguous allocation.
@@ -269,3 +271,4 @@ Time-to-first-token decomposes into queue wait, prefill compute, and scheduling 
   {"front": "What is Ollama best suited for?", "back": "Local deployment of LLMs on personal machines. Supports GGUF formats, easy model management, and a simple REST API for development and testing."},
   {"front": "What metric measures time between generated tokens?", "back": "TBT (Time Between Tokens), also called ITL (Inter-Token Latency). It affects the perceived fluency of streaming responses."}
 ]'></div>
+

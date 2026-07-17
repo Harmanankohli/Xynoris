@@ -28,6 +28,7 @@ Imagine you're comparing apartment prices (in hundreds of thousands) with number
 Transforms each feature to have zero mean and unit variance:
 
 $$z = \frac{x - \mu}{\sigma}$$
+<!-- eli5-skip: explained in prose above -->
 
 - Assumes roughly Gaussian distribution, but works reasonably well otherwise.
 - Preserves outliers (they stay extreme, just rescaled).
@@ -38,6 +39,7 @@ $$z = \frac{x - \mu}{\sigma}$$
 Scales features to a fixed range, typically $[0, 1]$:
 
 $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+<!-- eli5-skip: explained in prose above -->
 
 - Sensitive to outliers (a single extreme value compresses the rest).
 - Useful when you need bounded inputs (e.g., neural networks with sigmoid activations, image pixel values).
@@ -47,6 +49,7 @@ $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
 Uses median and interquartile range instead of mean and standard deviation:
 
 $$x_{\text{scaled}} = \frac{x - \text{median}}{Q_3 - Q_1}$$
+<!-- eli5-skip: explained in prose above -->
 
 - Resistant to outliers. When your data has extreme values, this prevents them from distorting the scale.
 
@@ -62,6 +65,7 @@ Applies $x \to \log(x + 1)$ (the $+1$ handles zeros). Reduces right skew in dist
 A parametric power transform that finds the best $\lambda$ to make the data as Gaussian as possible:
 
 $$x^{(\lambda)} = \begin{cases} \frac{x^\lambda - 1}{\lambda} & \lambda \neq 0 \\ \ln(x) & \lambda = 0 \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 - Only works for strictly positive data. Use Yeo-Johnson for data that includes negatives or zeros.
 
@@ -90,6 +94,7 @@ Creates new features by combining existing ones:
 
 1. **Standardization (Z-score):**
 $$z = \frac{x - \mu}{\sigma}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **z** answers "how many standard deviations **σ** is this value **x** away from the average **μ**?" Subtracting **μ** centers the feature at zero; dividing by **σ** makes a spread of 1 unit equal one standard deviation. After this, a salary of 60k and a height of 170cm both become comparable dimensionless numbers. Models like SVM and logistic regression don't know that "60,000" salary is a small deviation while "5" in another feature is huge — **z** fixes that.
@@ -100,6 +105,7 @@ $$z = \frac{x - \mu}{\sigma}$$
 
 2. **Min-Max Scaling:**
 $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **x_scaled** maps **x** linearly so the smallest training value **x_min** becomes 0 and the largest **x_max** becomes 1. Everything else lands proportionally in between. This guarantees a fixed [0, 1] output range, which matters for neural network activation functions and image pixel values. The weakness: a single extreme outlier shrinks **x_max − x_min**, compressing all other points into a tiny slice near 0.
@@ -108,6 +114,7 @@ $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
 
 3. **Robust Scaling:**
 $$x_{\text{scaled}} = \frac{x - Q_2}{Q_3 - Q_1}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Instead of mean and standard deviation, this formula centers on the median **Q₂** (the 50th percentile) and scales by the interquartile range **Q₃ − Q₁** (the spread of the middle 50% of values). Because medians and quartiles ignore the extreme tails, one billionaire or one typo in a dataset can't distort the scale for everyone else. Use this when your feature has genuine outliers you don't want to discard but also don't want to let dominate.
@@ -116,6 +123,7 @@ $$x_{\text{scaled}} = \frac{x - Q_2}{Q_3 - Q_1}$$
 
 4. **Box-Cox Transform:**
 $$x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda}, \quad x > 0, \; \lambda \in \mathbb{R}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Box-Cox tries a whole family of power transformations parameterized by **λ** and picks the one that makes the distribution most Gaussian. When **λ = 1**, the formula simplifies to **x − 1** (no change in shape). When **λ → 0**, the formula converges to **log(x)** (a log transform). Intermediate values like **λ = 0.5** give a square-root transform. Because **λ** is chosen to maximize the normality of the result, you don't need to guess whether log or sqrt is better — the data picks **λ** for you.
@@ -124,6 +132,7 @@ $$x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda}, \quad x > 0, \; \lambda \in \ma
 
 5. **Log Transform:**
 $$x' = \log(x + 1)$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **x' = log(x + 1)** compresses the right tail of a skewed distribution. The **+1** is a practical fix: without it, **log(0)** is undefined, which breaks whenever any value is zero. After the transform, the gap between 1 and 10 is the same as between 10 and 100 — both are one unit on the log scale. This makes the feature distribution more bell-shaped, which benefits linear models that assume normally distributed inputs.
@@ -326,4 +335,5 @@ Feature transformation questions test your understanding of how preprocessing ch
 <div class="quiz" data-questions='[{"question": "Why don&#39;t decision trees require feature scaling?", "options": ["They automatically scale features during training", "They use threshold-based splits, so the magnitude of feature values doesn&#39;t affect the splits", "They only work with categorical features that don&#39;t need scaling", "They use L2 regularization which is scale-invariant"], "correct": 1, "explanation": "Decision trees split on conditions like feature <= threshold. The relative scale of features doesn&#39;t matter because the threshold adapts to the feature&#39;s natural range. Scaling has zero effect on tree-based models, unlike distance-based or gradient-based models."}, {"question": "When should you use RobustScaler instead of StandardScaler?", "options": ["When the data is normally distributed", "When the data has significant outliers that would distort mean and standard deviation", "When you need features bounded to [0, 1]", "When the features are categorical rather than continuous"], "correct": 1, "explanation": "StandardScaler uses mean and standard deviation, which are both sensitive to outliers — a single extreme value can shift the mean and inflate the std. RobustScaler uses median and interquartile range (IQR), which are resistant to outliers, making it the better choice when extreme values are present."}, {"question": "What is the critical requirement when applying Box-Cox transformation to data?", "options": ["The data must be normally distributed before transformation", "The data must contain at least 100 samples", "The data must be strictly positive (no zeros or negatives)", "The data must be standardized first"], "correct": 2, "explanation": "Box-Cox is defined as (x^lambda - 1) / lambda for lambda != 0 and ln(x) for lambda = 0, both requiring x > 0. For data with zeros or negative values, use Yeo-Johnson transformation instead, which handles the full real line."}, {"question": "Why must you fit the scaler on training data only and then transform both train and test sets?", "options": ["To make the code run faster on smaller training sets", "To prevent data leakage where test set statistics influence the scaled training features", "To ensure the test set gets different scaling than the training set", "To comply with scikit-learn&#39;s API design"], "correct": 1, "explanation": "The scaler learns parameters (mean, std, min, max) from the data. If you fit on the full dataset, test set statistics leak into the scaling applied to training data. This inflates performance estimates. Always fit on train only, then use transform() on both sets."}, {"question": "How does a log transform help with right-skewed data, and why is log(x + 1) used instead of log(x)?", "options": ["Log compresses large values and expands small values, reducing skew; the +1 handles zero values", "Log increases the variance of the data; the +1 adds a constant offset for stability", "Log makes the data normally distributed by definition; the +1 prevents negative outputs", "Log removes outliers from the data; the +1 is a smoothing parameter"], "correct": 0, "explanation": "Log compresses large values more than small values, pulling in a long right tail and making the distribution more symmetric. The +1 (log1p) is necessary because log(0) is undefined — adding 1 ensures all values, including zero, produce finite outputs."}]'></div>
 
 <div class="flashcard-deck" data-deck-id="feature-transformation" data-cards='[{"front": "Why do tree-based models not require feature scaling?", "back": "Decision trees split on threshold conditions, so the relative scale of features does not affect the splits. The threshold adapts to the feature natural range."}, {"front": "When should you use RobustScaler instead of StandardScaler?", "back": "When the data has significant outliers. StandardScaler uses mean and standard deviation which are sensitive to outliers. RobustScaler uses median and interquartile range which resist extreme values."}, {"front": "What requirement does Box-Cox transformation have?", "back": "Box-Cox requires strictly positive data because it involves logarithms and power functions undefined at zero or for negative values. Use Yeo-Johnson for data with zeros or negatives."}, {"front": "Why must the scaler be fit only on training data?", "back": "The scaler learns parameters from data. Fitting on the full dataset leaks test set statistics into training, which is data leakage. Fit on train, then transform both train and test."}, {"front": "What is the difference between standardization and min-max scaling?", "back": "Standardization maps to mean zero and unit variance with no fixed range. Min-max scaling maps to a fixed range like zero to one and is sensitive to outliers."}, {"front": "When would you apply a log transform to a feature?", "back": "Apply a log transform when the feature has a right-skewed distribution and spans several orders of magnitude, such as income or page views. It compresses the tail and reduces skew."}]'></div>
+
 

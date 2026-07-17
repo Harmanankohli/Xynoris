@@ -49,14 +49,17 @@ This matters because:
 Given data point $x_1$ (drawn from data distribution) and noise point $x_0$ (drawn from Gaussian), define the linear interpolation:
 
 $$z_t = (1 - t) x_0 + t x_1, \quad t \in [0, 1]$$
+<!-- eli5-skip: explained in prose above -->
 
 The target velocity is the direction from noise to data:
 
 $$v = x_1 - x_0$$
+<!-- eli5-skip: explained in prose above -->
 
 Train a neural network $v_\theta(z_t, t)$ to predict this velocity:
 
 $$\mathcal{L} = \mathbb{E}_{t, x_0, x_1}[\|v_\theta(z_t, t) - (x_1 - x_0)\|^2]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The model learns to point from noise toward real data along a straight line. Take a noise point **x_0** and a data point **x_1**, and any position on the line between them is **z_t**, a blend that is mostly noise when **t ≈ 0** and mostly data when **t ≈ 1**. The direction from noise to data is always the same constant **v = x_1 − x_0**. The network **v_θ(z_t, t)** is trained to predict that direction, and the loss is just mean-squared error — "did you guess the right arrow?" Because the path is straight, the model only has to learn one simple direction per pair, which is why flow matching trains faster than diffusion.
@@ -66,6 +69,7 @@ $$\mathcal{L} = \mathbb{E}_{t, x_0, x_1}[\|v_\theta(z_t, t) - (x_1 - x_0)\|^2]$$
 At generation time, start from pure noise $x_0 \sim \mathcal{N}(0, I)$ and solve the ODE:
 
 $$dx = v_\theta(x, t) dt$$
+<!-- eli5-skip: explained in prose above -->
 
 Using Euler's method with step size $\Delta t = 1 / N$:
 
@@ -665,3 +669,4 @@ At 5 steps, Euler sampling is 200× faster than DDPM's 1000 steps.
 - [Scaling Rectified Flow Transformers for Image Generation (Esser et al., 2024)](https://arxiv.org/abs/2403.03206)
 
 <div class="flashcard-deck" data-deck-id="flow-matching-sampler" data-cards='[{"front": "What does the rectified flow training objective predict?", "back": "The velocity v = x_1 - x_0 along the linear interpolation between noise and data at each point z_t = (1-t)x_0 + tx_1"}, {"front": "Why can rectified flow generate high-quality samples in 5-10 steps while DDPM needs 1000?", "back": "RF learns approximately straight trajectories (velocity field), so large Euler steps follow the correct direction. DDPM paths curve through data space, requiring fine-grained steps."}, {"front": "What is the role of time t in rectified flow?", "back": "t is an interpolation parameter in [0,1]: z_t = (1-t)x_0 + tx_1. At t=0: pure noise; at t=1: clean data. No noise schedule or Markov chain."}, {"front": "How does the midpoint (RK2) method differ from Euler for flow matching sampling?", "back": "Midpoint takes a half-step, evaluates velocity at the midpoint, then uses that midpoint velocity for the full step. Better accuracy for curved trajectories at 2x compute per step."}, {"front": "What happens if you apply DDPM-style stochastic SDE sampling to a rectified flow model?", "back": "Quality degrades. RF learns a deterministic ODE trajectory, not a stochastic denoising path. Stochastic corrections conflict with the learned deterministic trajectory."}, {"front": "What is a common implementation pitfall for flow matching samplers?", "back": "Time embedding in wrong range: sinusoidal embedding expects normalized time t in [0,1], not an integer step index. Also forgetting torch.no_grad() during sampling wastes memory."}]'></div>
+

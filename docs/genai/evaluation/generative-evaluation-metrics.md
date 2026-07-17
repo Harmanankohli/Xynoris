@@ -45,6 +45,7 @@ flowchart TD
 FID computes the 2-Wasserstein distance between multivariate Gaussians fitted to real and generated image features from Inception-v3 (pool3 layer, 2048-dim):
 
 $$ \text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left( \boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2\left( \boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g \right)^{1/2} \right) $$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -73,6 +74,7 @@ Read this as: the first term penalizes average style differences; the second pen
 IS uses only generated images (no reference data):
 
 $$ \text{IS} = \exp\left( \mathbb{E}_{x \sim p_g} \left[ \text{KL}\left( p(y \mid x) \;\|\; p(y) \right) \right] \right) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $p(y \mid x)$ is the Inception-v3 class prediction for image $x$, and $p(y) = \mathbb{E}_{x \sim p_g}[p(y \mid x)]$ is the marginal class distribution over the generated set.
 
@@ -94,6 +96,7 @@ Read this as: each image should be confidently classifiable (high $p(y \mid x)$ 
 CLIP Score measures the cosine similarity between image and text embeddings from the CLIP model:
 
 $$ \text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \frac{\mathbf{e}_{\text{img}}^{(i)} \cdot \mathbf{e}_{\text{text}}^{(i)}}{\|\mathbf{e}_{\text{img}}^{(i)}\| \;\| \mathbf{e}_{\text{text}}^{(i)}\|} $$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: for each prompt-image pair, compute how aligned the CLIP representations are. Higher means the image better matches the prompt. Typical scores: 0.25–0.35 for well-aligned images in ViT-B/32.
 
@@ -107,6 +110,7 @@ Read this as: for each prompt-image pair, compute how aligned the CLIP represent
 LPIPS measures the perceptual distance between a reference image and a generated image using activations from a pretrained network (AlexNet, VGG, or SqueezeNet):
 
 $$ d(x, x_0) = \sum_l \frac{1}{H_l W_l} \sum_{h,w} \| w_l \odot (\hat{y}_{hw}^l - \hat{y}_{0, hw}^l) \|_2^2 $$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -285,3 +289,4 @@ class GenerativeMetrics:
     {"question": "How does LPIPS differ from pixel-wise metrics like MSE?", "options": ["LPIPS operates on pretrained network feature activations, correlating better with human perceptual judgment than pixel-space metrics", "LPIPS uses a smaller patch size than MSE for more localized comparisons", "LPIPS is computed on Inception-v3 features like FID but without the covariance term", "LPIPS measures the classification accuracy difference between two images rather than their visual similarity"], "correct": 0, "explanation": "LPIPS extracts feature maps from multiple layers of a pretrained network (AlexNet, VGG), normalizes them, computes L2 distance channel-wise, and averages across spatial locations. Thisoperates in perceptual feature space, not pixel space. Two images shifted by 1 pixel have high MSE but low LPIPS because the features capture content, not exact pixel positions."},
     {"question": "Why should you never report just one generative evaluation metric?", "options": ["It is against academic publishing guidelines to report a single metric", "Each metric has blind spots: FID misses per-sample quality and text alignment, IS misses real-world relevance, CLIP Score misses visual quality, LPIPS misses distributional properties. Multiple metrics reveal trade-offs", "A single metric cannot be computed reliably; you always need at least two for statistical validation", "The paper review process requires at least two metrics for acceptance"], "correct": 1, "explanation": "Every metric has failure modes. FID can be gamed by matching distribution statistics without per-sample quality. IS has no real reference. CLIP Score ignores visual fidelity. LPIPS requires a reference. Reporting only FID hides that your model might have poor prompt adherence (bad CLIP Score). Reporting only CLIP Score hides poor visual quality. Good evaluation triangulates with ≥2 metrics that measure complementary aspects."}
 ]'></div>
+

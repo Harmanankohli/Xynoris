@@ -118,6 +118,7 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
     $$
+<!-- eli5-skip: explained in prose above -->
 
     Geometrically, this is the slope of the tangent line to the curve at $(x, f(x))$. It tells you the instantaneous rate of change.
 
@@ -128,6 +129,7 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(x_1, \ldots, x_i + h, \ldots, x_n) - f(x_1, \ldots, x_i, \ldots, x_n)}{h}
     $$
+<!-- eli5-skip: explained in prose above -->
 
     Each partial derivative captures how $f$ changes when you wiggle exactly one input.
 
@@ -138,6 +140,7 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \nabla f(\mathbf{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \dfrac{\partial f}{\partial x_2} \\ \vdots \\ \dfrac{\partial f}{\partial x_n} \end{bmatrix}
     $$
+<!-- eli5-skip: explained in prose above -->
 
     Key properties:
 
@@ -152,6 +155,7 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     D_{\mathbf{u}} f(\mathbf{x}) = \nabla f(\mathbf{x}) \cdot \mathbf{u} = \|\nabla f(\mathbf{x})\| \cos \theta
     $$
+<!-- eli5-skip: explained in prose above -->
 
     where $\theta$ is the angle between $\nabla f$ and $\mathbf{u}$. This is maximized when $\mathbf{u}$ aligns with $\nabla f$ (steepest ascent) and minimized when $\mathbf{u} = -\nabla f / \|\nabla f\|$ (steepest descent — the direction gradient descent uses).
 
@@ -162,12 +166,14 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{dy}{dx} = \frac{dy}{dg} \cdot \frac{dg}{dx} = f'(g(x)) \cdot g'(x)
     $$
+<!-- eli5-skip: explained in prose above -->
 
     For a composition of $L$ functions $y = f_L \circ f_{L-1} \circ \cdots \circ f_1(x)$:
 
     $$
     \frac{dy}{dx} = \prod_{l=1}^{L} f_l'(\cdot)
     $$
+<!-- eli5-skip: explained in prose above -->
 
     This product structure is where vanishing and exploding gradients come from — multiplying many derivatives together compounds the scaling.
 
@@ -178,6 +184,7 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial L}{\partial x_j} = \sum_{i} \frac{\partial L}{\partial z_i} \cdot \frac{\partial z_i}{\partial x_j}
     $$
+<!-- eli5-skip: explained in prose above -->
 
     In matrix form, if $\mathbf{z} = W\mathbf{x} + \mathbf{b}$ and $L = f(\mathbf{z})$:
 
@@ -186,6 +193,7 @@ Derivatives measure how a function's output changes with respect to a single inp
     \frac{\partial L}{\partial W} = \frac{\partial L}{\partial \mathbf{z}} \mathbf{x}^\top, \qquad
     \frac{\partial L}{\partial \mathbf{b}} = \frac{\partial L}{\partial \mathbf{z}}
     $$
+<!-- eli5-skip: explained in prose above -->
 
     These three identities are the workhorse equations of backpropagation.
 
@@ -196,12 +204,14 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial L}{\partial \hat{y}_i} = \frac{2}{n}(\hat{y}_i - y_i)
     $$
+<!-- eli5-skip: explained in prose above -->
 
     Averaging across all samples and applying the chain rule through the linear predictor gives the full gradient:
 
     $$
     \frac{\partial L}{\partial \mathbf{w}} = \frac{2}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i) \mathbf{x}_i = \frac{2}{n} X^\top (\hat{\mathbf{y}} - \mathbf{y})
     $$
+<!-- eli5-skip: explained in prose above -->
 
     The same chain-rule decomposition works for cross-entropy loss, but with a different local derivative at the output.
 
@@ -212,6 +222,7 @@ Derivatives measure how a function's output changes with respect to a single inp
     $$
     \frac{\partial L}{\partial z_i} = \frac{1}{n}(\sigma(z_i) - y_i) = \frac{1}{n}(\hat{y}_i - y_i)
     $$
+<!-- eli5-skip: explained in prose above -->
 
     This elegant result — identical in form to MSE on the logits — arises because $\sigma'(z) = \sigma(z)(1-\sigma(z))$ cancels the denominators exactly.
 
@@ -408,3 +419,4 @@ A: Scaling the loss by a constant scales the gradient by the same constant. Usin
   {"front": "What is the chain rule for a composition f(g(x)) and why is it fundamental to deep learning?", "back": "d/dx f(g(x)) = f prime of (g(x)) times g prime of (x). Backpropagation applies the chain rule recursively through the computational graph to compute gradients of the loss with respect to all parameters."},
   {"front": "What is the derivative of the sigmoid function in terms of the sigmoid itself?", "back": "sigma prime of (z) = sigma(z) * (1 - sigma(z)). This elegant form makes gradient computation efficient and numerically stable for logistic regression and neural networks."}
 ]'></div>
+

@@ -51,6 +51,7 @@ For each point $p$:
 2. Compute the **local reachability density** (LRD) of $p$ and its neighbors:
 
    $$\text{lrd}_k(p) = \frac{1}{\frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \text{reach-dist}_k(p, o)}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **lrd_k(p)** is point **p**'s "local density" — the inverse of the average reach-distance to its **k** nearest neighbors **N_k(p)**. **reach-dist_k(p, o) = max(k-distance(o), d(p, o))** is the effective gap between **p** and neighbor **o**: it floors the distance at **o**'s own k-distance, which smooths out density fluctuations in very tight clusters. A high **lrd_k(p)** means **p** is packed in densely with close neighbors; a low **lrd_k(p)** means **p** is isolated with faraway neighbors — a red flag.
@@ -60,6 +61,7 @@ For each point $p$:
 3. Compute the LOF score:
 
    $$\text{LOF}_k(p) = \frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \frac{\text{lrd}_k(o)}{\text{lrd}_k(p)}$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **LOF_k(p)** divides each neighbor **o**'s density **lrd_k(o)** by **p**'s own density **lrd_k(p)**, then averages over all **k** neighbors. If the ratio is near 1, **p** lives in a region about as dense as its surroundings — it fits in. If the ratio is much greater than 1, **p** is in a sparse area while its neighbors are tightly packed — **p** is a loner that wandered away from the crowd, flagged as anomalous.
@@ -73,6 +75,7 @@ An LOF near 1 means the point's density matches its neighbors (normal). An LOF m
 - **Mahalanobis Distance**: accounts for correlations between features:
 
   $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
+<!-- eli5-skip: explained in prose above -->
 
   ???+ eli5 "🧸 Explain Like I'm 5"
       Euclidean distance treats all features equally, but **Σ⁻¹** (the inverse covariance matrix) rescales and rotates the space so correlated, high-variance features don't dominate. The result **D_M(x)** measures how far point **x** is from the mean **μ** in "standard-deviation units" corrected for correlations. A point 3σ away in one direction might be common if that direction has high variance; **Σ⁻¹** adjusts for that. Under Gaussian assumptions, **D_M²** follows a chi-squared distribution, giving a principled threshold for flagging anomalies.
@@ -97,6 +100,7 @@ graph TD
     The anomaly score normalizes the average path length so it falls between 0 and 1:
 
     $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **E[h(x)]** is the average number of random splits needed to isolate point **x** across all trees. **c(n)** is the expected path length for a random point in a dataset of size **n** — it's the normalization that makes the score comparable across datasets. The formula **2^{−E[h(x)]/c(n)}** maps this ratio to [0, 1]: when **E[h(x)]** is much smaller than **c(n)**, the exponent is a large negative number, so **s → 1** (anomaly). When **E[h(x)] ≈ c(n)**, **s ≈ 0.5** (normal). The key intuition: anomalies stick out, so random cuts isolate them immediately.
@@ -113,6 +117,7 @@ graph TD
     The LOF score compares a point's density to its neighbors' densities:
 
     $$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{lrd of } p}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Think of **lrd(p)** as how crowded **p**'s neighborhood is. The numerator is the average crowdedness of **p**'s **k** neighbors. Dividing neighbors' average density by **p**'s own density gives **LOF_k(p)**: if **p** is in a sparse area while its neighbors are all packed tightly together, the ratio is large (anomaly). If **p** is as dense as its neighbors, the ratio is near 1 (normal). LOF effectively asks: "Is this point as dense as the company it keeps?"
@@ -126,6 +131,7 @@ graph TD
     Mahalanobis distance accounts for feature correlations by using the inverse covariance matrix:
 
     $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **D_M(x)** is Euclidean distance made smarter. Raw Euclidean distance counts every dimension equally, so a feature with high variance (e.g., salary in thousands) drowns out a low-variance feature (e.g., number of logins). **Σ⁻¹** undoes those scale and correlation differences, rotating and stretching the space so each direction contributes proportionally to how surprising it is. The result is a single distance number in "surprise units." Under Gaussian data, **D_M(x)² ~ χ²_d** (chi-squared with **d** degrees of freedom), giving a clean statistical threshold for flagging outliers.
@@ -140,6 +146,7 @@ graph TD
     The z-score measures how many standard deviations a point lies from the mean.
 
     $$z_i = \frac{x_i - \mu}{\sigma}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **zᵢ** simply asks "how many standard deviations **σ** is this value **xᵢ** away from the average **μ**?" If **zᵢ = 0** the point is exactly average. If **zᵢ = 3**, the point sits three standard deviations above the mean — in a Gaussian, only 0.15% of points fall that high (flagged as anomalous). The threshold **|zᵢ| > 3** is the "three-sigma rule." The formula is a one-liner and works great for a single, roughly Gaussian feature — but fails for multi-feature data with correlated dimensions (use Mahalanobis instead).
@@ -364,3 +371,4 @@ graph TD
   {"front": "How do you evaluate anomaly detection when you have no labels?", "back": "Manual inspection of top-ranked anomalies by domain experts, precision at k, injecting synthetic known outliers, or tracking downstream metrics as a proxy."},
   {"front": "What is the key hyperparameter in Isolation Forest and what does it control?", "back": "contamination sets the expected proportion of anomalies and is used for thresholding. n_estimators controls the number of trees, typically 100 to 300."}
 ]'></div>
+

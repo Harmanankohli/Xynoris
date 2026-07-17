@@ -64,6 +64,7 @@ graph LR
 
 1. **Mixup Interpolation:**
    $$\tilde{x} = \lambda x_i + (1 - \lambda) x_j$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **x_i** and **x_j** are two training images. **λ** (lambda) is a random number between 0 and 1, drawn from a Beta distribution — it controls how much of each image to blend. If **λ = 0.7**, the blended image **x̃** is 70% image i and 30% image j. The resulting image is a literal overlay of two images at different opacities. This forces the model to learn that the space between training examples is also meaningful, not just the examples themselves.
@@ -71,6 +72,7 @@ graph LR
    The label mixing follows the same interpolation coefficient.
 
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **y_i** and **y_j** are the one-hot labels for the two images (e.g., [1,0,0] for "cat" and [0,1,0] for "dog"). The mixed label **ỹ** is the same weighted blend: 70% cat + 30% dog → [0.7, 0.3, 0]. The model learns to predict both classes partially, proportional to how much of each image appears. This prevents overconfident predictions on hard cases and acts as implicit label smoothing.
@@ -82,6 +84,7 @@ graph LR
 
 2. **CutMix Replacement:**
    $$\tilde{x} = M \odot x_i + (1 - M) \odot x_j$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **M** is a binary spatial mask — a grid of 1s and 0s the same size as the images. Where **M = 1**, take pixels from image **x_i**; where **M = 0**, take pixels from image **x_j**. **⊙** means element-wise multiplication. The result: image **x_i** with a rectangular patch cut out and replaced by the same-sized patch from **x_j**. Unlike Mixup (which overlays ghosted images), CutMix creates spatially local regions — one part of the image clearly belongs to one class, another part to another class.
@@ -89,6 +92,7 @@ graph LR
    The mask determines which spatial region to keep from each image.
 
    $$\tilde{y} = \lambda y_i + (1 - \lambda) y_j$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **λ** here is the fraction of the image area that came from **x_i** (e.g., 0.7 if the patch covered 30% of the image). The label is mixed proportionally to the area each image contributes: 70% of label **y_i** + 30% of label **y_j**. This means "this image is mostly a cat but the bottom-right corner is a dog," and the model must learn to see both regions.
@@ -99,6 +103,7 @@ graph LR
 
 3. **AutoAugment Search Objective:**
    $$\max_{\mathcal{A}} \; \mathbb{E}_{(x,y) \sim \mathcal{D}_{\text{val}}} \; \text{Acc}\big(f_{\theta^*(\mathcal{A})}(x), y\big)$$
+<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **𝒜** is the augmentation policy being searched — a recipe specifying which transformations to apply and how strongly. **θ*(𝒜)** means "the model weights you get after training with policy 𝒜." **𝒟_val** is the validation set. The whole expression says: find the policy **𝒜** that, when you train a model with it, gives the highest accuracy on the validation set. The "max" is computed by trying many candidate policies and picking the best. Since training + evaluating each policy is expensive, AutoAugment uses reinforcement learning to search efficiently.
@@ -288,3 +293,4 @@ def mixup_numpy(x, y, alpha=0.2):
   {"front": "Can augmentation hurt performance, and how?", "back": "Yes. If the transformation changes semantic meaning (e.g., flipping digit 6 becomes 9) or augmentation strength is too high, the model learns from corrupted samples and performance degrades."},
   {"front": "What is the difference between AutoAugment and RandAugment?", "back": "AutoAugment uses reinforcement learning to search for the optimal augmentation policy (expensive but state-of-the-art). RandAugment is simpler, tuning only the magnitude and number of operations without a separate search phase."}
 ]'></div>
+

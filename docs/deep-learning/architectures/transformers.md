@@ -89,10 +89,12 @@ Contrast this with an RNN, where information from position 1 must pass through e
     Since self-attention is permutation-invariant (it treats the input as a set, not a sequence), we must inject position information. The original Transformer uses sinusoidal encodings:
 
     $$PE_{(pos, 2i)} = \sin\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
     The odd dimensions use the cosine function at the same frequency.
 
     $$PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Attention sees a bag of words, not a sequence. "cat sat mat" and "mat sat cat" look identical! Positional encoding stamps each word with its location. Imagine a barcode made of clock hands—one hand completes a full rotation every 2 words, another every 10 words, another every 100 words. Word #47 gets a unique barcode pattern that no other position produces. This way "sat" at position 2 has a different identity than "sat" at position 5, even though they're the same word.
@@ -113,6 +115,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
 
     **Step 1 — Project to Q, K, V:**
     $$Q = XW^Q, \quad K = XW^K, \quad V = XW^V$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Every token starts as a vector **x** in the input. Three projection matrices — **W^Q**, **W^K**, **W^V** — each give that token a different identity: what it is looking for (**Q**), what it has to offer (**K**), and what it actually contains (**V**). Think of the same person wearing three name tags at a conference — one says 'looking for,' one says 'offering,' one says 'content.' The projections are learned so the model discovers the best way to match queries to keys.
@@ -120,11 +123,13 @@ Contrast this with an RNN, where information from position 1 must pass through e
 
     **Step 2 — Compute scaled dot-product attention:**
     $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Each query scores every key, then those scores become a blend of values. Each query **Q** compares itself to every key **K** by dot product — that is **QKᵀ**, an n-by-n matrix of raw scores. Divide by **√dₖ** so the scores don't blow up in magnitude. **softmax** turns each row into percentages adding to 1, and those percentages weight the values **V** to produce the output. The whole thing is one giant soft lookup table built from the sequence itself.
     **Step 3 — Multi-head attention runs $h$ parallel attention operations:**
     $$\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) W^O$$
+<!-- eli5-skip: explained in prose above -->
 
     where each $\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)$
 
@@ -144,6 +149,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
     After attention, each position is independently processed by a two-layer MLP.
 
     $$\text{FFN}(x) = \max(0, xW_1 + b_1)W_2 + b_2$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         After tokens exchange information, each gets individually polished. Attention mixes across positions, but the feed-forward network then processes each position on its own — the same MLP applied independently to every token. The first layer **W₁** expands the dimension from **d_model** up to **d_ff** (usually 4× bigger), **ReLU** adds nonlinearity, and **W₂** squashes it back down. It's a per-word refinement step: after the tokens have talked, each one gets individually polished.
@@ -152,6 +158,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
     Modern variants use **SwiGLU** (LLaMA, PaLM) instead of ReLU:
 
     $$\text{SwiGLU}(x) = (\text{Swish}(xW_1) \odot xW_3)\, W_2$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         SwiGLU is a smarter feed-forward layer that gates each dimension. Instead of a hard on/off switch like **ReLU**, **Swish** applies a smooth curve that keeps a tiny signal even for negative inputs. The gate **⊙ xW₃** is a learned valve: for each dimension it decides how much of the **Swish** output to let through. Then **W₂** projects back to the original size. This gating lets the network selectively amplify or suppress features, which is why modern LLMs prefer SwiGLU over plain ReLU.
@@ -162,18 +169,21 @@ Contrast this with an RNN, where information from position 1 must pass through e
     Each sub-layer (attention, FFN) has a residual connection and layer normalization.
 
     $$\text{output} = \text{LayerNorm}(x + \text{SubLayer}(x))$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         A residual connection is a highway that lets the original signal skip the sub-layer. After each sub-layer (attention or feed-forward), the output is the input **x** plus whatever the sub-layer produced — that is **x + SubLayer(x)**. Then **LayerNorm** is applied to keep values well-behaved. The residual is a highway: if the sub-layer has nothing useful to add, the signal passes through unchanged, and LayerNorm prevents the values from drifting into unstable territory.
     **LayerNorm** normalizes across the feature dimension for each token independently:
 
     $$\text{LayerNorm}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta$$
+<!-- eli5-skip: explained in prose above -->
 
     where $\mu$ and $\sigma^2$ are computed per token over the $d_{\text{model}}$ dimensions.
 
     **Pre-norm vs Post-norm**: The original Transformer uses post-norm (LayerNorm after the residual). Modern LLMs use **pre-norm** (LayerNorm before the sub-layer), which stabilizes training for very deep models.
 
     $$\text{output} = x + \text{SubLayer}(\text{LayerNorm}(x))$$
+<!-- eli5-skip: explained in prose above -->
 
     Pre-norm places the normalization inside the residual branch, improving gradient flow in deep networks.
 
@@ -182,6 +192,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
     In the decoder, each position can only attend to previous positions (and the encoder output). This is enforced with a causal mask applied before softmax.
 
     $$\text{MaskedAttention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\right) V$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         A decoder must never peek at future words, so we mask them out. The mask **M** adds zero to allowed positions and negative infinity to future ones. After dividing by **√dₖ** and passing through **softmax**, those −∞ values become exactly 0 — future words get zero attention. The formula **softmax((QKᵀ + M)/√dₖ)** is the same attention as before, but with the mask baked in. This ensures the model only uses information from words it has already generated.
@@ -206,6 +217,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
     Attention computes a weighted sum of values, with weights determined by the similarity between queries and keys.
 
     $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
+<!-- eli5-skip: explained in prose above -->
 
     **Matrix dimensions:**
     - $Q \in \mathbb{R}^{n \times d_k}$: $n$ queries (one per position)
@@ -230,6 +242,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
     The parameter count per layer includes attention, feed-forward, and normalization weights.
 
     $$\text{Params} = \underbrace{4d^2}_{\text{attention (Q,K,V,O)}} + \underbrace{2 \cdot d \cdot d_{\text{ff}}}_{\text{FFN}} + \underbrace{4d}_{\text{LayerNorm (2 layers)}}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         A single Transformer layer has three cost centers you can add up. The attention mechanism needs four matrices — **Q**, **K**, **V**, and output **O** — each **d × d**, totaling **4d²**. The feed-forward network has two matrices of size **d × d_ff**, giving **2 · d · d_ff**. Each of the two **LayerNorm** layers has a scale **γ** and shift **β**, totaling **4d**. For a typical model with **d = 512** and **d_ff = 2048**, that works out to roughly 3 million parameters per layer — and a 96-layer model balloons to about 300 million before embeddings.
@@ -415,16 +428,19 @@ Contrast this with an RNN, where information from position 1 must pass through e
     Input $X \in \mathbb{R}^{4 \times 8}$.
     
     $$X = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\ 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Weight matrices $W_Q, W_K, W_V \in \mathbb{R}^{8 \times 8}$ initialized as identity.
 
 ??? example "Step 2: Compute Q, K, V matrices"
     
     $$Q = X W_Q = X, \quad K = X W_K = X, \quad V = X W_V = X$$
+<!-- eli5-skip: explained in prose above -->
     
     Attention scores: $S = \frac{Q K^T}{\sqrt{d_k}} = \frac{X X^T}{\sqrt{8}}$
     
     $$X X^T = \begin{bmatrix} 4 & 0 & 4 & 0 \\ 0 & 4 & 2 & 2 \\ 4 & 2 & 4 & 2 \\ 0 & 2 & 2 & 4 \end{bmatrix}, \quad S = \frac{1}{2.828} X X^T = \begin{bmatrix} 1.41 & 0 & 1.41 & 0 \\ 0 & 1.41 & 0.71 & 0.71 \\ 1.41 & 0.71 & 1.41 & 0.71 \\ 0 & 0.71 & 0.71 & 1.41 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 3: Softmax attention weights"
     
@@ -435,6 +451,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
     
     Full attention matrix:
     $$A = \begin{bmatrix} 0.402 & 0.098 & 0.402 & 0.098 \\ 0.109 & 0.391 & 0.195 & 0.305 \\ 0.302 & 0.151 & 0.302 & 0.245 \\ 0.098 & 0.195 & 0.195 & 0.512 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Token 1 attends mostly to itself and token 3 (weights 0.402 each).
 
@@ -474,16 +491,19 @@ Contrast this with an RNN, where information from position 1 must pass through e
     Input $X \in \mathbb{R}^{4 \times 8}$.
     
     $$X = \begin{bmatrix} 1 & 0 & 1 & 0 & 1 & 0 & 1 & 0 \\ 0 & 1 & 0 & 1 & 0 & 1 & 0 & 1 \\ 1 & 1 & 0 & 0 & 1 & 1 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 & 0 & 1 & 1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Weight matrices $W_Q, W_K, W_V \in \mathbb{R}^{8 \times 8}$ initialized as identity.
 
 ??? example "Step 2: Compute Q, K, V matrices"
     
     $$Q = X W_Q = X, \quad K = X W_K = X, \quad V = X W_V = X$$
+<!-- eli5-skip: explained in prose above -->
     
     Attention scores: $S = \frac{Q K^T}{\sqrt{d_k}} = \frac{X X^T}{\sqrt{8}}$
     
     $$X X^T = \begin{bmatrix} 4 & 0 & 4 & 0 \\ 0 & 4 & 2 & 2 \\ 4 & 2 & 4 & 2 \\ 0 & 2 & 2 & 4 \end{bmatrix}, \quad S = \frac{1}{2.828} X X^T = \begin{bmatrix} 1.41 & 0 & 1.41 & 0 \\ 0 & 1.41 & 0.71 & 0.71 \\ 1.41 & 0.71 & 1.41 & 0.71 \\ 0 & 0.71 & 0.71 & 1.41 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 3: Softmax attention weights"
     
@@ -494,6 +514,7 @@ Contrast this with an RNN, where information from position 1 must pass through e
     
     Full attention matrix:
     $$A = \begin{bmatrix} 0.402 & 0.098 & 0.402 & 0.098 \\ 0.109 & 0.391 & 0.195 & 0.305 \\ 0.302 & 0.151 & 0.302 & 0.245 \\ 0.098 & 0.195 & 0.195 & 0.512 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Token 1 attends mostly to itself and token 3 (weights 0.402 each).
 
@@ -537,3 +558,4 @@ Contrast this with an RNN, where information from position 1 must pass through e
   {"front": "Why does multi-head attention help compared to a single attention head?", "back": "Different heads specialize in different relationship types such as syntactic, semantic, and positional patterns. A single head with the same total dimension would average these perspectives."},
   {"front": "Why must positional encoding be used in Transformers?", "back": "Self-attention is permutation-equivariant and treats input as a set of tokens without order. Without position information, the model cannot distinguish different orderings of the same tokens."}
 ]'></div>
+

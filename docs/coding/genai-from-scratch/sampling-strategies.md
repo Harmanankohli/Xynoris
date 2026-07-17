@@ -55,14 +55,17 @@ After the model produces logits, we apply a pipeline of transformations before s
 **Temperature scaling:**
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Top-p selection:**
 
 $$S = \min\left\{S' \subseteq V : \sum_{i \in S'} p_i \geq p\right\}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Repetition penalty:**
 
 $$z_i' = z_i \cdot \mathbb{1}[i \notin H] + \frac{z_i}{\theta} \cdot \mathbb{1}[i \in H]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $H$ is the set of previously generated token IDs.
 
@@ -74,6 +77,7 @@ where $H$ is the set of previously generated token IDs.
     Temperature rescales logits before softmax by dividing by $T$:
 
     $$p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}$$
+<!-- eli5-skip: explained in prose above -->
 
     - $T \to 0$: distribution becomes one-hot (greedy)
     - $T = 1$: unchanged distribution
@@ -134,6 +138,7 @@ where $H$ is the set of previously generated token IDs.
     Top-p (nucleus) sampling sorts tokens by probability (descending), includes tokens until their cumulative probability reaches $p$, masks the rest, then samples. This is adaptive: when the model is confident, fewer tokens survive; when uncertain, more survive, handling the rigidity problem of top-k.
 
     $$S = \min\left\{S' \subseteq V : \sum_{i \in S'} p_i \geq p\right\}$$
+<!-- eli5-skip: explained in prose above -->
 
     ```python
     def top_p_filter(logits, p):
@@ -180,6 +185,7 @@ where $H$ is the set of previously generated token IDs.
     Scale down logits for tokens that have already appeared:
 
     $$z_i' = \begin{cases} z_i / \theta & \text{if } i \in \text{generated tokens} \\ z_i & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
     where $\theta > 1$ is the penalty factor. Applied to raw logits before any other transformation.
 
@@ -442,3 +448,4 @@ for p in [0.5, 0.8, 0.9]:
 "></div>
 
 <div class="flashcard-deck" data-deck-id="sampling-strategies" data-cards='[{"front": "What happens to the sampling distribution as temperature T approaches 0?", "back": "The distribution becomes one-hot, equivalent to greedy decoding (always picking the argmax). T=1 leaves unchanged; T>1 flattens."}, {"front": "What is the key advantage of top-p (nucleus) sampling over top-k?", "back": "Top-p is adaptive: when confident, fewer tokens survive; when uncertain, more survive. Top-k always keeps exactly k tokens regardless of confidence."}, {"front": "What is the correct order of operations in the standard sampling pipeline?", "back": "Repetition penalty -> Temperature -> Top-k -> Top-p -> Softmax -> Sample."}, {"front": "Why is repetition penalty applied to raw logits, not probabilities?", "back": "The penalty is multiplicative on logits (dividing by theta). Applying it to probabilities has a different and usually weaker effect."}, {"front": "What is the greedy trap in decoding?", "back": "Greedy decoding picks the highest-probability token at each step, but the highest-probability sequence often requires occasionally picking lower-probability tokens."}, {"front": "How does temperature scaling mathematically work?", "back": "Dividing logits by T before softmax: p_i = exp(z_i/T) / sum(exp(z_j/T)). Small T sharpens, large T flattens the distribution."}, {"front": "What is min-p sampling?", "back": "A newer strategy that keeps tokens with probability >= p_min * p_max where p_max is the most probable token's probability. It adapts to confidence like top-p but is simpler."}]'></div>
+

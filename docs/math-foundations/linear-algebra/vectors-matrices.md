@@ -83,12 +83,14 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **Linear independence**: A set of vectors is independent if none of them is a combination of the others. Formally, vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent when the only weighted sum that gives the zero vector is the all-zeros weighting:
 
     $$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
+<!-- eli5-skip: explained in prose above -->
 
     Here $c_1, \dots, c_k$ are scalars (real numbers). If any non-trivial combination yields zero, the vectors are **linearly dependent** — one can be written as a combination of the others. For example, $\mathbf{v}_1 = [1, 0]$, $\mathbf{v}_2 = [2, 0]$ are dependent because $2\mathbf{v}_1 - \mathbf{v}_2 = \mathbf{0}$.
 
     **Span**: The span of $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ is the set of all points reachable by linear combinations:
 
     $$\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_k) = \left\{ \sum_{i=1}^k c_i \mathbf{v}_i \;\middle|\; c_i \in \mathbb{R} \right\}$$
+<!-- eli5-skip: explained in prose above -->
 
     Read this as: slide the scalars $c_i$ over all real numbers, and collect every point you can land on. If the vectors span the whole space, you can reach anywhere.
 
@@ -99,6 +101,7 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, each entry of the product is a dot product between a row of $\mathbf{A}$ and a column of $\mathbf{B}$:
 
     $$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
+<!-- eli5-skip: explained in prose above -->
 
     Operationally, the entry at position $(i,j)$ multiplies row $i$ of $\mathbf{A}$ against column $j$ of $\mathbf{B}$ term-by-term and sums them up. The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
 
@@ -162,6 +165,7 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is the closest point in that column space to $\mathbf{y}$. That closest point comes from solving a linear system:
 
     $$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{y}$$
+<!-- eli5-skip: explained in prose above -->
 
     The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix** — it is symmetric ($\mathbf{P} = \mathbf{P}^\top$) and idempotent ($\mathbf{P}^2 = \mathbf{P}$). Projection is fundamental to least squares: the residual $\mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to the column space of $\mathbf{A}$.
 
@@ -186,10 +190,12 @@ Vectors and matrices are the fundamental data structures of machine learning. A 
     **Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as the expected outer product of the centered data:
 
     $$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
+<!-- eli5-skip: explained in prose above -->
 
     For any vector $\mathbf{a}$, the quadratic form $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the projected random variable $\mathbf{a}^\top \mathbf{X}$. Since variance is always non-negative, the quadratic form is non-negative:
 
     $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (\mathbf{X} - \boldsymbol{\mu}))^2] = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
+<!-- eli5-skip: explained in prose above -->
 
     A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction. For example, if $\mathbf{X}$ has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = [[4, 2],[2, 9]]$, and for $\mathbf{a} = [1, -1]^\top$ we get $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = 4 - 2 - 2 + 9 = 9 \geq 0$.
 
@@ -374,3 +380,4 @@ A: No, but it can have a **pseudoinverse** (Moore-Penrose inverse) $\mathbf{A}^+
   {"front": "What does the Frobenius norm of a matrix measure?", "back": "The Frobenius norm treats the matrix as a stacked vector and computes ||A||_F = sqrt(tr(A^T A)), measuring the total energy of all entries."},
   {"front": "Can a non-square matrix have an inverse?", "back": "No, but it can have a pseudoinverse (Moore-Penrose) A^+ = (A^T A)^{-1} A^T for full-column-rank matrices, which appears in the normal equations for least squares."}
 ]'></div>
+

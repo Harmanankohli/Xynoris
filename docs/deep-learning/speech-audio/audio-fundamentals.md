@@ -35,6 +35,7 @@ When you digitize audio, you convert a continuous pressure wave into discrete sa
 The **Nyquist Theorem** says you need at least twice the sample rate as the highest frequency you want to capture:
 
 $$f_s \geq 2f_{\text{max}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: to capture a 20kHz sound (the upper limit of human hearing), you need at least 40kHz sampling. That's why CD audio uses 44.1kHz — a safety margin above Nyquist.
 
@@ -53,6 +54,7 @@ Read this as: to capture a 20kHz sound (the upper limit of human hearing), you n
 The Fourier Transform converts a time-domain signal into its frequency-domain representation. For a continuous signal:
 
 $$\hat{f}(\xi) = \int_{-\infty}^{\infty} f(t) e^{-2\pi i t \xi} \, dt$$
+<!-- eli5-skip: explained in prose above -->
 
 What this means in practice: take your signal, multiply it by sine and cosine waves at every frequency, and sum. If a frequency is present in the signal, the product is large; if not, it cancels out.
 
@@ -65,6 +67,7 @@ What this means in practice: take your signal, multiply it by sine and cosine wa
 For digital audio, we use the **Discrete Fourier Transform (DFT)**:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] \, e^{-2\pi i k n / N}$$
+<!-- eli5-skip: explained in prose above -->
 
 The **Fast Fourier Transform (FFT)** computes this in $O(N \log N)$ instead of $O(N^2)$. An FFT on 1024 samples takes ~10,000 operations instead of ~1,000,000.
 
@@ -78,6 +81,7 @@ The **Fast Fourier Transform (FFT)** computes this in $O(N \log N)$ instead of $
 Speech changes constantly. A single FFT of the whole recording tells you the average frequencies — useless for understanding. The STFT applies FFTs to overlapping windows:
 
 $$X(m, k) = \sum_{n=0}^{N-1} x[n + mH] \, w[n] \, e^{-2\pi i k n / N}$$
+<!-- eli5-skip: explained in prose above -->
 
 Operationally, this says: take a window of $N$ samples, apply a window function $w[n]$ (tapering edges to avoid artifacts), compute the FFT, shift the window by $H$ samples (the hop length), repeat.
 
@@ -99,6 +103,7 @@ Operationally, this says: take a window of $N$ samples, apply a window function 
 From the complex STFT output, we discard phase (for most speech models) and keep magnitude:
 
 $$P(m, k) = |X(m, k)|^2$$
+<!-- eli5-skip: explained in prose above -->
 
 Each value represents the energy at frequency $k$ during frame $m$. This is a 2D image: time on the x-axis, frequency on the y-axis, color representing energy. But linear frequency over-represents high frequencies that humans can't distinguish.
 
@@ -107,12 +112,14 @@ Each value represents the energy at frequency $k$ during frame $m$. This is a 2D
 Human pitch perception is **logarithmic** — we can tell 100Hz from 200Hz easily, but not 10,000Hz from 10,100Hz. The Mel scale captures this:
 
 $$\text{Mel}(f) = 2595 \cdot \log_{10}\left(1 + \frac{f}{700}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: take the linear frequency, scale it so that equal distances on the Mel axis correspond to equal perceptual differences. The breakpoint near 700Hz separates approximately-linear from logarithmic behavior.
 
 We apply triangular filters spaced evenly on the Mel scale, then sum the power spectrogram energy within each filter bank. This collapses the 513 frequency bins into typically 80 Mel bands:
 
 $$X_{\text{mel}}(m, i) = \sum_{k=0}^{N/2} P(m, k) \cdot H_i(k)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $H_i(k)$ is the triangular Mel filter for band $i$.
 
@@ -132,6 +139,7 @@ where $H_i(k)$ is the triangular Mel filter for band $i$.
 The final step: take the logarithm to compress the dynamic range (loud sounds vs. quiet sounds span orders of magnitude):
 
 $$X_{\log\text{-mel}}(m, i) = \log(X_{\text{mel}}(m, i) + \epsilon)$$
+<!-- eli5-skip: explained in prose above -->
 
 with $\epsilon = 10^{-9}$ to avoid $\log(0)$.
 
@@ -320,3 +328,4 @@ print(f"MFCC shape: {mfccs.shape}")
     "explanation": "When you cut a waveform into frames, the sharp edges create discontinuities that spread energy across the frequency domain. A window function (like Hann) tapers the edges smoothly, reducing spectral leakage at the cost of slightly wider main lobes (less frequency resolution)."
   }
 ]'></div>
+

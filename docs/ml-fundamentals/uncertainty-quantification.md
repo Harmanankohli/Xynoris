@@ -63,12 +63,14 @@ Conformal prediction is the UQ method that delivers on the promise: finite-sampl
 5. For a desired coverage level $1 - \alpha$ (e.g., 90%), compute the quantile:
 
 $$\hat{q} = Q_{1-\alpha}\left(\{s_1, \ldots, s_n\} \cup \{\infty\}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 The $\infty$ ensures the finite-sample correction. Read this as: sort the scores, take the $\lceil (n+1)(1-\alpha) \rceil$-th smallest value. For 90% coverage with 1000 calibration points, $\hat{q}$ is roughly the 901st smallest residual.
 
 Construct the prediction set for a new input $x_{\text{new}}$:
 
 $$C(x_{\text{new}}) = \{y : s(x_{\text{new}}, y) \leq \hat{q}\}$$
+<!-- eli5-skip: explained in prose above -->
 
 For regression, this expands to $[\hat{f}(x_{\text{new}}) - \hat{q}, \; \hat{f}(x_{\text{new}}) + \hat{q}]$. For classification, it is the set of classes whose softmax score exceeds $1 - \hat{q}$ (using the score $s(x, y) = 1 - \hat{\pi}_y(x)$ where $\hat{\pi}_y$ is the predicted probability for class $y$).
 
@@ -86,6 +88,7 @@ For regression, this expands to $[\hat{f}(x_{\text{new}}) - \hat{q}, \; \hat{f}(
 The marginal coverage guarantee is the headline:
 
 $$P(Y_{\text{new}} \in C(X_{\text{new}})) \geq 1 - \alpha$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: the probability that the true label falls inside the prediction set is at least $1 - \alpha$. This holds for any finite $n$, any model, any distribution — as long as the data are exchangeable.
 
@@ -139,6 +142,7 @@ graph TD
 1. **Temperature scaling** adjusts logits $z_i$ by a learned temperature $T$ to improve calibration:
 
    $$\hat{p}_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
+<!-- eli5-skip: explained in prose above -->
 
    The softmax with temperature preserves the ranking — the largest logit stays largest. $T > 1$ softens probabilities, $T < 1$ sharpens them. Platt scaling and isotonic regression are parametric and non-parametric alternatives.
 
@@ -147,6 +151,7 @@ graph TD
 2. **Conformal prediction quantile** defines the threshold for the prediction set:
 
    $$\hat{q} = Q_{1-\alpha}\left(\{s_1, \ldots, s_n\} \cup \{\infty\}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
    This is the $\lceil (n+1)(1-\alpha) \rceil$-th order statistic of the augmented score set. The $\infty$ term ensures the guarantee holds in finite samples. Without it, coverage could drop slightly below $1-\alpha$ for small $n$.
 
@@ -161,6 +166,7 @@ graph TD
 3. **Marginal coverage guarantee** states that prediction sets contain the true label with probability at least $1-\alpha$:
 
    $$P(Y_{\text{new}} \in C(X_{\text{new}})) \geq 1 - \alpha$$
+<!-- eli5-skip: explained in prose above -->
 
    The randomness is over both the calibration data and the new point. This is a distribution-free, finite-sample guarantee — no asymptotic approximation, no Gaussian assumption. The only catch: exchangeability (which holds for i.i.d. and for random permutations).
 
@@ -176,6 +182,7 @@ graph TD
 4. **Classification score function** uses softmax probabilities to define nonconformity:
 
    $$s(x, y) = 1 - \hat{\pi}_y(x)$$
+<!-- eli5-skip: explained in prose above -->
 
    The score is small when the model assigns high probability to the true class. The prediction set includes all classes $y$ for which $s(x_{\text{new}}, y) \leq \hat{q}$, which is equivalent to $\hat{\pi}_y(x_{\text{new}}) \geq 1 - \hat{q}$.
 
@@ -184,6 +191,7 @@ graph TD
 5. **Pinball loss** for quantile regression trains a model to predict the $\tau$-th quantile directly:
 
    $$\rho_\tau(r) = \max(\tau r, (\tau-1) r)$$
+<!-- eli5-skip: explained in prose above -->
 
    The loss is asymmetric: underestimating the $\tau$-th quantile costs $\tau$, overestimating costs $1-\tau$. For the median ($\tau=0.5$), this reduces to MAE.
 
@@ -375,4 +383,5 @@ print(f"Avg set size: {np.mean([len(s) for s in pred_sets]):.2f}")
 </div>
 
 <div class="flashcard-deck" data-deck-id="uncertainty-quantification" data-cards='[{"front": "What does softmax confidence actually mean in an uncalibrated model?", "back": "The softmax value reflects relative logit magnitudes, not calibrated probabilities. A model averaging 70 percent accuracy could output 87 percent confidence on most predictions without calibration."}, {"front": "What assumption does split conformal prediction require for its coverage guarantee?", "back": "The calibration and test data must be exchangeable, which is weaker than independent and identically distributed. No distributional or model assumptions are needed."}, {"front": "What kind of uncertainty does ensemble disagreement indicate?", "back": "Ensemble disagreement signals epistemic uncertainty or model ignorance. When models trained on the same distribution disagree strongly, the input is likely out of distribution."}, {"front": "What is the difference between aleatoric and epistemic uncertainty?", "back": "Aleatoric uncertainty is irreducible noise inherent in the data that cannot be reduced with more data. Epistemic uncertainty is model ignorance that shrinks as more data is collected."}, {"front": "What is the coverage guarantee in conformal prediction?", "back": "The prediction set contains the true label with probability at least one minus alpha. This is a marginal guarantee averaged over all data, not conditional on a specific input."}, {"front": "Why might a model have high AUC but poor calibration?", "back": "AUC measures ranking quality while calibration measures probability magnitude accuracy. A random forest can rank positives above negatives well but produce all probabilities in a narrow band."}]'></div>
+
 

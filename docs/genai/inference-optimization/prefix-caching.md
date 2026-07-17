@@ -284,6 +284,7 @@ prompt_turn_2 = f"{system_block} {QUERY}"  # system_block is cache hit!
 **Cost savings from prefix caching:**
 
 $$\text{Cost per request} = \frac{C_\text{prefill}}{N_\text{sharing}} \times \frac{s_\text{unique}}{s_\text{total}} + C_\text{decode}$$
+<!-- eli5-skip: explained in prose above -->
 
 Where $N_\text{sharing}$ is the number of requests sharing the prefix. As $N_\text{sharing} \to \infty$, the prefill cost per request approaches zero (only decode cost remains).
 
@@ -298,6 +299,7 @@ $$R_\text{hit} \times \text{TTFT}_\text{cached} + (1 - R_\text{hit}) \times \tex
 For prefix caching to break even on latency, the hit rate must exceed:
 
 $$R_\text{hit} > \frac{\text{TTFT}_\text{no cache} - \text{TTFT}_\text{cached}}{\text{TTFT}_\text{miss} - \text{TTFT}_\text{cached}}$$
+<!-- eli5-skip: explained in prose above -->
 
 If TTFT_no_cache = 10s, TTFT_cached = 0.1s, TTFT_miss = 10.1s, the breakeven is $R > 0.98$ — meaning simpler approaches (which miss on small prefix changes) can actually hurt latency.
 
@@ -714,3 +716,4 @@ if __name__ == "__main__":
   {"front": "What is the key challenge for prefix caching in disaggregated serving?", "back": "Prefill and decode clusters cannot share memory. The cached prefix must be transferred between them or independently cached on each cluster."},
   {"front": "What is LMCache?", "back": "A cross-request and cross-model prefix caching system with partial overlap detection, also solving the disaggregated serving challenge with local decode caches and proactive transfer."}
 ]'></div>
+

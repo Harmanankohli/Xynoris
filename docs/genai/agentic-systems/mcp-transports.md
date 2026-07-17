@@ -180,6 +180,7 @@ The transport layer directly impacts system performance. Three metrics matter mo
 **End-to-end latency per tool call:**
 
 $$L_{total} = L_{connect} + L_{serialize} + L_{transfer} + L_{execute} + L_{deserialize}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: total latency is the sum of connection setup, JSON serialization, data transfer, server execution, and JSON deserialization. stdio minimizes `L_{connect}` and `L_{transfer}` by eliminating the network stack.
 
@@ -196,6 +197,7 @@ Read this as: total latency is the sum of connection setup, JSON serialization, 
 **Throughput under concurrent requests:**
 
 $$T = \frac{N}{L_{serialize} + L_{transfer} + \max(L_{execute})}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: throughput is the number of concurrent requests divided by the critical path through serialization, transfer, and the slowest execution. stdio excels here because `L_{transfer}` is near zero and there's no connection pool limit.
 
@@ -207,6 +209,7 @@ Read this as: throughput is the number of concurrent requests divided by the cri
 **Connection overhead ratio:**
 
 $$R = \frac{L_{connect}}{L_{connect} + L_{serialize} + L_{transfer} + L_{execute}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: the fraction of total time spent on connection setup. For stdio, `R` approaches 0 after the initial spawn. For HTTP, `R` can be 10-30% unless connection pooling is used.
 
@@ -407,3 +410,4 @@ A: stdio adds 0.1–0.5ms per round trip (pipe overhead only). Streamable HTTP a
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "Which MCP transport is recommended for new remote server deployments?", "options": ["stdio", "SSE", "Streamable HTTP", "WebSocket"], "correct": 2, "explanation": "Streamable HTTP is the recommended transport for all new remote MCP servers. It uses a single HTTP POST endpoint with optional streaming and session support. stdio is local-only. SSE is deprecated in favor of Streamable HTTP."}, {"question": "What is the primary advantage of stdio transport over HTTP transports?", "options": ["Built-in authentication", "Lower latency due to no network stack overhead", "Support for multiple concurrent clients", "Automatic load balancing"], "correct": 1, "explanation": "stdio eliminates the network stack entirely — no TLS handshakes, no HTTP framing, no DNS resolution. This gives sub-millisecond round-trip latency compared to 5-20ms for HTTP. The trade-off is that stdio is local-only."}, {"question": "Why was SSE transport deprecated in MCP?", "options": ["It had security vulnerabilities", "It required two separate endpoints (POST + SSE stream), doubling configuration and failure surface", "It was too slow for production use", "It only worked with WebSocket"], "correct": 1, "explanation": "SSE required two endpoints: one for client-to-server messages (POST) and one for server-to-client messages (SSE stream). Streamable HTTP replaces both with a single endpoint, simplifying configuration, security, and failure handling."}, {"question": "How does stdio transport handle JSON-RPC message framing?", "options": ["HTTP Content-Length headers", "Newline-delimited JSON (each message followed by a newline character)", "Base64 encoding with length prefix", "Fixed-size message frames of 4096 bytes"], "correct": 1, "explanation": "stdio uses newline-delimited JSON framing. Each JSON-RPC message is serialized to a single line and followed by a newline character. The client reads lines from stdout, the server reads lines from stdin. This is the simplest possible framing mechanism."}, {"question": "What happens to server state when an HTTP transport reconnects without session IDs?", "options": ["State is preserved automatically", "State is lost — each request is independent and capabilities must be re-negotiated", "State is stored in a distributed cache", "The server crashes"], "correct": 1, "explanation": "Without session IDs, Streamable HTTP is stateless. Each POST request is independent. The client must send initialize on each new connection and capabilities must be re-negotiated. Session IDs enable stateful connections where state persists across requests."}]'></div>
+

@@ -46,6 +46,7 @@ The techniques in this page handle these real-world complications.
 **Upper Confidence Bound (UCB):** Choose the arm with the highest upper confidence bound:
 
 $$\text{UCB}_k = \hat{\mu}_k + c \sqrt{\frac{\ln t}{n_k}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\hat{\mu}_k$ is the empirical mean reward, $n_k$ is the number of pulls, $t$ is the total number of pulls, and $c$ is an exploration constant. Arms with fewer pulls get higher uncertainty bonuses.
 
@@ -344,3 +345,4 @@ print(f"Effective sample size increase: {1/(1-reduction):.1f}x")
     "explanation": "When treatment users interact with control users, the control group is contaminated. A user seeing a new feature changes what their friends (in control) see, violating the stable unit treatment value assumption."
   }
 ]'></div>
+

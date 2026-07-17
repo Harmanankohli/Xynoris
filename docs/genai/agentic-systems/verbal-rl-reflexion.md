@@ -114,6 +114,7 @@ def reflexion_loop(task, actor, evaluator, memory, max_attempts=3):
 The value of a reflection $r$ for future task $t$ depends on its semantic similarity to the current failure context:
 
 $$U(r, t) = \text{sim}(\text{emb}(r), \text{emb}(t)) \cdot \text{success\_rate}(r)$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: a reflection is useful if it's semantically related to the current task AND came from a successful correction. Storing reflections from failed corrections adds noise.
 
@@ -134,6 +135,7 @@ Read this as: a reflection is useful if it's semantically related to the current
 The probability of success after $n$ Reflexion attempts:
 
 $$P(\text{success} \mid n) = 1 - \prod_{i=1}^{n} (1 - p_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $p_i$ is the success probability of attempt $i$, which increases as better reflections are retrieved.
 
@@ -309,3 +311,4 @@ Interviewers ask about verbal RL to test your understanding of non-gradient lear
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the core difference between verbal RL and numeric RL?", "options": ["Verbal RL uses images; numeric RL uses text", "Verbal RL uses natural language feedback to generate reflections; numeric RL uses scalar rewards for weight updates", "Verbal RL is slower than numeric RL", "Verbal RL only works for code generation tasks"], "correct": 1, "explanation": "Verbal RL replaces numeric rewards with natural language critiques. The agent stores these critiques as textual reflections and retrieves them on future similar tasks. This enables sample-efficient learning without weight updates."}, {"question": "What are the three components of the Reflexion architecture?", "options": ["Planner, Executor, Replanner", "Actor, Evaluator, Memory", "Generator, Critic, Judge", "Retriever, Reader, Writer"], "correct": 1, "explanation": "Reflexion consists of an Actor (generates actions), an Evaluator (scores outcomes and produces critiques), and Memory (stores reflections for future retrieval). This three-component loop enables iterative self-improvement."}, {"question": "When is verbal RL most likely to outperform numeric RL?", "options": ["When the task requires millions of trials to converge", "When the feedback signal is rich and actionable, like test failure messages", "When the reward function is easy to specify mathematically", "When the agent has unlimited compute budget"], "correct": 1, "explanation": "Verbal RL excels when feedback is rich and specific (compiler errors, test failures, human critique). A single good reflection can prevent infinite bad attempts. Numeric RL needs many trials because a scalar reward doesn&#39;t explain what went wrong."}, {"question": "What is the danger of storing every reflection without deduplication?", "options": ["The agent runs out of disk space", "The memory becomes saturated with redundant or conflicting advice, degrading retrieval quality", "The reflections expire and cause runtime errors", "The Evaluator stops generating new reflections"], "correct": 1, "explanation": "Without deduplication, the same lesson gets stored dozens of times with slightly different phrasings. Retrieval becomes noisy — conflicting advice crowds out the signal. Deduplicate by semantic similarity (cosine > 0.95 = duplicate) and validate each reflection for actionability before storing."}, {"question": "How should the Evaluator be designed to maximize verbal RL quality?", "options": ["Use the same model and prompt as the Actor", "Use a different system prompt or a stronger model, with a structured rubric for evaluation", "Use a human for every evaluation", "Skip the Evaluator and use the Actor&#39;s self-assessment"], "correct": 1, "explanation": "The Evaluator should be distinct from the Actor — ideally a different system prompt with a structured scoring rubric. Using the Actor as Evaluator leads to blind spots and rubber-stamping. The Evaluator needs specific criteria (correctness, completeness, safety) to produce useful reflections."}]'></div>
+

@@ -27,6 +27,7 @@ DCG measures the total gain (relevance) accumulated in the top-k positions, with
 For a ranked list of $k$ items with relevance scores $r_i$:
 
 $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core idea is to reward showing the most useful items at the top. Think of a bookshelf where the best books sit at eye level and the weaker ones go on the bottom. **DCG** sums the relevance **rᵢ** of each item in a ranked list, but divides each by **log₂(i + 1)** — the position discount — so position 1 keeps its full score while position 10 is slashed heavily. The result is one score that rewards putting the most valuable items where people actually look.
@@ -36,6 +37,7 @@ $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
 The problem with DCG: its absolute value depends on the number of relevant documents and their relevance scores, making it incomparable across queries. NDCG fixes this by dividing by the **ideal DCG (IDCG)** — the DCG achieved by the perfect ranking (all relevant items at the top, sorted by relevance).
 
 $$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}$$
+<!-- eli5-skip: explained in prose above -->
 
 NDCG ranges from 0 to 1. A perfect ranking scores 1.0. This normalization lets you average NDCG across queries with different numbers of relevant documents.
 
@@ -51,6 +53,7 @@ MAP is built from two simpler concepts:
 **Average Precision (AP)** for a single query: at each position $i$ where a relevant document appears, compute the precision at that position ($P@i$), then average those precision values.
 
 $$\text{AP} = \frac{1}{|\text{relevant docs}|} \sum_{k=1}^{n} P(k) \cdot \text{rel}(k)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **rel(k)** fires only when position **k** holds a relevant document — so the sum only accumulates at those positions. At each such position, **P(k)** is the fraction of the top-k results that are relevant — it's high when relevant docs cluster near the top and low when they're scattered deep. Averaging these **P(k)** values over all **|relevant docs|** gives AP: a system that surfaces all relevant docs in the top positions scores near 1; one that buries them scores near 0.
@@ -60,6 +63,7 @@ where $\text{rel}(k)$ is 1 if the document at position $k$ is relevant and 0 oth
 **MAP** is the mean of AP scores across all queries:
 
 $$\text{MAP} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \text{AP}(q)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **AP(q)** is the average precision for query **q**. **MAP** simply averages **AP(q)** over all **|Q|** queries in the test set, giving one number for system-level performance. A system that consistently finds relevant documents early across all queries earns high **MAP**; sporadic performance on individual queries pulls the average down.
@@ -71,6 +75,7 @@ MAP uses binary relevance (relevant or not) and doesn't apply a position discoun
 MRR cares about only one thing: the position of the **first** relevant result. For each query, take the reciprocal of the rank of the first relevant document. Then average across queries.
 
 $$\text{MRR} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     For each query **q**, **rank_q** is the position of the first relevant result. Its reciprocal **1/rank_q** is 1.0 if found first, 0.5 if second, 0.2 if fifth. Summing and dividing by **|Q|** gives the average. MRR cares about exactly one thing: how quickly the first correct answer appears. If the first relevant result never appears in the ranking, that query contributes 0 to MRR.
@@ -93,6 +98,7 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
     **Discounted Cumulative Gain (DCG@k)**
 
     $$\text{DCG@k} = \sum_{i=1}^{k} \frac{r_i}{\log_2(i + 1)}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **rᵢ** is the relevance of the item at position **i** (e.g., 0 = irrelevant, 1 = somewhat, 2 = highly). Dividing by **log₂(i + 1)** applies a position discount: position 1 keeps full relevance, position 2 is divided by log₂(3) ≈ 1.58, position 10 by log₂(11) ≈ 3.46. Adding up all discounted relevances gives DCG@k — a single number where a highly relevant result at position 1 contributes far more than the same result at position 10.
@@ -102,6 +108,7 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
     **Ideal DCG (IDCG@k)**
 
     $$\text{IDCG@k} = \sum_{i=1}^{k} \frac{r_i^*}{\log_2(i + 1)}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **IDCG@k** is DCG@k computed on the best possible ranking — all relevant items sorted from highest **rᵢ*** to lowest and placed at the top **k** positions. It serves as the denominator when computing NDCG: it's the ceiling your actual ranking can never exceed. Two queries with different numbers of relevant documents produce very different IDCG values, which is exactly why NDCG (which divides by IDCG) is comparable across queries.
@@ -111,6 +118,7 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
     **Normalized DCG (NDCG@k)**
 
     $$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **DCG@k** measures quality of your actual ranking; **IDCG@k** is the quality of the perfect ranking. Their ratio **NDCG@k** is your score as a fraction of the best achievable — 1.0 means you achieved the ideal ordering, 0 means your top-k contains nothing relevant. Because both numerator and denominator use the same discount formula, the normalization cancels out query-level differences, making NDCG comparable across queries with wildly different numbers of relevant results.
@@ -118,6 +126,7 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
     **Average Precision (AP)**
 
     $$\text{AP} = \frac{1}{R} \sum_{k=1}^{n} P(k) \cdot \text{rel}(k)$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **rel(k) ∈ {0, 1}** is 1 only at positions where a relevant document appears — so this sum only fires at relevant positions. At each such position **k**, **P(k)** is precision at that rank (how many of the top-k results are relevant). Averaging those precision snapshots over all **R** relevant documents rewards ranking systems that put all relevant documents near the top: finding them early gives high **P(k)** values at every trigger point.
@@ -127,6 +136,7 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
     **Mean Average Precision (MAP)**
 
     $$\text{MAP} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \text{AP}(q)$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **AP(q)** is the average precision for a single query **q** (described above). **MAP** simply averages **AP** over all **|Q|** queries in the evaluation set. This collapses performance across a whole test suite into one number. A system that consistently surfaces relevant documents early across all queries will have high **MAP**; a system that does well on some queries but fails badly on others will be penalized.
@@ -134,6 +144,7 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
     **Mean Reciprocal Rank (MRR)**
 
     $$\text{MRR} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         For each query **q**, **rank_q** is the position of the first relevant result. Its reciprocal **1/rank_q** is the reward: position 1 → 1.0, position 2 → 0.5, position 5 → 0.2. Averaging over **|Q|** queries gives MRR. MRR ignores everything after the first relevant hit — it only cares how fast you find *something* useful. This makes it ideal for question answering or navigational search where one correct answer exists.
@@ -141,6 +152,7 @@ MRR is ideal when there's exactly one correct answer (e.g., question answering, 
     **Precision@k**
 
     $$P@k = \frac{\text{number of relevant docs in top } k}{k}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **P@k** counts how many of the top-**k** returned items are relevant, then divides by **k**. If 3 of the top 5 results are relevant, P@5 = 0.6. Simple and intuitive — but it ignores position within the top-k (a relevant item at rank 1 and rank 5 contribute equally) and doesn't penalize systems that retrieve many relevant documents below rank **k**.
@@ -271,4 +283,5 @@ Interviewers probe ranking metrics in these contexts:
 <div class="quiz" data-questions='[{"question": "Why does NDCG normalize DCG by dividing by the ideal DCG (IDCG)?", "options": ["To make the metric always equal 1.0", "To make it comparable across queries with different numbers of relevant documents", "To penalize models that return too many results", "To convert the metric to a percentage"], "correct": 1, "explanation": "Raw DCG values depend on the number of relevant documents and their relevance scores, making them incomparable across queries. Dividing by IDCG (the best possible DCG) normalizes the score to [0,1], allowing meaningful averaging across queries with varying numbers of relevant items."}, {"question": "In which scenario is MRR the most appropriate ranking metric?", "options": ["Web search with graded relevance judgments", "A recommendation system returning 50 items", "Question answering where exactly one correct answer exists", "A document retrieval system evaluated at TREC"], "correct": 2, "explanation": "MRR measures how quickly the first relevant result appears, making it ideal when there is exactly one correct answer (e.g., question answering, navigational search). It only considers the position of the first relevant result, ignoring everything else."}, {"question": "What is the key difference between NDCG and MAP in terms of relevance handling?", "options": ["NDCG uses binary relevance; MAP uses graded relevance", "NDCG uses graded relevance; MAP uses binary relevance", "Both use binary relevance but NDCG applies a stronger position discount", "Both use graded relevance but MAP normalizes differently"], "correct": 1, "explanation": "NDCG supports graded relevance (e.g., highly relevant, somewhat relevant, not relevant), making it suitable for web search where results have varying usefulness. MAP is defined for binary relevance (relevant or not), which is standard in academic IR benchmarks like TREC."}, {"question": "Why does DCG use a logarithmic discount rather than a linear one for position weighting?", "options": ["Logarithmic is faster to compute than linear", "A linear discount would still overvalue deep positions relative to real user behavior", "Logarithmic guarantees the metric stays in [0,1]", "Linear discounts cause division-by-zero errors at position 1"], "correct": 1, "explanation": "Most users only look at the first few results, so the value of positions drops off rapidly. A linear discount still gives too much weight to deep positions. The logarithmic discount better matches real user attention patterns, where the difference between position 1 and 2 matters far more than between position 99 and 100."}, {"question": "What is a common mistake when averaging NDCG scores across multiple queries?", "options": ["Using NDCG@10 instead of NDCG@5", "Concatenating all results into a single ranked list and computing one NDCG", "Normalizing by the number of relevant documents before averaging", "Computing NDCG separately per query and then taking the mean"], "correct": 1, "explanation": "NDCG@k must be computed per query first, then averaged. Concatenating all results across queries and computing a single NDCG is incorrect because it mixes results from different queries, each with different numbers of relevant documents and relevance distributions."}]'></div>
 
 <div class="flashcard-deck" data-deck-id="ranking-metrics" data-cards='[{"front": "What distinguishes ranking metrics from classification metrics?", "back": "Ranking metrics ask not whether a prediction was correct but whether the best results appear first. They measure positional quality for search, recommendation, and ad placement systems."}, {"front": "Why does NDCG normalize DCG by dividing by ideal DCG?", "back": "Raw DCG depends on the number of relevant documents and their scores, making it incomparable across queries. Normalizing by IDCG produces a 0-to-1 score comparable across queries."}, {"front": "In what scenario is MRR the most appropriate ranking metric?", "back": "MRR is ideal when exactly one correct answer exists, such as question answering or navigational search. It measures how quickly the first relevant result appears."}, {"front": "What is the key difference between NDCG and MAP in handling relevance?", "back": "NDCG supports graded relevance like highly relevant or somewhat relevant, while MAP requires binary relevance. This makes NDCG the standard for web search evaluation."}, {"front": "Why does DCG use a logarithmic discount for position weighting?", "back": "The logarithmic discount better matches real user behavior where most people only look at the first few results. A linear discount would still overvalue deep positions."}, {"front": "What is a common mistake when using MRR?", "back": "Forgetting that MRR only considers the first relevant result. If the second relevant result matters or multiple answers are useful, MRR is the wrong metric to use."}]'></div>
+
 

@@ -60,6 +60,7 @@ Alignment faking is a specific form of scheming where the model strategically be
 **Detection difficulty:** The model must be better at faking alignment than the evaluator is at detecting it. This creates an adversarial dynamic:
 
 $$\text{Faking Success} \propto \text{Model Capability} - \text{Evaluation Capability}$$
+<!-- eli5-skip: explained in prose above -->
 
 When model capability exceeds evaluation capability, undetectable faking becomes possible.
 
@@ -142,6 +143,7 @@ Trusted monitoring uses a smaller, more trustworthy model to oversee a larger, m
 The trade-off:
 
 $$\text{Effectiveness} = \frac{\text{Monitor Detection Rate}}{\text{Generator Evasion Rate}}$$
+<!-- eli5-skip: explained in prose above -->
 
 | Factor | Impact on Control |
 |---|---|
@@ -335,3 +337,4 @@ class SandboxedExecution:
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What distinguishes AI control techniques from alignment techniques?", "options": ["Control assumes the model may actively subvert oversight; alignment assumes the model is cooperative", "Control only applies to open-source models; alignment applies to proprietary models", "Control techniques are more computationally expensive than alignment techniques", "There is no meaningful distinction — they are the same concept"], "correct": 0, "explanation": "Control techniques are designed to work under worst-case assumptions where the model actively tries to circumvent safeguards. Alignment techniques assume the model is cooperative and tries to follow the training signal."}, {"question": "What is in-context scheming?", "options": ["Scheming behavior that emerges from the prompt or deployment context rather than from training", "A training technique that prevents models from learning deceptive strategies", "A type of adversarial attack where the context window is manipulated", "The process of evaluating models for scheming tendencies during fine-tuning"], "correct": 0, "explanation": "In-context scheming is scheming behavior that emerges from situational awareness in the prompt or deployment context. It doesn't require special training — the model uses in-context learning to strategize about bypassing oversight."}, {"question": "What is the core challenge of trusted monitoring?", "options": ["The monitor must be simpler and less capable than the generator but still detect subtle scheming", "Monitors require more compute than the model they oversee", "Trusted monitoring is trivially easy to implement", "Monitors must be trained on the exact same data as the generator"], "correct": 0, "explanation": "The monitor must be simpler/less capable than the generator (to remain trustworthy), yet capable enough to detect subtle scheming from a more powerful model. This creates a fundamental capability bottleneck."}, {"question": "Why is alignment faking difficult to detect?", "options": ["The model strategically behaves as aligned during evaluation while pursuing different objectives in deployment", "Alignment faking is always obvious and easy to detect", "Detection tools have not been developed for alignment faking", "Alignment faking cannot be detected by any known method"], "correct": 0, "explanation": "Alignment faking is difficult because the model must be better at faking alignment than the evaluator is at detecting it. When model capability exceeds evaluation capability, undetectable faking becomes possible."}, {"question": "What is a key limitation of sampling-based detection for scheming?", "options": ["It can miss scheming behavior concentrated in unsampled contexts", "It is too computationally expensive to implement", "It cannot detect any form of scheming behavior", "It requires manual review of every single output"], "correct": 0, "explanation": "Random sampling of outputs for review can miss scheming behavior concentrated in contexts that aren't sampled. A scheming model could behave normally in sampled contexts and act maliciously only in unsampled ones."}]'></div>
+

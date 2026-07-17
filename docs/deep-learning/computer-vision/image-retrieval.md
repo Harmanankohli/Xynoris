@@ -28,6 +28,7 @@ The difficulty is that "visual similarity" is task-dependent. For product search
 The simplest metric learning loss. Takes pairs of images: positive pairs (similar) should be close; negative pairs (dissimilar) should be far:
 
 $$\mathcal{L}_{\text{contrastive}}(i, j) = \begin{cases} \|f_i - f_j\|_2^2 & \text{if } y_{ij} = 1 \\ \max(0, m - \|f_i - f_j\|_2)^2 & \text{if } y_{ij} = 0 \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $f_i$ and $f_j$ are the L2-normalized embeddings, $y_{ij} = 1$ for positive pairs, and $m$ is the margin.
 
@@ -49,6 +50,7 @@ Read this as: positive pairs are pulled together (minimize their distance to 0).
 Triplets consist of an anchor $a$, a positive $p$ (same class), and a negative $n$ (different class):
 
 $$\mathcal{L}_{\text{triplet}}(a, p, n) = \max(0, \|f_a - f_p\|_2^2 - \|f_a - f_n\|_2^2 + m)$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: the distance between anchor and positive should be less than the distance between anchor and negative by at least a margin $m$. If the positive is already $m$ closer than the negative, no loss.
 
@@ -65,6 +67,7 @@ Read this as: the distance between anchor and positive should be less than the d
 At inference, retrieve database images with highest similarity to query embedding:
 
 $$\text{sim}(q, d_i) = \frac{q \cdot d_i}{\|q\| \cdot \|d_i\|} = \cos(\theta)$$
+<!-- eli5-skip: explained in prose above -->
 
 For L2-normalized embeddings, cosine similarity equals the dot product and ranges from -1 (dissimilar) to 1 (identical). Retrieval finds the top-k database images with highest cosine similarity.
 
@@ -236,3 +239,4 @@ scores, indices = index.search(query_embedding, k)
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the fundamental idea behind metric learning for image retrieval?", "options": ["It classifies each image into predefined categories", "It learns an embedding space where distance between vectors reflects visual similarity — similar images are close, dissimilar images are far apart", "It detects objects in images and uses object labels for search", "It compresses images for efficient storage"], "correct": 1, "explanation": "Metric learning trains a CNN to map images to an embedding space with a carefully designed loss (contrastive, triplet, or margin-based softmax). After training, Euclidean or cosine distance in this embedding space corresponds to visual similarity, and retrieval reduces to nearest neighbor search."}, {"question": "Why is hard negative mining important for triplet loss training?", "options": ["It reduces memory usage", "Easy negatives produce zero loss and no gradient — they waste computation. Hard negatives (dissimilar images that look similar to the anchor) provide the informative gradient that actually improves the embedding space", "It speeds up the forward pass", "It reduces the number of parameters"], "correct": 1, "explanation": "With triplet loss, if the negative is already far from the anchor (easy negative), the loss is 0 and no learning occurs. Only hard negatives — those closer to the anchor than the positive — produce non-zero loss. Without explicit mining, most triplets in a batch are easy negatives and training stagnates."}, {"question": "How does Approximate Nearest Neighbor (ANN) search enable billion-scale image retrieval?", "options": ["By sharding the database across multiple machines", "By trading a small amount of recall for orders-of-magnitude speedup using graph-based (HNSW) or quantization-based (PQ) indexes that avoid exhaustive comparison", "By using a smaller embedding dimension", "By caching popular queries"], "correct": 1, "explanation": "Exhaustive search (comparing the query to every database embedding) is O(N) and takes seconds for 100M+ images. ANN indexes (HNSW: multi-layer graph, product quantization: compressed codes) reduce this to O(log N) or O(1) with minimal recall loss, enabling 10ms search at billion scales."}, {"question": "What does Recall@k measure in image retrieval evaluation?", "options": ["The precision of the top-k results", "The fraction of queries for which the ground-truth relevant image appears in the top-k retrieved results", "The total number of relevant images in the database", "The time taken to retrieve k results"], "correct": 1, "explanation": "Recall@k = (number of queries where the relevant image is in top-k results) / (total queries). Unlike Precision@k (which measures result quality), Recall@k measures whether the system successfully retrieved the correct item, regardless of what else was retrieved."}, {"question": "What is the role of L2 normalization on embeddings in image retrieval?", "options": ["It makes embeddings have unit length, so cosine similarity equals dot product, preventing some dimensions from dominating the distance calculation", "It reduces the embedding dimension", "It speeds up training", "It improves classification accuracy"], "correct": 0, "explanation": "L2 normalization projects all embeddings onto the unit hypersphere. This ensures that cosine similarity (which measures angle, not magnitude) is the distance metric. Without normalization, embeddings with larger magnitudes would dominate nearest neighbor search, and the dot product would reflect magnitude as much as direction."}]'></div>
+

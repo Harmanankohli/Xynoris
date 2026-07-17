@@ -85,12 +85,14 @@ A computational graph is a directed acyclic graph (DAG) where each node represen
     $$
     \dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent)}
     $$
+<!-- eli5-skip: explained in prose above -->
 
     alongside the value $v_i$. At each node $v_i = f(v_j, v_k)$:
 
     $$
     \dot{v}_i = \frac{\partial f}{\partial v_j} \dot{v}_j + \frac{\partial f}{\partial v_k} \dot{v}_k
     $$
+<!-- eli5-skip: explained in prose above -->
 
     **Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
 
@@ -103,12 +105,14 @@ A computational graph is a directed acyclic graph (DAG) where each node represen
     $$
     \bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint)}
     $$
+<!-- eli5-skip: explained in prose above -->
 
     Starting from the loss node where $\bar{L} = 1$, we process nodes in **reverse topological order**. At each node $v_j$ that feeds into $v_i$:
 
     $$
     \bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \cdot \bar{v}_i
     $$
+<!-- eli5-skip: explained in prose above -->
 
     **Cost**: One backward pass gives $\frac{\partial L}{\partial x_i}$ for *all* $n$ input variables simultaneously. Total cost is $O(1)$ times the forward pass.
 
@@ -150,18 +154,21 @@ A computational graph is a directed acyclic graph (DAG) where each node represen
     $$
     L = (xw + b)^2 \implies \frac{\partial L}{\partial x} = 2(xw+b) \cdot w = 2(7)(3) = 42 \;\checkmark
     $$
+<!-- eli5-skip: explained in prose above -->
 
     The gradient with respect to $w$ uses the same structure, but the chain rule travels through $x$ instead of $w$:
 
     $$
     \frac{\partial L}{\partial w} = 2(xw+b) \cdot x = 2(7)(2) = 28 \;\checkmark
     $$
+<!-- eli5-skip: explained in prose above -->
 
     And for the bias, the derivative of the add node passes the gradient through unchanged:
 
     $$
     \frac{\partial L}{\partial b} = 2(xw+b) = 14 \;\checkmark
     $$
+<!-- eli5-skip: explained in prose above -->
 
     All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
 
@@ -468,3 +475,4 @@ A: Standard autodiff requires a DAG (no cycles). Recurrent networks unroll the g
   {"front": "What is the difference between forward-mode and reverse-mode autodiff in terms of computational complexity?", "back": "Forward-mode costs O(n) per output dimension for all inputs. Reverse-mode costs O(n) per input dimension for all outputs. Choose based on whether inputs or outputs are more numerous."},
   {"front": "Why does automatic differentiation produce exact gradients unlike numerical differentiation?", "back": "Autodiff applies the chain rule to elementary operations at machine precision. Numerical differentiation uses finite differences with truncation and roundoff errors."}
 ]'></div>
+

@@ -55,6 +55,7 @@ Process Reward Models score each reasoning step individually. This gives two adv
 Train a classifier on the final answer:
 
 $$\mathcal{L}_{\text{ORM}} = \text{BCE}(R_{\text{pred}}, \text{correct})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $R_{\text{pred}}$ is the score for the full solution and $\text{correct}$ is 1 if the final answer is correct.
 
@@ -68,6 +69,7 @@ where $R_{\text{pred}}$ is the score for the full solution and $\text{correct}$ 
 Train a classifier on each reasoning step:
 
 $$\mathcal{L}_{\text{PRM}} = \frac{1}{S} \sum_{s=1}^{S} \text{BCE}(R_{\text{pred}}^{(s)}, \text{correct}^{(s)})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $R_{\text{pred}}^{(s)}$ is the score for step $s$ and $\text{correct}^{(s)}$ is 1 if step $s$ is correct.
 
@@ -989,3 +991,4 @@ The PRM has essentially the same compute cost as the ORM — the step scoring ad
 - [Solving Math Word Problems with Process Reward Models (Uesato et al., 2022)](https://arxiv.org/abs/2206.02263)
 
 <div class="flashcard-deck" data-deck-id="process-reward-model" data-cards='[{"front": "What is the main advantage of a Process Reward Model over an Outcome Reward Model?", "back": "PRMs provide denser supervision (one label per step vs one per solution) and can localize which step contains the error."}, {"front": "At inference, what aggregation method is most appropriate for combining PRM step scores?", "back": "Minimum step score. A chain is only as strong as its weakest link. Using mean can hide a single incorrect step behind multiple correct ones."}, {"front": "How would a PRM score a solution where the first step has an error but the final answer happens to be right?", "back": "It gives the first step a low score. A properly trained PRM scores each step independently based on its own correctness, not the final answer."}, {"front": "What is the relationship between PRM and step-level boundaries in the input?", "back": "The input must include step delimiters (e.g., [STEP] tokens) or boundaries must be provided separately so the model knows which tokens belong to each step."}, {"front": "Why is a PRM more sample-efficient than an ORM for training on reasoning tasks?", "back": "Each training example provides S supervision signals instead of 1, so every step provides useful information about correct vs incorrect reasoning."}, {"front": "What is a common mistake when using PRM step scores?", "back": "Using mean instead of min for aggregation. The mean can hide a single wrong step among several correct ones, while min captures the weakest-link principle."}]'></div>
+

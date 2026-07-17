@@ -73,6 +73,7 @@ Blackwell (B200) introduces several enhancements that TensorRT-LLM exploits:
 1. **Throughput with FP8 vs FP16** — memory bandwidth bound regime:
 
    $$\text{Speedup}_{\text{FP8}} = \frac{\text{bytes}_{\text{FP16}}}{\text{bytes}_{\text{FP8}}} = \frac{2}{1} = 2\times$$
+<!-- eli5-skip: explained in prose above -->
 
    In the memory-bandwidth-bound regime (typical for LLM decode), halving the bytes per element doubles effective throughput. Real-world speedup is 1.6–1.9x due to compute-bound operations not benefiting.
 
@@ -89,12 +90,14 @@ Blackwell (B200) introduces several enhancements that TensorRT-LLM exploits:
 2. **TensorRT-LLM engine build time**:
 
    $$T_{\text{build}} = \sum_{l=1}^{L} \left( T_{\text{profile}}(l) + \max_{k \in \text{kernels}(l)} T_{\text{bench}}(k) \right)$$
+<!-- eli5-skip: explained in prose above -->
 
    Each layer is profiled, and its slowest kernel benchmark determines the total build time. For Llama-70B (80 layers), build times range from 20-60 minutes depending on optimization level.
 
 3. **Transformer Engine FP8 scaling**:
 
    $$x_{\text{FP8}} = \text{clamp}\left(\frac{x}{\text{SF}}, \text{FP8\_MAX}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
    The scale factor SF is computed as $\text{SF} = \frac{\max(|x|)}{\text{FP8\_MAX}}$, dynamically per tensor. Blackwell's Transformer Engine computes SF in hardware without host round-trips.
 
@@ -280,3 +283,4 @@ TensorRT-LLM interviews test your understanding of the NVIDIA inference stack, q
 - [FP8 Formats for Deep Learning](https://arxiv.org/abs/2209.05433) — Micikevicius et al., 2022
 - [NVIDIA H100 Tensor Core GPU Architecture](https://resources.nvidia.com/en-us-tensor-core) — NVIDIA whitepaper
 - [Blackwell GPU Architecture](https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/) — NVIDIA
+

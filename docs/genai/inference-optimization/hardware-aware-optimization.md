@@ -37,6 +37,7 @@ System RAM (CPU):       Effectively unlimited, ~50 GB/s
 **Key insight**: A single SM reading from HBM achieves ~1/500th the bandwidth of reading from SRAM. The roofline model tells you where you are:
 
 $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes moved}}$$
+<!-- eli5-skip: explained in prose above -->
 
 When intensity is low (decode: ~1-2 FLOP/byte), you're on the memory-bound slope. When high (prefill: >100 FLOP/byte), you approach the compute-bound plateau.
 
@@ -687,3 +688,4 @@ print(quantization_bandwidth_speedup(70, 16, 8, 3.35))
   {"front": "What speedup does FP8 give over FP16 for decode, and why?", "back": "~2x speedup. Decode is memory-bandwidth-bound, so halving the weight transfer (FP8 = 1 byte vs FP16 = 2 bytes) directly halves time-per-token."},
   {"front": "What is the roofline model used for?", "back": "It visualizes performance as limited by either memory bandwidth (left of ridge) or compute FLOPS (right of ridge), identifying which bottleneck to optimize."}
 ]'></div>
+

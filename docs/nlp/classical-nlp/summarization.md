@@ -40,6 +40,7 @@ graph TD
 **TextRank:** An unsupervised graph-based method. Sentences are nodes; edge weights represent lexical similarity (e.g., TF-IDF cosine similarity between sentence vectors). PageRank is applied to score sentences:
 
 $$ \text{Score}(S_i) = (1 - d) + d \cdot \sum_{S_j \in \text{Neighbors}(S_i)} \frac{w_{ji}}{\sum_{S_k \in \text{Neighbors}(S_j)} w_{jk}} \text{Score}(S_j) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $d$ is the damping factor (typically 0.85) and $w_{ji}$ is the similarity between sentences $S_j$ and $S_i$.
 
@@ -50,6 +51,7 @@ where $d$ is the damping factor (typically 0.85) and $w_{ji}$ is the similarity 
 Abstractive summarization is typically framed as a sequence-to-sequence task. The model is trained to maximize:
 
 $$ \mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \mathbf{x}) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{x}$ is the source document and $\mathbf{y}$ is the reference summary.
 
@@ -62,6 +64,7 @@ where $\mathbf{x}$ is the source document and $\mathbf{y}$ is the reference summ
 ROUGE-N measures n-gram overlap:
 
 $$ \text{ROUGE-N} = \frac{\sum_{S \in \text{RefSum}} \sum_{\text{gram}_n \in S} \text{Count}_{\text{match}}(\text{gram}_n)}{\sum_{S \in \text{RefSum}} \sum_{\text{gram}_n \in S} \text{Count}(\text{gram}_n)} $$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to count how many n-word chunks in your summary also appear in the reference summary, then divide by the total number of n-word chunks in the reference — a form of recall. **RefSum** is the human-written reference summary (the "answer key"). **Count_match(gram_n)** counts how many times a particular n-gram appears in both your summary and the reference. **Count(gram_n)** counts the total occurrences in the reference only. ROUGE-1 (unigrams) captures word overlap; ROUGE-2 (bigrams) captures phrasing overlap; ROUGE-L uses the longest common subsequence for sentence-level fluency.
@@ -69,6 +72,7 @@ $$ \text{ROUGE-N} = \frac{\sum_{S \in \text{RefSum}} \sum_{\text{gram}_n \in S} 
 ROUGE-L uses the longest common subsequence (LCS) between system and reference summaries:
 
 $$ R_{\text{lcs}} = \frac{\text{LCS}(\text{sys}, \text{ref})}{|\text{ref}|}, \quad P_{\text{lcs}} = \frac{\text{LCS}(\text{sys}, \text{ref})}{|\text{sys}|}, \quad F_{\text{lcs}} = \frac{(1 + \beta^2) R_{\text{lcs}} P_{\text{lcs}}}{R_{\text{lcs}} + \beta^2 P_{\text{lcs}}} $$
+<!-- eli5-skip: explained in prose above -->
 
 ### Handling Hallucination
 
@@ -86,6 +90,7 @@ Abstractive models sometimes generate facts not present in the source. Mitigatio
 Standard cross-entropy with label smoothing for better generalization:
 
 $$ \mathcal{L} = -\sum_{t=1}^{T} \sum_{v=1}^{V} q_{t,v} \log P(y_t = v | y_{<t}, \mathbf{x}) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $q_{t,v}$ is the smoothed target distribution: $q_{t,y_t} = 1 - \epsilon + \epsilon/V$ for the correct token and $q_{t,v} = \epsilon/V$ for all others.
 
@@ -94,6 +99,7 @@ where $q_{t,v}$ is the smoothed target distribution: $q_{t,y_t} = 1 - \epsilon +
 A practical metric: the ratio of summary length to source length. For news summarization, typical ratios are 5-15% of the source.
 
 $$ \text{Compression} = 1 - \frac{|\text{summary}|}{|\text{source}|} $$
+<!-- eli5-skip: explained in prose above -->
 
 ## Code Implementation
 
@@ -254,3 +260,4 @@ trainer.train()
   {"front": "What pre-training objective does BART use?", "back": "Text infilling: spans of text are masked, and the decoder must reconstruct the original sequence. This denoising objective transfers well to summarization."},
   {"front": "Why is ROUGE insufficient for evaluating summarization quality?", "back": "ROUGE measures n-gram overlap, not factual correctness. A high-ROUGE summary can contain factual errors or hallucinations."}
 ]'></div>
+

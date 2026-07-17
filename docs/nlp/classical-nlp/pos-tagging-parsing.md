@@ -36,6 +36,7 @@ graph TD
 **Hidden Markov Model (HMM):** The most likely tag sequence given the observed words:
 
 $$ T^* = \arg\max_T P(W | T) P(T) = \arg\max_T \prod_{i=1}^{n} P(w_i | t_i) P(t_i | t_{i-1}) $$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to find the tag sequence that best explains the observed words by combining how likely each tag is to produce each word with how likely tags are to follow each other. **P(w_i | t_i)** is the emission probability — how often word **w_i** appears with tag **t_i** (e.g., "apple" with NN is common, "apple" with VB is rare). **P(t_i | t_{i-1})** is the transition probability — how often tag **t_i** follows **t_{i-1}** (e.g., ADJ → NOUN is common, DET → VERB is rare). The Viterbi algorithm efficiently finds the single best tag sequence without enumerating all possibilities.
@@ -43,6 +44,7 @@ $$ T^* = \arg\max_T P(W | T) P(T) = \arg\max_T \prod_{i=1}^{n} P(w_i | t_i) P(t_
 **Transition-based tagging:** BiLSTM-CRF architectures replace HMMs. The BiLSTM encodes context, and the CRF layer jointly models tag transitions:
 
 $$ P(T | W) = \frac{\exp(\sum_{i} s_i(t_i) + \sum_{i} T(t_{i-1}, t_i))}{\sum_{T'} \exp(\sum_{i} s_i(t'_i) + \sum_{i} T(t'_{i-1}, t'_i))} $$
+<!-- eli5-skip: explained in prose above -->
 
 where $s_i(t_i)$ is the BiLSTM score for tag $t_i$ at position $i$, and $T(t_{i-1}, t_i)$ is the transition score from tag $t_{i-1}$ to $t_i$.
 
@@ -59,6 +61,7 @@ A classifier (traditionally SVM, now neural) predicts the next action given feat
 **Graph-based parsing:** Score all possible arcs independently and find the maximum spanning tree (MST):
 
 $$ y^* = \arg\max_{y \in \mathcal{Y}(x)} \sum_{(i,j) \in y} \text{score}(x_i, x_j) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{Y}(x)$ is the set of valid dependency trees for sentence $x$.
 
@@ -67,6 +70,7 @@ where $\mathcal{Y}(x)$ is the set of valid dependency trees for sentence $x$.
 **CKY algorithm:** For a grammar in Chomsky Normal Form (CNF), dynamic programming finds the highest-scoring parse tree:
 
 $$ \text{score}(A, i, k) = \max_{B, C, j} \text{score}(B, i, j) + \text{score}(C, j+1, k) + \text{rule}(A \rightarrow B C) $$
+<!-- eli5-skip: explained in prose above -->
 
 **Neural constituency parsing:** Use a chart-based parser with a neural scoring function, or a sequence-to-sequence model that linearizes the tree as a bracketed string.
 
@@ -75,12 +79,14 @@ $$ \text{score}(A, i, k) = \max_{B, C, j} \text{score}(B, i, j) + \text{score}(C
 ### Viterbi Decoding for POS Tagging
 
 $$ v_t(j) = \max_{i} v_{t-1}(i) \cdot P(t_j | t_i) \cdot P(w_t | t_j) $$
+<!-- eli5-skip: explained in prose above -->
 
 The Viterbi algorithm finds the most probable tag sequence in $O(n K^2)$ time for $n$ words and $K$ tags.
 
 ### CRF Loss for POS Tagging
 
 $$ \mathcal{L} = -\log P(T | W) = -\left( \sum_{i} s_i(t_i) + \sum_{i} T(t_{i-1}, t_i) - \log Z(W) \right) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $Z(W)$ is the partition function (sum over all possible tag sequences).
 
@@ -89,6 +95,7 @@ where $Z(W)$ is the partition function (sum over all possible tag sequences).
 The standard evaluation metric for dependency parsing:
 
 $$ \text{LAS} = \frac{\text{\# tokens with correct head and label}}{\text{\# tokens (excluding punctuation)}} $$
+<!-- eli5-skip: explained in prose above -->
 
 Unlabeled Attachment Score (UAS) ignores the relation label, just checking whether the head is correct.
 
@@ -257,3 +264,4 @@ class ArcStandardParser:
   {"front": "How do BERT-based POS taggers improve over HMMs?", "back": "Contextualized embeddings handle ambiguity without hand-crafted features. CRF layer jointly models tag transitions."},
   {"front": "What is the difference between Penn Treebank and Universal Dependencies tagsets?", "back": "PTB has ~45 fine-grained tags (NN, NNS, NNP). UD has ~17 coarse tags (NOUN, PROPN) designed for cross-lingual consistency."}
 ]'></div>
+

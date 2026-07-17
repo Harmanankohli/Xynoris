@@ -66,6 +66,7 @@ Extract features for each entity pair and train a classifier:
 | Bag of words / n-grams | Context window around each entity |
 
 $$P(r \mid e_1, e_2, s) = \frac{\exp(\mathbf{w}_r \cdot \phi(e_1, e_2, s))}{\sum_{r' \in \mathcal{R}} \exp(\mathbf{w}_{r'} \cdot \phi(e_1, e_2, s))}$$
+<!-- eli5-skip: explained in prose above -->
 
 Train a multiclass classifier (SVM or logistic regression) over these features for each relation type.
 
@@ -78,7 +79,9 @@ Input: `[CLS] Barack [E1] Obama [/E1] was born in [E2] Honolulu [/E2]. [SEP]`
 The `[E1]` and `[E2]` special tokens mark entity boundaries. The model uses the `[CLS]` representation plus entity span representations to predict the relation.
 
 $$h_{\text{relation}} = [h_{\text{[CLS]}}; h_{e_1}; h_{e_2}]$$
+<!-- eli5-skip: explained in prose above -->
 $$P(r) = \text{softmax}(W \cdot h_{\text{relation}} + b)$$
+<!-- eli5-skip: explained in prose above -->
 
 ### Joint Entity-Relation Extraction
 
@@ -97,6 +100,7 @@ The assumption is noisy — sentences may not express the relation. Multi-instan
 Given sentence $s$ and entity pair $(e_1, e_2)$, predict the relation. The model computes a score for each relation type, then normalizes to a probability:
 
 $$P(r \mid e_1, e_2, s) = \frac{\exp(s(r, e_1, e_2, s))}{\sum_{r' \in \mathcal{R}} \exp(s(r', e_1, e_2, s))}$$
+<!-- eli5-skip: explained in prose above -->
 
 The score $s(r, \dots)$ is computed by a neural network (BERT + FFNN) or a linear classifier over features.
 
@@ -112,6 +116,7 @@ The score $s(r, \dots)$ is computed by a neural network (BERT + FFNN) or a linea
 For a knowledge base triple $(e_1, r, e_2)$, collect all sentences $S_{12} = \{s_1, s_2, \dots, s_n\}$ containing both entities. The model predicts the relation based on the bag of sentences:
 
 $$P(r \mid e_1, e_2, S_{12}) = \max_{s \in S_{12}} P(r \mid e_1, e_2, s)$$
+<!-- eli5-skip: explained in prose above -->
 
 The max assumption: at least one sentence expresses the relation. Only backpropagate through the highest-scoring sentence.
 
@@ -319,3 +324,4 @@ def multi_instance_loss(model, entity_pairs, bag_indices, labels):
   {"front": "What is the difference between intra-sentence and cross-sentence RE?", "back": "Intra-sentence: entities in same sentence. Cross-sentence: entities span sentences, requiring coreference resolution."},
   {"front": "What evaluation metric is standard for TACRED?", "back": "Micro F1 (precision and recall across all relation types, dominated by frequent types). Macro F1 treats each relation equally."}
 ]'></div>
+

@@ -109,6 +109,7 @@ These are fundamentally different computation phases:
 **Why decode is memory-bound:** Each decode step loads the full KV cache from HBM to compute attention, but only does a tiny matrix-vector multiplication. The arithmetic intensity (FLOPs / bytes loaded) is very low:
 
 $$\text{Arithmetic intensity}_{\text{decode}} = \frac{2BS \cdot d}{B \cdot S \cdot d \cdot 2 \text{ bytes}} \approx \frac{1}{\text{bytes}} \ll \text{GPU peak ratio}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core problem is that decoding one token forces the GPU to reload everything from memory for a tiny bit of math. Picture a chef who must open the entire pantry (GPU high-bandwidth memory) to grab one ingredient, chop it once, then put it all back — and repeat for the next ingredient. That is decode: every generated token re-reads the full KV cache and weights from memory but does only a small matrix-vector multiply. The ratio of useful chopping (floating-point operations) to pantry trips (bytes loaded) is about 1–2, far under the GPU's sweet spot near 150. So decode is memory-bound: the GPU waits on the pantry door, not its knives.
@@ -202,6 +203,7 @@ With high variance in sequence lengths, $\eta$ can be as low as 0.2-0.3.
 **Time to First Token (TTFT):**
 
 $$\text{TTFT} = \frac{P \cdot 2 \cdot \text{params}}{C_{\text{GPU}}} + \text{queueing delay}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $P$ is prompt length in tokens. Chunked prefill reduces the first term by processing $P$ in chunks.
 
@@ -350,3 +352,4 @@ outputs = llm.generate(
   {"front": "What paper introduced continuous batching?", "back": "The Orca paper introduced iteration-level scheduling for LLM inference, enabling continuous batching as we know it."},
   {"front": "How does continuous batching improve GPU utilization?", "back": "By filling empty compute slots from finished sequences with new requests, ensuring GPU compute cores are always busy processing tokens from active sequences."}
 ]'></div>
+

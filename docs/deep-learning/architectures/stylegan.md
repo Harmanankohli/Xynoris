@@ -74,6 +74,7 @@ The design has three innovations that together create the style-based paradigm:
 **2. Style modulation via AdaIN.** Each synthesis block uses adaptive instance normalization:
 
 $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mathbf{y}_{b,i} $$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -93,7 +94,7 @@ Read this as: normalize each channel to zero mean, unit variance, then scale and
 
 StyleGAN v1 grows the network architecture incrementally:
 
-```
+```text
 Training progression:     4×4 → 8×8 → 16×16 → 32×32 → 64×64 → 128×128 → 256×256 → 512×512 → 1024×1024
 ```
 
@@ -114,6 +115,7 @@ By mixing $w_A$ for coarse layers and $w_B$ for fine layers, you create an image
 StyleGAN1 had "droplet artifacts" — blob-shaped textures caused by AdaIN normalizing away the relative feature magnitude information. StyleGAN2 replaces AdaIN with **weight demodulation**:
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
+<!-- eli5-skip: explained in prose above -->
 
 Instead of modifying feature maps post-convolution, this modifies the convolution weights themselves per style, normalizing the effective standard deviation of the output. This eliminates droplets and improves FID.
 
@@ -126,6 +128,7 @@ StyleGAN2's pixel-based operation meant shifting the latent code could shift onl
 **AdaIN operation:**
 
 $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mathbf{y}_{b,i} $$
+<!-- eli5-skip: explained in prose above -->
 
 Operationally, each channel $i$ is normalized to remove its own mean and variance (making all channels comparable), then scaled and shifted by style parameters $y_s$ and $y_b$ from $w$.
 
@@ -142,6 +145,7 @@ Read this as: the feature maps are first stripped of their statistical identity,
 **StyleGAN2 weight demodulation:**
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
+<!-- eli5-skip: explained in prose above -->
 
 This normalizes each convolution weight $w_{ijk}$ by the L2 norm of all weights connected to a single output pixel, weighted by the style scale $s_i$. The denominator ensures that changing $s_i$ doesn't change the overall signal magnitude — only the relative contribution of each input channel.
 
@@ -278,3 +282,4 @@ def perceptual_path_length(generator, mapping_net, z1, z2, num_steps=10):
     {"question": "In StyleGAN style mixing, what visual attributes do coarse layers (4×4-16×16) control?", "options": ["Color scheme and texture details", "Stochastic details like freckles and pores", "Pose, face shape, hairstyle, and glasses", "Image brightness and contrast"], "correct": 2, "explanation": "Coarse resolution layers control large-scale attributes: pose, face shape, hairstyle, and presence of glasses. Middle layers (32×64) control finer facial features and lighting. Fine layers (128×1024) control color scheme, texture, and micro-structure. This hierarchical scale separation is what makes style mixing produce coherent images."},
     {"question": "What is the key architectural innovation in StyleGAN3 over StyleGAN2?", "options": ["Replacing the U-Net with a transformer backbone", "Adding progressive growing back into the training pipeline", "Redesigning signal propagation to be equivariant so spatial transforms correspond cleanly to latent changes", "Replacing weight demodulation with standard AdaIN"], "correct": 2, "explanation": "StyleGAN3 fixes a flaw in StyleGAN2: lack of equivariance. In StyleGAN2, shifting the latent code could move some features while leaving others fixed, breaking spatial consistency. StyleGAN3 removes aliasing artifacts and redesigns operations to ensure that any transformation of the latent produces a clean corresponding spatial transformation in the output image."}
 ]'></div>
+

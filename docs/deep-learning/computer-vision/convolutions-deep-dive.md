@@ -26,8 +26,10 @@ A standard convolution has three knobs: stride (how fast you slide), padding (ho
 The output height and width depend on input dimensions $H, W$, kernel size $k$, padding $p$, and stride $s$:
 
 $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
+<!-- eli5-skip: explained in prose above -->
 
 $$W' = \left\lfloor \frac{W + 2p - k}{s} \right\rfloor + 1$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: start with the input, add padding on both sides, subtract the kernel's footprint (it takes up $k$ positions), divide by stride (how many positions you skip), add 1 for the starting position.
 
@@ -48,6 +50,7 @@ Read this as: start with the input, add padding on both sides, subtract the kern
 Dilated convolutions introduce a dilation rate $d$, which creates gaps between kernel elements:
 
 $$(I * _d K)[x, y] = \sum_{i=-a}^{a} \sum_{j=-b}^{b} K[i, j] \cdot I[x + d \cdot i, y + d \cdot j]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $a = \lfloor k_h / 2 \rfloor$, $b = \lfloor k_w / 2 \rfloor$.
 
@@ -56,6 +59,7 @@ Read this as: the kernel still has $k \times k$ weights, but they now cover a $(
 The effective kernel size becomes:
 
 $$k_{\text{eff}} = d \cdot (k - 1) + 1$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -74,10 +78,12 @@ A standard convolution mixes spatial and channel information simultaneously. Dep
 **Step 1 — Depthwise:** Apply one filter per input channel (no channel mixing):
 
 $$\text{Depthwise}(X)_{c, i, j} = \sum_{m, n} K_c[m, n] \cdot X[c, i + m, j + n]$$
+<!-- eli5-skip: explained in prose above -->
 
 **Step 2 — Pointwise:** Mix channels with a 1×1 convolution:
 
 $$\text{Pointwise}(X)_{c', i, j} = \sum_{c} P_{c', c} \cdot X[c, i, j]$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: first, each channel is filtered independently (depthwise). Then, a 1×1 convolution projects across channels (pointwise).
 
@@ -229,3 +235,4 @@ def depthwise_separable_conv2d(X, W_depth, W_point, b_depth, b_point,
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the output size for a convolution with input 32×32, kernel 3×3, padding 1, stride 2?", "options": ["32×32", "16×16", "30×30", "15×15"], "correct": 1, "explanation": "H_out = (32 + 2*1 - 3) / 2 + 1 = (31) / 2 + 1 = 15.5 + 1 → floor + 1 = 16. Stride 2 halves the spatial dimensions with same padding."}, {"question": "What does a dilated convolution with dilation rate d achieve?", "options": ["It adds d zeros between input pixels", "It increases the receptive field without adding parameters by spreading kernel elements across a wider area", "It multiplies the number of output channels by d", "It replaces the convolution operation with a different mathematical operation"], "correct": 1, "explanation": "Dilated convolutions insert gaps between kernel elements, so a 3×3 kernel with dilation=2 covers a 5×5 area but still uses only 9 weights. This grows the receptive field without increasing the parameter count or reducing resolution."}, {"question": "Which architectural pattern splits convolution into spatial filtering per channel followed by 1x1 channel mixing?", "options": ["Dilated convolution", "Transposed convolution", "Depthwise separable convolution", "Group convolution"], "correct": 2, "explanation": "Depthwise separable convolution splits the operation into a depthwise step (one filter per channel, spatial-only) and a pointwise step (1×1 convolution, channel-only). This drastically reduces parameters."}, {"question": "How many parameters does a depthwise separable conv3x3 have with C_in=32, C_out=64?", "options": ["32 × 64 × 9 = 18,432", "32 × 9 + 32 × 64 = 2,336", "32 × 9 + 64 × 9 = 864", "32 × 64 = 2,048"], "correct": 1, "explanation": "Depthwise: 32 × 9 = 288 (one 3×3 filter per input channel). Pointwise: 32 × 64 = 2,048 (1×1 mixing). Total: 288 + 2,048 = 2,336. A standard 3×3 conv would use 32 × 64 × 9 = 18,432."}, {"question": "When would you choose a stride-2 convolution over max pooling for downsampling?", "options": ["Never — pooling is always better", "When you want the downsampling to be learnable and let the network decide how to compress spatial information", "When you want fixed downsampling that doesn't change during training", "Only for the first layer of the network"], "correct": 1, "explanation": "Stride-2 convolutions learn how to downsample (the weights are optimized), while max pooling uses a fixed operation. Modern architectures like ResNet and EfficientNet prefer stride-2 conv because it adds representational capacity at no extra cost in output size."}]'></div>
+

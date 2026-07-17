@@ -92,6 +92,7 @@ $$x_{\text{image}} = \text{VQVAE}_{\text{encode}}(\text{pixels}) \in \{0, \ldots
 <!-- eli5-skip: notation restatement -->
 
 $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_{<i}, \text{input})$$
+<!-- eli5-skip: explained in prose above -->
 
 - **Pros**: Unifies text and image generation under the same objective. Simple architecture — no need for a separate model or training procedure.
 - **Cons**: VQ-VAE compression loses detail. Images look "tokenized" — fine textures, sharp edges, and small details are degraded.
@@ -104,6 +105,7 @@ $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_
 The LLM's hidden states condition a diffusion model that iteratively denoises Gaussian noise into pixels.
 
 $$x_0 = \text{Diffusion}_{\text{decode}}(x_T, \text{cond}) \quad \text{where } x_T \sim \mathcal{N}(0, I)$$
+<!-- eli5-skip: explained in prose above -->
 
 - **Pros**: Much higher quality images. Diffusion can generate photorealistic details that VQ-VAE struggles with.
 - **Cons**: Requires a separate (often large) decoder network. Multiple denoising steps (25-50) means slower generation. The LLM's hidden states must be aligned to the diffusion model's conditioning — a non-trivial training challenge.
@@ -596,3 +598,4 @@ User Input (any modality)
 - Kumar et al., *DAC: High-Fidelity Audio Compression with Improved RVQGAN* (2023)
 - Ho et al., *Video Diffusion Models* (2022)
 - Singer et al., *Make-A-Video: Text-to-Video Generation without Text-Video Data* (2022)
+

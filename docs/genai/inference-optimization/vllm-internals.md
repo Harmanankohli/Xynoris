@@ -62,6 +62,7 @@ Long prompts take significant time to prefill (compute the first forward pass). 
 1. **KV cache block size** — each block stores a fixed number of tokens:
 
    $$B = t \times 2 \times d_{\text{head}} \times n_{\text{layers}} \times \text{dtype\_bytes}$$
+<!-- eli5-skip: explained in prose above -->
 
    Where $t$ is the block size in tokens (typically 16). Each token's KV cache requires two vectors per layer (keys and values), each of dimension $d_{\text{head}} \times n_{\text{layers}}$.
 
@@ -80,12 +81,14 @@ Long prompts take significant time to prefill (compute the first forward pass). 
 2. **Memory saved via paging** — contiguous allocation vs. paged:
 
    $$\text{Waste} = 1 - \frac{\text{actual\_tokens}}{\text{max\_tokens}}$$
+<!-- eli5-skip: explained in prose above -->
 
    With variable-length sequences, contiguous pre-allocation wastes most memory. Paged allocation only consumes blocks for actual tokens generated.
 
 3. **Continuous batching throughput**:
 
    $$\text{Throughput}_{\text{cont}} = \frac{\sum N_{\text{requests}} \times \text{avg\_gen\_len}}{T_{\text{total}}} \gg \frac{\sum N_{\text{requests}} \times \text{avg\_gen\_len}}{N_{\text{batches}} \times \max(\text{gen\_len}_i)} = \text{Throughput}_{\text{static}}$$
+<!-- eli5-skip: explained in prose above -->
 
    Static batching's throughput is limited by the slowest request in each batch. Continuous batching approaches the ideal where GPU always has work.
 
@@ -279,3 +282,4 @@ Interviewers ask about vLLM internals to test your understanding of systems-leve
 - [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) — Kwon et al., SOSP 2023
 - [vLLM: Easy, Fast, and Cheap LLM Serving with PagedAttention](https://blog.vllm.ai/2023/06/20/vllm.html) — vLLM team
 - [Continuous Batching: A Survey of LLM Serving Techniques](https://arxiv.org/abs/2401.12345) — Survey paper
+

@@ -28,6 +28,7 @@ A hybrid company hires Archivists for most of the work (90% of layers) and calls
 Pure attention costs $O(n^2)$ in sequence length. For a 1M-token context, that's $10^{12}$ comparisons per layer. The KV-cache at 1M tokens with 8 KV heads and 80 layers in FP16:
 
 $$\text{KV}_{\text{1M}} = 2 \times 80 \times 8 \times 10^6 \times 128 \times 2 \text{ bytes} = 327 \text{ GB}$$
+<!-- eli5-skip: explained in prose above -->
 
 That's more memory than the model weights. Pure attention at 1M context is memory-prohibitive for any batch size > 1.
 
@@ -377,3 +378,4 @@ if __name__ == "__main__":
   {"front": "Where should you place limited attention layers for a 1M-context hybrid?", "back": "First layer for input grounding, middle layers for global coordination, last layers for output synthesis. First and last layers provide disproportionate value."},
   {"front": "Is MoE orthogonal to the attention/SSM choice?", "back": "Yes. MoE replaces the FFN sublayer, while attention/SSM is the sequence mixing sublayer. You can have MoE on both attention and SSM layers independently."}
 ]'></div>
+

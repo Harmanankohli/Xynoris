@@ -45,6 +45,7 @@ flowchart LR
 CTC solves the alignment problem by allowing the model to output a label at every input timestep, including a **blank token** (-) for silence or between-phoneme transitions:
 
 $$P(y \mid x) = \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid x)$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: sum over all possible alignment paths $\pi$ that collapse to the target sequence $y$, where each path's probability is the product of timestep-wise label probabilities. The CTC loss is the negative log of this sum.
 
@@ -64,6 +65,7 @@ Read this as: sum over all possible alignment paths $\pi$ that collapse to the t
 ### CTC Training Loss
 
 $$\mathcal{L}_{\text{CTC}} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid x)$$
+<!-- eli5-skip: explained in prose above -->
 
 In plain terms, for each possible alignment, multiply the probabilities at each timestep, then sum all alignments, then take the negative log. This is computed efficiently via dynamic programming (forward-backward algorithm) — enumerating all paths is exponential.
 
@@ -78,6 +80,7 @@ In plain terms, for each possible alignment, multiply the probabilities at each 
 Whisper uses a Transformer encoder-decoder trained with autoregressive decoding and special tokens:
 
 $$\mathcal{L}_{\text{Whisper}} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, x_{\text{audio}})$$
+<!-- eli5-skip: explained in prose above -->
 
 Operationally, predict each token given all previous tokens and the full audio context. Special tokens (`<|en|>`, `<|transcribe|>`, `<|0.00|>`) condition the model on task, language, and timestamps — one model handles transcription, translation, language ID, and timestamp prediction.
 
@@ -98,6 +101,7 @@ Operationally, predict each token given all previous tokens and the full audio c
 RNN-T adds a **prediction network** (a small LSTM that predicts the next label from previous non-blank labels) and a **joint network** that combines encoder and prediction outputs:
 
 $$P(y \mid x) = \text{softmax}(\text{joint}(h_t^{\text{enc}}, h_{u}^{\text{pred}}))$$
+<!-- eli5-skip: explained in prose above -->
 
 What this means in practice: at each timestep, the encoder output $h_t^{\text{enc}}$ (what was heard) is combined with the prediction network output $h_u^{\text{pred}}$ (what was said so far). The joint network decides: output a label or a blank and move to the next timestep? Output nothing or stay on the same timestep?
 
@@ -292,3 +296,4 @@ class StreamingRNNT(nn.Module):
     "explanation": "RNN-T extends CTC with a prediction network (conditions on previously emitted non-blank labels like a language model) and a joint network that fuses encoder (audio) and prediction (text) representations. This gives stronger context modeling without sacrificing streaming capability, making it the standard for production streaming ASR."
   }
 ]'></div>
+

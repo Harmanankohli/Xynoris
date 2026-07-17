@@ -40,6 +40,7 @@ The encoder reads the input sequence and produces a sequence of hidden states. T
 Each step updates the hidden state based on the current input and previous hidden state:
 
 $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to read one word at a time, updating a running summary. **x_t** is the current input word's embedding (a list of numbers representing the word). **h_{t-1}** is the previous summary. **W_{hh}** and **W_{xh}** are learned weight matrices that decide how much to keep from the old summary versus what the new word contributes. The **tanh** squishes the result between -1 and 1, keeping numbers from exploding. After reading all words, **h_T** (the last hidden state) is the final summary — but long sentences tend to push early words out of this summary.
@@ -49,8 +50,10 @@ $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
 Instead of compressing the entire input into one vector, attention lets the decoder access all encoder hidden states. At each decoding step, the decoder computes a context vector as a weighted sum of encoder states:
 
 $$c_t = \sum_{i=1}^{n} \alpha_{t,i} h_i$$
+<!-- eli5-skip: explained in prose above -->
 
 $$\alpha_{t,i} = \frac{\exp(e_{t,i})}{\sum_{k=1}^{n} \exp(e_{t,k})}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that the decoder gets to look back at the original sentence at each step, focusing on the most relevant words. **h_i** are the encoder's hidden states — one per input word. **e_{t,i}** is an attention score saying how relevant input word **i** is for generating output word **t**. The softmax turns these scores into **α_{t,i}**, a probability distribution over input positions. If α_{t,i} = 0.8 for position 3, the decoder is paying 80% of its attention to the third input word. The context vector **c_t** is the weighted mixture: mostly word 3, with traces of the others.
@@ -58,12 +61,14 @@ $$\alpha_{t,i} = \frac{\exp(e_{t,i})}{\sum_{k=1}^{n} \exp(e_{t,k})}$$
 where $e_{t,i} = \text{score}(s_{t-1}, h_i)$ is a compatibility function. The additive (Bahdanau) attention computes:
 
 $$e_{t,i} = v_a^\top \tanh(W_a s_{t-1} + U_a h_i)$$
+<!-- eli5-skip: explained in prose above -->
 
 ### Teacher Forcing
 
 During training, the decoder receives the ground-truth token as the next input instead of its own prediction. This stabilizes training and accelerates convergence:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \mathbf{x})$$
+<!-- eli5-skip: explained in prose above -->
 
 During inference, the model uses its own predictions (autoregressive decoding). Scheduled sampling gradually mixes teacher forcing with model predictions to bridge this gap.
 
@@ -72,10 +77,12 @@ During inference, the model uses its own predictions (autoregressive decoding). 
 Greedy decoding picks the highest-probability token at each step, which can lead to locally optimal but globally poor sequences. Beam search maintains $k$ (beam width) hypotheses at each step:
 
 $$S_t = \{(y_1^{(i)}, \dots, y_t^{(i)}) : i = 1, \dots, k\}$$
+<!-- eli5-skip: explained in prose above -->
 
 At each step, expand all $k$ hypotheses by considering the top $k$ next tokens, then keep the $k$ highest-scoring sequences overall. Score normalization by length prevents bias toward short sequences:
 
 $$\text{score}(\mathbf{y}) = \frac{1}{T^\alpha} \sum_{t=1}^{T} \log P(y_t | y_{<t}, \mathbf{x})$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is the length penalty (typically 0.6–1.0).
 
@@ -86,6 +93,7 @@ where $\alpha$ is the length penalty (typically 0.6–1.0).
 The model is trained to maximize the log-likelihood of the target sequence given the source:
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{j=1}^{N} \sum_{t=1}^{T_j} \log P(y_t^{(j)} | y_{<t}^{(j)}, \mathbf{x}^{(j)})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to average the negative log-probability of each correct output token across all examples and all positions. For each example **j**, the model predicts a probability for each possible next token at each time step **t**. The loss penalizes the model based on how much probability it assigned to the actual correct token — if it was confident (near 1.0), the log is near 0 and the loss is small; if it was confident in the wrong token (probability near 0 for the correct one), the loss is huge. Summing over all time steps and averaging over all examples gives the total training objective.
@@ -251,3 +259,4 @@ def beam_search_decode(model, src, max_len, beam_width=3, alpha=0.7):
   {"front": "Why do we need length normalization in beam search?", "back": "Without it, shorter sequences are favored because they accumulate fewer negative log-probability scores."},
   {"front": "What is Bahdanau (additive) attention?", "back": "An attention mechanism that computes scores using a feed-forward network: e_{t,i} = v_a^T tanh(W_a s_{t-1} + U_a h_i)."}
 ]'></div>
+

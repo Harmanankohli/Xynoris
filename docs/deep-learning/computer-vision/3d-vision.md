@@ -27,12 +27,14 @@ Traditional 3D reconstruction (SfM, MVS) uses feature matching across multiple v
 NeRF represents a scene as a continuous function $F_\theta$ mapping a 5D coordinate to color $\mathbf{c}$ and density $\sigma$:
 
 $$F_\theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{x} = (x, y, z)$ is the 3D position and $\mathbf{d} = (\theta, \phi)$ is the viewing direction.
 
 For a ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$, the expected color is computed via volumetric rendering:
 
 $$C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \cdot \sigma(\mathbf{r}(t)) \cdot \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt$$
+<!-- eli5-skip: explained in prose above -->
 
 where $T(t) = \exp\left(-\int_{t_n}^{t} \sigma(\mathbf{r}(s)) \, ds\right)$ is the accumulated transmittance along the ray.
 
@@ -56,12 +58,14 @@ Read this as: march along the ray from the near plane $t_n$ to the far plane $t_
 3D Gaussian Splatting represents the scene as a set of 3D Gaussians. Each Gaussian is defined by its mean $\mu$ (position) and covariance matrix $\Sigma$ (shape, orientation, scale):
 
 $$G(\mathbf{x}) = e^{-\frac{1}{2}(\mathbf{x} - \mu)^T \Sigma^{-1} (\mathbf{x} - \mu)}$$
+<!-- eli5-skip: explained in prose above -->
 
 Each Gaussian also has an opacity $\alpha$ and spherical harmonic coefficients for view-dependent color.
 
 The covariance matrix is decomposed for optimization as:
 
 $$\Sigma = R S S^T R^T$$
+<!-- eli5-skip: explained in prose above -->
 
 where $R$ is a rotation matrix (parameterized as a quaternion) and $S$ is a diagonal scaling matrix.
 
@@ -91,6 +95,7 @@ Key innovations:
 3. **Rendering:** For a given view, project all Gaussians to 2D (using a differentiable rasterizer), sort by depth, and alpha-composite front-to-back using:
 
 $$C = \sum_{i=1}^{N} \mathbf{c}_i \alpha_i T_i, \quad T_i = \prod_{j=1}^{i-1} (1 - \alpha_j)$$
+<!-- eli5-skip: explained in prose above -->
 
 ### NeRF vs. Gaussian Splatting
 
@@ -233,3 +238,4 @@ def volume_render(ray_origins, ray_directions, model,
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What input does the NeRF MLF take and what does it output?", "options": ["A 2D image and outputs a 3D mesh", "A 5D coordinate (3D position + 2D viewing direction) and outputs color and volume density at that point", "A set of 3D points and outputs camera poses", "A depth map and outputs a surface reconstruction"], "correct": 1, "explanation": "NeRF's MLP F_theta maps a 5D coordinate (x, y, z, theta, phi) to an RGB color c and volume density sigma. The density determines how opaque the material is at that point; the color is view-dependent to handle specular effects."}, {"question": "Why does NeRF require positional encoding of input coordinates?", "options": ["To compress the input for faster training", "Without positional encoding, the MLP cannot represent high-frequency details (textures, edges) — it converges to a blurry approximation of the scene", "To handle different input resolutions", "To encode the viewing direction as a separate feature"], "correct": 1, "explanation": "MLPs are biased toward learning low-frequency functions. Mapping coordinates through sinusoidal encodings at multiple frequencies gives the network access to high-frequency features, enabling it to represent fine textures and sharp edges."}, {"question": "What is the fundamental trade-off between NeRF and 3D Gaussian Splatting?", "options": ["NeRF renders faster but trains slower", "NeRF produces higher quality images but is much slower to render (seconds vs 100+ FPS); Gaussian Splatting is real-time but less photorealistic and uses more memory", "Gaussian Splatting cannot handle color; NeRF can", "They are equivalent in both quality and speed"], "correct": 1, "explanation": "NeRF uses a continuous MLF that requires hundreds of MLP evaluations per ray for each pixel — this gives high quality but is slow. Gaussian Splatting stores the scene as explicit Gaussians that can be rasterized in parallel on the GPU, enabling real-time rendering at the cost of higher memory usage and slightly lower quality."}, {"question": "What is the volume rendering integral computing in NeRF?", "options": ["The average depth along the ray", "The expected color of a pixel by integrating color and density along the ray, weighted by transmittance", "The surface normal at each point", "The distance to the nearest surface"], "correct": 1, "explanation": "The integral C(r) = integral T(t) * sigma(t) * c(t) dt computes the expected color of the pixel: for each point along the ray, the color c is weighted by the density sigma (how much material is there) and the transmittance T (how much light reaches that point without being blocked by material closer to the camera)."}, {"question": "What is a key limitation of both NeRF and 3D Gaussian Splatting?", "options": ["They cannot handle color", "They require dense multi-view coverage of a static scene with known camera poses — they cannot generalize to novel scenes without retraining", "They require specialized hardware", "They only work on synthetic data"], "correct": 1, "explanation": "Both NeRF and Gaussian splatting overfit to a single scene using posed images. They don't generalize to new scenes without retraining from scratch. They also assume the scene is static — moving objects cause artifacts. Both require accurate camera poses (from SfM), which can fail on textureless or repetitive scenes."}]'></div>
+

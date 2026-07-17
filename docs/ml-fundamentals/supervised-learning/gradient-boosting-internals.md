@@ -53,14 +53,17 @@ graph TD
 All gradient boosting methods minimize a regularized objective:
 
 $$\mathcal{L} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i) + \sum_{k=1}^{K} \Omega(f_k)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\ell$ is the loss function, $f_k$ is the $k$-th tree, and $\Omega$ is a regularization term. At each round $t$, we add a tree $f_t$ that minimizes:
 
 $$\mathcal{L}^{(t)} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i^{(t-1)} + f_t(x_i)) + \Omega(f_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 Using second-order Taylor expansion around the current prediction:
 
 $$\mathcal{L}^{(t)} \approx \sum_{i=1}^{n} [g_i f_t(x_i) + \frac{1}{2} h_i f_t(x_i)^2] + \Omega(f_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $g_i = \partial_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$ and $h_i = \partial^2_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$.
 
@@ -74,10 +77,12 @@ XGBoost's key innovations:
 **Regularized objective:**
 
 $$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2$$
+<!-- eli5-skip: explained in prose above -->
 
 where $T$ is the number of leaves and $w_j$ are leaf weights. The optimal leaf weight is:
 
 $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Split finding — exact vs. approximate:**
 
@@ -115,6 +120,7 @@ CatBoost's key innovations:
 **Target statistics for categoricals:** Instead of one-hot encoding, CatBoost computes a target statistic for each categorical value:
 
 $$\hat{x}_k^i = \frac{\sum_{j=1}^{n} [x_j^k = x_i^k] \cdot y_j + a \cdot p}{\sum_{j=1}^{n} [x_j^k = x_i^k] + a}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $p$ is the prior and $a$ is a smoothing parameter. The ordered version uses only examples before $i$ in a random permutation.
 
@@ -158,23 +164,29 @@ where $p$ is the prior and $a$ is a smoothing parameter. The ordered version use
 
     **Regularized objective:**
     $$\mathcal{L} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i) + \sum_{k=1}^{K} \Omega(f_k)$$
+<!-- eli5-skip: explained in prose above -->
 
     **Additive training at round $t$:**
     $$\mathcal{L}^{(t)} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i^{(t-1)} + f_t(x_i)) + \Omega(f_t)$$
+<!-- eli5-skip: explained in prose above -->
 
     **Second-order Taylor approximation:**
     $$\mathcal{L}^{(t)} \approx \sum_{i=1}^{n} [g_i f_t(x_i) + \frac{1}{2} h_i f_t(x_i)^2] + \Omega(f_t)$$
+<!-- eli5-skip: explained in prose above -->
 
     where $g_i = \partial_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$ and $h_i = \partial^2_{\hat{y}^{(t-1)}} \ell(y_i, \hat{y}^{(t-1)})$.
 
     **Tree regularization:**
     $$\Omega(f_t) = \gamma T + \frac{1}{2}\lambda \sum_{j=1}^{T} w_j^2$$
+<!-- eli5-skip: explained in prose above -->
 
     **Optimal leaf weight:**
     $$w_j^* = -\frac{\sum_{i \in I_j} g_i}{\sum_{i \in I_j} h_i + \lambda}$$
+<!-- eli5-skip: explained in prose above -->
 
     **CatBoost target statistic:**
     $$\hat{x}_k^i = \frac{\sum_{j=1}^{n} [x_j^k = x_i^k] \cdot y_j + a \cdot p}{\sum_{j=1}^{n} [x_j^k = x_i^k] + a}$$
+<!-- eli5-skip: explained in prose above -->
 
 === "Code"
 
@@ -356,3 +368,4 @@ where $p$ is the prior and $a$ is a smoothing parameter. The ordered version use
   {"front": "What is Exclusive Feature Bundling (EFB) in LightGBM?", "back": "It bundles mutually exclusive sparse features such as one-hot encoded categories into a single feature, reducing effective dimensionality."},
   {"front": "In what scenarios should you NOT use gradient boosting?", "back": "For high-dimensional sparse text, images or audio data, sequential data with long-range dependencies, tiny datasets under 100 rows, or when well-calibrated probabilities are critical."}
 ]'></div>
+

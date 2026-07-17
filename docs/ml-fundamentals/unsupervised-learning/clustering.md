@@ -100,6 +100,7 @@ graph TD
     K-Means minimizes the sum of squared distances from each point to its assigned centroid:
 
     $$J = \sum_{i=1}^{k} \sum_{x \in C_i} \| x - \mu_i \|^2$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **J** is the total squared distance from every point to its nearest centroid **μᵢ**. Each of the **k** clusters contributes its own subtotal over its assigned points **C_i**, and K-Means keeps swapping points between clusters and re-centering each **μᵢ** until no swap reduces **J** further. Squaring the distance means one outlier far from its centroid costs disproportionately more — a single stray point can drag a centroid off center.
@@ -114,6 +115,7 @@ graph TD
     The silhouette score measures how similar a point is to its own cluster versus the nearest other cluster:
 
     $$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **s(i)** rates whether point **i** was placed in the right cluster. **a(i)** is its average distance to its own cluster-mates — small means it fits tightly. **b(i)** is its average distance to the nearest rival cluster — large means it's safely away from the neighbors. The score divides their difference by the larger of the two, keeping the result in **[−1, 1]**: near **+1** means well-assigned, near **0** means on the boundary, near **−1** means it belongs to the neighboring cluster instead.
@@ -127,6 +129,7 @@ graph TD
     A point $p$ is a **core point** if:
 
     $$|N_\epsilon(p)| \geq \text{minPts}$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **|N_ε(p)|** is a headcount: how many data points **q** sit within radius **ε** of point **p**. If that count reaches **minPts**, then **p** is a core point — it lives in a dense region. Sparse fringes where fewer than **minPts** neighbors exist produce border or noise points instead. Clusters form by connecting core points whose ε-neighborhoods overlap, naturally carving out dense blobs of any shape.
@@ -138,6 +141,7 @@ graph TD
     The merge cost of combining clusters $A$ and $B$ is:
 
     $$\Delta(A, B) = \frac{|A| \cdot |B|}{|A| + |B|} \| \mu_A - \mu_B \|^2$$
+<!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **Δ(A, B)** measures the 'cost' of merging clusters **A** and **B** — the increase in total within-cluster variance. The squared distance between centroids **‖μ_A − μ_B‖²** is how far apart the clusters are; the weight **|A|·|B|/(|A|+|B|)** scales it by how large they are. Agglomerative clustering always picks the pair with the smallest **Δ**, merging the two cheapest neighbors first and building up the dendrogram from there.
@@ -319,8 +323,11 @@ graph TD
     
     Point (2.1, 3.5):
     $$d(\mu_1) = \sqrt{(2.1-2.0)^2 + (3.5-3.0)^2} = 0.51$$
+<!-- eli5-skip: explained in prose above -->
     $$d(\mu_2) = \sqrt{(2.1-8.0)^2 + (3.5-7.0)^2} = 7.11$$
+<!-- eli5-skip: explained in prose above -->
     $$d(\mu_3) = \sqrt{(2.1-5.0)^2 + (3.5-5.0)^2} = 3.29$$
+<!-- eli5-skip: explained in prose above -->
     → Assigned to cluster 1.
     
     After full assignment: cluster 1 has 35 points, cluster 2 has 38 points, cluster 3 has 27 points.
@@ -331,8 +338,11 @@ graph TD
     New centroid = mean of assigned points:
     
     $$\mu_1^{(new)} = \frac{1}{35}\sum_{i \in C_1} \mathbf{x}^{(i)} = (2.3, 3.2)$$
+<!-- eli5-skip: explained in prose above -->
     $$\mu_2^{(new)} = \frac{1}{38}\sum_{i \in C_2} \mathbf{x}^{(i)} = (7.8, 7.5)$$
+<!-- eli5-skip: explained in prose above -->
     $$\mu_3^{(new)} = \frac{1}{27}\sum_{i \in C_3} \mathbf{x}^{(i)} = (4.8, 4.9)$$
+<!-- eli5-skip: explained in prose above -->
     
     Centroids shifted by: $\Delta\mu_1 = 0.36$, $\Delta\mu_2 = 0.54$, $\Delta\mu_3 = 0.22$.
 
@@ -380,8 +390,11 @@ graph TD
     
     Point (2.1, 3.5):
     $$d(\mu_1) = \sqrt{(2.1-2.0)^2 + (3.5-3.0)^2} = 0.51$$
+<!-- eli5-skip: explained in prose above -->
     $$d(\mu_2) = \sqrt{(2.1-8.0)^2 + (3.5-7.0)^2} = 7.11$$
+<!-- eli5-skip: explained in prose above -->
     $$d(\mu_3) = \sqrt{(2.1-5.0)^2 + (3.5-5.0)^2} = 3.29$$
+<!-- eli5-skip: explained in prose above -->
     → Assigned to cluster 1.
     
     After full assignment: cluster 1 has 35 points, cluster 2 has 38 points, cluster 3 has 27 points.
@@ -392,8 +405,11 @@ graph TD
     New centroid = mean of assigned points:
     
     $$\mu_1^{(new)} = \frac{1}{35}\sum_{i \in C_1} \mathbf{x}^{(i)} = (2.3, 3.2)$$
+<!-- eli5-skip: explained in prose above -->
     $$\mu_2^{(new)} = \frac{1}{38}\sum_{i \in C_2} \mathbf{x}^{(i)} = (7.8, 7.5)$$
+<!-- eli5-skip: explained in prose above -->
     $$\mu_3^{(new)} = \frac{1}{27}\sum_{i \in C_3} \mathbf{x}^{(i)} = (4.8, 4.9)$$
+<!-- eli5-skip: explained in prose above -->
     
     Centroids shifted by: $\Delta\mu_1 = 0.36$, $\Delta\mu_2 = 0.54$, $\Delta\mu_3 = 0.22$.
 
@@ -438,3 +454,4 @@ graph TD
   {"front": "Why must you scale features before clustering?", "back": "K-Means and DBSCAN both use Euclidean distance. Features with larger ranges dominate the distance calculation, making standardization essential."},
   {"front": "What is the curse of dimensionality in clustering?", "back": "In high dimensions, all pairwise distances converge to similar values, making distance-based clustering methods unreliable without dimensionality reduction."}
 ]'></div>
+

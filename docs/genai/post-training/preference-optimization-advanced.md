@@ -38,6 +38,7 @@ Imagine training a dog with two approaches:
 Direct Preference Optimization eliminates the reward model by deriving a closed-form mapping from preference pairs to policy updates:
 
 $$\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)} \right) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $y_w$ is the chosen (preferred) response, $y_l$ is the rejected response, $\pi_{\text{ref}}$ is the frozen reference policy, and $\beta$ controls the deviation from the reference.
 
@@ -97,6 +98,7 @@ and $\text{odds}(y|x) = \frac{P(y|x)}{1 - P(y|x)}$.
 **SimPO fix**: Replace the reference model's log-probability with the response's average log-probability as a length-normalized baseline:
 
 $$\mathcal{L}_{\text{SimPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( \frac{\beta}{|y_w|} \log \pi_\theta(y_w|x) - \frac{\beta}{|y_l|} \log \pi_\theta(y_l|x) - \gamma \right) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\gamma$ is a target margin and the log-probs are normalized by response length.
 
@@ -298,3 +300,4 @@ def compute_avg_log_probs(
 ??? question "5. When should you choose RLVR over DPO-family methods?"
     When the task has objectively verifiable outcomes (math, code, logic). Binary verifiable rewards are impossible to hack, require no preference data, and provide a cleaner training signal. DPO-family is better for subjective alignment (helpfulness, style) where preferences are the natural data format.
 <div class="flashcard-deck" data-deck-id="preference-optimization-advanced" data-cards='[{"front": "What problem does IPO fix in DPO?", "back": "DPO can overfit to the reference model when the policy drifts far from it. IPO replaces the logistic loss with a squared loss and fixed target margin, preventing infinite preference margin pushing."}, {"front": "When would you use KTO instead of DPO?", "back": "When you have unpaired binary feedback like thumbs-up or thumbs-down rather than paired comparisons. KTO is suitable for online learning from user feedback where collecting explicit pairs is impractical."}, {"front": "What is reward model overoptimization and how do you prevent it?", "back": "The policy exploits RM weaknesses, producing high-scoring but bad responses. Prevent it with KL penalty, RM ensemble, length penalty, and regular RM retraining on current policy outputs."}, {"front": "Why does on-policy DPO outperform off-policy DPO?", "back": "Off-policy DPO uses preference data from a different model, causing distribution shift. On-policy DPO generates preference data from the current policy, keeping training data aligned with the actual output distribution."}, {"front": "When should you choose RLVR over DPO-family methods?", "back": "When tasks have objectively verifiable outcomes in math, code, or logic. Binary verifiable rewards are impossible to hack and require no preference data. DPO-family is better for subjective alignment."}, {"front": "What is the key advantage of SimPO over DPO?", "back": "SimPO eliminates the reference model entirely, saving memory. It uses length-normalized log-probabilities and a target margin instead, making it simpler and more memory-efficient than DPO."}, {"front": "What distinguishes ORPO from other preference optimization methods?", "back": "ORPO combines SFT and preference optimization in a single loss, eliminating the two-stage pipeline. No reference model is needed. Best when SFT data quality is already good."}]'></div>
+

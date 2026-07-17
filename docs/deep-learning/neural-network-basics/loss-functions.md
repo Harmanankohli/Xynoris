@@ -29,6 +29,7 @@ A loss function is your model's report card. The model doesn't know if it's doin
 **Mean Squared Error (MSE):**
 
 $$\mathcal{L}_{\text{MSE}} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **ŷ_i** is the model's prediction for the i-th example, **y_i** is the true value, and **(y_i − ŷ_i)** is the error — how far off you were. Squaring it means a miss of 3 hurts 9× more than a miss of 1, not 3× — large errors are punished much harder than small ones. **n** is the number of examples, and dividing by **n** gives the average squared error across the whole dataset. The squared term is also why MSE is sensitive to outliers: one prediction that's wildly wrong can dominate the entire loss.
@@ -38,6 +39,7 @@ The workhorse of regression. Penalizes large errors quadratically. Sensitive to 
 **Mean Absolute Error (MAE / L1 Loss):**
 
 $$\mathcal{L}_{\text{MAE}} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Same variables as MSE: **y_i** is the true value, **ŷ_i** is the prediction. The difference is the absolute value |y_i − ŷ_i| — a miss of 3 hurts exactly 3× more than a miss of 1 (linear, not quadratic). This makes MAE much less bothered by outliers: one huge error doesn't balloon the whole loss. The tradeoff is the gradient is always ±1 regardless of error size, so the optimizer doesn't naturally slow down as it gets close to the answer.
@@ -47,6 +49,7 @@ More robust to outliers than MSE because it penalizes linearly. The gradient is 
 **Huber Loss:**
 
 $$\mathcal{L}_{\text{Huber}} = \begin{cases} \frac{1}{2}(y_i - \hat{y}_i)^2 & \text{if } |y_i - \hat{y}_i| \leq \delta \\ \delta|y_i - \hat{y}_i| - \frac{1}{2}\delta^2 & \text{otherwise} \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **δ** (delta) is a threshold you choose — the boundary between "small error" and "large error." When the error **|y_i − ŷ_i|** is smaller than **δ**, Huber acts like MSE (quadratic — smooth gradients near zero). When the error exceeds **δ**, it switches to MAE-like behavior (linear — outlier-robust). The **½δ²** term in the second case is just a constant to keep the two pieces joined smoothly at **δ**. Think of **δ** as saying "I care about precision below this level but I won't let big outliers dominate."
@@ -60,6 +63,7 @@ Best of both worlds: quadratic near zero (smooth gradients), linear for large er
 **Binary Cross-Entropy (BCE):**
 
 $$\mathcal{L}_{\text{BCE}} = -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log(\hat{y}_i) + (1-y_i)\log(1-\hat{y}_i)\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **y_i** is the true label (0 or 1). **ŷ_i** is the predicted probability (between 0 and 1 from sigmoid). When **y_i = 1**, only the first term matters: **−log(ŷ_i)**. If your prediction **ŷ_i** is close to 1 (correct), log is close to 0 — small penalty. If **ŷ_i** is close to 0 (wrong), −log(ŷ_i) is huge — large penalty. When **y_i = 0**, only the second term **−log(1 − ŷ_i)** matters, working the same way in reverse. The negative sign flips log (which goes from −∞ to 0) into a positive loss. The **1/n** averages over the **n** examples.
@@ -69,6 +73,7 @@ For binary classification with sigmoid output $\hat{y}_i \in (0,1)$. Heavily pen
 **Categorical Cross-Entropy:**
 
 $$\mathcal{L}_{\text{CE}} = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} y_{ik} \log(\hat{y}_{ik})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **K** is the number of classes. **y_{ik}** is 1 if example **i** belongs to class **k**, and 0 otherwise (one-hot label). **ŷ_{ik}** is the model's predicted probability for that class (from softmax). Since **y_{ik} = 0** for all wrong classes, the inner sum collapses to just **−log(ŷ_{i,c})** where **c** is the correct class. This single term measures how confident you were about the right answer: if **ŷ_{i,c} = 0.99**, loss ≈ 0.01; if **ŷ_{i,c} = 0.01**, loss ≈ 4.6 — being confidently wrong is punished exponentially.
@@ -78,6 +83,7 @@ For multi-class classification with softmax output. With one-hot labels, this si
 **Focal Loss:**
 
 $$\mathcal{L}_{\text{focal}} = -\frac{1}{n}\sum_{i=1}^{n} \alpha_t (1-p_t)^\gamma \log(p_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **p_t** is the model's predicted probability for the correct class. **−log(p_t)** is the standard cross-entropy. The key addition is **(1 − p_t)^γ** — a modulating factor. When **p_t** is high (easy example, model already confident), **(1 − p_t)^γ** is small, so the loss contribution is down-weighted. When **p_t** is low (hard example, model struggling), **(1 − p_t)^γ** is large, so the loss is up-weighted. **γ** (gamma) controls the strength of this focusing — **γ = 0** recovers standard cross-entropy, **γ = 2** is the common default. **α_t** is a class-weight to handle class imbalance separately.
@@ -93,6 +99,7 @@ where $p_t$ is the predicted probability for the true class. Down-weights easy e
 The triplet loss pulls an anchor closer to a positive example while pushing it away from a negative example.
 
 $$\mathcal{L}_{\text{triplet}} = \max\left(0, \|f(a) - f(p)\|^2 - \|f(a) - f(n)\|^2 + \alpha\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **f(a)**, **f(p)**, and **f(n)** are the neural network's embeddings (vector representations) of the anchor, positive, and negative examples. **‖f(a) − f(p)‖²** is the squared distance between anchor and positive (should be small — same class). **‖f(a) − f(n)‖²** is the squared distance between anchor and negative (should be large — different class). **α** (alpha) is the margin — how much farther the negative must be than the positive. The **max(0, ...)** means the loss is zero when you've already satisfied the constraint; it only fires when the negative is too close.
@@ -104,6 +111,7 @@ This forces the anchor $a$ to be closer to the positive $p$ than to the negative
 **Contrastive Loss:**
 
 $$\mathcal{L}_{\text{contrastive}} = y \cdot d^2 + (1-y) \cdot \max(0, m - d)^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **d = ‖f(x₁) − f(x₂)‖** is the distance between the two embeddings. **y = 1** means the pair is similar (same class); **y = 0** means dissimilar. When **y = 1**: loss = **d²** — pull them together. When **y = 0**: loss = **max(0, m − d)²** — push them apart by at least margin **m**. If they're already farther than **m** apart, the loss is 0 (constraint satisfied). **m** is the minimum distance you want between dissimilar pairs; setting it too small means the model doesn't bother separating classes well.
@@ -115,6 +123,7 @@ where $d = \|f(x_1) - f(x_2)\|$ and $m$ is a margin. Pulls similar pairs togethe
 KL divergence measures the information lost when using $Q$ to approximate $P$.
 
 $$D_{\text{KL}}(P \| Q) = \sum_{k} P(k) \log \frac{P(k)}{Q(k)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **P** is the true distribution (e.g., the correct probability over outputs), **Q** is the model's approximation. For each outcome **k**, **P(k)** is the true probability and **Q(k)** is the predicted probability. **log(P(k)/Q(k))** measures how much more surprised you'd be using Q instead of P — negative when Q overestimates P, positive when Q underestimates. Weighting by **P(k)** focuses the score on outcomes that actually happen. KL divergence is zero only when P = Q exactly, and is never negative. The order matters: **D_KL(P‖Q) ≠ D_KL(Q‖P)** — "how different is Q from P" is not the same question as "how different is P from Q."
@@ -267,3 +276,4 @@ Measures how distribution $Q$ diverges from $P$. Used in knowledge distillation,
   {"front": "What is the relationship between cross-entropy and KL divergence?", "back": "Cross-entropy H(P,Q) = H(P) + D_KL(P||Q). When minimizing cross-entropy with fixed true labels P, it is equivalent to minimizing KL divergence. KL is used when both distributions are learned."},
   {"front": "Why must predicted probabilities be clipped before computing log loss?", "back": "Without clipping, probabilities of exactly 0 or 1 produce log(0) which is negative infinity, creating NaN gradients. Clipping to a small epsilon range prevents numerical instability."}
 ]'></div>
+

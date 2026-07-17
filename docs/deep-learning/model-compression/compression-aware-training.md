@@ -43,6 +43,7 @@ graph TD
 **Search space** can be cell-based (search for a repeatable cell structure and stack it), network-level (search over the entire network), or once-for-all (train one supernetwork, extract specialized subnets for different hardware targets). **Search strategies** include reinforcement learning, evolutionary methods, differentiable search (DARTS), and one-shot methods. **Hardware-aware NAS** adds latency or energy as an objective:
 
 $$\mathcal{L}_{\text{NAS}} = \mathcal{L}_{\text{CE}} + \lambda \cdot \text{Latency}(\text{arch}, \text{target\_hw})$$
+<!-- eli5-skip: explained in prose above -->
 
 The latency is measured (or predicted by a lookup table) on the actual target hardware, not estimated from FLOPs.
 

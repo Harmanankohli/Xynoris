@@ -27,6 +27,7 @@ For data that isn't linearly separable (like a circle of red points inside a rin
 For linearly separable data, the SVM finds the hyperplane $\mathbf{w}^T\mathbf{x} + b = 0$ that maximizes the margin. The primal form maximizes the margin subject to all points being correctly classified:
 
 $$\max_{\mathbf{w}, b} \frac{2}{\|\mathbf{w}\|} \quad \text{subject to} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 \;\forall\, i$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The street width is **2/‖w‖** — keeping ‖w‖ small makes the street wide. The constraint **y^(i)(w^T x^(i) + b) ≥ 1** forces every point to sit on the correct side by at least one unit: label **y^(i) = +1** points satisfy **w^T x^(i) + b ≥ 1**, and **y^(i) = −1** points satisfy **w^T x^(i) + b ≤ −1**. No point can be inside the street — it's the widest possible gap with no violations.
@@ -34,6 +35,7 @@ $$\max_{\mathbf{w}, b} \frac{2}{\|\mathbf{w}\|} \quad \text{subject to} \quad y^
 Equivalently, minimize the inverse margin:
 
 $$\min_{\mathbf{w}, b} \frac{1}{2}\|\mathbf{w}\|^2 \quad \text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1$$
+<!-- eli5-skip: explained in prose above -->
 
 This is the hard margin formulation — it only works when the data is perfectly separable.
 
@@ -42,6 +44,7 @@ This is the hard margin formulation — it only works when the data is perfectly
 Real data is rarely perfectly separable. The soft margin formulation introduces slack variables $\xi_i$ for each misclassified point:
 
 $$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{m}\xi_i$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The objective **½‖w‖² + C Σ ξᵢ** balances two goals: keep the margin wide (small ‖w‖) and keep violations small (small **ξᵢ**). Each slack variable **ξᵢ ≥ 0** is the amount by which point **i** violates the margin — zero if it's safely on the right side, positive if it's inside or past the boundary. **C** is the price of violations: large **C** means violations are expensive (narrow, precise street); small **C** tolerates more violations for a wider, more generalizable margin.
@@ -49,6 +52,7 @@ $$\min_{\mathbf{w}, b, \boldsymbol{\xi}} \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=
 subject to the relaxed constraints, where $C$ controls the tradeoff between margin width and violations:
 
 $$\text{s.t.} \quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)} + b) \geq 1 - \xi_i, \quad \xi_i \geq 0$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\xi_i$ are slack variables (margin violations) and $C$ controls the tradeoff:
 - **Large $C$:** narrow margin, fewer violations (risk of overfitting)
@@ -59,6 +63,7 @@ where $\xi_i$ are slack variables (margin violations) and $C$ controls the trade
 When data isn't linearly separable, SVMs map $\mathbf{x} \to \phi(\mathbf{x})$ into a higher-dimensional space. Computing $\phi(\mathbf{x})$ explicitly can be expensive, but the kernel function computes dot products in the transformed space directly:
 
 $$K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i)^T \phi(\mathbf{x}_j)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The kernel **K(xᵢ, xⱼ)** computes the dot product between points **xᵢ** and **xⱼ** after they've been mapped into a high-dimensional space **ϕ(·)** — without ever computing **ϕ** explicitly. The SVM only ever needs dot products, not the actual coordinates. So a single function call gives you the expressive power of a very complex (even infinite-dimensional) feature map at the cost of evaluating **K** once per pair.
@@ -77,6 +82,7 @@ Common kernels:
 The SVM optimization is typically solved in its dual form:
 
 $$\max_{\boldsymbol{\alpha}} \sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i \alpha_j y_i y_j K(\mathbf{x}_i, \mathbf{x}_j)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The dual flips the problem: instead of finding the weight vector **w**, you find dual variables **αᵢ** — one per training point. Most **αᵢ** will be exactly zero; only the points on the margin (support vectors) end up with **αᵢ > 0**. The constraint **Σ αᵢ yᵢ = 0** keeps the classes balanced, and **0 ≤ αᵢ ≤ C** limits each support vector's influence. This is where the kernel **K(xᵢ, xⱼ)** plugs in naturally — every term uses kernel evaluations, not raw coordinates.
@@ -84,6 +90,7 @@ $$\max_{\boldsymbol{\alpha}} \sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}\alph
 subject to box constraints and a linear equality constraint on the dual variables:
 
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \quad \sum_i \alpha_i y_i = 0$$
+<!-- eli5-skip: explained in prose above -->
 
 Only support vectors have $\alpha_i > 0$, making predictions sparse.
 
@@ -353,6 +360,7 @@ graph TD
     Data is no longer perfectly separable. Use soft margin with $C = 10$:
     
     $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
+<!-- eli5-skip: explained in prose above -->
     
     Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$
     - Margin shrinks to $2 / 1.80 = 1.11$
@@ -411,6 +419,7 @@ graph TD
     Data is no longer perfectly separable. Use soft margin with $C = 10$:
     
     $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{17} \xi_i$$
+<!-- eli5-skip: explained in prose above -->
     
     Result: $\mathbf{w} = [1.0, -1.5]$, $b = -0.4$, $\xi_{\text{noise}} = 0.3$ and $0.5$
     - Margin shrinks to $2 / 1.80 = 1.11$
@@ -443,3 +452,4 @@ graph TD
   {"front": "When would you choose a linear kernel over RBF for an SVM?", "back": "Use linear for high-dimensional data such as text with TF-IDF when linear separability is suspected. Use RBF for lower-dimensional data with complex boundaries."},
   {"front": "What is the computational complexity of SVM training?", "back": "Standard SMO is O(m^2) to O(m^3), making SVMs unsuitable for datasets with more than about 100,000 samples. Use LinearSVC for large-scale problems."}
 ]'></div>
+

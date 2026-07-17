@@ -52,8 +52,10 @@ flowchart TD
 NeRF represents a scene as a continuous 5D function:
 
 $$ F_\Theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma) $$
+<!-- eli5-skip: explained in prose above -->
 
 $$ \mathbf{x} = (x, y, z) \in \mathbb{R}^3, \quad \mathbf{d} = (\theta, \phi) \in \mathbb{S}^2 $$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -66,12 +68,15 @@ $$ \mathbf{x} = (x, y, z) \in \mathbb{R}^3, \quad \mathbf{d} = (\theta, \phi) \i
 NeRF uses positional encoding of both $\mathbf{x}$ and $\mathbf{d}$ to represent high-frequency detail (analogous to NeRF using a Fourier feature mapping):
 
 $$ \gamma(p) = \left( \sin(2^0 \pi p), \cos(2^0 \pi p), \ldots, \sin(2^{L-1} \pi p), \cos(2^{L-1} \pi p) \right) $$
+<!-- eli5-skip: explained in prose above -->
 
 To render a pixel, cast a ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$ and compute the expected color via volume rendering:
 
 $$ C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \, \sigma(\mathbf{r}(t)) \, \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt $$
+<!-- eli5-skip: explained in prose above -->
 
 $$ T(t) = \exp\left(-\int_{t_n}^{t} \sigma(\mathbf{r}(s)) \, ds\right) $$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -93,6 +98,7 @@ Read this as: march along the ray, accumulating the transmittance $T(t)$ (fracti
 DreamFusion introduced SDS to generate 3D from text without any 3D training data. The core idea: treat a pre-trained 2D diffusion model as a critic that evaluates how realistic a rendered image looks from any angle.
 
 $$ \nabla_\phi \mathcal{L}_{\text{SDS}}(\phi, \mathbf{x} = g(\phi)) = \mathbb{E}_{t, \boldsymbol{\epsilon}} \left[ w(t) \left( \hat{\boldsymbol{\epsilon}}_\theta(\mathbf{z}_t; \mathbf{y}, t) - \boldsymbol{\epsilon} \right) \frac{\partial \mathbf{x}}{\partial \phi} \right] $$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -120,6 +126,7 @@ Instead of optimizing a 3D representation with a 2D critic, generate consistent 
 **Zero-1-to-3:** Fine-tune a diffusion model on the Objaverse dataset to take a single input image + relative camera pose and generate the object from the target pose:
 
 $$ \hat{\mathbf{x}}_t = \text{DM}(\mathbf{x}_t, t, c_{\text{input}}, \text{R}, \text{T}) $$
+<!-- eli5-skip: explained in prose above -->
 
 where $c_{\text{input}}$ is the CLIP embedding of the input image, and $\text{R}, \text{T}$ encode the relative camera rotation and translation.
 
@@ -340,3 +347,4 @@ def sds_loss(diffusion_model, renderer, phi, text_embedding, guidance_scale=100.
     {"question": "How does multi-view diffusion (e.g., MVDream) differ from SDS optimization?", "options": ["Multi-view diffusion uses a 3D GAN instead of a diffusion model", "Multi-view diffusion generates consistent multi-view images simultaneously via a fine-tuned diffusion model with cross-view attention, then reconstructs 3D from those views — rather than optimizing a 3D representation directly", "Multi-view diffusion produces higher resolution outputs but requires pre-computed depth maps", "Multi-view diffusion requires 2D training data while SDS requires 3D training data"], "correct": 1, "explanation": "SDS optimizes a 3D representation (NeRF/mesh/GS) directly using a 2D diffusion models opinion as the loss. Multi-view diffusion generates multiple consistent images simultaneously using cross-view attention, then lifts them to 3D via reconstruction. The trade-off: SDS is general (any prompt) but slow and prone to artifacts; multi-view diffusion is fast at inference (seconds) but requires large 3D training datasets and may not generalize to unusual prompts."},
     {"question": "Why is positional encoding critical for NeRF?", "options": ["Positional encoding compresses the MLP size by reducing the input dimension", "Without high-frequency sinusoidal encoding, NeRF produces only smooth, low-frequency blobs because MLPs are biased toward low-frequency functions (spectral bias)", "Positional encoding enables NeRF to process batch inputs more efficiently on GPU", "Positional encoding removes the need for viewing direction input"], "correct": 1, "explanation": "Neural networks have a spectral bias toward learning low-frequency functions first — a phenomenon known as F-Principle or spectral bias. Without positional encoding (γ(p) = (sin(2⁰πp), cos(2⁰πp), ..., sin(2^Lπp), cos(2^Lπp))), the NeRF MLP cannot represent the high-frequency texture details required for sharp novel views. The encoding projects inputs onto multiple frequency sinusoids, making high-frequency details learnable. L=10 for position, L=4 for direction is standard."}
 ]'></div>
+

@@ -227,6 +227,7 @@ In production, agent evaluation shifts from benchmarks to live metrics:
 
 **pass@k (unbiased estimator)**:
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
+<!-- eli5-skip: explained in prose above -->
 
 where $n$ is total samples, $c$ is successful samples, $k$ is samples to consider.
 
@@ -241,6 +242,7 @@ $$\text{pass\textasciicircum{}}k = \left(\text{pass@1}\right)^k$$
 
 **Trajectory success with step reliability $p$**:
 $$P(\text{trajectory success}) = p^L$$
+<!-- eli5-skip: explained in prose above -->
 
 where $L$ is the trajectory length. For $p = 0.95$ and $L = 20$: $0.95^{20} \approx 36\%$.
 
@@ -490,3 +492,4 @@ Output JSON: {{"scores": {{"criterion_name": score, ...}}, "total": weighted_sum
     Split traffic between agent versions. Compare: task success rate (primary), human escalation rate (safety), user satisfaction (quality), latency (UX), and cost per task (economics). Stratify by task complexity — agent tasks are high-variance, so simple tasks and complex tasks should be analyzed separately. Use human escalation rate as the safety signal — a version that escalates less but fails more is worse. Need large sample sizes due to trajectory variance.
 
 <div class="flashcard-deck" data-deck-id="agent-evaluation" data-cards='[{"front": "Why is evaluating AI agents fundamentally different from evaluating single-turn LLMs?", "back": "Agents operate over multiple turns, use tools, and have memory. Evaluation must capture task completion rate, tool-use correctness, error recovery, efficiency, and safety across long trajectories rather than just per-response quality."}, {"front": "What is a trajectory-level evaluation metric for agents?", "back": "Trajectory-level metrics assess the entire sequence of actions an agent takes to complete a task, measuring success rate (task completion), path efficiency (number of steps), and robustness (ability to recover from errors)."}, {"front": "What is the role of a benchmark sandbox for agent evaluation?", "back": "A benchmark sandbox provides a controlled, isolated environment where agents interact with simulated tools, APIs, and web pages. It enables reproducible evaluation without affecting real systems and allows measuring unsafe actions safely."}, {"front": "How can agent evaluations measure safety and alignment?", "back": "By tracking side-effect metrics: number of unauthorized tool calls, data leakage events, prompt injection susceptibility, deviation from instructions, and actions that require human override. These supplement task-completion metrics."}, {"front": "What is agent self-evaluation and how reliable is it?", "back": "Self-evaluation asks the agent to rate its own performance. It is generally unreliable due to overconfidence and misalignment, but can be useful as a supplementary signal when combined with external verification and human judgment."}, {"front": "What are some key agent evaluation frameworks?", "back": "AGENTBENCH, GAIA, SWE-bench, WebArena, and VisualWebArena provide standardized environments and tasks for evaluating agent capabilities across web navigation, coding, tool use, and real-world scenarios."}]'></div>
+

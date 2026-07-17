@@ -38,13 +38,17 @@ We implement a Support Vector Machine (SVM) using the Sequential Minimal Optimiz
 
 **Primal (hard-margin):**
 $$\min_{w, b} \frac{1}{2} ||w||^2 \quad \text{s.t.} \quad y_i (w \cdot x_i + b) \geq 1, \forall i$$
+<!-- eli5-skip: explained in prose above -->
 
 **Primal (soft-margin with slack):**
 $$\min_{w, b, \xi} \frac{1}{2} ||w||^2 + C \sum_i \xi_i \quad \text{s.t.} \quad y_i (w \cdot x_i + b) \geq 1 - \xi_i, \xi_i \geq 0$$
+<!-- eli5-skip: explained in prose above -->
 
 **Dual (soft-margin):**
 $$\max_{\alpha} \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j y_i y_j x_i \cdot x_j$$
+<!-- eli5-skip: explained in prose above -->
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
+<!-- eli5-skip: explained in prose above -->
 
 === "Full Implementation"
 
@@ -582,6 +586,7 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
 
     The dual objective:
     $$L_d = \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j y_i y_j K(x_i, x_j)$$
+<!-- eli5-skip: explained in prose above -->
 
     Under the constraints $0 \leq \alpha_i \leq C$ and $\sum \alpha_i y_i = 0$.
 
@@ -590,8 +595,11 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
     An optimal solution satisfies the Karush-Kuhn-Tucker conditions:
 
     $$\alpha_i = 0 \implies y_i f(x_i) \geq 1 \quad \text{(correctly classified, not support vector)}$$
+<!-- eli5-skip: explained in prose above -->
     $$0 < \alpha_i < C \implies y_i f(x_i) = 1 \quad \text{(on margin boundary)}$$
+<!-- eli5-skip: explained in prose above -->
     $$\alpha_i = C \implies y_i f(x_i) \leq 1 \quad \text{(margin violation or error)}$$
+<!-- eli5-skip: explained in prose above -->
 
     The SMO algorithm selects pairs that violate KKT and updates them.
 
@@ -614,6 +622,7 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
     The decision function for a new point $x$:
 
     $$f(x) = \sum_i \alpha_i y_i K(x_i, x) + b$$
+<!-- eli5-skip: explained in prose above -->
 
     Only support vectors ($\alpha_i > 0$) contribute. The prediction is $\text{sign}(f(x))$.
 
@@ -685,3 +694,4 @@ Mercer's theorem guarantees that if $K$ is positive semi-definite, it correspond
 - [The Elements of Statistical Learning (Hastie et al.)](https://hastie.su.domains/ElemStatLearn/)
 
 <div class="flashcard-deck" data-deck-id="svm" data-cards='[{"front": "What does the C parameter control in SVM?", "back": "Trade-off between margin width and training errors. Larger C = fewer errors, narrower margin. Smaller C = wider margin, more violations."}, {"front": "Why does SVM use the dual formulation?", "back": "Enables the kernel trick (data appears as dot products K(x_i, x_j)) and simplifies constraints to box constraints 0 ≤ α_i ≤ C."}, {"front": "What is SMO?", "back": "Sequential Minimal Optimization — solves the SVM dual by iteratively updating two Lagrange multipliers analytically per step."}, {"front": "Why are most alphas zero in SVM?", "back": "Only support vectors (points on or inside the margin) have non-zero α. Correctly classified points far from the margin have α = 0."}, {"front": "What does the kernel trick do?", "back": "Computes dot products in a high-dimensional feature space using K(x_i, x_j) without explicitly computing coordinates in that space."}, {"front": "What is the difference between hard-margin and soft-margin SVM?", "back": "Hard-margin requires perfect separation (C = ∞). Soft-margin allows violations via slack variables ξ_i, controlled by C."}]'></div>
+

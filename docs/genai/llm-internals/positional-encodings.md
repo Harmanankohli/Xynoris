@@ -26,6 +26,7 @@ Imagine reading a sentence with all word positions scrambled — you'd lose mean
 
 Each position $p$ gets a $d$-dimensional vector where each dimension uses a sine or cosine at a different frequency. The even indices use sine and odd indices use cosine.
 $$PE_{(p, 2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of a row of clocks, each ticking at a different speed. Each position in a sentence is assigned its own "time signature" — a blend of readings from all these clocks. The early dimensions in the vector tick fast (like a stopwatch), the later ones tick slow (like a calendar). The key magic: two positions that are the same distance apart always produce the same relative clock pattern, so the model can learn "these tokens are 3 apart" without needing to memorize exactly where they are in the sentence. No learned parameters needed — the encoding is computed from a mathematical formula and stays fixed.
@@ -46,6 +47,7 @@ where $i$ is the dimension index and $d$ is the model dimension. The key propert
 A trainable embedding matrix $E_{pos} \in \mathbb{R}^{L \times d}$ where $L$ is the max sequence length. Each position $p$ gets its embedding from row $p$:
 
 $$h_p = E_{token}[x_p] + E_{pos}[p]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Every word gets two ID cards: one says what the word is ("cat", "dog"), the other says where it sits in the sentence (seat 0, seat 1, ...). The model adds them together so the final representation knows both "who" and "where." These seat-number cards are learned during training — the model figures out the best position signal for each slot. The catch: the table of seat cards has a fixed number of rows equal to the maximum training length. A sentence with more tokens than that runs out of cards — the model has no idea where to put them.
@@ -61,6 +63,7 @@ Instead of adding positional information, RoPE **rotates** the query and key vec
 For a 2D subspace $(q_{2i}, q_{2i+1})$:
 
 $$R(m, \theta_i) = \begin{pmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{pmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine spinning a clock hand by an angle that grows with position. Every query and every key gets rotated by an angle tied to where they sit in the sequence. The early vector dimensions spin fast (large angle per position step), the later ones spin slow. Here's the magic: when you compute the dot product between a query and a key, the absolute spin angles cancel out and only the *difference* in positions survives. So the model automatically "feels" how far apart two tokens are, without ever needing to know their absolute positions — like two compasses that always show the same relative bearing.
@@ -76,6 +79,7 @@ where $\theta_i = 10000^{-2i/d}$. The full rotation is block-diagonal across all
 Instead of modifying embeddings, ALiBi adds a **bias** to attention scores that is linear in the distance between query and key:
 
 $$\text{Attention}(q_i, k_j) = q_i^T k_j - m \cdot |i - j|$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instead of encoding position into the vectors, ALiBi just adds a penalty to attention scores based on distance. The further apart two tokens are, the more the score is reduced. Each attention head has a different penalty steepness — some heads care a lot about distance (they only pay attention to nearby tokens), others barely penalize distance (they can attend globally). No learned position embeddings at all; just a distance fee baked directly into the attention formula. Like a phone signal that fades with distance: close tokens are loud and clear, distant ones get quieter.
@@ -91,6 +95,7 @@ When you want to extend a RoPE model beyond its training length:
 **Position Interpolation (PI)**: Scale positions by a factor $\alpha = L_{new}/L_{old}$:
 
 $$\theta'_i = \frac{\theta_i}{\alpha}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     If you trained on positions 0–4K but now need 0–32K, the trick is to slow every rotation clock down by a factor of 8. Position 32,000 then occupies the same angular slot that position 4,000 used to — the model's learned sense of "where am I?" still works because the relative structure is preserved, just denser. The downside: neighboring positions that were easy to tell apart get squeezed together, blurring local precision. A short fine-tuning run (around a thousand steps) helps the model re-learn the denser spacing.
@@ -100,6 +105,7 @@ This "compresses" the position encoding so positions up to $L_{new}$ fit in the 
 **NTK-aware Scaling**: Adjust the base frequency instead:
 
 $$\theta'_i = \theta_i \cdot \alpha^{d/(d-2)}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Position Interpolation slows all clocks equally — but that blurs nearby tokens together. NTK-aware scaling is smarter: it slows the clocks non-uniformly. The fast-spinning dimensions (which track local, nearby relationships) are left mostly alone, while the slow-spinning ones (which track long-range structure) get stretched. The result: you can still tell "this word" from "the next word" (local precision intact) while the model gains the ability to reach much further back in context. Often works with no fine-tuning, though a short adaptation pass helps.
@@ -109,6 +115,7 @@ This preserves high-frequency detail (important for local context) while extendi
 **YaRN (Yet another RoPE extensioN)**: Combines NTK scaling with temperature adjustment on attention logits and a ramp function that blends scaled and unscaled frequencies:
 
 $$\theta'_i = \theta_i \cdot \left(1 - \gamma(r_i)\right) + \gamma(r_i) \cdot \theta_i / \alpha$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     YaRN asks dimension by dimension: "should I scale this clock or leave it alone?" Dimensions that capture long-range relationships get fully scaled to cover the new longer context. Dimensions that track local, fine-grained relationships stay untouched so nearby tokens stay distinguishable. The middle dimensions get a smooth blend between the two. On top of that, YaRN applies a temperature correction to the attention scores to keep the model from becoming over- or under-confident after the stretch. Think of it like a camera zoom lens that magnifies the background without blurring what's close up.
@@ -120,6 +127,7 @@ where $\gamma$ is a ramp function that applies full scaling to low-frequency dim
 **RoPE rotation for position $m$, dimension pair $(2i, 2i+1)$**:
 
 $$\begin{pmatrix} q'_{2i} \\ q'_{2i+1} \end{pmatrix} = \begin{pmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{pmatrix} \begin{pmatrix} q_{2i} \\ q_{2i+1} \end{pmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Take the query vector's first two numbers and treat them as a point on a flat sheet of paper. RoPE spins that point by an angle that grows with the token's position — the further along the sentence, the bigger the spin. Each pair of dimensions spins at its own frequency (early pairs fast, later pairs slow). When you dot a rotated query against a rotated key, the absolute spin angles cancel out and only the difference survives. So the model never needs to know "I'm at position 847" — it just automatically knows "I'm 5 steps away from that other token."
@@ -127,6 +135,7 @@ $$\begin{pmatrix} q'_{2i} \\ q'_{2i+1} \end{pmatrix} = \begin{pmatrix} \cos(m\th
 **RoPE attention with relative position**:
 
 $$\text{Attention}(m, n) = \text{softmax}\left(\frac{q_m^T R(n-m) k_n}{\sqrt{d_k}}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     After the rotation, the dot product between a query and a key automatically encodes how far apart they are. Close tokens have nearly the same rotation angle — they dot together strongly. Far-apart tokens have very different rotations — their dot product is smaller. The softmax and scaling work exactly as in standard attention, but now position information is embedded for free inside the similarity scores, with no extra embedding lookup needed.
@@ -134,6 +143,7 @@ $$\text{Attention}(m, n) = \text{softmax}\left(\frac{q_m^T R(n-m) k_n}{\sqrt{d_k
 **ALiBi bias**:
 
 $$b_{ij} = -m_h \cdot |i - j|$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The penalty is simple: the further two tokens are, the more you subtract from their attention score. The subtraction grows linearly with the gap between positions. Each attention head has its own steepness for this penalty — the first head penalizes distance heavily (mostly local attention), the last head barely penalizes at all (near-global reach). This range of "attention spans" across heads lets the model have both short-range and long-range heads, all without any learned position embeddings.
@@ -141,6 +151,7 @@ $$b_{ij} = -m_h \cdot |i - j|$$
 **Position Interpolation scaling**:
 
 $$\theta'_i = \frac{1}{10000^{2i/d} \cdot (L_{new}/L_{old})}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     To fit a longer context into the same angular space the model trained on, divide every position by the extension ratio. Extending 4K to 32K means dividing every position by 8, so all 32,000 positions fit into the slot that 4,000 used to occupy. Like stretching a rubber band — the same markings now cover more distance. The model's learned positional intuitions still work because relative spacing is preserved; it's just proportionally denser. The trade-off: nearby positions get closer together in the representation, slightly blurring fine-grained local distinctions.
@@ -269,3 +280,4 @@ bias = alibi_bias(n_heads=32, seq_len=2048)  # (32, 2048, 2048)
   {"front": "What is the key limitation of learned positional embeddings?", "back": "They cannot generalize beyond the maximum sequence length seen during training because embeddings are stored in a fixed-size matrix with no entries for unseen positions."},
   {"front": "Why does ALiBi limit effective context?", "back": "ALiBi adds a negative bias proportional to distance to attention scores, causing distant tokens to receive near-zero attention regardless of content relevance."}
 ]'></div>
+

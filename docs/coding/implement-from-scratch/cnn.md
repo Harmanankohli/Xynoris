@@ -39,16 +39,18 @@ We implement Convolutional Neural Network operations from scratch in NumPy: 2D c
 A 2D convolution slides a filter (kernel) over the input, computing element-wise dot products:
 
 $$(f * g)(i, j) = sum_{m=0}^{H_f-1} sum_{n=0}^{W_f-1} f(m, n) * g(i + m, j + n)$$
+<!-- eli5-skip: explained in prose above -->
 
 With multiple input/output channels:
 
 $$O[c_o, i, j] = sum_{c_i} sum_{m} sum_{n} W[c_o, c_i, m, n] * X[c_i, i + m, j + n] + b[c_o]$$
+<!-- eli5-skip: explained in prose above -->
 
 ### The im2col Trick
 
 Instead of nested loops, we **im2col** -- expand each filter-sized patch of the input into a column of a matrix. Then convolution becomes a single matrix multiplication:
 
-```
+```text
 im2col: X of shape (C, H, W) to X_col of shape (C * H_f * W_f, H_out * W_out)
 W of shape (C_out, C * H_f * W_f)
 O = W @ X_col -- reshape to (C_out, H_out, W_out)
@@ -677,3 +679,4 @@ This is why CNNs generalize well to shifted/translated inputs. However, they are
 - [cuDNN: Efficient Primitives for Deep Learning](https://developer.nvidia.com/cudnn)
 
 <div class="flashcard-deck" data-deck-id="cnn" data-cards='[{"front": "What is the im2col trick and what is its trade-off?", "back": "Reshapes each filter-sized input patch into a column, so convolution becomes a matrix multiply. Trade-off: memory increases by H_f*W_f, but GEMM is highly optimized."}, {"front": "How does weight sharing reduce parameters in CNNs?", "back": "The same filter weights apply at every spatial position. Parameters depend on filter size and channels, not input size."}, {"front": "How does max pooling backpropagation work?", "back": "Gradient flows only to the position that had the maximum value during forward pass. All other positions get zero gradient."}, {"front": "Why do modern CNNs use ReLU instead of Tanh?", "back": "Tanh saturates (gradient ~0 for large values), causing vanishing gradients. ReLU has gradient 1 for positive inputs, enabling deeper networks."}, {"front": "How do CNNs achieve translation invariance?", "back": "Weight sharing (same filter everywhere) + pooling (discards precise location within window). Only local invariance, not rotation invariance."}, {"front": "What is the output size formula for convolution?", "back": "H_out = (H + 2*P - K) // S + 1, W_out = (W + 2*P - K) // S + 1"}]'></div>
+

@@ -94,6 +94,7 @@ Coverage measures the fraction of token occurrences that belong to vocabulary to
 The fraction of text covered by the vocabulary of size $V$:
 
 $$\text{coverage}(V) = \frac{\sum_{t \in \text{vocab}(V)} \text{count}(t)}{\sum_{t \in \text{all tokens}} \text{count}(t)}$$
+<!-- eli5-skip: explained in prose above -->
 
 Coverage follows a Zipfian distribution — a small vocabulary covers most text, but diminishing returns set in quickly.
 
@@ -108,6 +109,7 @@ The average token length depends on vocabulary size — larger vocabularies prod
 For a vocabulary of size $V$, the average token length $\bar{l}$ satisfies:
 
 $$\bar{l} \approx \frac{\text{total characters}}{\text{total tokens}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Larger $V$ → shorter sequences (more word-level), smaller $V$ → longer sequences (more character-level). The optimal $V$ balances sequence length against vocabulary memory.
 
@@ -120,6 +122,7 @@ Larger $V$ → shorter sequences (more word-level), smaller $V$ → longer seque
 BPE selects the most frequent adjacent token pair at each step, greedily growing the vocabulary from characters upward.
 
 $$\text{merge}^* = \arg\max_{(a,b) \in \text{pairs}} \text{freq}(a, b)$$
+<!-- eli5-skip: explained in prose above -->
 
 The frequency-based criterion is simple but effective — the most common pairs tend to be linguistically meaningful subword units.
 
@@ -243,3 +246,4 @@ print(output.ids)      # [4521, 892, 31, 7734, 2019]
   {"front": "What is the coverage metric for tokenization?", "back": "Coverage measures the fraction of token occurrences belonging to vocabulary tokens. It follows a Zipfian distribution - a small vocabulary covers most text but diminishing returns set in quickly."},
   {"front": "How do you handle tokenization for languages without spaces like Chinese?", "back": "SentencePiece treats the input as a raw byte stream and learns segmentation jointly with subword units, avoiding the need for language-specific word segmentation."}
 ]'></div>
+

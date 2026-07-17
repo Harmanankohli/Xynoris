@@ -298,6 +298,7 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ???+ example "Step 1: Small matrix SVD"
     
     $$A = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \in \mathbb{R}^{2 \times 3}$$
+<!-- eli5-skip: explained in prose above -->
     
     Full SVD: $A = U \Sigma V^T$
     - $U \in \mathbb{R}^{2 \times 2}$: left singular vectors (orthogonal)
@@ -307,32 +308,41 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ??? example "Step 2: Compute $A A^T$ and find $U$"
     
     $$A A^T = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \begin{bmatrix} 3 & -1 \\ 1 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 11 & 1 \\ 1 & 11 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition of $A A^T$:
     $$\lambda_1 = 12, \quad \mathbf{u}_1 = [\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^T$$
+<!-- eli5-skip: explained in prose above -->
     $$\lambda_2 = 10, \quad \mathbf{u}_2 = [\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}]^T$$
+<!-- eli5-skip: explained in prose above -->
     
     $$U = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Singular values: $\sigma_1 = \sqrt{12} \approx 3.464$, $\sigma_2 = \sqrt{10} \approx 3.162$.
 
 ??? example "Step 3: Compute $V$ from $A^T A$"
     
     $$A^T A = \begin{bmatrix} 10 & 0 & 2 \\ 0 & 10 & 2 \\ 2 & 2 & 2 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition. For $\lambda = 12$ (same as $\sigma_1^2$):
     $$\mathbf{v}_1 = [0.707, 0.707, 0]^T$$
+<!-- eli5-skip: explained in prose above -->
     
     For $\lambda = 10$ ($\sigma_2^2$): $\mathbf{v}_2 = [-0.707, 0.707, 0]^T$
     For $\lambda = 0$: $\mathbf{v}_3 = [0, 0, 1]^T$
     
     $$\Sigma = \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix}, \quad V^T = \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 4: Verify the decomposition"
     
     $$U \Sigma V^T = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix} \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     $$= \begin{bmatrix} 2.449 & 2.449 & 0 \\ 2.449 & -2.449 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} = A$$
+<!-- eli5-skip: explained in prose above -->
     
     ✓ Verified. Rank of $A$ is 2 (two non-zero singular values).
 
@@ -341,6 +351,7 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     Best rank-1 approximation: $A_1 = \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T$
     
     $$A_1 = 3.464 \times \begin{bmatrix} 0.707 \\ 0.707 \end{bmatrix} \times [0.707, 0.707, 0] = \begin{bmatrix} 1.73 & 1.73 & 0 \\ 1.73 & 1.73 & 0 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Frobenius norm error: $\|A - A_1\|_F = \sigma_2 = 3.162$
     
@@ -354,6 +365,7 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ???+ example "Step 1: Small matrix SVD"
     
     $$A = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \in \mathbb{R}^{2 \times 3}$$
+<!-- eli5-skip: explained in prose above -->
     
     Full SVD: $A = U \Sigma V^T$
     - $U \in \mathbb{R}^{2 \times 2}$: left singular vectors (orthogonal)
@@ -363,32 +375,41 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
 ??? example "Step 2: Compute $A A^T$ and find $U$"
     
     $$A A^T = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} \begin{bmatrix} 3 & -1 \\ 1 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 11 & 1 \\ 1 & 11 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition of $A A^T$:
     $$\lambda_1 = 12, \quad \mathbf{u}_1 = [\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}]^T$$
+<!-- eli5-skip: explained in prose above -->
     $$\lambda_2 = 10, \quad \mathbf{u}_2 = [\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}]^T$$
+<!-- eli5-skip: explained in prose above -->
     
     $$U = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Singular values: $\sigma_1 = \sqrt{12} \approx 3.464$, $\sigma_2 = \sqrt{10} \approx 3.162$.
 
 ??? example "Step 3: Compute $V$ from $A^T A$"
     
     $$A^T A = \begin{bmatrix} 10 & 0 & 2 \\ 0 & 10 & 2 \\ 2 & 2 & 2 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Eigendecomposition. For $\lambda = 12$ (same as $\sigma_1^2$):
     $$\mathbf{v}_1 = [0.707, 0.707, 0]^T$$
+<!-- eli5-skip: explained in prose above -->
     
     For $\lambda = 10$ ($\sigma_2^2$): $\mathbf{v}_2 = [-0.707, 0.707, 0]^T$
     For $\lambda = 0$: $\mathbf{v}_3 = [0, 0, 1]^T$
     
     $$\Sigma = \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix}, \quad V^T = \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 4: Verify the decomposition"
     
     $$U \Sigma V^T = \begin{bmatrix} 0.707 & 0.707 \\ 0.707 & -0.707 \end{bmatrix} \begin{bmatrix} 3.464 & 0 & 0 \\ 0 & 3.162 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     $$= \begin{bmatrix} 2.449 & 2.449 & 0 \\ 2.449 & -2.449 & 0 \end{bmatrix} \begin{bmatrix} 0.707 & 0.707 & 0 \\ -0.707 & 0.707 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 1 & 1 \\ -1 & 3 & 1 \end{bmatrix} = A$$
+<!-- eli5-skip: explained in prose above -->
     
     ✓ Verified. Rank of $A$ is 2 (two non-zero singular values).
 
@@ -397,6 +418,7 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
     Best rank-1 approximation: $A_1 = \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T$
     
     $$A_1 = 3.464 \times \begin{bmatrix} 0.707 \\ 0.707 \end{bmatrix} \times [0.707, 0.707, 0] = \begin{bmatrix} 1.73 & 1.73 & 0 \\ 1.73 & 1.73 & 0 \end{bmatrix}$$
+<!-- eli5-skip: explained in prose above -->
     
     Frobenius norm error: $\|A - A_1\|_F = \sigma_2 = 3.162$
     
@@ -418,3 +440,4 @@ A: Full SVD of an $m \times n$ matrix is $O(mn \min(m, n))$. Truncated SVD (top-
   {"front": "How is SVD used in collaborative filtering for recommendations?", "back": "Truncated SVD gives a low-rank factorization R ≈ U_k Sigma_k V_k^T. U_k and V_k represent latent user and item factors respectively."},
   {"front": "What is the relationship between SVD and the four fundamental subspaces?", "back": "Columns of U span the column space. Columns of V span the row space. Remaining columns of U span the left null space. Remaining columns of V span the null space."}
 ]'></div>
+

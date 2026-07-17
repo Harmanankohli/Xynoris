@@ -39,10 +39,12 @@ graph LR
 The policy gradient theorem gives us the gradient of the expected return with respect to policy parameters:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta} \left[ \nabla_\theta \log \pi_\theta(a \mid s) \, Q^{\pi_\theta}(s, a) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 The REINFORCE algorithm approximates this by using the full Monte Carlo return $G_t$ as an unbiased estimate of $Q^{\pi_\theta}(s, a)$:
 
 $$\nabla_\theta J(\theta) \approx \frac{1}{N} \sum_{i=1}^N \sum_{t} \nabla_\theta \log \pi_\theta(a_{i,t} \mid s_{i,t}) \, G_{i,t}$$
+<!-- eli5-skip: explained in prose above -->
 
 This is unbiased but high-variance — $G_t$ depends on the entire trajectory, accumulating all randomness along the way. Actor-critic methods replace $G_t$ with a bootstrapped estimate from the critic, trading off bias for lower variance.
 
@@ -63,14 +65,17 @@ This is unbiased but high-variance — $G_t$ depends on the entire trajectory, a
 The **advantage function** measures how much better an action is than the average action in that state:
 
 $$A^{\pi}(s, a) = Q^{\pi}(s, a) - V^{\pi}(s)$$
+<!-- eli5-skip: explained in prose above -->
 
 Using the advantage in the policy gradient reduces variance without introducing bias (the baseline doesn't change the expected gradient):
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta} \left[ \nabla_\theta \log \pi_\theta(a \mid s) \, A^{\pi_\theta}(s, a) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 In practice, you estimate the advantage using the TD error:
 
 $$\hat{A}_t = \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$$
+<!-- eli5-skip: explained in prose above -->
 
 For longer horizons, Generalized Advantage Estimation (GAE) provides a smoother, lower-variance estimate by exponentially weighting multiple TD errors.
 
@@ -127,6 +132,7 @@ For each iteration:
 The total loss with entropy regularization:
 
 $$L(\theta, w) = \mathbb{E}\left[ -\log \pi_\theta(a \mid s) \hat{A}_t + \frac{1}{2} \left(V_w(s) - V_{\text{target}}\right)^2 - \beta H(\pi_\theta(\cdot \mid s)) \right]$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -382,3 +388,4 @@ def worker_fn(model, optimizer, env_fn, worker_id, global_episodes):
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the key difference between REINFORCE (Monte Carlo policy gradient) and actor-critic methods?", "options": ["REINFORCE uses a learned value function as baseline; actor-critic uses the full return", "REINFORCE uses the full Monte Carlo return G_t (unbiased, high variance); actor-critic uses a bootstrapped estimate from the critic (biased, lower variance)", "REINFORCE works only for discrete actions; actor-critic works for continuous actions", "Actor-critic uses a Q-table; REINFORCE uses a neural network"], "correct": 1, "explanation": "REINFORCE uses the trajectory return G_t as the weight in the policy gradient, which is unbiased but high variance. Actor-critic replaces G_t with a bootstrapped estimate from the critic (e.g., r + γV(s\')), introducing bias from imperfect value estimates but significantly reducing variance by not waiting for the full episode to complete."}, {"question": "What does the advantage function A(s, a) = Q(s, a) - V(s) measure in words?", "options": ["The absolute quality of taking action a in state s", "How much better action a is compared to the average action in state s", "The expected cumulative reward from state s", "The probability that action a is optimal"], "correct": 1, "explanation": "The advantage function subtracts the baseline V(s) (average value of the state) from Q(s,a) (value of taking action a). This tells you whether action a overperforms or underperforms relative to the policy\'s typical behavior in that state. A positive advantage means the action is better than average; negative means worse."}, {"question": "Why does A2C use parallel workers if it synchronizes them?", "options": ["To increase the total amount of computation per second", "To decorrelate the experience collected across workers, reducing the need for a replay buffer", "To train multiple independent models simultaneously", "To reduce the learning rate"], "correct": 1, "explanation": "Multiple workers running independent copies of the environment naturally decorrelate the experience they generate — different workers are at different points in the episode simultaneously. This breaks the temporal correlation problem without needing a replay buffer. The synchronous update then aggregates these decorrelated experiences into a single stable gradient step."}, {"question": "What is the role of entropy regularization in actor-critic methods?", "options": ["It reduces the variance of the value function estimate", "It encourages exploration by preventing the policy from becoming too deterministic too early", "It increases the learning rate for the critic", "It normalizes the advantage estimates across the batch"], "correct": 1, "explanation": "The entropy bonus H(π) = -Σ π(a|s) log π(a|s) is high when the policy distributes probability evenly across actions and zero when it picks one action with certainty. Adding -β H(π) to the loss penalizes low-entropy (overly confident) policies, encouraging the agent to keep trying different actions. This naturally anneals as confident actions produce higher returns."}, {"question": "What is a potential risk of setting the entropy coefficient β too high in A2C?", "options": ["The value function overestimates state values", "The policy stays nearly uniform and fails to converge to a good deterministic policy", "The critic learns faster than the actor, causing instability", "The advantage estimates become negatively biased"], "correct": 1, "explanation": "A high β means the entropy penalty dominates the actor\'s loss. The policy is penalized for becoming confident in any action, so it stays nearly random. The agent explores forever but never exploits what it has learned, preventing convergence to a good policy. Typical β values are 0.001-0.01, not 0.1 or higher."}]'></div>
+

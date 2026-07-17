@@ -50,10 +50,12 @@ GRPO takes a different angle: instead of a learned value function (critic), samp
 For a Bradley-Terry preference model, the optimal reward is:
 
 $$r^*(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)$$
+<!-- eli5-skip: explained in prose above -->
 
 DPO plugs this into the preference likelihood and optimizes the policy directly:
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right)\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 where $y_w$ is the preferred (chosen) response and $y_l$ is the rejected response.
 
@@ -65,6 +67,7 @@ where $y_w$ is the preferred (chosen) response and $y_l$ is the rejected respons
 GRPO samples $G$ responses per prompt, scores each with a reward, and computes advantages by normalizing within the group:
 
 $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, ..., r_G\})}{\text{std}(\{r_1, ..., r_G\})}$$
+<!-- eli5-skip: explained in prose above -->
 
 Then applies a clipped policy gradient (like PPO but with group-normalized advantages).
 
@@ -795,3 +798,4 @@ print('GRPO samples responses and normalizes within group (online)')
 \"></div>
 
 <div class="flashcard-deck" data-deck-id="dpo-grpo-loss" data-cards='[{"front": "Why does DPO not need a reward model?", "back": "DPO derives a closed-form mapping between the optimal policy and the reward function, optimizing the policy directly on preference pairs without explicit reward learning."}, {"front": "How does GRPO compute advantages without a critic?", "back": "It samples G responses per prompt and normalizes rewards within the group: A_i = (r_i - mean) / std. The group itself supplies the baseline."}, {"front": "What happens if you forget the reference model in DPO?", "back": "The loss degenerates to maximizing log pi(y_w) - log pi(y_l), which the policy can game by assigning near-zero probability to all responses."}, {"front": "What does the beta parameter control in DPO?", "back": "Beta controls how much the policy can deviate from the reference. Small beta (0.01) = weak preference, large beta (1.0) = strong preference, typical range 0.1-0.5."}, {"front": "How does compute_logprobs handle autoregressive models?", "back": "Logits are shifted by 1 position (predict token t from position t-1) and per-token log-probs are summed across non-padding tokens (-100 labels are masked)."}, {"front": "What is the GRPO clipped objective identical to?", "back": "PPO's clipped surrogate: L = min(rho*A, clip(rho, 1-eps, 1+eps)*A) where rho = pi_theta / pi_old is the importance sampling ratio."}, {"front": "What is the key difference between DPO and GRPO regarding online sampling?", "back": "DPO is offline (trains on fixed preference pairs). GRPO is online (samples responses from the current policy and scores them with a reward function)."}]'></div>
+

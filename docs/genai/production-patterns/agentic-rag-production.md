@@ -195,6 +195,7 @@ Low utilization means the agent retrieved unnecessarily. If the agent grabs 8 do
 $$
 \text{utilization} = \frac{\text{docs cited}}{\text{docs retrieved}}
 $$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Utilization measures whether the documents a system pulls are actually used. Picture a librarian pulling 5 books to answer you but only quoting 2. That's 40% utilization — effort wasted hauling 3 unused books. Utilization is the ratio of docs cited (books quoted in the answer) to docs retrieved (books pulled). A high number means the librarian chose well; a low number means they grab too many and ignore most. It's a quick signal of retrieval precision in production RAG.
@@ -222,6 +223,7 @@ The most important business metric. If your agentic RAG system costs $0.20 per q
 $$
 \text{cost per correct answer} = \frac{\text{average cost per query}}{\text{accuracy}}
 $$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Cost per correct answer prices each successful result, not each attempt. Imagine two vending machines: A costs 0.20 and is right 95% of the time; B costs 0.02 but is right only 80%. Cost per correct answer divides cost per attempt (average cost per query) by accuracy. Machine A yields 0.20 / 0.95 ≈ 0.21 per correctly delivered soda; B yields 0.02 / 0.80 ≈ 0.025 — cheaper per success, but with more wasted attempts. The formula helps you pick the machine that's actually cheaper once mistakes have consequences.
@@ -554,4 +556,5 @@ Interviewers ask about agentic RAG in several ways — expect to discuss archite
 ]'></div>
 
 <div class="flashcard-deck" data-deck-id="agentic-rag-production" data-cards='[{"front": "What distinguishes agentic RAG from naive RAG?", "back": "Agentic RAG decides per query whether to retrieve, what to retrieve, and whether results are sufficient — rather than always retrieving. It wraps the retrieval pipeline in an agent loop."}, {"front": "What are the four production patterns for agentic RAG?", "back": "RAG-as-tool (single search tool), multi-source RAG (multiple retrieval tools per source), iterative RAG (retrieve-grade-refine loop), and RAG + action (retrieve + take actions based on results)."}, {"front": "What is the single biggest cost-reduction lever for production agentic RAG?", "back": "Model routing — use a small model for retrieval decisions and grading, and a large model only for final generation. This cuts total cost by 60-80%."}, {"front": "What is the primary danger of a high false negative rate in retrieval decisions?", "back": "The agent answers confidently from parametric knowledge without retrieving, leading to hallucinations. This is more dangerous than false positives (wasted latency) because errors are invisible."}, {"front": "What are the typical budget limits for production agentic RAG?", "back": "Max retrievals per query (3), max retrieval + LLM cost per session ($0.10), max latency per query (15s), max tools called per query (4). Hard limits prevent runaway costs."}, {"front": "What is retrieval utilization and what is a healthy target?", "back": "The fraction of retrieved documents cited in the answer. Healthy systems have utilization above 60%. Low utilization means the agent retrieved unnecessarily."}]'></div>
+
 

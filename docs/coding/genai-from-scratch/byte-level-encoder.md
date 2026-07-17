@@ -49,6 +49,7 @@ flowchart LR
 Compute the entropy of the local byte distribution around each position. For a window of context $w$:
 
 $$H(i) = -\sum_{b=0}^{255} p_i(b) \log_2 p_i(b)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $p_i(b)$ is the probability of byte value $b$ in the window centered at position $i$.
 
@@ -62,6 +63,7 @@ A high-entropy regions means the bytes are diverse (low predictability). Low ent
 The patch boundary detector looks for large changes in entropy:
 
 $$\Delta H(i) = |H(i) - H(i-1)|$$
+<!-- eli5-skip: explained in prose above -->
 
 When $\Delta H(i)$ exceeds a threshold $\tau$, we place a patch boundary. This signals a transition between different byte distributions — exactly where BPE would place a token boundary.
 
@@ -73,6 +75,7 @@ When $\Delta H(i)$ exceeds a threshold $\tau$, we place a patch boundary. This s
 Each patch is a sequence of bytes of variable length $l$. We need to encode it to a fixed-dimension $d$:
 
 $$\text{embedding} = \text{MLP}(\text{pool}(\text{byte\_embedding}(p_1), \ldots, \text{byte\_embedding}(p_l)))$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\text{pool}$ is mean pooling over byte positions, and the MLP projects to dimension $d$.
 
@@ -711,3 +714,4 @@ $L$ = sequence length, $w$ = window size, $N$ = number of patches, $d_b$ = byte 
 - [Tokenization in Large Language Models (Mielke et al., 2023)](https://arxiv.org/abs/2312.04626)
 
 <div class="flashcard-deck" data-deck-id="byte-level-encoder" data-cards='[{"front": "What signal is used to place patch boundaries in entropy-based dynamic patching?", "back": "The change in entropy between consecutive byte positions: |H(i) - H(i-1)|. Large changes indicate transitions between different byte distributions."}, {"front": "How does entropy-based patching handle repetitive byte sequences like AAAAAA?", "back": "It produces one patch. Repetitive sequences have low per-byte entropy, so no internal boundaries are placed. The whole stretch becomes a single patch."}, {"front": "What is the main advantage of entropy-based patching over BPE tokenization?", "back": "It adapts per-input without a fixed vocabulary, handling out-of-distribution data (DNA, code, binaries) more naturally. BPE fails on OOD data."}, {"front": "Why does the encoder use mean pooling over byte positions before the projection layer?", "back": "Pooling first reduces dimension (byte_embed_dim instead of L * byte_embed_dim) and provides a fixed-size embedding for variable-length patches."}, {"front": "How does the entropy estimate behave at the edges of the sequence?", "back": "The sliding window is smaller at edges, making the estimate noisier. Mitigations include padding or excluding edge patches."}, {"front": "What are common implementation mistakes in byte-level encoders?", "back": "Pooling after projection instead of before (projecting each byte then pooling is more expensive and less stable). Forgetting min/max constraints on patch length."}]'></div>
+

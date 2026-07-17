@@ -38,6 +38,7 @@ In ML terms: a linear model fit to a quadratic relationship has high bias — it
 For a given input $x$, the expected prediction error of a model $\hat{f}(x)$ can be decomposed as:
 
 $$\text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$
+<!-- eli5-skip: explained in prose above -->
 
 This holds for squared error loss. The three components are:
 
@@ -80,6 +81,7 @@ More training data reduces variance because averaging over more samples stabiliz
 **Bias-Variance Decomposition (for squared loss)**:
 
 $$E[(y - \hat{f}(x))^2] = \left(E[\hat{f}(x)] - f(x)\right)^2 + E\left[(\hat{f}(x) - E[\hat{f}(x)])^2\right] + \sigma^2$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The left side **E[(y − f̂(x))²]** is the average squared error you'll see on a new point **x** — the number you want small. The right side breaks it into three pieces: **(E[f̂(x)] − f(x))²** is bias squared — how far your model's average prediction drifts from the true answer **f(x)** after averaging over all possible training sets. **E[(f̂(x) − E[f̂(x)])²]** is variance — how much each particular **f̂(x)** scatters around that average. **σ²** is the irreducible noise in **y** itself. No model can do better than **σ²**; every other term is your responsibility to shrink.
@@ -94,6 +96,7 @@ Where:
 **Bias of an estimator**:
 
 $$\text{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Bias means your method **systematically gets it wrong in one direction**. Imagine you're guessing the number of jellybeans in a jar many times. If your guesses average to 150 but the true count is 200, you have a bias of -50 — you're consistently low. No bias means if you guessed infinitely many times, your average guess would land exactly on the truth (even though each individual guess might be off).
@@ -233,3 +236,4 @@ for degree in [1, 3, 5, 15]:
   {"front": "Why does increasing model complexity eventually hurt performance?", "back": "The total error follows a U-shaped curve. Initially bias drops faster than variance rises, reducing error. Past the optimal point, variance dominates and error increases."},
   {"front": "Is the bias-variance tradeoff always a strict tradeoff?", "back": "Not always. Better features, more high-quality data, or a better model family can reduce both bias and variance simultaneously."}
 ]'></div>
+

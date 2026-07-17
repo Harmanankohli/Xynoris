@@ -28,6 +28,7 @@ NVIDIA dominates because CUDA is the platform every framework targets, and their
 The roofline model plots FLOP/s against arithmetic intensity (FLOP/byte):
 
 $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes transferred}}$$
+<!-- eli5-skip: explained in prose above -->
 
 **Training**: Large matmuls ($d_{model} \times N \times d_{ff}$) have high arithmetic intensity — each byte is re-used many times. You're on the "compute roof" (FLOPS-limited).
 
@@ -412,3 +413,4 @@ if __name__ == "__main__":
   {"front": "What is the primary bottleneck preventing AMD MI300X from matching H200?", "back": "ROCm software ecosystem lags behind CUDA in optimized inference kernels. Frameworks like vLLM and TensorRT-LLM prioritize CUDA-first, causing 10-30% lower throughput on MI300X."},
   {"front": "What hardware decision framework should you use?", "back": "Model size + latency SLO + budget determines hardware. Sub-7B: on-prem CPU with quantization works. 70B+: NVIDIA datacenter GPUs or custom ASIC at scale."}
 ]'></div>
+

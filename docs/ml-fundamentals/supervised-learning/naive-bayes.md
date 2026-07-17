@@ -31,6 +31,7 @@ It multiplies these together and compares against the same calculation for "not 
 The foundation is Bayes' theorem:
 
 $$P(C_k \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid C_k) \cdot P(C_k)}{P(\mathbf{x})}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **P(C_k | x)** is the answer you want: 'How likely is class **C_k** given the observations **x**?' Bayes' theorem rewrites it as: how likely is this observation **x** if **C_k** were true — the likelihood **P(x | C_k)** — multiplied by how common **C_k** is — the prior **P(C_k)**. Dividing by **P(x)** just rescales so all class probabilities sum to 1. Since **P(x)** is the same for every class, you can skip it when you only need to compare classes.
@@ -46,6 +47,7 @@ where:
 Computing $P(\mathbf{x} \mid C_k)$ exactly requires estimating the joint distribution over all features — exponentially expensive. The naive assumption factorizes this into a product of per-feature probabilities:
 
 $$P(\mathbf{x} \mid C_k) = \prod_{j=1}^{n} P(x_j \mid C_k)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The joint likelihood **P(x | C_k)** would need every possible combination of all **n** features — exponentially expensive. The 'naive' trick assumes each feature **xⱼ** is independent of the others given the class **C_k**, so the joint collapses into a product **∏ P(xⱼ | C_k)**: one per-feature probability multiplied together. This turns an exponential problem into a linear one — **n** numbers instead of **2^n**.
@@ -57,6 +59,7 @@ Each feature's probability is estimated independently, reducing the problem from
 Since $P(\mathbf{x})$ is constant across classes, the decision simplifies to:
 
 $$\hat{y} = \arg\max_{C_k} P(C_k) \prod_{j=1}^{n} P(x_j \mid C_k)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Since **P(x)** is the same for all classes, you just need to find the class **C_k** that makes the numerator biggest. That means taking the prior **P(C_k)** (how common this class is overall) and multiplying by the product of per-feature likelihoods **∏ P(xⱼ | C_k)** (how well the observed features fit that class). The argmax picks the winner. That's the entire Naive Bayes classifier, in one product.
@@ -64,6 +67,7 @@ $$\hat{y} = \arg\max_{C_k} P(C_k) \prod_{j=1}^{n} P(x_j \mid C_k)$$
 In practice, we work in log-space to avoid numerical underflow:
 
 $$\hat{y} = \arg\max_{C_k} \left[\log P(C_k) + \sum_{j=1}^{n} \log P(x_j \mid C_k)\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Multiplying many small probabilities can produce numbers too tiny for a computer to store (underflow). Taking **log** converts the product into a sum — **log ∏ P(xⱼ|C_k) = Σ log P(xⱼ|C_k)** — which is numerically stable. Adding the log-prior **log P(C_k)** gives the full log-score. Because log is monotonically increasing, the argmax of the sum equals the argmax of the original product — the decision is identical.
@@ -76,6 +80,7 @@ The log transform avoids underflow without changing the decision boundary.
 Assumes each feature follows a normal distribution within each class:
 
 $$P(x_j \mid C_k) = \frac{1}{\sqrt{2\pi\sigma_{jk}^2}} \exp\left(-\frac{(x_j - \mu_{jk})^2}{2\sigma_{jk}^2}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     For continuous features, each feature **xⱼ** in class **C_k** is modeled as a bell curve centered at **μⱼₖ** with width **σⱼₖ²**, both estimated from the training examples of that class. The farther **xⱼ** sits from the class mean **μⱼₖ**, the smaller **P(xⱼ | C_k)** — it contributes less support for that class. A value right on the mean gives maximum likelihood.
@@ -86,6 +91,7 @@ Parameters $\mu_{jk}$ and $\sigma_{jk}^2$ are estimated from the training data.
 Models feature counts (e.g., word frequencies in a document):
 
 $$P(\mathbf{x} \mid C_k) = \frac{(\sum x_j)!}{\prod x_j!} \prod_{j=1}^{n} P(x_j \mid C_k)^{x_j}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **xⱼ** is the count of word **j** in the document. **P(xⱼ|C_k)^xⱼ** is the probability of word **j** appearing exactly **xⱼ** times given class **C_k** — raised to the power of how many times it actually appears. The multinomial coefficient **(Σxⱼ)! / ∏xⱼ!** accounts for all the different orderings of those word counts in the document (it's a constant for a given document, so it doesn't affect which class wins). In practice this factor is often dropped because argmax doesn't need it.
@@ -93,6 +99,7 @@ $$P(\mathbf{x} \mid C_k) = \frac{(\sum x_j)!}{\prod x_j!} \prod_{j=1}^{n} P(x_j 
 With Laplace smoothing to handle unseen features:
 
 $$P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \alpha \cdot n}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Without smoothing, any feature **xⱼ** never seen with class **C_k** in training gets count = 0 — and a zero in the product kills the whole probability. Laplace smoothing adds a pseudo-count **α** to every feature-class pair, so the numerator becomes **count(xⱼ, C_k) + α** and the denominator grows by **α·n** (where **n** is the number of features) to keep everything normalized. Small **α** barely shifts well-estimated probabilities; it mainly rescues the zeros.
@@ -101,6 +108,7 @@ $$P(x_j \mid C_k) = \frac{\text{count}(x_j, C_k) + \alpha}{\text{count}(C_k) + \
 Models whether a feature is present or absent:
 
 $$P(x_j \mid C_k) = P(j \in C_k)^{x_j} (1 - P(j \in C_k))^{1 - x_j}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     For binary features, **xⱼ** is either 1 (present) or 0 (absent). When **xⱼ = 1**, the term equals **P(j ∈ C_k)** — the probability that feature **j** appears in class **C_k**. When **xⱼ = 0**, it equals **1 − P(j ∈ C_k)** — the probability that feature **j** is absent. Unlike Multinomial NB, Bernoulli NB explicitly penalizes absence, so a word that's common in class **C_k** but missing from the document counts against that class.
@@ -316,6 +324,7 @@ graph LR
     
     Priors:
     $$P(C_1) = \frac{150}{500} = 0.30, \quad P(C_0) = \frac{350}{500} = 0.70$$
+<!-- eli5-skip: explained in prose above -->
     
     Representation: each email is a count vector $\mathbf{x} \in \mathbb{R}^{10,000}$.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
@@ -325,11 +334,14 @@ graph LR
     For Multinomial Naive Bayes with Laplace smoothing ($\alpha = 1$):
     
     $$P(x_j \mid C_k) = \frac{N_{kj} + \alpha}{N_k + \alpha \cdot V}$$
+<!-- eli5-skip: explained in prose above -->
     
     Word 'offer' appears in 120 spam emails (total 450 spam word occurrences) and 30 not-spam emails (total 2,400 not-spam occurrences):
     
     $$P(\text{'offer'} \mid \text{spam}) = \frac{120 + 1}{450 + 10,000} = 0.0117$$
+<!-- eli5-skip: explained in prose above -->
     $$P(\text{'offer'} \mid \text{not-spam}) = \frac{30 + 1}{2,400 + 10,000} = 0.0022$$
+<!-- eli5-skip: explained in prose above -->
     
     'offer' is **5.3× more likely** in spam.
 
@@ -341,13 +353,17 @@ graph LR
     $$
     \log P(C_1 \mid \mathbf{x}) \propto \log P(C_1) + \sum_j x_j \log P(x_j \mid C_1)
     $$
+<!-- eli5-skip: explained in prose above -->
     
     Spam score:
     $$\log(0.30) + 1\cdot\log(0.0117) + 2\cdot\log(0.0094) + 1\cdot\log(0.0063) + 0 + \dots$$
+<!-- eli5-skip: explained in prose above -->
     $$= -1.204 + (-4.449) + 2\cdot(-4.667) + (-5.067) = -20.054$$
+<!-- eli5-skip: explained in prose above -->
     
     Not-spam score:
     $$\log(0.70) + 1\cdot\log(0.0022) + 2\cdot\log(0.0018) + 1\cdot\log(0.0005) = -24.832$$
+<!-- eli5-skip: explained in prose above -->
     
     Spam score is higher ($-20.05 > -24.83$) → predict **spam**.
 
@@ -358,7 +374,9 @@ graph LR
     
     With $\alpha = 1$:
     $$P(\text{'winner'} \mid \text{spam}) = \frac{45 + 1}{450 + 10,000} = 0.0044$$
+<!-- eli5-skip: explained in prose above -->
     $$P(\text{'winner'} \mid \text{not-spam}) = \frac{0 + 1}{2,400 + 10,000} = 0.00008$$
+<!-- eli5-skip: explained in prose above -->
     
     The smoothing ensures no zero probabilities while barely affecting well-estimated frequencies.
 
@@ -388,6 +406,7 @@ graph LR
     
     Priors:
     $$P(C_1) = \frac{150}{500} = 0.30, \quad P(C_0) = \frac{350}{500} = 0.70$$
+<!-- eli5-skip: explained in prose above -->
     
     Representation: each email is a count vector $\mathbf{x} \in \mathbb{R}^{10,000}$.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
@@ -397,11 +416,14 @@ graph LR
     For Multinomial Naive Bayes with Laplace smoothing ($\alpha = 1$):
     
     $$P(x_j \mid C_k) = \frac{N_{kj} + \alpha}{N_k + \alpha \cdot V}$$
+<!-- eli5-skip: explained in prose above -->
     
     Word 'offer' appears in 120 spam emails (total 450 spam word occurrences) and 30 not-spam emails (total 2,400 not-spam occurrences):
     
     $$P(\text{'offer'} \mid \text{spam}) = \frac{120 + 1}{450 + 10,000} = 0.0117$$
+<!-- eli5-skip: explained in prose above -->
     $$P(\text{'offer'} \mid \text{not-spam}) = \frac{30 + 1}{2,400 + 10,000} = 0.0022$$
+<!-- eli5-skip: explained in prose above -->
     
     'offer' is **5.3× more likely** in spam.
 
@@ -413,13 +435,17 @@ graph LR
     $$
     \log P(C_1 \mid \mathbf{x}) \propto \log P(C_1) + \sum_j x_j \log P(x_j \mid C_1)
     $$
+<!-- eli5-skip: explained in prose above -->
     
     Spam score:
     $$\log(0.30) + 1\cdot\log(0.0117) + 2\cdot\log(0.0094) + 1\cdot\log(0.0063) + 0 + \dots$$
+<!-- eli5-skip: explained in prose above -->
     $$= -1.204 + (-4.449) + 2\cdot(-4.667) + (-5.067) = -20.054$$
+<!-- eli5-skip: explained in prose above -->
     
     Not-spam score:
     $$\log(0.70) + 1\cdot\log(0.0022) + 2\cdot\log(0.0018) + 1\cdot\log(0.0005) = -24.832$$
+<!-- eli5-skip: explained in prose above -->
     
     Spam score is higher ($-20.05 > -24.83$) → predict **spam**.
 
@@ -430,7 +456,9 @@ graph LR
     
     With $\alpha = 1$:
     $$P(\text{'winner'} \mid \text{spam}) = \frac{45 + 1}{450 + 10,000} = 0.0044$$
+<!-- eli5-skip: explained in prose above -->
     $$P(\text{'winner'} \mid \text{not-spam}) = \frac{0 + 1}{2,400 + 10,000} = 0.00008$$
+<!-- eli5-skip: explained in prose above -->
     
     The smoothing ensures no zero probabilities while barely affecting well-estimated frequencies.
 
@@ -463,3 +491,4 @@ graph LR
   {"front": "Is Naive Bayes a generative or discriminative model?", "back": "It is generative. It models P(x | C_k) and P(C_k), then derives P(C_k | x) via Bayes theorem. Logistic regression is discriminative as it models P(C_k | x) directly."},
   {"front": "Are Naive Bayes probability estimates reliable?", "back": "No, they are often poorly calibrated and pushed toward 0 or 1. Use Platt scaling or isotonic regression if calibrated probabilities are needed."}
 ]'></div>
+

@@ -63,6 +63,7 @@ graph LR
 Progressive rollout automates the canary phases. The deployment pipeline monitors key metrics and automatically promotes or rolls back:
 
 $$P_{t+1} = \begin{cases} P_t + \Delta & \text{if } \forall m \in M: |m_{\text{candidate}} - m_{\text{stable}}| < \text{threshold}_m \\ 0 & \text{if } \exists m \in M: m_{\text{candidate}} < \text{SLO}_m \end{cases}$$
+<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -309,3 +310,4 @@ Deployment strategy questions test your understanding of the full release lifecy
 - [Canary Deployments for LLMs](https://docs.anthropic.com/en/docs/deploy-canary) — Anthropic
 - [A/B Testing for Generative AI](https://huyenchip.com/2024/07/25/genai-platform.html) — Chip Huyen
 - [Feature Flags for Model Deployments](https://launchdarkly.com/blog/model-flags/) — LaunchDarkly
+

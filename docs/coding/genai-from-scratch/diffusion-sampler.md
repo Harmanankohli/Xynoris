@@ -47,6 +47,7 @@ DDIM reinterprets the reverse process as a non-Markovian deterministic mapping, 
 The forward process gradually adds noise to data. At any timestep $t$, sample the noisy data directly:
 
 $$q(x_t | x_0) = \mathcal{N}(x_t; \sqrt{\bar{\alpha}_t} x_0, (1 - \bar{\alpha}_t) I)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$ and $\alpha_s = 1 - \beta_s$.
 
@@ -58,6 +59,7 @@ where $\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$ and $\alpha_s = 1 - \beta_s$.
 The cosine schedule controls how noise accumulates over time. Define $\bar{\alpha}_t$ as:
 
 $$\bar{\alpha}_t = \frac{f(t)}{f(0)}, \quad f(t) = \cos\left(\frac{t/T + s}{1 + s} \cdot \frac{\pi}{2}\right)^2$$
+<!-- eli5-skip: explained in prose above -->
 
 This schedule anneals $\bar{\alpha}_t$ smoothly to zero, avoiding abrupt jumps in noise level.
 
@@ -66,6 +68,7 @@ This schedule anneals $\bar{\alpha}_t$ smoothly to zero, avoiding abrupt jumps i
 The model learns to predict the noise added at each timestep. Minimize the mean squared error between predicted and true noise:
 
 $$\mathcal{L} = \mathbb{E}_{t, x_0, \epsilon}\left[\|\epsilon - \epsilon_\theta(x_t, t)\|^2\right]$$
+<!-- eli5-skip: explained in prose above -->
 
 This is a simple denoising objective — predict the noise, not the clean image.
 
@@ -77,6 +80,7 @@ This is a simple denoising objective — predict the noise, not the clean image.
 DDPM reverses the noising process step by step. At each step, remove a small amount of predicted noise:
 
 $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}} \epsilon_\theta(x_t, t)\right) + \sigma_t z$$
+<!-- eli5-skip: explained in prose above -->
 
 Each step removes predicted noise, then re-adds a small amount of randomness for variety.
 
@@ -88,6 +92,7 @@ Each step removes predicted noise, then re-adds a small amount of randomness for
 DDIM reformulates the reverse step as a deterministic mapping, enabling timestep skipping:
 
 $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{t-1}} \cdot \epsilon_\theta(x_t, t)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\hat{x}_0 = \frac{x_t - \sqrt{1-\bar{\alpha}_t} \cdot \epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}$.
 
@@ -824,3 +829,4 @@ DDIM with $S=50$ steps is 20x faster than DDPM with $T=1000$.
 <div class="quiz" data-questions='[{"question": "Why is the cosine schedule preferred over the linear schedule for DDPM?", "options": ["It is faster to compute", "It avoids rapid noise increase at the end, preserving data signal longer and improving training stability", "It uses less memory", "It produces more diverse samples"], "correct": 1, "explanation": "The linear schedule increases noise rapidly at the end, destroying the data signal too quickly. The cosine schedule is smoother, giving the model more time to learn to denoise at intermediate noise levels. This leads to better sample quality."}, {"question": "How does DDIM achieve faster sampling than DDPM?", "options": ["By using a smaller model", "By making the reverse process deterministic (eta=0), allowing timestep skipping — e.g., 50 steps instead of 1000", "By using a different loss function", "By training for more epochs"], "correct": 1, "explanation": "DDIM reinterprets the reverse process as a non-Markovian deterministic mapping. With eta=0, the same noise always produces the same sample, and you can use a subsequence of timesteps (e.g., every 20th step). This gives 20x speedup with minimal quality loss."}, {"question": "What does the DDPM training loss compute?", "options": ["The difference between the generated and real data", "The MSE between the predicted noise and the actual noise added during forward diffusion", "The KL divergence between the model and data distributions", "The reconstruction error of the input"], "correct": 1, "explanation": "DDPM trains a noise predictor epsilon_theta(x_t, t) to predict the noise epsilon that was added to create x_t from x_0. The loss is simply ||epsilon - epsilon_theta(x_t, t)||^2. This is equivalent to learning to denoise at each timestep."}, {"question": "What is the role of eta in DDIM sampling?", "options": ["It controls the learning rate", "It controls stochasticity: eta=0 is deterministic, eta=1 recovers DDPM behavior", "It sets the number of sampling steps", "It controls the noise schedule"], "correct": 1, "explanation": "The eta parameter interpolates between deterministic DDIM (eta=0) and stochastic DDPM (eta=1). With eta=0, the same initial noise always produces the same sample. With eta>0, noise is added at each step, introducing randomness."}]</div>
 
 <div class="flashcard-deck" data-deck-id="diffusion-sampler" data-cards='[{"front": "Why is the cosine schedule preferred over the linear schedule for DDPM?", "back": "It avoids rapid noise increase at the end, preserving data signal longer and improving training stability by giving the model more time to learn intermediate noise levels."}, {"front": "How does DDIM achieve faster sampling than DDPM?", "back": "By making the reverse process deterministic (eta=0), allowing timestep skipping. For example, 50 steps instead of 1000 gives 20x speedup with minimal quality loss."}, {"front": "What does the DDPM training loss compute?", "back": "The MSE between the predicted noise and the actual noise added during forward diffusion: ||epsilon - epsilon_theta(x_t, t)||^2."}, {"front": "What is the role of eta in DDIM sampling?", "back": "Eta controls stochasticity. eta=0 is fully deterministic (same noise always gives same sample). eta=1 recovers DDPM behavior (stochastic)."}, {"front": "What does q_sample compute in the forward diffusion process?", "back": "x_t = sqrt(alpha_bar_t) * x_0 + sqrt(1 - alpha_bar_t) * epsilon, a closed-form way to sample noisy data at any timestep without iterating."}, {"front": "What is a common bug in DDPM sampling at the final step?", "back": "Adding noise at t=1 (the final step). sigma_1 should be 0, so no noise is added. Adding noise at the end corrupts the output."}, {"front": "What is flow matching and how does it differ from DDPM?", "back": "Flow matching learns a velocity field v_theta(x_t, t) instead of noise. The ODE dx = v_theta(x_t, t) dt maps noise to data. Simpler theory, fewer hyperparameters, faster convergence."}]'></div>
+

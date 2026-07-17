@@ -31,6 +31,7 @@ The catch: if the update rule is the same for every token (linear time-invariant
 Standard self-attention computes:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **Q** (queries), **K** (keys), and **V** (values) are all n×d matrices — one row per token in the sequence of length **n**. **QKᵀ** is an n×n matrix of dot products — every token compared to every other token. Dividing by **√d_k** prevents the dot products from becoming too large. Softmax turns each row into probabilities. Multiplying by **V** produces the output. The n×n matrix is the problem: with **n = 100,000** tokens, that's 10 billion comparisons per layer, requiring ~40GB just to store the attention scores.
@@ -41,24 +42,28 @@ The $QK^\top$ matrix is $n \times n$, giving $O(n^2 d)$ compute and $O(n^2)$ mem
 
 An SSM models the sequence as a continuous-time system: a hidden state $h(t)$ evolves over time, driven by the input $x(t)$, and the output $y(t)$ reads from the state. The evolution and output are both linear:
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Modeling room temperature as a continuous-time system. State h(t) = room temp (scalar). Input x(t) = heater power. A = -0.1 (heat loss: -10% per hour). B = 2 (heater adds 2° per unit power). At t=0: h(0)=20°C, x(0)=5. Derivative h'(0) = Ah(0) + Bx(0) = -0.1×20 + 2×5 = -2 + 10 = +8°/hr (temp rising). At t=1hr: h(1) ≈ 20+8 = 28°C. This differential equation describes smooth evolution. In SSMs: h is high-D state (512-D), A/B are matrices, x(t) is token embeddings flowing in.
 The state derivative depends linearly on the current state and input; the output then reads from the state.
 
 $$y(t) = \boldsymbol{C} h(t)$$
+<!-- eli5-skip: explained in prose above -->
 ???+ eli5 "🧸 Explain Like I'm 5"
     The state holds the system's whole memory, and the readout picks out what matters now. The state **h(t)** accumulates everything — like the room's full thermal history. The readout matrix **C** decides which parts of that history matter for the current output; maybe you care about the average temperature, not the exact fluctuations. So **C** picks out the relevant dimensions. Together, **A**, **B**, and **C** form a complete recipe: evolve the state with **A** and **B**, then read it with **C**.
 The state $h$ compresses the past, $\boldsymbol{A}$ controls how the state evolves on its own, $\boldsymbol{B}$ maps the input into the state, and $\boldsymbol{C}$ extracts the output.
 
 For discrete tokens, discretize with step size $\Delta$. The continuous update becomes a recurrence: the new state depends on the previous state and the current input:
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Discrete tokens arrive in steps, not smooth time, so we discretize the system. The step size **Δ** controls how much each token influences the state. The discretized matrices **Ā** and **B̄** are computed from the continuous **A** and **B** using an exponential formula — essentially asking 'how much does the state evolve over one step?' The recurrence **hₜ = Āh_{t-1} + B̄xₜ** is the digital version: a new state that blends the old state (scaled by **Ā**) with the current input (scaled by **B̄**).
 The discretized output equation mirrors the continuous form.
 
 $$y_t = \boldsymbol{C} h_t$$
+<!-- eli5-skip: explained in prose above -->
 ???+ eli5 "🧸 Explain Like I'm 5"
     The output at each step is just the readout applied to the current state. It is the readout **C** applied to **hₜ**, and the same matrix **C** is reused at every step — this is the linear time-invariant property. Because the system is linear and the parameters are shared across time, the entire sequence can be computed as a convolution, which is why SSMs can be trained in parallel like Transformers.
 where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$. This turns the continuous differential equation into a discrete-step update you can run on a sequence of tokens.
@@ -66,6 +71,7 @@ where $\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A})$ and $\bar{\boldsymbol
 This is a linear recurrence — equivalent to a global convolution with kernel:
 
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Because the recurrence is linear and shared in time, you can unroll it into one big convolution. The kernel **K̄** is a list of weights — **CB̄** for the first step, **CAB̄** for the second, **CA²B̄** for the third, and so on. This kernel can be applied to the entire input at once using FFT, giving O(n log n) training instead of O(n) sequential steps. That is the dual view: recurrent at inference time, convolutional at training time.
@@ -96,6 +102,7 @@ The key insight: the recurrence and convolution are dual views of the same opera
 Mamba (Gu & Dao, 2023) breaks the LTI constraint by making $\boldsymbol{B}$, $\boldsymbol{C}$, and $\Delta$ input-dependent:
 
 $$\boldsymbol{B}_t = \text{Linear}_B(x_t), \quad \boldsymbol{C}_t = \text{Linear}_C(x_t), \quad \Delta_t = \text{softplus}(\text{Linear}_\Delta(x_t))$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Mamba throws out the one-recipe-fits-all constraint so the system can adapt per token. In a standard SSM the same recipe applies to every token, but now the mixing matrices **Bₜ** and **Cₜ** and the step size **Δₜ** are all computed from the current token **xₜ** through learned linear layers. **softplus** keeps **Δₜ** positive. This lets the model remember important tokens (a large **Δ** absorbs new input) and forget unimportant ones (a small **Δ** preserves the old state). The catch: the convolution kernel changes every step, so the **FFT** trick no longer works — Mamba uses a **parallel scan** instead.
@@ -169,6 +176,7 @@ The most promising direction may be hybrids that use SSMs for most layers and at
 The continuous-time SSM defines how the hidden state evolves and produces output.
 
 $$h'(t) = \boldsymbol{A} h(t) + \boldsymbol{B} x(t), \quad y(t) = \boldsymbol{C} h(t)$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **h(t)** is the hidden state at continuous time **t** — a compressed memory of everything seen so far. **h′(t)** is its rate of change. **A** is the state transition matrix — how the state evolves on its own (like friction or decay). **B** maps the current input **x(t)** into the state. **C** reads out the output **y(t)** from the state. Together: the state drifts according to **A**, gets pushed by **B·x(t)**, and **C** filters out the relevant part for the output.
@@ -180,6 +188,7 @@ In practice, we discretize this continuous system for processing token sequences
 After discretization, the SSM operates as a recurrent neural network.
 
 $$h_t = \bar{\boldsymbol{A}} h_{t-1} + \bar{\boldsymbol{B}} x_t, \quad y_t = \boldsymbol{C} h_t$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **h_t** and **h_{t-1}** are the discrete hidden states at token **t** and **t−1**. **Ā** (A-bar) and **B̄** (B-bar) are the discretized versions of **A** and **B** — computed once from the continuous parameters and the step size **Δ**. **x_t** is the current input token embedding. At each step, you keep **Ā**'s fraction of the old state and add **B̄**'s fraction of the new input. **C** then extracts the output. This is O(n·d) — linear in sequence length — vs. attention's O(n²·d).
@@ -191,6 +200,7 @@ The discretization step size controls how much each token influences the state.
 Zero-order hold discretization converts the continuous parameters to discrete form.
 
 $$\bar{\boldsymbol{A}} = \exp(\Delta \boldsymbol{A}), \quad \bar{\boldsymbol{B}} = (\Delta \boldsymbol{A})^{-1}(\exp(\Delta \boldsymbol{A}) - I) \cdot \Delta \boldsymbol{B}$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Zero-order hold discretization: continuous → discrete. Continuous A (512×512). Step size Δ=0.01. Matrix exponential Ā=exp(ΔA): If A has eigenvalues [−0.1, −0.2, ...], then Ā has eigenvalues [exp(−0.001), exp(−0.002), ...] ≈ [0.999, 0.998, ...]. Each dimension decays at its own rate. B̄ formula integrates the input push over Δ. Result: Ā is "state persistence per step", B̄ is "input influence per step". Mamba makes Δ learnable and input-dependent → different tokens get different Δₜ → selective forgetting.
@@ -202,6 +212,7 @@ These discrete parameters define the recurrence and convolution views.
 The recurrence can be unrolled into a convolution kernel for parallel training.
 
 $$\bar{K} = (\boldsymbol{C}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}\bar{\boldsymbol{B}}, \boldsymbol{C}\bar{\boldsymbol{A}}^2\bar{\boldsymbol{B}}, \ldots, \boldsymbol{C}\bar{\boldsymbol{A}}^{n-1}\bar{\boldsymbol{B}})$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The k-th element of **K̄** is **CĀ^{k−1}B̄** — the impulse response at lag **k**: "if you inject a unit input **k** steps ago, how much does it contribute to the output now?" **Ā^k** is Ā multiplied by itself **k** times, which exponentially decays for stable systems. The whole kernel **K̄** is a length-n sequence of these weights. Convolving the input with **K̄** (using FFT) is O(n log n) and parallelizable — this is how SSMs train efficiently.
@@ -213,6 +224,7 @@ Mamba's selective mechanism breaks this convolution view by making parameters in
 With input-dependent parameters, the SSM becomes selective but loses the convolution view.
 
 $$h_t = \text{diag}(\bar{\boldsymbol{A}}_t) h_{t-1} + \bar{\boldsymbol{B}}_t x_t, \quad y_t = \boldsymbol{C}_t \cdot h_t$$
+<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     In standard SSMs, **Ā**, **B̄**, and **C** are fixed matrices — the same for every token. In Mamba, they become **Ā_t**, **B̄_t**, **C_t** — computed from the current input **x_t** by a small learned projection. **diag(Ā_t)** means Ā is now a diagonal matrix (one scalar per state dimension), making the state update element-wise and more efficient. This selectivity lets the model decide per-token how much to keep from the past (**Ā_t**), how much to write from the current input (**B̄_t**), and what to read out (**C_t**) — effectively learning to ignore irrelevant content.
@@ -383,3 +395,4 @@ print(f"Input: {x.shape}, Output: {out.shape}")
   {"front": "What is the selective scan mechanism in Mamba?", "back": "The selective scan makes the state transition matrices input-dependent, allowing the model to selectively remember or forget information based on content. Unlike fixed SSMs, Mamba can perform content-based reasoning like attention."},
   {"front": "When would you pick an SSM over a transformer for production?", "back": "When sequence lengths exceed ~100K tokens (attention cost becomes prohibitive), when constant-memory streaming inference is required, or when the task involves long-range pattern matching rather than exact retrieval."}
 ]'></div>
+

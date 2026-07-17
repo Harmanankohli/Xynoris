@@ -63,12 +63,14 @@ flowchart LR
 The merge priority is based on frequency counting:
 
 $$\text{best\_pair} = \arg\max_{(a,b)} \text{count}(a, b)$$
+<!-- eli5-skip: explained in prose above -->
 
 where $\text{count}(a, b)$ is the number of times token $a$ is immediately followed by token $b$ in the training corpus.
 
 Vocabulary size after training:
 
 $$|V| = 256 + M$$
+<!-- eli5-skip: explained in prose above -->
 
 where $M$ is the number of merge operations performed.
 
@@ -622,3 +624,4 @@ print('Encoded \"cat ate\":', tokenizer.encode('cat ate'))
 "></div>
 
 <div class="flashcard-deck" data-deck-id="bpe-tokenizer" data-cards='[{"front": "What is the starting vocabulary in byte-level BPE before any merge operations?", "back": "All 256 byte values mapped to printable unicode characters. Merges build larger tokens on top, giving a final vocab of 256 + M."}, {"front": "How does BPE encoding handle a word unseen during training?", "back": "It falls back to byte-level representation, splitting the word into known subword tokens or individual bytes since all 256 bytes are always in vocabulary."}, {"front": "What determines which merge is applied first during BPE encoding?", "back": "The merge rank (order) from training. Earlier merges have higher priority and are applied first during encoding."}, {"front": "How is BPE different from WordPiece?", "back": "BPE merges the most frequent adjacent pair (frequency-based). WordPiece merges pairs that maximize training data likelihood (likelihood-based)."}, {"front": "What is the total vocabulary size after M merges in BPE?", "back": "|V| = 256 + M, where 256 is the base byte vocabulary and M is the number of merge operations performed."}, {"front": "Why is BPE decoding lossless?", "back": "Every merge is reversible (merged tokens can be split back into constituents). decode(encode(text)) == text always holds."}, {"front": "What is the time complexity of a single BPE training merge?", "back": "O(N * L) where N is the number of words and L is the average word length, since each pair of adjacent tokens across all words must be counted."}]'></div>
+

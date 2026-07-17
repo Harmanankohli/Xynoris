@@ -44,6 +44,7 @@ flowchart LR
 The core of modern speaker recognition is a deep neural network that maps variable-length speech to a fixed-dimensional embedding:
 
 $$\mathbf{e} = f_\theta(\mathbf{X}) \in \mathbb{R}^D$$
+<!-- eli5-skip: explained in prose above -->
 
 In plain terms: take a sequence of acoustic features $\mathbf{X}$ (typically MFCCs or Mel filterbanks), pass them through a neural network, aggregate over time (via mean pooling or attention), and produce a $D$-dimensional vector $\mathbf{e}$ that captures speaker identity.
 
@@ -73,8 +74,10 @@ flowchart LR
 **Statistics Pooling** aggregates the frame-level outputs into an utterance-level representation. Instead of just averaging, it computes both the mean and standard deviation:
 
 $$\mu = \frac{1}{T} \sum_{t=1}^{T} \mathbf{h}_t, \quad \sigma^2 = \frac{1}{T} \sum_{t=1}^{T} (\mathbf{h}_t - \mu)^2$$
+<!-- eli5-skip: explained in prose above -->
 
 $$\mathbf{e} = [\mu; \sigma^2] \in \mathbb{R}^{2H}$$
+<!-- eli5-skip: explained in prose above -->
 
 Operationally, compute the per-dimension mean and variance across all frames, then concatenate them. This 2x expansion captures both the "average" and "variation" of the speaker's voice.
 
@@ -89,6 +92,7 @@ Operationally, compute the per-dimension mean and variance across all frames, th
 Training speaker embeddings requires separating speakers in embedding space. Softmax works but doesn't enforce margin between classes. **Additive Margin Softmax (AM-Softmax)** and **ArcFace** fix this:
 
 $$\mathcal{L}_{\text{AM}} = -\log \frac{e^{s \cdot (\cos \theta_y - m)}}{e^{s \cdot (\cos \theta_y - m)} + \sum_{j \neq y} e^{s \cdot \cos \theta_j}}$$
+<!-- eli5-skip: explained in prose above -->
 
 Read this as: standard softmax pushes the embedding toward the correct speaker's centroid. AM-Softmax additionally requires the embedding to be at least margin $m$ closer (in cosine) to the correct centroid than any other centroid. This creates more separated, discriminative embeddings.
 
@@ -107,6 +111,7 @@ Read this as: standard softmax pushes the embedding toward the correct speaker's
 PLDA models speaker and channel variability explicitly:
 
 $$P(\mathbf{e}_1, \mathbf{e}_2 \mid H_{\text{same}}) = \mathcal{N}\left(\begin{bmatrix} \mathbf{e}_1 \\ \mathbf{e}_2 \end{bmatrix}; \begin{bmatrix} \mu \\ \mu \end{bmatrix}, \begin{bmatrix} \mathbf{\Sigma}_t & \mathbf{\Sigma}_s \\ \mathbf{\Sigma}_s & \mathbf{\Sigma}_t \end{bmatrix}\right)$$
+<!-- eli5-skip: explained in prose above -->
 
 In plain terms: if two embeddings come from the same speaker, they should share the same speaker factor (strong covariance). If from different speakers, the covariance is weaker. The PLDA likelihood ratio scores the evidence for "same speaker" vs. "different speaker."
 
@@ -353,3 +358,4 @@ print(timeline)
     "explanation": "Diarization answers 'who spoke when' — it partitions an audio stream into segments and groups them by speaker identity, but doesn't know the speakers' names. It typically involves VAD → embedding extraction → clustering. Speaker identification then assigns real-world identities to each cluster by matching against enrollment embeddings."
   }
 ]'></div>
+

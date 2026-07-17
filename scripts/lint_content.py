@@ -120,13 +120,28 @@ def check_frontmatter(filepath: Path, text: str) -> list[Issue]:
     return issues
 
 
+def _math_spans(text: str) -> list[tuple[int, int]]:
+    """Return (start, end) positions of $$...$$ and $...$ spans to be skipped."""
+    spans = []
+    for m in re.finditer(r"(?<!\$)\$\$(?!\$)[\s\S]*?(?<!\$)\$\$(?!\$)", text):
+        spans.append((m.start(), m.end()))
+    for m in re.finditer(r"(?<!\$)\$(?!\$)[^\n$]*?\$(?!\$)", text):
+        spans.append((m.start(), m.end()))
+    return spans
+
+
 def check_internal_links(filepath: Path, text: str) -> list[Issue]:
     """Check that every relative markdown link resolves to an existing file."""
     issues: list[Issue] = []
     rel = filepath.relative_to(DOCS_DIR)
 
     stripped = re.sub(r"```[\s\S]*?```", "", text)
+    stripped = re.sub(r'data-code="(?:\\.|[^"\\])*"', "", stripped, flags=re.DOTALL)
+    math_spans = _math_spans(stripped)
     for match in _LINK_RE.finditer(stripped):
+        # Skip matches that fall inside math content
+        if any(span[0] <= match.start() < span[1] for span in math_spans):
+            continue
         target = match.group(2).strip()
 
         # Skip external links, anchors, mailto, and special schemes
