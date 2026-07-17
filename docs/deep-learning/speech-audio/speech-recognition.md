@@ -271,7 +271,7 @@ class StreamingRNNT(nn.Module):
       "A separator between speaker turns"
     ],
     "correct": 1,
-    "explanation": "The blank token is CTC's mechanism for handling the mismatch between input length (many frames) and output length (fewer text tokens). It lets the model output 'nothing' at frames that don't correspond to a phoneme/character, then the merging step collapses repeats and removes blanks."
+    "explanation": "The blank token is CTC&#39;s mechanism for handling the mismatch between input length (many frames) and output length (fewer text tokens). It lets the model output &#39;nothing&#39; at frames that don&#39;t correspond to a phoneme/character, then the merging step collapses repeats and removes blanks."
   },
   {
     "question": "What is a key limitation of using Whisper for real-time streaming ASR?",
@@ -282,7 +282,7 @@ class StreamingRNNT(nn.Module):
       "It can only process audio files, not microphone streams"
     ],
     "correct": 1,
-    "explanation": "Whisper's encoder uses bidirectional attention over the full 30-second context window, so it can't output anything until the chunk is complete. Streaming requires unidirectional or chunked attention (like RNN-T) or overlap-based chunking strategies (like Voice Activity Detection + sliding window)."
+    "explanation": "Whisper&#39;s encoder uses bidirectional attention over the full 30-second context window, so it can&#39;t output anything until the chunk is complete. Streaming requires unidirectional or chunked attention (like RNN-T) or overlap-based chunking strategies (like Voice Activity Detection + sliding window)."
   },
   {
     "question": "How does an RNN-Transducer differ architecturally from CTC?",

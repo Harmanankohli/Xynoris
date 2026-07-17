@@ -280,7 +280,7 @@ print(f"Output waveform length: {waveform.shape[1]}")  # 100 * 8 * 8 * 4 = 25600
     "options": [
       "The model fine-tunes on 3-10 seconds of target audio for each new voice",
       "A speaker encoder extracts a fixed-dimension embedding from reference audio, which conditions the TTS decoder — no fine-tuning needed",
-      "It uses a separate GAN that imagines the target voice's timbre from text descriptions",
+      "It uses a separate GAN that imagines the target voice&#39;s timbre from text descriptions",
       "The model accesses a database of pre-stored voice profiles and selects the closest match"
     ],
     "correct": 1,

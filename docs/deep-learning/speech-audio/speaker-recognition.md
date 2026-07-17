@@ -311,7 +311,7 @@ print(timeline)
       "Verification is used for security systems; identification is only used in forensics"
     ],
     "correct": 1,
-    "explanation": "Verification answers 'is this the claimed person?' — a binary decision comparing one embedding to one enrollment. Identification answers 'who is this?' — finding the best match among N enrolled speakers. Verification is generally more accurate because the decision boundary is simpler (1 vs. rest)."
+    "explanation": "Verification answers &#39;is this the claimed person?&#39; — a binary decision comparing one embedding to one enrollment. Identification answers &#39;who is this?&#39; — finding the best match among N enrolled speakers. Verification is generally more accurate because the decision boundary is simpler (1 vs. rest)."
   },
   {
     "question": "What is statistics pooling in the x-vector architecture?",
@@ -333,7 +333,7 @@ print(timeline)
       "They replace the embedding layer with a probabilistic model that handles uncertainty"
     ],
     "correct": 2,
-    "explanation": "Standard softmax separates classes at the decision boundary but doesn't enforce intra-class compactness or inter-class margin. Margin-based losses subtract a penalty term from the target class logit, forcing the embedding to be significantly closer to the correct class centroid than to any wrong one. This reduces EER and improves generalization."
+    "explanation": "Standard softmax separates classes at the decision boundary but doesn&#39;t enforce intra-class compactness or inter-class margin. Margin-based losses subtract a penalty term from the target class logit, forcing the embedding to be significantly closer to the correct class centroid than to any wrong one. This reduces EER and improves generalization."
   },
   {
     "question": "What is the difference between text-dependent and text-independent speaker recognition?",
@@ -344,18 +344,18 @@ print(timeline)
       "Text-dependent works for single speakers; text-independent works for multiple speakers simultaneously"
     ],
     "correct": 0,
-    "explanation": "Text-dependent systems require the user to say a specific phrase (e.g., 'Hey Siri'). The known content simplifies the problem — the model compares phonetics + voice. Text-independent systems work with any speech, so they must separate 'what' from 'who', which is harder but more flexible for passive monitoring or forensic applications."
+    "explanation": "Text-dependent systems require the user to say a specific phrase (e.g., &#39;Hey Siri&#39;). The known content simplifies the problem — the model compares phonetics + voice. Text-independent systems work with any speech, so they must separate &#39;what&#39; from &#39;who&#39;, which is harder but more flexible for passive monitoring or forensic applications."
   },
   {
     "question": "What is speaker diarization and how does it relate to speaker recognition?",
     "options": [
       "Diarization identifies the exact speaker name; recognition determines if a specific speaker is present",
-      "Diarization segments audio into speaker-homogeneous regions ('who spoke when') without knowing speaker identities; recognition assigns identities to those segments",
+      "Diarization segments audio into speaker-homogeneous regions (&#39;who spoke when&#39;) without knowing speaker identities; recognition assigns identities to those segments",
       "Diarization improves audio quality by removing non-speech segments; recognition processes the cleaned audio",
       "Diarization is a feature extraction step for recognition models"
     ],
     "correct": 1,
-    "explanation": "Diarization answers 'who spoke when' — it partitions an audio stream into segments and groups them by speaker identity, but doesn't know the speakers' names. It typically involves VAD → embedding extraction → clustering. Speaker identification then assigns real-world identities to each cluster by matching against enrollment embeddings."
+    "explanation": "Diarization answers &#39;who spoke when&#39; — it partitions an audio stream into segments and groups them by speaker identity, but doesn&#39;t know the speakers&#39; names. It typically involves VAD → embedding extraction → clustering. Speaker identification then assigns real-world identities to each cluster by matching against enrollment embeddings."
   }
 ]'></div>
 

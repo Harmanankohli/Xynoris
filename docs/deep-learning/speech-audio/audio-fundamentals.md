@@ -309,7 +309,7 @@ print(f"MFCC shape: {mfccs.shape}")
     "question": "Why do deep learning speech models typically use log-Mel spectrograms instead of MFCCs?",
     "options": [
       "MFCCs require more computation to extract than log-Mel spectrograms",
-      "Deep neural networks don't need the decorrelated features that MFCCs provide, and log-Mel preserves more information",
+      "Deep neural networks don&#39;t need the decorrelated features that MFCCs provide, and log-Mel preserves more information",
       "MFCCs cannot be computed in real-time while log-Mel can",
       "Log-Mel spectrograms are smaller in size, reducing memory usage"
     ],

@@ -341,7 +341,7 @@ class AudioLanguageModel:
       "Variable, depending on the bitrate selected (1.5 to 24 kbps)"
     ],
     "correct": 1,
-    "explanation": "EnCodec encodes at 75 frames per second. At 8 quantizers, that's 600 tokens/second — still high but manageable. Without compression, modeling 16,000 raw samples/second autoregressively would be 213x more tokens than text, making Transformer-based generation impractical."
+    "explanation": "EnCodec encodes at 75 frames per second. At 8 quantizers, that&#39;s 600 tokens/second — still high but manageable. Without compression, modeling 16,000 raw samples/second autoregressively would be 213x more tokens than text, making Transformer-based generation impractical."
   },
   {
     "question": "How does VALL-E achieve voice cloning with only 3 seconds of reference audio?",
@@ -355,7 +355,7 @@ class AudioLanguageModel:
     "explanation": "VALL-E encodes the reference audio into EnCodec tokens and feeds them as a prompt to the autoregressive model. The model learns to continue the audio in the same voice, conditioned on text. A separate non-autoregressive model fills in fine detail tokens."
   },
   {
-    "question": "What is the key architectural advantage of GPT-4o's native audio processing over cascade ASR+LLM+TTS?",
+    "question": "What is the key architectural advantage of GPT-4o&#39;s native audio processing over cascade ASR+LLM+TTS?",
     "options": [
       "It uses a smaller model that runs faster on edge devices",
       "Shared attention over interleaved text and audio tokens preserves emotion, tone, and non-speech sounds — no information lost to intermediate text transcription",
@@ -366,7 +366,7 @@ class AudioLanguageModel:
     "explanation": "Native models process audio and text tokens in a shared Transformer with no modality-specific bottleneck. The model hears tone, emotion, background sounds, and speaking rate — information that ASR discards when converting to text. This enables natural conversation with appropriate prosody and emotional expression."
   },
   {
-    "question": "What challenge does the "delayed modeling" strategy address in multi-stream audio generation?",
+    "question": "What challenge does the \"delayed modeling\" strategy address in multi-stream audio generation?",
     "options": [
       "It reduces the memory footprint of the model by delaying certain computations",
       "It handles multiple RVQ quantizer streams by offsetting fine tokens by one timestep, avoiding the complexity of hierarchical or flat prediction",
@@ -374,7 +374,7 @@ class AudioLanguageModel:
       "It slows down generation deliberately to improve audio quality"
     ],
     "correct": 1,
-    "explanation": "Delayed modeling (or 'shifted' prediction) generates coarse token Q1 at timestep t, Q2 at t+1, etc. This effectively interleaves streams with a simple offset, avoiding expensive hierarchical prediction or flattened sequences. MusicGen uses this strategy for its 4-quantizer codec."
+    "explanation": "Delayed modeling (or &#39;shifted&#39; prediction) generates coarse token Q1 at timestep t, Q2 at t+1, etc. This effectively interleaves streams with a simple offset, avoiding expensive hierarchical prediction or flattened sequences. MusicGen uses this strategy for its 4-quantizer codec."
   }
 ]'></div>
 

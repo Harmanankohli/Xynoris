@@ -291,13 +291,13 @@ class BargeInDetector:
   {
     "question": "What is barge-in in the context of voice agents?",
     "options": [
-      "The agent\'s ability to talk over background noise",
+      "The agent&#39;s ability to talk over background noise",
       "The user interrupting the agent while it is speaking, requiring immediate TTS stop and re-listening",
       "The method of merging multiple microphone inputs into one signal",
       "A data augmentation technique where noise is added to training audio"
     ],
     "correct": 1,
-    "explanation": "Barge-in is the user interrupting. The system must detect speech during TTS output (via VAD), stop TTS immediately, encode the interruption, and decide whether to continue the interrupted response or restart. It\'s a critical UX feature — without it, users feel ignored."
+    "explanation": "Barge-in is the user interrupting. The system must detect speech during TTS output (via VAD), stop TTS immediately, encode the interruption, and decide whether to continue the interrupted response or restart. It&#39;s a critical UX feature — without it, users feel ignored."
   },
   {
     "question": "Why does error propagation hurt cascade voice agents more than native speech-to-speech models?",
@@ -308,7 +308,7 @@ class BargeInDetector:
       "Error propagation only affects turn-taking, not transcription quality"
     ],
     "correct": 1,
-    "explanation": "In a cascade, errors compound: if ASR mishears \"I\'m feeling great\" as \"I\'m feeling eight,\" the LLM generates nonsense, and TTS speaks it. Native speech-to-speech models learn end-to-end from audio to audio, avoiding intermediate text representation that discards prosody and introduces transcription errors."
+    "explanation": "In a cascade, errors compound: if ASR mishears \"I&#39;m feeling great\" as \"I&#39;m feeling eight,\" the LLM generates nonsense, and TTS speaks it. Native speech-to-speech models learn end-to-end from audio to audio, avoiding intermediate text representation that discards prosody and introduces transcription errors."
   },
   {
     "question": "What is the \"hangover time\" in VAD?",
@@ -319,7 +319,7 @@ class BargeInDetector:
       "The computational overhead of running an ML-based VAD"
     ],
     "correct": 0,
-    "explanation": "Hangover time (typically 200-500ms) keeps the VAD in 'speech' mode after energy drops below threshold. Without it, natural pauses between words or syllables would be misclassified as silence, causing the ASR to reset mid-utterance."
+    "explanation": "Hangover time (typically 200-500ms) keeps the VAD in &#39;speech&#39; mode after energy drops below threshold. Without it, natural pauses between words or syllables would be misclassified as silence, causing the ASR to reset mid-utterance."
   },
   {
     "question": "How does native speech-to-speech (GPT-4o, Gemini 2.0) differ architecturally from cascade voice agents?",

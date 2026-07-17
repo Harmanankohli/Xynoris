@@ -439,7 +439,7 @@ A: When a 500-step trajectory fails, which step caused it? The error might have 
             "V-STaR requires human feedback while STaR is fully automated"
         ],
         "correct": 1,
-        "explanation": "STaR filters rationales by answer correctness only. V-STaR trains a verifier model to score rationale quality, filtering out 'lucky' rationales where the reasoning is wrong but the answer happens to be correct."
+        "explanation": "STaR filters rationales by answer correctness only. V-STaR trains a verifier model to score rationale quality, filtering out &#39;lucky&#39; rationales where the reasoning is wrong but the answer happens to be correct."
     },
     {
         "question": "Why do METR evaluations go beyond standard accuracy metrics for long-horizon agents?",
@@ -461,7 +461,7 @@ A: When a 500-step trajectory fails, which step caused it? The error might have 
             "The model is reset to its previous checkpoint"
         ],
         "correct": 1,
-        "explanation": "STaR provides a hint (e.g., 'Your previous attempt was incorrect. Try a different approach.') and lets the model retry. If the model still produces an incorrect answer after the hint, the rationale is discarded. This bootstrapping process gradually builds a set of correct reasoning traces."
+        "explanation": "STaR provides a hint (e.g., &#39;Your previous attempt was incorrect. Try a different approach.&#39;) and lets the model retry. If the model still produces an incorrect answer after the hint, the rationale is discarded. This bootstrapping process gradually builds a set of correct reasoning traces."
     },
     {
         "question": "What is the recommended checkpoint frequency for a long-horizon agent?",

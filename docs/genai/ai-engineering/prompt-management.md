@@ -156,7 +156,7 @@ When switching models:
 
 ## Knowledge Check
 
-<div class="quiz" data-questions='[{"question": "Why should prompts be version-controlled like code?", "options": ["Prompts are written in Python", "Version control enables tracking changes, rolling back failures, A/B testing variants, and team collaboration — the same benefits as for code", "Prompts need to be compiled", "Version control improves prompt quality"], "correct": 1, "explanation": "Prompts are critical production artifacts that change frequently. Without version control: you can\'t track who changed what, can\'t roll back failed changes, can\'t A/B test variants, and team members overwrite each other\'s work. Git solves all these problems."}]'</div>
+<div class="quiz" data-questions='[{"question": "Why should prompts be version-controlled like code?", "options": ["Prompts are written in Python", "Version control enables tracking changes, rolling back failures, A/B testing variants, and team collaboration — the same benefits as for code", "Prompts need to be compiled", "Version control improves prompt quality"], "correct": 1, "explanation": "Prompts are critical production artifacts that change frequently. Without version control: you can&#39;t track who changed what, can&#39;t roll back failed changes, can&#39;t A/B test variants, and team members overwrite each other&#39;s work. Git solves all these problems."}]'</div>
 
 <div class="flashcard-deck" data-deck-id="prompt-management" data-cards='[
   {"front": "What is the core principle of prompt management?", "back": "Prompts are code and must be treated that way with version control, review, tests, and deployment pipelines. Most prompt failures are about architecture, not wording."},
