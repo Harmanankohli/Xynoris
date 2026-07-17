@@ -186,7 +186,7 @@
 | Task | Description | Status | Notes |
 |------|-------------|--------|-------|
 | AE-13.1 | Cross-linking pass | ✅ Done | Built into content generation; 28 broken links fixed |
-| AE-13.2 | Study plan updates | 🔴 Pending | Manual update per plan |
+| AE-13.2 | Study plan updates | ✅ Done | RL completeness, agent patterns, vLLM/sglang, alignment depth, speech/audio added to 4-week, 8-week, 12-week plans and role-based-tracks |
 | AE-13.3 | Nav validation | ✅ Done | `mkdocs build --strict` passes with 0 warnings |
 | AE-13.4 | Final QA pass | ✅ Partial | `mkdocs build --strict` ✅; `lint_content.py` has 667 pre-existing issues |
 

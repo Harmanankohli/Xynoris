@@ -198,6 +198,8 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     > **Note on NAG implementation**: The PyTorch-style NAG above applies the "lookahead" via a modified velocity combination. The original formulation evaluates the gradient at the lookahead position $\theta - \eta\beta v_{t-1}$, which requires a separate forward pass. In practice, the simplified form (applying $\beta v_t + \nabla J$ instead of just $v_t$) is a common approximation that works well.
 
+<div class="equation-explorer" data-fn="(1-Math.pow(b,x))/(1-b)" data-label="Momentum velocity factor = (1-β^t)/(1-β) after t steps of constant unit gradient" data-xmin="1" data-xmax="50" data-ymin="0" data-ymax="20" data-params='[{"name":"b","min":0.5,"max":0.99,"default":0.9,"step":0.01,"label":"β (momentum)"}]'></div>
+
 ## Interview Angle
 
 **What interviewers ask:**

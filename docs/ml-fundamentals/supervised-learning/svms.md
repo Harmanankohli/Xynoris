@@ -274,6 +274,8 @@ graph TD
             return np.array(predictions).astype(int)
     ```
 
+<div class="equation-explorer" data-fn="Math.exp(-g*x*x)" data-label="RBF Kernel: K(x, 0) = exp(-γx²)" data-xmin="-5" data-xmax="5" data-ymin="-0.05" data-ymax="1.05" data-params='[{"name":"g","min":0.01,"max":5,"default":1,"step":0.01,"label":"γ (gamma)"}]'></div>
+
 ## Interview Angle
 
 **What interviewers ask:**

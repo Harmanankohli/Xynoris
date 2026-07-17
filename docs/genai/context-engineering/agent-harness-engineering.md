@@ -86,6 +86,9 @@ The harness is that cockpit. You design what the model sees, in what order, with
     | Production debugging | Context tracing |
     | 50+ tools | Skill-based progressive disclosure |
 
+!!! example "Real-world example: OpenClaw"
+    [OpenClaw](https://ppaolo.substack.com/p/openclaw-system-architecture-overview) is a self-hosted personal AI assistant reachable through Telegram, WhatsApp, and other messaging channels. Its harness exemplifies the patterns from this page: the system prompt is assembled dynamically from a base config (Layer 1), per-channel session state (Layer 2), and per-turn instructions (Layer 3). Skills — translation, summarization, web search — load on demand from a registry, keeping the context window proportional to the current task. Sub-agents for sandboxed code execution receive only task context, not the full conversation history. See [Personal AI Assistant](../../ml-system-design/genai-case-studies/personal-ai-assistant.md) for the full architecture walkthrough.
+
 ## Interview Angle
 
 Harness engineering questions test architectural judgment — how to structure a complex system prompt, when to use sub-agents, and how to make tool definitions that models actually use. The best answers show concrete naming and structuring decisions.

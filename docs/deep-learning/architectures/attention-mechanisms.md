@@ -409,6 +409,8 @@ Think of it like a search engine: the query is your search term, keys are docume
         return out @ W_o, weights
     ```
 
+<div class="equation-explorer" data-fn="Math.exp(x/Math.sqrt(d))/(Math.exp(x/Math.sqrt(d))+1)" data-label="Attention probability = softmax(q·k/√d_k): P(top token) vs score gap x, with 1/√d_k scaling" data-xmin="-10" data-xmax="10" data-ymin="-0.05" data-ymax="1.05" data-params='[{"name":"d","min":1,"max":512,"default":64,"step":1,"label":"d_k (key dimension)"}]'></div>
+
 ## Interview Angle
 
 **What interviewers ask:**

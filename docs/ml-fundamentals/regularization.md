@@ -150,6 +150,8 @@ $$\frac{\partial}{\partial w_j} L = 0 \implies w_j = \text{sign}(\hat{w}_j^{\tex
 
 This is the soft-thresholding operator — weights below $\lambda$ in magnitude are shrunk to exactly zero.
 
+<div class="equation-explorer" data-fn="(x-1)*(x-1) + l*x*x" data-label="Regularized Loss = (w-1)² + λw² (target weight at w=1)" data-xmin="-1" data-xmax="2" data-ymin="0" data-ymax="5" data-params='[{"name":"l","min":0,"max":5,"default":1,"step":0.05,"label":"λ (regularization)"}]'></div>
+
 ## Code Implementation
 
 ### Scikit-learn

@@ -156,6 +156,8 @@ $$\theta'_i = \frac{1}{10000^{2i/d} \cdot (L_{new}/L_{old})}$$
 ???+ eli5 "🧸 Explain Like I'm 5"
     To fit a longer context into the same angular space the model trained on, divide every position by the extension ratio. Extending 4K to 32K means dividing every position by 8, so all 32,000 positions fit into the slot that 4,000 used to occupy. Like stretching a rubber band — the same markings now cover more distance. The model's learned positional intuitions still work because relative spacing is preserved; it's just proportionally denser. The trade-off: nearby positions get closer together in the representation, slightly blurring fine-grained local distinctions.
 
+<div class="equation-explorer" data-fn="Math.sin(x/Math.pow(10000,2*i/512))" data-label="Sinusoidal PE: sin(pos / 10000^(2i/d))" data-xmin="0" data-xmax="100" data-ymin="-1.1" data-ymax="1.1" data-params='[{"name":"i","min":0,"max":255,"default":0,"step":1,"label":"dimension i"}]'></div>
+
 ## Code Implementation
 
 ### RoPE from Scratch

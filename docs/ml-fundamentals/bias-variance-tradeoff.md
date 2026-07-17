@@ -105,6 +105,8 @@ Where:
 - $\hat{\theta}$ = estimated parameter
 - $\theta$ = true parameter
 
+<div class="equation-explorer" data-fn="a/(x+0.1) + v*x" data-label="Total Error ≈ Bias² + Variance (stylized: a/(k+0.1) + v·k)" data-xmin="0.1" data-xmax="10" data-ymin="0" data-ymax="5" data-params='[{"name":"a","min":0.1,"max":5,"default":2,"step":0.1,"label":"bias amplitude"},{"name":"v","min":0.01,"max":1,"default":0.2,"step":0.01,"label":"variance rate"}]'></div>
+
 ## Code Implementation
 
 ### Scikit-learn

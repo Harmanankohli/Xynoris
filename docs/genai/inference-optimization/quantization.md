@@ -189,6 +189,8 @@ $$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
 
 The GPTQ objective minimizes the layer-wise output error after quantization.
 
+<div class="equation-explorer" data-fn="6.02*x+1.76" data-label="SQNR (dB) ≈ 6.02b + 1.76 — each extra bit adds ~6 dB of signal quality" data-xmin="2" data-xmax="16" data-ymin="10" data-ymax="100"></div>
+
 ## Code Implementation
 
 ```python

@@ -112,7 +112,7 @@
 
 ## Phase 6 — Custom Widgets (stretch)
 
-> Widget infrastructure built. DI-6.1–6.3 deployed. DI-6.4 (Code Playground) not implemented.
+> All phases complete. DI-6.2 gap-filled 2026-07-17 (8 equation-explorers added); DI-6.1 gap-filled (vector-databases.md comparison table); DI-6.3 gap-filled (4 study plan pages + genai/index + llm-internals/index).
 
 - [x] DI-6.0 Widget infrastructure (comparison-table.js, equation-explorer.js, topic-nav.js + CSS)
 - [x] Checkpoint A

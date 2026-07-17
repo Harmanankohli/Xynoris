@@ -417,6 +417,8 @@ graph TD
 8. **CLT**: $\frac{\bar{X}_n - \mu}{\sigma/\sqrt{n}} \xrightarrow{d} \mathcal{N}(0,1)$
 9. **MGF**: $M_X(t) = \mathbb{E}[e^{tX}]$, moments from $M_X^{(k)}(0)$
 
+<div class="equation-explorer" data-fn="(1/(s*Math.sqrt(2*Math.PI)))*Math.exp(-0.5*Math.pow((x-m)/s,2))" data-label="Gaussian PDF: f(x) = (1/σ√2π) exp(-(x-μ)²/2σ²)" data-xmin="-6" data-xmax="6" data-ymin="0" data-ymax="1" data-params='[{"name":"m","min":-3,"max":3,"default":0,"step":0.1,"label":"μ (mean)"},{"name":"s","min":0.1,"max":3,"default":1,"step":0.05,"label":"σ (std dev)"}]'></div>
+
 ## Code Implementation
 
 ```python
