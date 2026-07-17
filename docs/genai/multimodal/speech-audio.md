@@ -12,7 +12,7 @@ Speech AI covers **ASR** (speech-to-text), **TTS** (text-to-speech), and **Audio
 
 ## Intuition
 
-Speech is just another signal — a 1D waveform sampled at 16-44kHz. The challenge is that raw waveforms are long (16,000 samples per second) and contain intertwined information: what was said (content), who said it (speaker), how it was said (emotion/prosody), and background noise. Every speech system must disentangle these factors to some degree.
+Speech is just another signal — a 1D waveform sampled at 16-44kHz. The challenge is that raw waveforms are long (16,000 samples per second) and contain intertwined information: what was said (content), who said it (speaker), how it was said (emotion/prosody), and background noise. Every speech system must disentangle these factors to some degree. The fundamentals of audio representation — sampling, FFT, and spectrograms — are covered in depth in the [Audio Fundamentals](../../deep-learning/speech-audio/audio-fundamentals.md) section.
 
 ASR is like a court stenographer — it only cares about *what* was said. TTS is like an actor — it takes a script and performs it with natural rhythm and emotion. Audio LLMs are like a bilingual interpreter who can listen, understand, and respond in the same medium.
 
@@ -23,7 +23,7 @@ ASR is like a court stenographer — it only cares about *what* was said. TTS is
 **Traditional pipeline** (pre-2015):
 Audio → MFCC/Filterbank features → GMM-HMM alignment → N-gram language model → Text
 
-**End-to-end ASR** collapses this into a single model:
+**End-to-end ASR** collapses this into a single model — see the [Speech Recognition](../../deep-learning/speech-audio/speech-recognition.md) page for a full treatment of each approach.
 
 | Approach | Architecture | Alignment | Example |
 |----------|-------------|-----------|---------|
@@ -51,7 +51,7 @@ flowchart LR
 
 ### Mel Spectrogram
 
-The Mel spectrogram is the standard audio representation for nearly all modern speech models:
+The Mel spectrogram is the standard audio representation for nearly all modern speech models. The [Audio Fundamentals](../../deep-learning/speech-audio/audio-fundamentals.md) page covers STFT, power spectrograms, and the Mel filterbank in much greater depth, including a from-scratch Python implementation.
 
 1. **STFT** (Short-Time Fourier Transform): Window the signal, apply FFT → complex spectrogram
 2. **Power spectrogram**: $|X(f, t)|^2$
@@ -66,6 +66,8 @@ Typical dimensions: 80 Mel bins × ~100 frames per second of audio.
     The Mel scale rescales frequency so it matches how humans actually hear. Your ear tells a low rumble from a mid voice easily, but mixes up two very high whistles — so low frequencies get many bins and high ones few. The conversion formula stretches small frequencies and compresses large ones around a breakpoint near 700 Hz. Feeding raw waves through this warping gives the model a picture that highlights the sounds people care about, which makes speech recognition far easier.
 
 ### TTS: Text-to-Speech
+
+Modern TTS has evolved from concatenative synthesis through Tacotron to end-to-end models like VITS. The [Text-to-Speech](../../deep-learning/speech-audio/text-to-speech.md) page covers the full taxonomy, including FastSpeech, HiFi-GAN, and zero-shot voice cloning (XTTS).
 
 **VITS (Variational Inference with adversarial learning for end-to-end TTS)**:
 
@@ -95,7 +97,7 @@ flowchart TD
 
 ### EnCodec and Audio Tokens
 
-EnCodec (Meta) compresses audio into discrete tokens, enabling LLM-style generation:
+EnCodec (Meta) compresses audio into discrete tokens, enabling LLM-style generation. The [Audio Language Models](../../deep-learning/speech-audio/audio-language-models.md) page covers EnCodec, SNAC, and how models like MusicGen, VALL-E, and AudioLM leverage these tokens for generation.
 
 1. **Encoder**: Raw waveform → latent representation at 75Hz (vs 16,000Hz raw)
 2. **Residual Vector Quantization (RVQ)**: Multiple quantizer layers, each refining the residual of the previous one. Typically 8 quantizers × codebook size 1024
@@ -105,7 +107,7 @@ This gives a vocabulary of $1024^8$ possible codes per frame, but in practice ea
 
 ### Audio LLMs
 
-Audio LLMs extend text LLMs to natively process speech input and/or generate speech output:
+Audio LLMs extend text LLMs to natively process speech input and/or generate speech output. The [Audio Language Models](../../deep-learning/speech-audio/audio-language-models.md) page dives deeper into autoregressive audio generation, latent diffusion for audio (AudioLDM), and the three integration patterns.
 
 **Architecture patterns**:
 - **Cascade**: ASR → Text LLM → TTS (most common, separates concerns)
@@ -115,6 +117,8 @@ Audio LLMs extend text LLMs to natively process speech input and/or generate spe
 GPT-4o and Gemini 2.0 process audio as a continuous stream with native speech generation — no intermediate text step, enabling real-time conversation with emotion, interruption handling, and singing.
 
 ### Real-Time Voice Pipeline
+
+Voice agents chain VAD → ASR → LLM → TTS in a streaming pipeline. The [Voice Agents](../../deep-learning/speech-audio/voice-agents.md) page covers turn-taking, barge-in, endpoint detection, and the full latency budget analysis.
 
 ```mermaid
 flowchart LR
@@ -240,6 +244,12 @@ reconstructed_audio = decoded[0]
 
 ## Connections
 
+- **→ [Audio Fundamentals](../../deep-learning/speech-audio/audio-fundamentals.md)**: Deep dive into waveforms, sampling theory, FFT, STFT, Mel spectrograms, and from-scratch Python implementation.
+- **→ [Speech Recognition](../../deep-learning/speech-audio/speech-recognition.md)**: Full treatment of CTC, Whisper, RNN-Transducer, streaming ASR, and WER analysis.
+- **→ [Text-to-Speech](../../deep-learning/speech-audio/text-to-speech.md)**: Tacotron 2, VITS, FastSpeech, HiFi-GAN vocoder, and zero-shot voice cloning.
+- **→ [Voice Agents](../../deep-learning/speech-audio/voice-agents.md)**: Turn-taking, barge-in, endpoint detection, streaming pipeline parallelism, and the 500ms latency budget.
+- **→ [Audio Language Models](../../deep-learning/speech-audio/audio-language-models.md)**: EnCodec, SNAC, RVQ, autoregressive audio generation, MusicGen, VALL-E, and AudioLDM.
+- **→ [Speaker Recognition](../../deep-learning/speech-audio/speaker-recognition.md)**: Speaker verification, identification, diarization, x-vectors, ECAPA-TDNN, and margin-based losses.
 - **→ [Vision-Language Models](vision-language-models.md)**: Audio LLMs follow the same adapter pattern — audio encoder → projection → LLM.
 - **→ [Text-to-Image](text-to-image.md)**: Audio diffusion (AudioLDM) applies latent diffusion to Mel spectrograms, same architecture as image diffusion.
 - **→ [Embedding Models](../rag/embedding-models.md)**: Speech embeddings (x-vectors, wav2vec features) serve the same role as text embeddings in retrieval systems.

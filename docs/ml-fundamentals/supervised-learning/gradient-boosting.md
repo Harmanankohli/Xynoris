@@ -438,6 +438,93 @@ graph TD
     Compared to a single decision tree (test MSE: 0.51), gradient boosting improves by **48.0%**.
 
 
+### LightGBM: Histogram-Based Boosting (Detail)
+
+LightGBM's histogram-based splitting is the key differentiator from XGBoost and the reason it trains 5-10× faster on large datasets.
+
+**The core idea:** Instead of sorting all feature values and testing every possible split point, bin continuous features into $B$ discrete buckets (default 256):
+
+1. For each feature, build a histogram: scan the data once, assign each value to its bin, accumulate gradient statistics per bin.
+2. Find the best split by scanning the $B$ bins — $O(B)$ per feature instead of $O(n)$.
+3. Build the histogram for each leaf efficiently by subtracting parent histograms (histogram subtraction trick).
+
+The splitting cost drops from $O(n \cdot d)$ to $O(B \cdot d)$ where $B \ll n$ (typically 256 vs. millions of samples).
+
+```mermaid
+graph LR
+    subgraph "XGBoost: Pre-sorted"
+        A["Sort feature values<br/>O(n log n)"]
+        B["Scan all n values<br/>for each split"]
+    end
+    subgraph "LightGBM: Histogram"
+        C["Bin into 256 buckets<br/>O(n)"]
+        D["Scan only 256 bins<br/>for each split"]
+    end
+    A --> B
+    C --> D
+```
+
+**Leaf-wise growth** further improves efficiency: LightGBM grows the leaf with the largest loss reduction (not level-by-level), producing deeper trees where needed. This can overfit on small data but is more efficient on large data. Control it with `num_leaves` and `min_data_in_leaf`.
+
+**GOSS (Gradient-based One-Side Sampling):** Sort samples by gradient magnitude. Keep all samples with large gradients (top $a \times 100\%$) and randomly sample $b \times 100\%$ of samples with small gradients. Multiply the sampled small-gradient samples by $(1-a)/b$ to maintain the original distribution. This focuses computation on "hard" samples while preserving the data distribution.
+
+**EFB (Exclusive Feature Bundling):** In high-dimensional sparse data, many features are mutually exclusive (rarely non-zero simultaneously). EFB bundles them into a single feature, reducing the effective dimensionality. This is why LightGBM handles high-cardinality categorical features efficiently.
+
+**When to choose LightGBM over XGBoost:**
+- Large datasets ($n > 100K$ samples)
+- High-dimensional sparse features
+- Fast training iteration is critical
+- You can accept slightly deeper trees
+
+**When to prefer XGBoost:**
+- Smaller datasets (LightGBM's leaf-wise growth overfits)
+- Stronger theoretical guarantees needed
+- Your team is already XGBoost-experienced
+- You need the built-in handling of missing values
+
+### CatBoost: Ordered Boosting
+
+CatBoost (Categorical Boosting) introduces **ordered boosting** to solve a specific problem: prediction shift in gradient boosting. Standard boosting uses the same data to compute residuals and to train the next tree — this creates a distribution shift because each tree sees residuals computed using itself as part of the ensemble (indirectly).
+
+**Ordered boosting** fixes this by maintaining multiple models, each trained on a different subset of data:
+
+1. For each training example $x_i$, its residual for the $t$-th tree is computed using a model trained only on data that does NOT include $x_i$.
+2. This is achieved by maintaining $n$ supporting models (one per training example) in an online fashion — conceptually similar to leave-one-out but efficiently approximated.
+
+The result: CatBoost's training is less prone to overfitting on noisy data, and the predictions are more robust.
+
+**Native categorical feature handling:** CatBoost applies ordered target encoding with a clever randomization scheme. For each categorical feature:
+
+1. Randomly permute the data.
+2. For each example, compute the target statistic (e.g., mean target value) based on preceding examples in the permutation.
+3. Use multiple random permutations and average.
+
+This avoids the target leakage problem of simple mean encoding while retaining information.
+
+**Key CatBoost parameters:**
+- `cat_features` — specify which features are categorical (no manual one-hot needed)
+- `one_hot_max_size` — threshold for one-hot vs. ordered encoding
+- `od_type` — overfitting detector type
+- `depth` — tree depth (typically 6-10)
+
+**When to choose CatBoost:**
+- Datasets with many categorical features
+- Small datasets (noise-robust ordered boosting)
+- You want good default performance with minimal tuning
+- You need a symmetric tree structure for faster inference
+
+**Comparison Table:**
+
+| Feature | XGBoost | LightGBM | CatBoost |
+|---|---|---|---|
+| Split finding | Pre-sorted | Histogram-based | Histogram-based |
+| Tree growth | Level-wise | Leaf-wise | Symmetric (oblivious) |
+| Categorical features | One-hot or manual | EFB-based | Native ordered target encoding |
+| Boosting type | Gradient | Gradient | Ordered |
+| Training speed (large data) | Good | Fast | Moderate |
+| Missing values | Built-in handling | Built-in handling | Built-in handling |
+| Best for | General purpose | Large data, high-D | Categorical-heavy data |
+
 ## Knowledge Check
 
 <div class="quiz" data-questions='[{"question": "What is the key difference between how gradient boosting and random forests build their ensembles?", "options": ["Gradient boosting builds trees in parallel while random forests build them sequentially", "Gradient boosting builds trees sequentially, each correcting the previous ensemble&#39;s errors, while random forests build trees independently on bootstrapped samples", "Random forests use decision trees while gradient boosting uses linear models", "There is no meaningful difference; both use bagging"], "correct": 1, "explanation": "Gradient boosting is a sequential method where each new tree fits the residual errors of the current ensemble. Random forests use bagging, training each tree independently on a bootstrap sample with random feature subsets."}, {"question": "In XGBoost, what role does the regularization term gamma (γ) play in the split gain formula?", "options": ["It controls the learning rate for each boosting round", "It acts as a minimum gain threshold — a split must exceed γ to be created, pruning unnecessary splits", "It scales the gradient statistics for each leaf", "It determines the maximum depth of each tree"], "correct": 1, "explanation": "Gamma (γ) is subtracted from the computed split gain. A split is only created if the gain exceeds γ, which prunes unnecessary splits and controls tree complexity. Higher γ produces simpler trees."}, {"question": "What is the purpose of the learning rate (η) in gradient boosting?", "options": ["It controls how much each new tree contributes to the ensemble, acting as shrinkage to prevent overfitting", "It determines the step size of gradient descent used internally by each tree", "It sets the number of boosting rounds", "It controls the fraction of samples used per tree"], "correct": 0, "explanation": "The learning rate scales each tree&#39;s contribution: F_t = F_{t-1} + η·h_t. Smaller η requires more trees but generally improves generalization by preventing any single tree from dominating the ensemble."}, {"question": "Why does LightGBM use GOSS (Gradient-based One-Side Sampling)?", "options": ["To reduce memory usage by compressing feature values", "To focus computation on hard-to-learn samples by keeping all large-gradient instances and sampling small-gradient ones", "To handle missing values more efficiently", "To enable parallel training across multiple GPUs"], "correct": 1, "explanation": "GOSS keeps all instances with large gradients (hard examples) and randomly samples a subset of small-gradient instances. This focuses computational effort on the samples that contribute most to model improvement while reducing training time."}, {"question": "When using gradient boosting for binary classification with log-loss, what are the pseudo-residuals that each new tree fits?", "options": ["The raw class labels (0 or 1)", "The difference between the true label and the predicted probability: y_i - p_i", "The second derivative of the loss function", "The gradient of the regularization term"], "correct": 1, "explanation": "For log-loss, the pseudo-residual is y_i - p_i, where p_i is the current predicted probability (passed through the sigmoid). This is the negative gradient of the loss with respect to the model&#39;s current predictions."}]'></div>

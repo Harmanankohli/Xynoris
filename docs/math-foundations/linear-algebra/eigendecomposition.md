@@ -131,6 +131,79 @@ Eigendecomposition factors a square matrix into its eigenvalues and eigenvectors
 
     This explains why SGD struggles in saddle points — the gradient is near zero, but the landscape curves away in some directions.
 
+    ### PCA via Eigendecomposition (Detailed)
+
+    Principal Component Analysis (PCA) is the most direct ML application of eigendecomposition. Given data matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ (centered, meaning each feature has zero mean):
+
+    $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
+
+    The covariance matrix $\mathbf{C}$ is symmetric positive semi-definite (PSD). By the spectral theorem:
+
+    $$\mathbf{C} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$$
+
+    where $\mathbf{Q}$'s columns are eigenvectors (principal directions) and $\boldsymbol{\Lambda}$ contains eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_d \geq 0$.
+
+    **Why this works:** The eigendecomposition of $\mathbf{C}$ finds orthogonal directions sorted by variance. $\mathbf{C}\mathbf{v} = \lambda \mathbf{v}$ means that projecting data onto $\mathbf{v}$ gives a random variable with variance $\lambda$. The first eigenvector (largest $\lambda$) is the direction of maximum variance. The second is the direction of maximum variance orthogonal to the first, and so on.
+
+    **Dimensionality reduction:** Keep the top $k$ eigenvectors. Project $\mathbf{X}$ onto $\mathbf{Q}_k$ (the first $k$ columns):
+
+    $$\mathbf{X}_{\text{PCA}} = \mathbf{X} \mathbf{Q}_k \in \mathbb{R}^{n \times k}$$
+
+    The fraction of variance preserved is:
+
+    $$\frac{\sum_{i=1}^k \lambda_i}{\sum_{i=1}^d \lambda_i}$$
+
+    **Mini-example:** 2D data with variance 9 along $[1, 0]$ and variance 1 along $[0, 1]$. Covariance $\mathbf{C} = \text{diag}(9, 1)$. Eigenvectors are the standard basis with eigenvalues 9 and 1. Keeping $k=1$ preserves $9/10 = 90\%$ of variance.
+
+    **Connection to SVD:** PCA can also be computed via the SVD of $\mathbf{X} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$. The right singular vectors $\mathbf{V}$ are the principal directions (same as $\mathbf{Q}$), and singular values $\sigma_i = \sqrt{\lambda_i (n-1)}$. SVD is numerically preferred for computing PCA, especially when $d > n$.
+
+    ### Spectral Clustering
+
+    Spectral clustering uses eigendecomposition of the graph Laplacian $\mathbf{L} = \mathbf{D} - \mathbf{A}$ (or its normalized form) to partition graph nodes into clusters:
+
+    1. Compute the first $k$ eigenvectors of $\mathbf{L}$ (those with smallest eigenvalues).
+    2. Form matrix $\mathbf{U} \in \mathbb{R}^{n \times k}$ with these eigenvectors as columns.
+    3. Treat each row of $\mathbf{U}$ as a point in $\mathbb{R}^k$ and run k-means.
+
+    **Why this works:** The Rayleigh quotient $\frac{\mathbf{x}^\top \mathbf{L} \mathbf{x}}{\mathbf{x}^\top \mathbf{x}} = \frac{\sum_{i,j} A_{ij}(x_i - x_j)^2}{\sum_i x_i^2}$ measures the "smoothness" of $\mathbf{x}$ over the graph. The eigenvectors with smallest eigenvalues minimize this — they assign similar values to nodes that should be in the same cluster. This is a relaxed solution to the normalized cut (Ncut) problem.
+
+    **Mini-example:** A graph with two densely connected components and sparse cross-edges. $\mathbf{L}$ has eigenvalues $[0, \epsilon, \dots]$ where $\epsilon$ is small (the "gap" between clusters). The eigenvector for $\lambda_2$ has nearly constant values within each cluster and a sharp change between clusters — thresholding it recovers the partition.
+
+    ### Laplacian Eigenmaps (Spectral Embedding)
+
+    Laplacian Eigenmaps is a nonlinear dimensionality reduction technique that preserves local neighborhood structure:
+
+    1. Build a neighborhood graph (k-NN or $\epsilon$-ball) from the data.
+    2. Assign edge weights via heat kernel: $w_{ij} = \exp(-\|x_i - x_j\|^2 / \sigma^2)$.
+    3. Compute the graph Laplacian $\mathbf{L}$.
+    4. Find the $k$ eigenvectors with smallest non-zero eigenvalues.
+    5. Use these eigenvectors as the low-dimensional embedding.
+
+    The mapping preserves locality: points that are close in the original space remain close in the embedding. This is the foundation of spectral methods in manifold learning.
+
+    ### Spectral Graph Theory and GNNs
+
+    Modern graph neural networks (GCNs) are derived from spectral graph theory:
+
+    - The normalized graph Laplacian $\mathbf{L}_{\text{sym}} = \mathbf{I} - \mathbf{D}^{-1/2} \mathbf{A} \mathbf{D}^{-1/2}$ has eigenvalues in $[0, 2]$.
+    - Graph convolution is defined in the spectral domain: filter the graph signal by multiplying its graph Fourier transform (projection onto Laplacian eigenvectors) by a spectral filter.
+    - The GCN propagation rule $\mathbf{H}^{(k+1)} = \sigma(\tilde{\mathbf{D}}^{-1/2} \tilde{\mathbf{A}} \tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(k)} \mathbf{W}^{(k)})$ is a first-order approximation of a spectral filter using Chebyshev polynomials.
+
+    The eigendecomposition of the Laplacian reveals the graph's "frequency" components — the eigenvectors corresponding to small eigenvalues are smooth over the graph (low-frequency), and those with large eigenvalues capture rapid changes (high-frequency). GCNs act as low-pass filters, smoothing node features over the graph structure.
+
+    ### Spectral Theorem and Its Implications
+
+    The spectral theorem for real symmetric matrices is the bedrock of spectral methods:
+
+    > Every real symmetric matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ can be decomposed as $\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$ where $\mathbf{Q}$ is orthogonal ($\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$) and $\boldsymbol{\Lambda}$ contains real eigenvalues.
+
+    **This guarantees:**
+    - Orthogonal eigenvectors — clean separation of directions
+    - Real eigenvalues — interpretable magnitudes
+    - Diagonalizable — the decomposition is always possible (no defective matrices)
+
+    This is why eigendecomposition appears everywhere in ML: covariance matrices (PCA), kernel matrices (kernel PCA, spectral clustering), Laplacian matrices (graph methods), and Hessian matrices (optimization) are all symmetric PSD.
+
 ## Visual Explanation
 
 ```mermaid

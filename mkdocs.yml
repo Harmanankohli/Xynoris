@@ -156,10 +156,14 @@ nav:
         - math-foundations/linear-algebra/eigendecomposition.md
         - math-foundations/linear-algebra/svd.md
         - math-foundations/linear-algebra/matrix-calculus.md
+        - math-foundations/linear-algebra/norms-and-distances.md
+        - math-foundations/linear-algebra/tensor-operations.md
       - Calculus:
         - math-foundations/calculus/derivatives-gradients.md
         - math-foundations/calculus/multivariable-calculus.md
         - math-foundations/calculus/computational-graphs.md
+        - math-foundations/calculus/numerical-stability.md
+        - math-foundations/calculus/optimization-methods.md
       - Probability & Statistics:
         - math-foundations/probability-statistics/probability-fundamentals.md
         - math-foundations/probability-statistics/distributions.md
@@ -167,9 +171,13 @@ nav:
         - math-foundations/probability-statistics/hypothesis-testing.md
         - math-foundations/probability-statistics/bayesian-inference.md
         - math-foundations/probability-statistics/probability-puzzles.md
+        - math-foundations/probability-statistics/sampling-methods.md
+        - math-foundations/probability-statistics/stochastic-processes.md
       - Information Theory:
         - math-foundations/information-theory/entropy-kl-divergence.md
         - math-foundations/information-theory/information-theoretic-ml.md
+        - math-foundations/information-theory/fourier-transforms.md
+        - math-foundations/information-theory/graph-theory-foundations.md
     - ML Fundamentals:
       - ml-fundamentals/index.md
       - Supervised Learning:
@@ -180,6 +188,7 @@ nav:
         - ml-fundamentals/supervised-learning/gradient-boosting.md
         - ml-fundamentals/supervised-learning/gradient-boosting-internals.md
         - ml-fundamentals/supervised-learning/naive-bayes.md
+        - ml-fundamentals/supervised-learning/knn.md
       - Unsupervised Learning:
         - ml-fundamentals/unsupervised-learning/clustering.md
         - ml-fundamentals/unsupervised-learning/dimensionality-reduction.md
@@ -207,6 +216,8 @@ nav:
       - ml-fundamentals/model-explainability.md
       - ml-fundamentals/privacy-preserving-ml.md
       - ml-fundamentals/active-learning-weak-supervision.md
+      - ml-fundamentals/imbalanced-data.md
+      - ml-fundamentals/ml-pipelines.md
       - Data-Centric AI:
         - ml-fundamentals/data-centric-ai/index.md
         - ml-fundamentals/data-centric-ai/data-quality-methodology.md
@@ -242,9 +253,23 @@ nav:
       - deep-learning/architectures/graph-neural-networks.md
       - deep-learning/architectures/autoencoders-vaes.md
       - deep-learning/architectures/gans.md
+      - deep-learning/architectures/conditional-gans.md
+      - deep-learning/architectures/stylegan.md
       - deep-learning/architectures/state-space-models.md
       - deep-learning/architectures/normalizing-flows-neural-odes.md
       - deep-learning/architectures/neuro-symbolic-ai.md
+    - Computer Vision:
+      - deep-learning/computer-vision/index.md
+      - deep-learning/computer-vision/image-fundamentals.md
+      - deep-learning/computer-vision/convolutions-deep-dive.md
+      - deep-learning/computer-vision/object-detection.md
+      - deep-learning/computer-vision/semantic-segmentation.md
+      - deep-learning/computer-vision/instance-segmentation.md
+      - deep-learning/computer-vision/3d-vision.md
+      - deep-learning/computer-vision/multi-object-tracking.md
+      - deep-learning/computer-vision/keypoint-pose-estimation.md
+      - deep-learning/computer-vision/image-retrieval.md
+      - deep-learning/computer-vision/depth-estimation.md
     - Training Practices:
       - deep-learning/training-practices/data-augmentation.md
       - deep-learning/training-practices/dropout-regularization.md
@@ -277,6 +302,13 @@ nav:
       - deep-learning/reinforcement-learning/policy-gradient-methods.md
       - deep-learning/reinforcement-learning/mcts-and-search.md
       - deep-learning/reinforcement-learning/multi-armed-bandits.md
+      - deep-learning/reinforcement-learning/dynamic-programming.md
+      - deep-learning/reinforcement-learning/q-learning.md
+      - deep-learning/reinforcement-learning/deep-q-networks.md
+      - deep-learning/reinforcement-learning/actor-critic-methods.md
+      - deep-learning/reinforcement-learning/ppo.md
+      - deep-learning/reinforcement-learning/multi-agent-rl.md
+      - deep-learning/reinforcement-learning/sim-to-real.md
     - deep-learning/debugging-dl-models.md
     - NLP:
       - nlp/index.md
@@ -288,6 +320,16 @@ nav:
         - nlp/classical-nlp/tfidf-bow.md
         - nlp/classical-nlp/named-entity-recognition.md
         - nlp/classical-nlp/text-classification.md
+        - nlp/classical-nlp/sentiment-analysis.md
+        - nlp/classical-nlp/sequence-to-sequence.md
+        - nlp/classical-nlp/question-answering.md
+        - nlp/classical-nlp/summarization.md
+        - nlp/classical-nlp/machine-translation.md
+        - nlp/classical-nlp/topic-modeling.md
+        - nlp/classical-nlp/pos-tagging-parsing.md
+        - nlp/classical-nlp/coreference-resolution.md
+        - nlp/classical-nlp/relation-extraction.md
+        - nlp/classical-nlp/multilingual-nlp.md
       - Language Models:
         - nlp/language-models/bert-family.md
         - nlp/language-models/gpt-family.md
@@ -302,6 +344,14 @@ nav:
         - nlp/evaluation/perplexity.md
         - nlp/evaluation/bleu-rouge.md
         - nlp/evaluation/llm-as-judge.md
+    - Speech & Audio:
+      - deep-learning/speech-audio/index.md
+      - deep-learning/speech-audio/audio-fundamentals.md
+      - deep-learning/speech-audio/speech-recognition.md
+      - deep-learning/speech-audio/text-to-speech.md
+      - deep-learning/speech-audio/voice-agents.md
+      - deep-learning/speech-audio/audio-language-models.md
+      - deep-learning/speech-audio/speaker-recognition.md
   - GenAI:
     - genai/index.md
     - LLM Internals:
@@ -338,6 +388,10 @@ nav:
       - genai/inference-optimization/inference-hardware-landscape.md
       - genai/inference-optimization/hardware-aware-optimization.md
       - genai/inference-optimization/moe-inference-offloading.md
+      - genai/inference-optimization/vllm-internals.md
+      - genai/inference-optimization/sglang-internals.md
+      - genai/inference-optimization/tensorrt-llm.md
+      - genai/inference-optimization/cold-start-mitigation.md
     - Pre-training:
       - genai/pretraining/index.md
       - genai/pretraining/pretraining-objectives.md
@@ -372,6 +426,9 @@ nav:
       - genai/multimodal/native-multimodal-models.md
       - genai/multimodal/any-to-any-generation.md
       - genai/multimodal/flow-matching.md
+      - genai/multimodal/inpainting-editing.md
+      - genai/multimodal/3d-generation.md
+      - genai/multimodal/controlnet-conditioning.md
     - RAG:
       - genai/rag/rag-fundamentals.md
       - genai/rag/chunking-strategies.md
@@ -432,6 +489,34 @@ nav:
       - genai/agentic-systems/human-in-the-loop.md
       - genai/agentic-systems/deterministic-workflows.md
       - genai/agentic-systems/agent-safety-guardrails.md
+      - genai/agentic-systems/mcp-transports.md
+      - genai/agentic-systems/mcp-security.md
+      - genai/agentic-systems/mcp-advanced-patterns.md
+      - genai/agentic-systems/mcp-gateways.md
+      - genai/agentic-systems/tool-schema-design.md
+      - genai/agentic-systems/agent-sdks.md
+      - genai/agentic-systems/plan-and-execute.md
+      - genai/agentic-systems/verbal-rl-reflexion.md
+      - genai/agentic-systems/tree-search-agents.md
+      - genai/agentic-systems/self-refine.md
+      - genai/agentic-systems/virtual-context-memory.md
+      - genai/agentic-systems/sleep-time-compute.md
+      - genai/agentic-systems/skill-libraries.md
+      - genai/agentic-systems/langgraph-patterns.md
+      - genai/agentic-systems/agent-framework-comparison.md
+      - genai/agentic-systems/voice-agents.md
+      - genai/agentic-systems/agent-benchmarks.md
+      - genai/agentic-systems/agent-failure-modes.md
+      - genai/agentic-systems/long-horizon-agents.md
+      - genai/agentic-systems/evolutionary-agents.md
+      - genai/agentic-systems/self-improving-agents.md
+      - genai/agentic-systems/agent-safety-mechanisms.md
+      - genai/agentic-systems/multi-agent-communication.md
+      - genai/agentic-systems/multi-agent-patterns.md
+      - genai/agentic-systems/swarm-architectures.md
+      - genai/agentic-systems/shared-memory-consensus.md
+      - genai/agentic-systems/generative-agents.md
+      - genai/agentic-systems/multi-agent-evaluation.md
     - Production Patterns:
       - genai/production-patterns/index.md
       - genai/production-patterns/structured-output.md
@@ -440,6 +525,12 @@ nav:
       - genai/production-patterns/model-routing.md
       - genai/production-patterns/caching-strategies.md
       - genai/production-patterns/agentic-rag-production.md
+      - genai/production-patterns/opentelemetry-genai.md
+      - genai/production-patterns/llm-routing.md
+      - genai/production-patterns/ai-gateways.md
+      - genai/production-patterns/deployment-strategies.md
+      - genai/production-patterns/sre-for-ai.md
+      - genai/production-patterns/finops-llms.md
     - AI Engineering:
       - genai/ai-engineering/index.md
       - genai/ai-engineering/llm-app-lifecycle.md
@@ -463,6 +554,10 @@ nav:
       - genai/guardrails-safety/watermarking-and-content-detection.md
       - genai/guardrails-safety/machine-unlearning.md
       - genai/guardrails-safety/regulation-compliance.md
+      - genai/guardrails-safety/model-cards.md
+      - genai/guardrails-safety/data-provenance.md
+      - genai/guardrails-safety/fairness-criteria.md
+      - genai/guardrails-safety/differential-privacy-llms.md
     - LLM Security:
       - genai/security/index.md
       - genai/security/prompt-injection-deep-dive.md
@@ -472,11 +567,17 @@ nav:
       - genai/security/rag-vector-attacks.md
       - genai/security/llm-red-teaming.md
       - genai/security/security-architecture.md
+      - genai/security/many-shot-jailbreaking.md
+      - genai/security/red-team-tooling.md
+      - genai/security/dual-use-evaluation.md
     - Alignment:
       - genai/alignment/index.md
       - genai/alignment/rlhf-failure-modes.md
       - genai/alignment/scalable-oversight.md
       - genai/alignment/alignment-open-problems.md
+      - genai/alignment/deceptive-alignment.md
+      - genai/alignment/scheming-and-control.md
+      - genai/alignment/frontier-safety-frameworks.md
     - Evaluation:
       - genai/evaluation/llm-evaluation-frameworks.md
       - genai/evaluation/human-evaluation.md
@@ -484,6 +585,7 @@ nav:
       - genai/evaluation/agent-evaluation.md
       - genai/evaluation/benchmark-contamination.md
       - genai/evaluation/dynamic-evaluation.md
+      - genai/evaluation/generative-evaluation-metrics.md
   - ML System Design:
     - ml-system-design/index.md
     - ml-system-design/design-framework.md
@@ -669,6 +771,10 @@ nav:
       - coding/implement-from-scratch/training-loop.md
       - coding/implement-from-scratch/pca.md
       - coding/implement-from-scratch/knn.md
+      - coding/implement-from-scratch/svm.md
+      - coding/implement-from-scratch/naive-bayes.md
+      - coding/implement-from-scratch/word2vec.md
+      - coding/implement-from-scratch/cnn.md
     - GenAI from Scratch:
       - coding/genai-from-scratch/index.md
       - coding/genai-from-scratch/bpe-tokenizer.md
@@ -690,6 +796,10 @@ nav:
       - coding/genai-from-scratch/paged-attention.md
       - coding/genai-from-scratch/triton-softmax-kernel.md
       - coding/genai-from-scratch/process-reward-model.md
+      - coding/genai-from-scratch/flash-attention.md
+      - coding/genai-from-scratch/rag-pipeline.md
+      - coding/genai-from-scratch/reward-model.md
+      - coding/genai-from-scratch/mini-gpt.md
     - DSA Patterns:
       - coding/dsa-patterns/index.md
       - Arrays & Hashing:
