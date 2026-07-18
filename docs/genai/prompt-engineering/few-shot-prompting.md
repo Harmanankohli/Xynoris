@@ -86,7 +86,7 @@ The effective "learning" happens through attention. The query tokens attend to d
 
 For similarity-based example selection, the embedding model computes:
 
-$$\mathbf{e}_x = f_{\text{enc}}(x) \in \mathbb{R}^d$$
+$$\mathbf{e}_x = f_{\text{enc}}(x) \quad \text{(a $d$-dimensional embedding vector)}$$
 
 <!-- eli5-skip: notation restatement -->
 

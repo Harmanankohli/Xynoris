@@ -179,7 +179,7 @@ $$B_{\max} = \frac{M_{\text{GPU}} - M_{\text{weights}} - M_{\text{overhead}}}{M_
 
 ## Key Equations
 
-**KV cache memory (total):**
+**KV cache memory (total):** Total KV cache is 2 tensors (K and V) × layers × model dimension × total tokens across all requests × bytes per value:
 
 $$M_{\text{KV}} = 2 \times L \times d \times S_{\text{total}} \times B_{\text{bytes}}$$
 
@@ -187,13 +187,13 @@ $$M_{\text{KV}} = 2 \times L \times d \times S_{\text{total}} \times B_{\text{by
 
 where $S_{\text{total}} = \sum_{i=1}^{B} s_i$ is the sum of sequence lengths across all active requests.
 
-**Max batch size:**
+**Max batch size:** The maximum number of concurrent requests is the free GPU memory divided by the KV cost per token times the average sequence length:
 
 $$B_{\max} = \left\lfloor \frac{M_{\text{free}}}{\text{KV per token} \times S_{\text{avg}}} \right\rfloor$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Arithmetic intensity:**
+**Arithmetic intensity:** The number of FLOPs performed per byte loaded from memory — the key ratio that determines whether an operation is compute-bound or memory-bound:
 
 $$I = \frac{\text{FLOPs}}{\text{Bytes loaded}} = \frac{2MNK}{(MN + NK + MK) \times \text{bytes}}$$
 
@@ -208,7 +208,7 @@ $$I \approx \frac{2}{\frac{1}{N} + \frac{1}{M}} \times \frac{1}{\text{bytes}}$$
 When $M$ (batch tokens) is large, $I$ approaches $\frac{2N}{\text{bytes}}$ — compute-bound.
 When $M=1$ (decode), $I \approx \frac{2}{\text{bytes}}$ — memory-bound.
 
-**Decode throughput bound:**
+**Decode throughput bound:** Token generation speed is capped by how fast the GPU can stream the KV cache from HBM — memory bandwidth, not compute, is the bottleneck during decode:
 
 $$\text{Tokens/sec} \leq \frac{\text{HBM bandwidth}}{\text{Bytes per token per layer} \times L}$$
 

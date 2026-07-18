@@ -71,52 +71,52 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     ### Layout Convention
 
-    There are two competing layout conventions:
+    There are two ways to write matrix derivatives, and they give transposed results:
 
-    - **Numerator layout** (also called Jacobian formulation): $\frac{\partial \mathbf{y}}{\partial \mathbf{x}}$ is $m \times n$ where $\mathbf{y} \in \mathbb{R}^m$ and $\mathbf{x} \in \mathbb{R}^n$. This is the convention used by most ML frameworks.
-    - **Denominator layout** (also called Hessian formulation): the transpose of numerator layout.
+    - **Numerator layout** (the most common in ML): if $\mathbf{y}$ has $m$ components and $\mathbf{x}$ has $n$ components, then $\frac{\partial \mathbf{y}}{\partial \mathbf{x}}$ is an $m \times n$ matrix (rows = outputs, columns = inputs)
+    - **Denominator layout**: the transpose of the above — an $n \times m$ matrix
 
-    We use **numerator layout** throughout this page.
+    This page uses **numerator layout** throughout, matching PyTorch, JAX, and most ML code.
 
     ### Gradient of a Scalar with Respect to a Vector
 
-    For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient collects each partial derivative into a column vector:
+    When $f$ takes $n$ numbers as input and returns a single number, the gradient $\nabla_\mathbf{x} f$ is simply the list of all partial derivatives packed into a column vector:
 
-    $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix} \in \mathbb{R}^n$$
+    $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    The gradient points in the direction of steepest ascent. For ML, we move in the direction $-\nabla_\mathbf{w} L$ (gradient descent).
+    Each entry answers: "if I nudge input $x_i$ by a tiny amount, how much does $f$ change?" The gradient arrow points in the direction of steepest increase. For gradient descent on a loss $L$, we step in the opposite direction: $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla_\mathbf{w} L$.
 
     ### Jacobian Matrix
 
-    For $\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m$, the Jacobian stacks the gradients of each output component into a matrix — one row per output dimension:
+    When a function $\mathbf{f}$ takes $n$ inputs and produces $m$ outputs, the Jacobian is an $m \times n$ table of partial derivatives — row $i$ is the gradient of the $i$-th output with respect to all inputs:
 
-    $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix} \in \mathbb{R}^{m \times n}$$
+    $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    In neural networks, each layer's Jacobian captures how its output changes with respect to its input. Backpropagation chains these Jacobians together via the multivariate chain rule.
+    Entry $J_{ij}$ answers: "if I nudge input $j$, how much does output $i$ change?" In neural networks, each layer has a Jacobian describing how its outputs respond to its inputs. Backpropagation chains these Jacobians together — multiplying them in reverse order — to compute how the final loss depends on every weight.
 
     ### Hessian Matrix
 
-    For $f: \mathbb{R}^n \to \mathbb{R}$, the Hessian is the matrix of second-order partial derivatives — it captures curvature in every pair of directions:
+    The Hessian captures how the *slope itself* changes — it's the matrix of second derivatives. For a function $f$ with $n$ inputs, the Hessian is an $n \times n$ table where entry $(i, j)$ measures how the slope in direction $i$ changes as you move in direction $j$:
 
-    $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix} \in \mathbb{R}^{n \times n}$$
+    $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    The Hessian is symmetric (by Clairaut's theorem, assuming continuous second derivatives). Its eigenvalues reveal the curvature of $f$:
+    The Hessian is always symmetric — $H_{ij} = H_{ji}$ (by Clairaut's theorem: mixed partial derivatives are equal when they're continuous). Its eigenvalues tell you the shape of the loss surface at a critical point:
 
-    - All positive → local minimum
-    - All negative → local maximum
-    - Mixed → saddle point
+    - All positive → local minimum (bowl-shaped in every direction)
+    - All negative → local maximum (dome-shaped)
+    - Mixed → saddle point (bowl one way, dome another)
 
     ### Common Derivative Identities
 
     These identities appear constantly in ML derivations:
 
-    **Linear**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{a}^\top \mathbf{x}) = \mathbf{a}$. The meaning: the gradient of a linear function $\mathbf{a}^\top \mathbf{x}$ is just the coefficient vector $\mathbf{a}$.
+    **Linear**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{a}^\top \mathbf{x}) = \mathbf{a}$. The gradient of a dot product $\mathbf{a}^\top \mathbf{x}$ is just the constant vector $\mathbf{a}$ — the same as how $\frac{d}{dx}(ax) = a$ in single-variable calculus.
 
     **Quadratic form**: $\frac{\partial}{\partial \mathbf{x}} (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top) \mathbf{x}$
 
@@ -158,23 +158,23 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     ### Connection to Backpropagation
 
-    Backpropagation is the chain rule applied through a computation graph. For a composition $f = f_L \circ f_{L-1} \circ \cdots \circ f_1$:
+    Backpropagation is just the chain rule applied through a stack of layers. A neural network with $L$ layers computes $f = f_L \circ f_{L-1} \circ \cdots \circ f_1$, where $\circ$ means "feed the output of one layer into the next." To find the gradient of the loss with respect to the weights $\mathbf{W}_\ell$ in layer $\ell$, multiply the Jacobians of all layers after $\ell$ (in reverse order) times the Jacobian of layer $\ell$ itself:
 
     $$\frac{\partial f}{\partial \mathbf{W}_\ell} = \frac{\partial f}{\partial \mathbf{h}_L} \cdot \frac{\partial \mathbf{h}_L}{\partial \mathbf{h}_{L-1}} \cdots \frac{\partial \mathbf{h}_{\ell+1}}{\partial \mathbf{h}_\ell} \cdot \frac{\partial \mathbf{h}_\ell}{\partial \mathbf{W}_\ell}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Each factor is a Jacobian matrix. Automatic differentiation computes these products efficiently in reverse order (reverse-mode AD = backpropagation), with cost proportional to evaluating $f$ itself.
+    Each factor in this product is a Jacobian matrix. Computing all of these products from right to left (output to input) is backpropagation. The total cost is proportional to one forward pass — this is why training millions-of-parameter networks is feasible.
 
     ### The Multivariate Chain Rule
 
-    If $\mathbf{z} = f(\mathbf{y})$ and $\mathbf{y} = g(\mathbf{x})$ — the overall derivative is the product of the individual Jacobians:
+    If $\mathbf{y}$ depends on $\mathbf{x}$ (e.g., $\mathbf{y} = g(\mathbf{x})$), and $\mathbf{z}$ depends on $\mathbf{y}$ (e.g., $\mathbf{z} = f(\mathbf{y})$), then the overall derivative of $\mathbf{z}$ with respect to $\mathbf{x}$ is the product of the two Jacobians:
 
     $$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    In index notation: $\frac{\partial z_i}{\partial x_j} = \sum_k \frac{\partial z_i}{\partial y_k} \frac{\partial y_k}{\partial x_j}$
+    In plain English: "how does $\mathbf{z}$ respond to $\mathbf{x}$?" equals "how does $\mathbf{z}$ respond to $\mathbf{y}$" times "how does $\mathbf{y}$ respond to $\mathbf{x}$." This is the matrix version of the single-variable chain rule $\frac{dz}{dx} = \frac{dz}{dy} \cdot \frac{dy}{dx}$.
 
 ## Visual Explanation
 

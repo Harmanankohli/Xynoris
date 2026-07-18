@@ -55,12 +55,12 @@ A computational graph is a flowchart of operations: each box is a calculation (a
 
     ### What Is a Computational Graph?
 
-    A computational graph $G = (V, E)$ encodes a function as a composition of elementary operations:
+    A computational graph is a directed flowchart of operations. Formally, it is a graph $G$ with nodes $V$ and directed edges $E$:
 
-    - **Nodes** $v \in V$: each computes $v = f(\text{parents}(v))$ where $f$ is a differentiable operation (add, multiply, matmul, exp, log, relu, etc.).
-    - **Edges** $(u, v) \in E$: data flows from $u$ to $v$; $u$ is an input to $v$.
-    - **Leaf nodes**: inputs and parameters (no incoming edges).
-    - **Root node**: the loss (no outgoing edges).
+    - **Nodes**: each node computes one operation and stores the result — e.g., "add these two numbers" or "apply ReLU." Every node's output is a function of its parents' outputs.
+    - **Edges**: an edge from $u$ to $v$ means "$v$ uses the output of $u$ as one of its inputs."
+    - **Leaf nodes**: variables with no incoming edges — these are the inputs ($x$, $w$, $b$) and model parameters. No computation; just store a value.
+    - **Root node**: the final output (the loss $L$) with no outgoing edges. The backward pass starts here.
 
     **Example**: $L = (x \cdot w + b)^2$
 
@@ -80,15 +80,15 @@ A computational graph is a flowchart of operations: each box is a calculation (a
 
     ### Forward Mode Autodiff
 
-    Forward mode propagates both values and derivatives simultaneously, left-to-right through the graph. For each intermediate variable $v_i$, we track:
+    Forward mode computes derivatives alongside values, flowing left-to-right through the graph. For each node $v_i$, you carry a **tangent** $\dot{v}_i$ — the derivative of that node's value with respect to one chosen input $x$:
 
     $$
-    \dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent)}
+    \dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent = "how does $v_i$ respond when I nudge $x$?")}
     $$
 
     <!-- eli5-skip: explained in prose above -->
 
-    alongside the value $v_i$. At each node $v_i = f(v_j, v_k)$:
+    At each node $v_i = f(v_j, v_k)$, the chain rule combines the tangents of its parents:
 
     $$
     \dot{v}_i = \frac{\partial f}{\partial v_j} \dot{v}_j + \frac{\partial f}{\partial v_k} \dot{v}_k
@@ -96,21 +96,23 @@ A computational graph is a flowchart of operations: each box is a calculation (a
 
     <!-- eli5-skip: explained in prose above -->
 
-    **Cost**: One forward pass gives $\frac{\partial L}{\partial x}$ for a *single* input variable $x$. To get gradients with respect to all $n$ inputs, you need $n$ forward passes.
+    In words: "how does $v_i$ change when $x$ changes?" = (how much $v_j$ responds to $v_i$'s parent rule) × (how much $v_j$ responds to $x$) + same for $v_k$.
 
-    **When to use**: Forward mode is efficient when $n$ (inputs) is small and $m$ (outputs) is large — e.g., Jacobian computation for ODEs.
+    **Cost**: One forward pass gives the gradient with respect to one specific input $x$. To get gradients for all $n$ inputs, you need $n$ separate forward passes.
+
+    **When to use**: Forward mode is efficient when there are few inputs ($n$ small) and many outputs — rare in ML.
 
     ### Reverse Mode Autodiff (Backpropagation)
 
-    Reverse mode propagates **adjoints** backward through the graph. For each node $v_i$, we track:
+    Reverse mode flows backward through the graph, computing **adjoints** — how much the final loss $L$ responds to each node's value. For node $v_i$:
 
     $$
-    \bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint)}
+    \bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint = "how does the total loss respond when $v_i$ changes?")}
     $$
 
     <!-- eli5-skip: explained in prose above -->
 
-    Starting from the loss node where $\bar{L} = 1$, we process nodes in **reverse topological order**. At each node $v_j$ that feeds into $v_i$:
+    The backward pass starts at the loss with $\bar{L} = 1$ (the loss is perfectly sensitive to itself) and works backward in topological order. At each node $v_j$ that feeds into $v_i$, accumulate the adjoint:
 
     $$
     \bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \cdot \bar{v}_i
@@ -118,9 +120,11 @@ A computational graph is a flowchart of operations: each box is a calculation (a
 
     <!-- eli5-skip: explained in prose above -->
 
-    **Cost**: One backward pass gives $\frac{\partial L}{\partial x_i}$ for *all* $n$ input variables simultaneously. Total cost is $O(1)$ times the forward pass.
+    In words: "how does $L$ change when $v_j$ changes?" += (how much $v_i$ changes when $v_j$ changes) × (how much $L$ changes when $v_i$ changes). The $+=$  is needed because $v_j$ might feed multiple downstream nodes, so you sum all the paths.
 
-    **Why reverse mode is preferred for neural networks**: Neural networks have scalar loss ($m = 1$) but millions of parameters ($n \gg 1$). Reverse mode gives all $n$ gradients in one pass. Forward mode would need $n$ passes.
+    **Cost**: One backward pass gives gradients for *all* $n$ inputs simultaneously. Total cost ≈ one forward pass.
+
+    **Why reverse mode is preferred for neural networks**: Neural networks have one scalar loss but millions of parameters. Reverse mode gets all $n$ gradients in one backward pass — forward mode would need $n$ separate passes.
 
     | Mode | Passes needed | Best when |
     |------|--------------|-----------|

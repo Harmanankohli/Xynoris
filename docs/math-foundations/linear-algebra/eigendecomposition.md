@@ -61,45 +61,45 @@ Every matrix (transformation) has a few special directions where the transformat
 
     ### The Eigenvalue Equation
 
-    For a square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$, we seek scalars $\lambda$ and nonzero vectors $\mathbf{v}$ that satisfy the fundamental relationship — the matrix times the vector equals a scaled version of the same vector:
+    For a square $n \times n$ matrix $\mathbf{A}$, an **eigenvector** $\mathbf{v}$ is a special direction that the matrix only stretches or flips — never rotates. The stretch factor is the **eigenvalue** $\lambda$:
 
     $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Read this as: when $\mathbf{A}$ acts on $\mathbf{v}$, the direction stays the same; only the length changes by factor $\lambda$.
+    In plain English: applying $\mathbf{A}$ to $\mathbf{v}$ gives back the same direction, just scaled by $\lambda$. If $\lambda = 2$, the vector doubles in length. If $\lambda = -1$, it flips direction. If $\lambda = 0$, it collapses to zero.
 
-    Rearranging: $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}$. For a nontrivial solution, we need:
+    To find the eigenvalues, rearrange to $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}$. This system has a non-trivial solution only when the determinant is zero:
 
     $$\det(\mathbf{A} - \lambda \mathbf{I}) = 0$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    This is the **characteristic polynomial**, an $n$-th degree polynomial in $\lambda$ whose roots are the eigenvalues.
+    This equation is called the **characteristic polynomial** — it's a degree-$n$ polynomial in $\lambda$. Its roots (the values that make it equal zero) are the eigenvalues.
 
     ### Eigendecomposition
 
-    If $\mathbf{A}$ has $n$ linearly independent eigenvectors, we can pack them into a matrix and express $\mathbf{A}$ as a product of three factors:
+    If $\mathbf{A}$ has $n$ independent eigenvectors, the entire matrix can be expressed as three simple factors:
 
     $$\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^{-1}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where:
-    - $\mathbf{Q} = [\mathbf{v}_1 \mid \mathbf{v}_2 \mid \cdots \mid \mathbf{v}_n]$ is the matrix of eigenvectors (columns)
-    - $\boldsymbol{\Lambda} = \text{diag}(\lambda_1, \lambda_2, \dots, \lambda_n)$ is the diagonal matrix of eigenvalues
+    - $\mathbf{Q}$ is a matrix whose columns are the $n$ eigenvectors: $\mathbf{Q} = [\mathbf{v}_1 \mid \mathbf{v}_2 \mid \cdots \mid \mathbf{v}_n]$
+    - $\boldsymbol{\Lambda}$ is a diagonal matrix (zeros everywhere except the main diagonal) with eigenvalues $\lambda_1, \lambda_2, \dots, \lambda_n$ on the diagonal
 
-    This decomposition exists when $\mathbf{A}$ is diagonalizable (which is almost always the case for real matrices with distinct eigenvalues).
+    To multiply by $\mathbf{A}^{-1}$, undo the eigenvector arrangement and divide each eigenvalue by its reciprocal. This decomposition exists whenever $\mathbf{A}$ has $n$ independent eigenvectors — which holds for most matrices encountered in practice (the exception is matrices with repeated eigenvalues in certain degenerate cases).
 
     ### The Spectral Theorem
 
-    For **symmetric** matrices ($\mathbf{A} = \mathbf{A}^\top$), the spectral theorem guarantees:
+    For **symmetric** matrices (where $\mathbf{A} = \mathbf{A}^\top$ — every entry above the diagonal mirrors the entry below it), something stronger is guaranteed:
 
-    1. All eigenvalues are real.
-    2. Eigenvectors corresponding to distinct eigenvalues are orthogonal.
-    3. $\mathbf{A}$ can be decomposed as $\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$ where $\mathbf{Q}$ is orthogonal ($\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$).
+    1. All eigenvalues are real numbers (not complex).
+    2. Eigenvectors for different eigenvalues are perpendicular to each other.
+    3. $\mathbf{Q}$ can be chosen to be orthogonal: $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$, so the decomposition simplifies to $\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$.
 
-    This is the foundation of PCA: the covariance matrix is symmetric PSD, so its eigenvectors form an orthogonal basis aligned with the directions of maximum variance.
+    Why this matters for PCA: a covariance matrix is always symmetric, so its eigenvectors are guaranteed to be perpendicular. That's why PCA always finds axes at right angles to each other.
 
     ### Diagonalization and Matrix Powers
 
@@ -113,13 +113,13 @@ Every matrix (transformation) has a few special directions where the transformat
 
     ### Connection to PCA
 
-    Given data matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ (centered), the sample covariance matrix is:
+    Given a data matrix $\mathbf{X}$ with $n$ samples and $d$ features (centered so each feature has mean zero), the sample covariance matrix is:
 
     $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    The eigenvectors of $\mathbf{C}$ are the **principal components** — orthogonal directions of maximum variance. The eigenvalues $\lambda_i$ equal the variance along each principal component. To reduce dimensionality to $k$ dimensions, project onto the top-$k$ eigenvectors.
+    In plain English: $\mathbf{X}^\top \mathbf{X}$ computes the dot products between every pair of feature columns, capturing how features co-vary. Dividing by $n-1$ gives an unbiased estimate of the population covariance. The eigenvectors of $\mathbf{C}$ are the **principal components** — perpendicular directions sorted by how much the data varies along them. The eigenvalue $\lambda_i$ equals the variance explained by the $i$-th component. To reduce the data to $k$ dimensions, keep only the $k$ eigenvectors with the largest eigenvalues.
 
     ### Connection to PageRank
 

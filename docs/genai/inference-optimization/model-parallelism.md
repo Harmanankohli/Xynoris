@@ -176,7 +176,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ## Key Equations
 
-**AllReduce communication volume:**
+**AllReduce communication volume:** Each AllReduce over $N$ GPUs sends data twice (reduce-scatter then all-gather), and the ring algorithm routes $(N-1)/N$ of the total data through each link:
 
 $$\text{Volume}_{\text{AllReduce}} = 2 \cdot \frac{N-1}{N} \cdot |\text{params}| \cdot \text{bytes per param}$$
 
@@ -191,13 +191,13 @@ $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is that no single GPU needs the whole set of training state — each holds a slice and borrows the rest on demand. Imagine a class project where every student used to print the full textbook. With ZeRO-3, each student prints only their equal share of the parameters, gradients, and optimizer state and borrows the rest from neighbours when needed. The only thing fully kept on every desk is the activation workspace — the notebook where each student does their own scratch work.
 
-**Pipeline bubble fraction:**
+**Pipeline bubble fraction:** The fraction of GPU time wasted waiting (the "bubble") falls as the number of micro-batches $m$ grows relative to pipeline depth $p$:
 
 $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Tensor parallelism AllReduce per layer:**
+**Tensor parallelism AllReduce per layer:** Communication per layer scales with batch size $B$, sequence length $S$, and hidden dimension $D$ — one AllReduce in each direction:
 
 $$\text{Comm}_{\text{TP}} = 2 \cdot \frac{N-1}{N} \cdot 2BSD$$
 
@@ -205,7 +205,7 @@ $$\text{Comm}_{\text{TP}} = 2 \cdot \frac{N-1}{N} \cdot 2BSD$$
 
 where $B$ = batch size, $S$ = sequence length, $D$ = hidden dimension, factor 2 for bidirectional.
 
-**Effective FLOPS with parallelism (simplified):**
+**Effective FLOPS with parallelism (simplified):** Model FLOPs Utilization (MFU) expresses actual throughput as a fraction of the hardware's theoretical peak — it accounts for parallelism overhead and is the standard efficiency metric:
 
 $$\text{MFU} = \frac{\text{Actual tokens/sec} \cdot 6 \cdot \text{params}}{\text{Peak FLOPS} \cdot \text{num GPUs}}$$
 

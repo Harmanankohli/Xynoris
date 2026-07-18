@@ -68,7 +68,7 @@ The backbone is typically a pretrained VLM (e.g., PaLI-X, PaLM-E, or a fine-tune
 
 Continuous actions are discretized into bins. For a 7-DoF robot arm with gripper:
 
-$$\text{action} = [\theta_1, \theta_2, \ldots, \theta_7, g] \in \mathbb{R}^8$$
+$$\text{action} = [\theta_1, \theta_2, \ldots, \theta_7, g] \quad \text{(8 continuous values: 7 joint angles + gripper)}$$
 
 <!-- eli5-skip: notation restatement -->
 

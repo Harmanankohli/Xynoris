@@ -163,19 +163,19 @@ GGUF (successor to GGML) is the dominant format for running LLMs on CPUs and edg
 
 ## Key Equations
 
-**Quantization scale (symmetric):**
+**Quantization scale (symmetric):** For symmetric ranges centered on zero, the scale is the maximum absolute value divided by the number of positive integer levels:
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Quantization scale (asymmetric):**
+**Quantization scale (asymmetric):** For asymmetric ranges, the scale spans the full min-to-max interval across $2^b - 1$ levels, and a zero-point offset aligns the integer zero with the actual minimum:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Mean Squared Error from quantization:**
+**Mean Squared Error from quantization:** The expected squared difference between the original and reconstructed value equals $s^2/12$ — the variance of a uniform distribution over one quantization step:
 
 $$\text{MSE} = \mathbb{E}\left[(x - \hat{x})^2\right] = \frac{s^2}{12}$$
 
@@ -194,7 +194,7 @@ $$\text{SQNR} = 10 \log_{10}\left(\frac{\mathbb{E}[x^2]}{\mathbb{E}[(x - \hat{x}
 
 Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB of SQNR, but perceptual impact on LLM output is often negligible.
 
-**GPTQ objective (per layer):**
+**GPTQ objective (per layer):** GPTQ chooses quantized weights $\hat{W}$ to minimize how much the layer's output changes — the difference between the original output $WX$ and the quantized output $\hat{W}X$ measured in squared Euclidean distance:
 
 $$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
 

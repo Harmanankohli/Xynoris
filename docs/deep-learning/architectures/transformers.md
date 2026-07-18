@@ -111,13 +111,13 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     **Sinusoidal property.** Each dimension oscillates at a different frequency, so each position gets a unique encoding. Relative positions are encoded linearly: $PE_{pos+k}$ can be represented as a linear function of $PE_{pos}$, allowing the model to learn relative position patterns.
 
-    **Modern alternative**: Learned positional embeddings (used in GPT, BERT) simply learn an embedding table $P \in \mathbb{R}^{L \times d_{\text{model}}}$ where $L$ is the maximum sequence length. These work equally well in practice.
+    **Modern alternative**: Learned positional embeddings (used in GPT, BERT) simply learn an embedding table $P$ with $L$ rows (one per position, up to the max sequence length) and $d_{\text{model}}$ columns. These work equally well in practice.
 
     **Rotary Position Embeddings (RoPE)**: Used in LLaMA and modern LLMs. Encodes position by rotating query and key vectors in 2D subspaces, making attention scores naturally depend on relative positions.
 
     ### Multi-Head Self-Attention
 
-    This is the core mechanism. For input $X \in \mathbb{R}^{n \times d_{\text{model}}}$:
+    This is the core mechanism. For input $X$ — a matrix of $n$ token embeddings, each $d_{\text{model}}$-dimensional — the three projection steps are:
 
     **Step 1 — Project to Q, K, V:**
 
@@ -127,7 +127,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Every token starts as a vector **x** in the input. Three projection matrices — **W^Q**, **W^K**, **W^V** — each give that token a different identity: what it is looking for (**Q**), what it has to offer (**K**), and what it actually contains (**V**). Think of the same person wearing three name tags at a conference — one says 'looking for,' one says 'offering,' one says 'content.' The projections are learned so the model discovers the best way to match queries to keys.
-    where $W^Q, W^K \in \mathbb{R}^{d_{\text{model}} \times d_k}$ and $W^V \in \mathbb{R}^{d_{\text{model}} \times d_v}$.
+    where $W^Q$ and $W^K$ project from $d_{\text{model}}$ to $d_k$ dimensions, and $W^V$ projects from $d_{\text{model}}$ to $d_v$ dimensions.
 
     **Step 2 — Compute scaled dot-product attention:**
 
@@ -166,7 +166,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         After tokens exchange information, each gets individually polished. Attention mixes across positions, but the feed-forward network then processes each position on its own — the same MLP applied independently to every token. The first layer **W₁** expands the dimension from **d_model** up to **d_ff** (usually 4× bigger), **ReLU** adds nonlinearity, and **W₂** squashes it back down. It's a per-word refinement step: after the tokens have talked, each one gets individually polished.
-    Typically $W_1 \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ where $d_{\text{ff}} = 4 \cdot d_{\text{model}}$. This expands to a higher dimension, applies non-linearity, then projects back.
+    Typically $W_1$ maps from $d_{\text{model}}$ to $d_{\text{ff}} = 4 \cdot d_{\text{model}}$ — expanding to a wider intermediate layer before $W_2$ projects back down. This expand-then-contract pattern is where most of the FFN's capacity lives.
 
     Modern variants use **SwiGLU** (LLaMA, PaLM) instead of ReLU:
 

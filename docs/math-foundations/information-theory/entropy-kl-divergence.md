@@ -176,15 +176,17 @@ last_reviewed: 2026-07
 
     Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$. Then $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$ because the expectations are computed under different distributions.
 
-    **Non-negativity (Gibbs' inequality):** $D_{\text{KL}}(P \| Q) \geq 0$ with equality iff $P = Q$ a.e.
+    **Non-negativity (Gibbs' inequality):** $D_{\text{KL}}(P \| Q) \geq 0$ with equality only when $P = Q$ everywhere.
 
-    *Proof sketch:* Apply Jensen's inequality to the concave function $\log$:
+    *Proof sketch (Jensen's inequality):* The log function is concave (it curves downward). Jensen's inequality says: for a concave function $\log$, the average of logs is ≤ the log of averages. Apply this to rewrite $-D_{\text{KL}}$ as an expectation, bound it by $\log 1 = 0$, which shows $D_{\text{KL}} \geq 0$:
 
     $$-D_{\text{KL}}(P \| Q) = \mathbb{E}_{P}\left[\log \frac{Q(X)}{P(X)}\right] \leq \log \mathbb{E}_{P}\left[\frac{Q(X)}{P(X)}\right] = \log \sum_x Q(x) = \log 1 = 0$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    The distinction between forward and reverse KL determines whether an approximation spreads out to cover all modes or collapses onto one — a key design choice in variational methods.
+    The last step uses the fact that $Q$ is a valid probability distribution, so its values sum to 1. This confirms KL divergence can never be negative.
+
+    The choice of direction (forward vs reverse KL) determines whether an approximation spreads to cover all the true distribution's modes or collapses onto just one — a key design choice in variational methods.
 
     ### Forward vs Reverse KL
 

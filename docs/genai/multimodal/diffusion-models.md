@@ -25,13 +25,13 @@ The key insight: it's easier to learn small denoising steps than to generate a c
 
 ### Forward Process (Diffusion)
 
-Starting from clean data $\mathbf{x}_0$, we add noise progressively.
+Starting from clean data $\mathbf{x}_0$, we add noise progressively. At each step $t$, we slightly dim the previous image (multiply by $\sqrt{1-\beta_t}$, a number just under 1) and add a small burst of Gaussian noise:
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\,\mathbf{x}_{t-1},\, \beta_t \mathbf{I})$$
 
 <!-- eli5-skip: notation restatement -->
 
-The noise schedule $\beta_t$ controls how much noise is added at each step. Using the reparameterization trick, we can jump directly to any timestep:
+The noise schedule $\beta_t$ controls how much noise is added at each step. Using the reparameterization trick, we can jump directly to any timestep without simulating every step in between — the noisy image at step $t$ is just a fixed blend of the clean image and random noise:
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0,\, (1 - \bar{\alpha}_t)\mathbf{I})$$
 
@@ -44,7 +44,7 @@ The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha
 
 ### Reverse Process (Denoising)
 
-The model learns $p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, which approximates the intractable reverse conditional $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$. DDPM parameterizes this as:
+The model learns to reverse each noisy step: given a noisy image $\mathbf{x}_t$, predict the slightly cleaner image $\mathbf{x}_{t-1}$. The true reverse is mathematically intractable, so DDPM approximates it with a Gaussian whose mean $\boldsymbol{\mu}_\theta$ is predicted by a neural network with parameters $\theta$:
 
 $$p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \mathbf{I})$$
 

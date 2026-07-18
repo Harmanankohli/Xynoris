@@ -105,13 +105,13 @@ Since $\mathcal{W} = \mathbf{0}$, $\mathbf{x}$ is the base model's feature — n
 
 ### LoRA for Diffusion
 
-LoRA (Low-Rank Adaptation) freezes the base model weights $W_0 \in \mathbb{R}^{d \times k}$ and learns a low-rank update $\Delta W$:
+LoRA (Low-Rank Adaptation) freezes the base model weights $W_0$ (a $d \times k$ matrix) and learns a low-rank update $\Delta W$:
 
 $$ W = W_0 + \Delta W = W_0 + BA $$
 
 <!-- eli5-skip: explained in prose above -->
 
-$$ B \in \mathbb{R}^{d \times r}, \quad A \in \mathbb{R}^{r \times k}, \quad r \ll \min(d, k) $$
+Here $B$ is $d \times r$ and $A$ is $r \times k$, with rank $r \ll \min(d, k)$ — much smaller than either dimension.
 
 <!-- eli5-skip: explained in prose above -->
 

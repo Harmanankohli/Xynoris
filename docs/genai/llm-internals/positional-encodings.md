@@ -47,7 +47,7 @@ where $i$ is the dimension index and $d$ is the model dimension. The key propert
 
 ### Learned Positional Embeddings
 
-A trainable embedding matrix $E_{pos} \in \mathbb{R}^{L \times d}$ where $L$ is the max sequence length. Each position $p$ gets its embedding from row $p$:
+A trainable embedding table $E_{pos}$ with $L$ rows (one per position, up to the max sequence length) and $d$ columns (one per model dimension). Each position $p$ gets its embedding from row $p$:
 
 $$h_p = E_{token}[x_p] + E_{pos}[p]$$
 

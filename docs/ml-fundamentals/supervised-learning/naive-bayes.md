@@ -338,7 +338,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     <!-- eli5-skip: explained in prose above -->
     
-    Representation: each email is a count vector $\mathbf{x} \in \mathbb{R}^{10,000}$.
+    Representation: each email is a count vector $\mathbf{x}$ of length 10,000 — one entry per word in the vocabulary.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
 
 ??? example "Step 2: Compute class-conditional probabilities"
@@ -438,7 +438,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     <!-- eli5-skip: explained in prose above -->
     
-    Representation: each email is a count vector $\mathbf{x} \in \mathbb{R}^{10,000}$.
+    Representation: each email is a count vector $\mathbf{x}$ of length 10,000 — one entry per word in the vocabulary.
     e.g. email containing 'offer'(idx=42, count=2), 'free'(idx=108, count=1), 'meeting'(idx=2501, count=1).
 
 ??? example "Step 2: Compute class-conditional probabilities"

@@ -24,7 +24,7 @@ Attention is like a library lookup: each token (query) searches through all othe
 
 ### MHA (Multi-Head Attention) Recap
 
-For input $X \in \mathbb{R}^{N \times d}$:
+For input $X$ — a matrix of $N$ token embeddings, each of size $d$:
 
 $$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
 

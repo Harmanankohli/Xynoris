@@ -117,7 +117,7 @@ This constrains all embeddings to the unit hypersphere, making dot product equiv
 
 ### Loss Function: Temperature-Scaled Softmax
 
-The standard training objective treats retrieval as a multi-class classification problem:
+The standard training objective treats retrieval as a multi-class classification problem: for each user $u$, the model should rank the true (positive) item $v^+$ above all $K$ negative items. The loss is the negative log-probability of the positive item winning the competition, where similarity scores are scaled by temperature $\tau$:
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(u, v^+) / \tau)}{\exp(\text{sim}(u, v^+) / \tau) + \sum_{j=1}^{K} \exp(\text{sim}(u, v_j^-) / \tau)}$$
 

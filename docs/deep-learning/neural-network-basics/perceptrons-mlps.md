@@ -53,7 +53,7 @@ The decision boundary of a single perceptron is a hyperplane in the input space.
 
 An MLP solves the linearity limitation by chaining layers:
 
-1. **Input layer**: raw features $\mathbf{x} \in \mathbb{R}^d$
+1. **Input layer**: raw features $\mathbf{x}$ — a vector of $d$ values, one per input feature
 2. **Hidden layer(s)**: each neuron computes a weighted sum plus activation. For layer $l$ with $n_l$ neurons.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$$

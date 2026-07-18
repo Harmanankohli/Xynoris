@@ -322,7 +322,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     Iris-like dataset: **m = 150** flowers, **n = 4** features (sepal length, sepal width, petal length, petal width).
     
-    Data matrix $X \in \mathbb{R}^{150 \times 4}$. First center the data by subtracting the mean:
+    Data matrix $X$ has 150 rows (samples) and 4 columns (features). First center the data by subtracting the mean:
     
     $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
 
@@ -360,7 +360,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ??? example "Step 3: Project data to 2D"
     
-    Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2] \in \mathbb{R}^{4 \times 2}$.
+    Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2]$ (4 rows × 2 columns — one column per principal component).
     
     $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
 
@@ -410,7 +410,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
     
     Iris-like dataset: **m = 150** flowers, **n = 4** features (sepal length, sepal width, petal length, petal width).
     
-    Data matrix $X \in \mathbb{R}^{150 \times 4}$. First center the data by subtracting the mean:
+    Data matrix $X$ has 150 rows (samples) and 4 columns (features). First center the data by subtracting the mean:
     
     $$\bar{\mathbf{x}} = [5.84, 3.05, 3.76, 1.20]$$
 
@@ -448,7 +448,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ??? example "Step 3: Project data to 2D"
     
-    Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2] \in \mathbb{R}^{4 \times 2}$.
+    Projection matrix $W_2 = [\mathbf{v}_1, \mathbf{v}_2]$ (4 rows × 2 columns — one column per principal component).
     
     $$Z = X_{\text{centered}} \cdot W_2 \in \mathbb{R}^{150 \times 2}$$
 

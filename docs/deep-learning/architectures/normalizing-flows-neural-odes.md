@@ -63,7 +63,7 @@ The "normalizing" part: we normalize a simple distribution into a complex one. T
     A normalizing flow reshapes a simple blob into a complex one, trackable in reverse. Imagine a lump of dough shaped like a simple ball — that's your base Gaussian **p_Z(z)**. Each fold and stretch is an invertible function **f** that reshapes it into something complex, like a pretzel — **p_X(x)**. Because every move is reversible, you can always trace back from the pretzel to the ball. The catch is tracking how much each fold warps space: **|det ∂f⁻¹/∂x|** is exactly that volume-change factor, so probability stays conserved. The formula **p_X(x) = p_Z(f⁻¹(x)) · |det ∂f⁻¹/∂x|** says: find the original ball position **f⁻¹(x)**, look up its density, then adjust for how the fold warped space.
 #### Change-of-Variables Formula
 
-For a single invertible transformation $f: \mathbb{R}^D \to \mathbb{R}^D$:
+For a single invertible transformation $f$ that maps $D$-dimensional vectors to $D$-dimensional vectors:
 
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det J_{f^{-1}}(x)\right|$$
 

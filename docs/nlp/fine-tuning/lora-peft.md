@@ -41,7 +41,7 @@ The mathematical intuition: when fine-tuning a pre-trained model, the weight upd
 
 ### LoRA Core Mechanism
 
-For a pre-trained weight matrix $W_0 \in \mathbb{R}^{d \times k}$, LoRA modifies the forward pass:
+For a pre-trained weight matrix $W_0$ (d rows × k columns), LoRA modifies the forward pass:
 
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
 
@@ -49,7 +49,7 @@ $$h = W_0 x + \frac{\alpha}{r} BAx$$
 
 where:
 - $W_0$ is frozen (pre-trained weights)
-- $B \in \mathbb{R}^{d \times r}$ and $A \in \mathbb{R}^{r \times k}$ are trainable
+- $B$ ($d \times r$) and $A$ ($r \times k$) are trainable
 - $r$ is the rank (hyperparameter, typically 4–64)
 - $\alpha$ is a scaling factor (often set to $r$ or $2r$)
 - $\frac{\alpha}{r}$ controls the magnitude of the adaptation
@@ -58,7 +58,7 @@ where:
 
 ### Parameter Count Calculation
 
-This is a critical interview topic. For a single weight matrix $W \in \mathbb{R}^{d \times k}$:
+This is a critical interview topic. For a single weight matrix $W$ with $d$ rows and $k$ columns (so $d \times k$ parameters total):
 
 **Full fine-tuning parameters:** $d \times k$
 
@@ -127,7 +127,7 @@ $$\text{head}_i = \text{Attention}([P_K; K], [P_V; V], Q)$$
 
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-where $P_K, P_V \in \mathbb{R}^{l \times d}$ are learned prefix vectors of length $l$.
+where $P_K, P_V$ are learned prefix matrices with $l$ rows and $d$ columns — one row per prefix token, one column per model dimension.
 
 **Prompt Tuning:** Learn a small set of continuous prompt embeddings prepended to the input. Even simpler than prefix tuning — only affects the input layer.
 
@@ -135,7 +135,7 @@ $$\text{input} = [P_1, P_2, \dots, P_m, x_1, x_2, \dots, x_n]$$
 
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-where $P_i \in \mathbb{R}^{d}$ are learned soft prompts.
+where each $P_i$ is a learned soft prompt vector of dimension $d$ (same width as the model's token embeddings).
 
 **Adapters:** Insert small bottleneck layers between transformer layers:
 
@@ -143,7 +143,7 @@ $$\text{Adapter}(x) = x + f(xW_{\text{down}})W_{\text{up}}$$
 
 <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-where $W_{\text{down}} \in \mathbb{R}^{d \times r}$, $W_{\text{up}} \in \mathbb{R}^{r \times d}$, and $f$ is a nonlinearity.
+where $W_{\text{down}}$ ($d \times r$) compresses to the bottleneck, $W_{\text{up}}$ ($r \times d$) expands back, and $f$ is a nonlinearity.
 
 ## Key Equations
 
@@ -160,14 +160,14 @@ The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that the output **h** comes from two paths added together: a frozen highway and a tiny detour. The frozen path **W₀x** is the original pre-trained computation — **W₀** is never touched during training, and it handles the input **x** just as it always did. The adaptation path **(α/r)BAx** is the new learnable detour: matrix **A** first squeezes **x** from its original dimension down to a tiny bottleneck of size **r**, then matrix **B** expands it back out. Multiplying by the scaling factor **α/r** controls how loud the detour's voice is — a small **α/r** means the detour whispers corrections rather than shouting them. **B** starts as all zeros, so at the beginning the detour contributes nothing and the model behaves identically to the pre-trained version. At deployment, you can fold **(α/r)BA** directly into **W₀**, so inference costs nothing extra.
 
-- $W_0 \in \mathbb{R}^{d \times k}$: frozen pre-trained weights
-- $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$: trainable LoRA matrices
+- $W_0$ ($d \times k$): frozen pre-trained weights — never updated during fine-tuning
+- $B$ ($d \times r$), $A$ ($r \times k$): the two small trainable LoRA matrices — together they represent the update
 - $\alpha$: scaling hyperparameter
 - $r$: rank (bottleneck dimension)
 
 ### LoRA Parameter Count
 
-For a target module with weight $W \in \mathbb{R}^{d \times k}$, LoRA adds only the parameters of the low-rank matrices $A$ and $B$:
+For a target module with a $d \times k$ weight matrix, LoRA adds only the parameters of the two small matrices $A$ and $B$:
 
 $$P_{\text{LoRA}} = r \cdot (d + k)$$
 

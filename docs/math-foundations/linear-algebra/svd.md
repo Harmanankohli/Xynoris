@@ -45,16 +45,16 @@ SVD (Singular Value Decomposition) is a way to break any data table (matrix) int
 
     ### The SVD Factorization
 
-    For any matrix $\mathbf{A} \in \mathbb{R}^{m \times n}$ with rank $r$, the SVD factors it into three matrices that reveal its geometric action:
+    For any matrix $\mathbf{A}$ with $m$ rows and $n$ columns (and rank $r$ — meaning $r$ truly independent dimensions), the SVD breaks it into exactly three factors:
 
     $$\mathbf{A} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where:
-    - $\mathbf{U} \in \mathbb{R}^{m \times m}$ is orthogonal ($\mathbf{U}^\top \mathbf{U} = \mathbf{I}_m$). Columns are **left singular vectors**.
-    - $\boldsymbol{\Sigma} \in \mathbb{R}^{m \times n}$ is diagonal with $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0$ and $\sigma_{r+1} = \cdots = 0$. The $\sigma_i$ are **singular values**.
-    - $\mathbf{V} \in \mathbb{R}^{n \times n}$ is orthogonal ($\mathbf{V}^\top \mathbf{V} = \mathbf{I}_n$). Columns are **right singular vectors**.
+    - $\mathbf{U}$ is an $m \times m$ orthogonal matrix — its columns are the **left singular vectors** (the natural output directions). Orthogonal means all columns are perpendicular to each other and each has length 1.
+    - $\boldsymbol{\Sigma}$ is an $m \times n$ matrix with the **singular values** $\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_r > 0$ on the main diagonal and zeros everywhere else. Each $\sigma_i$ is the stretch factor in that direction.
+    - $\mathbf{V}$ is an $n \times n$ orthogonal matrix — its columns are the **right singular vectors** (the natural input directions).
 
     ### Geometric Interpretation
 
@@ -87,38 +87,38 @@ SVD (Singular Value Decomposition) is a way to break any data table (matrix) int
 
     ### Relationship to Eigendecomposition
 
-    SVD and eigendecomposition are intimately connected:
+    SVD and eigendecomposition are connected through two symmetric "Gram" matrices:
 
-    - $\mathbf{A}^\top \mathbf{A} = \mathbf{V} \boldsymbol{\Sigma}^2 \mathbf{V}^\top$ — right singular vectors are eigenvectors of $\mathbf{A}^\top \mathbf{A}$, and $\sigma_i^2 = \lambda_i(\mathbf{A}^\top \mathbf{A})$
-    - $\mathbf{A}\mathbf{A}^\top = \mathbf{U} \boldsymbol{\Sigma}^2 \mathbf{U}^\top$ — left singular vectors are eigenvectors of $\mathbf{A}\mathbf{A}^\top$
+    - $\mathbf{A}^\top \mathbf{A} = \mathbf{V} \boldsymbol{\Sigma}^2 \mathbf{V}^\top$ — the right singular vectors $\mathbf{V}$ are the eigenvectors of $\mathbf{A}^\top \mathbf{A}$, and each singular value squared ($\sigma_i^2$) is the corresponding eigenvalue
+    - $\mathbf{A}\mathbf{A}^\top = \mathbf{U} \boldsymbol{\Sigma}^2 \mathbf{U}^\top$ — the left singular vectors $\mathbf{U}$ are the eigenvectors of $\mathbf{A}\mathbf{A}^\top$
 
-    For a symmetric PSD matrix $\mathbf{A}$, SVD and eigendecomposition coincide: $\mathbf{U} = \mathbf{V}$ and singular values equal eigenvalues.
+    When $\mathbf{A}$ is a symmetric positive semi-definite matrix (like a covariance matrix), SVD and eigendecomposition give the same result: $\mathbf{U} = \mathbf{V}$ and the singular values equal the eigenvalues.
 
     ### Thin vs. Full SVD
 
-    For $\mathbf{A} \in \mathbb{R}^{m \times n}$ with $m > n$, the **thin (compact) SVD** computes only the $n$ relevant singular vectors:
+    When $\mathbf{A}$ has more rows than columns (say $m$ rows and $n$ columns, with $m > n$), the full $\mathbf{U}$ matrix has $m$ columns — but many of them are unused since $\mathbf{A}$ only has $n$ columns. The **thin (compact) SVD** saves memory by keeping only the $n$ relevant columns of $\mathbf{U}$:
 
     $$\mathbf{A} = \mathbf{U}_n \boldsymbol{\Sigma}_n \mathbf{V}^\top$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    where $\mathbf{U}_n \in \mathbb{R}^{m \times n}$ and $\boldsymbol{\Sigma}_n \in \mathbb{R}^{n \times n}$. This is more efficient than the full SVD when $m \gg n$, which is common in ML (many samples, moderate features).
+    Here $\mathbf{U}_n$ has $m$ rows and $n$ columns, and $\boldsymbol{\Sigma}_n$ is a square $n \times n$ matrix. In ML you almost always want the thin SVD since datasets have many more samples than features.
 
     ### Randomized SVD
 
-    For large matrices, computing the full SVD is expensive. **Randomized SVD** uses random projections to approximate the top-$k$ singular triplets in $O(mn \log k)$ time instead of $O(mn \min(m, n))$. The key idea: multiply $\mathbf{A}$ by a random matrix $\boldsymbol{\Omega} \in \mathbb{R}^{n \times (k+p)}$ (with $p$ oversampling columns) to capture the column space, then compute SVD of the smaller projected matrix.
+    For large matrices, computing the full SVD is expensive ($O(mn \cdot \min(m, n))$ operations). **Randomized SVD** uses a clever shortcut: multiply $\mathbf{A}$ by a random matrix to project it into a smaller space, then run SVD on the smaller matrix. This approximates the top-$k$ singular vectors in $O(mn \log k)$ time — much faster — with very small error in practice.
 
-    This is the algorithm behind `sklearn.decomposition.TruncatedSVD` and is essential for PCA on datasets with millions of features.
+    This is the algorithm powering `sklearn.decomposition.TruncatedSVD` and is essential for PCA on large datasets with millions of features.
 
     ### Applications
 
-    **Dimensionality reduction (PCA)**: Given centered data $\mathbf{X} \in \mathbb{R}^{n \times d}$, compute the SVD: $\mathbf{X} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$. The principal components are the columns of $\mathbf{V}$, and the projected data is $\mathbf{U}_k \boldsymbol{\Sigma}_k$. This is numerically more stable than eigendecomposing $\mathbf{X}^\top \mathbf{X}$.
+    **Dimensionality reduction (PCA)**: Given a centered data matrix $\mathbf{X}$ (samples as rows, features as columns), compute $\mathbf{X} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top$. The principal components are the columns of $\mathbf{V}$ (feature-space directions), and the projected data is $\mathbf{U}_k \boldsymbol{\Sigma}_k$ — the data expressed in the top-$k$ directions. SVD is numerically more stable than computing eigenvalues of $\mathbf{X}^\top \mathbf{X}$ directly.
 
-    **Recommender systems**: The user-item matrix $\mathbf{R}$ is sparse and low-rank. SVD decomposes it into latent user factors ($\mathbf{U}$), latent strength ($\boldsymbol{\Sigma}$), and latent item factors ($\mathbf{V}$). Predicted ratings: $\hat{\mathbf{R}} = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$. Netflix Prize winners used SVD-based methods.
+    **Recommender systems**: The user-item rating matrix $\mathbf{R}$ is sparse and approximately low-rank. SVD decomposes it into latent user preferences ($\mathbf{U}$), importance weights ($\boldsymbol{\Sigma}$), and latent item features ($\mathbf{V}$). You predict a missing rating for user $i$ and item $j$ from the rank-$k$ reconstruction $\hat{\mathbf{R}} = \mathbf{U}_k \boldsymbol{\Sigma}_k \mathbf{V}_k^\top$. This approach won the Netflix Prize.
 
-    **Image compression**: An image is a matrix of pixel values. Keeping only the top-$k$ singular values compresses the image while preserving the most visually significant information. A $512 \times 512$ image with rank $k = 50$ needs only $50 \times (512 + 512 + 1) \approx 3.8\%$ of the original storage.
+    **Image compression**: An image is a matrix of pixel values. Keeping only the top-$k$ singular values and their vectors stores the most visually important structure. A $512 \times 512$ image at rank $k = 50$ requires only about $3.8\%$ of the original storage while looking nearly identical.
 
-    **Pseudoinverse**: The Moore-Penrose pseudoinverse is $\mathbf{A}^+ = \mathbf{V} \boldsymbol{\Sigma}^+ \mathbf{U}^\top$, where $\boldsymbol{\Sigma}^+$ inverts the non-zero singular values. This solves least-squares problems even for rank-deficient matrices.
+    **Pseudoinverse**: When a matrix isn't invertible (e.g., it's rectangular or has redundant columns), the Moore-Penrose pseudoinverse $\mathbf{A}^+ = \mathbf{V} \boldsymbol{\Sigma}^+ \mathbf{U}^\top$ gives the best approximate solution. $\boldsymbol{\Sigma}^+$ replaces each non-zero singular value with its reciprocal and leaves zeros as zeros.
 
 ## Visual Explanation
 

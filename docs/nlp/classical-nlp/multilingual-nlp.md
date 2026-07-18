@@ -109,11 +109,13 @@ Where $\mathcal{M}(x)$ is the set of masked positions (15% of tokens).
 
 ### Zero-Shot Cross-Lingual Transfer
 
-Fine-tune on a labeled dataset $\mathcal{D}_{\text{EN}} = \{(x_i, y_i)\}$ in English. The fine-tuned model is then evaluated on a target language $L_t$ without any labeled data in that language:
+Fine-tune on a labeled dataset of English (input, label) pairs. The goal is to find model parameters $\theta^*$ that maximize how likely the model assigns the correct label to each English training example:
 
 $$\theta^* = \arg\max_\theta \mathbb{E}_{(x, y) \in \mathcal{D}_{\text{EN}}} \log P_\theta(y \mid x)$$
 
 <!-- eli5-skip: explained in prose above -->
+
+Then evaluate on a target language $L_t$ without any labeled data — accuracy is the fraction of test examples where the predicted label $\hat{y}$ matches the true label $y$:
 
 $$\text{Accuracy}_{L_t} = \mathbb{E}_{x \in \mathcal{D}_{L_t}} \left[ \mathds{1}\{\hat{y} = y\} \right] \quad \text{where} \quad \hat{y} = \arg\max P_{\theta^*}(y \mid x)$$
 

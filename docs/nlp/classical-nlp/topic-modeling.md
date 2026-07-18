@@ -91,7 +91,7 @@ $$ \mathcal{L} = \mathbb{E}_{q(\theta | x)}[\log p(x | \theta)] - D_{\text{KL}}(
 
 ### Evaluation Metrics
 
-**Perplexity:** Measures how well the model predicts held-out documents:
+**Perplexity:** Measures how well the model predicts held-out documents — lower is better. It's the exponent of the average negative log-likelihood: if the model is confident and right, per-word log-probability is near 0 and perplexity is near 1; if it's uncertain, perplexity grows:
 
 $$ \text{Perplexity}(D_{\text{test}}) = \exp\left(-\frac{1}{N} \sum_{d \in D_{\text{test}}} \log p(\mathbf{w}_d | \Theta, \Phi)\right) $$
 
@@ -99,13 +99,13 @@ $$ \text{Perplexity}(D_{\text{test}}) = \exp\left(-\frac{1}{N} \sum_{d \in D_{\t
 
 Lower perplexity indicates better generalization.
 
-**Topic Coherence:** Measures how interpretable a topic's top words are. C_V coherence uses word co-occurrence statistics:
+**Topic Coherence:** Measures how interpretable a topic's top words are — do the top-$k$ words of a topic actually tend to appear together in real text? C_V coherence averages pairwise PMI (pointwise mutual information) scores across all pairs of top words:
 
 $$ \text{Coherence}(t) = \frac{2}{k(k-1)} \sum_{i < j} \text{PMI}(w_i, w_j) $$
 
 <!-- eli5-skip: explained in prose above -->
 
-where PMI is pointwise mutual information between topic words computed from an external corpus.
+where PMI is pointwise mutual information between topic words computed from an external corpus. A high PMI for a pair means those words often co-occur — so high coherence means the topic makes intuitive sense.
 
 ## Code Implementation
 

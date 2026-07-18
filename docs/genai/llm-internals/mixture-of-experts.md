@@ -58,7 +58,7 @@ $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x))$$
 
 <!-- eli5-skip: notation restatement -->
 
-where $W_r \in \mathbb{R}^{n \times d}$ is the router weight matrix. Top-$k$ keeps the $k$ highest-scoring experts and zeros out the rest.
+where $W_r$ is the router weight matrix ($n$ experts × $d$ model dimension). Top-$k$ keeps the $k$ highest-scoring experts and zeros out the rest.
 
 **Expert-choice routing** (alternative): Each expert picks its top-$k$ tokens. This guarantees perfect load balancing but requires knowing the full sequence, making it harder to use in autoregressive generation.
 

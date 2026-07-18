@@ -283,7 +283,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ## Key Equations
 
-**Online softmax (per-tile update)**:
+**Online softmax (per-tile update)**: Each tile updates the running max $m$, the running denominator sum $l$, and the partial output $o$ so that the final result equals exact softmax over all tiles:
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 
@@ -297,7 +297,7 @@ $$o_{\text{new}} = o_{\text{old}} \cdot \frac{l_{\text{old}}}{l_{\text{new}}} \c
 
 <!-- eli5-skip: notation restatement -->
 
-**HBM access reduction**:
+**HBM access reduction**: FlashAttention's tiling reduces HBM reads/writes from $O(N^2)$ (standard) to a fraction proportional to $N^2 d / M$ — the SRAM size $M$ acts as a divisor, so larger on-chip cache means fewer round-trips to slow memory:
 
 $$\text{HBM accesses} = O\left(N + \frac{N^2 d}{M}\right)$$
 
@@ -305,7 +305,7 @@ $$\text{HBM accesses} = O\left(N + \frac{N^2 d}{M}\right)$$
 
 where $M$ is the SRAM size.
 
-**Block sizes**:
+**Block sizes**: The tile dimensions $B_r$ (rows of Q) and $B_c$ (columns of K/V) must be small enough that the Q block, K block, and score matrix all fit in SRAM at the same time:
 
 $$B_r \times B_c \leq \frac{M}{2d + 1}$$
 
@@ -313,7 +313,7 @@ $$B_r \times B_c \leq \frac{M}{2d + 1}$$
 
 Block dimensions must satisfy $(B_r \cdot d) + (B_c \cdot d) + (B_r \cdot B_c) \leq M$ (Qi, Kj, and scores must all fit in SRAM simultaneously).
 
-**Ring Attention communication volume**:
+**Ring Attention communication volume**: At each rotation step, each GPU sends its local KV slice (both K and V) to the next GPU — $2 \times (N/P) \times d$ values per step:
 
 $$\text{Comm per step} = 2 \cdot \frac{N}{P} \cdot d \cdot \text{bytes}$$
 

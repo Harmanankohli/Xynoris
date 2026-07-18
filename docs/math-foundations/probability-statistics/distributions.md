@@ -232,15 +232,15 @@ A **probability distribution** is just a description of how likely each possible
     - **Variance**: $\sigma^2$
     - **Key properties**: Maximum entropy among distributions with fixed mean and variance; closed under linear transformations; marginals of multivariate Gaussian are Gaussian
 
-    **Multivariate Gaussian** for $\mathbf{x} \in \mathbb{R}^d$:
+    **Multivariate Gaussian** — the extension to $d$ features at once:
 
-    $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
+    $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    where $\boldsymbol{\mu} \in \mathbb{R}^d$ is the mean vector and $\boldsymbol{\Sigma} \in \mathbb{R}^{d \times d}$ is the positive definite covariance matrix.
+    where $\boldsymbol{\mu}$ is a $d$-dimensional mean vector (one center value per feature) and $\boldsymbol{\Sigma}$ is a $d \times d$ covariance matrix (capturing both the spread of each feature and the correlations between features). The term $(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})$ is the **Mahalanobis distance** — like Euclidean distance but scaled and rotated to account for the shape and orientation of the distribution. The constant $\frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}}$ ensures all probabilities sum to 1.
 
-    For a standard Normal $\mathcal{N}(0, 1)$, about 68% of the probability mass lies within $[-1, 1]$, 95% within $[-2, 2]$, and 99.7% within $[-3, 3]$.
+    For a standard Normal $\mathcal{N}(0, 1)$, about 68% of values lie within 1 standard deviation of the mean, 95% within 2, and 99.7% within 3 — the famous "68-95-99.7 rule."
 
     #### Uniform
 

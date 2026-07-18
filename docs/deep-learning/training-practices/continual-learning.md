@@ -370,7 +370,7 @@ $$\text{FWT} = \frac{1}{T-1} \sum_{t=2}^T (a_{t-1, t} - \bar{a}_{\text{init}, t}
 
 where $\bar{a}_{\text{init}, t}$ is accuracy on task $t$ before any training on it. Positive FWT = learning earlier tasks helps with later ones.
 
-**Stability Gap**:
+**Stability Gap**: How much accuracy on task $t$ drops from its peak (right after training) to the end — a per-task forgetting measure, more granular than BWT:
 
 $$\text{Stability Gap} = a_{t,t} - a_{t,T}$$
 
@@ -381,7 +381,7 @@ $$\text{Stability Gap} = a_{t,t} - a_{t,T}$$
 
 How much task $t$ accuracy drops from the moment it was learned to the end. Captures forgetting more granularly than BWT.
 
-**Intransigence**:
+**Intransigence**: Measures the gap between actual sequential performance and the oracle (joint training on all tasks at once) — quantifies how much sequential learning itself hurts, independent of forgetting:
 
 $$\mathcal{I} = \frac{1}{T-1} \sum_{t=2}^T (a_{\text{joint}, t} - a_{t,T})$$
 

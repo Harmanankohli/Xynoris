@@ -76,7 +76,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ### Problem: Row-wise Softmax
 
-Given a matrix $X \in \mathbb{R}^{M \times N}$, compute for each row $i$:
+Given a matrix $X$ with $M$ rows and $N$ columns, compute for each row $i$:
 
 $$Y_{ij} = \frac{e^{X_{ij} - m_i}}{\sum_{k=1}^{N} e^{X_{ik} - m_i}}, \quad m_i = \max_j X_{ij}$$
 

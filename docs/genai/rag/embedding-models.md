@@ -72,7 +72,7 @@ Higher dimensions capture more semantic nuance but cost more to store and search
 
 ## Key Equations
 
-**Cosine similarity** (default for normalized embeddings):
+**Cosine similarity** (default for normalized embeddings): Measures the angle between two vectors, independent of their magnitude — identical direction gives 1.0, perpendicular gives 0:
 
 $$\text{cos sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{||\mathbf{a}|| \cdot ||\mathbf{b}||}$$
 
@@ -84,13 +84,13 @@ $$\text{cos sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$$
 
 <!-- eli5-skip: notation restatement -->
 
-**InfoNCE loss** (contrastive training objective):
+**InfoNCE loss** (contrastive training objective): The loss pushes the positive document $\mathbf{d}^+$ closer to query $\mathbf{q}$ than all $N$ in-batch negatives, with temperature $\tau$ controlling the sharpness:
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathbf{q} \cdot \mathbf{d}^+ / \tau)}{\sum_{i=0}^{N} \exp(\mathbf{q} \cdot \mathbf{d}_i / \tau)}$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Asymmetric embedding** (query vs. passage encoding):
+**Asymmetric embedding** (query vs. passage encoding): Queries and passages use different encoder prefixes so the model learns distinct representations for short, ambiguous questions vs. longer, precise documents:
 
 $$\mathbf{q} = f_{\text{query}}(\text{"query: "} + x), \quad \mathbf{d} = f_{\text{passage}}(\text{"passage: "} + y)$$
 

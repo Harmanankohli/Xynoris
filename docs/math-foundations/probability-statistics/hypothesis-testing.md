@@ -154,11 +154,11 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
     | **Reject $H_0$** | Type I error (false positive), rate $\alpha$ | Correct (true positive), power $1 - \beta$ |
     | **Fail to reject $H_0$** | Correct (true negative) | Type II error (false negative), rate $\beta$ |
 
-    - **Significance level** $\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})$ — set by the researcher
-    - **Power** $1 - \beta = P(\text{reject } H_0 \mid H_1 \text{ true})$ — depends on effect size, sample size, and $\alpha$
-    - **Effect size**: standardized magnitude of the difference (e.g., Cohen's $d = \frac{\mu_1 - \mu_2}{\sigma}$)
+    - **Significance level** $\alpha$ = the false positive rate you are willing to accept — how often you'd wrongly reject a true null. Formally: $P(\text{reject } H_0 \mid H_0 \text{ true}) = \alpha$. You set this before the test, commonly $\alpha = 0.05$.
+    - **Power** $= 1 - \beta$ = the probability of correctly detecting a real effect when one exists: $P(\text{reject } H_0 \mid H_1 \text{ true})$. Higher power means fewer missed effects.
+    - **Effect size**: how large the difference really is, expressed in standard-deviation units (e.g., Cohen's $d = (\mu_1 - \mu_2) / \sigma$ where $\mu_1, \mu_2$ are the two group means and $\sigma$ is the standard deviation)
 
-    Power analysis tells you the minimum sample size to detect a given effect. For a two-sample $z$-test, the required sample size per group depends on the significance level, desired power, variance, and effect size:
+    Power analysis tells you the minimum sample size to reliably detect an effect. For a two-sample $z$-test, the formula combines four quantities — significance level, power, variance, and effect size:
 
     $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
 
@@ -170,21 +170,21 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     #### Sample Size Calculation
 
-    For comparing two proportions $p_1$ vs $p_2$ (e.g., click-through rates), the sample size formula answers: how many users per variant do you need to detect a given lift?
+    For comparing two proportions $p_1$ vs $p_2$ (e.g., click-through rates on two button designs), the required number of users per variant is:
 
     $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot (p_1(1-p_1) + p_2(1-p_2))}{(p_1 - p_2)^2}$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with $\alpha=0.05$ and 80% power, you'd need roughly 4,400 users per variant.
+    Here $z_{1-\alpha/2}$ and $z_{1-\beta}$ are z-score thresholds from the Normal distribution corresponding to your chosen significance and power levels. For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with $\alpha=0.05$ and 80% power, you'd need roughly 4,400 users per variant.
 
-    For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$:
+    For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$ (e.g., average revenue per user):
 
     $$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    The sample size grows quadratically as the effect size shrinks.
+    Key insight: the sample size grows quadratically as the effect size shrinks — halving the effect you want to detect quadruples the required users.
 
     #### Sequential Testing
 

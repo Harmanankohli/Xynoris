@@ -78,9 +78,9 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     ### Vector Spaces and Subspaces
 
-    A **vector space** $V$ over $\mathbb{R}$ is a set closed under addition and scalar multiplication. A **subspace** is a subset of $V$ that is itself a vector space.
+    A **vector space** is a collection of vectors where you can freely add any two together, or multiply any one by a number, and always stay within the collection. Think of all 2D arrows starting at the origin: adding two arrows or stretching one always gives another 2D arrow. A **subspace** is a smaller collection inside a vector space that has the same property — for example, all arrows along a single line through the origin.
 
-    **Linear independence**: A set of vectors is independent if none of them is a combination of the others. Formally, vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent when the only weighted sum that gives the zero vector is the all-zeros weighting:
+    **Linear independence**: A set of vectors is independent if none of them can be built by combining the others. Formally, vectors $\{\mathbf{v}_1, \dots, \mathbf{v}_k\}$ are linearly independent when the only set of weights $c_1, \dots, c_k$ (real numbers) that makes the weighted sum equal zero is all-zeros:
 
     $$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
 
@@ -100,22 +100,22 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     ### Matrix Operations
 
-    **Matrix multiplication**: For $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, each entry of the product is a dot product between a row of $\mathbf{A}$ and a column of $\mathbf{B}$:
+    **Matrix multiplication**: Say $\mathbf{A}$ has $m$ rows and $k$ columns, and $\mathbf{B}$ has $k$ rows and $n$ columns. (The notation $\mathbf{A} \in \mathbb{R}^{m \times k}$ is shorthand for exactly that.) Each entry of the product $\mathbf{AB}$ is a dot product between one row of $\mathbf{A}$ and one column of $\mathbf{B}$:
 
     $$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    Operationally, the entry at position $(i,j)$ multiplies row $i$ of $\mathbf{A}$ against column $j$ of $\mathbf{B}$ term-by-term and sums them up. The inner dimensions must match ($k$). The result is $\mathbf{AB} \in \mathbb{R}^{m \times n}$.
+    In words: the entry at position $(i, j)$ takes row $i$ of $\mathbf{A}$, multiplies it element-by-element against column $j$ of $\mathbf{B}$, then sums up all those products. The inner dimension $k$ must match. The result $\mathbf{AB}$ has $m$ rows and $n$ columns.
 
-    **Transpose**: $(\mathbf{A}^\top)_{ij} = A_{ji}$. Key properties:
+    **Transpose**: $(\mathbf{A}^\top)_{ij} = A_{ji}$ — flipping rows and columns. If $A$ had entry 5 in row 2, column 3, then $A^\top$ has entry 5 in row 3, column 2. Key properties:
 
-    - $(\mathbf{AB})^\top = \mathbf{B}^\top \mathbf{A}^\top$
-    - $(\mathbf{A}^\top)^\top = \mathbf{A}$
+    - $(\mathbf{AB})^\top = \mathbf{B}^\top \mathbf{A}^\top$ — the order reverses when you transpose a product
+    - $(\mathbf{A}^\top)^\top = \mathbf{A}$ — transposing twice gives you back the original
 
-    **Inverse**: A square matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is invertible if there exists $\mathbf{A}^{-1}$ such that $\mathbf{A}\mathbf{A}^{-1} = \mathbf{A}^{-1}\mathbf{A} = \mathbf{I}$. A matrix is invertible if and only if $\det(\mathbf{A}) \neq 0$.
+    **Inverse**: A square $n \times n$ matrix $\mathbf{A}$ is invertible if there is another matrix $\mathbf{A}^{-1}$ such that multiplying them gives the identity matrix: $\mathbf{A}\mathbf{A}^{-1} = \mathbf{I}$. Think of it like a number's reciprocal: $3 \times (1/3) = 1$. A matrix is invertible if and only if its determinant $\det(\mathbf{A}) \neq 0$ (a zero determinant means the matrix squishes space flat, losing information).
 
-    **Rank**: The rank of a matrix is the dimension of its column space (equivalently, its row space). It equals the number of linearly independent columns. For $\mathbf{A} \in \mathbb{R}^{m \times n}$, $\text{rank}(\mathbf{A}) \leq \min(m, n)$.
+    **Rank**: The rank of a matrix is the number of truly independent directions in its columns — how many columns cannot be built from the others. For a matrix with $m$ rows and $n$ columns, the rank is at most $\min(m, n)$.
 
     ### Norms
 
@@ -137,23 +137,29 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     This is the familiar Pythagorean distance. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_2 = 5$.
 
-    **Frobenius norm** (for matrices) — treats the matrix like a vector of all its entries:
+    **Frobenius norm** (for matrices) — treat every entry of the matrix as one number in a long list, then apply the L2 norm to that list:
 
-    $$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2} = \sqrt{\text{tr}(\mathbf{A}^\top \mathbf{A})}$$
+    $$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    **$\ell_p$ norm** (general form) — unifies all vector $p$-norms:
+    In plain English: square every entry in the matrix, sum them all up, then take the square root. This measures the overall "energy" or magnitude of the entire matrix.
+
+    **$\ell_p$ norm** (general form) — a family of norms parameterized by $p$:
 
     $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    **Spectral norm** (for matrices) — the largest singular value:
+    Setting $p=1$ gives the L1 norm (sum of absolute values); $p=2$ gives the familiar Euclidean length. As $p$ increases, the norm is increasingly dominated by the largest component.
+
+    **Spectral norm** (for matrices) — measures the maximum stretching the matrix can do:
 
     $$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    $\sigma_{\max}$ is the largest singular value of $\mathbf{A}$ — the most any input direction can be amplified by the matrix.
 
     In ML, L1 norms encourage sparsity (used in Lasso), while L2 norms discourage large weights (used in Ridge regularization). The choice of norm encodes your prior about what "small" means for model parameters.
 
@@ -168,7 +174,7 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     ### Orthogonality and Projections
 
-    Two vectors are **orthogonal** if $\mathbf{u}^\top \mathbf{v} = 0$. An **orthogonal matrix** $\mathbf{Q}$ satisfies $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$, meaning its columns form an orthonormal set. Orthogonal matrices preserve lengths and angles — they represent rotations and reflections.
+    Two vectors are **orthogonal** (perpendicular) if their dot product is zero: $\mathbf{u}^\top \mathbf{v} = 0$. An **orthogonal matrix** $\mathbf{Q}$ has the special property $\mathbf{Q}^\top \mathbf{Q} = \mathbf{I}$ — its columns are all perpendicular to each other and each has length 1. Orthogonal matrices preserve distances and angles — they represent rotations and reflections without any stretching.
 
     The **projection** of $\mathbf{y}$ onto the column space of $\mathbf{A}$ is the closest point in that column space to $\mathbf{y}$. That closest point comes from solving a linear system:
 
@@ -176,7 +182,7 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     <!-- eli5-skip: explained in prose above -->
 
-    The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix** — it is symmetric ($\mathbf{P} = \mathbf{P}^\top$) and idempotent ($\mathbf{P}^2 = \mathbf{P}$). Projection is fundamental to least squares: the residual $\mathbf{y} - \hat{\mathbf{y}}$ is orthogonal to the column space of $\mathbf{A}$.
+    The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix**. It has two key properties: it is symmetric ($\mathbf{P} = \mathbf{P}^\top$), and applying it twice gives the same result as applying it once ($\mathbf{P}^2 = \mathbf{P}$) — because projecting a point that's already on the surface leaves it unchanged. Projection is the core of least squares: the error vector $\mathbf{y} - \hat{\mathbf{y}}$ is always perpendicular to the column space of $\mathbf{A}$.
 
     ### Matrix Decompositions Overview
 
@@ -184,31 +190,31 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     | Decomposition | Form | Requirements | Reveals |
     |---|---|---|---|
-    | LU | $\mathbf{A} = \mathbf{L}\mathbf{U}$ | Square, invertible | Solving linear systems |
-    | QR | $\mathbf{A} = \mathbf{Q}\mathbf{R}$ | Full column rank | Numerically stable least squares |
-    | Eigendecomposition | $\mathbf{A} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^{-1}$ | Square, diagonalizable | Eigenstructure |
-    | SVD | $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ | Any matrix | Rank, low-rank approximation |
+    | LU | $\mathbf{A} = \mathbf{L}\mathbf{U}$ | Square, invertible | Solving linear systems efficiently |
+    | QR | $\mathbf{A} = \mathbf{Q}\mathbf{R}$ | Any matrix with independent columns | Numerically stable least squares |
+    | Eigendecomposition | $\mathbf{A} = \mathbf{Q}\boldsymbol{\Lambda}\mathbf{Q}^{-1}$ | Square matrix with $n$ independent eigenvectors | Natural stretch directions and amounts |
+    | SVD | $\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ | Any matrix (rectangular, singular, non-symmetric) | Rank, low-rank approximation, data compression |
 
     ### Positive Definite and Semi-Definite Matrices
 
-    A symmetric matrix $\mathbf{A} \in \mathbb{R}^{n \times n}$ is:
+    A symmetric $n \times n$ matrix $\mathbf{A}$ has a special property called the **quadratic form**: for any vector $\mathbf{x}$, you can compute $\mathbf{x}^\top \mathbf{A} \mathbf{x}$ — a single number. This measures how the matrix "responds" to that direction.
 
-    - **Positive definite (PD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} > 0$ for all $\mathbf{x} \neq \mathbf{0}$.
-    - **Positive semi-definite (PSD)** if $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0$ for all $\mathbf{x}$.
+    - **Positive definite (PD)**: $\mathbf{x}^\top \mathbf{A} \mathbf{x} > 0$ for every non-zero $\mathbf{x}$ — always gives a positive number, no matter which direction you test
+    - **Positive semi-definite (PSD)**: $\mathbf{x}^\top \mathbf{A} \mathbf{x} \geq 0$ for all $\mathbf{x}$ — never negative, but can be zero in some directions
 
-    **Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ of a random vector $\mathbf{X}$ is defined as the expected outer product of the centered data:
+    **Why the covariance matrix is PSD**: The covariance matrix $\boldsymbol{\Sigma}$ measures how data spreads across features. It is computed as the average outer product of the data points after centering (subtracting the mean $\boldsymbol{\mu}$):
 
     $$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    For any vector $\mathbf{a}$, the quadratic form $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the projected random variable $\mathbf{a}^\top \mathbf{X}$. Since variance is always non-negative, the quadratic form is non-negative:
+    For any direction $\mathbf{a}$, the quantity $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the data when projected onto that direction. Variance is always $\geq 0$ (data can't be "negatively spread"), so $\boldsymbol{\Sigma}$ is always PSD:
 
-    $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \mathbb{E}[(\mathbf{a}^\top (\mathbf{X} - \boldsymbol{\mu}))^2] = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
+    $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    A variance is always non-negative, so $\boldsymbol{\Sigma}$ is PSD by construction. For example, if $\mathbf{X}$ has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = [[4, 2],[2, 9]]$, and for $\mathbf{a} = [1, -1]^\top$ we get $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = 4 - 2 - 2 + 9 = 9 \geq 0$.
+    **Concrete example**: If data has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = \begin{bmatrix}4 & 2 \\ 2 & 9\end{bmatrix}$. For any direction $\mathbf{a}$, $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} \geq 0$ — try $\mathbf{a} = [1, -1]^\top$: $4 - 2 - 2 + 9 = 9 \geq 0$.
 
 ## Visual Explanation
 

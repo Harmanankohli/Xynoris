@@ -29,7 +29,7 @@ High variance means you need more traffic (or longer experiments) to detect real
 
 #### CUPED (Controlled-experiment Using Pre-Experiment Data)
 
-CUPED adjusts the outcome variable using pre-experiment data to reduce variance:
+CUPED adjusts the outcome variable using pre-experiment data to reduce variance. Take each user's raw outcome $Y$, subtract their predicted "baseline" contribution based on their pre-experiment behavior $X$, centered by subtracting the mean $\mathbb{E}[X]$:
 
 $$\hat{Y}_{\text{CUPED}} = Y - \theta (X - \mathbb{E}[X])$$
 

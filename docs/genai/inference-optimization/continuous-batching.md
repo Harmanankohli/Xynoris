@@ -189,7 +189,7 @@ Orca introduced iteration-level scheduling and proved its impact:
 
 ## Key Equations
 
-**Throughput (tokens/sec):**
+**Throughput (tokens/sec):** Total tokens produced divided by iteration time — summed across all active requests in the batch:
 
 $$\text{Throughput} = \frac{\sum_{i=1}^{B} \text{tokens}_i}{\text{time per iteration}}$$
 
@@ -197,7 +197,7 @@ $$\text{Throughput} = \frac{\sum_{i=1}^{B} \text{tokens}_i}{\text{time per itera
 
 With continuous batching, $B$ (batch size) is dynamic and fills available GPU memory.
 
-**Static batching efficiency:**
+**Static batching efficiency:** The fraction of compute spent on real tokens vs. padding — ratio of average to maximum sequence length in the batch:
 
 $$\eta_{\text{static}} = \frac{\text{avg sequence length}}{\text{max sequence length in batch}} \leq 1$$
 
@@ -216,7 +216,7 @@ where $P$ is prompt length in tokens. Chunked prefill reduces the first term by 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The thing users feel first is TTFT — the wait for the very first word — and a long prompt makes that wait long. Think of it like a reader waiting for the writer to hand over the first page: the longer the prompt, the more math the GPU must finish before any output appears. On a 70B model, prefilling a 2000-token prompt can take seconds. Chunked prefill breaks that prompt into smaller slices — say 512 tokens each — and interleaves them with other requests, so no single user waits forever for their first page.
 
-**Decode throughput (memory-bound):**
+**Decode throughput (memory-bound):** The ceiling on generation speed — how fast the GPU can stream KV data from HBM to compute one attention step per layer:
 
 $$\text{Decode tokens/sec} = \frac{\text{HBM bandwidth}}{\text{bytes loaded per token per layer} \times \text{num layers}}$$
 

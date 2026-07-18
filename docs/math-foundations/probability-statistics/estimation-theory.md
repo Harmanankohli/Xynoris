@@ -307,80 +307,68 @@ last_reviewed: 2026-07
 
     ### Maximum A Posteriori (MAP) Estimation
 
-    MAP incorporates a prior $p(\theta)$, giving you the parameter value that's most probable given both data and prior knowledge:
+    MAP incorporates a prior belief $p(\theta)$ and finds the single parameter value that is most probable given both the data and that prior:
 
     $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D}) = \arg\max_\theta \left[\log p(\mathcal{D} \mid \theta) + \log p(\theta)\right]$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    The posterior decomposes into log-likelihood plus log-prior (the evidence term is constant w.r.t. $\theta$ and drops out):
+    ($\arg\max$ means "the value that makes the expression biggest.") To see why this is a sum of two logs, apply Bayes' theorem: the log posterior equals log likelihood + log prior − a constant. Since the constant doesn't depend on $\theta$, you can ignore it when maximizing:
 
-    $$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant w.r.t. } \theta}$$
+    $$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant: ignore when optimizing}}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    The posterior decomposes into likelihood, prior, and a constant evidence term.
+    So MAP = maximize (how well the data is explained) + (how plausible the parameter was in the first place). The evidence term $\log p(\mathcal{D})$ is a fixed number that doesn't change which $\theta$ wins.
 
     ### L2 Regularization = MAP with Gaussian Prior
 
     **Theorem**: Ridge regression ($L2$ penalty) is equivalent to MAP estimation with a Gaussian prior on the weights. This is the key connection between statistics and ML practice.
 
-    **Proof**: Consider linear regression $\mathbf{y} = \mathbf{X}\mathbf{w} + \boldsymbol{\epsilon}$ with $\epsilon_i \sim \mathcal{N}(0, \sigma^2)$.
+    **Proof**: Start with linear regression: predictions are $\mathbf{X}\mathbf{w}$ (the data matrix $\mathbf{X}$ times the weight vector $\mathbf{w}$), and each error $\epsilon_i$ is drawn from a Gaussian with variance $\sigma^2$. The likelihood — how probable the targets $\mathbf{y}$ are given weights $\mathbf{w}$ — multiplies a Gaussian at each data point:
 
-    The likelihood multiplies the independent Gaussian noise contributions:
-
-    $$p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = \prod_{i=1}^n \mathcal{N}(y_i \mid \mathbf{x}_i^T\mathbf{w}, \sigma^2)$$
+    $$p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = \prod_{i=1}^n \mathcal{N}(y_i \mid \mathbf{x}_i^\top\mathbf{w}, \sigma^2)$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Taking logs gives the familiar squared-error loss:
+    Taking the log of this product (which turns multiplication into addition) gives the squared-error loss — the constants drop when maximizing:
 
     $$\log p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Now place a Gaussian prior on $\mathbf{w}$ — this encodes a belief that weights tend to be small:
+    Now add a Gaussian prior on $\mathbf{w}$ — a bell curve centered at zero that says "weights should be small unless the data strongly argues otherwise":
 
-    $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I}) = \prod_j \frac{1}{\sqrt{2\pi\tau^2}}\exp\left(-\frac{w_j^2}{2\tau^2}\right)$$
+    $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I})$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-    The Gaussian prior places higher probability on weights closer to zero.
 
     | Symbol | Meaning |
     |---|---|
-    | $\tau^2$ | prior variance (how large weights are expected to be) |
-    | $\mathbf{I}$ | identity matrix (weights are independent a priori) |
+    | $\tau^2$ | prior variance — how large weights are expected to be; large $\tau^2$ = weak prior, small $\tau^2$ = strong pull toward zero |
+    | $\mathbf{I}$ | identity matrix — weights are treated as independent (no correlations in the prior) |
 
-    The log-prior penalizes the squared L2 norm of the weights:
+    The log-prior is just a penalty on the sum of squared weights ($\|\mathbf{w}\|^2 = \sum_j w_j^2$), plus constants:
 
-    $$\log p(\mathbf{w}) = -\frac{d}{2}\log(2\pi\tau^2) - \frac{1}{2\tau^2}\|\mathbf{w}\|^2$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-    The log-prior penalizes the squared L2 norm of the weights:
-
-    The MAP objective maximizes the sum of log-likelihood and log-prior. Dropping constants, this becomes minimizing the sum of squared error and a penalty:
-
-    $$\hat{\mathbf{w}}_{\text{MAP}} = \arg\max_\mathbf{w} \left[-\frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 - \frac{1}{2\tau^2}\|\mathbf{w}\|^2\right]$$
+    $$\log p(\mathbf{w}) = -\frac{1}{2\tau^2}\|\mathbf{w}\|^2 + \text{constant}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Maximizing the posterior is equivalent to minimizing a regularized squared error.
+    The MAP objective adds log-likelihood and log-prior. Dropping all constants (they don't affect which $\mathbf{w}$ wins), maximizing the MAP is the same as minimizing a regularized squared error:
 
-    $$= \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
-    Letting $\lambda = \sigma^2 / \tau^2$ gives the ridge regression objective with a closed-form solution:
-
-    $$\boxed{\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \lambda\|\mathbf{w}\|^2\right] = (\mathbf{X}^T\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}}$$
+    $$\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    This is exactly ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ balances data fit ($\sigma^2$) against prior confidence ($\tau^2$). A smaller $\tau^2$ (stronger prior belief in small weights) increases $\lambda$. For example, if $\sigma^2 = 1$ and $\tau^2 = 0.1$, then $\lambda = 10$ — strong regularization.
+    Setting $\lambda = \sigma^2 / \tau^2$ gives exactly the ridge regression objective, with the closed-form solution:
 
-    Similarly, **L1 regularization** (Lasso) corresponds to MAP with a **Laplace prior** $p(w_j) \propto \exp(-|w_j|/b)$.
+    $$\boxed{\hat{\mathbf{w}}_{\text{MAP}} = (\mathbf{X}^\top\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^\top\mathbf{y}}$$
+
+    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    This is ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ is the ratio of noise variance to prior variance — stronger belief that weights are small (smaller $\tau^2$) gives larger $\lambda$ and heavier regularization. If $\sigma^2 = 1$ and $\tau^2 = 0.1$, then $\lambda = 10$.
+
+    Similarly, **L1 regularization** (Lasso) corresponds to MAP with a **Laplace prior** — a sharper spike at zero that drives some weights all the way to zero, producing sparse solutions.
 
     ### Bias and Variance of Estimators
 
@@ -417,27 +405,27 @@ last_reviewed: 2026-07
     - $\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum(x_i - \bar{x})^2$ is biased: $\mathbb{E}[\hat{\sigma}^2_{\text{MLE}}] = \frac{n-1}{n}\sigma^2$
     - The unbiased version divides by $n-1$ (Bessel's correction)
 
-    MLE estimators are **asymptotically unbiased** and **asymptotically efficient** (achieve the Cramér-Rao bound as $n \to \infty$).
+    MLE estimators are **asymptotically unbiased** — bias vanishes as sample size grows — and **asymptotically efficient** — they achieve the theoretical minimum variance (Cramér-Rao bound) as $n \to \infty$.
 
     ### Fisher Information and Cramér-Rao Bound
 
-    The **Fisher information** quantifies how much information a single observation carries about $\theta$ — it's the curvature of the log-likelihood:
+    The **Fisher information** $\mathcal{I}(\theta)$ measures how sharply the log-likelihood peaks at the true parameter: a sharp peak means the data pinpoints $\theta$ precisely. Mathematically, it's the expected squared slope (or equivalently, the expected curvature) of the log-likelihood:
 
     $$\mathcal{I}(\theta) = \mathbb{E}\left[\left(\frac{\partial \log p(x \mid \theta)}{\partial \theta}\right)^2\right] = -\mathbb{E}\left[\frac{\partial^2 \log p(x \mid \theta)}{\partial \theta^2}\right]$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    For $n$ i.i.d. observations, the total Fisher information is $n\mathcal{I}(\theta)$. A sharply peaked log-likelihood means high Fisher information — the data strongly constrains $\theta$.
+    For $n$ independent, identically distributed (i.i.d.) observations, total Fisher information just multiplies: $n\mathcal{I}(\theta)$. Doubling the sample size doubles what you learn.
 
-    **Cramér-Rao Lower Bound** (CRLB): For any unbiased estimator $\hat{\theta}$, the minimum possible variance is bounded by the inverse Fisher information:
+    **Cramér-Rao Lower Bound** (CRLB): No matter how clever your estimator, there is a hard floor on how precisely you can estimate $\theta$. For any unbiased estimator $\hat{\theta}$:
 
     $$\text{Var}(\hat{\theta}) \geq \frac{1}{n\mathcal{I}(\theta)}$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    This is a **fundamental limit**: no unbiased estimator can have variance below this bound. An estimator achieving the bound is called **efficient**.
+    An estimator that hits this floor exactly is called **efficient** — it extracts the maximum possible information from the data.
 
-    **For the Gaussian mean**: $\mathcal{I}(\mu) = 1/\sigma^2$, so $\text{Var}(\hat{\mu}) \geq \sigma^2/n$. The sample mean achieves this bound — it is the Minimum Variance Unbiased Estimator (MVUE). If $\sigma=2$ and $n=100$, the CRLB says $\text{Var}(\hat{\mu}) \geq 4/100 = 0.04$, and the sample mean achieves exactly $0.04$.
+    **Concrete example for the Gaussian mean**: Fisher information is $\mathcal{I}(\mu) = 1/\sigma^2$, so the CRLB says $\text{Var}(\hat{\mu}) \geq \sigma^2/n$. The sample mean $\bar{x}$ has exactly this variance — it is the Minimum Variance Unbiased Estimator (MVUE) for $\mu$. If $\sigma=2$ and $n=100$: the bound is $4/100 = 0.04$, and $\bar{x}$ achieves $0.04$ exactly.
 
 ## Visual Explanation
 

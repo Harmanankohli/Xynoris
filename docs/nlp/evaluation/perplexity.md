@@ -23,7 +23,7 @@ Think of it like a multiple-choice test where the model gets to assign probabili
 
 ### Definition
 
-Given a test set $W = w_1, w_2, \ldots, w_N$ and a language model that assigns probability $P(w_i \mid w_{<i})$ to each token, perplexity is defined as:
+Given a test set $W = w_1, w_2, \ldots, w_N$ and a language model that assigns probability $P(w_i \mid w_{<i})$ (the probability of the next token given all previous tokens) to each position, perplexity is defined as:
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
 

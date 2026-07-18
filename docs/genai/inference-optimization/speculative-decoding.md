@@ -169,7 +169,7 @@ In practice, serving frameworks like vLLM implement speculative decoding at the 
 
 ## Key Equations
 
-**Acceptance probability**:
+**Acceptance probability**: Accept the draft token if the target model's probability for it is at least as high as the draft model's; otherwise accept with probability proportional to the ratio:
 
 $$P(\text{accept } x_i) = \min\left(1, \frac{p(x_i \mid x_{<i})}{q(x_i \mid x_{<i})}\right)$$
 
@@ -178,13 +178,13 @@ $$P(\text{accept } x_i) = \min\left(1, \frac{p(x_i \mid x_{<i})}{q(x_i \mid x_{<
 ???+ eli5 "🧸 Explain Like I'm 5"
     A junior typist (**draft model**) rushes through a sentence and hands it to a senior editor (**target model**). The editor compares each word to what they would have written. If the junior's word is the same, it stays. If it is different, the editor **rejects** it and writes their own. The acceptance probability says: the more the junior's guess matches the editor's, the more words you keep — and the fewer times the editor has to type from scratch.
 
-**Resampling distribution on rejection**:
+**Resampling distribution on rejection**: When a draft token is rejected, we sample a new token from the residual probability mass — the portion of the target distribution not already covered by the draft:
 
 $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x'} \max(0, p(x') - q(x'))}$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Expected accepted tokens per round**:
+**Expected accepted tokens per round**: If each draft token is accepted independently with probability $\alpha$, the expected number of tokens accepted before the first rejection follows a geometric series:
 
 $$\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{k+1}}{1 - \alpha}$$
 

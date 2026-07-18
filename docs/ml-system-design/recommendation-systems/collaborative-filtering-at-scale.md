@@ -59,7 +59,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ### ML Framing
 
-Collaborative filtering leverages the **collective behavior** of users to make recommendations. The core assumption: users who agreed in the past will agree in the future. This is fundamentally a matrix completion problem — given a sparse user-item interaction matrix $R \in \mathbb{R}^{m \times n}$ (250M users × 15K items), predict the missing entries.
+Collaborative filtering leverages the **collective behavior** of users to make recommendations. The core assumption: users who agreed in the past will agree in the future. This is fundamentally a matrix completion problem — given a sparse user-item interaction matrix $R$ of shape $m \times n$ (250M users × 15K items), predict the missing entries.
 
 Three generations of approaches:
 

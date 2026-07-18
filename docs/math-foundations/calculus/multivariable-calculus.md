@@ -104,15 +104,15 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     ### Gradient Fields and Level Sets
 
-    Given $f : \mathbb{R}^n \to \mathbb{R}$, the gradient field assigns a vector $\nabla f(\mathbf{x})$ to every point. The **level set** (or contour) at level $c$ is:
+    For a function $f$ that takes $n$ inputs and returns one number, the gradient field assigns the gradient vector $\nabla f(\mathbf{x})$ to every point $\mathbf{x}$. The **level set** at level $c$ is the set of all points where $f$ equals exactly $c$ — like the contour lines on a topographic map:
 
     $$
-    \mathcal{L}_c = \{\mathbf{x} \in \mathbb{R}^n \mid f(\mathbf{x}) = c\}
+    \mathcal{L}_c = \{\mathbf{x} \mid f(\mathbf{x}) = c\}
     $$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    A fundamental result: $\nabla f(\mathbf{x})$ is always **orthogonal** to the level set at $\mathbf{x}$. This means gradient descent moves perpendicular to the contour lines — directly toward the valley, not along the contour.
+    A key result: $\nabla f(\mathbf{x})$ is always **perpendicular** to the level set at $\mathbf{x}$ — it points straight uphill, not along the contour. This means gradient descent (moving opposite to the gradient) heads directly toward the valley without sliding along the contours.
 
     ### Taylor Series Expansion
 
@@ -164,7 +164,7 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     ### Lagrange Multipliers and Constrained Optimization
 
-    To minimize $f(\mathbf{x})$ subject to equality constraint $g(\mathbf{x}) = 0$, we solve:
+    To minimize $f(\mathbf{x})$ while staying on the surface $g(\mathbf{x}) = 0$, the key condition at the optimum is that the gradient of $f$ and the gradient of $g$ must point in the same direction — parallel. If they weren't parallel, you could move along the constraint surface and still improve $f$:
 
     $$
     \nabla f(\mathbf{x}) = \lambda \nabla g(\mathbf{x}), \qquad g(\mathbf{x}) = 0
@@ -172,9 +172,9 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    The scalar $\lambda$ is the **Lagrange multiplier**. Geometrically, at the optimum, the gradient of $f$ must be parallel to the gradient of the constraint — any component of $\nabla f$ tangent to the constraint surface would mean you could improve $f$ while staying feasible.
+    The scalar $\lambda$ is the **Lagrange multiplier** — it tells you how the optimal value of $f$ changes if you loosen the constraint slightly. A large $|\lambda|$ means the constraint is very binding.
 
-    **Lagrangian formulation:**
+    **Lagrangian formulation** — combine objective and constraint into one function:
 
     $$
     \mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) + \lambda \, g(\mathbf{x})
@@ -182,9 +182,9 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Setting $\nabla_{\mathbf{x}} \mathcal{L} = 0$ and $\nabla_{\lambda} \mathcal{L} = 0$ recovers the conditions above.
+    Setting $\nabla_{\mathbf{x}} \mathcal{L} = 0$ gives the optimality condition; setting $\nabla_{\lambda} \mathcal{L} = 0$ gives $g(\mathbf{x}) = 0$ (the constraint). Solving these two equations together finds the constrained optimum.
 
-    **Inequality constraints** ($g(\mathbf{x}) \leq 0$) lead to the **KKT conditions**:
+    **Inequality constraints** ($g(\mathbf{x}) \leq 0$, meaning "stay within a region") lead to the **KKT conditions**:
 
     $$
     \nabla f + \mu \nabla g = 0, \qquad \mu \geq 0, \qquad g(\mathbf{x}) \leq 0, \qquad \mu \, g(\mathbf{x}) = 0
@@ -192,7 +192,7 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    The last condition ($\mu g = 0$) is complementary slackness: either the constraint is active ($g = 0$, $\mu > 0$) or the multiplier is zero ($\mu = 0$, constraint inactive).
+    The last condition ($\mu g = 0$) is **complementary slackness** — a two-case rule: either the constraint is active (you're right on the boundary: $g = 0$) and the multiplier pushes back ($\mu > 0$), or the constraint is inactive (you're inside the region: $g < 0$) and it exerts no force ($\mu = 0$). You can't be both inside the region and have the constraint pushing on you.
 
     ### L2 Regularization as Constrained Optimization
 
@@ -220,7 +220,7 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     <!-- eli5-skip: explained in prose above -->
 
-    KKT conditions give $\nabla L(\mathbf{w}) + 2\mu \mathbf{w} = 0$, so:
+    KKT conditions give $\nabla L(\mathbf{w}) + 2\mu \mathbf{w} = 0$, meaning at the optimal point, the gradient of the loss is proportional to $\mathbf{w}$ itself:
 
     $$
     \nabla L(\mathbf{w}) = -2\mu \mathbf{w}
@@ -228,13 +228,13 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     <!-- eli5-skip: explained in prose above -->
 
-    At the optimal point, $\mu \geq 0$ acts as the regularization strength. For every $\lambda > 0$ in the penalty form, there exists a $t$ such that the constrained problem has the same solution (and vice versa) — this is a consequence of strong duality holding for convex problems, or more generally by the correspondence $\mu = \lambda / 2$.
+    The multiplier $\mu \geq 0$ plays the role of regularization strength. Comparing this with the gradient of the penalized objective $\nabla L(\mathbf{w}) + \lambda \mathbf{w} = 0$ reveals the mapping: $\mu = \lambda/2$. For every penalty parameter $\lambda > 0$, there is a corresponding budget $t$ that gives the exact same solution.
 
-    Geometrically: the unconstrained minimum of $L$ lies somewhere; the constraint $\|\mathbf{w}\|^2 \leq t$ defines an $n$-ball. The constrained optimum is where a contour of $L$ first touches the ball. As $t$ shrinks, the solution traces a path of increasing regularization.
+    **Geometric picture**: The unconstrained minimum of $L$ lies somewhere in weight space. The constraint $\|\mathbf{w}\|^2 \leq t$ is a sphere of radius $\sqrt{t}$ centered at the origin. The constrained optimum is the point where a loss contour just touches the sphere. Shrink $t$ (or raise $\lambda$) and the touch point moves closer to the origin — stronger regularization, smaller weights.
 
     ### Convexity
 
-    A function $f$ is **convex** if for all $\mathbf{x}, \mathbf{y}$ and $\alpha \in [0,1]$:
+    A function $f$ is **convex** if the straight line segment connecting any two points on its graph never dips below the graph. Formally, for any two points $\mathbf{x}$, $\mathbf{y}$ and any blend $\alpha \in [0,1]$:
 
     $$
     f(\alpha \mathbf{x} + (1-\alpha)\mathbf{y}) \leq \alpha f(\mathbf{x}) + (1-\alpha) f(\mathbf{y})
@@ -242,19 +242,19 @@ Single-variable calculus studies functions like "how does revenue change as pric
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Equivalently, the line segment between any two points on the graph lies above the graph.
+    The left side is the function value at a point between $\mathbf{x}$ and $\mathbf{y}$; the right side is the value on the straight line between the two function values. "Convex" means the function always sits at or below that line — no hidden dips.
 
     **Why it matters:**
 
-    - Every local minimum of a convex function is a **global minimum**.
-    - If $f$ is strictly convex, the global minimum is **unique**.
-    - Gradient descent on a convex function converges to the optimum (with appropriate step size).
+    - Every local minimum of a convex function is also the **global minimum** — gradient descent can't get stuck.
+    - Strictly convex functions have exactly **one** global minimum.
+    - Gradient descent on a convex function is guaranteed to converge to the optimum (with an appropriate step size).
 
     **Checking convexity:**
 
-    1. **Second-order condition**: $f$ is convex iff $H(\mathbf{x}) \succeq 0$ (positive semidefinite) for all $\mathbf{x}$.
-    2. **Composition rules**: Convex composed with affine is convex; convex of convex (with nondecreasing outer) is convex.
-    3. **Sum**: Sum of convex functions is convex.
+    1. **Hessian test**: $f$ is convex if and only if the Hessian matrix $H(\mathbf{x})$ is positive semidefinite (all eigenvalues $\geq 0$) at every point.
+    2. **Composition rules**: Convex composed with a linear function stays convex. Sum of convex functions is convex.
+    3. **Common examples**: MSE loss, logistic loss, and all regularization penalties are convex. Deep network losses are not.
 
     **Important ML examples:**
 

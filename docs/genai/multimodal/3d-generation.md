@@ -57,7 +57,7 @@ $$ F_\Theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma) $$
 
 <!-- eli5-skip: explained in prose above -->
 
-$$ \mathbf{x} = (x, y, z) \in \mathbb{R}^3, \quad \mathbf{d} = (\theta, \phi) \in \mathbb{S}^2 $$
+$$ \mathbf{x} = (x, y, z) \text{ (a 3D point)}, \quad \mathbf{d} = (\theta, \phi) \text{ (viewing direction on the unit sphere)} $$
 
 <!-- eli5-skip: explained in prose above -->
 

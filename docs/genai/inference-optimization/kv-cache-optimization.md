@@ -215,7 +215,7 @@ What if you just... don't keep all the tokens?
 
 #### Dimensionality Compression (FDC)
 
-**Fully Dimensional Compression** (Park et al., 2024) compresses the KV cache along both the sequence dimension and the head dimension. The idea: KV vectors are highly redundant across adjacent tokens and heads. Compress them jointly with a learned projection matrix:
+**Fully Dimensional Compression** (Park et al., 2024) compresses the KV cache along both the sequence dimension and the head dimension. The idea: KV vectors are highly redundant across adjacent tokens and heads. Compress them jointly with a learned projection matrix $W_k$ of shape $d_c \times d$ (compressed dimension × original dimension):
 
 $$\text{K}_{\text{compressed}} = W_k \cdot \text{K}_{\text{original}} \quad \text{where} \quad W_k \in \mathbb{R}^{d_c \times d}$$
 

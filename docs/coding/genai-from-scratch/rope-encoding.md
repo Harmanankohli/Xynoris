@@ -79,13 +79,13 @@ The result depends only on the relative position $n - m$, not on $m$ or $n$ indi
 
 ## Key Equations
 
-**Frequency base:**
+**Frequency base:** Each dimension pair $i$ rotates at a different speed — lower pairs spin fast (short-range position signals), higher pairs spin slow (long-range). The base-10000 geometric spacing ensures unique angle signatures across positions:
 
 $$\theta_i = \text{base}^{-2i/d}, \quad \text{base} = 10000$$
 
 <!-- eli5-skip: notation restatement of frequency-base equation; covered by preceding ELI5 -->
 
-**Rotation matrix (block diagonal):**
+**Rotation matrix (block diagonal):** The full rotation applies independently to each pair of dimensions. The block-diagonal structure means no mixing between dimension pairs — each 2×2 block rotates its pair by angle $m\theta_i$:
 
 $$R_m = \begin{bmatrix} \cos(m\theta_0) & -\sin(m\theta_0) & & \\ \sin(m\theta_0) & \cos(m\theta_0) & & \\ & & \cos(m\theta_1) & -\sin(m\theta_1) \\ & & \sin(m\theta_1) & \cos(m\theta_1) \\ & & & & \ddots \end{bmatrix}$$
 

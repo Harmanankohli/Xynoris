@@ -69,11 +69,11 @@ last_reviewed: 2026-07
 
     ### Axioms and Sample Spaces
 
-    A **sample space** $\Omega$ is the set of all possible outcomes of a random experiment. An **event** $A$ is a subset of $\Omega$ ($A \subseteq \Omega$). A **probability measure** $P$ is a function $P: \mathcal{F} \to [0, 1]$ defined on a $\sigma$-algebra $\mathcal{F}$ of events, satisfying Kolmogorov's axioms:
+    A **sample space** $\Omega$ is the set of all possible outcomes of a random experiment (e.g., for a die roll, $\Omega = \{1, 2, 3, 4, 5, 6\}$). An **event** $A$ is any subset of those outcomes — for example, "rolling an even number" is $A = \{2, 4, 6\}$. A **probability measure** $P$ is a function that assigns a number between 0 and 1 to each event, telling you how likely that event is. It must satisfy three rules (Kolmogorov's axioms):
 
-    1. **Non-negativity**: $P(A) \geq 0$ for all $A \in \mathcal{F}$
-    2. **Normalization**: $P(\Omega) = 1$
-    3. **Countable additivity**: For disjoint events $A_1, A_2, \ldots$ (i.e., $A_i \cap A_j = \emptyset$ for $i \neq j$):
+    1. **Non-negativity**: $P(A) \geq 0$ — no event can have negative probability
+    2. **Normalization**: $P(\Omega) = 1$ — the probability of *something* happening is 100%
+    3. **Countable additivity**: For disjoint events $A_1, A_2, \ldots$ (i.e., $A_i \cap A_j = \emptyset$ for $i \neq j$, meaning the events cannot overlap):
 
     $$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
 
@@ -98,14 +98,14 @@ last_reviewed: 2026-07
     *where $P(A \mid B)$ is the probability of event $A$ given that $B$ has occurred, $P(A \cap B)$ is the probability that both $A$ and $B$ occur, and $P(B) > 0$ is the probability of the conditioning event (must be non-zero).*
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    Read this as: the probability of $A$ given known $B$ is the overlap between $A$ and $B$, renormalized by the probability of $B$. Two events are **independent** iff knowing one doesn't affect the probability of the other:
+    Read this as: the probability of $A$ given known $B$ is the overlap between $A$ and $B$, renormalized by the probability of $B$. Two events are **independent** if knowing one tells you nothing about the other:
 
     $$P(A \cap B) = P(A) \cdot P(B)$$
 
-    *where $A$ and $B$ are independent events — knowing one gives no information about the other — and $P(A \cap B)$ is the joint probability of both occurring simultaneously.*
+    *where $P(A \cap B)$ is the probability that both $A$ and $B$ happen at the same time. If they are independent, this equals the product of their individual probabilities.*
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    If $P(A) = 0.3$ and $P(B) = 0.4$, independence implies $P(A \cap B) = 0.12$. Equivalently, $A$ and $B$ are independent iff $P(A \mid B) = P(A)$. **Conditional independence** extends this: $A$ and $B$ are conditionally independent given $C$ iff $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$, written $A \perp\!\!\!\perp B \mid C$.
+    If $P(A) = 0.3$ and $P(B) = 0.4$, independence means $P(A \cap B) = 0.12$. Equivalently, $A$ and $B$ are independent if $P(A \mid B) = P(A)$ — learning $B$ doesn't change the probability of $A$. **Conditional independence** is the same idea but restricted to a scenario: $A$ and $B$ are conditionally independent given $C$ if, once you know $C$, learning $A$ adds nothing about $B$ and vice versa. Written as $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$.
 
     !!! warning "Independence Does Not Imply Conditional Independence (and Vice Versa)"
         Marginal independence can be destroyed by conditioning, and conditional independence does not imply marginal independence. For example, if $X, Y$ are independent fair coin flips and $Z = X \oplus Y$ (XOR), then $X \perp\!\!\!\perp Y$ but $X \not\!\!{\perp\!\!\!\perp} Y \mid Z$.
@@ -147,7 +147,7 @@ last_reviewed: 2026-07
 
     ### Law of Total Probability and Marginalization
 
-    If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $\Omega$ (mutually exclusive and exhaustive), the total probability of $A$ is a weighted average over all possible scenarios:
+    If $\{B_1, B_2, \ldots, B_n\}$ is a set of scenarios that cover every possibility and don't overlap (for example, $B_1$ = "mobile user", $B_2$ = "desktop user"), then the total probability of $A$ is a weighted average over all those scenarios:
 
     $$P(A) = \sum_{i=1}^{n} P(A \mid B_i) \, P(B_i)$$
 
@@ -179,13 +179,13 @@ last_reviewed: 2026-07
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    **Chain rule** (decompose joints recursively — no independence assumptions needed):
+    **Chain rule** (break a joint probability into a chain of conditional probabilities — no independence assumptions needed):
 
     $$P(X_1, X_2, \ldots, X_n) = P(X_1) \prod_{i=2}^{n} P(X_i \mid X_1, \ldots, X_{i-1})$$
 
     <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
-    This factorization is the foundation of probabilistic graphical models. For three variables, $P(X, Y, Z) = P(X) P(Y|X) P(Z|X,Y)$. You always factor in a causal or information-theoretically meaningful order.
+    In words: the probability of all variables together equals the probability of the first, times the probability of the second given the first, times the probability of the third given the first two, and so on. For three variables: $P(X, Y, Z) = P(X) \cdot P(Y \mid X) \cdot P(Z \mid X, Y)$. This factorization is the foundation of probabilistic graphical models and language models — the probability of the next word given all previous words.
 
 ## Visual Explanation
 

@@ -43,7 +43,7 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 ### The LoRA Decomposition
 
-For a frozen pre-trained weight $W_0 \in \mathbb{R}^{d \times k}$, the forward pass becomes:
+For a frozen pre-trained weight $W_0$ (a $d \times k$ matrix), the forward pass becomes:
 
 $$h = W_0 x + \frac{\alpha}{r} \cdot BAx$$
 

@@ -77,25 +77,25 @@ Instead of separate retrieval + fusion, train a model that produces both sparse 
 
 ## Key Equations
 
-**BM25** (full formula):
+**BM25** (full formula): Scores a document by summing over query terms — each term contributes its inverse document frequency (IDF) weight times a frequency-saturating term-frequency score normalized for document length:
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \log \frac{N - n(t) + 0.5}{n(t) + 0.5} \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Reciprocal Rank Fusion**:
+**Reciprocal Rank Fusion**: Combines rankings from multiple retrieval systems by summing inverse ranks — documents appearing in the top of several lists score highest:
 
 $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
 
 <!-- eli5-skip: notation restatement -->
 
-**ColBERT late interaction** (MaxSim):
+**ColBERT late interaction** (MaxSim): For each query token, find the single most similar document token and sum those max scores — each query token "finds" its best match in the document:
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
 
 <!-- eli5-skip: notation restatement -->
 
-**Dense retrieval score** (cosine similarity):
+**Dense retrieval score** (cosine similarity): Measures alignment between query and document embedding vectors — ranges from -1 (opposite directions) to 1 (identical direction):
 
 $$\text{score}(q, d) = \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{||\mathbf{e}_q|| \cdot ||\mathbf{e}_d||}$$
 

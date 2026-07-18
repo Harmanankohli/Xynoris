@@ -167,13 +167,13 @@ Fit $\alpha$ and $\beta$ on a held-out validation set.
 
 ## Key Equations
 
-**Bradley-Terry loss for ORMs**:
+**Bradley-Terry loss for ORMs**: Train the reward model so that the preferred completion $y_w$ scores higher than the dispreferred $y_l$ — the difference in scores passes through a sigmoid to produce a log-probability:
 
 $$\mathcal{L}_{\text{BT}} = -\log \sigma(r_\theta(y_w) - r_\theta(y_l))$$
 
 <!-- eli5-skip: notation restatement -->
 
-**PRM loss (step-level BCE)**:
+**PRM loss (step-level BCE)**: Binary cross-entropy applied at each step — the model learns to assign high probability to correct steps ($y_i = 1$) and low probability to incorrect steps ($y_i = 0$):
 
 $$\mathcal{L}_{\text{PRM}} = -\sum_{i=1}^n \left[ y_i \log r_\theta(t_i) + (1 - y_i) \log(1 - r_\theta(t_i)) \right]$$
 
@@ -181,7 +181,7 @@ $$\mathcal{L}_{\text{PRM}} = -\sum_{i=1}^n \left[ y_i \log r_\theta(t_i) + (1 - 
 
 where $y_i \in \{0, 1\}$ is the human label for step $i$.
 
-**Monte Carlo step reward (Math-shepherd)**:
+**Monte Carlo step reward (Math-shepherd)**: Estimate a step's quality by rolling out $K$ completions from that step and counting the fraction that reach a correct final answer:
 
 $$\hat{r}(t_i) = \frac{1}{K} \sum_{k=1}^K \mathbf{1}\{\text{rollout}_k \text{ from } t_i \text{ is correct}\}$$
 

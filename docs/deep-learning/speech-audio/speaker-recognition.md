@@ -82,11 +82,13 @@ $$\mu = \frac{1}{T} \sum_{t=1}^{T} \mathbf{h}_t, \quad \sigma^2 = \frac{1}{T} \s
 
 <!-- eli5-skip: explained in prose above -->
 
+The speaker embedding is then the concatenation of mean and variance — a single vector twice the width of one frame representation ($2H$ dimensions total):
+
 $$\mathbf{e} = [\mu; \sigma^2] \in \mathbb{R}^{2H}$$
 
 <!-- eli5-skip: explained in prose above -->
 
-Operationally, compute the per-dimension mean and variance across all frames, then concatenate them. This 2x expansion captures both the "average" and "variation" of the speaker's voice.
+This 2x expansion captures both the "average" and "variation" of the speaker's voice.
 
 | Symbol | Meaning |
 |--------|---------|

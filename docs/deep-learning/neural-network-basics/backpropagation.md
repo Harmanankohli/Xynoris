@@ -87,19 +87,20 @@ For example, with MSE: $\mathcal{L} = \frac{1}{2}(a^{(L)} - y)^2$.
 ### Step 3: Backward Pass (the core of backprop)
 
 Starting from the output layer, compute the gradient of $\mathcal{L}$ with respect to each parameter using the chain rule.
-**Output layer gradient.**
+
+**Output layer gradient** — the error signal $\delta^{(L)}$ at the final layer combines how much the loss changed with respect to the output, scaled by how sensitive the activation was at that point:
 
 $$\delta^{(L)} = \frac{\partial \mathcal{L}}{\partial z^{(L)}} = \frac{\partial \mathcal{L}}{\partial a^{(L)}} \odot \sigma'(z^{(L)})$$
 
 <!-- eli5-skip: explained in prose above -->
 
-**Hidden layer gradients (propagating backwards).**
+**Hidden layer gradients (propagating backwards)** — each layer's error signal $\delta^{(l)}$ is computed from the layer above it: take the next layer's error $\delta^{(l+1)}$, pass it back through the weight matrix (transposed), and scale by the local activation slope:
 
 $$\delta^{(l)} = \left(W^{(l+1)}\right)^T \delta^{(l+1)} \odot \sigma'(z^{(l)})$$
 
 <!-- eli5-skip: explained in prose above -->
 
-**Parameter gradients.**
+**Parameter gradients** — the gradient for each weight matrix is the outer product of the error signal and the layer's input: how much blame this layer received ($\delta^{(l)}$) times how large an input each weight was acting on ($a^{(l-1)}$):
 
 $$\frac{\partial \mathcal{L}}{\partial W^{(l)}} = \delta^{(l)} \left(a^{(l-1)}\right)^T$$
 

@@ -170,22 +170,22 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     The posterior is your updated belief — it captures everything you know about the parameters after seeing the data.
 
-    The **marginal likelihood** (evidence) normalizes the posterior so it integrates to one. It averages the likelihood over all possible parameter values, weighted by the prior:
+    The **marginal likelihood** (also called the evidence) is a normalizing constant that makes the posterior sum to 1. It asks: "averaging over all possible parameter values, how probable is the observed data?" As an integral, it sums the likelihood across every possible $\theta$, weighted by how plausible each $\theta$ is under the prior:
 
     $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta) \, p(\theta) \, d\theta$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    This integral is typically intractable. It's the central computational challenge of Bayesian inference — each new parameter adds another dimension to the integration, which is why we need approximations like MCMC and variational inference.
+    This integral is the central computational challenge of Bayesian inference. When there are many parameters, each adding its own dimension to the integration, the integral becomes practically impossible to compute exactly — which is why we need approximations like MCMC and variational inference.
 
     **Prior choices**:
-    - **Uninformative / non-informative**: $p(\theta) \propto 1$ (flat prior), Jeffreys prior $p(\theta) \propto \sqrt{\mathcal{I}(\theta)}$
-    - **Weakly informative**: Broad distributions that gently regularize (e.g., $\mathcal{N}(0, 10^2)$)
-    - **Informative**: Encode genuine domain knowledge (e.g., previous experiment's posterior)
+    - **Uninformative**: A flat prior $p(\theta) \propto 1$ — saying "all parameter values are equally plausible before seeing data." (The $\propto$ symbol means "proportional to"; you normalize later so probabilities sum to 1.)
+    - **Weakly informative**: A broad distribution like $\mathcal{N}(0, 10^2)$ — gently nudging parameters toward zero without strong conviction
+    - **Informative**: Encode real domain knowledge (e.g., using the posterior from a previous experiment as the next prior)
 
     ### Conjugate Priors
 
-    A prior $p(\theta)$ is **conjugate** to a likelihood $p(\mathcal{D} \mid \theta)$ if the posterior is in the same family as the prior. This yields closed-form updates without integration.
+    A prior is **conjugate** to a likelihood when multiplying them together produces a posterior from the same family of distributions as the prior. The payoff: the update has a closed-form formula — you get the exact posterior without any numerical integration.
 
     #### Beta-Binomial
 
@@ -250,7 +250,7 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     Run the numbers: prior $\mu \sim \mathcal{N}(0, 4)$, 10 data points with mean 2, $\sigma^2 = 1$. Posterior precision is $1/4 + 10/1 = 10.25$, so $\tau_n^2 \approx 0.098$ and $\mu_n = 0.098 \cdot (0 + 20) \approx 1.95$ — pulled strongly toward the data.
 
-    **Precision** (inverse variance) adds: posterior precision = prior precision + $n \times$ data precision. This is the "information accumulation" view — each observation contributes $1/\sigma^2$ of information.
+    **Precision** (the inverse of variance — how tightly peaked the distribution is) simply adds up: posterior precision = prior precision + $n \times$ data precision. Think of it as information accumulation: each new data point contributes $1/\sigma^2$ units of certainty, which is added directly to the prior's precision.
 
     #### Dirichlet-Multinomial
 
@@ -318,31 +318,27 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     #### Gibbs Sampling
 
-    Special case of MH where each variable is sampled conditioned on all others:
-
-    Gibbs updates one coordinate at a time, sampling each from its conditional distribution given the current values of all other coordinates:
+    Gibbs sampling is a special case of MH that updates one parameter at a time. At each step, it picks parameter $j$ and draws a new value from its **conditional distribution** — the distribution of $\theta_j$ given the current values of every other parameter and the data:
 
     $$\theta_j^{(t+1)} \sim p(\theta_j \mid \theta_1^{(t+1)}, \ldots, \theta_{j-1}^{(t+1)}, \theta_{j+1}^{(t)}, \ldots, \theta_d^{(t)}, \mathcal{D})$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    This samples the $j$-th parameter from its distribution given the latest values of every other parameter and the data. You never need to tune a proposal — Gibbs uses the exact conditional distribution, so every sample is accepted.
+    In plain English: fix everything else, update just $\theta_j$ from its exact conditional, then move to the next parameter. Since every sample comes from the exact conditional (not a proposal), every sample is accepted — no tuning needed.
 
-    **Advantage**: No tuning of proposal distribution; acceptance rate is 100%.
+    **Advantage**: 100% acceptance rate; no proposal distribution to tune.
 
-    **Requirement**: Must be able to sample from each full conditional $p(\theta_j \mid \theta_{-j}, \mathcal{D})$.
+    **Requirement**: You must be able to write down and sample from the conditional distribution of each parameter given all the others — not always possible for complex models.
 
     ### Variational Inference
 
-    Instead of sampling, **variational inference** (VI) turns inference into optimization. We approximate $p(\theta \mid \mathcal{D})$ with a simpler distribution $q(\theta; \phi)$ by minimizing their KL divergence:
+    Instead of sampling, **variational inference** (VI) turns Bayesian inference into an optimization problem. The idea: replace the true (hard-to-compute) posterior $p(\theta \mid \mathcal{D})$ with a simpler approximate distribution $q(\theta; \phi)$ — parameterized by $\phi$ — and find the $\phi$ that makes $q$ as close as possible to the true posterior:
 
     $$\phi^* = \arg\min_\phi \, \text{KL}(q(\theta; \phi) \| p(\theta \mid \mathcal{D}))$$
 
     <!-- eli5-skip: explained in prose above -->
 
-    The KL divergence penalizes $q$ for putting probability where the true posterior has none — this drives $q$ to be a conservative approximation.
-
-    Because you can't compute the KL directly (it requires the intractable posterior), you maximize a quantity that's equivalent to negative KL plus a constant — the **Evidence Lower Bound** (ELBO):
+    $\text{KL}(q \| p)$ (KL divergence) measures how different $q$ is from $p$: zero when they match, positive otherwise. Minimizing it drives $q$ toward the true posterior. The catch: you can't compute this KL directly because it requires evaluating the intractable posterior. The workaround is to maximize a surrogate — the **Evidence Lower Bound** (ELBO), which is easier to compute and is equivalent to minimizing the KL plus a constant:
 
     $$\text{ELBO}(\phi) = \mathbb{E}_{q(\theta;\phi)}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$$
 

@@ -126,33 +126,33 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
 
     ### Partial Derivatives
 
-    When $f$ depends on multiple variables, $f : \mathbb{R}^n \to \mathbb{R}$, we take the derivative with respect to one variable while holding all others constant:
+    When $f$ takes multiple inputs (say $n$ numbers: $x_1, x_2, \ldots, x_n$) and returns one number, a **partial derivative** measures the effect of nudging just one input while holding the others fixed:
 
     $$
     \frac{\partial f}{\partial x_i} = \lim_{h \to 0} \frac{f(x_1, \ldots, x_i + h, \ldots, x_n) - f(x_1, \ldots, x_i, \ldots, x_n)}{h}
     $$
 
-    *where $f : \mathbb{R}^n \to \mathbb{R}$ is the function, $x_i$ is the $i$-th input variable being varied, $h$ is a small step approaching zero, and all other inputs $x_j$ ($j \neq i$) are held constant.*
+    *where $x_i$ is the one input being varied, $h$ is a tiny step approaching zero, and all other inputs remain unchanged.*
     <!-- eli5-skip: explained in prose above -->
 
-    Each partial derivative captures how $f$ changes when you wiggle exactly one input.
+    Read this as: "add a tiny amount $h$ to just input $i$, measure how much the output changes, and divide by $h$." Each partial derivative gives you the slope in one specific direction.
 
     ### The Gradient Vector
 
-    The gradient collects all partial derivatives into a single vector — the direction of steepest ascent:
+    The gradient stacks all partial derivatives into one vector. Each entry answers "how does $f$ change if I nudge this one input?":
 
     $$
     \nabla f(\mathbf{x}) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} \\ \dfrac{\partial f}{\partial x_2} \\ \vdots \\ \dfrac{\partial f}{\partial x_n} \end{bmatrix}
     $$
 
-    *where $\nabla f(\mathbf{x})$ is the gradient vector, $\mathbf{x} = (x_1, \ldots, x_n) \in \mathbb{R}^n$ is the input, and each $\frac{\partial f}{\partial x_i}$ is the partial derivative of $f$ with respect to the $i$-th coordinate.*
+    *where $\mathbf{x} = (x_1, \ldots, x_n)$ is the vector of all inputs, and each entry $\frac{\partial f}{\partial x_i}$ is the slope in that one direction.*
     <!-- eli5-skip: explained in prose above -->
 
     Key properties:
 
-    1. **Direction of steepest ascent**: $\nabla f(\mathbf{x})$ points in the direction where $f$ increases fastest.
-    2. **Magnitude equals rate of change**: $\|\nabla f(\mathbf{x})\|$ gives the slope in that steepest direction.
-    3. **Orthogonal to level sets**: $\nabla f(\mathbf{x})$ is perpendicular to the contour/surface where $f$ is constant.
+    1. **Direction of steepest ascent**: $\nabla f(\mathbf{x})$ points where $f$ increases fastest — like an uphill compass.
+    2. **Magnitude**: $\|\nabla f(\mathbf{x})\|$ (the length of the gradient vector) tells you *how steep* the hill is at that point.
+    3. **Perpendicular to contour lines**: $\nabla f(\mathbf{x})$ always points at right angles to the lines of constant value — exactly why gradient descent heads straight for the valley instead of following the contours.
 
     ### Directional Derivatives
 
@@ -178,16 +178,16 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     *where $y = f(g(x))$ is the composite function, $g(x)$ is the inner function, $f$ is the outer function, $\frac{dy}{dg}$ is the derivative of $f$ with respect to its input, and $\frac{dg}{dx}$ is the derivative of $g$ with respect to $x$.*
     <!-- eli5-skip: explained in prose above -->
 
-    For a composition of $L$ functions $y = f_L \circ f_{L-1} \circ \cdots \circ f_1(x)$:
+    For a chain of $L$ functions — the output of each feeds into the next, like layers in a network ($y = f_L(f_{L-1}(\cdots f_1(x)\cdots))$) — the total derivative is the product of each layer's local derivative:
 
     $$
     \frac{dy}{dx} = \prod_{l=1}^{L} f_l'(\cdot)
     $$
 
-    *where $L$ is the total number of composed functions, $f_l$ is the $l$-th function in the chain, $f_l'(\cdot)$ is its derivative evaluated at its own input, and $\prod$ denotes the product over all layers.*
+    *where $L$ is the number of functions in the chain, $f_l'(\cdot)$ is the derivative of the $l$-th function evaluated at its own input, and $\prod$ means "multiply them all together."*
     <!-- eli5-skip: explained in prose above -->
 
-    This product structure is where vanishing and exploding gradients come from — multiplying many derivatives together compounds the scaling.
+    This product is where vanishing and exploding gradients come from: if many of those derivatives are less than 1, the product shrinks toward zero (vanishing); if many are greater than 1, it explodes.
 
     ### Multivariate Chain Rule
 

@@ -80,7 +80,7 @@ This lets the model combine text guidance ("a painting of a cat") with visual st
 | **Textual Inversion** | New token embedding only | 3-5 images of subject/style | Lightweight style/concept capture |
 | **LoRA** | Low-rank matrices in attention layers | 10-50 images | Style transfer, efficient adaptation |
 
-**LoRA** decomposes weight updates as $\mathbf{W} = \mathbf{W}_0 + \mathbf{B}\mathbf{A}$ where $\mathbf{B} \in \mathbb{R}^{d \times r}$, $\mathbf{A} \in \mathbb{R}^{r \times d}$, and $r \ll d$. For a $4096 \times 4096$ weight matrix, full fine-tuning updates 16.7M parameters; LoRA with $r = 4$ updates 32K parameters.
+**LoRA** decomposes weight updates as $\mathbf{W} = \mathbf{W}_0 + \mathbf{B}\mathbf{A}$ where $\mathbf{B}$ is $d \times r$, $\mathbf{A}$ is $r \times d$, and rank $r \ll d$. For a $4096 \times 4096$ weight matrix, full fine-tuning updates 16.7M parameters; LoRA with $r = 4$ updates 32K parameters.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     LoRA freezes the giant model and bolts on a tiny, swappable update. Instead of rewriting millions of numbers in the full original weight matrix, it adds two thin matrices whose product holds the new skill. Because the shared inner dimension is tiny (the rank), these two slim layers store only thousands of numbers instead of millions. The model then reads the original weights plus that small update, so you can teach a new style or subject without retraining the whole thing.

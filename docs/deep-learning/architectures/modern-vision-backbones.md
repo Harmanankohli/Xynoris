@@ -36,8 +36,8 @@ The trade-off: CNNs get a strong inductive bias for free (nearby pixels matter, 
 
 The Vision Transformer [Dosovitskiy et al., 2021] is elegant in its simplicity:
 
-1. **Patchify**: split an image $x \in \mathbb{R}^{H \times W \times C}$ into patches of size $P \times P$, resulting in $N = HW/P^2$ patches. Flatten each patch into a vector of dimension $P^2 C$.
-2. **Linear projection**: project each flattened patch to the transformer dimension $D$: $x_p \in \mathbb{R}^{N \times D}$.
+1. **Patchify**: split an image $x$ (height $H$ × width $W$ × channels $C$) into patches of size $P \times P$, resulting in $N = HW/P^2$ patches. Flatten each patch into a vector of dimension $P^2 C$.
+2. **Linear projection**: project each flattened patch to the transformer dimension $D$: $x_p$ is then an $N \times D$ matrix (one $D$-dimensional embedding per patch).
 3. **Position embeddings**: add learnable position embeddings to retain spatial information: $z_0 = [x_{\text{class}}; x_p^1; \ldots; x_p^N] + E_{\text{pos}}$.
 4. **Transformer encoder**: standard transformer with alternating multi-head self-attention and MLP blocks, with LayerNorm and residual connections.
 5. **Classification head**: the output token corresponding to the learnable `[CLS]` embedding (or global average pooling) is fed to an MLP classifier.
