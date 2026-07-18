@@ -72,7 +72,6 @@ Use an LLM to identify logical breakpoints and summarize each chunk. Expensive b
 
 $$\text{overlap ratio} = \frac{\text{overlap tokens}}{\text{chunk size tokens}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 A ratio of 0.1-0.2 is standard.
 
@@ -80,7 +79,6 @@ A ratio of 0.1-0.2 is standard.
 
 $$n = \left\lceil \frac{L - \text{chunk size}}{\text{chunk size} - \text{overlap}} \right\rceil + 1$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $L$ is the document length in tokens.
 
@@ -88,7 +86,6 @@ where $L$ is the document length in tokens.
 
 $$\text{boundary}(s_i) = 1 - \cos(\mathbf{e}(s_i), \mathbf{e}(s_{i+1}))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Split when $\text{boundary}(s_i) > \tau$ (threshold).
 
@@ -99,7 +96,6 @@ Split when $\text{boundary}(s_i) > \tau$ (threshold).
 
 $$\text{CP} = \frac{|\{\text{chunks where the answer is fully contained}\}|}{|\{\text{chunks containing part of the answer}\}|}$$
 
-<!-- eli5-skip: notation restatement -->
 
 The context preservation metric measures how well chunks capture complete answers.
 

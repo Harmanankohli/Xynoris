@@ -63,7 +63,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     $$\text{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         For each example, **(yᵢ − ŷᵢ)** is the raw prediction error. Squaring it does two things: negatives can't cancel positives, and large errors are punished disproportionately — a miss of 10 contributes 100 while a miss of 1 contributes only 1. MSE averages those squared penalties over all **n** examples. The squaring is also why MSE is differentiable everywhere, making it the default training loss for gradient-based optimization.
@@ -72,7 +71,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         RMSE is MSE with a square root applied at the end, bringing the error back to the same units as **yᵢ** and **ŷᵢ**. If you're predicting house prices in dollars, MSE is in dollars-squared (hard to interpret), but RMSE is in dollars. Everything else is identical to MSE — same sensitivity to large **(yᵢ − ŷᵢ)** errors, same gradient behavior during training.
@@ -81,7 +79,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **|yᵢ − ŷᵢ|** takes the absolute value of each error instead of squaring it, so a miss of 10 is exactly twice as bad as a miss of 5 — no superlinear punishment. Averaging these over **n** examples gives MAE. The tradeoff: MAE is more robust to outliers (one extreme miss won't dominate), but it's not differentiable at zero, which complicates gradient-based training. This is why MAE is preferred for evaluation and reporting but MSE is preferred as a training loss.
@@ -90,7 +87,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     $$R^2 = 1 - \frac{\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}{\sum_{i=1}^{n} (y_i - \bar{y})^2} = 1 - \frac{\text{SS}_{\text{res}}}{\text{SS}_{\text{tot}}}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **SS_res = Σ(yᵢ − ŷᵢ)²** is the variance your model failed to explain — its residual errors. **SS_tot = Σ(yᵢ − ȳ)²** is the total variance in the data, which is the error a model that always predicts the mean **ȳ** would make. **R²= 1 − SS_res / SS_tot** compares your model against that lazy baseline: at 1.0 your model is perfect; at 0 you're no better than the mean; below 0 the mean actually beats your model.
@@ -101,7 +97,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     $$\text{MAPE} = \frac{100\%}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right|$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         MAPE divides each error **(yᵢ − ŷᵢ)** by the true value **yᵢ** before taking the absolute value, turning it into a percentage error. A \$10k miss on a \$100k prediction (10%) and a \$10k miss on a \$1M prediction (1%) are treated very differently — which is the whole point. MAPE's fatal flaw: when any **yᵢ = 0**, you're dividing by zero and the metric explodes. Use SMAPE or MSLE instead when targets can be zero or near-zero.
@@ -110,7 +105,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     $$L_\delta(a) = \begin{cases} \frac{1}{2}a^2 & \text{if } |a| \leq \delta \\ \delta \cdot (|a| - \frac{1}{2}\delta) & \text{otherwise} \end{cases}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **a = yᵢ − ŷᵢ** is the raw error for one prediction. For small errors (**|a| ≤ δ**) the loss is **½a²** — smooth and quadratic like MSE, giving clean gradients. For large errors (**|a| > δ**) it switches to a linear penalty **δ(|a| − ½δ)**, so one massive outlier contributes only proportionally rather than quadratically. The threshold **δ** is the knob: high **δ** behaves mostly like MSE, low **δ** behaves mostly like MAE.
@@ -121,7 +115,6 @@ MAPE expresses error as a percentage of the actual value. This makes it scale-in
 
     $$\text{MSLE} = \frac{1}{n} \sum_{i=1}^{n} (\log(1 + y_i) - \log(1 + \hat{y}_i))^2$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         MSLE applies MSE to the log-transformed values. The **+1** inside **log(1 + yᵢ)** prevents log-of-zero when **yᵢ = 0**. Because log compresses large values and stretches small ones, predicting 900 instead of 1000 and predicting 9 instead of 10 produce similar MSLE penalties — both are 10% errors. This makes MSLE the right choice when your targets span orders of magnitude (e.g., revenue from $10 to $10M) and relative accuracy matters more than absolute accuracy.

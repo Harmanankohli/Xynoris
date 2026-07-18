@@ -30,7 +30,6 @@ The Bradley-Terry model originates from statistics for modeling pairwise compari
 
 $$P(y_a > y_b \mid x) = \sigma(r_\theta(x, y_a) - r_\theta(x, y_b))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where:
 - $x$ is the prompt
@@ -44,7 +43,8 @@ Given a dataset $\mathcal{D} = \{(x, y_w, y_l)\}$ where $y_w$ is the preferred (
 
 $$\mathcal{L}(\theta) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[ \log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l)) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The loss pushes the reward model to give higher scores to preferred responses. r_θ(x,y_w) − r_θ(x,y_l) is the margin — how much more the model scores the winner over the loser. Sigmoid maps this margin to a probability in (0,1): near 1 when the winner is clearly higher-scored, near 0.5 when the margin is zero. Negative log of that probability is small when the model is correct and confident, large when it's wrong. Taking the expectation and minimizing drives the model to widen the margin between winners and losers across all preference pairs in the dataset.
 
 This is exactly binary cross-entropy loss where the "label" is always "response A is better than response B."
 
@@ -507,7 +507,8 @@ The loss pushes the model to assign higher rewards to preferred responses and lo
 
     $$\mathcal{L} = -\log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l))$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The loss is a single comparison: score_winner − score_loser. When this margin is large and positive, σ(margin) ≈ 1, and −log(1) ≈ 0 — the model is confidently correct, loss is near zero. When the margin is negative (wrong order), σ < 0.5 and the loss is large. One important property: the loss is invariant to adding any constant to all rewards (r → r+c doesn't change r_w − r_l), so the model only learns to order responses, not assign absolute scores. That's exactly what RLHF needs — to distinguish which responses are preferred, not to assign meaningful absolute reward numbers.
 
     This is applied to every preference pair in the dataset. Key properties:
     - The loss is **invariant to additive shifts** in reward: $r \to r + c$ doesn't change $r_w - r_l$

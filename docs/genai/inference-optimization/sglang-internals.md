@@ -61,7 +61,14 @@ The masked logits computation at each step:
 
 $$\text{logits}'_i = \begin{cases} \text{logits}_i & \text{if } \text{token}_i \in \text{valid set}(s_t) \\ -\infty & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Constrained decoding uses a finite state machine (FSM) that tracks "what is currently valid
+    given the JSON schema / regex so far." At each decoding step, the FSM outputs the set of
+    valid next tokens. The logit mask then sets every invalid token's logit to -∞ — because
+    e^(-∞) = 0, those tokens get probability 0 after softmax no matter what the model prefers.
+    Valid tokens keep their original logits and compete normally with each other. The result:
+    the model can only generate text that satisfies the schema, making hallucinated JSON
+    structures or invalid formats impossible.
 
 The probability of any invalid token is zeroed by the mask before softmax.
 
@@ -89,7 +96,6 @@ The DSL compiles into an execution graph. The runtime supports parallel executio
 
 $$N_{\text{shared}} = \frac{\text{LCP}(q_{\text{new}}, q_{\text{existing}})}{t}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    Where LCP is the longest common prefix in tokens, and $t$ is the block size.
 
@@ -109,7 +115,6 @@ $$N_{\text{shared}} = \frac{\text{LCP}(q_{\text{new}}, q_{\text{existing}})}{t}$
 
 $$\text{Compression} = \frac{|S_{\text{full}}|}{|S_{\text{compressed}}|} \approx 10^3\text{--}10^6$$
 
-<!-- eli5-skip: explained in prose above -->
 
    The full FSM for a complex JSON schema may have millions of states. Compression via state merging reduces this to hundreds or thousands.
 
@@ -117,7 +122,6 @@ $$\text{Compression} = \frac{|S_{\text{full}}|}{|S_{\text{compressed}}|} \approx
 
 $$T_{\text{total}} = T_{\text{prefill}} + N_{\text{tokens}} \times (T_{\text{decode}} + T_{\text{mask}})$$
 
-<!-- eli5-skip: explained in prose above -->
 
    $T_{\text{mask}}$ is the time to compute the valid token set from the FSM. SGLang's compressed FSM keeps $T_{\text{mask}} < 1\mu s$, making the constraint overhead negligible.
 

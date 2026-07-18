@@ -45,7 +45,14 @@ For a pre-trained weight matrix $W_0$ (d rows × k columns), LoRA modifies the f
 
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of W₀ as a road that was already perfectly built — you're not allowed to repave it.
+    Instead you build a tiny side road: A squeezes the input from d dimensions down to r (a very
+    small number like 8), then B expands it back to d. That side road only has r×(d+k) bricks
+    instead of d×k, so it's much cheaper to build. The scaling factor α/r controls the volume
+    knob on the side road — it whispers a small correction on top of the main road's output.
+    Because B starts as all zeros, the side road contributes nothing at first, so training starts
+    exactly where the pre-trained model left off.
 
 where:
 - $W_0$ is frozen (pre-trained weights)
@@ -68,7 +75,12 @@ This is a critical interview topic. For a single weight matrix $W$ with $d$ rows
 
 $$\text{ratio} = \frac{r(d + k)}{d \times k} = \frac{r}{d} + \frac{r}{k}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The compression ratio answers: what fraction of the original parameters does LoRA use?
+    The full matrix has d×k numbers. LoRA uses r×(d+k): r rows for the A matrix plus r rows
+    for the B matrix. Dividing gives r/d + r/k — when d and k are both 4096 and r is 16,
+    that's 16/4096 + 16/4096 = 0.78%, meaning LoRA stores less than 1% of the original weights.
+    The table below shows how dramatically savings scale with rank choice.
 
 **Concrete example — LLaMA-7B attention ($d = k = 4096$):**
 
@@ -125,7 +137,6 @@ QLoRA combines 4-bit quantization of the base model with LoRA adapters, enabling
 
 $$\text{head}_i = \text{Attention}([P_K; K], [P_V; V], Q)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $P_K, P_V$ are learned prefix matrices with $l$ rows and $d$ columns — one row per prefix token, one column per model dimension.
 
@@ -133,7 +144,6 @@ where $P_K, P_V$ are learned prefix matrices with $l$ rows and $d$ columns — o
 
 $$\text{input} = [P_1, P_2, \dots, P_m, x_1, x_2, \dots, x_n]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where each $P_i$ is a learned soft prompt vector of dimension $d$ (same width as the model's token embeddings).
 
@@ -141,7 +151,16 @@ where each $P_i$ is a learned soft prompt vector of dimension $d$ (same width as
 
 $$\text{Adapter}(x) = x + f(xW_{\text{down}})W_{\text{up}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    All three methods add a tiny learnable piece without touching the original weights.
+    Prefix tuning prepends extra "virtual tokens" [P_K; K] and [P_V; V] to the key and value
+    streams inside attention — the model can attend to these learned positions as if they were
+    extra context. Prompt tuning is even simpler: it glues a few learnable word-shaped vectors
+    [P₁…Pₘ] in front of the real input tokens x₁…xₙ at the very first layer only.
+    Adapters are small hourglass layers squeezed between transformer layers: W_down compresses x
+    from d dimensions down to tiny r, f applies a nonlinearity, W_up expands back to d, and the
+    result is added back to x (the +x is a residual so nothing is lost). All three approaches
+    are orders of magnitude cheaper than full fine-tuning.
 
 where $W_{\text{down}}$ ($d \times r$) compresses to the bottleneck, $W_{\text{up}}$ ($r \times d$) expands back, and $f$ is a nonlinearity.
 
@@ -153,7 +172,6 @@ This modified forward pass adds a low-rank adaptation term to the frozen pre-tra
 
 $$h = W_0 x + \frac{\alpha}{r} BAx$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The training only updates $A$ and $B$, not $W_0$ — at inference, the matrices can be merged back into $W_0$ for zero additional compute overhead.
 
@@ -171,13 +189,11 @@ For a target module with a $d \times k$ weight matrix, LoRA adds only the parame
 
 $$P_{\text{LoRA}} = r \cdot (d + k)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 For a full model with $L$ layers, each having $n_{\text{target}}$ target modules of dimension $d$:
 
 $$P_{\text{total LoRA}} = L \cdot n_{\text{target}} \cdot r \cdot 2d$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The savings are dramatic — for a $4096 \times 4096$ matrix with rank 16, LoRA uses only $131,072$ parameters versus the original $16.8$ million, a $128$x reduction.
 
@@ -190,7 +206,6 @@ This formula suggests that the minimum viable rank depends on task complexity, m
 
 $$r_{\text{min}} = \frac{\text{task complexity} \times d}{\text{available compute}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 In practice, this is rarely computed analytically — practitioners sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest rank where validation loss is within 1% of full fine-tuning. Use the empirical approach: sweep $r \in \{4, 8, 16, 32, 64\}$ and pick the smallest $r$ where validation loss is within 1% of full fine-tuning.
 
@@ -202,7 +217,6 @@ For a $\Phi$-parameter model:
 
 $$\text{Memory}_{\text{QLoRA}} \approx \frac{\Phi}{2} + P_{\text{LoRA}} \times 2 + \text{optimizer states}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The $\frac{\Phi}{2}$ term is the 4-bit quantized base (4 bits per parameter $\approx 0.5$ bytes), which is what enables fine-tuning a 65B model on a single 48GB GPU. The $P_{\text{LoRA}} \times 2$ term is the LoRA weights in FP16. Optimizer states (Adam) require $\approx 8$ bytes per trainable parameter.
 

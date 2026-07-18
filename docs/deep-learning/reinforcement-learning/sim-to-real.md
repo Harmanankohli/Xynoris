@@ -55,7 +55,16 @@ Domain randomization (DR) trains a policy over a distribution of simulation para
 
 $$\pi^* = \arg\max_\pi \mathbb{E}_{\xi \sim \Xi} \left[ \mathbb{E}_{\mathcal{M}_{\text{sim}}(\xi)}[R(\pi)] \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Domain randomization trains a robot policy not on one fixed simulation but on thousands
+    of randomly varied simulations — different gravity, friction, motor strength, sensor noise.
+    This formula says: find the policy π that gets the best reward on average across ALL these
+    varied simulations. ξ is the "simulation knob setting" drawn from a distribution Ξ. By
+    optimizing for the average, the policy learns strategies that work across all variants.
+    When you deploy to the real world, the real world becomes just another "sample" from this
+    distribution — and if the range of simulations is wide enough, the real world falls within
+    that range. This is why OpenAI's Rubik's Cube hand and similar systems trained purely in
+    simulation and transferred to real hardware.
 
 where $\Xi$ is a distribution over simulation parameters $\xi$ (mass, friction, actuator strength, sensor noise, etc.).
 
@@ -84,7 +93,15 @@ System identification (SysID) complements DR by making the simulator match the r
 
 $$\xi^* = \arg\min_\xi \sum_{t} \| \text{state}_{\text{real}}(t) - \text{state}_{\text{sim}(\xi)}(t) \|^2$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    System identification asks: what simulation settings make the sim match the real robot?
+    The robot executes a known movement (like a standard joint excitation sequence), and you
+    record how the real robot moved at each timestep. Then you tune the simulation parameters
+    ξ (mass, friction, spring stiffness) until the simulated robot follows the same trajectory.
+    The squared error sums up mismatches at every timestep — minimize it and your sim is
+    calibrated to reality. This is the foundation of "digital twins": a sim tuned to match
+    a specific physical robot, allowing you to test control policies in sim before running
+    them on the real machine.
 
 where the robot executes a predefined trajectory (e.g., joint excitation) and the simulation parameters are adjusted to minimize the tracking error.
 
@@ -92,7 +109,15 @@ where the robot executes a predefined trajectory (e.g., joint excitation) and th
 
 $$\xi_t = \arg\min_\xi \| \text{obs}_t - \text{pred}_{\text{sim}(\xi)}(\text{obs}_{t-1}, a_{t-1}) \|$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Online system identification updates the simulation parameters in real time during
+    deployment. At each timestep t, the robot took action a_{t-1} from state obs_{t-1}.
+    What state did the sim predict? What state did the real robot end up in? The gap between
+    them tells you which sim parameters need adjusting. Minimize that gap and you have the
+    best current guess for ξ_t (the robot's current physics). If the battery is draining
+    (weakening motors), the estimated ξ_t changes to reflect that, and the policy can adapt
+    to the degraded actuators in real time rather than failing because reality drifted from
+    the original calibration.
 
 This enables the policy to adapt to changing dynamics (e.g., battery drain reducing motor torque).
 
@@ -109,7 +134,14 @@ This enables the policy to adapt to changing dynamics (e.g., battery drain reduc
 
 $$\xi_i \sim U[a_i, b_i]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The simplest domain randomization strategy draws each physics parameter uniformly from a
+    range [a_i, b_i]. For gravity, maybe a_i = 8.5 and b_i = 10.5 m/s² (real gravity is 9.8).
+    For friction, maybe [0.3, 0.9]. Each training episode samples a fresh random combination.
+    The robot never sees the same sim twice, so it can't memorize the exact physics — it must
+    learn robust strategies. The wider the ranges, the more robust the final policy, but also
+    the harder the training problem. Too-wide ranges can make learning impossible if the
+    policy needs to be very precise under specific physics.
 
 **Randomization schedule**: start with narrow ranges and expand as training progresses. This avoids overwhelming the policy early while building robustness later.
 

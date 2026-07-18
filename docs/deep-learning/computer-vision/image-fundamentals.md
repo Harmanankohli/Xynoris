@@ -26,13 +26,11 @@ A digital image is defined by two attributes: **resolution** (width × height) a
 
 $$I[x, y] = \text{intensity at row } x, \text{ col } y$$
 
-<!-- eli5-skip: explained in prose above -->
 
 For color images, each pixel is a vector:
 
 $$I[x, y] = \begin{bmatrix} R[x, y] \\ G[x, y] \\ B[x, y] \end{bmatrix}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: at every spatial position, three numbers describe the red, green, and blue brightness. The triplet defines a color.
 
@@ -46,7 +44,6 @@ Read this as: at every spatial position, three numbers describe the red, green, 
 
 $$\begin{bmatrix} 0 & 50 & 200 \\ 10 & 80 & 180 \\ 20 & 100 & 250 \end{bmatrix}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Top-left is black (0); bottom-right is near-white (250).
 
@@ -71,15 +68,12 @@ Given $R, G, B \in [0, 1]$, let $C_{\text{max}} = \max(R, G, B)$, $C_{\text{min}
 
 $$H = 60^\circ \times \begin{cases} 0 & \text{if } \Delta = 0 \\ \left(\frac{G - B}{\Delta} \bmod 6\right) & \text{if } C_{\text{max}} = R \\ \left(\frac{B - R}{\Delta} + 2\right) & \text{if } C_{\text{max}} = G \\ \left(\frac{R - G}{\Delta} + 4\right) & \text{if } C_{\text{max}} = B \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 $$S = \begin{cases} 0 & \text{if } C_{\text{max}} = 0 \\ \frac{\Delta}{C_{\text{max}}} & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 $$V = C_{\text{max}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The hue angle tells you which dominant color family the pixel belongs to. Saturation is how intense that color is (vs. gray). Value is the brightness.
 
@@ -105,7 +99,6 @@ For an input image $I$ and kernel $K$ of size $k_h \times k_w$:
 
 $$(I * K)[x, y] = \sum_{i=-a}^{a} \sum_{j=-b}^{b} K[i, j] \cdot I[x + i, y + j]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $a = \lfloor k_h / 2 \rfloor$, $b = \lfloor k_w / 2 \rfloor$.
 
@@ -121,7 +114,6 @@ Read this as: center the kernel over pixel $(x, y)$. Multiply each kernel weight
 
 $$K = \frac{1}{9} \begin{bmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{bmatrix}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Applied to a 3×3 patch where center pixel = 100 and neighbors range 80–120: the result ≈ 100 (a smoothed version of the patch).
 
@@ -140,7 +132,13 @@ Applied to a 3×3 patch where center pixel = 100 and neighbors range 80–120: t
 
 $$G(x, y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2 + y^2}{2\sigma^2}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A Gaussian blur is like smearing a wet painting gently with your thumb. For each pixel,
+    you take a weighted average of its neighbors — nearby neighbors count more, far ones count
+    less. The weights come from a bell-shaped hill centered at the pixel: tall in the middle,
+    gradually sloping to zero at the edges. The σ (sigma) parameter sets how wide the hill is:
+    small σ = tiny smear (barely blurred), large σ = wide smear (very blurry). Used before
+    edge detection to smooth out noise, so the detector finds real edges instead of noise spikes.
 
 The standard deviation $\sigma$ controls how much smoothing occurs: larger $\sigma$ blurs more.
 

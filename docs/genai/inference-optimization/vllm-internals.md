@@ -65,7 +65,6 @@ Long prompts take significant time to prefill (compute the first forward pass). 
 
 $$B = t \times 2 \times d_{\text{head}} \times n_{\text{layers}} \times \text{dtype bytes}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    Where $t$ is the block size in tokens (typically 16). Each token's KV cache requires two vectors per layer (keys and values), each of dimension $d_{\text{head}} \times n_{\text{layers}}$.
 
@@ -85,7 +84,6 @@ $$B = t \times 2 \times d_{\text{head}} \times n_{\text{layers}} \times \text{dt
 
 $$\text{Waste} = 1 - \frac{\text{actual tokens}}{\text{max tokens}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    With variable-length sequences, contiguous pre-allocation wastes most memory. Paged allocation only consumes blocks for actual tokens generated.
 
@@ -93,7 +91,6 @@ $$\text{Waste} = 1 - \frac{\text{actual tokens}}{\text{max tokens}}$$
 
 $$\text{Throughput}_{\text{cont}} = \frac{\sum N_{\text{requests}} \times \text{avg gen len}}{T_{\text{total}}} \gg \frac{\sum N_{\text{requests}} \times \text{avg gen len}}{N_{\text{batches}} \times \max(\text{gen len}_i)} = \text{Throughput}_{\text{static}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    Static batching's throughput is limited by the slowest request in each batch. Continuous batching approaches the ideal where GPU always has work.
 

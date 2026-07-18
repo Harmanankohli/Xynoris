@@ -62,15 +62,11 @@ Doc 2 vector: [0, 1, 1, 0, 1, 1, 2]
 
 $$\text{tf}(t, d) = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 where $f_{t,d}$ is the raw count of term $t$ in document $d$.
 
 **Inverse Document Frequency (IDF):** How informative a term is across the corpus. Terms appearing in many documents get low IDF:
 
 $$\text{idf}(t, D) = \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
-
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $|D|$ is the total number of documents and the denominator counts documents containing term $t$.
 
@@ -78,7 +74,13 @@ where $|D|$ is the total number of documents and the denominator counts document
 
 $$\text{tfidf}(t, d, D) = \text{tf}(t, d) \times \text{idf}(t, D)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    TF normalizes raw word count by document length — the word "cat" appearing 5 times in a
+    10-word document (TF=0.5) is more diagnostic than appearing 5 times in a 1000-word document
+    (TF=0.005). IDF asks "how unusual is this word across all documents?" — log(|D|/count) is
+    large when the word is rare (denominator small), and zero when the word is in every document
+    (log 1 = 0). Multiplying TF × IDF rewards words that are frequent in THIS document but rare
+    everywhere else — exactly the words that make this document distinctive.
 
 **Intuition for IDF:** If a word appears in every document ($|\{d : t \in d\}| = |D|$), then $\text{idf} = \log(1) = 0$, completely eliminating it. If a word appears in only 1 document, $\text{idf} = \log(|D|)$, maximizing its weight.
 
@@ -90,7 +92,6 @@ $$\text{tfidf}(t, d, D) = \text{tf}(t, d) \times \text{idf}(t, D)$$
 
 $$\text{idf}(t, D) = \log \frac{1 + |D|}{1 + |\{d \in D : t \in d\}|} + 1$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **Max features:** Limit vocabulary to the top $K$ terms by document frequency to control dimensionality. Typical values: 10K–100K.
 
@@ -102,7 +103,6 @@ This vector represents a document as the count of each vocabulary term, complete
 
 $$\mathbf{x}_d = [f_{t_1, d}, f_{t_2, d}, \dots, f_{t_{|V|}, d}]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to represent a document as a long list of word counts, one slot per vocabulary term. The document vector **x_d** has **|V|** slots — one per vocabulary word. Entry **f_{t_i, d}** in position **i** is simply how many times term **t_i** appears in document **d**: if "cat" appears 3 times, its slot holds 3; if "rocket" never appears, its slot holds 0. The result is a very sparse vector: mostly zeros, with non-zero counts only for words that actually showed up.
@@ -117,7 +117,6 @@ This formula weights each term by how often it appears in the document (TF) and 
 
 $$\text{tfidf}(t, d) = \left(1 + \log f_{t,d}\right) \times \log \frac{|D|}{|\{d \in D : t \in d\}|}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that a useful word is one that appears often in this document but rarely across all documents. The term-frequency part **(1 + log f_{t,d})** rewards words that appear many times in document **d** — with a log to dampen diminishing returns from very high counts. The inverse-document-frequency part **log(|D| / |{d : t ∈ d}|)** penalizes common words: if term **t** appears in every one of the **|D|** documents, the ratio is 1 and **log(1) = 0** wipes out the score entirely. The product is high only when a word is frequent in **d** and rare across **D**.
@@ -130,7 +129,6 @@ Cosine similarity measures the angle between two document vectors, ignoring magn
 
 $$\text{sim}(d_1, d_2) = \frac{\mathbf{x}_{d_1} \cdot \mathbf{x}_{d_2}}{\|\mathbf{x}_{d_1}\| \|\mathbf{x}_{d_2}\|}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to measure topic similarity by direction, ignoring document length. The dot product **x_{d1} · x_{d2}** is large when both documents emphasize the same words heavily. Dividing by the product of norms **‖x_{d1}‖ · ‖x_{d2}‖** removes the length effect: a short document and a long document on the same topic end up with cosine near 1, even though their raw word counts differ greatly. The result ranges from 0 (no overlapping terms) to 1 (identical word distributions).
@@ -143,7 +141,6 @@ This operation scales each document vector to unit length, making all documents 
 
 $$\hat{\mathbf{x}}_d = \frac{\mathbf{x}_d}{\|\mathbf{x}_d\|_2}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to scale every document vector to unit length so comparisons don't depend on document size. **‖x_d‖₂** is the Euclidean length of the TF-IDF vector. Dividing each entry by that length gives **x̂_d** — a unit vector pointing in the same direction but with total magnitude 1. After normalization, comparing two documents with a plain dot product gives the same answer as cosine similarity, with no extra division needed at query time.

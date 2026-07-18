@@ -29,7 +29,6 @@ Pure attention costs $O(n^2)$ in sequence length. For a 1M-token context, that's
 
 $$\text{KV}_{\text{1M}} = 2 \times 80 \times 8 \times 10^6 \times 128 \times 2 \text{ bytes} = 327 \text{ GB}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 That's more memory than the model weights. Pure attention at 1M context is memory-prohibitive for any batch size > 1.
 

@@ -146,21 +146,15 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{TTFT} = t_{\text{network}} + t_{\text{queue}} + t_{\text{prefill}}$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $t_{\text{prefill}}$ is the time to process the prompt through the model. Streaming doesn't change TTFT for the *first* token — it changes how quickly subsequent tokens arrive.
 
 **Perceived latency** — without streaming, the user waits for the full response:
 
 $$\text{Perceived}_{\text{batch}} = \text{TTFT} + n \cdot t_{\text{token}}$$
 
-<!-- eli5-skip: notation restatement -->
-
 With streaming, perceived latency is approximately:
 
 $$\text{Perceived}_{\text{stream}} = \text{TTFT} + k \cdot t_{\text{token}}$$
-
-<!-- eli5-skip: notation restatement -->
 
 where $k \ll n$ — the user starts reading after the first few tokens arrive, even while the rest stream in.
 
@@ -168,7 +162,15 @@ where $k \ll n$ — the user starts reading after the first few tokens arrive, e
 
 $$\text{buffer size} > B_{\max} \implies \text{pause producer or drop tokens}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The four equations describe latency at each stage. TTFT is the delay before the first character
+    appears: how long the packet took to arrive (t_network) plus how long it waited in the queue
+    (t_queue) plus the full prompt-processing time (t_prefill). Without streaming, the total wait is
+    TTFT plus n×t_token — you wait for every token to be generated before anything appears. With
+    streaming, you only wait for k tokens (typically 1-5) before starting to read; the rest arrive
+    as you read. For a 500-token response at 30 tokens/second, batch = 17 seconds wait, stream = 0.1
+    seconds to first character. The backpressure rule prevents buffer overflow: if the LLM generates
+    tokens faster than the client can consume them, pause or drop rather than fill memory.
 
 ---
 

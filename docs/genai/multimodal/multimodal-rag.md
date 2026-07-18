@@ -66,7 +66,6 @@ ColPali is the state-of-the-art for document retrieval. It uses a Vision Transfo
 
 $$\text{Score}(q, d) = \sum_{i=1}^{|q|} \max_{j \in d} \text{sim}(\mathbf{q}_i, \mathbf{d}_j)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The late interaction score sums the maximum similarity between each query token and all document patches.
 
@@ -113,7 +112,14 @@ Tools: LayoutLMv3, DocFormer, PaddleOCR, Surya, Azure Document Intelligence.
 
 $$\text{LayoutLMv3}(\text{text tokens}, \text{bbox coordinates}, \text{image patches}) \rightarrow \text{document representations}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    LayoutLMv3 processes a document as three interleaved streams: the text tokens (OCR output),
+    the bounding box coordinates of each token on the page, and image patches from the scanned page.
+    All three go into a transformer that attends across all of them simultaneously. A word like
+    "TOTAL" gets its text embedding, its position on the page (bottom-right corner), and the visual
+    appearance of the surrounding region — together these tell the model it's a summary row in a
+    table. The output is a rich representation for each token that captures both what it says and
+    where it is, which makes it powerful for tasks like key-value extraction from receipts and forms.
 
 This joint embedding captures the spatial and semantic structure of documents.
 
@@ -145,19 +151,26 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{Score}(q, d) = \sum_{i=1}^{|q|} \max_{j \in \text{patches}(d)} \mathbf{q}_i \cdot \mathbf{d}_j$$
 
-<!-- eli5-skip: notation restatement -->
-
 **BLIP-2 Q-Former objective** (Image-Text Matching + Image-Text Contrastive):
 
 $$\mathcal{L}_{\text{ITC}} = -\frac{1}{N}\sum_{i=1}^{N} \log \frac{\exp(\text{sim}(\mathbf{z}_i, \mathbf{t}_i)/\tau)}{\sum_{j} \exp(\text{sim}(\mathbf{z}_i, \mathbf{t}_j)/\tau)}$$
-
-<!-- eli5-skip: notation restatement -->
 
 **Multimodal retrieval fusion** (reciprocal rank fusion):
 
 $$\text{RRF}(d) = \sum_{r \in \text{retrievers}} \frac{1}{k + \text{rank}_r(d)}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Three scoring functions for multimodal RAG. ColPali's MaxSim score: for each query token q_i,
+    find the document patch d_j it matches best (max over patches), take their dot product, then sum
+    across all query tokens. This gives full credit if any part of the document page is relevant to
+    any part of the query — perfect for visual documents where a single figure may answer the question.
+    BLIP-2's ITC loss (same structure as InfoNCE): for each image embedding z_i, push it closer to
+    its matching text t_i than to all other texts in the batch. This trains the Q-Former to produce
+    image representations that align with text. RRF fuses scores from multiple retrievers: for each
+    retriever, add 1/(k + rank) where rank is how that retriever ranks the document. k=60 prevents
+    high weight on very top ranks. Summing across retrievers merges rankings without needing
+    calibrated scores — a document ranked 2nd by both text search and image search ends up near the
+    top of the merged list.
 
 where $k$ is a constant (typically 60) and $\text{rank}_r(d)$ is document $d$'s rank in retriever $r$.
 

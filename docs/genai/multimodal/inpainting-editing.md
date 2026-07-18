@@ -32,11 +32,9 @@ The standard approach for diffusion inpainting blends known pixels at each rever
 
 $$ \hat{\mathbf{x}}_{t-1} \sim p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 $$ \mathbf{x}_{t-1} = m \odot \underbrace{\text{forward}(\mathbf{x}_0, t-1)}_{\text{known region}} + (1 - m) \odot \underbrace{\hat{\mathbf{x}}_{t-1}}_{\text{generated region}} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -68,11 +66,16 @@ SDEdit adds a controlled amount of noise to an input image and then denoises it 
 
 $$ \mathbf{x}_t \sim \mathcal{N}(\sqrt{\bar{\alpha}_t} \cdot \mathbf{x}_{\text{input}}, (1 - \bar{\alpha}_t) \mathbf{I}) $$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$ \mathbf{x}_0 \approx \text{DDIM}(\mathbf{x}_t, c_{\text{target}}) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    SDEdit controls edit strength through noise level t. The first formula adds Gaussian noise to the
+    input image: the mean is sqrt(ᾱ_t)·x_input (the input image scaled down) and the variance is
+    (1-ᾱ_t)I (noise added). At low t, ᾱ_t≈1, so x_t looks like the original image with a tiny bit
+    of noise — only small edits are possible. At high t, ᾱ_t≈0, so x_t is nearly pure noise —
+    the reverse pass can change almost anything. The second formula then denoises from x_t with the
+    target prompt using DDIM's deterministic reverse process. Low t = faithful to input; high t =
+    faithful to prompt. The t knob is the edit-strength control.
 
 where $t$ controls the edit strength: small $t$ = small noise = minor edits; large $t$ = heavy noise = major structural changes.
 
@@ -92,8 +95,6 @@ Instruct-Pix2Pix fine-tunes on a dataset of (input image, edit instruction, targ
 
 $$ \mathcal{L} = \mathbb{E}_{\mathbf{x}, c_I, c_T, \boldsymbol{\epsilon}, t} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, c_I, c_T) \|^2 \right] $$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $c_I$ is the CLIP embedding of the input image and $c_T$ is the embedding of the edit instruction. The model must learn which parts of the image to change based on the instruction alone — no mask needed.
 
 The key insight: by training on synthetic edit pairs, the model learns to localize edits. When the instruction says "make the sky sunset," the model learns to change only the sky region because it saw many examples where "sky" corresponds to the upper portion of the image. No user-provided mask required.
@@ -104,7 +105,16 @@ DDIM (Denoising Diffusion Implicit Models) offers a deterministic reverse proces
 
 $$ \mathbf{x}_{t+1} = \sqrt{\bar{\alpha}_{t+1}} \left( \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t} \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}} \right) + \sqrt{1 - \bar{\alpha}_{t+1}} \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instruct-Pix2Pix's loss trains a diffusion model to take two conditioning signals at once: the
+    CLIP embedding of the input image c_I and the text instruction c_T. The loss is the standard
+    diffusion MSE — predict the noise ε that was added to x_t given both conditioning signals — but
+    the model must learn which image regions to change using only the text instruction as a guide.
+    DDIM inversion goes the other direction: given a real photo x_0, it runs the DDIM forward step
+    repeatedly to find x_T. The formula takes the current noisy image x_t, predicts what noise was
+    added, subtracts it to estimate x_0, then re-noisifies to x_{t+1}. Running this from t=0 to T
+    gives the inversion. Once you have x_T, you can edit by swapping the text conditioning and
+    running DDIM backward — the image changes while preserving structure encoded in x_T.
 
 This is the DDIM forward (inversion) step. Given $x_0$, iterate this to get $x_T$. Then edit by modifying the latent (changing the CLIP embedding, modifying cross-attention maps) and run DDIM reverse to get the edited image.
 

@@ -106,7 +106,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\hat{y} = W_{\text{new}} \cdot f_{\theta_{\text{frozen}}}(x) + b_{\text{new}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **f_{θ_frozen}(x)** is the pre-trained network's output for input **x** — a vector of learned features (e.g., a 2048-d embedding from ResNet). **θ_frozen** means these weights are locked — no gradients flow back into them. **W_new** and **b_new** are a new linear layer on top, the only parameters being trained. The pre-trained network is a fixed feature extractor; only the new classification head adapts to the target task. This works well when the source and target domains are similar.
@@ -119,7 +118,6 @@ $$\hat{y} = W_{\text{new}} \cdot f_{\theta_{\text{frozen}}}(x) + b_{\text{new}}$
 
 $$\theta_\ell \leftarrow \theta_\ell - \alpha_\ell \nabla_{\theta_\ell} L$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **θ_ℓ** is the parameter vector for layer **ℓ**. **∇_{θ_ℓ}L** is the gradient of the task loss with respect to layer **ℓ**'s parameters. **α_ℓ** is the learning rate specific to layer **ℓ**. The key idea: early layers (low **ℓ**) learned general features (edges, textures) and should change slowly — so **α_1** is small. Later layers (high **ℓ**) learned task-specific features and may need to adapt more — so **α_L** is larger. This prevents destroying the generic early features while allowing task-specific adaptation at the top.
@@ -132,7 +130,6 @@ $$\theta_\ell \leftarrow \theta_\ell - \alpha_\ell \nabla_{\theta_\ell} L$$
 
 $$D_{\text{eff}} \approx D_{\text{source}} + \beta \cdot D_{\text{target}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **D_source** is the information baked into the pre-trained weights from the source dataset (e.g., ImageNet). **D_target** is the size of your target dataset. **β > 1** captures the multiplier effect of transfer — each target example is worth more than if you trained from scratch, because the pre-trained features already provide a strong starting point. This is a rough conceptual formula, not a precise calculation, but it captures why transfer learning dramatically reduces the target data needed.
@@ -145,7 +142,6 @@ $$D_{\text{eff}} \approx D_{\text{source}} + \beta \cdot D_{\text{target}}$$
 
 $$\text{Freeze layers if } \frac{D_{\text{target}}}{D_{\text{source}}} < \tau$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **D_target / D_source** is the ratio of your target dataset size to the source dataset size. **τ** (tau) is a threshold — empirically around 0.1. If you have 1% as much data as the source was trained on, fine-tuning all layers risks catastrophic forgetting and overfitting. Freezing the backbone preserves the general features learned from the large source dataset. The rule: the smaller your target dataset relative to the source, the more layers you should freeze.

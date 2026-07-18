@@ -124,7 +124,6 @@ The total cost of a plan-and-execute system is the sum of planning, execution, a
 
 $$C_{\text{total}} = C_{\text{plan}} + \sum_{i=1}^{n} C_{\text{exec},i} + \sum_{j=1}^{r} C_{\text{replan},j}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: one planning call, plus one execution call per step, plus one replanning call per revision. ReWOO reduces replanning by binding outputs to variables upfront.
 

@@ -47,7 +47,6 @@ For a frozen pre-trained weight $W_0$ (a $d \times k$ matrix), the forward pass 
 
 $$h = W_0 x + \frac{\alpha}{r} \cdot BAx$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where:
 
@@ -76,7 +75,6 @@ The factor $\alpha / r$ controls the magnitude of the LoRA update. Common practi
 
 $$h = (W_0 + \frac{\alpha}{r} BA) x$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Parameter count:**
 
@@ -88,7 +86,6 @@ $$h = (W_0 + \frac{\alpha}{r} BA) x$$
 
 $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The forward pass **h = (W_0 + α/r · BA) x** means: take the original weight **W_0**, glue the tiny LoRA patch **α/r · BA** onto it, then multiply by the input **x**. During training the patch stays separate, so only the small **A** and **B** matrices update while **W_0** stays frozen. After training you can fold the patch permanently into **W_0** — the merged weight **W_merged** is one matrix as large as the original, so inference runs at full speed with no extra cost. The parameter count shows why this pays off: a full **d × k** matrix might hold 16 million parameters, but LoRA stores only **r × (d + k)** — about 65 thousand for rank 8, a 256× reduction — while most of the model stays frozen.
@@ -416,7 +413,8 @@ This adds zero inference latency — the LoRA matrices are folded into the base 
 
     $$W_{\text{merged}} = W_0 + \frac{\alpha}{r} BA$$
 
-    <!-- eli5-skip: same merge equation already covered in Key Equations section above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        After training, the LoRA update BA is permanently folded into the frozen weight W_0, scaled by α/r. Once merged, inference is identical to the original model — no extra matrix multiplications, no extra memory for A and B, zero overhead. The merge is irreversible but trivially cheap (one matrix addition). This is why LoRA dominates fine-tuning for deployment: you train with tiny adapters that add almost no compute, then merge once, and serve the merged model at full speed as if you had fine-tuned the whole thing.
 
     This eliminates any extra computation during inference — the model runs at the same speed as the original.
 

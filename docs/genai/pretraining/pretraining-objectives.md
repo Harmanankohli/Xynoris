@@ -160,7 +160,6 @@ BERT's original pre-training combined MLM with NSP (predict if sentence B follow
 
 $$\mathcal{L}_{\text{CLM}} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, \ldots, x_{t-1}; \theta)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The simplest way to teach language: cover the next word and guess it, millions of times. Slide through "The cat sat on the ___" and you'd confidently guess "mat" — low surprise. Hit "The physicist proposed a ___" and you're less certain — higher surprise. The CLM loss averages that surprise across every position in every document. Training = minimizing total surprise. As a by-product, the model gets very good at generating text that flows naturally, because it's practiced next-word prediction at massive scale. Same forward pass computes both the loss and trains the model to generate.
@@ -169,7 +168,6 @@ $$\mathcal{L}_{\text{CLM}} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, \ldots, x_{t-1
 
 $$\mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log P(x_i \mid x_{\setminus \mathcal{M}}; \theta)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{M}$ is the set of masked positions and $x_{\setminus \mathcal{M}}$ denotes all unmasked tokens.
 
@@ -180,7 +178,6 @@ where $\mathcal{M}$ is the set of masked positions and $x_{\setminus \mathcal{M}
 
 $$\mathcal{L}_{\text{span}} = -\sum_{j=1}^{k} \sum_{t=1}^{|y_j|} \log P(y_{j,t} \mid y_{j,<t}, x_{\text{visible}}, s_1, \ldots, s_j; \theta)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $y_j$ is the $j$-th corrupted span and $x_{\text{visible}}$ is the uncorrupted input.
 

@@ -142,7 +142,14 @@ Beyond traces, OTel GenAI defines metrics for aggregated observability:
 
 $$C = P_{tokens} \times R_{prompt} + C_{tokens} \times R_{completion}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Total cost C is a two-line bill: one charge for reading (prompt tokens × prompt rate) and
+    one for writing (completion tokens × completion rate). Most providers charge completion tokens
+    at 3–5× the prompt rate because generating a token requires a full forward pass through the
+    model, while reading prompt tokens uses the more efficient prefill phase. Tracking both counts
+    in telemetry lets you attribute cost to specific prompts (a long system prompt versus a long
+    conversation history) and optimize the right thing — often cutting prompt tokens via caching
+    or cutting output tokens by asking for shorter responses.
 
 Read this as: the cost of a GenAI request is the prompt token count times the prompt rate plus the completion token count times the completion rate. Most providers charge different rates for input and output tokens.
 
@@ -160,7 +167,6 @@ Read this as: the cost of a GenAI request is the prompt token count times the pr
 
 $$P_{95} = \text{value at position } \lceil 0.95 \times n \rceil \text{ in sorted latency array}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: sort all request latencies, take the value at the 95th percentile position. This tells you the latency that 95% of requests fall under — the "worst typical case."
 
@@ -173,7 +179,6 @@ Read this as: sort all request latencies, take the value at the 95th percentile 
 
 $$E_{type} = \frac{N_{type}}{N_{total}} \times 100$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: error rate for a specific error type (rate limit, content filter, timeout) is the count of that error divided by total requests.
 

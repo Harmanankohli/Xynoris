@@ -110,7 +110,15 @@ Single-variable calculus studies functions like "how does revenue change as pric
     \mathcal{L}_c = \{\mathbf{x} \mid f(\mathbf{x}) = c\}
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture a recipe where "tastiness" depends on how much sugar and salt you use. A
+        level set is the full list of every (sugar, salt) combination that produces exactly
+        the same tastiness score — say, a score of 7 out of 10. Some combos have more sugar
+        and less salt; others do the reverse; all of them taste equally "7." The curly-brace
+        notation just means "collect every ingredient combination that hits this exact score."
+        In machine learning the "ingredients" are the model's weights and the score is the
+        loss — a level set at loss = 0.3 is every set of weights that produces that exact
+        error, forming a curved line (or surface) through all the possible weight settings.
 
     A key result: $\nabla f(\mathbf{x})$ is always **perpendicular** to the level set at $\mathbf{x}$ — it points straight uphill, not along the contour. This means gradient descent (moving opposite to the gradient) heads directly toward the valley without sliding along the contours.
 
@@ -122,7 +130,15 @@ Single-variable calculus studies functions like "how does revenue change as pric
     f(\mathbf{x}) \approx f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^\top (\mathbf{x} - \mathbf{x}_0)
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Glance at your car's speedometer: it reads 60 km/h. You can now predict where you
+        will be in the next five seconds without knowing anything else — just multiply speed
+        by time. That is the first-order Taylor formula in a car: your current position is
+        the starting value, your current speed is the slope (gradient), and your step is the
+        short time interval. The prediction is great for tiny steps but drifts off for long
+        ones because the car might speed up or slow down. In the same way, gradient descent
+        takes tiny steps using only the local slope, then checks the speedometer again at the
+        new location — never trusting the reading for too long.
 
     This is a tangent hyperplane — a linear approximation. Gradient descent uses this: stepping to $\mathbf{x}_0 - \eta \nabla f(\mathbf{x}_0)$ minimizes the linear approximation.
 
@@ -132,15 +148,11 @@ Single-variable calculus studies functions like "how does revenue change as pric
     f(\mathbf{x}) \approx f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)^\top (\mathbf{x} - \mathbf{x}_0) + \frac{1}{2}(\mathbf{x} - \mathbf{x}_0)^\top H(\mathbf{x}_0) (\mathbf{x} - \mathbf{x}_0)
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     where $H(\mathbf{x}_0)$ is the **Hessian matrix**:
 
     $$
     H_{ij} = \frac{\partial^2 f}{\partial x_i \partial x_j}
     $$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     The Hessian captures the local curvature. Newton's method minimizes this quadratic approximation directly, giving the update:
 
@@ -148,7 +160,17 @@ Single-variable calculus studies functions like "how does revenue change as pric
     \mathbf{x} \leftarrow \mathbf{x} - H^{-1} \nabla f(\mathbf{x})
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Attach a spring to a wall, then stretch or compress it by some amount and let go.
+        The spring doesn't just use today's speed to decide where to snap back — it uses both
+        speed and how stiff the spring is (how sharply it curves). The second-order formula
+        adds that stiffness term: the first two parts are the same speedometer reading as
+        before, and the extra bit bends the prediction into a curve rather than a straight
+        line. The table of stiffnesses (one for every pair of knobs you might turn) is the
+        Hessian — it records "how much more slope do you gain per unit of movement in each
+        direction?" Newton's method reads that stiffness table and jumps all the way to the
+        spring's resting point in one step, instead of taking many tiny hops. The catch: for
+        a million-knob machine, reading and inverting that table is impossibly expensive.
 
     Gradient descent and Newton represent the two extremes of a spectrum — first-order vs. second-order optimization, each with different trade-offs.
 
@@ -170,8 +192,6 @@ Single-variable calculus studies functions like "how does revenue change as pric
     \nabla f(\mathbf{x}) = \lambda \nabla g(\mathbf{x}), \qquad g(\mathbf{x}) = 0
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     The scalar $\lambda$ is the **Lagrange multiplier** — it tells you how the optimal value of $f$ changes if you loosen the constraint slightly. A large $|\lambda|$ means the constraint is very binding.
 
     **Lagrangian formulation** — combine objective and constraint into one function:
@@ -180,7 +200,17 @@ Single-variable calculus studies functions like "how does revenue change as pric
     \mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) + \lambda \, g(\mathbf{x})
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You're picking apples in an orchard, trying to find the sweetest one. But there is
+        a rule: you can only reach apples within arm's length of a specific stone wall (that
+        is the constraint). The first formula says that at the sweetest reachable apple, the
+        direction toward even-sweeter apples must point straight into the wall — not along
+        it. If the "get-sweeter" arrow pointed along the wall, you could slide sideways and
+        find a sweeter apple while still touching the wall. The second formula (the Lagrangian)
+        bundles the sweetness goal and the wall rule into one score: maximize sweetness, but
+        subtract a penalty whenever you are off the wall. The mystery number out front (the
+        multiplier) measures how much sweeter the best apple would be if you could stretch
+        your arm just a little farther.
 
     Setting $\nabla_{\mathbf{x}} \mathcal{L} = 0$ gives the optimality condition; setting $\nabla_{\lambda} \mathcal{L} = 0$ gives $g(\mathbf{x}) = 0$ (the constraint). Solving these two equations together finds the constrained optimum.
 
@@ -190,7 +220,16 @@ Single-variable calculus studies functions like "how does revenue change as pric
     \nabla f + \mu \nabla g = 0, \qquad \mu \geq 0, \qquad g(\mathbf{x}) \leq 0, \qquad \mu \, g(\mathbf{x}) = 0
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Swipe a credit card on a shopping trip: you can spend freely while your balance is
+        below the limit, and the card feels no friction at all (no push from the bank). But
+        the instant you hit the limit, the card starts resisting every extra dollar. The four
+        conditions in the formula say the same thing. The first says the goal-arrow and the
+        limit-arrow must cancel out (you are balanced at the edge). The second says the
+        limit can only push back, never pull you toward more spending. The third says you
+        never go over the limit. The fourth — the neat trick — says the card can only resist
+        when you are exactly at the limit: if you have headroom left, resistance is zero; if
+        resistance is positive, you are exactly at the limit. Both can't be non-zero together.
 
     The last condition ($\mu g = 0$) is **complementary slackness** — a two-case rule: either the constraint is active (you're right on the boundary: $g = 0$) and the multiplier pushes back ($\mu > 0$), or the constraint is inactive (you're inside the region: $g < 0$) and it exerts no force ($\mu = 0$). You can't be both inside the region and have the constraint pushing on you.
 
@@ -202,15 +241,22 @@ Single-variable calculus studies functions like "how does revenue change as pric
     \min_{\mathbf{w}} \; L(\mathbf{w}) + \frac{\lambda}{2} \|\mathbf{w}\|_2^2
     $$
 
-    <!-- eli5-skip: explained in prose above -->
-
     **Equivalent constrained form:**
 
     $$
     \min_{\mathbf{w}} \; L(\mathbf{w}) \quad \text{subject to} \quad \|\mathbf{w}\|_2^2 \leq t
     $$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        These two equations are two ways to say the same thing, like two different library
+        rules that lead to the same borrowing behavior. The first rule is a fine: you can
+        borrow as many books as you like, but you pay a fee for each extra one, so naturally
+        you stop borrowing once the fee outweighs the benefit. The second rule is a hard cap:
+        you may have at most a certain number of books checked out at once, full stop. It
+        turns out that for every fine rate (first rule), there is exactly one book-limit
+        (second rule) that makes you check out the same number of books — and vice versa.
+        That is the equivalence: one free parameter (the fine rate or the budget) controls
+        the same trade-off, just described from different angles.
 
     **Proof of equivalence.** For the constrained problem, form the Lagrangian:
 
@@ -218,15 +264,22 @@ Single-variable calculus studies functions like "how does revenue change as pric
     \mathcal{L}(\mathbf{w}, \mu) = L(\mathbf{w}) + \mu(\|\mathbf{w}\|_2^2 - t)
     $$
 
-    <!-- eli5-skip: explained in prose above -->
-
     KKT conditions give $\nabla L(\mathbf{w}) + 2\mu \mathbf{w} = 0$, meaning at the optimal point, the gradient of the loss is proportional to $\mathbf{w}$ itself:
 
     $$
     \nabla L(\mathbf{w}) = -2\mu \mathbf{w}
     $$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine balancing a household budget: total spending (the loss) plus a charge for
+        going over your savings limit. The first formula writes both concerns as a single
+        bill — how much you spent plus a fee times how far you exceed the savings cap. The
+        second formula is the "balanced checkbook" condition: at the best spending plan,
+        the pressure pushing you to spend more (to reduce loss) exactly equals the pressure
+        pushing you to spend less (to avoid the fee). Neither force wins — they cancel out.
+        The mystery number out front converts between "how much the fee squeezes" and "how
+        far the weights are from zero," and comparing this to the direct fine form reveals
+        they are identical — two descriptions of the same balance point.
 
     The multiplier $\mu \geq 0$ plays the role of regularization strength. Comparing this with the gradient of the penalized objective $\nabla L(\mathbf{w}) + \lambda \mathbf{w} = 0$ reveals the mapping: $\mu = \lambda/2$. For every penalty parameter $\lambda > 0$, there is a corresponding budget $t$ that gives the exact same solution.
 
@@ -240,7 +293,17 @@ Single-variable calculus studies functions like "how does revenue change as pric
     f(\alpha \mathbf{x} + (1-\alpha)\mathbf{y}) \leq \alpha f(\mathbf{x}) + (1-\alpha) f(\mathbf{y})
     $$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Stretch a rubber band between two pegs hammered into a curved surface. A convex
+        surface is one where the rubber band never sinks into the material — the surface
+        always stays at or below the taut band. If the surface ever bulges up through the
+        rubber band, there is a hidden hump and the function is non-convex. The formula
+        just writes this in numbers: pick any two points (left and right pegs), mix them
+        together with blending weights adding to one (that blend is the left side), and
+        check whether the surface at that mix is at most the same blend of the two peg
+        heights (the right side). If this holds for every possible pair of pegs, the whole
+        surface is a single clean hollow — one guaranteed lowest point that gradient descent
+        will always find no matter where it starts.
 
     The left side is the function value at a point between $\mathbf{x}$ and $\mathbf{y}$; the right side is the value on the straight line between the two function values. "Convex" means the function always sits at or below that line — no hidden dips.
 

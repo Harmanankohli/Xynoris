@@ -50,7 +50,6 @@ The forward process gradually adds noise to data. At any timestep $t$, sample th
 
 $$q(x_t | x_0) = \mathcal{N}(x_t; \sqrt{\bar{\alpha}_t} x_0, (1 - \bar{\alpha}_t) I)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\bar{\alpha}_t = \prod_{s=1}^t \alpha_s$ and $\alpha_s = 1 - \beta_s$.
 
@@ -63,7 +62,6 @@ The cosine schedule controls how noise accumulates over time. Define $\bar{\alph
 
 $$\bar{\alpha}_t = \frac{f(t)}{f(0)}, \quad f(t) = \cos\left(\frac{t/T + s}{1 + s} \cdot \frac{\pi}{2}\right)^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This schedule anneals $\bar{\alpha}_t$ smoothly to zero, avoiding abrupt jumps in noise level.
 
@@ -73,7 +71,6 @@ The model learns to predict the noise added at each timestep. Minimize the mean 
 
 $$\mathcal{L} = \mathbb{E}_{t, x_0, \epsilon}\left[\|\epsilon - \epsilon_\theta(x_t, t)\|^2\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This is a simple denoising objective — predict the noise, not the clean image.
 
@@ -86,7 +83,6 @@ DDPM reverses the noising process step by step. At each step, remove a small amo
 
 $$x_{t-1} = \frac{1}{\sqrt{\alpha_t}}\left(x_t - \frac{1-\alpha_t}{\sqrt{1-\bar{\alpha}_t}} \epsilon_\theta(x_t, t)\right) + \sigma_t z$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Each step removes predicted noise, then re-adds a small amount of randomness for variety.
 
@@ -99,7 +95,6 @@ DDIM reformulates the reverse step as a deterministic mapping, enabling timestep
 
 $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{t-1}} \cdot \epsilon_\theta(x_t, t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\hat{x}_0 = \frac{x_t - \sqrt{1-\bar{\alpha}_t} \cdot \epsilon_\theta(x_t, t)}{\sqrt{\bar{\alpha}_t}}$.
 
@@ -683,7 +678,8 @@ where $\hat{x}_0 = \frac{x_t - \sqrt{1-\bar{\alpha}_t} \cdot \epsilon_\theta(x_t
 
     $$x_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \hat{x}_0 + \sqrt{1-\bar{\alpha}_{t-1}} \cdot \hat{\epsilon}$$
 
-    <!-- eli5-skip: notation restatement of DDIM equation; covered by ELI5 in Key Equations section -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        DDIM's reverse step makes the prediction explicit: given the current noisy image x_t, the model predicts the clean image x̂_0. Then x_{t-1} is a specific blend — sqrt(ᾱ_{t-1}) of the predicted clean image plus sqrt(1−ᾱ_{t-1}) of the predicted noise direction ε̂. The two terms are chosen so x_{t-1} has exactly the right noise level for timestep t-1. Crucially, with η=0 this is fully deterministic: the same x_t always gives the same x_{t-1}, so you can reproduce samples or do exact interpolation. Determinism also enables timestep skipping — jump from t=1000 to t=800 to t=600, skipping hundreds of steps while still landing on a clean image.
 
     This is deterministic when $\eta=0$, meaning you can use the same noise to get the same sample. More importantly, you can skip timesteps — use every 20th timestep instead of all 1000.
 

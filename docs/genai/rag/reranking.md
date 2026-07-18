@@ -54,7 +54,14 @@ ColBERT uses **late interaction** instead of full cross-attention. It encodes qu
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    ColBERT scores a (query, document) pair with "late interaction": encode every query token into
+    a vector q_i and every document token into d_j separately (no cross-attention yet). Then for
+    each query token, find the document token it matches best (max dot product over all d_j). Sum
+    those per-token max scores across all query tokens. This means each query token gets credit for
+    its single best match in the document, and the total score reflects how thoroughly the document
+    covers all query concepts. Document token vectors can be pre-computed and stored, so only the
+    query tokens need to be computed at query time — much faster than a full cross-encoder.
 
 This is faster than a cross-encoder (document tokens can be pre-computed) but slower than a bi-encoder (still requires per-query interaction). It's a middle ground that's increasingly popular.
 
@@ -68,7 +75,6 @@ LLMs tend to pay more attention to information at the beginning and end of the c
 
 $$\text{score}(q, d) = \sigma(\mathbf{W} \cdot \text{Transformer}(\text{[CLS] } q \text{ [SEP] } d \text{ [SEP]}) + b)$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $\sigma$ is sigmoid and $\mathbf{W}$ is a learned projection head.
 
@@ -76,7 +82,6 @@ where $\sigma$ is sigmoid and $\mathbf{W}$ is a learned projection head.
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Reranking re-orders the first candidates so the best truly rise to the top. Picture hiring: a quick resume scan (bi-encoder) narrows to the top 20, then a face-to-face interview (cross-encoder) compares each one against the job in detail. The interview catches nuance the quick scan missed, so the final ranking is much better. ColBERT is a faster middle ground: it gives each word of the question its own best-matching word in the document and adds those individual match scores up. It is not as thorough as the full interview, but far faster and still far more accurate than the first scan.
@@ -85,7 +90,6 @@ $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mat
 
 $$\Delta\text{Recall@}k = \text{Recall@}k_{\text{after}} - \text{Recall@}k_{\text{before}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 Typical improvement: +5-15% Recall@5 when reranking top-20 → top-5.
 
@@ -93,7 +97,6 @@ Typical improvement: +5-15% Recall@5 when reranking top-20 → top-5.
 
 $$T_{\text{rerank}} = n \cdot T_{\text{single pair}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 For $n = 20$ at 5ms/pair = 100ms total. Manageable within most latency budgets.
 

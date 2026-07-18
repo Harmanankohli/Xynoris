@@ -185,7 +185,14 @@ The transport layer directly impacts system performance. Three metrics matter mo
 
 $$L_{total} = L_{connect} + L_{serialize} + L_{transfer} + L_{execute} + L_{deserialize}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every tool call passes through a pipeline of steps, each taking time. L_total is just their
+    sum. L_connect is the handshake (zero for stdio which is always connected; 15ms for an HTTPS
+    TLS handshake). L_serialize is JSON encoding. L_transfer is moving bytes across the pipe or
+    network. L_execute is the actual server work. L_deserialize is parsing the JSON response.
+    For long-running tool calls (500ms query), the transport overhead is negligible. For
+    fast operations (5ms lookup), a 15ms TLS handshake triples the latency — that's where
+    transport choice really matters.
 
 Read this as: total latency is the sum of connection setup, JSON serialization, data transfer, server execution, and JSON deserialization. stdio minimizes `L_{connect}` and `L_{transfer}` by eliminating the network stack.
 
@@ -203,7 +210,13 @@ Read this as: total latency is the sum of connection setup, JSON serialization, 
 
 $$T = \frac{N}{L_{serialize} + L_{transfer} + \max(L_{execute})}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Throughput T is how many concurrent requests can complete per unit time. The denominator is
+    the critical path: serialization + transfer + the slowest execution time. With N concurrent
+    requests, the bottleneck is the single slowest worker. For stdio (near-zero transfer), the
+    denominator shrinks — more throughput. For HTTP where L_transfer = 5ms and L_execute = 50ms,
+    the denominator is ~55ms per request. With N=100 concurrent requests, T ≈ 100/0.055 ≈ 1800
+    req/s. Reducing transfer time gives diminishing returns once execution dominates.
 
 Read this as: throughput is the number of concurrent requests divided by the critical path through serialization, transfer, and the slowest execution. stdio excels here because `L_{transfer}` is near zero and there's no connection pool limit.
 
@@ -216,7 +229,6 @@ Read this as: throughput is the number of concurrent requests divided by the cri
 
 $$R = \frac{L_{connect}}{L_{connect} + L_{serialize} + L_{transfer} + L_{execute}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: the fraction of total time spent on connection setup. For stdio, `R` approaches 0 after the initial spawn. For HTTP, `R` can be 10-30% unless connection pooling is used.
 

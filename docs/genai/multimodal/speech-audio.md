@@ -62,7 +62,6 @@ The Mel spectrogram is the standard audio representation for nearly all modern s
 
 $$\text{Mel}(f) = 2595 \cdot \log_{10}\left(1 + \frac{f}{700}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Typical dimensions: 80 Mel bins × ~100 frames per second of audio.
 
@@ -152,15 +151,11 @@ Key optimization: **streaming** — start TTS on the first LLM token, don't wait
 
 $$\mathcal{L}_{\text{CTC}} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid \mathbf{x})$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $\pi$ is an alignment path, $\mathcal{B}$ is the blank-removal mapping, and $y$ is the target sequence.
 
 **Whisper's multi-task loss**:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \mathbf{x}_{\text{audio}})$$
-
-<!-- eli5-skip: notation restatement -->
 
 where $y$ includes both text tokens and special tokens (timestamps, language, task).
 
@@ -168,7 +163,17 @@ where $y$ includes both text tokens and special tokens (timestamps, language, ta
 
 $$\mathcal{L} = \| \hat{\mathbf{x}} - \mathbf{x} \|_1 + \| \text{sg}[\mathbf{z}] - \mathbf{e} \|_2^2 + \| \mathbf{z} - \text{sg}[\mathbf{e}] \|_2^2$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Three audio model losses, each training a different component. CTC handles the alignment
+    problem: audio frames and text tokens don't line up one-to-one, so CTC sums over all possible
+    alignments π that collapse to the target text y (removing blanks and repeated tokens), asking
+    the model to assign high joint probability to the correct ones. Whisper uses plain language
+    model cross-entropy: given all previous output tokens and the audio, predict the next token —
+    exactly the same loss as a text LM, but conditioned on audio features. EnCodec trains a neural
+    audio codec: the L1 reconstruction term pushes the decoded audio x̂ close to the original x,
+    while the commitment loss (the two squared terms) forces the encoder output z to "commit" to
+    the nearest codebook entry e — sg[·] stops gradients so one side commits without pulling the
+    other around.
 
 The EnCodec loss combines reconstruction quality with commitment to the codebook.
 

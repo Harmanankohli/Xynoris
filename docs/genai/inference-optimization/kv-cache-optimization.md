@@ -30,7 +30,6 @@ For a single layer of a transformer, the KV cache for one request is:
 
 $$\text{KV}_\text{layer} = 2 \times n_\text{kv heads} \times s \times d_\text{head} \times \text{dtype bytes}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Two matrices (keys + values) × number of KV heads × sequence length × head dimension × bytes per element.
 
@@ -51,13 +50,19 @@ Per layer:
 
 $$2 \times 8 \times 8192 \times 128 \times 2 = 33,554,432 \text{ bytes} \approx 33.6 \text{ MB}$$
 
-<!-- eli5-skip: notation restatement -->
-
 All 80 layers:
 
 $$33.6 \text{ MB} \times 80 = 2,684 \text{ MB} \approx 2.7 \text{ GB per request}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The KV cache stores a key and value vector for every token at every attention head at every
+    layer. For one layer of Llama-70B: 2 (K and V) × 8 KV heads × 8192 tokens × 128 head_dim
+    × 2 bytes per FP16 = 33.6 MB. Multiply by 80 layers → 2.7 GB per request. At batch size 64,
+    that's 172 GB — more than two A100s' HBM, before even loading model weights. This explains
+    why KV cache management dominates LLM serving engineering: a 70B model's weights are ~140 GB,
+    but a single batch of long-context requests needs even more memory just for the cache.
+
+
 
 At batch size 64: **~172 GB** — that's 2-3x the HBM of an A100-80GB, just for KV cache. And that's before fragmentation waste.
 
@@ -219,7 +224,14 @@ What if you just... don't keep all the tokens?
 
 $$\text{K}_{\text{compressed}} = W_k \cdot \text{K}_{\text{original}} \quad \text{where} \quad W_k \in \mathbb{R}^{d_c \times d}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    FDC compresses the KV cache by multiplying each key vector by a learned projection matrix W_k.
+    The original key K has dimension d (e.g. 128). W_k maps it to d_c < d (e.g. 32), shrinking
+    each key by 4×. This works because adjacent tokens and heads have highly redundant keys —
+    most of the information lies in a lower-dimensional subspace. W_k is trained to find that
+    subspace. At attention time, you decompress with W_k^T. The result: 4–8× less memory for
+    the KV cache with under 1% accuracy loss, because the compression preserves the directions
+    that matter for attention scores.
 
 Typical compression ratios: 4-8x with <1% accuracy loss. The decompression is a simple linear projection during the attention computation.
 
@@ -269,7 +281,6 @@ LMCache (Gao et al., 2024) extends sharing across requests that don't share exac
 
 $$\text{KV}_\text{total} = 2 \times L \times n_\text{kv} \times s \times d_\text{head} \times \text{dtype bytes} \times B$$
 
-<!-- eli5-skip: notation restatement -->
 
 For Llama-3-70B, batch 64, seq 8192, FP16: ~172 GB.
 
@@ -277,7 +288,6 @@ For Llama-3-70B, batch 64, seq 8192, FP16: ~172 GB.
 
 $$\eta = \frac{\text{actual tokens}}{\text{allocated tokens}} = \frac{s}{B_s \times \lceil s / B_s \rceil} \to 1 \text{ as } s \gg B_s$$
 
-<!-- eli5-skip: notation restatement -->
 
 Where $B_s$ is the block size (typically 16 or 32 tokens). For $s = 8192, B_s = 16$: $\eta = 8192 / (16 \times 512) = 1.0$ (exact fit). For $s = 100, B_s = 16$: $\eta = 100 / (16 \times 7) \approx 0.89$ (11% internal fragmentation — far better than 60-80%).
 
@@ -285,7 +295,6 @@ Where $B_s$ is the block size (typically 16 or 32 tokens). For $s = 8192, B_s = 
 
 $$\text{Speedup} = \frac{\text{fragmentation overhead}_\text{naive}}{\text{fragmentation overhead}_\text{paged}} \times \frac{\text{batch size}_\text{paged}}{\text{batch size}_\text{naive}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Typical: $2 \times$ to $4 \times$.
 
@@ -296,7 +305,6 @@ Typical: $2 \times$ to $4 \times$.
 
 $$\text{KV}_\text{quant} = \text{KV}_\text{FP16} \times \frac{\text{bytes}_\text{quant}}{2}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 INT8: 2x reduction. FP8: 2x reduction. INT4: 4x reduction.
 

@@ -134,7 +134,6 @@ The total number of tasks $T$ the agent can solve given a skill library $S$:
 
 $$T(S) = \sum_{k=1}^{|S|} \binom{|S|}{k} \cdot p_{\text{compose}}^k$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: the agent can combine any subset of $k$ skills, and each combination succeeds with probability $p_{\text{compose}}^k$ (assuming independent skill success).
 
@@ -155,7 +154,6 @@ The retrieval score for skill $s$ given task $t$:
 
 $$R(s, t) = \text{sim}(\text{emb}(s), \text{emb}(t)) \cdot \text{success rate}(s) \cdot \text{novelty bonus}(s)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: retrieve skills that are relevant, reliable, and add information not already present.
 

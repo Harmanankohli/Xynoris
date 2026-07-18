@@ -44,15 +44,11 @@ The CFT transforms a continuous-time signal $x(t)$ into its frequency representa
 
 $$X(\omega) = \int_{-\infty}^{\infty} x(t) e^{-j\omega t} \, dt$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Read this as: for each frequency $\omega$, multiply the signal by a complex sinusoid $e^{-j\omega t}$ and integrate. If the signal has that frequency component, it aligns with the sinusoid and the integral is large.
 
 The inverse transform reconstructs the signal:
 
 $$x(t) = \frac{1}{2\pi} \int_{-\infty}^{\infty} X(\omega) e^{j\omega t} \, d\omega$$
-
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -73,7 +69,17 @@ For discrete signals $x[n]$ of length $N$:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] e^{-j\frac{2\pi}{N}kn}, \quad k = 0, 1, \dots, N-1$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a paint mixer testing how much of each base colour is in a mystery paint.
+    For each base colour k, you hold a spinning colour wheel in front of the paint can and
+    measure how much the paint shines back. If the paint contains a lot of that colour,
+    the wheel picks up a strong signal; if it doesn't, you get near zero. The formula does
+    exactly that: for each frequency slot k, it multiplies the signal (paint) by a
+    spinning colour wheel (the complex exponential) and adds everything up. Do this for
+    every k from 0 to N-1 and you have a complete colour breakdown — or in signal terms,
+    the amplitude and phase at every frequency. The N-1 values cover all frequencies from
+    DC (flat, no oscillation) up to the Nyquist limit where the signal can still be told
+    apart from its mirror image.
 
 Each $X[k]$ is the amplitude of the frequency component at $\omega_k = 2\pi k / N$.
 
@@ -87,11 +93,18 @@ The DFT is $O(N^2)$ — compute $N$ outputs, each summing $N$ terms. The FFT exp
 
 $$X[k] = \sum_{m=0}^{N/2-1} x[2m] e^{-j\frac{2\pi}{N} 2mk} + \sum_{m=0}^{N/2-1} x[2m+1] e^{-j\frac{2\pi}{N} (2m+1)k}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$= \text{DFT}_{\text{even}}[k] + e^{-j\frac{2\pi}{N}k} \cdot \text{DFT}_{\text{odd}}[k]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Suppose you have 8 people to interview about their music tastes. Instead of
+    interviewing all 8 together, you split them: the four on even seats go to room A,
+    the four on odd seats go to room B. Each group gets its own mini-interview (a smaller
+    DFT). Then you combine the two half-sized results. The combining step is cheap because
+    the complex exponential "twiddle factor" just rotates the odd group's answers before
+    adding. Now each of those half-sized groups can itself be split again — even seats of
+    even seats, and so on — until you're interviewing groups of one, which takes zero
+    work. This halving-and-combining is why the FFT only needs N times log(N) operations
+    instead of N squared. Doubling N multiplies the work by roughly 2, not by 4.
 
 This divide-and-conquer recursion yields $O(N \log N)$. The Cooley-Tukey algorithm — one of the most important algorithms of the 20th century.
 
@@ -103,17 +116,23 @@ The Fourier transform turns convolution into multiplication:
 
 $$\mathcal{F}\{x * h\} = \mathcal{F}\{x\} \cdot \mathcal{F}\{h\}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$x * h = \mathcal{F}^{-1}\{\mathcal{F}\{x\} \cdot \mathcal{F}\{h\}\}$$
-
-<!-- eli5-skip: explained in prose above -->
 
 **Why this matters for deep learning:** Convolutional layers compute cross-correlation (closely related to convolution) $O(K^2 \cdot H \cdot W)$ per layer. With FFT-based convolution, for large kernels:
 
 $$\text{Cost} = O(N \log N) \text{ instead of } O(K^2 N)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Sliding a stamp (filter) across a photo one pixel at a time is like reading a book
+    by tracing each letter with your finger — slow but direct. The convolution theorem
+    says there's a shortcut: translate both the photo and the stamp into frequency space
+    (one FFT each), multiply the two frequency pictures together pixel by pixel, then
+    translate back. The answer is identical but the multiply step is blazing fast because
+    there's no sliding involved. The cost equation shows the payoff: direct convolution
+    scales as kernel-size-squared times image-size; FFT convolution scales as
+    image-size times log of image-size. For big kernels like 32×32, the FFT route is
+    dozens of times cheaper. For tiny 3×3 kernels, the FFT overhead makes it slower —
+    which is why modern CNNs deliberately use small kernels.
 
 where $N = H \cdot W$ and $K$ is kernel size. For $K \geq 7$ or so, FFT convolution wins.
 
@@ -125,7 +144,18 @@ Real signals change over time — music has verses and choruses. STFT windows th
 
 $$\text{STFT}\{x(t)\}(\tau, \omega) = \int_{-\infty}^{\infty} x(t) w(t - \tau) e^{-j\omega t} \, dt$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The regular Fourier transform tells you which frequencies exist in a whole song —
+    but not when they appear. The STFT fixes this by using a sliding spotlight: the
+    window w(t - τ) is a short time snippet that shines on the song at moment τ. You
+    Fourier-transform just that snippet, note which frequencies are loud, then slide
+    the spotlight one step forward and repeat. The result is a 2D picture (a spectrogram)
+    with time running left to right, frequency running bottom to top, and brightness
+    showing how loud each frequency is at each moment. You can literally see a singer
+    going from low notes to high notes as a rising bright stripe. Speech recognition
+    systems, music classifiers, and bird-call detectors all learn from these pictures —
+    the STFT is the standard way to turn a one-dimensional sound wave into a 2D image
+    a neural network can process.
 
 where $w(t)$ is a window function (Hamming, Hann, etc.) that isolates a short segment.
 
@@ -137,7 +167,17 @@ The DCT uses only cosine basis functions (no sines), which means it's real-value
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] \cos\left(\frac{\pi}{N} (n + 0.5) k\right)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The regular DFT is like testing how well a signal matches both a sine and a cosine
+    wave at each frequency. The DCT only tests against cosines — and that sounds like
+    less information, but it's actually a clever trick. Cosines are symmetric: they
+    look the same forwards and backwards. By using only cosines, the DCT secretly
+    assumes the signal is mirrored at its edges, which means there's no sharp cut-off
+    at the boundary that would smear energy across many frequency slots. The practical
+    payoff is that most of the energy in a typical image block lands in just the first
+    few DCT coefficients (the low-frequency ones). Set the rest to zero and the image
+    still looks good — that's JPEG compression. The DFT would spread energy more widely,
+    requiring more coefficients to store the same quality, so it compresses worse.
 
 Why use DCT instead of DFT? The DCT implicitly assumes the signal is **evenly extended** at boundaries, which reduces spectral leakage. This is why JPEG uses DCT (type II) — it packs more energy into fewer coefficients than DFT, enabling aggressive quantization.
 
@@ -149,15 +189,22 @@ Why use DCT instead of DFT? The DCT implicitly assumes the signal is **evenly ex
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] e^{-j\frac{2\pi}{N}kn}$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Each coefficient $X[k]$ measures the amplitude and phase of frequency $k/N$.
 
 2. **Inverse DFT** — reconstructs signal from frequency components:
 
 $$x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k] e^{j\frac{2\pi}{N}kn}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a recipe and a shopping list as two views of the same dinner. The DFT is
+    the shopping list: "I need 200g of frequency 0 (DC offset), 50g of frequency 3
+    (a slow ripple), none of frequency 7 (a fast wiggle)." Each X[k] is one ingredient
+    and its quantity. The inverse DFT is the cooking step: take each ingredient in its
+    measured amount, lay it down as a wave of the right speed, and add them all together
+    — you get your original signal back. The division by N at the front corrects for the
+    fact that you added N waves instead of one; without it the reconstruction would be N
+    times too big. Together the pair proves that frequency space and time space are just
+    two languages saying the same thing — you can translate back and forth exactly.
 
    Dividing by $N$ normalizes the sum of sinusoids back to the original amplitude.
 
@@ -165,15 +212,22 @@ $$x[n] = \frac{1}{N}\sum_{k=0}^{N-1} X[k] e^{j\frac{2\pi}{N}kn}$$
 
 $$\mathcal{F}\{x * h\} = X(\omega) \cdot H(\omega)$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Convolution in time = multiplication in frequency. This is why convolutional layers can be accelerated via FFT for large kernels.
 
 4. **Parseval's Theorem** — energy is preserved between domains:
 
 $$\sum_{n=0}^{N-1} |x[n]|^2 = \frac{1}{N} \sum_{k=0}^{N-1} |X[k]|^2$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The convolution theorem is why deep learning frameworks can offer FFT-accelerated
+    convolution as a drop-in replacement: the output is mathematically identical — just
+    computed via multiplies instead of slides. Parseval's theorem is a companion guarantee:
+    if you measure the total energy in a signal (sum of squared values) in the time
+    domain, then do the same in the frequency domain (sum of squared amplitudes), you get
+    the same number. Energy is conserved across the translation — nothing is gained or
+    lost. This matters practically because you can check signal integrity after an FFT
+    just by comparing energy totals, and it means filtering in frequency space (zeroing
+    out coefficients) is a lossless operation on the remaining components.
 
    Total energy is the same whether computed in time or frequency. This is the audio equivalent of the conservation of energy.
 

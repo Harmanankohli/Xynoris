@@ -58,7 +58,6 @@ The watermarking scheme defined by Kirchenbauer et al. (2023) works in three ste
 
 $$P(y_i \mid y_{<i}) = \text{softmax}(\ell_i + \delta \cdot \mathbb{1}_{g_i})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\ell_i$ are the model's logits and $\mathbb{1}_{g_i}$ is 1 if token $i$ is on the green list, 0 otherwise.
 
@@ -78,7 +77,6 @@ Compute the z-score:
 
 $$z = \frac{G - \mu}{\sigma} = \frac{G - \gamma T}{\sqrt{T \gamma (1-\gamma)}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 A z-score above a threshold $\tau$ (e.g., $\tau = 4$) rejects the null hypothesis — the text is watermarked. The threshold controls the false-positive rate. At $\tau = 4$, the false-positive rate is approximately $3 \times 10^{-5}$ per text of length 100.
 

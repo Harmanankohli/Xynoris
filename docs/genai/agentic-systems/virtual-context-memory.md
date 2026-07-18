@@ -136,7 +136,6 @@ The agent's context window usage at time $t$:
 
 $$C(t) = C_{\text{system}} + C_{\text{active}}(t) + C_{\text{retrieved}}(t) + C_{\text{summary}}(t) \leq C_{\text{max}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Each component is a block of tokens. The sum must stay under the model's context limit.
 
@@ -159,7 +158,6 @@ The relevance of a stored memory $m$ to the current context $q$:
 
 $$S(m, q) = \text{sim}(\text{emb}(m), \text{emb}(q)) \cdot \alpha^{\Delta t} \cdot \beta^{\text{access count}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\alpha < 1$ applies recency decay and $\beta < 1$ penalizes frequently retrieved memories (to prevent the same memories from dominating).
 

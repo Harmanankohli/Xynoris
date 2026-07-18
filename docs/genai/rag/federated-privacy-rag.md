@@ -36,7 +36,14 @@ Imagine a hospital system with clinics in three cities. No clinic can send patie
 
 $$\mathbf{e}' = \mathbf{e} + \mathcal{N}(0, \sigma^2 \cdot I) \quad \text{where} \quad \sigma \propto \frac{1}{\epsilon}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    To protect the privacy of documents in a RAG index, add Gaussian noise to each embedding
+    vector before storing it. The noise e' = e + N(0, σ²·I) shifts the embedding to a random
+    nearby point. Because the noise is random, an attacker can't reverse-engineer the exact
+    document from the noisy embedding. The standard deviation σ controls how much noise: σ ∝ 1/ε,
+    where ε is the privacy budget. Smaller ε = more noise = stronger privacy but noisier
+    similarity search. The tradeoff: too much noise and unrelated documents get retrieved; too
+    little and membership inference attacks can still identify if a document was indexed.
 
 **PII redaction pipeline:** Before indexing, run NER to detect and redact personally identifiable information (names, SSNs, email addresses, phone numbers). Replace with placeholders: `[NAME]`, `[EMAIL]`, `[PHONE]`. At query time, if the user is authorized, the LLM can regenerate the original values from context. If not, the redacted version surfaces.
 
@@ -105,7 +112,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\mathbf{e}' = \mathbf{e} + \mathcal{N}(0, \sigma^2 \cdot I)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Add isotropic Gaussian noise to the embedding vector before indexing. The privacy budget $\epsilon$ determines the noise scale.
 
@@ -124,7 +130,6 @@ Add isotropic Gaussian noise to the embedding vector before indexing. The privac
 
 $$\text{Recall@k}(\epsilon) = \text{Recall@k}(\infty) - \alpha \cdot \frac{1}{\epsilon}$$
 
-<!-- eli5-skip: notation restatement -->
 
 As the privacy budget $\epsilon$ decreases (more privacy), recall drops by a factor proportional to $1/\epsilon$. The constant $\alpha$ depends on the embedding dimension and data distribution. For most practical systems $\epsilon$ between 1 and 10 balances privacy and utility.
 

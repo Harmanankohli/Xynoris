@@ -58,19 +58,16 @@ After the model produces logits, we apply a pipeline of transformations before s
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Top-p selection:**
 
 $$S = \min\left\{S' \subseteq V : \sum_{i \in S'} p_i \geq p\right\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Repetition penalty:**
 
 $$z_i' = z_i \cdot \mathbb{1}[i \notin H] + \frac{z_i}{\theta} \cdot \mathbb{1}[i \in H]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $H$ is the set of previously generated token IDs.
 
@@ -83,7 +80,6 @@ where $H$ is the set of previously generated token IDs.
 
     $$p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     - $T \to 0$: distribution becomes one-hot (greedy)
     - $T = 1$: unchanged distribution
@@ -145,7 +141,8 @@ where $H$ is the set of previously generated token IDs.
 
     $$S = \min\left\{S' \subseteq V : \sum_{i \in S'} p_i \geq p\right\}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Top-p finds the smallest group of highest-probability words that together cover probability p. Sort all words from most to least likely, then keep adding to the group until the running total hits p. Sample from just that group, renormalized. When the model is confident (one word has probability 0.9), only that word and maybe one backup pass the threshold. When the model is uncertain (many words all have similar small probabilities), a large group passes. This adaptive "nucleus" handles model uncertainty automatically — unlike top-k, which always samples from exactly k candidates regardless of whether the model is certain or confused.
 
     ```python
     def top_p_filter(logits, p):
@@ -193,7 +190,6 @@ where $H$ is the set of previously generated token IDs.
 
     $$z_i' = \begin{cases} z_i / \theta & \text{if } i \in \text{generated tokens} \\ z_i & \text{otherwise} \end{cases}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     where $\theta > 1$ is the penalty factor. Applied to raw logits before any other transformation.
 

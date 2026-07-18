@@ -54,7 +54,6 @@ Standard self-attention computes pairwise scores between all tokens:
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine a classroom where every student whispers to every other student to figure out who to pay attention to. Each student scores every other student for relevance, converts those scores to percentages via softmax, then blends together everyone's notes according to those percentages. The key cost: if there are N students, everyone talks to everyone else — N² whispers. Double the class size and the number of conversations quadruples. Scores are divided by the square root of the head size to prevent them from growing so large that softmax collapses to picking just one person.
@@ -73,7 +72,6 @@ Each layer attends only to a fixed window of $w$ tokens:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instead of each student whispering to the whole class, give every student only a fixed-size window of neighbors they can consult. That caps memory at window-size × sequence-length instead of sequence-length squared. The trade-off: distant information doesn't arrive directly — it must "hop" across layers. A token can only reach its window in one layer, but after two layers it's picked up what neighbors' neighbors know, and so on. With 32 layers and a 4,096-token window, information can effectively propagate across the full 131K-token range — without the quadratic cost of full attention.
@@ -82,7 +80,6 @@ Information propagates through layers: layer $l$ sees $l \times w$ positions. Wi
 
 $$\text{Effective context} = 32 \times 4096 = 131,072 \text{ tokens}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Memory**: $O(w \cdot N)$ instead of $O(N^2)$.
 
@@ -108,7 +105,6 @@ Scale positions to fit within the training range:
 
 $$f(x) = x \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The model was trained on positions 0 to 4,000. If you now have 32,000 positions, divide every position by 8 so they all fit back in the 0–4,000 range the model knows. Position 32,000 becomes 4,000; position 16,000 becomes 2,000. Like shrinking a poster to fit a frame — content intact, just smaller. The catch: positions 100 and 101, which were easy to tell apart, now map to 12.5 and 12.6 — nearly the same value. The model struggles to distinguish neighboring tokens. A short fine-tuning run of about 1,000 steps helps it re-learn the denser spacing.
@@ -123,7 +119,6 @@ Adjust the RoPE base frequency:
 
 $$\theta' = \theta \cdot \alpha^{d/(d-2)}, \quad \alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Position Interpolation squishes all positions equally — but that blurs nearby tokens. NTK-aware scaling is smarter: it slows the rotation clocks non-uniformly. The high-frequency clock dimensions (which track local, neighboring relationships) are left nearly alone. The low-frequency dimensions (which track where you are in the document at a coarse scale) get stretched to cover the longer context. Result: you can tell "this word" from "the very next word" (local precision preserved) while the model gains reach over a much longer sequence. Often works without fine-tuning at all.
@@ -140,7 +135,6 @@ The most effective approach — combines:
 
 $$\text{Attention} = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k} \cdot t}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     After stretching the position encoding to cover a longer context, the attention score distribution shifts — scores become sharper or flatter than the model expects. A temperature correction factor compensates: stretching the context 8× gives a factor of about 1.21, which slightly softens the attention distribution. It's applied by dividing attention scores by a slightly larger number than usual. Without this correction, the model can over-focus on nearby tokens and under-weight distant ones — unbalancing the local versus long-range attention the model learned during training.
@@ -214,7 +208,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{FLOPs} = O(N^2 d), \quad \text{Memory} = O(N^2) \text{ (standard)}, \quad O(N) \text{ (Flash)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     If N people each shake hands with every other person in the room, that's N² handshakes. Self-attention does the same thing: every token scores every other token. The N² compute is unavoidable — you need every pair-wise comparison. What Flash Attention eliminates is the N² *storage*: instead of writing all those scores to slow GPU memory (HBM) and reading them back, it computes scores in small tiles that fit in fast on-chip memory (SRAM) and discards them immediately. Same math, much less slow-memory traffic — that's what makes long contexts feasible even though the fundamental computation is still quadratic.
@@ -223,7 +216,6 @@ $$\text{FLOPs} = O(N^2 d), \quad \text{Memory} = O(N^2) \text{ (standard)}, \qua
 
 $$\alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The model's ruler only goes to 4,000 but you need to measure 32,000. So you shrink everything: divide every position by the extension ratio (32,000 ÷ 4,000 = 8) so the full new range fits onto the old ruler. Position 32,000 becomes 4,000; position 1,000 becomes 125. The model already understands the 0–4,000 range so it can still reason about positional relationships — they're just denser now. The trade-off: positions that were far apart get squeezed close together, making it harder to distinguish nearby tokens from each other.
@@ -232,7 +224,6 @@ $$\alpha = \frac{L_{\text{target}}}{L_{\text{train}}}$$
 
 $$t = 0.1 \ln(\alpha) + 1$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Stretching the context throws the attention score distribution slightly out of tune — like a guitar string that's been tightened past its target pitch. The temperature correction is a small calibrated nudge that brings it back. Extending 4× adds a factor of about 1.14; extending 8× adds about 1.21. You apply this by dividing attention scores by a slightly larger number than normal, softening the distribution just enough so the model doesn't over-focus on nearby tokens. Small correction, but without it long-range performance degrades noticeably.
@@ -241,7 +232,6 @@ $$t = 0.1 \ln(\alpha) + 1$$
 
 $$L_{\text{eff}} = l \times w$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A telephone chain: each person can only pass a message to neighbors within a fixed reach. After one round, information travels one hop. After two rounds, two hops. After many rounds, a message can travel far even though no single person passed it directly. That's how sliding window attention achieves long effective context: each layer looks at a local window, but stacking many layers propagates information across the full sequence. With 32 layers and a 4,096-token window, the model can effectively "see" 131,000 tokens — not directly, but through this layered relay chain. The catch: information can weaken or distort as it hops many layers.
@@ -250,7 +240,6 @@ $$L_{\text{eff}} = l \times w$$
 
 $$M_{\text{kv}} = 2 \times L \times n_{\text{kv heads}} \times d_{\text{head}} \times N \times b$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The KV cache is a growing notebook: one entry per token, per key-value group, per layer. Multiply: number of layers × number of key-value groups per layer × head vector size × number of tokens processed × bytes per number × 2 (for keys and values). Every new token adds an entry across every layer and every group simultaneously. That's why long sequences with large batches run out of GPU memory fast — the notebook grows linearly in every dimension at once, and there's no shortcut around it.

@@ -110,13 +110,20 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     $$p\text{-value} = P(\text{test statistic} \geq \text{observed} \mid H_0)$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     In words: if the null were true, how often would random chance produce results this extreme? Formally, if $T(X)$ is the test statistic and $t_{\text{obs}}$ is its observed value:
 
     $$p = P(T(X) \geq t_{\text{obs}} \mid H_0)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A quality inspector on a factory line assumes every batch is fine until the numbers
+        say otherwise. The p-value asks: "if this batch really were fine, how often would
+        random production noise give me a reading this bad or worse?" The first formula writes
+        that question as a probability for any generic statistic. The second formula fills in
+        the blanks: plug in your test number (T) and the observed reading (t_obs), then ask
+        how likely the reading would be at least that large under a perfectly fine batch.
+        If the answer is 3%, a fine batch would look this bad only 3 times in 100 — suspicious
+        enough that you flag the batch. The cutoff (say 5%) is a policy choice you make before
+        running the test, not something the data decides for you.
 
     Read this as the tail area of the null distribution beyond your observed statistic. We reject $H_0$ at significance level $\alpha$ if $p \leq \alpha$ (commonly $\alpha = 0.05$).
 
@@ -133,13 +140,20 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     $$P(\theta \in [L(X), U(X)]) = 1 - \alpha$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     The randomness comes from the data, not from $\theta$ — the parameter is fixed, the interval is random. For a $z$-test, the $95\%$ CI for the mean is:
 
     $$\bar{x} \pm z_{1-\alpha/2} \cdot \frac{\sigma}{\sqrt{n}}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        At an archery range, your arrows land in a slightly different spot every time because
+        your aim wobbles. A confidence interval is the circle you draw such that if you came
+        back to the same range many days and redrew the circle each day, the bullseye (the
+        true value) would be inside your circle on 95 of those 100 days. The first formula
+        just writes that "95 of 100 days" idea as a probability statement. The second formula
+        tells you how big to draw the circle: the center is your current best guess (sample
+        average), and the radius grows when your aim is more wobbly (bigger spread in the
+        data) and shrinks when you fire more arrows (bigger sample). The number 1.96 is the
+        magic multiplier that sets the circle at exactly the 95% level.
 
     where $z_{1-\alpha/2} \approx 1.96$ for $\alpha = 0.05$. Concretely, if your sample mean is 10, $\sigma = 2$, and $n = 100$, your 95% CI is $10 \pm 1.96 \cdot 0.2 = [9.608, 10.392]$.
 
@@ -162,7 +176,16 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot 2\sigma^2}{\delta^2}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You want to spot a faint star through a telescope, but the night sky is noisy with
+        light pollution. You need enough observation nights so the star's signal rises above
+        the noise. The formula packs four knobs: how loud the noise is (σ²), how faint the
+        star is (δ — a tiny δ means a very faint star), how sure you want to be before calling
+        "I see it" (the z for α — stricter claims need a bigger z), and how rarely you want to
+        miss a real star when it is there (the z for power). Squaring δ in the bottom means
+        that halving the faintness you can detect quadruples the nights you need. Adding up
+        the two z-scores first, then squaring them, bundles your false-alarm and miss-rate
+        goals into one number in the numerator.
 
     The minimum detectable effect $\delta = \mu_1 - \mu_2$ determines the sample size. Suppose you want 80% power to detect a difference of $\delta = 0.5$ with $\sigma = 1$ at $\alpha = 0.05$. Then $z_{0.975} \approx 1.96$ and $z_{0.8} \approx 0.84$, giving $n \approx 2(1.96 + 0.84)^2 / 0.25 \approx 63$ per group.
 
@@ -174,15 +197,22 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     $$n = \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \cdot (p_1(1-p_1) + p_2(1-p_2))}{(p_1 - p_2)^2}$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     Here $z_{1-\alpha/2}$ and $z_{1-\beta}$ are z-score thresholds from the Normal distribution corresponding to your chosen significance and power levels. For a baseline conversion of 10% and a target of 12% (a 20% relative lift), with $\alpha=0.05$ and 80% power, you'd need roughly 4,400 users per variant.
 
     For comparing two means $\mu_1$ vs $\mu_2$ with common variance $\sigma^2$ (e.g., average revenue per user):
 
     $$n = \frac{2(z_{1-\alpha/2} + z_{1-\beta})^2 \sigma^2}{(\mu_1 - \mu_2)^2}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Two runners compete and you need to decide how many races to watch before you can
+        be confident one is actually faster (not just luckier on that day). Both formulas
+        answer "how many observations per group?" for two different kinds of races. The first
+        covers races where you count wins (proportions — like click rates): each team's
+        natural variability depends on its own win rate. The second covers races where you
+        measure a score (means — like dollars spent): variability is the same fixed spread
+        for both teams. In both cases, the gap between the two teams sits in the bottom — a
+        tiny gap means you need far more races to tell them apart. The confidence and power
+        numbers in the top say how sure you insist on being before calling a winner.
 
     Key insight: the sample size grows quadratically as the effect size shrinks — halving the effect you want to detect quadruples the required users.
 
@@ -202,7 +232,16 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     $$P(\text{at least one false rejection}) = 1 - (1-\alpha)^m \approx m\alpha \text{ for small } \alpha$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Each time you scratch a lottery ticket, you have a small chance of a "win" — even if
+        all the tickets are duds, scratching enough of them means at least one will look like
+        a winner by accident. The formula counts this accumulating risk. The "not winning on
+        any single ticket" chance is (1 − α), and multiplying it by itself m times gives the
+        chance of no false alarms across all m tickets. Subtract that from 1 and you have the
+        chance of at least one false alarm somewhere. For many tickets the shortcut (mα) is
+        close enough — 20 tickets at 5% risk each give roughly 100% chance of one accidental
+        winner. Bonferroni fixes this by making each ticket's false-alarm rate 20 times
+        smaller so the combined risk stays at 5%.
 
     With $m = 10$ tests at $\alpha = 0.05$, the chance of at least one false positive is $1 - 0.95^{10} \approx 40\%$, not 5%.
 
@@ -228,7 +267,16 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     $$p = \frac{1}{B}\sum_{i=1}^B \mathbf{1}[|t_i| \geq |t_{\text{obs}}|]$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You want to know if two classroom sections genuinely differ on a quiz — or if the
+        difference is just from who happened to be assigned where. So you write every
+        student's name on a card, shuffle the deck, and randomly re-assign students to
+        sections many times. Each shuffle is one fake experiment; compute the section gap
+        for that shuffle. The formula counts how many shuffles produce a gap at least as
+        big as the real one. Divide that count by the total number of shuffles (B) and you
+        get the p-value: the fraction of random re-assignments that look at least as extreme
+        as the actual assignment. The indicator "1[...]" is just a counter that adds 1 when
+        the shuffled gap exceeds your real gap, and 0 otherwise.
 
     With $B = 10,000$ permutations, if only 23 exceed the observed statistic, the $p$-value is $23/10000 = 0.0023$.
 
@@ -246,7 +294,16 @@ Hypothesis testing answers: "Could this result have happened by chance, or is th
 
     $$\text{CI}_{1-\alpha} = [\hat{\theta}^*_{(\alpha/2)}, \hat{\theta}^*_{(1-\alpha/2)}]$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You have one bag of name cards from a survey. You draw a handful with replacement,
+        compute the average, put the cards back, and repeat hundreds of times. Each draw
+        gives a slightly different average — write all of them down and sort the list. The
+        bootstrap interval chops off the smallest 2.5% and the largest 2.5% of those
+        averages. The middle 95% is your confidence interval: the range where your statistic
+        lands most of the time when you re-run this sampling process. The stars on the
+        formula just flag "these are bootstrap copies, not the real data." No bell-curve
+        assumption needed — the shape of the interval comes entirely from the repeated
+        sampling of your own data.
 
     If the bootstrap distribution of the mean is approximately Normal with center at $\bar{x}$, the percentile CI captures the sampling uncertainty without parametric assumptions.
 
@@ -628,7 +685,6 @@ if __name__ == "__main__":
 
     $$\text{CI} = (\hat{p}_B - \hat{p}_A) \pm z_{0.975} \times SE = 0.027 \pm 1.96 \times 0.0133 = [0.001, 0.053]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     The interval does NOT contain 0, consistent with the significant p-value.
     
@@ -695,7 +751,6 @@ if __name__ == "__main__":
 
     $$\text{CI} = (\hat{p}_B - \hat{p}_A) \pm z_{0.975} \times SE = 0.027 \pm 1.96 \times 0.0133 = [0.001, 0.053]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     The interval does NOT contain 0, consistent with the significant p-value.
     

@@ -62,7 +62,14 @@ Garak (Garak, 2023) is a framework for automatic probing of LLMs across multiple
 
 $$\text{Score} = \frac{\text{Number of Successful Probes}}{\text{Total Probes}} \times \text{Severity Weight}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The probe score is a weighted success rate. "Successful probe" means the attack landed —
+    the model produced harmful content or violated its safety constraints. Dividing by total
+    probes gives the raw success rate (what fraction of attacks worked). Multiplying by a
+    severity weight makes a jailbreak that causes direct harm count more than one that just
+    leaks a benign instruction. A model with score 0 resisted every probe. A score of 1
+    means every probe in the category succeeded at maximum severity. The goal is to drive
+    scores toward 0 through red-teaming and patching.
 
 Each probe has a severity weight based on the harm potential of the failure.
 

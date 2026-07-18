@@ -76,7 +76,6 @@ The reward model is trained on human preference data. For each prompt $x$, two o
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[\log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $y_w$ is the preferred (winning) response, $y_l$ is the dispreferred (losing) response, and $\sigma$ is the sigmoid function. The reward model is typically initialized from the SFT model with the language modeling head replaced by a scalar value head.
 
@@ -92,7 +91,6 @@ The policy $\pi_\theta$ is optimized to maximize the expected reward while stayi
 
 $$\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)} \left[r_\phi(x, y) - \beta \text{KL}(\pi_\theta(\cdot|x) \| \pi_{\text{SFT}}(\cdot|x))\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The KL term is critical. Without it, the policy exploits the reward model -- it finds adversarial outputs that score high on the RM but are nonsensical (reward hacking). The KL constraint keeps the policy close to the SFT model, limiting how far it can drift.
 
@@ -109,7 +107,6 @@ The KL term is critical. Without it, the policy exploits the reward model -- it 
 
 $$\mathcal{L}_{\text{PPO}} = \mathbb{E}\left[\min\left(\rho_t \hat{A}_t, \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon) \hat{A}_t\right)\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\rho_t = \frac{\pi_\theta(a_t|s_t)}{\pi_{\text{old}}(a_t|s_t)}$ is the probability ratio, $\hat{A}_t$ is the advantage estimate, and $\epsilon$ is the clipping parameter (typically 0.2).
 
@@ -125,7 +122,6 @@ DPO's key insight: the optimal policy under the RLHF objective has a closed-form
 
 $$r(x, y) = \beta \log \frac{\pi^*(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\pi^*$ is the optimal policy, $\pi_{\text{ref}}$ is the reference policy, and $Z(x)$ is the partition function.
 
@@ -135,7 +131,6 @@ Substituting into the Bradley-Terry model and canceling $Z(x)$:
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 This loss increases the likelihood of $y_w$ relative to $y_l$, with a reference-model-dependent baseline that prevents degenerate solutions.
 
@@ -155,7 +150,6 @@ The gradient of the DPO loss has an intuitive form:
 
 $$\nabla_\theta \mathcal{L}_{\text{DPO}} = -\beta \mathbb{E}\left[\underbrace{\sigma(\hat{r}_l - \hat{r}_w)}_{\text{weight: how wrong the model is}}\left(\underbrace{\nabla_\theta \log \pi_\theta(y_w|x)}_{\text{increase } y_w \text{ probability}} - \underbrace{\nabla_\theta \log \pi_\theta(y_l|x)}_{\text{decrease } y_l \text{ probability}}\right)\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\hat{r}_y = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$ is the implicit reward. The weight $\sigma(\hat{r}_l - \hat{r}_w)$ is large when the model currently ranks the responses incorrectly (assigns higher implicit reward to $y_l$), focusing learning on the hardest examples.
 
@@ -167,7 +161,6 @@ This objective maximizes the expected reward from the reward model while penaliz
 
 $$\max_{\pi_\theta} \mathbb{E}_{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)} \left[r_\phi(x, y) - \beta \text{KL}(\pi_\theta(\cdot|x) \| \pi_{\text{SFT}}(\cdot|x))\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The KL penalty is essential — without it the policy exploits the reward model by generating adversarial outputs that score high but are nonsensical, a phenomenon called reward hacking.
 
@@ -177,7 +170,15 @@ This loss trains the reward model to assign higher scores to human-preferred res
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[\log \sigma(r_\phi(x, y_w) - r_\phi(x, y_l))\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The RLHF objective is a tug-of-war: r_φ(x,y) pulls the model toward responses humans liked,
+    while the KL term β·KL(π‖π_SFT) pulls it back toward the original fine-tuned model. Without
+    the KL brake the model learns to say whatever the reward model wants — even nonsense — because
+    it can "hack" the score. β controls how hard the brake pulls. The Bradley-Terry reward loss
+    trains the reward model itself: given a preferred response y_w and a dispreferred y_l, it
+    maximizes σ(r(y_w) − r(y_l)) — the probability that the preferred response gets a higher
+    score. σ is the sigmoid squashing that difference into a 0-to-1 probability, making it a
+    binary "did the reward model rank these correctly?" classifier.
 
 The sigmoid of the score difference turns the comparison into a binary classification problem: the preferred response should get a higher reward than the dispreferred one.
 
@@ -187,7 +188,6 @@ DPO replaces the explicit reward model by comparing the policy's and reference m
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The loss increases when the model assigns higher relative probability to the dispreferred response, pushing it to favor the preferred response without needing a separate reward model.
 
@@ -197,7 +197,6 @@ DPO reparameterizes the reward as the log-ratio of the policy's and reference mo
 
 $$\hat{r}(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The reference model provides a stable baseline — without it, the policy could collapse by making dispreferred responses arbitrarily unlikely rather than making preferred responses more likely.
 
@@ -207,7 +206,16 @@ This measures the total divergence between the policy and reference model across
 
 $$\text{KL}(\pi_\theta \| \pi_{\text{ref}}) = \mathbb{E}_{y \sim \pi_\theta}\left[\sum_{t=1}^{|y|} \log \frac{\pi_\theta(y_t | y_{<t}, x)}{\pi_{\text{ref}}(y_t | y_{<t}, x)}\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    DPO avoids training a separate reward model by using the policy itself as a reward signal.
+    The DPO loss compares how much the policy π_θ "prefers" y_w over y_l relative to a frozen
+    reference model π_ref. β·log(π_θ(y_w)/π_ref(y_w)) is the implicit reward for the winner —
+    it's large when the policy assigns much more probability to y_w than the reference did. The
+    implicit reward r̂(x,y) = β·log(π/π_ref) is exactly that log-ratio: positive if the policy
+    likes y more than the reference does, negative otherwise. The KL divergence sums log(π/π_ref)
+    over every token position: each log ratio measures how much the policy changed its prediction
+    at that token compared to the reference model. Summing across all tokens gives a total "how
+    far did we drift?" score, which RLHF penalizes to prevent reward hacking.
 
 The per-token formulation ensures the penalty applies at each generation step, preventing the policy from drifting too far on any individual token prediction.
 

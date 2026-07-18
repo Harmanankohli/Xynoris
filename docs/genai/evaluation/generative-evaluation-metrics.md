@@ -48,7 +48,6 @@ FID computes the 2-Wasserstein distance between multivariate Gaussians fitted to
 
 $$ \text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left( \boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2\left( \boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g \right)^{1/2} \right) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -78,7 +77,6 @@ IS uses only generated images (no reference data):
 
 $$ \text{IS} = \exp\left( \mathbb{E}_{x \sim p_g} \left[ \text{KL}\left( p(y \mid x) \;\|\; p(y) \right) \right] \right) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $p(y \mid x)$ is the Inception-v3 class prediction for image $x$, and $p(y) = \mathbb{E}_{x \sim p_g}[p(y \mid x)]$ is the marginal class distribution over the generated set.
 
@@ -101,7 +99,14 @@ CLIP Score measures the cosine similarity between image and text embeddings from
 
 $$ \text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \frac{\mathbf{e}_{\text{img}}^{(i)} \cdot \mathbf{e}_{\text{text}}^{(i)}}{\|\mathbf{e}_{\text{img}}^{(i)}\| \;\| \mathbf{e}_{\text{text}}^{(i)}\|} $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    CLIP was trained to match images and their captions — images and texts of the same subject
+    land near each other in embedding space. CLIP Score measures this alignment: encode each
+    generated image and its prompt, compute cosine similarity (dot product normalized by magnitudes),
+    and average across N pairs. A score near 1 means "the image is exactly what the prompt describes."
+    A low score means the image and prompt ended up in different parts of embedding space — the
+    model ignored part of the prompt, or hallucinated something unrelated. Typical scores cluster
+    between 0.25 and 0.35 for standard text-to-image models.
 
 Read this as: for each prompt-image pair, compute how aligned the CLIP representations are. Higher means the image better matches the prompt. Typical scores: 0.25–0.35 for well-aligned images in ViT-B/32.
 
@@ -116,7 +121,14 @@ LPIPS measures the perceptual distance between a reference image and a generated
 
 $$ d(x, x_0) = \sum_l \frac{1}{H_l W_l} \sum_{h,w} \| w_l \odot (\hat{y}_{hw}^l - \hat{y}_{0, hw}^l) \|_2^2 $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    LPIPS measures how different two images look to the brain (not the pixel counter). It extracts
+    feature maps from multiple layers l of a pretrained network (AlexNet/VGG) for both the generated
+    image ŷ^l and the reference ŷ₀^l. At each spatial position (h,w), it computes the squared
+    difference between the two normalized feature vectors, weighted by channel-wise importance
+    weights w_l, then averages spatially. Summing across layers gives a perceptual distance: small
+    d means the images look similar to the network (and thus to humans), even if the pixel values
+    differ. Higher LPIPS = more perceptually different.
 
 | Symbol | Meaning |
 |--------|---------|

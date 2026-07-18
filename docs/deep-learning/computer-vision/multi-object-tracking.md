@@ -31,25 +31,34 @@ The Kalman filter predicts the current state from the previous state, then corre
 
 $$\hat{x}_{t|t-1} = F \cdot \hat{x}_{t-1|t-1}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$P_{t|t-1} = F \cdot P_{t-1|t-1} \cdot F^T + Q$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Kalman filter tracks objects in two phases. Prediction (before seeing the new frame):
+    apply the motion model F (e.g., constant velocity: position + velocity × time) to get the
+    expected new position x̂. The covariance P grows because time has passed and uncertainty
+    increases: F·P·F^T propagates old uncertainty through the motion model, and Q adds process
+    noise (the object might have accelerated or turned). Think of it as: "I know where you were
+    a moment ago, and I know how things typically move — here's my best guess where you are now,
+    plus how uncertain I am about it."
 
 **Update step:**
 
 $$K_t = P_{t|t-1} \cdot H^T \cdot (H \cdot P_{t|t-1} \cdot H^T + R)^{-1}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$\hat{x}_{t|t} = \hat{x}_{t|t-1} + K_t \cdot (z_t - H \cdot \hat{x}_{t|t-1})$$
-
-<!-- eli5-skip: explained in prose above -->
 
 $$P_{t|t} = (I - K_t \cdot H) \cdot P_{t|t-1}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Update (after seeing the new detection): K_t is the Kalman gain — how much to trust the
+    new measurement versus the prediction. If prediction covariance P is large (uncertain) and
+    measurement noise R is small (good detector), K_t is large: trust the detection heavily.
+    If P is small (confident prediction) and R is large (noisy detector), K_t is small: trust
+    the prediction more. The state update x̂_{t|t} moves the prediction toward the detection
+    by K_t × (measurement − predicted measurement). The covariance update (I − K_t·H)·P shrinks
+    P because the new measurement reduced uncertainty. Kalman filters are the classic algorithm
+    behind SORT and DeepSORT for tracking bounding boxes frame-to-frame.
 
 Read this as: predict where the object should be based on a constant-velocity model ($F$). The prediction has uncertainty ($P$). When a new detection arrives as measurement $z_t$, compute the optimal blending factor $K_t$ (Kalman gain) between prediction and measurement. More certain prediction → trust prediction more; more certain measurement → trust measurement more.
 
@@ -75,7 +84,14 @@ Given a cost matrix $C$ of size $N_{\text{tracks}} \times N_{\text{detections}}$
 
 $$\min_{\pi} \sum_{i=1}^{N_{\text{tracks}}} C[i, \pi(i)]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    You have N tracks (people you're already following) and M detections (people the detector
+    found in the new frame). You need to pair each track to at most one detection — a one-to-one
+    match. The cost matrix C[i,j] = 1 − IoU tells you how expensive it is to pair track i with
+    detection j (0 = perfect overlap, 1 = no overlap). The Hungarian algorithm finds the
+    assignment π that minimizes total cost — like assigning workers to jobs so the total
+    commute time is smallest. It runs in O(n³) time, which for ~100 tracks per frame is
+    effectively instant on modern hardware.
 
 where $\pi$ is a one-to-one assignment function. The Hungarian algorithm solves this in $O(n^3)$ time, but with at most a few hundred tracks/detections per frame, this is effectively real-time.
 

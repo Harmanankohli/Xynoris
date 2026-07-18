@@ -48,8 +48,6 @@ CTC solves the alignment problem by allowing the model to output a label at ever
 
 $$P(y \mid x) = \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid x)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Read this as: sum over all possible alignment paths $\pi$ that collapse to the target sequence $y$, where each path's probability is the product of timestep-wise label probabilities. The CTC loss is the negative log of this sum.
 
 | Symbol | Meaning |
@@ -69,7 +67,15 @@ Read this as: sum over all possible alignment paths $\pi$ that collapse to the t
 
 $$\mathcal{L}_{\text{CTC}} = -\log \sum_{\pi \in \mathcal{B}^{-1}(y)} \prod_{t=1}^{T} P(\pi_t \mid x)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Suppose you say "cat" and the audio has 10 frames. How many ways can the letters c-a-t
+    be spread across 10 frames with optional blanks between them? Many: c-c-a-a-t-t, c-a-t-
+    t-t-t, etc. Each frame independently predicts a label, and CTC sums the probability of
+    all the valid alignments that collapse to "cat" when you remove blanks and repeats. The
+    probability of each alignment is the product of per-frame predictions. The loss is the
+    negative log of that sum — training pushes the network to assign high probability to at
+    least one valid alignment. The clever part: you never need to specify which alignment is
+    "correct." CTC lets the network figure out the best timing automatically.
 
 In plain terms, for each possible alignment, multiply the probabilities at each timestep, then sum all alignments, then take the negative log. This is computed efficiently via dynamic programming (forward-backward algorithm) — enumerating all paths is exponential.
 
@@ -85,7 +91,15 @@ Whisper uses a Transformer encoder-decoder trained with autoregressive decoding 
 
 $$\mathcal{L}_{\text{Whisper}} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, x_{\text{audio}})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Whisper uses teacher-forced sequence-to-sequence training — the same loss as a language
+    model, but conditioned on audio. At each step t, the model receives all previous correct
+    tokens y_{<t} AND the encoded audio, and must predict the next token y_t. The loss is
+    the average negative log-probability of predicting each correct token. Unlike CTC, there
+    are no blank tokens and no alignment ambiguity — Whisper is trained with ground-truth
+    word-level timestamps, so it knows exactly when each word was spoken. The special tokens
+    (<|en|>, <|transcribe|>, etc.) are just extra tokens prepended to the sequence, letting
+    one model handle dozens of tasks and languages within the same training loss.
 
 Operationally, predict each token given all previous tokens and the full audio context. Special tokens (`<|en|>`, `<|transcribe|>`, `<|0.00|>`) condition the model on task, language, and timestamps — one model handles transcription, translation, language ID, and timestamp prediction.
 
@@ -107,7 +121,15 @@ RNN-T adds a **prediction network** (a small LSTM that predicts the next label f
 
 $$P(y \mid x) = \text{softmax}(\text{joint}(h_t^{\text{enc}}, h_{u}^{\text{pred}}))$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    RNN-T runs two networks in parallel: an encoder that reads audio frames (h_t^enc — "what
+    I'm hearing right now") and a prediction network that reads previously emitted tokens
+    (h_u^pred — "what I've said so far"). A joint network merges them and predicts the next
+    action: emit a real token (advance both the audio and transcript position) or emit a blank
+    (advance only the audio, "still processing this frame"). Unlike CTC, the prediction network
+    gives RNN-T a language model component — it conditions future predictions on what's already
+    been recognized, making it much better at getting rare words right because their context
+    constrains the prediction. RNN-T is the dominant model for on-device streaming ASR.
 
 What this means in practice: at each timestep, the encoder output $h_t^{\text{enc}}$ (what was heard) is combined with the prediction network output $h_u^{\text{pred}}$ (what was said so far). The joint network decides: output a label or a blank and move to the next timestep? Output nothing or stay on the same timestep?
 

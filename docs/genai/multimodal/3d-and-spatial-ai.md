@@ -43,7 +43,6 @@ NeRF [Mildenhall et al., 2020] represents a scene as a neural network F_Θ that 
 
 $$F_\Theta: (\mathbf{x}, \mathbf{d}) \to (\sigma, \mathbf{c})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: at every point in space, and from every direction you look, the network predicts how much matter is there (density) and what color it appears from that direction. The density depends only on position; the color depends on both position and viewing direction (to capture effects like specular highlights).
 
@@ -51,7 +50,6 @@ To render a pixel for a camera ray r(t) = o + td, NeRF approximates the volume r
 
 $$C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \cdot \sigma(\mathbf{r}(t)) \cdot \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where the transmittance T(t) = exp(-∫ σ ds) is the fraction of light that reaches the camera without being blocked. The integral accumulates color and opacity along the ray, weighted by how much light survives to each point.
 
@@ -96,7 +94,6 @@ The trade-off: 3DGS has higher memory (millions of Gaussians at ~50 bytes each) 
 
 $$\nabla_\Theta \mathcal{L}_{\text{SDS}} = \mathbb{E}_{t, \epsilon} \left[ w(t) \cdot (\hat{\epsilon}_\phi(x_t; y, t) - \epsilon) \cdot \frac{\partial x}{\partial \Theta} \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where x is the rendered image, Θ are the 3D parameters, ε̂_φ is the denoising U-Net, and y is the text prompt. The term (ε̂ - ε) is the "score" signal that pushes the rendered image toward the text-conditioned distribution.
 

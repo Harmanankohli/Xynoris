@@ -44,13 +44,11 @@ In single-agent RL, the environment is stationary — $P(s' \mid s, a)$ doesn't 
 
 $$P(s' \mid s, a_1, a_2, \ldots, a_N)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Since other agents' policies $\pi_j$ change during training, the effective transition from agent $i$'s perspective is:
 
 $$P_i(s' \mid s, a_i) = \sum_{a_{-i}} P(s' \mid s, a_i, a_{-i}) \, \prod_{j \ne i} \pi_j(a_j \mid s)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This is non-stationary — $\pi_j$ changes, so $P_i$ changes. Standard RL algorithms assume a stationary environment and can diverge in MARL settings.
 
@@ -74,13 +72,18 @@ CTDE is the dominant paradigm in MARL. During training, a centralized critic has
 
 $$Q_i^\mu(s, a_1, \ldots, a_N) = \mathbb{E}\left[ R_i + \gamma Q_i^{\mu'}(s', a_1', \ldots, a_N') \bigg|_{a_j' = \mu_j'(o_j')} \right]$$
 
-<!-- eli5-skip: explained in prose above -->
-
 **Execution actor for agent $i$:**
 
 $$a_i = \mu_i(o_i)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of training a soccer team vs. playing a match. During training (centralized critic),
+    the coach can watch ALL players at once — knowing where every player is and what everyone
+    does — and score the whole team's strategy Q_i(s, a₁,...,aN). This richer information
+    makes learning much more stable. During the actual match (decentralized actor), each player
+    only sees what's in front of them and plays independently: a_i = μ_i(o_i). CTDE lets you
+    train with full information but deploy with only local information — the learned policies
+    internalize the coordination that the centralized critic guided during training.
 
 where $\mu_i$ is the deterministic policy of agent $i$, $o_i$ is its local observation, and $s$ is the full state (available only during training).
 
@@ -96,17 +99,20 @@ The MADDPG critic update:
 
 $$\mathcal{L}(\phi_i) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \left[ \left( Q_i^{\phi_i}(s, a_1, \ldots, a_N) - y_i \right)^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$y_i = r_i + \gamma \, Q_i^{\phi_i'}\left(s', \mu_1'(o_1'), \ldots, \mu_N'(o_N') \right)$$
-
-<!-- eli5-skip: explained in prose above -->
 
 The actor update uses the deterministic policy gradient:
 
 $$\nabla_{\theta_i} J(\mu_i) = \mathbb{E}_{s \sim \mathcal{D}} \left[ \nabla_{\theta_i} \mu_i(o_i) \, \nabla_{a_i} Q_i^{\phi_i}(s, a_1, \ldots, a_N) \bigg|_{a_i = \mu_i(o_i)} \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    MADDPG extends the standard actor-critic recipe to multi-agent settings. The critic for
+    agent i takes EVERYONE's actions as input — so it can learn "my reward depends on what
+    you do too." The loss ℒ(φ_i) trains the critic to predict agent i's reward accurately
+    (MSE between predicted Q and the TD target y_i). The target y_i uses a frozen copy of
+    all agents' target policies to stabilize training. The actor gradient pushes agent i's
+    policy toward actions that its own critic scores higher — the critic's joint view
+    guides the actor's local decision-making.
 
 | Symbol | Meaning |
 |---|---|
@@ -130,7 +136,13 @@ For cooperative settings with a shared global reward, VDN decomposes the global 
 
 $$Q_{\text{tot}}(s, a_1, \ldots, a_N) = \sum_{i=1}^N Q_i(o_i, a_i)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    VDN says: the team's total value is just the sum of each player's individual value. Each
+    player i has a Q_i(o_i, a_i) — how good is my action given what I can see? Add them all
+    up to get Q_tot. This means each player can make independent greedy decisions (argmax own
+    Q_i) and it's guaranteed to also maximize the team total — a huge simplification for
+    decentralized execution. The downside: it can't capture synergies where "two players doing
+    X together is worth more than their individual X's suggest."
 
 #### QMIX
 
@@ -138,7 +150,13 @@ QMIX relaxes VDN's additive assumption by learning a monotonic mixing network:
 
 $$Q_{\text{tot}}(s, a) = f(Q_1(o_1, a_1), \ldots, Q_N(o_N, a_N); s)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    QMIX improves on VDN by mixing individual Q-values nonlinearly instead of just summing.
+    The mixing network f takes all Q_i's and the global state s, and combines them with
+    nonnegative weights. Nonnegative weights ensure monotonicity: if agent i's individual Q
+    goes up (holding others constant), the total Q also goes up. This guarantee means each
+    agent can still do greedy local decisions and be consistent with joint-team-optimal
+    behavior. But the nonlinear mix lets QMIX capture richer team synergies than VDN's sum.
 
 where $f$ is a neural network with nonnegative weights (ensuring monotonicity: $\frac{\partial Q_{\text{tot}}}{\partial Q_i} \ge 0$), allowing more expressive value decompositions.
 
@@ -148,15 +166,18 @@ Agents can improve coordination by communicating. The **commNet** architecture a
 
 $$h_i^{(0)} = f_{\text{enc}}(o_i)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$h_i^{(1)} = f_{\text{comm}}\left(h_i^{(0)}, \frac{1}{N} \sum_j h_j^{(0)}\right)$$
-
-<!-- eli5-skip: explained in prose above -->
 
 $$a_i = f_{\text{dec}}(h_i^{(1)})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    CommNet lets agents talk to each other — differentiably. Each agent i first reads its own
+    observation and encodes it into a hidden state h_i^(0) (step 1). Then every agent
+    broadcasts their hidden state and listens to the average of all others' broadcasts (step 2):
+    the communication round mixes in the crowd's signal. Finally, each agent decodes the
+    post-communication hidden state into an action (step 3). Because everything is
+    differentiable, gradients flow through the communication channel — the encoder, message
+    passing, and decoder all train together end-to-end.
 
 The communication channel can be differentiable (trained end-to-end) or discrete (requiring reinforcement learning to learn the communication policy).
 
@@ -166,7 +187,13 @@ In competitive and mixed settings, agents benefit from modeling opponents. **LOL
 
 $$\nabla_{\theta_i} \approx \frac{\partial J_i}{\partial \theta_i} + \frac{\partial J_i}{\partial \theta_j} \frac{\partial \theta_j}{\partial \theta_i}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Normal policy gradient only asks: "how does my policy change affect my reward directly?"
+    LOLA adds a second term that asks: "how does my policy change affect my opponent's LEARNING
+    — and thereby affect my future reward?" The extra term ∂J_i/∂θ_j × ∂θ_j/∂θ_i is like
+    saying: "I can push you to learn a slightly different policy by changing my behavior, and
+    if that helps me, I'll lean into it." This is opponent-aware meta-learning — exploiting
+    the fact that opponents are also adapting.
 
 where the second term approximates how changing agent $i$'s policy influences agent $j$'s learning.
 

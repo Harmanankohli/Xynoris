@@ -30,7 +30,14 @@ Both the generator and discriminator receive the conditioning variable $c$:
 
 $$ \min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x \mid c)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z \mid c) \mid c))] $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A regular GAN plays a game between a forger (G) and a detective (D). A conditional GAN
+    adds a label to the game: both G and D receive the condition c (say, the digit "7" for
+    MNIST). The forger must now generate images that look like the specified digit, not just
+    any plausible image. The detective must check: "is this image (a) realistic AND (b) actually
+    a 7, not some other digit?" Without the condition, G could cheat by generating convincing
+    1s when asked for 7s — the condition forces genuine class adherence, giving you steerable
+    generation instead of uncontrolled random outputs.
 
 The discriminator now scores pairs $(x, c)$ — real images consistent with the condition, not just real images in general. The generator produces $G(z, c)$ mapping noise and condition to an output.
 
@@ -48,15 +55,19 @@ Pix2Pix uses a U-Net generator with skip connections and a PatchGAN discriminato
 
 $$ \mathcal{L}_{\text{Pix2Pix}} = \mathcal{L}_{\text{cGAN}}(G, D) + \lambda \; \mathcal{L}_{L1}(G) $$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$ \mathcal{L}_{\text{cGAN}}(G, D) = \mathbb{E}_{x, y}[\log D(x, y)] + \mathbb{E}_{x, z}[\log(1 - D(x, G(x, z)))] $$
-
-<!-- eli5-skip: explained in prose above -->
 
 $$ \mathcal{L}_{L1}(G) = \mathbb{E}_{x, y, z}\left[ \| y - G(x, z) \|_1 \right] $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Pix2Pix translates one type of image to another — say, a sketch to a photo. Two forces
+    pull on the generator simultaneously. The cGAN adversarial loss says: "fool the
+    discriminator into thinking your photo is real and matches the sketch." This pushes toward
+    sharp, realistic textures. The L1 loss says: "stay pixel-close to the ground-truth photo."
+    This prevents wild hallucinations. If you use L1 alone, the generator produces blurry
+    averages (it hedges across many plausible outputs). If you use adversarial alone, it
+    produces sharp but possibly wrong content. The combination — λ controls the tradeoff —
+    yields outputs that are both realistic and faithful to the input structure.
 
 The L1 loss encourages the generator to stay near the ground truth $y$ in pixel space. The adversarial loss encourages sharp, realistic outputs. Together they solve the blur-vs-sharp tradeoff — L1 alone produces blur because it averages over plausible outputs; the adversarial term picks one plausible sharp output.
 

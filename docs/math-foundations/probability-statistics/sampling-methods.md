@@ -52,13 +52,21 @@ In Bayesian inference, we often need expectations under the posterior $p(z \mid 
 
 $$\mathbb{E}_{p(z|x)}[f(z)] = \int f(z) p(z|x) \, dz$$
 
-<!-- eli5-skip: explained in prose above -->
-
 But the posterior's normalizing constant $p(x) = \int p(x|z)p(z) \, dz$ is typically intractable. Sampling methods approximate the integral:
 
 $$\mathbb{E}_{p(z|x)}[f(z)] \approx \frac{1}{N} \sum_{i=1}^N f(z_i), \quad z_i \sim p(z|x)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Suppose you want to know the average weight of apples in an orchard of 10,000 trees —
+    way too many to weigh every apple. Instead you pick 200 apples at random and average
+    them. The larger formula (the integral) is the exact answer you'd get if you could
+    weigh every apple in continuous space. The sampling approximation (the sum) is what
+    you actually compute: pick N apples from the distribution, apply your function f to
+    each, and average. The law of large numbers guarantees that as N grows, the
+    approximation converges to the true answer. The only catch is that you need to be
+    able to draw those random apples directly from the distribution p(z|x) — and in
+    Bayesian inference, that's often not possible. The three sampling methods (rejection,
+    importance, MCMC) are three different workarounds for that constraint.
 
 The challenge: we can evaluate $p(z|x)$ up to a constant (we can compute unnormalized density $\tilde{p}(z) = p(x|z)p(z)$) but cannot sample from it directly. All three methods leverage the unnormalized density.
 
@@ -89,8 +97,6 @@ Instead of rejecting samples, keep everything but assign weights:
 
 $$\mathbb{E}_p[f(z)] \approx \frac{1}{N} \sum_{i=1}^N w_i f(z_i), \quad w_i = \frac{\tilde{p}(z_i)}{q(z_i)}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $z_i \sim q(z)$. Normalize weights for stability: $\tilde{w}_i = w_i / \sum w_j$.
 
 If $q(z)$ is close to $p(z)$, all weights are similar and the estimator is efficient. If $q$ is far from $p$, some weights dominate — effective sample size $N_{\text{eff}} = (\sum w_i)^2 / \sum w_i^2$ drops.
@@ -112,7 +118,17 @@ When $\tilde{p}$ is known only up to a normalizing constant:
 
 $$\mathbb{E}_p[f(z)] \approx \frac{\sum_{i=1}^N w_i f(z_i)}{\sum_{i=1}^N w_i}, \quad w_i = \frac{\tilde{p}(z_i)}{q(z_i)}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Standard importance sampling needs to know the normalizing constant of p(z) so
+    it can compute exact weights. Self-normalized IS sidesteps this: just divide the
+    weighted function values by the total of all the weights. Think of it as a customer
+    satisfaction poll where you don't know how many people visited the restaurant — you
+    don't need to. You ask 50 randomly intercepted diners, weight each review by how
+    typical that diner is of your target customer, sum the weighted scores, and divide
+    by the total weight. The denominator automatically scales everything correctly. This
+    is slightly biased (the ratio of two estimates isn't the same as the estimate of a
+    ratio) but the bias shrinks to zero as N grows, and it works even when you can only
+    evaluate an unnormalized version of your target distribution.
 
 This is biased for finite $N$ (ratio of expectations ≠ expectation of ratio) but consistent as $N \to \infty$. Most practical Bayesian applications use this form.
 
@@ -127,8 +143,6 @@ MCMC builds a Markov chain whose stationary distribution is the target $p(z)$. A
 3. Compute acceptance probability:
 
 $$A = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tilde{p}(z^{(t)}) q(z^* \mid z^{(t)})}\right)$$
-
-<!-- eli5-skip: explained in prose above -->
 
 4. Accept $z^*$ with probability $A$, otherwise stay at $z^{(t)}$.
 
@@ -154,13 +168,22 @@ HMC augments the parameter space with auxiliary momentum variables and simulates
 
 $$H(z, r) = -\log \tilde{p}(z) + \frac{1}{2} r^T M^{-1} r$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $r$ is momentum and $M$ is the mass matrix. Simulate gradient-informed trajectories using leapfrog integration:
 
 $$r \leftarrow r - \frac{\epsilon}{2} \nabla_z U(z), \quad z \leftarrow z + \epsilon M^{-1} r, \quad r \leftarrow r - \frac{\epsilon}{2} \nabla_z U(z)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of a blind explorer stumbling randomly, HMC gives the explorer a skateboard
+    and a hill map. The Hamiltonian H is the total energy: potential energy (how uphill
+    you are, which is low near high-probability regions) plus kinetic energy (how fast
+    the skateboard is going). The explorer starts by kicking the skateboard in a random
+    direction. Then leapfrog integration rolls them forward in small alternating steps
+    — half-kick the skateboard, slide forward, half-kick again. Because the kick
+    direction comes from the gradient of the hill, the skateboard naturally curves
+    toward high-probability valleys rather than stumbling blindly. At the end of the
+    trajectory, a standard accept/reject step corrects for any tiny numerical errors in
+    the simulation. Result: proposals land far away from the start with near-100%
+    acceptance, covering the distribution much faster than a random walk.
 
 HMC explores high-dimensional posteriors much more efficiently than RWM by using gradient information.
 
@@ -172,7 +195,18 @@ A special case of MH where each coordinate is updated from its conditional distr
 
 $$z_i^{(t+1)} \sim p(z_i \mid z_1^{(t+1)}, \dots, z_{i-1}^{(t+1)}, z_{i+1}^{(t)}, \dots, z_d^{(t)})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine five friends arranging themselves in a group photo. It's too hard to
+    coordinate everyone at once, so the photographer goes one person at a time: "Given
+    where everyone else is standing, where's the best spot for you?" Each person moves
+    to the ideal position given the current positions of all the others. Then the next
+    person goes. After cycling through everyone a few times, the group settles into a
+    natural arrangement. That's Gibbs sampling — update one variable at a time from its
+    conditional distribution while treating all others as fixed constants. The key
+    requirement is that each "where's the best spot for you?" question must be answerable
+    — the conditional distribution for each variable must be a known, sampleable form.
+    Because each step draws from the exact conditional, the acceptance probability is
+    always 1 — Gibbs never rejects.
 
 The acceptance probability is always 1 — Gibbs sampling never rejects. Requires tractable conditional distributions.
 
@@ -192,7 +226,17 @@ MCMC samples are autocorrelated, so the effective number of independent samples 
 
 $$N_{\text{eff}} = \frac{N}{1 + 2\sum_{k=1}^\infty \rho_k}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    If you poll 100 people but they're all from the same family and hold identical
+    opinions, you effectively have one independent data point, not 100. MCMC samples
+    have the same problem: each state is similar to the previous state, so nearby samples
+    aren't truly independent. The effective sample size formula counts how many
+    genuinely independent samples your chain is worth. The autocorrelation ρ_k measures
+    how similar a sample is to the one k steps earlier — high ρ means the chain moves
+    slowly and most samples are near-duplicates. The denominator gets large when
+    autocorrelation is high, shrinking N_eff well below N. A well-tuned MCMC chain
+    targets N_eff / N around 0.3 to 0.5. Running multiple parallel chains and checking
+    that they produce consistent N_eff values is a standard convergence check.
 
 where $\rho_k$ is the autocorrelation at lag $k$. A well-tuned chain has $N_{\text{eff}} / N \approx 0.3\text{--}0.5$.
 
@@ -202,15 +246,11 @@ where $\rho_k$ is the autocorrelation at lag $k$. A well-tuned chain has $N_{\te
 
 $$\mathbb{E}_p[f] \approx \frac{1}{N} \sum_{i=1}^N \frac{\tilde{p}(z_i)}{q(z_i)} f(z_i), \quad z_i \sim q(z)$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Each sample is reweighted by the density ratio. Works when $q(z) > 0$ wherever $\tilde{p}(z) > 0$.
 
 2. **Metropolis-Hastings Acceptance Probability** — ensures detailed balance:
 
 $$A(z^*, z^{(t)}) = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tilde{p}(z^{(t)}) q(z^* \mid z^{(t)})}\right)$$
-
-<!-- eli5-skip: explained in prose above -->
 
    If the proposal is symmetric ($q(z^* \mid z) = q(z \mid z^*)$), this simplifies to $\min(1, \tilde{p}(z^*)/\tilde{p}(z^{(t)}))$.
 
@@ -218,13 +258,9 @@ $$A(z^*, z^{(t)}) = \min\left(1, \frac{\tilde{p}(z^*) q(z^{(t)} \mid z^*)}{\tild
 
 $$N_{\text{eff}} = \frac{N}{1 + 2\sum_{k=1}^\infty \rho_k}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 4. **HMC Hamiltonian** — energy function that guides proposals:
 
 $$H(z, r) = -\log \tilde{p}(z) + \frac{1}{2} r^T M^{-1} r$$
-
-<!-- eli5-skip: explained in prose above -->
 
    The gradient of $-\log \tilde{p}(z)$ provides the force that moves the proposal toward high-probability regions.
 

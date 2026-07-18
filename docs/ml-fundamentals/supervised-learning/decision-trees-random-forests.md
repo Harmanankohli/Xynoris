@@ -42,7 +42,6 @@ At each node, the algorithm searches for the feature $j$ and threshold $t$ that 
 
 $$\text{Find } (j, t) \text{ that minimizes } \frac{m_{\text{left}}}{m} G_{\text{left}} + \frac{m_{\text{right}}}{m} G_{\text{right}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Impurity Measures (for classification):**
 
@@ -87,7 +86,6 @@ Random Forests build on decision trees with two key sources of randomness:
 
 $$\hat{y}_{\text{forest}} = \frac{1}{T} \sum_{t=1}^{T} \hat{y}_t$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The goal is to average many weak trees into one dependable answer. Imagine 100 librarians each building their own tree, but each sees only a random shuffled copy of the cards and a random subset of features to split on, so one fixates on age while another fixates on income. When you ask for a prediction, every librarian votes and you take the majority. That averaging over **T** trees is why **ŷ_forest** is steadier than any single tree — individual mistakes cancel out. The 'bagging' part means each librarian draws from the same pile with replacement, so some cards repeat and some are left out; those unseen 'out-of-bag' cards give you a free validation check.

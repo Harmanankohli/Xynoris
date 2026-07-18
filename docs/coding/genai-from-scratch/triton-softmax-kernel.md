@@ -80,7 +80,6 @@ Given a matrix $X$ with $M$ rows and $N$ columns, compute for each row $i$:
 
 $$Y_{ij} = \frac{e^{X_{ij} - m_i}}{\sum_{k=1}^{N} e^{X_{ik} - m_i}}, \quad m_i = \max_j X_{ij}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Subtracting $m_i$ before the exponential prevents numerical overflow (without it, large logits like $100$ would produce $e^{100}$, exceeding FP16's max value of 65504).
 
@@ -319,7 +318,8 @@ Triton processes each row in tiles (blocks of columns). The online trick compute
 
     $$S = QK^\top, \quad P = \text{softmax}(S), \quad O = PV$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Standard attention is three separate passes: compute scores S = QK^T (write to slow HBM), compute softmax on S (read S back, write P to HBM), multiply P by V (read P again). Each write-then-read wastes bandwidth. A fused kernel collapses all three into one: load tiles of Q, K, V into fast on-chip SRAM, compute S → softmax → O incrementally, discard intermediate values. The full N×N matrices S and P never exist in HBM — only the final O is written back once. Same math, 2-4× less memory traffic.
 
     A fused attention kernel loads tiles of Q, K, and V into SRAM, computes S → softmax → O in one pass without materializing the full $N \times N$ attention matrix in HBM.
 

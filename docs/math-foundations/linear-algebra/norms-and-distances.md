@@ -53,8 +53,6 @@ The **Lp norm** generalizes all common norms into a single formula:
 
 $$\|x\|_p = \left(\sum_{i=1}^n |x_i|^p\right)^{1/p}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Read this as: raise each component to power $p$, sum them, take the $p$-th root. Varying $p$ changes how large components are penalized.
 
 | Symbol | Meaning |
@@ -75,8 +73,6 @@ Read this as: raise each component to power $p$, sum them, take the $p$-th root.
 
 $$\|x\|_1 = \sum_{i=1}^n |x_i|$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Sum of absolute values. Robust to outliers (doesn't square them). Used in LASSO regression to drive feature weights to exactly zero — the L1 penalty has a "corner" at zero that encourages sparsity.
 
 **Mini-example:** $x = [2, -3, 1]$. L1 = $2 + 3 + 1 = 6$.
@@ -85,9 +81,17 @@ Sum of absolute values. Robust to outliers (doesn't square them). Used in LASSO 
 
 $$\|x\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 The standard Euclidean length. Squaring emphasizes large components — a component of 5 contributes 25× more than a component of 1. This makes L2 sensitive to outliers. Used in MSE loss and ridge regression.
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine judging how late you are for three back-to-back meetings. The L1 answer
+    is simple: add up all the minutes you were late, treating every minute the same.
+    The L2 answer squares each delay before adding, so one huge 10-minute miss counts
+    100 times more than ten 1-minute misses. Then it takes the square root to get
+    back to minutes. This makes L2 very sensitive to one big blunder, while L1 just
+    accumulates all the small annoyances equally. In machine learning, L1 loss is
+    less bothered by occasional extreme outliers, while L2 loss will try very hard
+    to fix any single large error.
 
 **Mini-example:** $x = [2, -3, 1]$. L2 = $\sqrt{4 + 9 + 1} = \sqrt{14} \approx 3.74$.
 
@@ -95,7 +99,16 @@ The standard Euclidean length. Squaring emphasizes large components — a compon
 
 $$\text{cosine distance}(x, y) = 1 - \frac{x \cdot y}{\|x\|_2 \|y\|_2}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Two recipes for chocolate cake — one makes 12 servings, the other makes 2 — but
+    they use the same ingredient ratios. Are they similar recipes? Cosine distance
+    would say yes, they are nearly identical. It divides the dot product by the
+    lengths of both vectors, which cancels out the overall scale and leaves only the
+    directional pattern. If the recipes point in the same direction (same ratios),
+    cosine similarity is close to 1 and cosine distance is close to 0. If they are
+    completely different (all flour vs. all sugar), cosine similarity is close to 0
+    and distance close to 1. This is why text embeddings use cosine — the same
+    meaning expressed in different lengths of text still points in the same direction.
 
 Measures the angle between vectors, ignoring magnitude entirely. Output ranges from 0 (same direction) to 2 (opposite direction). Dominates embedding-based retrieval because in high-dimensional spaces, magnitude often encodes confidence or frequency while direction encodes meaning.
 
@@ -139,15 +152,11 @@ The geometry difference: L1 contours are diamond-shaped (corners at axes → spa
 
 $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^n |x_i|^p\right)^{1/p}$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Raise each component to $p$, sum, take the $p$-th root. Larger $p$ puts more weight on the largest component.
 
 2. **Cosine Similarity** — directional agreement between vectors:
 
 $$\text{cosine sim}(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}{\|\mathbf{x}\|_2 \|\mathbf{y}\|_2}$$
-
-<!-- eli5-skip: explained in prose above -->
 
    The normalized dot product. Range $[-1, 1]$: 1 = same direction, 0 = orthogonal, -1 = opposite.
 
@@ -160,7 +169,17 @@ $$\text{cosine sim}(\mathbf{x}, \mathbf{y}) = \frac{\mathbf{x} \cdot \mathbf{y}}
 
 $$\mathcal{L}(\theta) = \frac{1}{n}\sum_{i=1}^n L(y_i, \hat{y}_i) + \lambda \|\theta\|_p$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Lp norm is a dial that controls how much one big number dominates the total.
+    Turn the dial to p=1 and every number counts equally — a model error of 10 is
+    ten times worse than an error of 1. Turn it to p=2 and big errors get squared —
+    the error of 10 is now 100 times worse than 1, so the model works hard to avoid
+    any single large mistake. Cosine similarity turns both vectors into unit length
+    first (divides by their norms), then measures how well their directions match —
+    ranging from 1 (parallel) to -1 (opposite). The regularized loss adds a norm
+    penalty to the prediction error: the model cannot make weights too large without
+    paying a price in the loss. L1 penalty zeroes out small, unhelpful weights
+    entirely; L2 penalty shrinks all weights proportionally but rarely zeroes them.
 
    The regularization term $\lambda \|\theta\|_p$ penalizes complexity. L1 gives sparsity; L2 gives shrinkage.
 

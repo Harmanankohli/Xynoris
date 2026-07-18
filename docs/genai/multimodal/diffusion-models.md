@@ -29,13 +29,11 @@ Starting from clean data $\mathbf{x}_0$, we add noise progressively. At each ste
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathcal{N}(\mathbf{x}_t; \sqrt{1 - \beta_t}\,\mathbf{x}_{t-1},\, \beta_t \mathbf{I})$$
 
-<!-- eli5-skip: notation restatement -->
 
 The noise schedule $\beta_t$ controls how much noise is added at each step. Using the reparameterization trick, we can jump directly to any timestep without simulating every step in between — the noisy image at step $t$ is just a fixed blend of the clean image and random noise:
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0,\, (1 - \bar{\alpha}_t)\mathbf{I})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The cumulative product $\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s$ where $\alpha_t = 1 - \beta_t$. As $T \to \infty$, $\mathbf{x}_T$ approaches isotropic Gaussian noise. This closed-form forward process lets us train without simulating every step.
 
@@ -48,7 +46,6 @@ The model learns to reverse each noisy step: given a noisy image $\mathbf{x}_t$,
 
 $$p_\theta(\mathbf{x}_{t-1} \mid \mathbf{x}_t) = \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t),\, \sigma_t^2 \mathbf{I})$$
 
-<!-- eli5-skip: notation restatement -->
 
 The model predicts the mean of the reverse distribution at each timestep.
 
@@ -58,7 +55,6 @@ Instead of predicting $\mathbf{x}_{t-1}$ directly, the model predicts the **nois
 
 $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This is equivalent to learning a weighted combination of all denoising terms.
 
@@ -122,7 +118,6 @@ During training, the model randomly drops the conditioning (text) with some prob
 
 $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset) + w \cdot (\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $w$ is the guidance scale. $w = 1$ is standard sampling; $w > 1$ (typically 7-12) amplifies the conditioning signal at the cost of diversity. $w < 1$ gives more diverse but less prompt-faithful images.
 
@@ -135,7 +130,6 @@ DDPM requires $T = 1000$ sequential steps. DDIM (Denoising Diffusion Implicit Mo
 
 $$\mathbf{x}_{t-1} = \sqrt{\bar{\alpha}_{t-1}} \underbrace{\left( \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}} \right)}_{\text{"predicted } \mathbf{x}_0\text{"}} + \sqrt{1 - \bar{\alpha}_{t-1} - \sigma_t^2}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) + \sigma_t \boldsymbol{\epsilon}_t$$
 
-<!-- eli5-skip: notation restatement -->
 
 Setting $\sigma_t = 0$ makes the process deterministic — the same noise always produces the same image. DDIM with 50 steps often matches DDPM with 1000 steps.
 
@@ -145,25 +139,37 @@ Setting $\sigma_t = 0$ makes the process deterministic — the same noise always
 
 $$\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\,\boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$$
 
-<!-- eli5-skip: notation restatement -->
-
 **DDPM loss**:
 
 $$\mathcal{L}_{\text{simple}} = \mathbb{E}_{t \sim \mathcal{U}[1,T],\, \boldsymbol{\epsilon} \sim \mathcal{N}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \|^2 \right]$$
-
-<!-- eli5-skip: notation restatement -->
 
 **Classifier-free guidance** ($w = 1$ is standard conditional; $w > 1$ amplifies conditioning):
 
 $$\hat{\boldsymbol{\epsilon}} = \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset) + w\,(\boldsymbol{\epsilon}_\theta(\mathbf{z}_t, c) - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, \emptyset))$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The three core diffusion equations work together. The forward process x_t = sqrt(ᾱ_t)·x_0 +
+    sqrt(1-ᾱ_t)·ε blends the original image x_0 with pure noise ε: at t=0 you have the clean image,
+    at t=T pure noise. ᾱ_t is a schedule that shrinks the image contribution and grows the noise
+    contribution as t increases. Training then teaches the network ε_θ to predict which noise was
+    added, minimizing ‖ε − ε_θ(x_t, t)‖² — a plain MSE between true and predicted noise. The CFG
+    formula steers generation: run the denoiser twice — once with the text prompt c, once without
+    (∅ = unconditioned), then amplify the difference by w. w=1 is normal; w=7 makes the output
+    much more tightly matched to the prompt at the cost of diversity.
 
 **Fréchet Inception Distance (FID)** — generation quality metric:
 
 $$\text{FID} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    FID measures how similar generated images are to real ones by comparing their distributions in
+    feature space rather than pixel space. Run both real and generated images through a pretrained
+    Inception network to get feature vectors. Compute the mean (μ) and covariance (Σ) of each set.
+    FID sums two gaps: the squared distance between the means (are the average features in the same
+    place?) and the trace term (are the shapes/spreads of the distributions similar?). Lower FID is
+    better — FID=0 means the generated distribution is identical to real. Human-quality generations
+    typically score FID<10; poor generators score FID>100. The Inception features capture perceptual
+    quality: sharpness, diversity, realism — not just pixel matching.
 
 FID compares the feature distributions of real and generated images using a pretrained Inception network.
 

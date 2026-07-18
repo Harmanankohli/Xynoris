@@ -52,19 +52,16 @@ Given data point $x_1$ (drawn from data distribution) and noise point $x_0$ (dra
 
 $$z_t = (1 - t) x_0 + t x_1, \quad t \in [0, 1]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The target velocity is the direction from noise to data:
 
 $$v = x_1 - x_0$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Train a neural network $v_\theta(z_t, t)$ to predict this velocity:
 
 $$\mathcal{L} = \mathbb{E}_{t, x_0, x_1}[\|v_\theta(z_t, t) - (x_1 - x_0)\|^2]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The model learns to point from noise toward real data along a straight line. Take a noise point **x_0** and a data point **x_1**, and any position on the line between them is **z_t**, a blend that is mostly noise when **t ≈ 0** and mostly data when **t ≈ 1**. The direction from noise to data is always the same constant **v = x_1 − x_0**. The network **v_θ(z_t, t)** is trained to predict that direction, and the loss is just mean-squared error — "did you guess the right arrow?" Because the path is straight, the model only has to learn one simple direction per pair, which is why flow matching trains faster than diffusion.
@@ -75,7 +72,6 @@ At generation time, start from pure noise $x_0 \sim \mathcal{N}(0, I)$ and solve
 
 $$dx = v_\theta(x, t) dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Using Euler's method with step size $\Delta t = 1 / N$:
 

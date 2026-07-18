@@ -46,8 +46,6 @@ Each token is routed to $k$ out of $n$ experts (typically $k = 1$ or $k = 2$):
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
 
 ### Router Design
@@ -56,7 +54,14 @@ where $g(x)$ is the router's gating function and $E_i$ is expert $i$.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x))$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    MoE replaces a single big feed-forward network with n smaller ones (experts). For each token,
+    the router multiplies the token embedding x by a weight matrix W_r to get n scores — one per
+    expert. Softmax turns those scores into a probability distribution, and TopK keeps only the
+    k highest-probability experts (setting the rest to zero). The token is then processed by those
+    k experts, and their outputs are averaged with weights g_i(x). The full MoE output
+    y = Σ g_i(x)·E_i(x) is that weighted sum. The key benefit: total parameters can be huge
+    (all experts), but each token only runs through k of them — so compute per token stays small.
 
 where $W_r$ is the router weight matrix ($n$ experts × $d$ model dimension). Top-$k$ keeps the $k$ highest-scoring experts and zeros out the rest.
 
@@ -82,15 +87,20 @@ Without constraints, the router collapses: it routes most tokens to a few "popul
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $f_i$ is the fraction of tokens routed to expert $i$ and $P_i$ is the average router probability for expert $i$. This loss is minimized when all experts receive equal load ($f_i = 1/n$).
 
 **DeepSeek's approach**: Use a bias term in the router that's updated based on expert load. No auxiliary loss needed — simpler and more stable.
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b))$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Without load balancing, the router plays favorites: a few popular experts get all the tokens
+    while others sit idle. The auxiliary loss fixes this: L_aux = α·n·Σ f_i·P_i is minimized when
+    all f_i = 1/n (every expert gets an equal share). f_i·P_i is large when an expert is both
+    frequently used (f_i high) AND the router confidently routes to it (P_i high) — both together
+    signal a monopoly. DeepSeek's alternative is simpler: add a learned bias b per expert to the
+    routing scores. If expert i is overloaded, reduce b_i (making it less likely to be picked next
+    batch). No extra loss term — the bias just adaptively steers tokens away from busy experts.
 
 where $b$ is adjusted based on expert utilization.
 
@@ -160,7 +170,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine a restaurant with many specialist chefs — one for Italian, one for Japanese, one for pastry, etc. Each incoming order (one token) goes to a router that selects the 1 or 2 most relevant chefs. Each selected chef prepares their version of the dish, and the final plate is a weighted blend of their contributions — the router's confidence scores determine the blend ratio. Most chefs are idle for any given order, which is exactly the efficiency gain: all their expertise is available when needed, but you only pay to run the ones that are relevant.
@@ -169,7 +178,6 @@ $$y = \sum_{i=1}^{n} g_i(x) \cdot E_i(x)$$
 
 $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The router is a reception desk that gives each expert a relevance score for the incoming token. A learned weight matrix (the router's parameters) computes one score per expert. Softmax converts those scores into a probability distribution — a "confidence percentage" per expert. Top-K then zeroes out everything except the highest-scoring few. The winning experts process the token and their outputs are blended by those confidence percentages. Some systems add a small learned bias per expert to nudge underused specialists into getting more traffic, preventing the system from funneling everything to a handful of popular experts.
@@ -178,7 +186,6 @@ $$g(x) = \text{TopK}(\text{softmax}(W_r \cdot x + b), k)$$
 
 $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Without intervention, routers tend to collapse: a few popular experts get most of the traffic while others starve. The load-balancing loss penalizes this by measuring, for each expert, the product of how many tokens it actually received and how much the router wanted to send to it. When both are high for the same expert — high traffic and high router preference — the penalty spikes. The ideal is every expert receiving exactly its fair share of tokens, which minimizes this loss. A small weight on this loss (alongside the main training loss) keeps experts from atrophying due to under-use.
@@ -187,7 +194,6 @@ $$\mathcal{L}_{\text{aux}} = \alpha \cdot n \sum_{i=1}^{n} f_i \cdot P_i$$
 
 $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_{\text{router}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     In a dense model, every token runs through the entire feed-forward network every layer. In an MoE model, each token only activates a few experts — say 2 out of 8. The compute per token is therefore roughly 2× one expert's cost, plus a tiny routing step. Compare that to running all 8 experts: an 8-expert top-2 layer uses only 25% of a dense model's compute per token. Yet the model has 8 experts' worth of knowledge in its parameters — it just accesses the right subset for each token. Same or better quality at a fraction of the per-token compute cost.
@@ -196,7 +202,6 @@ $$\text{FLOPs}_{\text{MoE}} = k \times \text{FLOPs}_{\text{FFN}} + \text{FLOPs}_
 
 $$\text{Efficiency} = \frac{\text{Quality}_{\text{MoE}}}{\text{Quality}_{\text{dense}}} \quad \text{at same FLOPs per token}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The efficiency ratio answers: for the same compute budget, which model scores better? If an MoE model hits 70 on a benchmark and a dense model hits 60 at the same compute cost, the ratio is 1.17 — anything above 1.0 means MoE wins. Why? The MoE model stores far more total knowledge in its parameters even though each token only uses a few of them. It's like comparing a library of 8 specialized sections to one general-purpose shelf — same time to read, but the specialist library has much more depth to draw from for any given topic.

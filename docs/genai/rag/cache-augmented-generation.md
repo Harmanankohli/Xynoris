@@ -149,7 +149,15 @@ Compare to equivalent RAG at 500K tokens: a RAG system retrieves ~2K tokens per 
 
 $$N_{\text{break-even}} = \frac{C_{\text{cache write}} + C_{\text{infra setup}}}{C_{\text{rag per query}} - C_{\text{cag per query}}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Break-even is the number of queries at which CAG becomes cheaper than RAG. The numerator is
+    the upfront cost: the one-time cache write plus any infrastructure setup. The denominator is
+    the per-query savings: how much cheaper each CAG query is compared to a RAG query (infra +
+    embedding + API). Divide fixed cost by per-query savings and you get the number of queries
+    needed to recover the upfront investment. If RAG costs $0.0065/query and CAG costs $0.15/query,
+    the denominator is negative — CAG is more expensive per query and never breaks even. That's
+    the typical result: CAG's value is operational simplicity and zero retrieval misses, not
+    per-query cost savings.
 
 With Anthropic pricing and moderate infrastructure costs:
 - RAG infrastructure: ~$300/month (vector DB + embedding pipeline)

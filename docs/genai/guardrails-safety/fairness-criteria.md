@@ -58,7 +58,6 @@ The prediction $\hat{Y}$ should be independent of the protected attribute $A$:
 
 $$P(\hat{Y} = 1 | A = a) = P(\hat{Y} = 1 | A = b)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Both groups receive positive predictions at the same rate. This is the strongest group fairness criterion and the hardest to satisfy.
 
@@ -68,7 +67,6 @@ The prediction $\hat{Y}$ should be conditionally independent of $A$ given the tr
 
 $$P(\hat{Y} = 1 | A = a, Y = y) = P(\hat{Y} = 1 | A = b, Y = y) \quad \text{for } y \in \{0, 1\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Both groups have the same false positive rate and the same true positive rate.
 
@@ -87,7 +85,15 @@ A relaxation of equalized odds — only the true positive rate must be equal:
 
 $$P(\hat{Y} = 1 | A = a, Y = 1) = P(\hat{Y} = 1 | A = b, Y = 1)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Demographic parity P(Ŷ=1|A=a) = P(Ŷ=1|A=b) says: accept people from both groups at the
+    same rate, ignoring whether they actually qualify. Equalized odds is stricter: among people
+    who actually deserve a "yes" (Y=1) both groups must get approved at the same rate AND among
+    people who actually deserve a "no" (Y=0) both groups must get rejected at the same rate —
+    matching both the true positive rate and false positive rate across groups. Equal opportunity
+    only requires the true positive rate to match: qualified people from both groups get approved
+    equally often, but false alarm rates can differ. Equal opportunity is easier to satisfy than
+    equalized odds, but ignores unfair false positives.
 
 ### Individual Fairness
 
@@ -97,7 +103,6 @@ Given a similarity metric $d(\cdot, \cdot)$ over individuals, a model $f$ is ind
 
 $$d(x_i, x_j) \leq \epsilon \implies |f(x_i) - f(x_j)| \leq \delta(\epsilon)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 For some Lipschitz constant $\delta$ that bounds how much predictions can vary for similar individuals.
 
@@ -118,7 +123,15 @@ A model $f$ is counterfactually fair if for any individual $x$ with protected at
 
 $$P(f(x_{A \leftarrow a'}) = y | X = x, A = a) = P(f(x) = y | X = x, A = a)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Individual fairness d(xᵢ, xⱼ) ≤ ε ⟹ |f(xᵢ) − f(xⱼ)| ≤ δ(ε) says: similar people
+    should get similar predictions. The tricky part is defining the similarity metric d — it
+    must capture what "similar" really means for the task (same qualifications, same risk level),
+    not just same demographic. Counterfactual fairness asks: if we changed only the person's
+    protected attribute A (race, gender) in a causal model of the world, would their prediction
+    change? x_{A←a'} is the counterfactual version of the same person with a different protected
+    attribute. If the answer is "no," the model is counterfactually fair — it's not using that
+    attribute as a causal driver of its decisions.
 
 Where $x_{A \leftarrow a'}$ is the individual's features in a counterfactual world where their protected attribute was $a'$.
 

@@ -56,8 +56,6 @@ The core update rule moves parameters opposite the loss gradient:
 
 $$\theta_{t+1} = \theta_t - \alpha \nabla L(\theta_t)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Read this as: from your current position $\theta_t$, compute the steepest ascent direction $\nabla L$, flip it to descent, and move $\alpha$ fraction of that distance. Repeat until convergence.
 
 | Symbol | Meaning |
@@ -89,11 +87,18 @@ Momentum accumulates past gradients to smooth the update trajectory:
 
 $$v_{t+1} = \beta v_t + (1 - \beta)\nabla L(\theta_t)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$\theta_{t+1} = \theta_t - \alpha v_{t+1}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a ball rolling down a hill. Without momentum, the ball moves exactly where
+    the slope points right now. With momentum, the ball has built-up speed from where
+    it was going before — so it keeps rolling in roughly the same direction even if the
+    slope suddenly flattens. The velocity v accumulates past gradients: β is how much
+    you trust your old speed (0.9 means "carry 90% of my old speed forward"). When
+    gradients consistently push one direction, v builds up and the ball accelerates.
+    When gradients flip direction (oscillating in a narrow valley), the opposing pushes
+    cancel in v and the oscillation is damped. Two things momentum buys you: faster
+    progress in consistent directions, and smoother paths in noisy terrain.
 
 Read this as: build a velocity vector $v$ by blending the previous velocity with the current gradient. The parameter $\beta$ controls how much momentum — how much to trust past directions. Momentum helps cross plateaus and damps oscillation in narrow valleys.
 
@@ -111,19 +116,22 @@ Adam combines momentum with per-parameter adaptive learning rates:
 
 $$m_{t+1} = \beta_1 m_t + (1 - \beta_1)\nabla L(\theta_t)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$v_{t+1} = \beta_2 v_t + (1 - \beta_2)(\nabla L(\theta_t))^2$$
-
-<!-- eli5-skip: explained in prose above -->
 
 $$\hat{m} = \frac{m_{t+1}}{1 - \beta_1^t}, \quad \hat{v} = \frac{v_{t+1}}{1 - \beta_2^t}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Adam keeps two running notebooks about every parameter. Notebook one (m) tracks the
+    average direction the gradient has been pointing — like momentum. Notebook two (v)
+    tracks how large the gradients usually are, by squaring each one before averaging.
+    A parameter that always gets huge gradients will have a large v; one that gets tiny
+    gradients will have a small v. The bias-corrected versions (m-hat, v-hat) are needed
+    because both notebooks start at zero on step one, so early estimates are too small —
+    dividing by (1 - β^t) inflates them back to their true expected value. Think of it
+    like adjusting a poll whose early respondents were all from the same town — you
+    reweight so the average reflects the real population, not the skewed early sample.
 
 $$\theta_{t+1} = \theta_t - \alpha \frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon}$$
-
-<!-- eli5-skip: explained in prose above -->
 
 The first moment $m_t$ is the mean gradient (momentum). The second moment $v_t$ is the uncentered variance — it captures how large gradients typically are for each parameter. Dividing by $\sqrt{\hat{v}}$ normalizes each parameter's step by its historical gradient magnitude.
 
@@ -145,7 +153,17 @@ AdamW separates weight decay from the gradient update. In standard Adam, L2 regu
 
 $$\theta_{t+1} = \theta_t - \alpha \left(\frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon} + \lambda \theta_t\right)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    In standard Adam, when you want weights to stay small (weight decay), you add a
+    penalty to the loss before computing gradients. The problem is that Adam then adapts
+    that penalty using its own scaling — weights with small gradients get an outsized
+    penalty, and weights with large gradients get an undersized one. AdamW fixes this
+    by adding the shrinkage step separately, after Adam has done its regular update. The
+    lambda times theta term just says "after each step, pull every weight slightly back
+    toward zero by a fixed fraction." That fraction is always lambda, never multiplied
+    by Adam's adaptive scales. Think of it as a restaurant bill where the service charge
+    is a fixed flat fee — not a percentage of food that changes with what you ordered.
+    Decoupling the two makes weight decay predictable and tuning simpler.
 
 where $\lambda$ is the weight decay coefficient. This improves generalization and makes hyperparameter tuning simpler — $\lambda$ and $\alpha$ are decoupled.
 
@@ -192,29 +210,42 @@ For non-convex, GD with appropriate schedule converges to a stationary point ($\
 
 $$\theta \leftarrow \theta - \alpha \nabla L(\theta)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 2. **SGD with Momentum** — smoothing updates with velocity:
 
 $$v \leftarrow \beta v + (1 - \beta)\nabla L(\theta), \quad \theta \leftarrow \theta - \alpha v$$
-
-<!-- eli5-skip: explained in prose above -->
 
 3. **Adam Update** — per-parameter adaptive learning rate with momentum:
 
 $$m_{t+1} = \beta_1 m_t + (1 - \beta_1)g_t, \quad v_{t+1} = \beta_2 v_t + (1 - \beta_2)g_t^2$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$\theta_{t+1} = \theta_t - \alpha \frac{m_{t+1}/(1 - \beta_1^{t+1})}{\sqrt{v_{t+1}/(1 - \beta_2^{t+1})} + \epsilon}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine each weight in the network as a different road. Some roads are very hilly
+    (large gradient swings every step); others are nearly flat (tiny gradient). With
+    plain gradient descent you drive the same speed everywhere. Adam gives each road its
+    own speed limit: the first line tracks your average direction (m, like momentum);
+    the second line tracks how rough the road usually is by averaging the squared gradient
+    (v). When you actually move (third line), you divide your intended step by the typical
+    road roughness — steep, bumpy roads get small steps; smooth, flat roads get bigger
+    steps. The division by (1 - β^t) at the front is an early-step correction, because
+    both m and v start at zero and need a few steps to warm up to their true averages.
 
 4. **Convergence Rate (Convex, L-smooth)** — how fast GD improves:
 
 $$L(\theta_k) - L(\theta^*) \leq \frac{L\|\theta_0 - \theta^*\|^2}{2k}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This equation is a guarantee card: after k steps of gradient descent on a well-behaved
+    hill, your loss can be at most this much worse than the best possible loss. The gap
+    shrinks as k grows — doubling the steps halves the gap, because of the 1 over 2k on
+    the right. The numerator captures how bad your starting position was (distance squared
+    to the best point, times how steep the hill can get). A gentle, smooth hill (small L)
+    gives a tight guarantee; a steep, twisty hill (large L) gives a looser one. The
+    formula says nothing about speed of individual steps — just about how small the total
+    error can be made after k steps total. In practice, non-convex networks don't satisfy
+    these conditions, but the O(1/k) intuition still guides choices like how many training
+    iterations to run and when diminishing returns kick in.
 
    For $L$-smooth convex functions, GD reaches $\epsilon$ accuracy in $O(1/\epsilon)$ steps.
 

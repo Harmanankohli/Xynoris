@@ -43,7 +43,14 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$ \text{Score}(S_i) = (1 - d) + d \cdot \sum_{S_j \in \text{Neighbors}(S_i)} \frac{w_{ji}}{\sum_{S_k \in \text{Neighbors}(S_j)} w_{jk}} \text{Score}(S_j) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    TextRank treats sentences like web pages. Two sentences that share many words link to each other
+    with weight w_ji. A sentence's importance Score(S_i) is the sum of votes from its neighbors,
+    where each neighbor's vote is proportional to its own importance. The damping factor d (0.85)
+    means 85% of a sentence's score comes from neighbors and 15% comes "for free" — preventing
+    isolated sentences from scoring zero. After many rounds of this, the most central sentences
+    (those connected to many other important sentences) rise to the top and get included in the
+    summary.
 
 where $d$ is the damping factor (typically 0.85) and $w_{ji}$ is the similarity between sentences $S_j$ and $S_i$.
 
@@ -55,7 +62,6 @@ Abstractive summarization is typically framed as a sequence-to-sequence task. Th
 
 $$ \mathcal{L} = -\sum_{t=1}^{T} \log P(y_t | y_{<t}, \mathbf{x}) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{x}$ is the source document and $\mathbf{y}$ is the reference summary.
 
@@ -69,7 +75,6 @@ ROUGE-N measures n-gram overlap:
 
 $$ \text{ROUGE-N} = \frac{\sum_{S \in \text{RefSum}} \sum_{\text{gram}_n \in S} \text{Count}_{\text{match}}(\text{gram}_n)}{\sum_{S \in \text{RefSum}} \sum_{\text{gram}_n \in S} \text{Count}(\text{gram}_n)} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to count how many n-word chunks in your summary also appear in the reference summary, then divide by the total number of n-word chunks in the reference — a form of recall. **RefSum** is the human-written reference summary (the "answer key"). **Count_match(gram_n)** counts how many times a particular n-gram appears in both your summary and the reference. **Count(gram_n)** counts the total occurrences in the reference only. ROUGE-1 (unigrams) captures word overlap; ROUGE-2 (bigrams) captures phrasing overlap; ROUGE-L uses the longest common subsequence for sentence-level fluency.
@@ -78,7 +83,6 @@ ROUGE-L uses the longest common subsequence (LCS) between system and reference s
 
 $$ R_{\text{lcs}} = \frac{\text{LCS}(\text{sys}, \text{ref})}{|\text{ref}|}, \quad P_{\text{lcs}} = \frac{\text{LCS}(\text{sys}, \text{ref})}{|\text{sys}|}, \quad F_{\text{lcs}} = \frac{(1 + \beta^2) R_{\text{lcs}} P_{\text{lcs}}}{R_{\text{lcs}} + \beta^2 P_{\text{lcs}}} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ### Handling Hallucination
 
@@ -97,8 +101,6 @@ Standard cross-entropy with label smoothing for better generalization:
 
 $$ \mathcal{L} = -\sum_{t=1}^{T} \sum_{v=1}^{V} q_{t,v} \log P(y_t = v | y_{<t}, \mathbf{x}) $$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $q_{t,v}$ is the smoothed target distribution: $q_{t,y_t} = 1 - \epsilon + \epsilon/V$ for the correct token and $q_{t,v} = \epsilon/V$ for all others.
 
 ### Compression Ratio
@@ -107,7 +109,14 @@ A practical metric: the ratio of summary length to source length. For news summa
 
 $$ \text{Compression} = 1 - \frac{|\text{summary}|}{|\text{source}|} $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The cross-entropy loss with label smoothing trains the summarizer to predict each next summary
+    token. Instead of putting all probability mass on the correct word (which makes the model
+    overconfident), label smoothing spreads a small fraction ε/V across all V vocabulary words.
+    q_{t,y_t} = 1-ε+ε/V for the right word and ε/V for every other word. The model learns to be
+    confident but not certain. Compression ratio just measures how much shorter the summary is:
+    0.9 means the summary is 10% of the original length. Higher compression is more aggressive;
+    news summaries aim for 5-15% of the source length.
 
 ## Code Implementation
 

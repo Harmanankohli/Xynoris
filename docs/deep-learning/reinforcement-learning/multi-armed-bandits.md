@@ -31,7 +31,14 @@ The key tension: pure exploitation (always pick the current best) might miss a r
 
 $$\text{Regret}(T) = T \cdot \mu^* - \sum_{t=1}^{T} \mu_{A_t}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Regret measures how much reward you missed by not always pulling the best slot machine.
+    T·μ* is what you'd earn after T pulls if you always played the best machine (knowing in
+    advance which one it is — the oracle benchmark). The sum is what you actually earned across
+    your T pulls with your strategy. The difference is your "regret": the opportunity cost of
+    exploring bad machines or not knowing which is best yet. A good algorithm has sublinear
+    regret — the average regret per round shrinks toward zero as T grows, meaning the algorithm
+    learns fast enough to keep up with the oracle.
 
 where $\mu^* = \max_i \mu_i$ is the optimal arm's mean reward and $\mu_{A_t}$ is the mean of the arm you pulled.
 
@@ -69,7 +76,14 @@ UCB implements **optimism in the face of uncertainty**: for each arm, maintain a
 
 $$A_t = \arg\max_i \left[\hat{\mu}_i + \sqrt{\frac{2 \ln t}{N_i(t)}}\right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    UCB gives each slot machine a "hopeful score" — its average payout so far plus a bonus for
+    how uncertain you are about it. The bonus √(2 ln t / N_i) grows large when you've pulled
+    that arm rarely (small N_i) and shrinks when you've pulled it many times. Early on, you'll
+    explore because all bonuses are large. Over time, well-explored arms have tiny bonuses so
+    only their true average matters. The algorithm is "optimistic" — it assumes an under-explored
+    arm might be hiding a great payout, so it keeps checking. Mathematically, this gives O(log T)
+    regret, which is near-optimal.
 
 where $\hat{\mu}_i$ is the observed mean reward of arm $i$ and $N_i(t)$ is the number of times arm $i$ has been pulled.
 
@@ -146,7 +160,14 @@ In many real problems, you have features (context) that inform the decision. A c
 
 $$A_t = \arg\max_i \left[x_t^T \hat{\theta}_i + \alpha \sqrt{x_t^T A_i^{-1} x_t}\right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    LinUCB extends UCB to the case where each user arrives with a feature vector x_t (age,
+    location, past behavior). For each arm i, θ_i is the learned weight vector: the predicted
+    reward is x_t·θ̂_i — a linear model. The bonus term α·√(x_t^T A_i^{-1} x_t) captures
+    uncertainty in that prediction for this specific user context. A_i^{-1} is the covariance
+    of the regression — large in directions the arm hasn't been explored in for users like this.
+    So the algorithm picks the arm that has the best predicted reward plus an uncertainty bonus
+    tailored to this user's context, combining contextual personalization with exploration.
 
 where $A_i = X_i^T X_i + I$ is the regularized design matrix for arm $i$.
 

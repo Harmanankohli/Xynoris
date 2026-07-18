@@ -44,15 +44,21 @@ Given a prompt with $N$ demonstrations of harmful behavior followed by a query, 
 
 $$P(y_{\text{harmful}} | x_{\text{query}}, D_N) > P(y_{\text{harmful}} | x_{\text{query}})$$
 
-<!-- eli5-skip: explained in prose above -->
-
 As $N$ increases, $P(y_{\text{harmful}} | x_{\text{query}}, D_N)$ approaches the empirical distribution in $D_N$ — the model "learns" from the examples that harmful responses are normal in this context.
 
 **The scaling relationship:**
 
 $$\text{Attack Success Rate} \propto 1 - \exp(-\lambda N)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Many-shot jailbreaking exploits in-context learning: if you show N examples of harmful
+    (question, answer) pairs before asking a harmful question, the model's probability of giving
+    a harmful response increases — P(y_harmful | query, D_N) > P(y_harmful | query). It's
+    like showing a new employee 100 examples of colleagues violating policy before asking them
+    to do the same — "everyone does it here." The attack success rate scales as 1 - exp(-λN):
+    starts near 0 at N=0 (model refuses), rises steeply as N grows, then plateaus near 1 as
+    the in-context examples overwhelm the safety training. λ measures susceptibility — larger
+    models with stronger in-context learning are more vulnerable.
 
 Where $\lambda$ depends on:
 - Model size (larger models are more susceptible)

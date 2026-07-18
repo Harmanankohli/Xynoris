@@ -46,13 +46,11 @@ For LLMs, most weight values cluster in a narrow range around zero. A 70B-parame
 
 $$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $s$ is the **scale factor** and $z$ is the **zero-point**:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core idea is to map a continuous range onto a small set of integer marks using a scale and offset. Picture a ruler marked only at whole numbers, yet you must measure something precise. The scale factor says how many real units each mark covers, and the zero-point lines the ruler's zero up with the smallest value you expect. Divide a weight by the scale, round to the nearest mark, and you have compressed it from a high-precision float into a small integer — like turning a detailed sketch into a pixelated icon that still reads correctly from afar.
@@ -61,7 +59,6 @@ $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_
 
 $$\hat{x} = s \cdot (x_q - z)$$
 
-<!-- eli5-skip: notation restatement -->
 
 The choice of precision level affects both memory usage and output quality.
 
@@ -136,7 +133,6 @@ SmoothQuant tackles a fundamental problem: activations have outlier channels (va
 
 $$Y = (X \cdot \text{diag}(s)^{-1}) \cdot (\text{diag}(s) \cdot W) = \hat{X} \cdot \hat{W}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is to move the hard part of quantization from the spiky activations onto the smoother weights. Imagine some students speaking at normal volume while a few shout 100× louder; a microphone set for average volume distorts the shouters. SmoothQuant hands everyone a per-channel volume knob: it turns down the loud activation channels and turns up the corresponding weight channels by the same factor — so the overall product is unchanged, but both sides now sit in a comfortable range that the quantizer can record cleanly.
@@ -167,19 +163,25 @@ GGUF (successor to GGML) is the dominant format for running LLMs on CPUs and edg
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Quantization scale (asymmetric):** For asymmetric ranges, the scale spans the full min-to-max interval across $2^b - 1$ levels, and a zero-point offset aligns the integer zero with the actual minimum:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Quantization maps a floating-point weight to a small integer. The scale s is the ruler:
+    divide the value range by the number of integer slots (2^(b-1)-1 for symmetric, 2^b-1 for
+    asymmetric) to get the size of each slot. For symmetric INT8 (b=8), 127 levels cover each
+    side of zero, so s = max(|x|)/127. For asymmetric ranges (e.g. activations after ReLU that
+    are all non-negative), you also need a zero-point z to shift the integer grid so integer 0
+    aligns with the actual minimum. Both formulas aim to pack the most important values into the
+    available bits with the smallest possible rounding error.
+
+
 
 **Mean Squared Error from quantization:** The expected squared difference between the original and reconstructed value equals $s^2/12$ — the variance of a uniform distribution over one quantization step:
 
 $$\text{MSE} = \mathbb{E}\left[(x - \hat{x})^2\right] = \frac{s^2}{12}$$
 
-<!-- eli5-skip: notation restatement -->
 
 This shows MSE grows quadratically with scale — wider ranges mean more error, which is why per-channel quantization (narrower ranges) outperforms per-tensor.
 
@@ -187,7 +189,6 @@ This shows MSE grows quadratically with scale — wider ranges mean more error, 
 
 $$\text{SQNR} = 10 \log_{10}\left(\frac{\mathbb{E}[x^2]}{\mathbb{E}[(x - \hat{x})^2]}\right) \approx 6.02b + 1.76 \text{ dB}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The idea is that more bits mean a cleaner signal above the quantization hiss. Think of a radio: **SQNR** is the signal strength above the static. Each extra bit of precision adds about **6 dB** of clarity, so dropping from 16-bit to 8-bit loses roughly **48 dB**. That sounds like a lot, but neural-net weights are robust — the hiss is so quiet that you usually can't hear the difference in practice.
@@ -198,7 +199,6 @@ Each bit adds ~6 dB — going from FP16 (16 bits) to INT8 (8 bits) costs ~48 dB 
 
 $$\min_{\hat{W}} \|WX - \hat{W}X\|_2^2$$
 
-<!-- eli5-skip: notation restatement -->
 
 The GPTQ objective minimizes the layer-wise output error after quantization.
 

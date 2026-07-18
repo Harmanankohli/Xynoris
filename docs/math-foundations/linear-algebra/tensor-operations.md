@@ -122,7 +122,15 @@ Contraction generalizes dot product to tensors — sum the product of elements o
 
 $$(A \cdot_k B)_{i_1, \dots, i_m, j_1, \dots, j_n} = \sum_{k_1, \dots, k_p} A_{i_1, \dots, i_m, k_1, \dots, k_p} B_{k_1, \dots, k_p, j_1, \dots, j_n}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of two factories where parts from Factory A are matched to parts from
+    Factory B using a shared part number. For each shared part number, you multiply
+    how many Factory A has by how many Factory B has, then add up all those products.
+    The result is a new product catalog that no longer lists the shared part number
+    — it has been "used up" in the addition. That is contraction: shared axes get
+    multiplied element-by-element and summed, leaving only the remaining axes in
+    the output. Matrix multiplication is just the simplest version of this — one
+    shared axis (the column/row index) gets contracted away.
 
 Special cases:
 - **Vector dot:** $a_i b_i = \sum_i a_i b_i$ — contract over 1 axis
@@ -153,7 +161,16 @@ Scaled dot-product attention is pure tensor operations:
 
 $$Attention(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a library where every question (Query) gets matched against all the book
+    summaries on the shelf (Keys). You compute a similarity score between your
+    question and each summary, divide by a scaling factor (√dₖ) to keep scores from
+    getting too large, then turn all scores into percentages that add up to 100%
+    (softmax). Finally, you copy information from each book (Value) in proportion to
+    its percentage — popular books contribute more, irrelevant ones almost nothing.
+    The output is a weighted mix of all the books, focused on the ones most relevant
+    to your question. In a sentence, each word (query) decides how much to "look at"
+    every other word (keys/values) when building its own representation.
 
 In einsum:
 ```python
@@ -168,8 +185,6 @@ output = torch.einsum('bqhk,bkhd->bqhd', weights, V)
 
 $$C_{ij} = A_{ik} B_{kj} \equiv \sum_k A_{ik} B_{kj}$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Sum over the shared index $k$. The output $C$ has the free indices $i$ and $j$.
 
 2. **Broadcasting Compatibility** — two shapes are compatible if for every dimension:
@@ -182,15 +197,23 @@ $$C_{ij} = A_{ik} B_{kj} \equiv \sum_k A_{ik} B_{kj}$$
 
 $$(A \odot B)_{i \setminus c, j \setminus c} = \sum_{c} A_{i} B_{j}$$
 
-<!-- eli5-skip: explained in prose above -->
-
    where $c$ are the contracted axes and $i, j$ are the remaining axes.
 
 4. **Frobenius Norm** — the L2 norm of a tensor viewed as a vector:
 
 $$\|A\|_F = \sqrt{\sum_i \sum_j A_{ij}^2} = \sqrt{A : A}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Matrix multiplication is like a scorecard: each row of A rates movies, each
+    column of B rates how much each critic agrees with each style. The dot product
+    for every (row, column) pair gives one cell of C. The shared index k is the
+    "connector" — it gets used up in the sum and disappears from the result.
+    General tensor contraction works the same way for any number of shared axes at
+    once. The Frobenius norm then measures the total size of a matrix by squaring
+    every entry, adding them all up, and taking the square root — exactly like the
+    length of a vector, just treating the whole matrix as one long list of numbers.
+    The double-contraction shorthand A:A sums over all axes simultaneously, giving
+    the same answer in one compact symbol.
 
    The colon operator $:$ denotes double contraction (sum over all axes).
 

@@ -113,7 +113,13 @@ Each attribute returns a score $p \in [0, 1]$. Thresholds are tuned per applicat
 
 $$P(\text{toxic} | x) = \sigma(W \cdot \text{CLS}(x) + b)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The model reads the input x and produces a special summary token CLS(x) — a single vector
+    capturing the meaning of the whole input. A learned weight matrix W projects that vector to a
+    scalar, b is a bias, and σ (sigmoid) squashes the result to a probability between 0 and 1.
+    If P(toxic|x) > threshold, the content gets flagged. Training adjusts W and b so that known
+    toxic texts score high and safe texts score low. The [CLS] token is just a summary representation
+    that the BERT-family encoder is designed to produce.
 
 The [CLS] token embedding captures the full sequence representation, and a binary/multi-label head classifies the content.
 
@@ -185,7 +191,6 @@ Each policy dimension is a separate binary classifier, and the filtering logic c
 
 $$\text{allow}(x) = \bigwedge_{i=1}^{K} P(\text{violation}_i | x) < \tau_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 An output is allowed only when every policy classifier scores below its threshold. This gives you independent control over each content dimension.
 

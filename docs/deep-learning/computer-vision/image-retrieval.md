@@ -29,7 +29,13 @@ The simplest metric learning loss. Takes pairs of images: positive pairs (simila
 
 $$\mathcal{L}_{\text{contrastive}}(i, j) = \begin{cases} \|f_i - f_j\|_2^2 & \text{if } y_{ij} = 1 \\ \max(0, m - \|f_i - f_j\|_2)^2 & \text{if } y_{ij} = 0 \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of embedding space as a room where similar photos should stand close together and
+    different photos should stand far apart. For a positive pair (same thing), the loss is just
+    the squared distance — pull them together. For a negative pair (different things), the loss
+    is zero if they're already far apart (more than margin m away) and positive if they're too
+    close — push them apart. The margin m is the minimum acceptable separation between dissimilar
+    images. Training nudges embeddings so cats cluster near cats and cars cluster near cars.
 
 where $f_i$ and $f_j$ are the L2-normalized embeddings, $y_{ij} = 1$ for positive pairs, and $m$ is the margin.
 
@@ -52,7 +58,14 @@ Triplets consist of an anchor $a$, a positive $p$ (same class), and a negative $
 
 $$\mathcal{L}_{\text{triplet}}(a, p, n) = \max(0, \|f_a - f_p\|_2^2 - \|f_a - f_n\|_2^2 + m)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    You have three photos: an anchor (a dog), a positive (another dog), and a negative (a cat).
+    The goal: anchor should be closer to the positive than to the negative, by at least a margin
+    m. The loss is the gap (anchor-to-positive distance) minus (anchor-to-negative distance) plus
+    m. If the positive is already m closer than the negative, the term is negative and clamped to
+    zero — no loss, no learning needed. If not, gradient pushes the positive closer and the
+    negative farther. Hard negatives (negatives that look similar to the anchor) give larger
+    loss and drive the most learning.
 
 Read this as: the distance between anchor and positive should be less than the distance between anchor and negative by at least a margin $m$. If the positive is already $m$ closer than the negative, no loss.
 
@@ -70,7 +83,14 @@ At inference, retrieve database images with highest similarity to query embeddin
 
 $$\text{sim}(q, d_i) = \frac{q \cdot d_i}{\|q\| \cdot \|d_i\|} = \cos(\theta)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine each image as a compass arrow pointing in some direction in a high-dimensional space.
+    Cosine similarity measures how much two arrows point in the same direction — it's the cosine
+    of the angle between them. Parallel arrows (same direction) → cos = 1 → identical. Opposite
+    arrows → cos = −1 → maximally dissimilar. Perpendicular → cos = 0 → unrelated. When
+    embeddings are pre-normalized (length = 1), the dot product q·d_i equals the cosine directly
+    — no division needed — making retrieval just a matrix multiply: one query vector times a
+    matrix of database vectors, find the top-k dot products.
 
 For L2-normalized embeddings, cosine similarity equals the dot product and ranges from -1 (dissimilar) to 1 (identical). Retrieval finds the top-k database images with highest cosine similarity.
 

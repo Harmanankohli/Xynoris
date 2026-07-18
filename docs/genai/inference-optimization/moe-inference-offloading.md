@@ -31,7 +31,6 @@ For a model with $L$ MoE layers, $E$ experts per layer, top-$k$ routing, and $P$
 
 $$\text{Active params} = P_{\text{dense}} + k \times P_{\text{expert}} \times L$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of a school with 100 classrooms full of teachers (**experts**) but a single front office (**dense layers**). Every student that walks in only needs to talk to 2 teachers (top-k), not all 100. The school could have 10,000 teachers on its payroll, but at any moment only a handful are working — the rest are in the break room. That is why one small building can serve a huge staff: you only pay for the chairs that are actually warm at any given second.

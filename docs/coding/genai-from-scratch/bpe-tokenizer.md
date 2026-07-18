@@ -66,7 +66,6 @@ The merge priority is based on frequency counting:
 
 $$\text{best pair} = \arg\max_{(a,b)} \text{count}(a, b)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\text{count}(a, b)$ is the number of times token $a$ is immediately followed by token $b$ in the training corpus.
 
@@ -74,7 +73,6 @@ Vocabulary size after training:
 
 $$|V| = 256 + M$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $M$ is the number of merge operations performed.
 

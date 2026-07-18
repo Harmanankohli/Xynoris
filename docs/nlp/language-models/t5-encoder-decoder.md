@@ -92,7 +92,6 @@ Formally, the pre-training loss is:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \mathbf{h}_{\text{enc}}; \theta)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{h}_{\text{enc}}$ is the encoder's output representation of the corrupted input.
 
@@ -105,7 +104,6 @@ Instead of absolute positional encodings, T5 uses **relative position bias** —
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B}{\sqrt{d_k}}\right)V$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $B_{ij} = b_{\text{clip}(i-j, -k, k)}$ and $b$ is a learned vector of $2k+1$ bias values. This generalizes better to sequence lengths unseen during training and makes the model aware of relative rather than absolute position.
 
@@ -147,7 +145,6 @@ The text-to-text format means the same model, same loss function, and same decod
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \text{Enc}(\tilde{x}); \theta)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
    Minimizing this objective teaches the model to reconstruct the missing spans in order, combining understanding and generation in a single training signal.
    - $\tilde{x}$: corrupted input with span replacements
    - $y$: target sequence containing the corrupted spans
@@ -157,7 +154,16 @@ $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid y_{<t}, \text{Enc}(\tilde{x}); \
 
 $$\text{Attn}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B(i-j)}{\sqrt{d_k}}\right)V$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The span corruption loss -Σlog P(yₜ|y<t, Enc(x̃)) trains T5 to fill in missing blanks.
+    x̃ is the input with some spans erased and replaced by special sentinel tokens; y is the
+    list of erased spans in order. The encoder reads the gapped sentence and builds a summary;
+    the decoder then writes the missing words one at a time, and the loss penalizes each wrong
+    guess. The relative position bias B(i−j) replaces fixed sinusoidal positions with a learned
+    table indexed by the distance between positions i and j. Because it only depends on the gap
+    (not the absolute coordinates), the model can handle longer sequences at inference than it
+    saw during training — the gaps generalise but the absolute positions don't.
+
    The bias $B(i-j)$ lets the model reason about relative distances rather than absolute positions, which generalizes better to unseen sequence lengths.
    - $B(i-j)$: learned bias for relative distance $i-j$
 
@@ -166,7 +172,6 @@ $$\text{Attn}(Q, K, V) = \text{softmax}\left(\frac{QK^T + B(i-j)}{\sqrt{d_k}}\ri
 
 $$\text{CrossAttn}(Q_d, K_e, V_e) = \text{softmax}\left(\frac{Q_d K_e^T}{\sqrt{d_k}}\right)V_e$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The decoder queries attend to encoder keys and values, allowing the model to retrieve relevant input information at each generation step.
    - $Q_d$ from decoder, $K_e, V_e$ from encoder output
 
@@ -175,7 +180,16 @@ $$\text{CrossAttn}(Q_d, K_e, V_e) = \text{softmax}\left(\frac{Q_d K_e^T}{\sqrt{d
 
 $$P(\text{output} \mid \text{input}) = \prod_{t=1}^{T} P(y_t \mid y_{<t}, \text{Enc}(\text{input}))$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cross-attention lets the decoder ask questions about the encoder's memory. Q_d comes from
+    the decoder's current state ("what am I trying to write next?"); K_e and V_e come from the
+    encoder's full summary of the input ("everything I understood about the source sentence").
+    The softmax(Q_d·K_e^T/√d_k) score picks which encoder positions to pay attention to, then
+    V_e delivers the actual content. The text-to-text probability Π P(yₜ|y<t, Enc(input)) chains
+    these steps: generate y₁, then use y₁ to generate y₂, and so on. Multiplying all those
+    per-step probabilities gives the joint probability of the full output sequence — the model
+    must get every token right for the product to be large.
+
    The autoregressive decomposition enables the model to generate one token at a time, with each step building on the previous output and the fixed input encoding.
 
 ## Code Implementation

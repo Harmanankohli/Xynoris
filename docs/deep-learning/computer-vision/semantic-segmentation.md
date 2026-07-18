@@ -29,7 +29,15 @@ The standard loss for segmentation treats each pixel as an independent classific
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \sum_{c=1}^{C} y_{i,c} \log(p_{i,c})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Segmentation turns every pixel into a classification question: "is this pixel part of the
+    road, a car, a person, or the sky?" Pixel-wise cross-entropy just runs that classification
+    for every pixel independently and averages the losses. For each pixel i, the loss rewards
+    how confidently the model predicted the correct class — log(p_{i,correct}) is large (close
+    to zero) when confidence is high, and very negative when confidence is low or the model
+    chose the wrong class. You sum over all C classes (though only the true class contributes
+    since y_{i,c}=1 only for c=correct) and average across all N pixels. The weakness: if
+    90% of pixels are background, the model can score well by just predicting background.
 
 where $N$ is the total number of pixels and $C$ is the number of classes. $y_{i,c} = 1$ if pixel $i$ belongs to class $c$, else 0.
 
@@ -52,7 +60,15 @@ Common in medical imaging where class imbalance is severe:
 
 $$\text{Dice} = \frac{2 \sum_{i} y_i p_i}{\sum_i y_i + \sum_i p_i}, \quad \mathcal{L}_{\text{Dice}} = 1 - \text{Dice}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine two overlapping blobs painted on a canvas — the ground truth blob and your
+    prediction blob. The Dice score measures how much they overlap relative to their total size.
+    The numerator 2·Σy_i·p_i counts the pixels where both are positive (the overlap), doubled.
+    The denominator adds up both blobs' pixel counts. Perfect overlap = Dice of 1 = zero loss.
+    No overlap = Dice of 0 = loss of 1. Unlike pixel-wise CE, Dice doesn't care how many
+    background pixels you got right — it focuses only on the foreground object. This makes it
+    much better for medical imaging where the tumor might be 2% of the image: a model that
+    ignores the tumor scores 98% accuracy on CE but 0 on Dice.
 
 Read this as: measure overlap between prediction and ground truth, weighted by the harmonic mean of their sizes. Dice of 1 = perfect overlap; 0 = no overlap.
 

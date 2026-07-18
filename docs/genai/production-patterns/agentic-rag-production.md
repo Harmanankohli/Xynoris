@@ -198,7 +198,6 @@ $$
 \text{utilization} = \frac{\text{docs cited}}{\text{docs retrieved}}
 $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Utilization measures whether the documents a system pulls are actually used. Picture a librarian pulling 5 books to answer you but only quoting 2. That's 40% utilization — effort wasted hauling 3 unused books. Utilization is the ratio of docs cited (books quoted in the answer) to docs retrieved (books pulled). A high number means the librarian chose well; a low number means they grab too many and ignore most. It's a quick signal of retrieval precision in production RAG.
@@ -227,7 +226,6 @@ $$
 \text{cost per correct answer} = \frac{\text{average cost per query}}{\text{accuracy}}
 $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Cost per correct answer prices each successful result, not each attempt. Imagine two vending machines: A costs 0.20 and is right 95% of the time; B costs 0.02 but is right only 80%. Cost per correct answer divides cost per attempt (average cost per query) by accuracy. Machine A yields 0.20 / 0.95 ≈ 0.21 per correctly delivered soda; B yields 0.02 / 0.80 ≈ 0.025 — cheaper per success, but with more wasted attempts. The formula helps you pick the machine that's actually cheaper once mistakes have consequences.

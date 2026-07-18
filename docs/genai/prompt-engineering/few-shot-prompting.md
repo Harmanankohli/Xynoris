@@ -36,7 +36,6 @@ Imagine you're tutoring a student who's never seen a particular type of word pro
 
     $$\text{selected} = \text{top-}k_{x_i \in D} \left[ \cos(\mathbf{e}_{x_i}, \mathbf{e}_{x_{k+1}}) \right]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     - **Strengths:** Strong performance, cheap with `sentence-transformers`
     - **Weaknesses:** Requires embedding model, potential domain mismatch
@@ -48,7 +47,13 @@ Imagine you're tutoring a student who's never seen a particular type of word pro
 
     $$\text{MMR}(x_i) = \lambda \cdot \text{sim}(x_i, x_{\text{query}}) - (1 - \lambda) \cdot \max_{x_j \in S} \text{sim}(x_i, x_j)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Similarity-based selection picks the k nearest examples from your example pool: compute
+        embeddings for query and all examples, then choose the ones whose embedding direction
+        most closely matches the query. MMR (Maximal Marginal Relevance) adds a diversity penalty:
+        λ × similarity_to_query rewards relevance, while -(1-λ) × max_similarity_to_already_selected
+        penalizes examples too similar to ones already chosen. Tuning λ between 0 and 1 lets you
+        trade off "most similar" (λ=1) versus "diverse and relevant" (λ=0.5).
 
     **Stratified Sampling:** Ensure balanced class/category representation. Critical for classification with imbalanced labels.
 
@@ -78,7 +83,6 @@ Few-shot prompting performs **in-context learning** (ICL). The model computes th
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1}) = \prod_{t=1}^{|y_{k+1}|} P(y_{k+1,t} \mid \text{context}, y_{k+1,<t})$$
 
-<!-- eli5-skip: notation restatement -->
 
 where the context includes all demonstration pairs. The model generates each output token autoregressively.
 
@@ -88,13 +92,20 @@ For similarity-based example selection, the embedding model computes:
 
 $$\mathbf{e}_x = f_{\text{enc}}(x) \quad \text{(a $d$-dimensional embedding vector)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 and example relevance is measured by cosine similarity:
 
 $$\text{sim}(x_i, x_j) = \frac{\mathbf{e}_{x_i} \cdot \mathbf{e}_{x_j}}{||\mathbf{e}_{x_i}|| \cdot ||\mathbf{e}_{x_j}||}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The ICL probability Π P(y_{k+1,t}|context, y_{k+1,<t}) is the joint probability of every
+    token in the output, each conditioned on all the demonstration pairs that came before plus
+    the tokens generated so far. It's the chain rule of probability: generate the output word
+    by word, and the full probability is the product. The embedding e_x = f_enc(x) maps a text
+    example to a fixed-length vector — a point in space where similar texts land near each other.
+    Cosine similarity e_xᵢ·e_xⱼ/(‖e_xᵢ‖·‖e_xⱼ‖) measures the angle between two such points,
+    ranging from 1 (identical direction) to -1 (opposite), ignoring vector length. Nearest-neighbor
+    selection picks examples with the highest cosine score to the query.
 
 Example relevance is determined by cosine similarity between embeddings.
 

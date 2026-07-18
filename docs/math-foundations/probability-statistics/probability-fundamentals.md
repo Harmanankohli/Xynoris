@@ -78,7 +78,16 @@ last_reviewed: 2026-07
     $$P\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i)$$
 
     *where $A_i$ are mutually disjoint events (no two share an outcome), $\bigcup$ denotes set union, $\sum$ sums their individual probabilities, and $P$ is the probability measure.*
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A piggy bank with separate labeled coin slots for quarters, dimes, and nickels:
+        each slot is sealed, so coins can never be shared between slots. The total amount
+        of money is simply the sum of what is in each slot — no need to worry about
+        double-counting because the slots don't overlap. The formula says the same thing
+        for events: if no two events share any outcomes (they are disjoint), then the
+        chance that any one of them happens is just the sum of their individual chances.
+        This rule is what lets you build up complex probability calculations by breaking
+        an event into smaller non-overlapping pieces and adding their probabilities.
 
     Axiom 3 is the workhorse: the probability of a union of non-overlapping events is just the sum of their individual probabilities. Suppose events $A_1$, $A_2$, $A_3$ are disjoint with $P(A_1) = 0.2$, $P(A_2) = 0.3$, $P(A_3) = 0.1$. Then $P(A_1 \cup A_2 \cup A_3) = 0.2 + 0.3 + 0.1 = 0.6$.
 
@@ -96,14 +105,25 @@ last_reviewed: 2026-07
     $$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0$$
 
     *where $P(A \mid B)$ is the probability of event $A$ given that $B$ has occurred, $P(A \cap B)$ is the probability that both $A$ and $B$ occur, and $P(B) > 0$ is the probability of the conditioning event (must be non-zero).*
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Read this as: the probability of $A$ given known $B$ is the overlap between $A$ and $B$, renormalized by the probability of $B$. Two events are **independent** if knowing one tells you nothing about the other:
 
     $$P(A \cap B) = P(A) \cdot P(B)$$
 
     *where $P(A \cap B)$ is the probability that both $A$ and $B$ happen at the same time. If they are independent, this equals the product of their individual probabilities.*
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine checking tomorrow's weather forecast while peeking out the window:
+        conditional probability is like the forecast changing based on what you already
+        see. If you see dark clouds, the chance of rain is now much higher than it was
+        before you looked. The first formula captures this — the chance of rain AND
+        clouds together, divided by the chance of clouds at all, gives you the chance of
+        rain *given* you see clouds. Independence is the opposite situation: looking out
+        the window tells you nothing new. If the chance of a specific bird flying past
+        (event A) has nothing to do with the weather (event B), then the chance of both
+        happening is just their individual chances multiplied. Two events are independent
+        when the world simply does not connect them — learning one never changes the
+        other.
 
     If $P(A) = 0.3$ and $P(B) = 0.4$, independence means $P(A \cap B) = 0.12$. Equivalently, $A$ and $B$ are independent if $P(A \mid B) = P(A)$ — learning $B$ doesn't change the probability of $A$. **Conditional independence** is the same idea but restricted to a scenario: $A$ and $B$ are conditionally independent given $C$ if, once you know $C$, learning $A$ adds nothing about $B$ and vice versa. Written as $P(A \cap B \mid C) = P(A \mid C) \cdot P(B \mid C)$.
 
@@ -117,20 +137,29 @@ last_reviewed: 2026-07
     $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} \quad \text{and} \quad P(B \mid A) = \frac{P(A \cap B)}{P(A)}$$
 
     *where $P(A \mid B)$ is the probability of $A$ given $B$, $P(B \mid A)$ is the reverse conditional, and $P(A \cap B)$ is their shared overlap — the same quantity expressed two ways.*
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Equating the two expressions for $P(A \cap B)$:
 
     $$P(A \mid B) \cdot P(B) = P(B \mid A) \cdot P(A)$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Solving for $P(A \mid B)$ gives Bayes' theorem — the formula that lets you reverse conditional probabilities:
 
     $$\boxed{P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}}$$
 
     *where $P(A \mid B)$ is the **posterior** (updated belief about $A$ after observing $B$), $P(B \mid A)$ is the **likelihood** (how probable $B$ is if $A$ is true), $P(A)$ is the **prior** (belief about $A$ before observing $B$), and $P(B)$ is the **evidence** (total probability of observing $B$, used to normalize).*
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of Bayes' theorem as a treasure-map trick. There are two ways to reach
+        the same buried chest: start from village A and walk toward the chest, or start
+        from village B and walk toward the same chest. Both paths cover the identical
+        shared ground, so their overlap is the same object described twice. Cross-
+        multiplying sets those two descriptions equal: P(A|B) × P(B) = P(B|A) × P(A).
+        Dividing by P(B) isolates P(A|B) — now you can compute the chance of A given
+        B using only the reverse conditional and the individual probabilities. This is
+        how a doctor reads a test result: they know the test's accuracy for sick people
+        (forward direction), and Bayes flips it into the chance the patient is sick
+        given the positive test (reverse direction). The denominator P(B) normalizes
+        everything so the answer stays a proper probability between 0 and 1.
 
     In the Bayesian context, we relabel:
     - **Prior** $P(\theta)$: belief about $\theta$ before observing data
@@ -141,7 +170,17 @@ last_reviewed: 2026-07
     $$P(\theta \mid D) = \frac{P(D \mid \theta) \, P(\theta)}{P(D)}$$
 
     *where $\theta$ is the model parameter (or hypothesis), $D$ is the observed data, $P(\theta)$ is the **prior** distribution over parameters, $P(D \mid \theta)$ is the **likelihood** of the data under parameter $\theta$, $P(D)$ is the **marginal likelihood** (evidence), and $P(\theta \mid D)$ is the **posterior** distribution.*
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A doctor has a hunch about which illness you might have before running any tests
+        — that hunch, based on common rates in the population, is the prior P(θ). Then
+        the lab test comes back. The likelihood P(D|θ) tells them how often that test
+        result appears for each possible illness. Multiply the hunch by the likelihood
+        and you get a rough score for each illness. Divide by P(D) — the total chance of
+        getting that test result across all illnesses — and the scores are rescaled to
+        add up to 100%. That final percentage is the posterior P(θ|D): the updated
+        belief after seeing the data. Each new test result can feed back in as the new
+        prior, letting beliefs sharpen with every piece of evidence.
 
     The posterior is proportional to likelihood times prior. The denominator normalizes — it's the probability of the data averaged over all possible parameter values.
 
@@ -151,15 +190,24 @@ last_reviewed: 2026-07
 
     $$P(A) = \sum_{i=1}^{n} P(A \mid B_i) \, P(B_i)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     For a concrete example: 60% of users are on mobile ($B_1$) with click rate 5%, 40% on desktop ($B_2$) with click rate 10%. The overall click rate is $0.6 \times 0.05 + 0.4 \times 0.10 = 0.07$.
 
     For continuous variables, marginalization integrates out nuisance variables:
 
     $$p(x) = \int p(x, y) \, dy = \int p(x \mid y) \, p(y) \, dy$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture a school with several classrooms, and you want the fraction of all
+        students who passed an exam. Each classroom has its own pass rate and its own
+        share of total students. Multiply each classroom's pass rate by its student
+        share, then add everything up — that weighted average is the school-wide pass
+        rate. The law of total probability does exactly this: it averages the chance of
+        A across every scenario Bᵢ, weighted by how likely each scenario is. For
+        continuous variables the same idea applies, but instead of a handful of
+        classrooms you integrate over infinitely many tiny slices of y. The result is
+        the probability of x with y completely "averaged out" — just x's own behavior
+        left over. This operation, called marginalization, is also the denominator in
+        Bayes' theorem, which is why it is often the hardest part to compute.
 
     This is the denominator in Bayes' theorem and is often the hardest quantity to compute.
 
@@ -171,19 +219,28 @@ last_reviewed: 2026-07
 
     $$P(X = x) = \sum_{y} P(X = x, Y = y)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     **Conditional** (how one variable constrains the other — renormalize the joint):
 
     $$P(X = x \mid Y = y) = \frac{P(X = x, Y = y)}{P(Y = y)}$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     **Chain rule** (break a joint probability into a chain of conditional probabilities — no independence assumptions needed):
 
     $$P(X_1, X_2, \ldots, X_n) = P(X_1) \prod_{i=2}^{n} P(X_i \mid X_1, \ldots, X_{i-1})$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A restaurant menu lets you pick a starter, then a main, then a dessert. The
+        joint distribution is a giant list of every possible meal combination and how
+        often each gets ordered. The marginal distribution of starters alone is what you
+        get by adding up all the rows for each starter, collapsing the mains and
+        desserts away. The conditional distribution of mains, given the starter you
+        chose, is just the joint table for your starter's row rescaled to sum to one.
+        The chain rule says the chance of a specific full meal equals the chance of
+        picking that starter, times the chance of picking that main given the starter,
+        times the chance of picking that dessert given both earlier choices. No
+        independence is assumed — you are just breaking one big joint probability into
+        a sequence of smaller conditional choices. Language models use exactly this
+        factorization: they predict the next word given every previous word, one step
+        at a time.
 
     In words: the probability of all variables together equals the probability of the first, times the probability of the second given the first, times the probability of the third given the first two, and so on. For three variables: $P(X, Y, Z) = P(X) \cdot P(Y \mid X) \cdot P(Z \mid X, Y)$. This factorization is the foundation of probabilistic graphical models and language models — the probability of the next word given all previous words.
 

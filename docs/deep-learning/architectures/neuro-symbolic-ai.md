@@ -105,19 +105,16 @@ A logical conjunction (AND) is approximated as:
 
 $$\mathcal{T}(\phi_1 \land \phi_2) = \mathcal{T}(\phi_1) \cdot \mathcal{T}(\phi_2)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 A logical disjunction (OR) is approximated as:
 
 $$\mathcal{T}(\phi_1 \lor \phi_2) = \mathcal{T}(\phi_1) + \mathcal{T}(\phi_2) - \mathcal{T}(\phi_1) \cdot \mathcal{T}(\phi_2)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Negation:
 
 $$\mathcal{T}(\neg\phi) = 1 - \mathcal{T}(\phi)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{T}(\phi) \in [0, 1]$ is the "truth degree" of formula $\phi$ — a continuous relaxation of Boolean logic that supports gradient-based learning.
 
@@ -129,7 +126,6 @@ Backward chaining with differentiable unification. Given a query $q$ and a set o
 
 $$s(q, c) = \text{unify}(q, h) \cdot \prod_{i=1}^n \max_{c'} s(\text{sub}(b_i, \theta), c')$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\text{unify}$ is a differentiable measure of how well the query matches the clause head, and $\text{sub}$ applies the substitution from unification.
 
@@ -141,19 +137,16 @@ At step $t$, the LLM generates a candidate $a_t$:
 
 $$a_t \sim p_\theta(a | q, c_{t-1})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The symbolic verifier checks correctness:
 
 $$v_t = V(a_t) \in \{0, 1\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 If $v_t = 0$, the verifier provides a correction signal $e_t$ (counterexample, type error, constraint violation) and the loop continues:
 
 $$c_t = c_{t-1} + e_t$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Repeat until $v_t = 1$ or max iterations reached.
 

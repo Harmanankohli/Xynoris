@@ -41,7 +41,6 @@ Linear Regression assumes the target $y$ is a linear combination of the input fe
 
 $$\hat{y} = \mathbf{w}^T \mathbf{x} + b = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n + b$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The prediction **ŷ** is a weighted vote across all inputs. Each feature **xⱼ** gets a weight **wⱼ** that says how much it pulls the prediction up or down — a large positive **wⱼ** amplifies that feature's effect, a negative one reverses it. The bias **b** is the baseline before any feature is considered. Sum them all up and **ŷ = w^T x + b** is your best guess for the target.
@@ -54,7 +53,6 @@ The goal is to find $\mathbf{w}$ and $b$ that minimize the Mean Squared Error (M
 
 $$J(\mathbf{w}, b) = \frac{1}{m} \sum_{i=1}^{m} \left( y^{(i)} - \hat{y}^{(i)} \right)^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **J(w, b)** adds up the squared gap between every prediction **ŷ^(i)** and the true answer **y^(i)**, then averages over all **m** examples. Squaring does two things: negatives can't cancel positives, and big misses hurt far more than small ones. Training minimizes **J** by sliding **w** and **b** until the line sits as close as possible to all training points.
@@ -65,7 +63,6 @@ By appending a column of 1s to $\mathbf{X}$ (absorbing $b$ into $\mathbf{w}$), w
 
 $$\mathbf{w}^* = \left( \mathbf{X}^T \mathbf{X} \right)^{-1} \mathbf{X}^T \mathbf{y}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **w* = (X^T X)^{-1} X^T y** is the one-shot formula for the best weights. **X^T X** encodes how the features co-vary with each other; **X^T y** encodes how each feature co-varies with the target. Inverting and multiplying gives the exact **w*** that minimizes the loss — no iteration, no learning rate to tune, just matrix algebra. It works as long as **X^T X** is invertible (fails under multicollinearity or when features outnumber samples).
@@ -78,7 +75,6 @@ When the feature matrix is too large for matrix inversion ($O(n^3)$ complexity),
 
 $$w_j := w_j - \alpha \frac{\partial J}{\partial w_j} = w_j - \alpha \frac{2}{m} \sum_{i=1}^{m} \left( \hat{y}^{(i)} - y^{(i)} \right) x_j^{(i)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Each step nudges **wⱼ** in the direction that shrinks the loss. The gradient **∂J/∂wⱼ** is the average error **(ŷ^(i) − y^(i))** weighted by the feature value **xⱼ^(i)** across all **m** examples — it tells you which way is 'uphill.' Subtracting **α** times that gradient steps downhill. The learning rate **α** controls the step size: too large and you overshoot the minimum; too small and training crawls.
@@ -255,7 +251,6 @@ When features are numerous or correlated, plain OLS overfits. Regularization add
     
     $$X \in \mathbb{R}^{1000 \times 3}, \quad y \in \mathbb{R}^{1000}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Initialize weights $\mathbf{w} = [0, 0, 0]^T$, bias $b = 0$, learning rate $\alpha = 0.01$.
 
@@ -320,7 +315,6 @@ When features are numerous or correlated, plain OLS overfits. Regularization add
     
     $$X \in \mathbb{R}^{1000 \times 3}, \quad y \in \mathbb{R}^{1000}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Initialize weights $\mathbf{w} = [0, 0, 0]^T$, bias $b = 0$, learning rate $\alpha = 0.01$.
 

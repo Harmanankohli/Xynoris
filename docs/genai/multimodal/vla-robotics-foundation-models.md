@@ -70,13 +70,18 @@ Continuous actions are discretized into bins. For a 7-DoF robot arm with gripper
 
 $$\text{action} = [\theta_1, \theta_2, \ldots, \theta_7, g] \quad \text{(8 continuous values: 7 joint angles + gripper)}$$
 
-<!-- eli5-skip: notation restatement -->
-
 Each dimension is binned into $B$ bins (typically 256). The action sequence is tokenized as:
 
 $$\text{tokens} = [\text{bin}(\theta_1), \text{bin}(\theta_2), \ldots, \text{bin}(\theta_7), \text{bin}(g)]$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A robot arm has 7 joints that can rotate to different angles (θ₁…θ₇), plus a gripper (open/close).
+    Together these 8 numbers fully specify the robot's position. To use a language model for control,
+    we convert each continuous angle to a discrete "bin" — like rounding a temperature to the nearest
+    degree. With 256 bins per dimension, a full pose becomes a sequence of 8 integers. The language
+    model then predicts these integers autoregressively, just like it would predict words in a sentence.
+    "Left elbow at bin 134" → "right shoulder at bin 89" → etc. It's translation: real-valued physics
+    into the language model's native discrete token vocabulary.
 
 The model predicts these tokens autoregressively, just like language. RT-2 (Robotics Transformer 2) uses this approach, treating actions as "words" in the robot's vocabulary.
 
@@ -171,7 +176,6 @@ Robotics ML interviews differ from pure NLP/vision interviews:
 
 $$\text{bin}(a_i) = \left\lfloor \frac{a_i - a_{\min}}{a_{\max} - a_{\min}} \times B \right\rfloor$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $B$ is the number of bins (typically 256) and $[a_{\min}, a_{\max}]$ is the action range.
 
@@ -179,7 +183,6 @@ where $B$ is the number of bins (typically 256) and $[a_{\min}, a_{\max}]$ is th
 
 $$\mathcal{L} = \mathbb{E}_{t, \boldsymbol{\epsilon}, \mathbf{a}_0} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{a}_t, t, \text{obs}, \text{lang}) \|^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{a}_t$ is the noisy action chunk, and the model is conditioned on observation and language.
 
@@ -190,7 +193,6 @@ where $\mathbf{a}_t$ is the noisy action chunk, and the model is conditioned on 
 
 $$\mathbf{a}_{\text{aligned}} = T_{\text{emb}}(\mathbf{a}_{\text{raw}})$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $T_{\text{emb}}$ maps robot-specific actions to a shared representation (e.g., end-effector delta pose in a common frame).
 

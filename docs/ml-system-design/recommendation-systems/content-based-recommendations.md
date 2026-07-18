@@ -115,7 +115,6 @@ A user's long-term interest profile aggregates content embeddings over their wat
 
 $$u_{long} = \frac{\sum_{i \in \text{history}} w_i \cdot e_i}{\sum_{i \in \text{history}} w_i}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $w_i = \text{watch time}_i \cdot \text{decay}(t_{now} - t_i)$ and $\text{decay}(\Delta t) = e^{-\lambda \Delta t}$.
 
@@ -149,7 +148,6 @@ The final user representation blends both long-term preferences and short-term c
 
 $$u_{final} = \alpha \cdot u_{long} + (1 - \alpha) \cdot u_{short}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is learned per-user or set based on session depth. Early in a session ($\alpha$ high, lean on long-term); deep in a session ($\alpha$ low, lean on short-term).
 

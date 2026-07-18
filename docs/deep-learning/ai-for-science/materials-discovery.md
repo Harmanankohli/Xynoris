@@ -71,7 +71,6 @@ Formation energy determines whether a material is thermodynamically stable:
 
 $$E_f = E_{\text{crystal}} - \sum_i n_i E_i^{\text{reference}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **E_f** is the formation energy — how much energy is released (negative) or required (positive) when you assemble the crystal from its constituent elements. **E_crystal** is the total DFT energy of the fully assembled crystal. The sum **Σ nᵢ Eᵢ^reference** subtracts the reference energies: **nᵢ** is the number of atoms of element **i** in the unit cell, and **Eᵢ^reference** is the DFT energy of that element in its standard state (e.g., solid iron). A negative **E_f** means the crystal is thermodynamically stable — it wants to exist as a compound rather than as separate elements.
@@ -131,7 +130,6 @@ CDVAE handles this by encoding the unit cell representation with periodic bounda
 
 $$\hat{E}_f(\mathcal{C}) = \text{GNN}_\theta(\mathcal{C})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **𝒞** is the crystal graph — atoms as nodes (with atomic features), bonds as edges (with distance and direction). **GNN_θ** is a graph neural network with learned parameters **θ** that reads the crystal graph and outputs a scalar prediction **Ê_f** — the predicted formation energy. This surrogate replaces a DFT calculation that would take hours with a forward pass that takes milliseconds, enabling screening millions of candidate materials.
@@ -140,7 +138,6 @@ where $\mathcal{C}$ is the crystal graph and $\hat{E}_f$ is the predicted format
 
 $$\mathcal{L} = \|\hat{E}_f(\mathcal{C}) - E_f^{\text{DFT}}(\mathcal{C})\|^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The training loss is simple mean squared error between the GNN's prediction **Ê_f(𝒞)** and the ground truth DFT value **E_f^DFT(𝒞)**. For each crystal in the training set, run it through the GNN, compute the squared error versus the expensive DFT result, and back-propagate. After training on thousands of DFT-computed crystals, the GNN learns to predict formation energy in milliseconds with accuracy close to DFT (~0.1 eV/atom MAE on the Materials Project benchmark).
@@ -151,7 +148,6 @@ GNoME uses an ensemble of GNNs. The acquisition function for selecting candidate
 
 $$a(\mathcal{C}) = \mu(\mathcal{C}) - \sigma(\mathcal{C})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     This acquisition function scores how worth testing a candidate crystal **𝒞** is. **μ(𝒞)** is the mean formation energy predicted by an ensemble of GNNs — lower is more negative = more stable. **σ(𝒞)** is the standard deviation across ensemble members — high σ means the models disagree = more uncertain. Subtracting σ rewards both predicted stability (low μ) and uncertainty (high σ, the model hasn't seen anything like this). The tradeoff: exploit crystals predicted to be stable (low μ) vs. explore uncertain ones (high σ) that might be even better.
@@ -162,7 +158,6 @@ Alternatively, expected improvement:
 
 $$a_{\text{EI}}(\mathcal{C}) = \mathbb{E}[\max(E_f^* - \hat{E}_f(\mathcal{C}), 0)]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **E_f*** is the best (most negative) formation energy found so far — the current champion. **Ê_f(𝒞)** is the predicted energy of the new candidate. **max(E_f* − Ê_f(𝒞), 0)** is the "improvement" over the current best — positive if the new crystal might beat it, zero if it can't. Taking the expectation **E[...]** over the predicted distribution (using the GNN ensemble uncertainty) gives the expected improvement — how much we'd gain in expectation by running the DFT calculation. This naturally balances exploration: very uncertain predictions have a high tail probability of being excellent.
@@ -175,7 +170,6 @@ Forward diffusion adds noise to atomic coordinates $x$ within the unit cell:
 
 $$q(x_t | x_0) = \mathcal{N}(x_t; \alpha_t x_0, \sigma_t^2 I)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x₀** is the original atomic coordinates in the unit cell (the real crystal). **x_t** is the noisy version at diffusion step **t**. **α_t** controls the signal remaining: **α_t x₀** is the scaled true structure. **σ_t²** controls the noise variance added: **σ_t² I** adds isotropic Gaussian noise in all coordinate directions. At early steps **t** ≈ 1, **α_t** is large (mostly signal). At late steps **t** ≈ T, **α_t** is small (mostly noise). The forward process **q(x_t | x₀)** gradually destroys structure; the reverse process learns to rebuild it.
@@ -184,7 +178,6 @@ The denoising network $\epsilon_\theta$ predicts the noise added, conditioned on
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \|\epsilon - \epsilon_\theta(x_t, t, \text{composition})\|^2 \cdot w(t) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **ε** is the noise that was added to go from **x₀** to **x_t**. **ε_θ(x_t, t, composition)** is the network's prediction of that noise — conditioned on the noisy structure **x_t**, the diffusion step **t**, and the chemical composition (which element types are present, in what ratio). **‖ε − ε_θ‖²** is the squared noise prediction error. **w(t)** reweights different steps — often upweighting late steps where noise structure is subtlest. Training this loss teaches the network to denoise; at generation time, start from random positions and iteratively denoise toward a stable crystal structure.

@@ -53,7 +53,14 @@ CLIP uses softmax over the batch for normalization — this requires large batch
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{i,j} \log \sigma\left(y_{ij} \cdot (\mathbf{v}_i \cdot \mathbf{t}_j / \tau - b)\right)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    SigLIP scores every (image, text) pair in the batch independently with a sigmoid rather than
+    competing all pairs against each other via softmax. v_i·t_j/τ is the dot-product similarity
+    between image i and text j, scaled by temperature τ. If i and j are a matched pair, y_ij=+1,
+    and we want the sigmoid to output a high probability (close to 1). If they don't match, y_ij=-1,
+    and we want the sigmoid to output a low probability. The log-sigmoid of the signed score is the
+    per-pair loss. Because each pair is scored independently, you don't need a giant batch to have
+    useful negatives — a huge advantage over CLIP's softmax which needs 32K+ pairs per batch.
 
 where $y_{ij} = 1$ for matched pairs and $-1$ for unmatched, $\tau$ is temperature, $b$ is bias. This removes the need for global batch normalization, enabling better scaling to larger batch sizes and models.
 
@@ -96,7 +103,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \log \frac{\exp(\text{sim}(\mathbf{v}_i, \mathbf{t}_i) / \tau)}{\sum_{j=1}^{N} \exp(\text{sim}(\mathbf{v}_i, \mathbf{t}_j) / \tau)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^T \mathbf{b}$ (since embeddings are L2-normalized, dot product equals cosine similarity) and $\tau$ is a learned temperature parameter.
 
@@ -107,7 +113,6 @@ where $\text{sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a}^T \mathbf{b}$ (since embe
 
 $$P(y = c \mid \mathbf{v}) = \frac{\exp(\text{sim}(\mathbf{v}, \mathbf{t}_c) / \tau)}{\sum_{k=1}^{C} \exp(\text{sim}(\mathbf{v}, \mathbf{t}_k) / \tau)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 Zero-shot classification selects the class whose text description best matches the image embedding.
 

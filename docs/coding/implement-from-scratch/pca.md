@@ -441,7 +441,6 @@ Principal Component Analysis projects data onto the directions of maximum varian
 
     $$\text{ratio}_i = \frac{\lambda_i}{\sum_j \lambda_j}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     This guides the choice of $k$: pick enough components to capture 95% or 99% of variance.
 

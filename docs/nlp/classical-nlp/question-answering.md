@@ -45,19 +45,16 @@ Using BERT, the passage and question are concatenated with special tokens:
 
 $$ \text{Input} = [\text{CLS}] \; Q \; [\text{SEP}] \; P \; [\text{SEP}] $$
 
-<!-- eli5-skip: explained in prose above -->
 
 The final hidden states of the BERT encoder are projected through two linear layers to produce start and end logits for each token position:
 
 $$ s_i = W_s \cdot h_i + b_s, \qquad e_i = W_e \cdot h_i + b_e $$
 
-<!-- eli5-skip: explained in prose above -->
 
 The probability that token $i$ is the start position is:
 
 $$ P_{\text{start}}(i) = \frac{\exp(s_i)}{\sum_{j} \exp(s_j)} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that each token in the passage gets two scores: one for "how likely is this the first word of the answer?" and one for "how likely is this the last word of the answer?" **h_i** is BERT's representation of token **i** — a vector of numbers encoding the token's meaning in context of both the question and passage. **W_s** is a learned linear layer that reads that vector and produces a single number: the start score. A high start score **s_i** means the model thinks token **i** is the beginning of the answer. The softmax turns the raw scores into probabilities that sum to 1 over all tokens. The highest-probability start and end positions define the answer span.
@@ -66,7 +63,6 @@ During training, the loss is the sum of cross-entropy for start and end position
 
 $$ \mathcal{L} = -\log P_{\text{start}}(s^*) - \log P_{\text{end}}(e^*) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ### Abstractive QA
 
@@ -74,7 +70,6 @@ Abstractive QA generates answers token by token, conditioned on the question and
 
 $$ \mathcal{L} = -\sum_{t} \log P(y_t | y_{<t}, Q, C) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $C$ is optional context (retrieved passages).
 
@@ -88,7 +83,13 @@ Open-domain QA decomposes into two stages:
 
 $$ P(a | Q) = \sum_{i=1}^{k} P(a | Q, D_i) \cdot P(D_i | Q) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The retriever finds k relevant passages and scores each one P(D_i|Q) — how likely this passage
+    answers the question. The reader then checks each passage and estimates P(a|Q, D_i) — how likely
+    answer a is given this passage. Multiplying them together gives "how likely is a, if this passage
+    is the source?" Summing over all k passages combines their evidence: if multiple passages all
+    point to the same answer, that answer gets high cumulative probability. This is marginalization
+    over which passage was actually the source.
 
 where $P(D_i | Q)$ is the retriever's relevance score (e.g., DPR similarity).
 
@@ -98,7 +99,6 @@ DPR uses dual encoders: one BERT-based encoder for questions ($E_Q$) and another
 
 $$ \text{score}(Q, D_i) = \cos(E_Q(Q), E_P(D_i)) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 Top-$k$ passages are retrieved via maximum inner product search (MIPS).
 
@@ -110,7 +110,6 @@ The model jointly optimizes start and end position prediction:
 
 $$ \mathcal{L} = -\log \frac{\exp(s_{s^*})}{\sum_j \exp(s_j)} - \log \frac{\exp(e_{e^*})}{\sum_j \exp(e_j)} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to make the model put high scores on the correct start and end tokens while pushing down scores on all other tokens — two separate competitions, one for the first word and one for the last word. Taking the sum of the two negative log-probabilities treats start prediction and end prediction as two equally important tasks. The model learns that a token with high start score but low end score (or vice versa) still gets penalized — both predictions must be correct.
@@ -123,7 +122,6 @@ $$ \mathcal{L} = -\log \frac{\exp(s_{s^*})}{\sum_j \exp(s_j)} - \log \frac{\exp(
 
 $$ P = \frac{|\text{pred} \cap \text{gold}|}{|\text{pred}|}, \quad R = \frac{|\text{pred} \cap \text{gold}|}{|\text{gold}|}, \quad F_1 = \frac{2PR}{P+R} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 SQuAD reports both EM and F1 scores, averaged across all questions.
 
@@ -131,7 +129,6 @@ SQuAD reports both EM and F1 scores, averaged across all questions.
 
 $$ P(D_i | Q) = \frac{\exp(\cos(E_Q(Q), E_P(D_i)))}{\sum_{j=1}^{N} \exp(\cos(E_Q(Q), E_P(D_j)))} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ## Code Implementation
 

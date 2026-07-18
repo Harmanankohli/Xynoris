@@ -77,7 +77,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\tilde{h}_i = \frac{m_i \cdot h_i}{1 - p}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **h_i** is the activation of neuron **i** (its output value). **m_i** is a coin flip: 1 (keep) with probability **(1 − p)** and 0 (drop) with probability **p**. Multiplying **m_i · h_i** silences dropped neurons. The division by **(1 − p)** scales up the surviving activations to compensate — if half the neurons are dropped, the remaining ones are doubled so the expected total signal stays the same. At inference, **m_i = 1** always and no scaling is needed, because the training-time scaling already handled it.
@@ -91,7 +90,6 @@ $$\tilde{h}_i = \frac{m_i \cdot h_i}{1 - p}$$
 
 $$L_{\text{total}} = L_{\text{data}} + \frac{\lambda}{2} \|\theta\|_2^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **L_data** is the normal training loss (how wrong the predictions are). **‖θ‖₂²** is the sum of squares of all weights **θ** — a measure of how large the weights are overall. **λ** (lambda) is a hyperparameter controlling how much you penalize large weights. Adding **λ/2 · ‖θ‖₂²** to the loss means the optimizer must balance two goals: fit the data well AND keep weights small. The **½** is there so the derivative is clean: **∂/∂θ (λ/2 · θ²) = λθ** without the factor of 2.
@@ -100,7 +98,6 @@ $$L_{\text{total}} = L_{\text{data}} + \frac{\lambda}{2} \|\theta\|_2^2$$
 
 $$\nabla_\theta L_{\text{total}} = \nabla_\theta L_{\text{data}} + \lambda \theta$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **∇_θL_data** is the normal gradient — which direction to update each weight to reduce the task loss. **λθ** is the regularization gradient — it always pushes every weight **θ** toward zero, proportional to its own value. Large weights get a stronger push toward zero than small ones. Each gradient step becomes: update = task gradient + "shrink toward zero" signal. This is exactly what "weight decay" means in practice.
@@ -114,7 +111,6 @@ $$\nabla_\theta L_{\text{total}} = \nabla_\theta L_{\text{data}} + \lambda \thet
 
 $$L_{\text{total}} = L_{\text{data}} + \lambda \|\theta\|_1$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **‖θ‖₁** is the L1 norm — the sum of absolute values of all weights **|θ_j|**. The gradient of **|θ_j|** is **+1** for positive weights and **−1** for negative weights (a constant push toward zero). Unlike L2, which slows down as weights get small, L1 applies constant pressure regardless of weight magnitude. This drives small weights all the way to exactly zero, producing sparse models where many weights are exactly 0. **λ** controls how aggressively to prune.
@@ -126,7 +122,6 @@ $$L_{\text{total}} = L_{\text{data}} + \lambda \|\theta\|_1$$
 
 $$L_{\text{total}} = L_{\text{data}} + \lambda_1 \|\theta\|_1 + \frac{\lambda_2}{2} \|\theta\|_2^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Elastic net adds both penalties. **λ₁** controls the L1 term (sparsity pressure — drives some weights to zero). **λ₂** controls the L2 term (shrinkage pressure — shrinks all weights proportionally). The result: many weights become exactly zero (like L1), and the remaining non-zero weights are small (like L2). Useful when you want feature selection (sparse) but also stability in correlated features (where pure L1 is unstable).

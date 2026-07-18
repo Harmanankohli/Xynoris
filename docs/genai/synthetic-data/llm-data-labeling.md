@@ -217,7 +217,14 @@ Measuring LLM annotation quality against human ground truth.
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cohen's kappa measures how much better two annotators (or an LLM vs. humans) agree beyond
+    pure chance. P_o is the fraction of labels where they actually agree. P_e is the fraction
+    they'd agree by chance if both randomly assigned labels according to the marginal distributions.
+    The numerator P_o - P_e is the "extra" agreement beyond chance. Dividing by 1-P_e normalizes
+    it: kappa=1 means perfect agreement, kappa=0 means no better than chance, kappa<0 means
+    worse than chance. The rule of thumb: κ > 0.8 is excellent, 0.6–0.8 is good, below 0.6
+    is questionable for high-stakes labeling.
 
 where $P_o$ is observed agreement and $P_e$ is expected agreement by chance. Cohen's $\kappa > 0.8$ indicates excellent agreement.
 

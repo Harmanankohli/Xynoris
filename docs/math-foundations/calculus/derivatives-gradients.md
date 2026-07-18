@@ -120,7 +120,6 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $f$ is the function being differentiated, $x$ is the point of evaluation, and $h$ is an infinitesimally small perturbation approaching zero.*
-    <!-- eli5-skip: explained in prose above -->
 
     Geometrically, this is the slope of the tangent line to the curve at $(x, f(x))$. It tells you the instantaneous rate of change.
 
@@ -133,7 +132,6 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $x_i$ is the one input being varied, $h$ is a tiny step approaching zero, and all other inputs remain unchanged.*
-    <!-- eli5-skip: explained in prose above -->
 
     Read this as: "add a tiny amount $h$ to just input $i$, measure how much the output changes, and divide by $h$." Each partial derivative gives you the slope in one specific direction.
 
@@ -146,7 +144,19 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $\mathbf{x} = (x_1, \ldots, x_n)$ is the vector of all inputs, and each entry $\frac{\partial f}{\partial x_i}$ is the slope in that one direction.*
-    <!-- eli5-skip: explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A stock market analyst wants to know how sensitive a company's stock price is
+        to small changes in interest rates. They measure the price when interest rates
+        are at r, then nudge rates by a tiny amount h and measure the new price. The
+        change divided by h is the derivative — the sensitivity at that exact rate level.
+        When the company's price depends on many factors (interest rate, oil price,
+        exchange rate, …), the partial derivative for one factor holds all others fixed
+        and measures the response to just that factor alone. Stack all those sensitivities
+        into one list and you have the gradient: a vector telling you exactly which
+        economic lever has the biggest effect on the stock price right now. Gradient
+        descent simply follows the lever that, when pushed backward, shrinks the loss
+        the fastest.
 
     Key properties:
 
@@ -163,7 +173,18 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $D_{\mathbf{u}} f(\mathbf{x})$ is the directional derivative, $\mathbf{u}$ is a unit vector specifying the direction ($\|\mathbf{u}\| = 1$), $\nabla f(\mathbf{x})$ is the gradient at $\mathbf{x}$, $\|\nabla f(\mathbf{x})\|$ is its magnitude, and $\theta$ is the angle between $\nabla f$ and $\mathbf{u}$.*
-    <!-- eli5-skip: explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A hiker on a dark mountain shines a flashlight in different directions to check
+        the slope. The flashlight beam is the unit vector u — it points exactly one unit
+        of length in your chosen direction. The dot product with the gradient tells you
+        how much of the mountain's steepness is in the direction your flashlight is
+        shining. Shine it straight up the steepest slope (θ = 0): the beam captures
+        maximum steepness. Shine it sideways along a flat contour (θ = 90°): zero
+        slope, you would walk level. Shine it straight downhill (θ = 180°): the most
+        negative value, the fastest descent. Gradient descent always shines its
+        flashlight at θ = 180° — straight downhill — to find the fastest way to reduce
+        the loss.
 
     where $\theta$ is the angle between $\nabla f$ and $\mathbf{u}$. This is maximized when $\mathbf{u}$ aligns with $\nabla f$ (steepest ascent) and minimized when $\mathbf{u} = -\nabla f / \|\nabla f\|$ (steepest descent — the direction gradient descent uses).
 
@@ -176,7 +197,6 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $y = f(g(x))$ is the composite function, $g(x)$ is the inner function, $f$ is the outer function, $\frac{dy}{dg}$ is the derivative of $f$ with respect to its input, and $\frac{dg}{dx}$ is the derivative of $g$ with respect to $x$.*
-    <!-- eli5-skip: explained in prose above -->
 
     For a chain of $L$ functions — the output of each feeds into the next, like layers in a network ($y = f_L(f_{L-1}(\cdots f_1(x)\cdots))$) — the total derivative is the product of each layer's local derivative:
 
@@ -185,7 +205,17 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $L$ is the number of functions in the chain, $f_l'(\cdot)$ is the derivative of the $l$-th function evaluated at its own input, and $\prod$ means "multiply them all together."*
-    <!-- eli5-skip: explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Temperature conversions are a friendly example: start with a Celsius reading c,
+        convert to Fahrenheit with f(c) = 1.8c + 32, then convert Fahrenheit to Kelvin
+        with k(f) = f + 273. How does a one-degree change in Celsius affect Kelvin? The
+        Celsius-to-Fahrenheit rate is 1.8 degrees per degree. The Fahrenheit-to-Kelvin
+        rate is 1.0 degree per degree. Multiply them: 1.8 × 1.0 = 1.8 — one Celsius
+        degree shifts Kelvin by 1.8. That multiplication is the chain rule. Add ten
+        conversion steps (ten network layers) and you multiply ten rates together. If
+        any of those rates is less than 1, the product shrinks at each step, which is
+        exactly how gradients vanish in very deep networks.
 
     This product is where vanishing and exploding gradients come from: if many of those derivatives are less than 1, the product shrinks toward zero (vanishing); if many are greater than 1, it explodes.
 
@@ -198,7 +228,6 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $L$ is the scalar loss, $x_j$ is the $j$-th input variable, $\mathbf{z}$ is the vector of intermediate outputs (e.g., pre-activations), and the sum runs over all intermediate variables $z_i$ that depend on $x_j$.*
-    <!-- eli5-skip: explained in prose above -->
 
     In matrix form, if $\mathbf{z} = W\mathbf{x} + \mathbf{b}$ and $L = f(\mathbf{z})$:
 
@@ -209,7 +238,19 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $W$ is the weight matrix, $\mathbf{x}$ is the layer input vector, $\mathbf{b}$ is the bias vector, $\mathbf{z} = W\mathbf{x} + \mathbf{b}$ is the pre-activation output, $W^\top$ is the transpose of $W$, and $\frac{\partial L}{\partial \mathbf{z}}$ is the upstream gradient flowing back from the next layer.*
-    <!-- eli5-skip: explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of water flowing through a pipe network: one input pipe xⱼ feeds into
+        several junction pipes z₁, z₂, z₃, each of which eventually drains into one
+        final reservoir (the loss L). To find how much the input pipe xⱼ affects the
+        reservoir level, add up every route: how much does z₁ affect the reservoir
+        (∂L/∂z₁) times how much does xⱼ affect z₁ (∂z₁/∂xⱼ), plus the same for z₂,
+        plus the same for z₃, and so on. The matrix formulas do all of this
+        simultaneously for every input and every junction at once: Wᵀ routes the
+        downstream gradients back to each input, the outer product ∂L/∂z · xᵀ tells
+        every weight how much it contributed to every output, and the bias gradient is
+        just the downstream error unchanged since bias adds the same amount to every
+        output regardless of x.
 
     These three identities are the workhorse equations of backpropagation.
 
@@ -222,7 +263,6 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $L$ is the MSE loss, $\hat{y}_i$ is the model's predicted value for example $i$, $y_i$ is the true label, and $n$ is the total number of training examples.*
-    <!-- eli5-skip: explained in prose above -->
 
     Averaging across all samples and applying the chain rule through the linear predictor gives the full gradient:
 
@@ -231,7 +271,18 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $\mathbf{w}$ is the weight vector, $\mathbf{x}_i$ is the feature vector for example $i$, $X \in \mathbb{R}^{n \times d}$ is the design matrix (rows are examples), $\hat{\mathbf{y}} - \mathbf{y}$ is the residual vector, and $X^\top$ transposes $X$ to sum residuals weighted by features.*
-    <!-- eli5-skip: explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A tug-of-war team has one person per training example. Person i pulls with a
+        force equal to their prediction error (ŷᵢ − yᵢ). Guess too high and they pull
+        in the positive direction; guess too low and they pull the other way. The
+        2/n scaling keeps the total pull fair no matter how many people are on the team.
+        To find how much each model weight should shift, each person's pull is weighted
+        by their own feature values — a person with a big feature value for weight j
+        gives weight j a stronger tug. Xᵀ(ŷ − y) does all those weighted tugs at once
+        for every weight simultaneously. A weight that repeatedly caused large errors
+        in examples with large feature values gets the strongest pull to change, while
+        a weight that barely affected the predictions barely moves.
 
     The same chain-rule decomposition works for cross-entropy loss, but with a different local derivative at the output.
 
@@ -244,7 +295,18 @@ A **derivative** answers the question: "If I nudge this one input by a tiny amou
     $$
 
     *where $L$ is the binary cross-entropy loss, $z_i$ is the raw logit (pre-sigmoid score) for example $i$, $\sigma(z_i) = \hat{y}_i$ is the sigmoid-activated prediction, $y_i \in \{0, 1\}$ is the true label, and $n$ is the number of examples.*
-    <!-- eli5-skip: explained in prose above -->
+
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A spelling-test grader has a simple correction rule: the amount of red ink on
+        each answer is just how overconfident you were. If you wrote the wrong letter
+        with 90% confidence (ŷᵢ = 0.9, yᵢ = 0), the grader writes −0.9/n in the
+        margin — a big correction telling you to be far less certain about that answer.
+        If you wrote the right letter with 80% confidence (ŷᵢ = 0.8, yᵢ = 1), the
+        grader writes +0.2/n — a small nudge to be slightly more confident. The
+        elegance is that the sigmoid's own derivative (which involves ŷᵢ(1 − ŷᵢ))
+        cancels exactly with the log-derivative from cross-entropy, leaving just this
+        single clean subtraction. This is why sigmoid-plus-cross-entropy is the
+        standard pair for binary classification: the gradient is perfectly readable.
 
     This elegant result — identical in form to MSE on the logits — arises because $\sigma'(z) = \sigma(z)(1-\sigma(z))$ cancels the denominators exactly.
 

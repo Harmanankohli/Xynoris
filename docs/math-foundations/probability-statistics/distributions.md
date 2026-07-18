@@ -107,8 +107,6 @@ A **probability distribution** is just a description of how likely each possible
 
     $$P(X = x) = p^x (1-p)^{1-x}, \quad x \in \{0, 1\}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     | Symbol | Meaning |
     |---|---|
     | $p$ | probability of success |
@@ -126,7 +124,17 @@ A **probability distribution** is just a description of how likely each possible
 
     $$P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}, \quad k \in \{0, 1, \ldots, n\}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A light switch either lands on (coded 1) or off (coded 0) when you flick it.
+        The Bernoulli formula picks the right probability: when x=1 you get p (the on
+        chance) and when x=0 you get 1-p (the off chance) — the exponent trick does
+        the selection automatically. Binomial asks: if you flick n switches, how many
+        end up on? The p^k and (1-p)^(n-k) parts multiply the chance of exactly k ons
+        and n-k offs. But the switches can land in any order, so the "n choose k" factor
+        counts how many different switch-orderings give you k ons. Together: probability
+        equals (number of orderings) times (chance of each ordering). A/B tests use
+        Binomial to ask "how many of n users clicked?" — if p=0.1 and n=100, the
+        expected clicks are 10 and the variance is 9.
 
     | Symbol | Meaning |
     |---|---|
@@ -146,8 +154,6 @@ A **probability distribution** is just a description of how likely each possible
 
     $$P(X = k) = p_k, \quad \sum_{k=1}^{K} p_k = 1$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     | Symbol | Meaning |
     |---|---|
     | $k$ | outcome index |
@@ -162,7 +168,17 @@ A **probability distribution** is just a description of how likely each possible
 
     $$P(X_1 = x_1, \ldots, X_K = x_K) = \frac{n!}{x_1! \cdots x_K!} \prod_{k=1}^{K} p_k^{x_k}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A vending machine with K buttons: pressing one button is the Categorical
+        distribution (just pick one outcome). Now press the buttons n times and count
+        how many times you pressed each one — that's Multinomial. The formula counts
+        every possible pressing sequence that gives the exact counts x_1, x_2, ..., x_K.
+        The n! divided by x_1! times x_2! ... is the multinomial coefficient — it counts
+        orderings, just like "n choose k" does for Binomial but for K categories instead
+        of 2. The product of p_k raised to x_k gives the probability of any one specific
+        sequence with those counts. Multiplying them: total number of orderings times
+        the chance of each ordering equals the probability. In NLP this describes word
+        count vectors in a document — how many times each word in a vocabulary appeared.
 
     | Symbol | Meaning |
     |---|---|
@@ -181,8 +197,6 @@ A **probability distribution** is just a description of how likely each possible
 
     $$P(X = k) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k \in \{0, 1, 2, \ldots\}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     | Symbol | Meaning |
     |---|---|
     | $\lambda$ | average event rate |
@@ -200,7 +214,18 @@ A **probability distribution** is just a description of how likely each possible
 
     $$P(X = k) = (1-p)^{k-1} p, \quad k \in \{1, 2, \ldots\}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine a droplet counter watching rain fall into a puddle: Poisson counts how
+        many drops land in exactly one minute. The lambda^k part says "there are k drops
+        at rate lambda each," the k! divides by all the orderings of those k drops (since
+        order doesn't matter for the count), and e^{-lambda} is the probability that no
+        extra drops sneak in — it's the "everyone else stayed home" factor. Geometric
+        switches the question from "how many?" to "how long until the first drop?" The
+        (1-p)^{k-1} is the chain of k-1 dry trials, and the final p is the one success.
+        Both formulas get smaller as k grows but do so differently: Poisson grows then
+        falls (most mass near lambda), Geometric just falls from the start (earliest
+        success is always most likely). Together they model count-based and
+        time-until-first-event problems that appear throughout queuing theory and NLP.
 
     | Symbol | Meaning |
     |---|---|
@@ -221,8 +246,6 @@ A **probability distribution** is just a description of how likely each possible
 
     $$\mathcal{N}(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x - \mu)^2}{2\sigma^2}\right)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     | Symbol | Meaning |
     |---|---|
     | $\mu$ | mean (center) |
@@ -236,8 +259,6 @@ A **probability distribution** is just a description of how likely each possible
 
     $$\mathcal{N}(\mathbf{x} \mid \boldsymbol{\mu}, \boldsymbol{\Sigma}) = \frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}} \exp\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     where $\boldsymbol{\mu}$ is a $d$-dimensional mean vector (one center value per feature) and $\boldsymbol{\Sigma}$ is a $d \times d$ covariance matrix (capturing both the spread of each feature and the correlations between features). The term $(\mathbf{x} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})$ is the **Mahalanobis distance** — like Euclidean distance but scaled and rotated to account for the shape and orientation of the distribution. The constant $\frac{1}{(2\pi)^{d/2} |\boldsymbol{\Sigma}|^{1/2}}$ ensures all probabilities sum to 1.
 
     For a standard Normal $\mathcal{N}(0, 1)$, about 68% of values lie within 1 standard deviation of the mean, 95% within 2, and 99.7% within 3 — the famous "68-95-99.7 rule."
@@ -248,7 +269,19 @@ A **probability distribution** is just a description of how likely each possible
 
     $$\text{Unif}(x \mid a, b) = \frac{1}{b - a} \cdot \mathbf{1}_{[a,b]}(x)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The Gaussian formula is a recipe for a bell shape. The (x - μ)² in the exponent
+        measures how far you are from the center in standard-deviation units — the further
+        you are, the larger this number, and the larger the exponent, the smaller the
+        probability. The 1/(σ√2π) in front is just the right normalizing constant to
+        make all probabilities add up to exactly 1. Multivariate Gaussian extends this
+        to measuring distance across multiple features at once: instead of (x - μ)²,
+        you use a vector difference scaled by the covariance matrix Σ — this is the
+        Mahalanobis distance, which shrinks "far away" in directions of high variance
+        and "stretches" in directions of low variance. Uniform is the simplest: the same
+        height everywhere inside [a, b] and zero outside; the 1/(b-a) makes the total
+        area equal to one. Uniform is the starting point when you have no information
+        beyond "it must lie in this interval."
 
     | Symbol | Meaning |
     |---|---|
@@ -263,8 +296,6 @@ A **probability distribution** is just a description of how likely each possible
     Time between events in a Poisson process — the memoryless waiting distribution:
 
     $$\text{Exp}(x \mid \lambda) = \lambda e^{-\lambda x}, \quad x \geq 0$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     | Symbol | Meaning |
     |---|---|
@@ -282,8 +313,6 @@ A **probability distribution** is just a description of how likely each possible
     Distribution over $[0, 1]$, conjugate prior for Bernoulli/Binomial:
 
     $$\text{Beta}(x \mid \alpha, \beta) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha, \beta)}$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     where $B(\alpha, \beta) = \frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha + \beta)}$ is the Beta function.
 
@@ -304,7 +333,18 @@ A **probability distribution** is just a description of how likely each possible
 
     $$\text{Gamma}(x \mid \alpha, \beta) = \frac{\beta^\alpha}{\Gamma(\alpha)} x^{\alpha-1} e^{-\beta x}, \quad x > 0$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Exponential measures time until the first bus arrives: λ e^{-λx} starts high
+        at x=0 (the bus might come right away) and falls exponentially (the longer you
+        wait, the rarer it becomes). The memoryless property means a bus that's already
+        five minutes late is no closer to arriving than when you first sat down. Beta
+        is the distribution for probabilities themselves — things that must live between
+        0 and 1. The x^{α-1} and (1-x)^{β-1} shape the curve: big α pulls mass toward
+        1, big β pulls it toward 0, and equal values centre it at 0.5. B(α,β) is just
+        the normalizing constant. Gamma generalises Exponential to "how long to wait
+        for the α-th bus": the x^{α-1} factor gives it a hump rather than starting
+        high. Setting α=1 collapses Gamma back to Exponential — they're the same bus,
+        just the first one versus the k-th one.
 
     | Symbol | Meaning |
     |---|---|
@@ -324,7 +364,18 @@ A **probability distribution** is just a description of how likely each possible
 
     $$p(x \mid \boldsymbol{\eta}) = h(x) \exp\left(\boldsymbol{\eta}^T \mathbf{T}(x) - A(\boldsymbol{\eta})\right)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Instead of memorising a separate formula for Gaussian, Poisson, Bernoulli, and
+        Beta, the exponential family gives you one master template. The four ingredients
+        are: h(x), a fixed base function of the data; T(x), a summary statistic that
+        captures everything the parameters need from the data (for Gaussian this is just
+        x and x²); η, the natural parameters (like log-odds for Bernoulli or log-rate
+        for Poisson); and A(η), the log-partition function that acts as a normalizing
+        constant. The dot product η^T T(x) in the exponent is what links parameters to
+        data. Setting different values of η and T gives you a different distribution.
+        The payoff: once you know a distribution is in the exponential family, you
+        immediately get conjugate priors, sufficient statistics, and a convex log-
+        likelihood "for free" — no separate derivation needed for each distribution.
 
     | Symbol | Meaning |
     |---|---|
@@ -359,7 +410,18 @@ A **probability distribution** is just a description of how likely each possible
 
     $$\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } n \to \infty$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Take any random variable you like — it could be shaped like a triangle, a step,
+        a ramp, or anything. Average n independent samples. The CLT says: as n grows,
+        the distribution of those averages always looks more and more like a bell curve
+        centred at the true mean μ. The formula standardises the average: subtract the
+        true mean and divide by the standard error σ/√n. The result converges to a
+        standard Normal (mean 0, variance 1). Two things to notice: (1) the denominator
+        σ/√n shrinks as n grows, meaning the bell gets narrower — you become more and
+        more certain of the true mean with more samples. (2) The convergence is in
+        distribution — the bell approximation gets better, not perfect. This theorem
+        justifies using a Gaussian for confidence intervals, t-tests, and the distribution
+        of any averaged quantity in ML — including gradients averaged over mini-batches.
 
     where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Even if your data is exponential (skewed), the mean of 30 samples is approximately Normal.
 

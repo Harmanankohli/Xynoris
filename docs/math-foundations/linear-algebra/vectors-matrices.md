@@ -84,7 +84,16 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$c_1 \mathbf{v}_1 + c_2 \mathbf{v}_2 + \cdots + c_k \mathbf{v}_k = \mathbf{0}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture a tub of paints — red, blue, and yellow. Mix them in some amounts and you get
+        a new color. Now ask: is there any combination of amounts (not all zero) that gives you
+        back "nothing" — completely clear, no color at all? For real paint that's impossible,
+        because each color adds something. The formula says the same thing for arrows: mix them
+        with weights and check if the result is the zero arrow (a dot, no direction, no length).
+        If the only mix that gives you "nothing" uses zero of every arrow, then none of the
+        arrows is secretly hiding inside the others — they are independent. Find even one
+        non-zero mix that collapses to nothing, and you know one arrow is just a disguised
+        copy of the rest.
 
     Here $c_1, \dots, c_k$ are scalars (real numbers). If any non-trivial combination yields zero, the vectors are **linearly dependent** — one can be written as a combination of the others. For example, $\mathbf{v}_1 = [1, 0]$, $\mathbf{v}_2 = [2, 0]$ are dependent because $2\mathbf{v}_1 - \mathbf{v}_2 = \mathbf{0}$.
 
@@ -92,7 +101,15 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_k) = \left\{ \sum_{i=1}^k c_i \mathbf{v}_i \;\middle|\; c_i \in \mathbb{R} \right\}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of a music box with just a few buttons — say a low note and a high note. You can
+        press each button for any length of time, play them together, or hold one louder than
+        the other. The span is the complete catalogue of every sound you could ever make with
+        that box: all the blends, all the volumes, all the overlaps. The curly-brace formula
+        just says "collect every possible blend of these starting notes." If your two notes
+        together can produce any sound a full orchestra can, they span the whole concert hall.
+        If they can only do a narrow range of tones, the span is small. More starting notes
+        (more buttons) usually means a bigger catalogue — more territory you can reach.
 
     Read this as: slide the scalars $c_i$ over all real numbers, and collect every point you can land on. If the vectors span the whole space, you can reach anywhere.
 
@@ -104,7 +121,16 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$(\mathbf{AB})_{ij} = \sum_{\ell=1}^{k} A_{i\ell} B_{\ell j}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture a toy factory with two assembly stations. Station B turns raw plastic into
+        half-built toys. Station A then takes those half-built toys and finishes them. To find
+        out the total cost of producing final toy number j for customer i, you add up every
+        possible path through the factory: cost to make each half-built piece (from station B)
+        times the cost to finish it (at station A). The subscript in the middle counts which
+        half-built piece you're passing through — you do this for every possible middle piece
+        and sum them all up. That total is entry (i, j) of the combined table. The two tables
+        are really just the two stations written as grids; chaining them together merges the
+        whole factory into one single step.
 
     In words: the entry at position $(i, j)$ takes row $i$ of $\mathbf{A}$, multiplies it element-by-element against column $j$ of $\mathbf{B}$, then sums up all those products. The inner dimension $k$ must match. The result $\mathbf{AB}$ has $m$ rows and $n$ columns.
 
@@ -125,15 +151,11 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$\|\mathbf{x}\|_1 = \sum_{i=1}^{n} |x_i|$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     What this means in practice: the L1 norm adds up the absolute values of each component, ignoring sign. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_1 = 7$.
 
     **L2 norm** (Euclidean distance) — square root of sum of squares:
 
     $$\|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^{n} x_i^2}$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     This is the familiar Pythagorean distance. For $\mathbf{x} = [3, -4]$, $\|\mathbf{x}\|_2 = 5$.
 
@@ -141,7 +163,17 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$\|\mathbf{A}\|_F = \sqrt{\sum_{i=1}^{m} \sum_{j=1}^{n} A_{ij}^2}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        These three formulas are just three different scorecards for "how big is this list of
+        numbers?" The first scorecard (L1) adds up every number's size, treating negatives as
+        positive — like counting all the steps you took in a city, regardless of direction.
+        The second scorecard (L2) squares each number first, sums them, then takes the square
+        root — that gives the straight-line distance from start to finish, ignoring all the
+        zigzags. The third scorecard (Frobenius) does the same L2 trick but for an entire
+        grid of numbers: unroll the grid into one long strip, then measure its straight-line
+        length. All three answer "how much stuff is in here?" — they just disagree on what
+        counts as "a lot." The choice of scorecard tells a learning algorithm what it means
+        for a set of weights to be "small."
 
     In plain English: square every entry in the matrix, sum them all up, then take the square root. This measures the overall "energy" or magnitude of the entire matrix.
 
@@ -149,7 +181,16 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$\|\mathbf{x}\|_p = \left(\sum_{i=1}^{n} |x_i|^p\right)^{1/p}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        This is the "dial" that controls how picky your scorecard is about large numbers.
+        When the dial is set to 1, every number counts equally — three 4s and one 12 look
+        the same (both add to 12). Crank the dial up and the scorecard starts paying much
+        more attention to whichever number is biggest: one 12 starts to dominate over three
+        4s. Crank it all the way to infinity and the scorecard ignores everything except the
+        single largest number. Raising to a power and then taking the matching root is the
+        math trick that keeps the final score on the same scale no matter what the dial
+        says. Choosing the right dial setting is how you tell a model whether to worry about
+        many small mistakes or one big one.
 
     Setting $p=1$ gives the L1 norm (sum of absolute values); $p=2$ gives the familiar Euclidean length. As $p$ increases, the norm is increasingly dominated by the largest component.
 
@@ -157,7 +198,15 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$\|\mathbf{A}\|_2 = \sigma_{\max}(\mathbf{A})$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of a matrix as a stretching machine: you feed in a rubber band pointing any
+        direction, and the machine stretches it. Some directions get stretched a lot, others
+        barely at all. The spectral norm is simply the longest the machine can ever make a
+        rubber band — no matter which way you feed it in, this is the worst-case stretch
+        factor. A small spectral norm means the machine is gentle and won't blow anything up;
+        a large one means some directions can be massively amplified. In deep learning, keeping
+        this stretch factor under control (via spectral normalization) stops signals from
+        exploding as they pass through layer after layer.
 
     $\sigma_{\max}$ is the largest singular value of $\mathbf{A}$ — the most any input direction can be amplified by the matrix.
 
@@ -180,7 +229,16 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$\hat{\mathbf{y}} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top \mathbf{y}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You're at a bus stop (that's your target point) and you want the nearest point on
+        a nearby straight road (that's the column space — a flat surface). The formula finds
+        exactly where on that road is closest to your bus stop. First it figures out the
+        road's orientation, then it drops you straight down onto it — the shortest possible
+        detour. The result is the closest bus stop on the road, not just any stop. The clever
+        part is that "straight down" always lands perpendicular to the road: there is no
+        tilting or sliding. That perpendicular drop is why the leftover gap between you and
+        the road is always at a right angle — and it's the foundation of every least-squares
+        fit you'll ever use.
 
     The matrix $\mathbf{P} = \mathbf{A}(\mathbf{A}^\top \mathbf{A})^{-1} \mathbf{A}^\top$ is the **projection matrix**. It has two key properties: it is symmetric ($\mathbf{P} = \mathbf{P}^\top$), and applying it twice gives the same result as applying it once ($\mathbf{P}^2 = \mathbf{P}$) — because projecting a point that's already on the surface leaves it unchanged. Projection is the core of least squares: the error vector $\mathbf{y} - \hat{\mathbf{y}}$ is always perpendicular to the column space of $\mathbf{A}$.
 
@@ -206,13 +264,31 @@ A **vector** is just an ordered list of numbers — for example, a row of values
 
     $$\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^\top]$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You're tracking two friends — one who likes hot chocolate and one who likes cookies.
+        Every day you write down how far each friend's mood is from their usual mood (subtract
+        the average). Then you pair those two mood-gaps together: if both are in a good mood
+        on the same days and both grumpy on the same days, the pairing is big and positive.
+        If one is happy when the other is grumpy, the pairing is negative. The formula does
+        exactly this for every day and averages the pairings into one table. That table (the
+        covariance) records which mood swings travel together and which ones go in opposite
+        directions — the same idea works for any features in your dataset, not just friends'
+        moods.
 
     For any direction $\mathbf{a}$, the quantity $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a}$ equals the variance of the data when projected onto that direction. Variance is always $\geq 0$ (data can't be "negatively spread"), so $\boldsymbol{\Sigma}$ is always PSD:
 
     $$\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} = \text{Var}(\mathbf{a}^\top \mathbf{X}) \geq 0$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Pick any direction you like — say "half hot-chocolate mood, half cookie mood." Now
+        squish all your data onto that one direction, as if you're reading a single dial that
+        blends both moods together. The dial reading will wiggle up and down across days —
+        some days high, some days low. That wiggle is the spread of the squished data, and
+        spread can never be negative (data either wiggles or it doesn't; it can't wiggle
+        backward). The formula confirms this: no matter which direction you pick, you always
+        get a non-negative answer. A covariance table with this guarantee is called positive
+        semi-definite, and it's what makes the whole structure well-behaved for things like
+        finding the directions that wiggle the most (PCA).
 
     **Concrete example**: If data has two features with variances 4 and 9 and covariance 2, then $\boldsymbol{\Sigma} = \begin{bmatrix}4 & 2 \\ 2 & 9\end{bmatrix}$. For any direction $\mathbf{a}$, $\mathbf{a}^\top \boldsymbol{\Sigma} \mathbf{a} \geq 0$ — try $\mathbf{a} = [1, -1]^\top$: $4 - 2 - 2 + 9 = 9 \geq 0$.
 

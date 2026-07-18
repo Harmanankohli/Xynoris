@@ -142,7 +142,6 @@ RRF score for a document $d$ across $m$ ranking lists:
 
 $$\text{RRF}(d) = \sum_{i=1}^{m} \frac{1}{k + r_i(d)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where $r_i(d)$ is the rank of document $d$ in the $i$-th result list and $k$ is a smoothing constant (typically 60).
 

@@ -118,13 +118,11 @@ The key equations for STaR: Given a model $M_\theta$, a question $q$, and a grou
 
 $$r, a \sim M_\theta(\cdot \mid q)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Keep the pair $(q, r)$ only if $a = a^*$. The fine-tuning loss is the standard language modeling loss on the kept rationales:
 
 $$\mathcal{L}(\theta) = -\mathbb{E}_{(q, r) \in \mathcal{D}_{\text{kept}}} \left[ \log P_\theta(r \mid q) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: the loss only sees rationales that actually led to correct answers. The model learns to reproduce reasoning patterns that work.
 
@@ -149,7 +147,6 @@ V-STaR trains a value model $V_\phi(r \mid q)$ that predicts whether a rationale
 
 $$\mathcal{L}_{\text{value}}(\phi) = -\mathbb{E}_{(q, r, y)} \left[ y \log V_\phi(r \mid q) + (1 - y) \log(1 - V_\phi(r \mid q)) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Here $y = 1$ if the rationale led to the correct answer, $y = 0$ otherwise. At inference time, sample $K$ rationales, score each with $V_\phi$, and fine-tune on the highest-scoring ones.
 

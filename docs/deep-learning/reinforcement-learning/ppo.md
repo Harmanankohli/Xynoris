@@ -40,7 +40,14 @@ Trust region methods like TRPO (Trust Region Policy Optimization) enforce a cons
 
 $$\max_\theta \mathbb{E}\left[\frac{\pi_\theta(a \mid s)}{\pi_{\theta_{\text{old}}}(a \mid s)} \hat{A}(s, a)\right] \quad \text{s.t.} \quad \bar{D}_{KL}(\pi_{\theta_{\text{old}}} \parallel \pi_\theta) \le \delta$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Plain policy gradient updates the policy in the direction that gets more reward, but a big
+    step can overshoot and completely destroy the policy. TRPO adds a safety leash: the KL
+    divergence between old and new policy must stay below δ. The ratio π_new/π_old is how much
+    more (or less) likely the new policy is to take action a in state s — if this ratio is far
+    from 1, the policies have diverged a lot. The advantage Â weights each action by how much
+    better it is than average. TRPO maximizes weighted advantage while staying within the KL
+    radius — like taking the biggest safe step you can without flying off the cliff.
 
 TRPO solves this with a conjugate gradient + line search approach — effective but complex. PPO simplifies this by replacing the hard KL constraint with a soft penalty or, more commonly, with clipping.
 
@@ -58,7 +65,15 @@ PPO's objective penalizes changes to the probability ratio $r_t(\theta)$ that mo
 
 $$L^{CLIP}(\theta) = \mathbb{E}_t \left[ \min\left( r_t(\theta) \hat{A}_t, \;\text{clip}(r_t(\theta), 1-\epsilon, 1+\epsilon) \hat{A}_t \right) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    PPO replaces TRPO's expensive constrained optimization with a simpler trick. The ratio
+    r_t = π_new/π_old measures how much the new policy diverges for this action. The clipped
+    version limits r_t to stay in [1−ε, 1+ε] (typically ε=0.2). The min of the two versions
+    means: if the unclipped gradient would push the ratio outside the band AND it's making
+    things better (positive advantage), PPO ignores that gradient — it refuses to update too
+    aggressively in a good direction. If the ratio is already outside the band, the clipped
+    version flat-lines and provides zero gradient. Result: conservatively sized policy updates
+    with no expensive second-order computations.
 
 where $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}$ is the probability ratio.
 
@@ -84,7 +99,15 @@ The complete PPO loss combines the clipped policy objective with a value functio
 
 $$L^{PPO}(\theta) = \mathbb{E}_t \left[ L^{CLIP}(\theta) - c_1 L^{VF}(\theta) + c_2 S[\pi_\theta](s_t) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The full PPO loss has three terms balanced by constants c_1 and c_2. The first (L^CLIP)
+    is the policy improvement objective — increase the probability of good actions. The second
+    (−c_1·L^VF) trains the value function simultaneously: better value estimates improve
+    future advantage calculations. The third (+c_2·Entropy) adds a bonus for having a random,
+    exploratory policy — without it the policy can collapse to always repeating the same
+    action. Entropy is subtracted from the loss (adding it as a bonus maximizes it). PPO
+    typically shares weights between the policy and value heads, so this combined loss trains
+    both in one pass.
 
 where $L^{VF}(\theta) = \left(V_\theta(s_t) - V_t^{\text{target}}\right)^2$ is the value function MSE loss, and $S[\pi_\theta](s_t)$ is the entropy bonus for exploration.
 
@@ -101,7 +124,14 @@ GAE balances bias and variance in advantage estimation by exponentially weightin
 
 $$\hat{A}^{GAE(\gamma, \lambda)}_t = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The advantage tells the policy "was this action better or worse than expected?" A one-step
+    estimate (δ_t = reward + discounted next-value − current-value) is low-variance but biased
+    by value function errors. A full Monte Carlo return is unbiased but very noisy. GAE blends
+    the two: it's a weighted sum of 1-step, 2-step, 3-step TD errors, where (γλ)^l is the
+    weight on the l-step error. λ=0 gives pure 1-step TD (low variance, higher bias); λ=1
+    gives the full Monte Carlo return (unbiased, high variance). Typical λ=0.95 gets most of
+    the bias reduction with only modest variance increase — the practical sweet spot for RL.
 
 where $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ is the one-step TD error.
 
@@ -157,7 +187,15 @@ The KL penalty in RLHF prevents the PPO-tuned model from diverging too far from 
 
 $$r_{\text{total}} = r_{\text{RM}}(x, y) - \beta \, D_{KL}(\pi_{\text{PPO}} \parallel \pi_{\text{SFT}})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    In RLHF, the reward model gives a score for how good the LLM's response is. But chasing
+    reward without constraint leads the model to "reward hack" — finding responses that score
+    highly but are degenerate or unsafe. The KL penalty β·KL keeps the PPO-tuned model close
+    to the SFT baseline: if the tuned model's output distribution diverges too far from the
+    original, the penalty grows and counteracts the reward. β is how much you care about
+    staying close: large β = conservative fine-tuning (good safety, limited reward gains);
+    small β = aggressive optimization (more reward improvement, more risk of divergence). This
+    is the same idea as PPO's clipping, applied at the language generation level.
 
 This KL term serves a similar purpose to PPO's clipping — it constrains the policy update — but applied at the sequence level rather than per-token.
 

@@ -123,7 +123,6 @@ The objective is always next-token prediction via cross-entropy loss:
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t \mid x_1, x_2, \ldots, x_{t-1}; \theta)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $x_t$ is the token at position $t$ and $\theta$ are the model parameters. This single objective, scaled up, is sufficient to learn translation, summarization, code generation, and reasoning — none of which are explicitly trained for.
 
@@ -137,7 +136,6 @@ where $x_t$ is the token at position $t$ and $\theta$ are the model parameters. 
 
 $$P(\text{output} \mid \text{few-shot examples}, \text{query})$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 No gradient updates. The examples in the prompt effectively "program" the model. This emerged at scale — smaller models don't exhibit this capability reliably.
 
@@ -154,7 +152,6 @@ How does in-context learning work mechanistically? The model implicitly performs
 
 $$\mathbf{W}_{\text{eff}} \approx \mathbf{W}_0 + \Delta \mathbf{W}(\text{examples in context})$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Recent theoretical work shows that a single linear self-attention layer can implement one step of gradient descent. At sufficient depth, Transformer layers can approximate multi-step learning algorithms. The in-context examples effectively steer the model's computation without changing its weights.
 
@@ -165,7 +162,6 @@ Recent theoretical work shows that a single linear self-attention layer can impl
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t \mid x_{<t}; \theta) = -\sum_{t=1}^{T} \log \frac{\exp(\mathbf{h}_t^T \mathbf{e}_{x_t})}{\sum_{v} \exp(\mathbf{h}_t^T \mathbf{e}_v)}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
    During pre-training the model minimizes this objective, which forces the hidden states to encode information useful for predicting upcoming tokens.
    - $\mathbf{h}_t$: hidden state at position $t$
    - $\mathbf{e}_v$: embedding of vocabulary token $v$
@@ -175,7 +171,16 @@ $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t \mid x_{<t}; \theta) = -\sum_{t=1}^{T
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\right)V$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The autoregressive loss -Σlog P(xₜ|x<t) trains the model by hiding the answer and asking
+    "what token comes next?" at every position. The softmax fraction picks the next token: the
+    numerator scores the actual token xₜ, the denominator sums scores for all vocabulary words,
+    and taking the log turns a small probability into a large loss. The causal mask attention
+    adds M to the raw attention scores before softmax: M=0 where a position can look (same or
+    earlier tokens), M=−∞ where it can't (future tokens). e^(−∞) = 0, so future tokens
+    completely disappear from the attention weights — the model can only "see" leftward.
+    This is what lets GPT generate one token at a time without cheating by peeking at answers.
+
    The mask $M$ zeros out attention to future tokens while preserving full attention to past and current tokens, which lets the model generate one token at a time without peeking ahead.
    - $M_{ij} = 0$ if $i \geq j$, $M_{ij} = -\infty$ if $i < j$
 
@@ -184,7 +189,6 @@ $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T + M}{\sqrt{d_k}}\ri
 
 $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{(x, y) \sim \pi_\theta} \left[ r_\phi(x, y) - \beta \cdot D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The KL penalty prevents reward hacking by keeping the policy close to the supervised fine-tuned model, ensuring the model does not exploit the reward model's blind spots.
    - $r_\phi$: learned reward model
    - $\beta$: KL penalty coefficient
@@ -195,7 +199,16 @@ $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{(x, y) \sim \pi_\theta} \left[ r_\phi(
 
 $$L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha_N}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The RLHF loss is a tug of war: r_φ(x,y) pulls the model toward responses humans like,
+    while β·KL(π_θ‖π_ref) pulls it back toward safe pre-trained behavior. Without the KL brake
+    the model "hacks" the reward model by saying whatever gets a high score rather than being
+    genuinely helpful. The scaling law L(N) ≈ (N_c/N)^α_N is a power law: as you double the
+    number of parameters N, loss drops by a fixed fraction. N_c is a constant that sets the
+    scale, and α_N ≈ 0.076 is the exponent. Small α means each 10× increase in parameters
+    gives diminishing but predictable returns — loss won't reach zero no matter how big N gets.
+    This law lets researchers forecast how much larger a model needs to be to hit a target loss.
+
    The exponent $\alpha_N \approx 0.076$ means that each 10x increase in parameters reduces loss by a predictable, diminishing amount.
    - Loss decreases as a power law with model size $N$
 

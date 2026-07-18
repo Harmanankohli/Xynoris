@@ -65,7 +65,6 @@ IP-Adapter injects a reference image as a "visual prompt" alongside text. Instea
 
 $$\text{Attention} = \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_t^T}{\sqrt{d}}\right)\mathbf{V}_t + \text{Softmax}\left(\frac{\mathbf{Q}\mathbf{K}_i^T}{\sqrt{d}}\right)\mathbf{V}_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This lets the model combine text guidance ("a painting of a cat") with visual style guidance (a reference image's aesthetic) independently.
 
@@ -101,7 +100,6 @@ This lets the model combine text guidance ("a painting of a cat") with visual st
 
 $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text{img}}(x_i), \text{CLIP}_{\text{txt}}(y_i)))$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Human evaluation** remains the gold standard — ELO ratings from head-to-head comparisons (as in Chatbot Arena but for images).
 
@@ -111,15 +109,21 @@ $$\text{CLIP Score} = \frac{1}{N} \sum_{i=1}^{N} \max(0, \cos(\text{CLIP}_{\text
 
 $$\mathbf{y} = \mathcal{F}(\mathbf{x}; \Theta) + \mathcal{Z}(\mathcal{F}(\mathbf{x} + \mathcal{C}(\mathbf{c}); \Theta_c))$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $\mathcal{Z}$ is zero convolution (initialized so $\mathcal{Z}(\cdot) = 0$ at training start), $\mathcal{C}$ is the condition encoder, and $\Theta_c$ are trainable ControlNet parameters.
 
 **LoRA weight update**:
 
 $$\mathbf{h} = \mathbf{W}_0 \mathbf{x} + \frac{\alpha}{r} \mathbf{B}\mathbf{A}\mathbf{x}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    ControlNet adds conditioning to a frozen diffusion model by running a parallel copy of the
+    encoder with learnable weights Θ_c. The condition c (e.g. a depth map or edge image) is encoded
+    by C and added to the inputs. The parallel encoder's outputs go through Z (zero convolution) —
+    initialized to output zero — so at training start the ControlNet adds nothing, and the base model
+    is preserved. As training progresses, Z learns non-zero values that add useful structure. The
+    LoRA equation h = W₀x + (α/r)·BAx shows the same zero-start principle: BA starts near zero
+    (randomly initialized small matrices), and (α/r) scales how strong the adaptation grows.
+    Both methods inject controllable change without destroying the base model.
 
 where $\alpha$ is a scaling factor, $r$ is the rank, and $\frac{\alpha}{r}$ controls adaptation strength.
 

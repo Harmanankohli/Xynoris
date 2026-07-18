@@ -40,7 +40,14 @@ RVQ is the core innovation that makes Audio LMs possible. It quantizes a latent 
 
 $$\mathbf{z} \approx \sum_{k=1}^{K} \mathbf{e}_{c_k}^{(k)}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're trying to describe a color. First, you say "it's bluish-green." That's close
+    but not exact. So you add a correction: "actually, a bit more teal." Then another correction:
+    "with a tiny hint of grey." Each correction shrinks the gap. RVQ does the same with audio:
+    the first quantizer picks the closest code for the full signal; the next quantizer encodes
+    only the error left over; each subsequent quantizer refines the remainder. Stack K of these
+    and you get an increasingly accurate reconstruction. The compressed form is just the list of
+    which codebook entries you picked — like giving someone a recipe of corrections.
 
 Operationally, this says: instead of one quantization step, use $K$ layers. The first quantizer captures the coarse structure, and each subsequent quantizer encodes the residual error from the previous layers.
 
@@ -59,7 +66,16 @@ Meta's EnCodec compresses audio at variable bitrates (1.5-24 kbps) depending on 
 
 $$\mathcal{L}_{\text{EnCodec}} = \underbrace{\|\hat{x} - x\|_1}_{\text{reconstruction}} + \underbrace{\|\text{sg}[z] - e\|_2^2}_{\text{codebook commitment}} + \underbrace{\|z - \text{sg}[e]\|_2^2}_{\text{encoder commitment}} + \underbrace{\mathcal{L}_{\text{disc}}}_{\text{adversarial}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    EnCodec trains an encoder-decoder pair to compress and reconstruct audio. Its loss has four
+    goals: (1) Reconstruction: the rebuilt audio should sound like the original (ℓ1 waveform
+    distance). (2) Codebook commitment: the dictionary entries should move toward what the
+    encoder produces (stop-gradient on encoder so only the codebook updates). (3) Encoder
+    commitment: the encoder output should stay close to dictionary entries (stop-gradient on
+    the codebook so only the encoder updates). The two commitment terms are like two people
+    walking toward each other — they alternate who stands still and who moves. (4) Adversarial:
+    a discriminator listens and says "real or fake" — forces perceptual quality beyond just
+    waveform closeness.
 
 What this means in practice: the reconstruction loss ($L_1$) ensures the decoded waveform sounds like the original. The codebook commitment loss pulls codebook entries toward the encoder output (stop-gradient on the encoder). The encoder commitment loss pulls the encoder toward the codebook. The adversarial loss from a discriminator improves perceptual quality.
 
@@ -96,7 +112,14 @@ Given discrete audio tokens, training an Audio LM follows the same recipe as tex
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \sum_{k=1}^{K} \log P(c_t^{(k)} \mid c_{<t}, c_t^{(<k)}, \text{condition})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Once audio is converted to a sequence of discrete codes (like words in a sentence), you
+    train a language model on those codes the same way you'd train GPT on text. The loss says:
+    at every timestep t and every quantizer layer k, how surprised was the model by the true
+    code? If the model predicted a distribution and the right code had high probability, it
+    takes a small loss. Conditioned on previous timesteps (c_{<t}) and lower-resolution codes
+    at the same step (c_t^{(<k)}), the model learns to generate coherent, high-quality audio
+    one token at a time — just like generating text word by word.
 
 In plain terms: predict each quantizer code $c_t^{(k)}$ for each timestep $t$, conditioned on previous timesteps ($c_{<t}$), codes from lower quantizers at the same timestep ($c_t^{(<k)}$), and the conditioning signal (text prompt, audio prompt).
 
@@ -140,11 +163,16 @@ Not all audio generation is autoregressive. **AudioLDM** applies latent diffusio
 
 $$\mathbf{z}_0 \approx \text{Audio}[\text{VAE encoder}(\text{Mel})], \quad \mathbf{z}_t = \sqrt{\bar{\alpha}_t} \mathbf{z}_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \|\epsilon_\theta(\mathbf{z}_t, t, \text{text}) - \epsilon\|_2^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    AudioLDM generates audio the same way Stable Diffusion generates images — just applied to
+    Mel spectrograms instead. First, a VAE compresses the Mel spectrogram into a compact latent
+    z₀. Training: add increasingly more noise to z₀ across timesteps T (the forward process
+    makes z_T pure noise). Then train a network ε_θ to predict what noise was added at each
+    step, conditioned on a text prompt. The loss just says: how close is the predicted noise
+    to the actual noise? At generation time, start from pure noise, run the denoiser T times
+    while conditioning on your text, decode the latent back to a Mel, and vocode it to audio.
 
 Read this as: encode Mel spectrograms into a latent space, then train a diffusion model to denoise latents conditioned on text. The final latent is decoded to Mel, then vocoded to audio. This is the same architecture as latent diffusion for images (Stable Diffusion).
 
@@ -154,7 +182,14 @@ The convergence of audio and text LMs follows three integration patterns. GPT-4o
 
 $$\text{Tokens} = [\text{text}_1, \text{audio}_1, \text{audio}_2, \text{text}_2, ...], \quad h = \text{Transformer}(\text{Tokens})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of having a separate speech-to-text system feeding into an LLM which then feeds into
+    a text-to-speech system (three separate models), GPT-4o uses one Transformer that reads a
+    mixed sequence of text tokens and audio tokens interleaved. When you speak, your voice becomes
+    audio tokens appended to the sequence. The model attends over everything at once — prior text,
+    prior audio, current audio — and produces output tokens that can be either text or audio.
+    No handoff between models means lower latency, richer understanding (tone and emotion from
+    audio, not just transcribed words), and joint optimization of the whole pipeline end-to-end.
 
 No separate modality-specific encoder — the model learns cross-modal representations from the token sequence directly. This enables:
 - Understand speech tone and emotion (not just content)

@@ -44,17 +44,14 @@ The core trick is computing softmax incrementally across tiles. For a row vector
 
 $$m(x) = \max(x) \quad \ell(x) = \sum e^{x_i - m(x)} \quad \text{softmax}(x)_i = \frac{e^{x_i - m(x)}}{\ell(x)}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 When processing tile 2, we know the max of tile 1 ($m_1$) and its sum of exponentials ($\ell_1$). After computing tile 2's max ($m_2$), the *combined* max is $m = \max(m_1, m_2)$. We then rescale tile 1's output:
 
 $$\ell = e^{m_1 - m} \ell_1 + e^{m_2 - m} \ell_2$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$O = \frac{e^{m_1 - m} O_1 \ell_1 + e^{m_2 - m} S_2 V_2}{\ell}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Normally softmax needs to see every value at once to find the maximum — it's a "whole-row" operation. The online trick does it tile by tile. After tile 1 you have a running max m₁ and a running sum ℓ₁. When tile 2 arrives with its own max m₂, you discover the true global max m = max(m₁, m₂). The old tile 1 scores were computed relative to m₁ but should be relative to m — multiply by e^(m₁−m) to correct them exactly. The updated sum ℓ blends both tiles' corrected sums, and the output O is the same weighted blend of partial results. At the end, all three numbers (m, ℓ, O) contain exactly what you'd get from seeing all values at once — but you never needed to store the full N×N matrix anywhere.
 
 Where $S_2 = \text{softmax}(Q K_2^T)$ for tile 2. This lets us accumulate the attention output incrementally.
 
@@ -341,13 +338,12 @@ Where $S_2 = \text{softmax}(Q K_2^T)$ for tile 2. This lets us accumulate the at
 
     $$m_1 = \max(x^{(1)}) \quad \ell_1 = \sum e^{x^{(1)}_i - m_1}$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     After tile 2, let $m_2 = \max(x^{(2)})$. The global max is $m = \max(m_1, m_2)$. The first tile's values need rescaling:
 
     $$\ell = e^{m_1 - m} \ell_1 + e^{m_2 - m} \ell_2$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Tile 1 sets a local max m₁ and local sum ℓ₁ — the best guess so far. When tile 2 arrives, we learn the true global max m = max(m₁, m₂). Since tile 1's exponentials were computed relative to m₁ but should be relative to m, we rescale by e^(m₁−m) — an exact correction, no approximation. The combined ℓ = e^(m₁−m)·ℓ₁ + e^(m₂−m)·ℓ₂ is the denominator we'll divide the output by, and it equals what single-pass softmax would compute. This incremental correction is the key reason Flash Attention can process tiles of arbitrary size in SRAM without ever writing the full attention matrix to slow HBM.
 
     The output $O = \frac{e^{m_1 - m} O_1 \ell_1 + e^{m_2 - m} S_2 V_2}{\ell}$
 

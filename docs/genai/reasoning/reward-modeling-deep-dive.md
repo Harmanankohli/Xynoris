@@ -29,7 +29,6 @@ An ORM takes a question $q$ and a full solution $s = (t_1, t_2, \ldots, t_n)$ an
 
 $$\mathcal{L}_{\text{BT}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma \left( r_\theta(x, y_w) - r_\theta(x, y_l) \right) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $r_\theta$ is the reward model and $\sigma$ is the logistic sigmoid. This pushes the reward of the preferred completion above the dispreferred one.
 
@@ -52,7 +51,6 @@ A PRM scores each intermediate step $t_i$ with a reward $r_i \in [0, 1]$, typica
 
 $$R_{\text{product}} = \prod_{i=1}^n r_i, \quad R_{\text{min}} = \min_i r_i$$
 
-<!-- eli5-skip: notation restatement -->
 
 **PRM800K** (Lightman et al., 2023) is the canonical PRM dataset: 800K step-level labels for math problems. Human annotators mark each step as positive, negative, or neutral.
 
@@ -91,7 +89,6 @@ The bottleneck for PRMs is label cost. Step-level human annotation is 10-100x mo
 
 $$r(t_i) = \frac{\#\{\text{rollouts from }t_i\text{ that reach correct answer}\}}{\#\{\text{total rollouts from }t_i\}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instead of a human grading every reasoning step, let the model grade itself by completing the work many times. At each step, generate the solution 20 times from that point and count how many reach the right answer. If 14 of 20 succeed, that step gets a score of 0.7. If only 3 of 20 succeed, that step scores 0.15 — it was a bad move. Repeat this for every step across many problems. The resulting scores give per-step supervision without any human labels. This is the Math-Shepherd approach: completion success rate as an automatic quality signal.
@@ -112,7 +109,6 @@ The math: with a generative PRM, you need $O(k)$ labels where $k$ is the number 
 
 $$N_{\text{gen}} \approx c \cdot k \ll c \cdot n = N_{\text{disc}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $c$ is a constant (samples per concept). In practice, ThinkPRM achieves comparable step-level accuracy to discriminative PRMs with **10-50x fewer labels**.
 
@@ -132,7 +128,6 @@ $$r_{\text{total}}(t_i) = \begin{cases}
 r_{\text{verifier}}(t_i) & \text{if } t_i \text{ is verifiable} \\
 r_{\text{PRM}}(t_i) & \text{otherwise}
 \end{cases}$$
-<!-- eli5-skip: notation restatement -->
 
 This hybrid approach eliminates hallucination in verifiable steps while keeping the flexibility of learned rewards for creative steps.
 
@@ -146,7 +141,6 @@ Building a reward model isn't a one-shot event. In production, it follows a life
 
 $$r_{\text{cal}}(x) = \frac{1}{1 + \exp(-\alpha r(x) + \beta)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A raw reward score of 0.8 doesn't necessarily mean 80% chance of being correct — it's like a thermometer that reads consistently 5° high. Calibration fixes this by looking back at past predictions and asking: "when the model said 0.8, what fraction of those cases were actually correct?" If it was only 60%, the model is overconfident. Calibration fits a simple rescaling function (a stretch and shift) to correct the mapping, so that a calibrated 0.8 truly means 80% correct. Since downstream search and RL algorithms use these scores to make decisions, a miscalibrated reward model silently poisons the whole system.
@@ -171,13 +165,9 @@ Fit $\alpha$ and $\beta$ on a held-out validation set.
 
 $$\mathcal{L}_{\text{BT}} = -\log \sigma(r_\theta(y_w) - r_\theta(y_l))$$
 
-<!-- eli5-skip: notation restatement -->
-
 **PRM loss (step-level BCE)**: Binary cross-entropy applied at each step — the model learns to assign high probability to correct steps ($y_i = 1$) and low probability to incorrect steps ($y_i = 0$):
 
 $$\mathcal{L}_{\text{PRM}} = -\sum_{i=1}^n \left[ y_i \log r_\theta(t_i) + (1 - y_i) \log(1 - r_\theta(t_i)) \right]$$
-
-<!-- eli5-skip: notation restatement -->
 
 where $y_i \in \{0, 1\}$ is the human label for step $i$.
 
@@ -185,7 +175,16 @@ where $y_i \in \{0, 1\}$ is the human label for step $i$.
 
 $$\hat{r}(t_i) = \frac{1}{K} \sum_{k=1}^K \mathbf{1}\{\text{rollout}_k \text{ from } t_i \text{ is correct}\}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Three reward model training objectives. Bradley-Terry L_BT pushes the preferred response y_w to
+    score higher than the dispreferred y_l: compute the difference r_θ(y_w) - r_θ(y_l), pass through
+    sigmoid, take the log, then minimize its negative — a clean ranking loss that just says "preferred
+    should outscore rejected." PRM loss applies per-step binary cross-entropy: for each reasoning step
+    i, the label y_i is 1 (correct step) or 0 (wrong step), and the loss penalizes the model for
+    scoring correct steps low or wrong steps high. Monte Carlo step reward avoids human labels entirely:
+    to measure whether step t_i is on a productive path, complete the solution K more times from that
+    point and count how often it succeeds. The success rate becomes the step's reward — cheap to collect
+    for verifiable tasks like math, but requires K full rollouts per step.
 
 **Overoptimization detection metric**: Track $\Delta = \mathbb{E}[r_\theta(y_{\pi}) - r_\theta(y_{\pi_{\text{ref}}})]$ across training steps. When $\Delta$ grows but actual task accuracy plateaus or drops, the reward model is being exploited.
 

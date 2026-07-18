@@ -31,7 +31,6 @@ A single perceptron computes:
 
 $$z = \mathbf{w}^T \mathbf{x} + b = \sum_{i=1}^{n} w_i x_i + b$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x_i** is the i-th input feature (e.g., pixel brightness, a word count). **w_i** is its weight — how much attention the perceptron pays to that feature (learned during training). The sum **∑ w_i x_i** totals all the weighted evidence, and **b** (bias) shifts the result so the perceptron doesn't have to pass through the origin. The result **z** is the raw score before any output transformation — a large positive **z** means "strong signal toward yes," a large negative means "strong signal toward no."
@@ -40,7 +39,6 @@ The activation function produces the final output of the perceptron.
 
 $$\hat{y} = \sigma(z)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z** is the raw score from the weighted sum above. **σ** (sigma) is the activation function — it maps **z** to an output range. With a sigmoid, **ŷ** is between 0 and 1 (probability of the positive class). With a step function (the original perceptron), **ŷ** is exactly 0 or 1 (binary decision). The activation is what turns a "how much evidence?" score into a "what's the answer?" output.
@@ -58,7 +56,6 @@ An MLP solves the linearity limitation by chaining layers:
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **h^(l)** is the output of layer **l** — a vector of activations, one per neuron. **W^(l)** is the weight matrix for that layer (learned connections to the previous layer). **h^(l−1)** is what the previous layer produced (or **x** for the first layer). **b^(l)** is the bias vector. The matrix multiply **W^(l) h^(l−1)** computes one weighted sum per neuron, **+ b^(l)** adds a bias to each, and **σ** applies the activation function element-wise. This formula repeats once per hidden layer, stacking transformations.
@@ -77,7 +74,6 @@ For an MLP with $L$ layers, the forward pass is a sequence of matrix multiplicat
 
 $$\mathbf{h}^{(0)} = \mathbf{x}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The input vector **x** is treated as "layer 0" — the raw features before any transformation.
 
@@ -85,7 +81,6 @@ Each hidden layer transforms the previous layer's activations.
 
 $$\mathbf{h}^{(l)} = \sigma\left(\mathbf{W}^{(l)} \mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \quad l = 1, \ldots, L-1$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     This is the same equation as in the MLP section, now shown as a chain. **l** is the layer index running from 1 to **L−1** (all hidden layers). Each step takes the previous layer's output **h^(l−1)**, multiplies by weight matrix **W^(l)**, adds bias **b^(l)**, and squeezes through activation **σ**. Running this loop is the "forward pass" — the input signal travels layer by layer, each one building a more abstract representation than the last.
@@ -94,7 +89,6 @@ The output layer produces the final prediction using the appropriate activation.
 
 $$\hat{y} = g\left(\mathbf{W}^{(L)} \mathbf{h}^{(L-1)} + \mathbf{b}^{(L)}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **L** is the index of the last (output) layer. **h^(L−1)** is the final hidden layer's output. **g** is the output activation — different from the hidden-layer **σ**: softmax for multi-class classification (to get probabilities), sigmoid for binary classification, or identity (no function) for regression. The output **ŷ** is the network's final answer — a probability, a class, or a continuous value depending on the task.
@@ -266,7 +260,6 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$z = \sum_{j=1}^{3} w_j x_j + b = 0.5x_1 - 0.3x_2 + 0.8x_3 - 0.2$$
 
-    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: AND gate with perceptron"
     
@@ -306,17 +299,14 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}, \quad \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}, \quad W^{(2)} = [1, -2], \quad b^{(2)} = 0$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Forward pass for $(x_1, x_2) = (1, 0)$:
 
     $$\mathbf{z}^{(1)} = [1, 0], \quad \mathbf{a}^{(1)} = \text{ReLU}([1, 0]) = [1, 0]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$z^{(2)} = 1 \cdot 1 + (-2) \cdot 0 = 1, \quad \hat{y} = \sigma(1) = 0.731$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     All 4 XOR patterns classified correctly.
 
@@ -349,7 +339,6 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$z = \sum_{j=1}^{3} w_j x_j + b = 0.5x_1 - 0.3x_2 + 0.8x_3 - 0.2$$
 
-    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: AND gate with perceptron"
     
@@ -389,17 +378,14 @@ where $g$ is the output activation (softmax for classification, identity for reg
     
     $$W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}, \quad \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix}, \quad W^{(2)} = [1, -2], \quad b^{(2)} = 0$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Forward pass for $(x_1, x_2) = (1, 0)$:
 
     $$\mathbf{z}^{(1)} = [1, 0], \quad \mathbf{a}^{(1)} = \text{ReLU}([1, 0]) = [1, 0]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$z^{(2)} = 1 \cdot 1 + (-2) \cdot 0 = 1, \quad \hat{y} = \sigma(1) = 0.731$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     All 4 XOR patterns classified correctly.
 

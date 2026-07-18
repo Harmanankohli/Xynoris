@@ -214,7 +214,13 @@ database_skill = Skill(
 
 $$R_{framework} = \frac{B_{fit}}{B_{fit} + L_{lockin}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is a simple score for picking an agent framework. B_fit is how well the framework's
+    built-in patterns match your problem — high when the framework was designed for exactly
+    your use case. L_lockin is how hard it will be to replace or customize the framework later.
+    The ratio B_fit/(B_fit+L_lockin) ranges from 0 to 1. If a framework fits perfectly (B_fit=9)
+    with modest lock-in (L_lockin=1), score = 0.9 — great choice. If fit is mediocre (B_fit=4)
+    and you'll fight it constantly (L_lockin=6), score = 0.4 — probably not worth it.
 
 Read this as: the return on choosing a framework is the benefit of its fit to your problem divided by the sum of fit benefits and lock-in costs. A framework that perfectly matches your use case with minimal customization is worth the lock-in. A framework you'll fight at every step isn't.
 
@@ -230,7 +236,6 @@ Read this as: the return on choosing a framework is the benefit of its fit to yo
 
 $$T = T_{build} + \frac{T_{fix}}{1 - A_{framework}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: total time is build time plus fix time divided by one minus framework abstraction. Higher-abstraction frameworks (CrewAI) reduce build time but increase fix time when you hit framework limits.
 

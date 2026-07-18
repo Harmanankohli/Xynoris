@@ -62,15 +62,23 @@ The adjacency matrix $\mathbf{A} \in \{0, 1\}^{n \times n}$ encodes edge existen
 
 $$A_{ij} = \begin{cases} 1 & \text{if } (i, j) \in E \\ 0 & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 For undirected graphs, $\mathbf{A}$ is symmetric. For weighted graphs, $A_{ij} = w_{ij}$.
 
 **Mini-example:** A triangle (3 nodes, all connected):
 
 $$\mathbf{A} = \begin{bmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Draw a seating plan on grid paper: rows are people, columns are people. Every cell
+    where two people are friends gets a tick; all others get a cross. That grid is the
+    adjacency matrix. The case definition is just the rule for filling it in: "is there
+    an edge between i and j? Yes → put a 1, no → put a 0." The triangle example shows
+    three friends where everyone knows everyone else — every off-diagonal cell is 1,
+    every diagonal is 0 (you can't be your own friend in this model). For weighted
+    graphs, replace the 1 with the friendship strength (how often they text, say). For
+    undirected graphs the grid is a mirror image across the diagonal, because if Alice
+    is friends with Bob, Bob is friends with Alice. This single matrix is the starting
+    point for every graph algorithm — BFS, PageRank, GNNs, all read from this grid.
 
 | Symbol | Meaning |
 |---|---|
@@ -90,8 +98,6 @@ The **unnormalized Laplacian** is the fundamental operator for spectral graph th
 
 $$\mathbf{L} = \mathbf{D} - \mathbf{A}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Properties:
 - $\mathbf{L}$ is symmetric positive semi-definite
 - Eigenvalues $0 = \lambda_1 \leq \lambda_2 \leq \dots \leq \lambda_n$
@@ -103,8 +109,6 @@ Properties:
 
 $$\mathbf{L} = \begin{bmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{bmatrix}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Eigenvalues: $[0, 3, 3]$. $\lambda_2 = 3 > 0$, confirming the graph is connected.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -114,7 +118,17 @@ Eigenvalues: $[0, 3, 3]$. $\lambda_2 = 3 > 0$, confirming the graph is connected
 
 $$\mathbf{L}_{\text{norm}} = \mathbf{D}^{-1/2} \mathbf{L} \mathbf{D}^{-1/2} = \mathbf{I} - \mathbf{D}^{-1/2} \mathbf{A} \mathbf{D}^{-1/2}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The regular Laplacian has a fairness problem: a node with 100 friends dominates the
+    computation compared to a node with 2 friends, just because it shows up in more
+    equations. The normalized Laplacian levels the playing field by dividing both sides
+    by the square root of each node's degree — like grading students on a curve based on
+    how many classes they attend. After normalization, the popular nodes no longer
+    overwhelm the lonely ones. The result is that all eigenvalues land neatly between
+    0 and 2 (instead of potentially being huge for very dense graphs). Most GNN papers
+    use a version of this normalization when computing the adjacency propagation —
+    specifically the formula I minus D^{-1/2} A D^{-1/2} — which is just saying: take
+    the normalized adjacency and subtract it from the identity.
 
 Eigenvalues range between 0 and 2 (for undirected graphs). Most GNNs use a variant of this normalization.
 
@@ -134,8 +148,6 @@ Graph Neural Networks update node representations by aggregating neighbor inform
 
 $$\mathbf{h}_v^{(k+1)} = \sigma\left(\mathbf{W}^{(k)} \cdot \text{AGGREGATE}\left(\{\mathbf{h}_u^{(k)} : u \in \mathcal{N}(v)\} \cup \{\mathbf{h}_v^{(k)}\}\right)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where:
 - $\mathbf{h}_v^{(k)}$ is the hidden representation of node $v$ at layer $k$
 - $\mathcal{N}(v)$ is the neighborhood of $v$
@@ -146,7 +158,18 @@ The simplest aggregation (Graph Convolutional Network):
 
 $$\mathbf{H}^{(k+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2} \tilde{\mathbf{A}} \tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(k)} \mathbf{W}^{(k)}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    In a GNN, every node in the network sends a "status update" to its neighbors each
+    round. The message passing formula says: to update your own status for round k+1,
+    collect all your neighbours' current statuses, combine them (AGGREGATE — could be
+    average, sum, or attention-weighted), mix in your own status, multiply by a shared
+    weight matrix W, and squash through a non-linearity. After one round you know what
+    your immediate friends think; after two rounds you know what your friends' friends
+    think. The GCN line just spells out the specific aggregation rule: multiply the
+    feature matrix H by the symmetrically normalized adjacency (each entry shrunk by
+    the square roots of both nodes' degrees). Adding self-loops with the identity means
+    your own current status is always included in the mix. This single matrix multiply
+    handles the whole graph simultaneously, which is why it's efficient on GPUs.
 
 where $\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}$ (adding self-loops) and $\tilde{\mathbf{D}}$ is the degree of $\tilde{\mathbf{A}}$.
 
@@ -169,13 +192,21 @@ A random walk on a graph: from node $i$, move to neighbor $j$ with probability $
 
 $$\mathbf{P} = \mathbf{D}^{-1} \mathbf{A}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 PageRank modifies this with a restart probability $\alpha$:
 
 $$\mathbf{r} = (1 - \alpha) \mathbf{P} \mathbf{r} + \alpha \mathbf{v}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a bored librarian who wanders between bookshelves by randomly picking a door
+    to walk through. The transition matrix P says "if you're on shelf i, you move to each
+    neighboring shelf with equal probability." The random walk is just repeatedly applying
+    P — you move one step, then another, then another. PageRank adds a twist: with small
+    probability α, the librarian gets bored, teleports to a completely random shelf (that's
+    the v term), and starts wandering again. This prevents them from getting stuck in a
+    section with no exits. The importance score r of each shelf is the fraction of time
+    the librarian spends there in the long run — popular shelves that many other shelves
+    link to get visited more often. Google used this exact idea for web pages: pages with
+    many important inbound links (other popular pages) get higher PageRank scores.
 
 where $\mathbf{v}$ is the teleportation distribution (often uniform). The stationary distribution $\mathbf{r}$ is the PageRank vector.
 
@@ -191,15 +222,11 @@ GNNs are at most as powerful as the WL test in distinguishing graph structures. 
 
 $$\mathbf{L} = \mathbf{D} - \mathbf{A}$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Quadratic form: $\mathbf{x}^T \mathbf{L} \mathbf{x} = \sum_{i,j} A_{ij} (x_i - x_j)^2$. This measures the smoothness of $\mathbf{x}$ over the graph.
 
 2. **GCN Propagation Rule** — the standard message-passing update:
 
 $$\mathbf{H}^{(k+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2} \tilde{\mathbf{A}} \tilde{\mathbf{D}}^{-1/2} \mathbf{H}^{(k)} \mathbf{W}^{(k)}\right)$$
-
-<!-- eli5-skip: explained in prose above -->
 
    Each layer: symmetrically normalize the adjacency (including self-loops), multiply by features and weights, apply non-linearity. This acts as a low-pass filter.
 
@@ -207,15 +234,22 @@ $$\mathbf{H}^{(k+1)} = \sigma\left(\tilde{\mathbf{D}}^{-1/2} \tilde{\mathbf{A}} 
 
 $$\mathbf{r} = (1 - \alpha) \mathbf{D}^{-1} \mathbf{A} \mathbf{r} + \alpha \mathbf{v}$$
 
-<!-- eli5-skip: explained in prose above -->
-
    The PageRank of a node is a weighted combination of its neighbors' PageRank scores, plus a teleportation term for convergence.
 
 4. **Graph Laplacian Eigenvalue Properties** — spectral graph theory's key results:
 
 $$0 = \lambda_1 \leq \lambda_2 \leq \dots \leq \lambda_n$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of the graph's Laplacian eigenvalues as a report card on the graph's structure.
+    The number of zero eigenvalues tells you how many isolated islands the graph has —
+    three zeros means three disconnected clusters, because each cluster contributes its
+    own flat "do nothing" direction. The second-smallest non-zero eigenvalue (λ₂, the
+    Fiedler value) measures the weakest link in the graph — a small λ₂ means the graph
+    is almost falling apart into two pieces; a large λ₂ means it's robustly connected.
+    This is why spectral clustering uses the eigenvectors corresponding to the smallest
+    eigenvalues: they naturally pull apart the near-disconnected communities. You're
+    reading the graph's social structure from its mathematical X-ray.
 
    $\lambda_2$ (Fiedler value) > 0 iff the graph is connected. Multiplicity of $\lambda=0$ = number of connected components.
 

@@ -23,8 +23,6 @@ Every matrix (transformation) has a few special directions where the transformat
 
     $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     then $\mathbf{v}$ is an **eigenvector** and $\lambda$ is the corresponding **eigenvalue**.
 
     ???+ eli5 "🧸 Explain Like I'm 5"
@@ -65,15 +63,22 @@ Every matrix (transformation) has a few special directions where the transformat
 
     $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     In plain English: applying $\mathbf{A}$ to $\mathbf{v}$ gives back the same direction, just scaled by $\lambda$. If $\lambda = 2$, the vector doubles in length. If $\lambda = -1$, it flips direction. If $\lambda = 0$, it collapses to zero.
 
     To find the eigenvalues, rearrange to $(\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf{0}$. This system has a non-trivial solution only when the determinant is zero:
 
     $$\det(\mathbf{A} - \lambda \mathbf{I}) = 0$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A lock-and-key problem: the first formula asks "which keys (directions) does this lock
+        (matrix) leave perfectly in place — only changing their length, not their shape?" A
+        key that the lock just makes longer or shorter by a fixed amount is an eigenvector;
+        that length-change factor is the eigenvalue. To find out what length-changes are even
+        possible, rearrange the lock equation so one side is zero — you are asking "when is
+        there a key that the altered lock crushes to nothing?" The second formula, the
+        characteristic polynomial, is the fingerprint equation for all legal length-change
+        factors: set it to zero and solve for the factors, just like solving for the
+        unknowns in a puzzle. Each solution is one of the lock's natural stretch factors.
 
     This equation is called the **characteristic polynomial** — it's a degree-$n$ polynomial in $\lambda$. Its roots (the values that make it equal zero) are the eigenvalues.
 
@@ -83,7 +88,16 @@ Every matrix (transformation) has a few special directions where the transformat
 
     $$\mathbf{A} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^{-1}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        An orchestra with many instruments sounds complex, but you can describe it as a list
+        of individual notes and how loud each one plays. The decomposition formula does the
+        same thing for a matrix: the first piece (Q) lines up each instrument (eigenvector)
+        side by side, the middle piece holds how loud each one plays (eigenvalue on the
+        diagonal), and the last piece undoes the lineup when you are done. Written as a
+        product, you get back the original sound exactly. The reason this is useful: once
+        you know each instrument's individual volume, operations like "play everything twice
+        as loud" (matrix power) just mean "double each individual volume" — no messy
+        entanglement between instruments.
 
     where:
     - $\mathbf{Q}$ is a matrix whose columns are the $n$ eigenvectors: $\mathbf{Q} = [\mathbf{v}_1 \mid \mathbf{v}_2 \mid \cdots \mid \mathbf{v}_n]$
@@ -107,7 +121,16 @@ Every matrix (transformation) has a few special directions where the transformat
 
     $$\mathbf{A}^k = \mathbf{Q} \boldsymbol{\Lambda}^k \mathbf{Q}^{-1}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Compound interest: if your savings grow by a fixed percentage each month, after a
+        hundred months you don't multiply by the rate a hundred times one-by-one — you just
+        raise the rate to the hundredth power. Matrix powers work the same way once you know
+        the eigenvalues. Each eigenvalue is its own "interest rate" for its natural direction.
+        Raise all eigenvalues to the power you want, pack them back in the diagonal, and
+        multiply by the eigenvector wrapper — done. PageRank uses this: repeatedly applying
+        the web-link matrix is like accruing interest until the "richest page" direction (the
+        leading eigenvector) dominates all the others, showing which page every random
+        surfer eventually ends up on.
 
     Since $\boldsymbol{\Lambda}^k = \text{diag}(\lambda_1^k, \dots, \lambda_n^k)$, computing $\mathbf{A}^{100}$ reduces to raising scalars to the 100th power. This is the key insight behind PageRank.
 
@@ -117,7 +140,15 @@ Every matrix (transformation) has a few special directions where the transformat
 
     $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Hand out a survey to a thousand people with two questions: "how much coffee did you
+        drink today?" and "how many hours were you focused?" For each person, multiply their
+        two answers together and average across everyone — that one number tells you whether
+        coffee and focus tend to rise and fall together. Do this for every pair of questions
+        and arrange the results in a table: that is the covariance. The formula divides by
+        one fewer than the number of people (a small bias-correction trick) and does all the
+        pairings in one shot by multiplying the data table by its own flipped version. Every
+        cell in the result captures one relationship between two survey questions.
 
     In plain English: $\mathbf{X}^\top \mathbf{X}$ computes the dot products between every pair of feature columns, capturing how features co-vary. Dividing by $n-1$ gives an unbiased estimate of the population covariance. The eigenvectors of $\mathbf{C}$ are the **principal components** — perpendicular directions sorted by how much the data varies along them. The eigenvalue $\lambda_i$ equals the variance explained by the $i$-th component. To reduce the data to $k$ dimensions, keep only the $k$ eigenvectors with the largest eigenvalues.
 
@@ -143,13 +174,20 @@ Every matrix (transformation) has a few special directions where the transformat
 
     $$\mathbf{C} = \frac{1}{n-1} \mathbf{X}^\top \mathbf{X}$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     The covariance matrix $\mathbf{C}$ is symmetric positive semi-definite (PSD). By the spectral theorem:
 
     $$\mathbf{C} = \mathbf{Q} \boldsymbol{\Lambda} \mathbf{Q}^\top$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You have a spreadsheet of student test scores across many subjects. The covariance
+        formula (first equation) builds a square summary table where each cell asks: "do
+        scores in subject A tend to be high whenever scores in subject B are high?" Multiply
+        the spreadsheet by its own flipped copy and average — done, that is the covariance
+        table. The second formula then cracks the table apart into its skeleton: a list of
+        special study-topic directions (the eigenvectors, stored as columns of Q) and how
+        much scores vary along each one (the eigenvalues on the diagonal of the middle piece).
+        The transpose at the end is a free convenience because the covariance table is
+        perfectly symmetric — inverting it costs nothing extra.
 
     where $\mathbf{Q}$'s columns are eigenvectors (principal directions) and $\boldsymbol{\Lambda}$ contains eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_d \geq 0$.
 
@@ -159,13 +197,19 @@ Every matrix (transformation) has a few special directions where the transformat
 
     $$\mathbf{X}_{\text{PCA}} = \mathbf{X} \mathbf{Q}_k \in \mathbb{R}^{n \times k}$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     The fraction of variance preserved is:
 
     $$\frac{\sum_{i=1}^k \lambda_i}{\sum_{i=1}^d \lambda_i}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Compressing a photo keeps only the most important color channels and throws away
+        the rest. The first formula does the same with data: multiply all the data points by
+        just the top few eigenvector columns (the "most important directions") and you get a
+        slimmer version of the dataset with fewer columns. The second formula tells you how
+        much you lost — add up the importance scores (eigenvalues) of the columns you kept,
+        divide by all the importance scores together. If the top two directions capture 95 of
+        the total, you kept 95% of the "signal" and threw away only 5% — almost no loss, but
+        your data just got much smaller and faster to work with.
 
     **Mini-example:** 2D data with variance 9 along $[1, 0]$ and variance 1 along $[0, 1]$. Covariance $\mathbf{C} = \text{diag}(9, 1)$. Eigenvectors are the standard basis with eigenvalues 9 and 1. Keeping $k=1$ preserves $9/10 = 90\%$ of variance.
 

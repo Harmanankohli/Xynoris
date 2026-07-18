@@ -45,7 +45,14 @@ You have $C$ tokens per turn — the model's context window. Every component you
 
 $$S = f(\text{instructions}, \text{tools}, \text{retrieval}, \text{history}, \text{examples}) \quad \text{subject to} \quad \sum \text{tokens}_i \leq C$$
 
-<!-- eli5-skip: notation restatement of a conceptual equation -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of the context window as a suitcase with a fixed weight limit C. Each component (system
+    prompt, tool definitions, retrieved chunks, chat history, examples) takes up space — tokens.
+    The equation says: task success S depends on how you fill the suitcase, subject to the total
+    not exceeding C. There is no magic formula for f; the point is that adding more of any one
+    component forces you to cut something else. More retrieved documents = less history. More
+    tools = less room for examples. Context budgeting is the art of packing the suitcase to
+    maximize the chance of a good response.
 
 Read this as: you have a fixed container. Every component trades off against every other. Adding 2,000 more tokens of retrieval means 2,000 fewer tokens of history. The goal is allocation, not maximization of any single component.
 

@@ -50,7 +50,6 @@ For a 2D vector $[x_1, x_2]$ at position $m$, RoPE applies:
 
 $$R_m \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \cos(m\theta) & -\sin(m\theta) \\ \sin(m\theta) & \cos(m\theta) \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     RoPE's basic move is a spin: it turns each 2D pair of vector components by an angle set by its position. Picture a 2D arrow with components **x_1** and **x_2** at position **m**; RoPE spins it by the angle **m·θ** — the further along the sequence, the more it turns. The rotation matrix **R_m** is the standard 2D spinner: its top row mixes **x_1·cos(mθ)** and **−x_2·sin(mθ)** to produce the new first component, and its bottom row mixes **x_1·sin(mθ)** and **x_2·cos(mθ)** for the second — spinning the pair like clock hands at a speed tied to position **m**. Spinning every dimension pair while keeping the vector's length unchanged gives each position a unique spin fingerprint. When two tokens later compare their spun vectors by dot product, only the *difference* in their spins matters — which is exactly their relative distance.
@@ -63,7 +62,6 @@ For a vector of dimension $d$, we split it into $d/2$ pairs and rotate each pair
 
 $$\theta_i = 10000^{-2i/d}, \quad i = 0, 1, \ldots, d/2 - 1$$
 
-<!-- eli5-skip: notation restatement of frequency formula; concept explained in preceding paragraph -->
 
 Each dimension pair rotates at a different frequency, giving a unique rotation pattern per position.
 
@@ -73,7 +71,8 @@ The dot product of rotated queries and keys:
 
 $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
 
-<!-- eli5-skip: notation restatement of the relative position property; concept explained in preceding text and covered by ELI5 in Key Equations -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    When two rotated vectors meet in a dot product, the position spins cancel except for the gap. Imagine two clock hands: one spun by angle m·θ and one spun by angle n·θ. When you compute their dot product, the R_m spin and the R_n spin almost cancel each other — what remains is R_{n-m}, the relative rotation between them. So the attention score between token m and token n depends only on how far apart they are (n−m), not on where either sits in absolute terms. This is what makes RoPE powerful for long contexts: the model generalizes to position gaps it has never seen, because relative distance — not absolute position — drives attention.
 
 The result depends only on the relative position $n - m$, not on $m$ or $n$ individually.
 
@@ -83,19 +82,16 @@ The result depends only on the relative position $n - m$, not on $m$ or $n$ indi
 
 $$\theta_i = \text{base}^{-2i/d}, \quad \text{base} = 10000$$
 
-<!-- eli5-skip: notation restatement of frequency-base equation; covered by preceding ELI5 -->
 
 **Rotation matrix (block diagonal):** The full rotation applies independently to each pair of dimensions. The block-diagonal structure means no mixing between dimension pairs — each 2×2 block rotates its pair by angle $m\theta_i$:
 
 $$R_m = \begin{bmatrix} \cos(m\theta_0) & -\sin(m\theta_0) & & \\ \sin(m\theta_0) & \cos(m\theta_0) & & \\ & & \cos(m\theta_1) & -\sin(m\theta_1) \\ & & \sin(m\theta_1) & \cos(m\theta_1) \\ & & & & \ddots \end{bmatrix}$$
 
-<!-- eli5-skip: notation restatement of block-diagonal rotation matrix; concept explained in preceding subsections -->
 
 **Complex number formulation** (equivalent but more efficient):
 
 $$f(x, m) = x \cdot e^{im\theta}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \cdot j$.
 
@@ -310,7 +306,6 @@ treating each pair $(x_{2i}, x_{2i+1})$ as a complex number $x_{2i} + x_{2i+1} \
 
     $$(R_m q)^T (R_n k) = q^T R_m^T R_n k = q^T R_{n-m} k$$
 
-    <!-- eli5-skip: notation restatement of relative position property; already covered in earlier sections -->
 
     This means the attention score naturally encodes relative distance without any explicit position bias.
 
@@ -354,19 +349,16 @@ The rotation can be written compactly using complex arithmetic. Treating each pa
 
 $$z' = z \cdot e^{im\theta_i} = z \cdot (\cos(m\theta_i) + j\sin(m\theta_i))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Expanding:
 
 $$\text{Re}(z') = x_{2i}\cos(m\theta_i) - x_{2i+1}\sin(m\theta_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The imaginary part follows the same structure with swapped signs:
 
 $$\text{Im}(z') = x_{2i}\sin(m\theta_i) + x_{2i+1}\cos(m\theta_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The same rotation can be written more compactly with complex numbers. Treat each pair **(x_{2i}, x_{2i+1})** as a single complex number **z**; multiplying by **e^{imθ_i}** — which is just **cos(mθ_i) + j·sin(mθ_i)** — rotates that number by angle **m·θ_i** in one step. Expanding shows it is identical to the 2×2 matrix: the real part **Re(z')** is **x_{2i}·cos − x_{2i+1}·sin** (the top row), and the imaginary part **Im(z')** is **x_{2i}·sin + x_{2i+1}·cos** (the bottom row). Same rotation, same result, just tidier notation that libraries like PyTorch actually use.
@@ -379,7 +371,6 @@ When extending to longer sequences than training, we can interpolate positions:
 
 $$\theta_i' = \theta_i \cdot \frac{L_{\text{train}}}{L_{\text{target}}}$$
 
-<!-- eli5-skip: notation restatement of position interpolation formula; concept explained in following prose -->
 
 This "squeezes" the position encoding into the range the model was trained on. For example, a model trained on 4K context can be extended to 16K by scaling frequencies by 4x.
 

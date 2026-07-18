@@ -95,15 +95,21 @@ In production, every LLM response feeds into code — a database insert, an API 
 
 $$P(w_t \mid w_{<t}, \text{schema}) = \frac{\exp(z_{w_t})}{\sum_{w \in V_t^{\text{valid}}} \exp(z_w)} \quad \text{for } w_t \in V_t^{\text{valid}}$$
 
-<!-- eli5-skip: notation restatement -->
-
 Tokens outside $V_t^{\text{valid}}$ get probability 0. This is a **conditional distribution** — the model's preferences are preserved among valid tokens only.
 
 **Retry probability** — without constrained decoding, the probability of valid output after $n$ retries:
 
 $$P(\text{valid after } n) = 1 - (1 - p)^n$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Constrained decoding works by masking the softmax denominator: only sum over valid tokens
+    V_valid, so invalid tokens get probability zero without even appearing in the distribution.
+    The model's preferences among valid tokens are preserved — it still prefers the most likely
+    valid continuation. The retry probability formula is simpler: if each attempt independently
+    succeeds with probability p, then (1-p)^n is the chance ALL n attempts fail, and 1 minus
+    that is the chance at least one succeeds. At p=0.7, n=3 gives 1-(0.3)³=1-0.027=97%. The
+    lesson: constrained decoding gives 100% valid output on the first try; unconstrained needs
+    retries even at high single-shot success rates.
 
 where $p$ is the single-shot validity rate. If $p = 0.7$, you need 3 retries for 97% success.
 

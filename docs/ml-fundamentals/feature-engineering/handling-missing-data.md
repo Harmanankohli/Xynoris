@@ -71,7 +71,6 @@ For sequential data, forward-fill (carry the last known value forward) and backw
 
 $$x_i = \bar{x} = \frac{1}{n_{\text{obs}}} \sum_{j: x_j \text{ observed}} x_j$$
 
-<!-- eli5-skip: explained in prose above -->
    - $\bar{x}$: mean of observed values
    - $n_{\text{obs}}$: number of non-missing observations
 
@@ -79,7 +78,6 @@ $$x_i = \bar{x} = \frac{1}{n_{\text{obs}}} \sum_{j: x_j \text{ observed}} x_j$$
 
 $$\hat{x}_i = \frac{\sum_{j \in \mathcal{N}(i)} w_j \, x_j}{\sum_{j \in \mathcal{N}(i)} w_j}$$
 
-<!-- eli5-skip: explained in prose above -->
    - $\mathcal{N}(i)$: set of $k$ nearest neighbors of sample $i$
    - $w_j = \frac{1}{d(i, j)}$: inverse distance weight
    - Distance computed on observed features only
@@ -88,7 +86,6 @@ $$\hat{x}_i = \frac{\sum_{j \in \mathcal{N}(i)} w_j \, x_j}{\sum_{j \in \mathcal
 
 $$\hat{x}_{i}^{(j)} = \beta_0 + \sum_{k \neq j} \beta_k \, x_i^{(k)} + \epsilon_i$$
 
-<!-- eli5-skip: explained in prose above -->
    - $x_i^{(k)}$: values of other features for sample $i$
    - $\beta$: regression coefficients estimated from observed rows
    - This is repeated iteratively for each feature with missing data

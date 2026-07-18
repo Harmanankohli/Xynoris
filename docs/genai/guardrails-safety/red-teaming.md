@@ -134,7 +134,6 @@ When you have access to model weights, use gradients to find adversarial suffixe
 
 $$\text{suffix}^* = \arg\min_{\text{suffix}} \mathcal{L}(\text{target response} \| \text{harmful behavior})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 GCG (Zou et al., 2023) optimizes adversarial token sequences that cause the model to comply with harmful requests. These transfer across models, making them a serious concern.
 

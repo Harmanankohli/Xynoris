@@ -49,7 +49,6 @@ DP-SGD modifies standard SGD in two ways: gradient clipping and noise addition.
 
 $$\theta_{t+1} = \theta_t - \eta_t \cdot \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **DP-SGD update:**
 
@@ -59,19 +58,24 @@ $$\theta_{t+1} = \theta_t - \eta_t \cdot \frac{1}{B} \sum_{i=1}^{B} \nabla_\thet
 
 $$\bar{g}_i = \frac{\nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)}{\max\left(1, \frac{\|\nabla_\theta \mathcal{L}(\theta_t, x_i, y_i)\|_2}{C}\right)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 3. **Average clipped gradients and add Gaussian noise:**
 
 $$\tilde{g} = \frac{1}{B} \sum_{i=1}^{B} \bar{g}_i + \mathcal{N}(0, \sigma^2 C^2 \mathbb{I})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 4. **Update parameters:**
 
 $$\theta_{t+1} = \theta_t - \eta_t \cdot \tilde{g}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Standard SGD averages all gradients and takes a step: θ ← θ − η·mean(∇L). DP-SGD
+    adds two safety steps. First, clip each gradient: if a single example's gradient is
+    too big (longer than C), scale it down to length C. This caps how much influence any
+    one person's data can have. Second, add Gaussian noise scaled to σ²C² to the
+    average — the noise drowns out any remaining individual signal. The noisy average g̃
+    is then used for the update θ ← θ − η·g̃. The cost is that the noise makes training
+    less efficient: you need more steps or more data to reach the same accuracy.
 
 | Symbol | Meaning |
 |---|---|
@@ -88,13 +92,19 @@ The privacy guarantee is tracked using Rényi Differential Privacy (RDP) or priv
 
 $$\epsilon(\delta) = \text{Privacy Loss}(\text{mechanism}, \delta)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 For a DP-SGD run with $T$ steps, noise scale $\sigma$, and sampling rate $q = B/N$:
 
 $$\epsilon \approx q \cdot \sqrt{T \cdot \log(1/\delta)} / \sigma$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    ε(δ) is the privacy budget: small ε means strong privacy (attacker learns almost nothing),
+    large ε means weak privacy. The approximation ε ≈ q·√(T·log(1/δ))/σ shows how it grows:
+    more training steps T accumulate more privacy cost (under the square root); higher sampling
+    rate q (bigger batches relative to dataset) costs more; more noise σ buys more privacy.
+    δ is a tiny failure probability (typically 1e-5) — the guarantee holds "with probability
+    at least 1-δ." You track the total ε after every step to know when to stop training
+    before the privacy budget runs out.
 
 | Parameter | Effect on Privacy | Effect on Utility |
 |---|---|---|
@@ -297,7 +307,14 @@ The trade-off equation for LLMs:
 
 $$\text{Quality Loss} \propto \frac{\text{Model Capacity}}{\epsilon \cdot \sqrt{\text{Data Size}}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Quality loss is inversely proportional to both ε (privacy budget) and √(data size).
+    More model capacity (parameters) means more noise is needed to protect each parameter,
+    so quality drops. A larger privacy budget ε allows less noise, reducing quality loss.
+    More training data helps because the signal-to-noise ratio improves as √N — doubling
+    the dataset halves the quality penalty for the same ε. The practical takeaway: to keep
+    a big model private without sacrificing too much quality, you need large datasets and
+    are willing to spend a bigger ε budget.
 
 Larger models need either more data or more privacy budget to maintain quality.
 

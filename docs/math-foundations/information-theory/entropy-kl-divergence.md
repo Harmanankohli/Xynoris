@@ -96,7 +96,16 @@ last_reviewed: 2026-07
 
     $$H(X) = -\sum_{x \in \mathcal{X}} p(x) \log p(x)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine a box of playing cards. If the box holds only aces the next card is never
+        a surprise — entropy is zero. If the box holds one card of every rank and suit,
+        every draw is maximally surprising — entropy is at its highest. The formula puts
+        a number on that idea: for each card rank, take its fraction in the deck and
+        multiply by how surprising that rank would be (rarer = more surprising). Add up
+        all those weighted surprises and you get average surprise — entropy. The negative
+        sign and the logarithm work together to turn small probabilities (rare events)
+        into large surprise scores, and large probabilities (common events) into small
+        surprise scores.
 
     Equivalently, $H(X) = \mathbb{E}_{X \sim p}[-\log p(X)]$. The quantity $-\log p(x)$ is the **surprise** (or self-information) of outcome $x$. Entropy is the *expected surprise*.
 
@@ -122,19 +131,25 @@ last_reviewed: 2026-07
 
     $$H(X, Y) = -\sum_{x,y} p(x,y) \log p(x,y)$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     Conditional entropy — the remaining uncertainty about $Y$ after observing $X$:
 
     $$H(Y|X) = \sum_x p(x) H(Y|X=x) = -\sum_{x,y} p(x,y) \log p(y|x)$$
-
-    <!-- eli5-skip: explained in prose above -->
 
     **Chain rule for entropy:**
 
     $$H(X, Y) = H(X) + H(Y|X) = H(Y) + H(X|Y)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of a weather app that tells you two things: today's temperature and whether
+        it will rain tomorrow. The joint entropy is the total surprise of learning both
+        facts at once. The conditional entropy of tomorrow's rain given today's
+        temperature asks: once you already know how warm it is today, how much remaining
+        uncertainty is there about tomorrow? On a scorching sunny day the conditional
+        entropy of rain is low (it probably won't rain). On an overcast mild day, it is
+        high. The chain rule just says the total surprise in both facts equals the
+        surprise of learning the first fact plus the leftover surprise of learning the
+        second fact given the first. This works in either order — you can peel off
+        temperature first or rain first and the total stays the same.
 
     The joint uncertainty equals the uncertainty of one variable plus the remaining uncertainty of the other given the first.
 
@@ -144,13 +159,21 @@ last_reviewed: 2026-07
 
     $$H(p, q) = -\sum_x p(x) \log q(x) = \mathbb{E}_{X \sim p}[-\log q(X)]$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     This measures the average number of bits needed to encode data drawn from $p$ when using an optimal code designed for $q$. When $q = p$, cross-entropy equals entropy. The gap is exactly KL divergence:
 
     $$H(p, q) = H(p) + D_{\text{KL}}(p \| q)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Suppose you pack boxes for a moving company, and you designed your packing
+        system for the furniture you *thought* you owned (distribution q). But your
+        actual furniture (distribution p) is different — some items are bigger or
+        odder-shaped than your plan assumed. Cross-entropy is the average packing cost
+        per item when you use the wrong plan for your real furniture. If your plan were
+        perfect (q = p), you would hit the theoretical minimum cost — that minimum is
+        the true entropy H(p). Any mismatch between your plan and reality adds extra
+        cost, and that extra waste is exactly KL divergence. So cross-entropy
+        conveniently splits into unavoidable minimum cost plus avoidable waste, and
+        training a classifier minimizes the waste by pushing q toward p.
 
     **Why it's a loss function:** In classification, $p$ is the one-hot label and $q$ is the predicted softmax. Minimizing cross-entropy pushes $q$ toward $p$, and since $H(p)$ is constant, this is equivalent to minimizing KL divergence.
 
@@ -160,19 +183,40 @@ last_reviewed: 2026-07
 
     $$D_{\text{KL}}(P \| Q) = \sum_x P(x) \log \frac{P(x)}{Q(x)} = \mathbb{E}_{X \sim P}\left[\log \frac{P(X)}{Q(X)}\right]$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     For continuous distributions:
 
     $$D_{\text{KL}}(P \| Q) = \int p(x) \log \frac{p(x)}{q(x)} \, dx$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine trading currencies at a money-exchange booth. The true exchange rate (P)
+        says one euro equals 1.10 dollars. Your pocket calculator (Q) has an outdated
+        rate and says 1.00 dollar. Every transaction costs you a little extra because
+        your calculator is wrong. KL divergence is the average extra cost per
+        transaction, weighted by how often each transaction type actually happens. Rare
+        transactions contribute little even if the rate is very wrong; common
+        transactions matter a lot. For continuous variables the sum becomes an integral
+        — you're averaging the log-ratio over infinitely many possible transaction
+        amounts. The closer your model Q is to reality P, the smaller the average
+        extra cost, until it hits zero when Q perfectly matches P.
 
     **KL divergence is asymmetric:**
 
     $$D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P) \quad \text{(in general)}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture water flowing downhill: the cost of pumping water from level A up to
+        level B is very different from letting it flow naturally from B down to A.
+        Direction matters. KL divergence works the same way — "how much extra cost
+        when using Q to describe P" is a fundamentally different question from "how
+        much extra cost when using P to describe Q." The first weights the comparison
+        by how common each outcome is under the true distribution P; the second weights
+        by how common each outcome is under Q. If Q vastly underestimates a very common
+        event, that wrong guess is paid for many times over (high forward KL). The
+        proof by counterexample with two Gaussians shows that the two numbers can be
+        very different even for simple distributions. The non-negativity then follows
+        from Jensen's inequality: since log is concave, the average of log-ratios is
+        always ≤ log of the average ratio, and the average ratio is exactly 1 (Q sums
+        to 1), so the whole expression is ≤ 0, which means KL ≥ 0.
 
     Proof by counterexample: let $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$. Then $D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)$ because the expectations are computed under different distributions.
 
@@ -181,8 +225,6 @@ last_reviewed: 2026-07
     *Proof sketch (Jensen's inequality):* The log function is concave (it curves downward). Jensen's inequality says: for a concave function $\log$, the average of logs is ≤ the log of averages. Apply this to rewrite $-D_{\text{KL}}$ as an expectation, bound it by $\log 1 = 0$, which shows $D_{\text{KL}} \geq 0$:
 
     $$-D_{\text{KL}}(P \| Q) = \mathbb{E}_{P}\left[\log \frac{Q(X)}{P(X)}\right] \leq \log \mathbb{E}_{P}\left[\frac{Q(X)}{P(X)}\right] = \log \sum_x Q(x) = \log 1 = 0$$
-
-    <!-- eli5-skip: explained in prose above -->
 
     The last step uses the fact that $Q$ is a valid probability distribution, so its values sum to 1. This confirms KL divergence can never be negative.
 
@@ -212,7 +254,17 @@ last_reviewed: 2026-07
 
     $$I(X; Y) = H(X) - H(X|Y) = H(Y) - H(Y|X) = D_{\text{KL}}(p(x,y) \| p(x)p(y))$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Two synchronized clocks set to the same time zone: knowing the time on clock X
+        tells you the time on clock Y with near-perfect certainty, so mutual information
+        is high. Now imagine one clock is in a random time zone chosen independently —
+        knowing clock X tells you nothing about clock Y, so mutual information is zero.
+        The formula subtracts the leftover uncertainty about X after knowing Y from the
+        total uncertainty about X alone. Whatever got erased is the mutual information.
+        The third form, written as KL divergence, says the same thing differently: it
+        measures how far the true joint distribution is from what you would get if X
+        and Y were completely independent. The bigger that gap, the more the two
+        variables are linked.
 
     Equivalently: $I(X; Y) = \sum_{x,y} p(x,y) \log \frac{p(x,y)}{p(x)p(y)}$.
 
@@ -225,7 +277,17 @@ last_reviewed: 2026-07
 
     $$D_{\text{JS}}(P \| Q) = \frac{1}{2} D_{\text{KL}}\left(P \| \frac{P+Q}{2}\right) + \frac{1}{2} D_{\text{KL}}\left(Q \| \frac{P+Q}{2}\right)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Two chefs from different cuisines (P and Q) each write their favorite recipes.
+        To compare their cooking styles fairly you first create a blended cookbook M
+        that takes half its recipes from each chef. Then you ask: how different is chef
+        P's original cooking from the blend M? And how different is chef Q's cooking
+        from the same blend? Average those two gaps — that is the JS divergence. Because
+        both chefs are compared to the same middle ground, the measure is perfectly
+        symmetric and always stays between 0 (identical styles) and log 2 (completely
+        opposite styles). This boundedness is crucial for GAN training: the original GAN
+        loss is exactly JS divergence between the real data distribution and the
+        generator's distribution, which gives stable gradients during learning.
 
     Properties:
     - $0 \leq D_{\text{JS}}(P \| Q) \leq \log 2$ (bounded, unlike KL)

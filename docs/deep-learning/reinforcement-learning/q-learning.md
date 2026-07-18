@@ -40,7 +40,6 @@ TD learning is the bridge between Monte Carlo methods (wait for the true return)
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \left[R_t + \gamma V(S_{t+1}) - V(S_t)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The quantity $\delta_t = R_t + \gamma V(S_{t+1}) - V(S_t)$ is the **TD error** — the difference between the observed 1-step return and the current estimate.
 
@@ -64,7 +63,6 @@ Q-learning extends TD learning to action-values. The update uses the maximum Q-v
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \max_{a'} Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The $\max$ over next actions means the target assumes optimal behavior in the next state, regardless of what the agent actually does. This is **off-policy** learning: the policy being learned (optimal) differs from the policy being followed (exploratory).
 
@@ -85,7 +83,6 @@ SARSA (State-Action-Reward-State-Action) replaces $\max_{a'}$ with the actual ne
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Here $A_{t+1}$ is drawn from the current policy (e.g., $\epsilon$-greedy). This makes SARSA **on-policy**: it learns $Q^\pi$ — the value of the policy being executed, including its exploration.
 
@@ -119,13 +116,18 @@ The TD($\lambda$) algorithm unifies TD(0) and Monte Carlo through a decay trace:
 
 $$V(S_t) \leftarrow V(S_t) + \alpha \delta_t E_t(s)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $E_t(s) = \gamma \lambda E_{t-1}(s) + \mathbf{1}(S_t = s)$ is the **eligibility trace**. $\lambda=0$ recovers TD(0); $\lambda=1$ recovers Monte Carlo. Intermediate values blend the bias-variance trade-off.
 
 $$E_t(s) = \begin{cases} \gamma \lambda E_{t-1}(s) + 1 & \text{if } S_t = s \\ \gamma \lambda E_{t-1}(s) & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Eligibility traces are like leaving footprints that fade over time. Every state you visit
+    gets a glow (E_t(s) += 1). States you visited recently glow bright; states you haven't
+    visited in a while fade out (multiplied by γλ < 1 each step). When you get a reward
+    surprise (TD error δ_t), you update EVERY glowing state — brighter states get bigger
+    updates. This is TD(λ): with λ=0, only the current state updates (TD(0)); with λ=1,
+    all visited states update equally (Monte Carlo). Intermediate λ blends both — fast
+    learning with short traces, unbiased returns with long traces.
 
 | Symbol | Meaning |
 |---|---|
@@ -276,7 +278,13 @@ Expected SARSA replaces the sampled next action with its expectation:
 
 $$Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \left[R_t + \gamma \sum_{a'} \pi(a' \mid S_{t+1}) Q(S_{t+1}, a') - Q(S_t, A_t)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    SARSA samples one next action and uses its Q-value. Expected SARSA instead takes the
+    weighted average Q-value over all possible next actions, weighted by how likely the policy
+    is to take each one. It's like: instead of rolling the dice and using whatever comes up,
+    you calculate the expected value of the roll in advance. This reduces the variance of
+    updates — no lucky or unlucky sample next-action — while still being on-policy (the
+    expectation is over the current policy π).
 
 This reduces variance compared to SARSA while keeping the on-policy character.
 

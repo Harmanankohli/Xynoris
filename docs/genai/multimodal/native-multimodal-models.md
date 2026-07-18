@@ -205,11 +205,18 @@ Training a native multimodal model requires deciding *how much data from each mo
 |----------|----------------|---------------|-------------------|
 | Early fusion | $$$$ (long sequences) | $$$ (long context) | Best cross-modal |
 | Late fusion+backbone | $$$ (shorter sequences) | $$ | Good |
-<!-- eli5-skip: explained in prose above -->
 | Thinker-Talker | $$$ | $ (fast Talker) | Very good (depends on bottleneck) |
 | Diffusion heads | $$$ (+denoising) | $$$ (multiple steps) | Best generation quality |
-<!-- eli5-skip: explained in prose above -->
 | Discrete tokenization | $$ (VQ-VAE overhead) | $ (standard AR) | Good (VQ bottleneck) |
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    This table compares five ways to build a model that understands and generates multiple modalities.
+    Early fusion trains on everything at once (best quality, highest cost). Late fusion uses a
+    pretrained backbone and adds a fusion layer (cheaper). Thinker-Talker splits the model into a
+    slow thinker (reasoning) and a fast talker (generation) — cheap at inference but tricky to train.
+    Diffusion heads add a separate denoising model for image/video generation (best image quality,
+    but inference requires many diffusion steps). Discrete tokenization converts images to tokens
+    (like words) so the LLM can generate them autoregressively — simplest, but VQ-VAE loses detail.
 
 ### Evaluation
 

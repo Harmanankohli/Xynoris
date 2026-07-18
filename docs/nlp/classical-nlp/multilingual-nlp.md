@@ -74,7 +74,14 @@ The simplest approach: translate all input to English, run a monolingual model, 
 
 $$P(y \mid x_{\text{low}}) \approx P(y \mid \text{Translate}_{\text{EN} \to \text{low}}^{-1}(\text{Model}_{\text{EN}}(\text{Translate}_{\text{low} \to \text{EN}}(x_{\text{low}}))))$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is the translate-then-apply pipeline: you translate the low-resource input x_low into
+    English, run an English model on it, then translate the output back. Three steps chained
+    together. The formula reads right-to-left: Translate_low→EN(x_low) converts Swahili to English;
+    Model_EN(...) runs the English classifier/generator; Translate_EN→low⁻¹(...) converts the answer
+    back to Swahili. Works when you have a good translator but no Swahili training data. Falls apart
+    when translation errors cascade — a mistranslated medical term early on can make the whole
+    output wrong.
 
 This works well when translation quality is high but creates a bottleneck: errors in translation cascade to the downstream task. For low-resource languages with poor translation quality, this approach underperforms cross-lingual transfer.
 
@@ -86,7 +93,6 @@ Multilingual language models learn a joint embedding space through shared parame
 
 $$f_\theta(x_{L_1}) \approx f_\theta(\text{Translate}_{L_2 \to L_1}(x_{L_2}))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Alignment happens via shared subword vocabulary and joint training — not explicit alignment loss.
 
@@ -96,7 +102,6 @@ XLM-R is trained with masked language modeling on concatenated data from all lan
 
 $$\mathcal{L}_{\text{MLM}} = -\mathbb{E}_{x \in \mathcal{C}} \left[ \sum_{m \in \mathcal{M}(x)} \log P(x_m \mid x_{\setminus \mathcal{M}}) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where $\mathcal{M}(x)$ is the set of masked positions (15% of tokens).
 
@@ -113,13 +118,11 @@ Fine-tune on a labeled dataset of English (input, label) pairs. The goal is to f
 
 $$\theta^* = \arg\max_\theta \mathbb{E}_{(x, y) \in \mathcal{D}_{\text{EN}}} \log P_\theta(y \mid x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Then evaluate on a target language $L_t$ without any labeled data — accuracy is the fraction of test examples where the predicted label $\hat{y}$ matches the true label $y$:
 
 $$\text{Accuracy}_{L_t} = \mathbb{E}_{x \in \mathcal{D}_{L_t}} \left[ \mathds{1}\{\hat{y} = y\} \right] \quad \text{where} \quad \hat{y} = \arg\max P_{\theta^*}(y \mid x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The assumption: since $f_\theta$ was pre-trained on $L_t$, the fine-tuned representations for English transfer to $L_t$.
 

@@ -104,7 +104,6 @@ Win rate counts how often a response is preferred, with ties contributing half a
 
 $$W_A = \frac{\text{count}(A \text{ wins}) + 0.5 \cdot \text{count}(\text{tie})}{\text{count}(\text{total comparisons})}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to count how often model A wins head-to-head, giving ties half credit. Each comparison produces one win, one loss, or a tie. Ties count as 0.5 wins for both sides, so a perfect record (all wins) gives **W_A = 1** and all losses gives **W_A = 0**. Dividing by **count(total comparisons)** normalizes the score to [0, 1], making it easy to compare models across different evaluation runs with different numbers of comparisons.
@@ -117,7 +116,6 @@ Cohen's $\kappa$ measures agreement between two judges, correcting for the agree
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to measure agreement above what random chance would produce. **P_o** is how often two judges actually agreed on the same verdict. **P_e** is how often they would agree if both randomly assigned verdicts based on their individual label frequencies. The formula **(P_o − P_e) / (1 − P_e)** removes baseline luck: when **P_o = P_e** (no better than chance), **κ = 0**; when **P_o = 1** (perfect agreement), **κ = 1**. A **κ > 0.6** indicates substantial agreement, meaning the LLM judge's scores are trustworthy enough to use at scale.
@@ -130,7 +128,6 @@ This debiasing technique averages win rates across both orderings to cancel out 
 
 $$W_A^{\text{debiased}} = \frac{1}{2}\left(W_{A,\text{first}} + W_{A,\text{second}}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to cancel position bias by running each comparison in both orders and averaging. If the judge systematically prefers whatever response appears first, **W_{A,first}** will be inflated by that bias when A goes first, and **W_{A,second}** will be deflated by roughly the same amount when A goes second. Averaging the two — **(W_{A,first} + W_{A,second}) / 2** — makes those errors cancel, leaving only the judge's genuine preference for A's content rather than A's screen position.
@@ -143,7 +140,6 @@ Spearman's rank correlation measures how well the LLM judge's rankings agree wit
 
 $$\rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to measure how closely the LLM judge's rankings match human rankings, using rank differences. For each item **i**, **d_i** is the difference between the LLM's rank and the human's rank — large **d_i** means those two rankings strongly disagree on that item. Summing **6 Σ dᵢ²** and dividing by **n(n² − 1)** normalizes the total disagreement for a list of **n** items. Subtracting from 1 flips it to agreement: **ρ = 1** means perfect rank agreement, **ρ = 0** means no correlation at all, and **ρ > 0.8** means the LLM judge reliably reproduces human preference orderings.

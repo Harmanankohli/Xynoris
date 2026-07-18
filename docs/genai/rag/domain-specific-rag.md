@@ -146,7 +146,6 @@ Formally, for each training example, construct:
 
 $$D_{\text{train}} = \{d_{\text{oracle}}\} \cup \{d^{(1)}_{\text{distractor}}, \dots, d^{(k)}_{\text{distractor}}\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The model is fine-tuned to maximize $p(a \mid q, D_{\text{train}})$ — the probability of the correct answer given the question and document set.
 

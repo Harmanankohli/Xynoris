@@ -48,7 +48,6 @@ Process the entire prompt in one forward pass. Store all key and value tensors:
 
 $$K_{\text{cache}} = K_{\text{prompt}}, \quad V_{\text{cache}} = V_{\text{prompt}}$$
 
-<!-- eli5-skip: notation restatement of prefill; concept explained in preceding paragraph -->
 
 The cache starts with the full prompt's keys and values, so decoding can begin with context.
 
@@ -58,25 +57,23 @@ For each new token, compute only the new token's query, key, and value. Append t
 
 $$q_t = x_t W_Q, \quad k_t = x_t W_K, \quad v_t = x_t W_V$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    These two startup formulas capture the whole split between prefill and decode. During prefill, **K_cache = K_prompt** and **V_cache = V_prompt** — the model processes every prompt token once and saves the result. During decode, each new token **t** computes its own query, key, and value from the embedding **x_t**: the query **q_t** goes out to ask questions against the cache, while the key **k_t** and value **v_t** go into the cache to answer future questions. The query is used immediately and discarded; the key and value are stored and reused by every future token. That asymmetry — query ephemeral, K/V persistent — is the entire KV cache idea in one sentence.
 
 Append the new key to the cache:
 
 $$K_{\text{cache}} = \text{concat}(K_{\text{cache}}, k_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Append the new value in the same way:
 
 $$V_{\text{cache}} = \text{concat}(V_{\text{cache}}, v_t)$$
 
-<!-- eli5-skip: notation restatement of the concat operation; same pattern as K_cache above -->
 
 Then compute the attention output using the full cached context:
 
 $$\text{output}_t = \text{softmax}\left(\frac{q_t K_{\text{cache}}^T}{\sqrt{d_k}}\right) V_{\text{cache}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The new query attends to all cached keys, producing a context-aware output vector.
 
@@ -89,13 +86,11 @@ The new query attends to all cached keys, producing a context-aware output vecto
 
 $$\sum_{t=1}^{T} O(t \cdot d) = O(T^2 \cdot d)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **With KV cache** — prefill + decode:
 
 $$O(P^2 \cdot d) + \sum_{t=1}^{T} O(t \cdot d) = O(P^2 \cdot d + T \cdot P \cdot d)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $P$ is the prompt length and $T$ is the number of generated tokens.
 
@@ -103,7 +98,6 @@ where $P$ is the prompt length and $T$ is the number of generated tokens.
 
 $$\text{bytes} = 2 \times n_{\text{heads}} \times d_k \times \text{seq len} \times \text{precision bytes}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The factor of 2 is for both K and V.
 

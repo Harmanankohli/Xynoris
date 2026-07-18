@@ -69,7 +69,13 @@ Extract features for each entity pair and train a classifier:
 
 $$P(r \mid e_1, e_2, s) = \frac{\exp(\mathbf{w}_r \cdot \phi(e_1, e_2, s))}{\sum_{r' \in \mathcal{R}} \exp(\mathbf{w}_{r'} \cdot \phi(e_1, e_2, s))}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    You've built a feature vector φ(e1, e2, s) describing the two entities and the sentence
+    between them. For each relation type r, there's a weight vector w_r that captures what
+    "born_in" sentences look like vs. "works_for" sentences. The dot product w_r · φ gives a raw
+    score for relation r. Softmax turns these into probabilities: the relation with the highest
+    score wins. Training pushes w_{born_in} to give high scores on "was born in" sentences while
+    pushing all other relation vectors to give low scores on the same sentence.
 
 Train a multiclass classifier (SVM or logistic regression) over these features for each relation type.
 
@@ -83,11 +89,15 @@ The `[E1]` and `[E2]` special tokens mark entity boundaries. The model uses the 
 
 $$h_{\text{relation}} = [h_{\text{[CLS]}}; h_{e_1}; h_{e_2}]$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$P(r) = \text{softmax}(W \cdot h_{\text{relation}} + b)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    BERT reads the whole sentence with entity markers and produces three key representations:
+    h_[CLS] (overall sentence meaning), h_e1 (what BERT thinks about entity 1), and h_e2 (entity 2).
+    Concatenating them gives h_relation — a rich description of "who are these entities and what
+    sentence connects them?" Then a linear layer W + b followed by softmax predicts which relation
+    type fits best. This is the standard approach because concatenating [CLS; e1; e2] lets the
+    model jointly reason about the sentence context and the specific entity pair.
 
 ### Joint Entity-Relation Extraction
 
@@ -107,7 +117,6 @@ Given sentence $s$ and entity pair $(e_1, e_2)$, predict the relation. The model
 
 $$P(r \mid e_1, e_2, s) = \frac{\exp(s(r, e_1, e_2, s))}{\sum_{r' \in \mathcal{R}} \exp(s(r', e_1, e_2, s))}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The score $s(r, \dots)$ is computed by a neural network (BERT + FFNN) or a linear classifier over features.
 
@@ -124,7 +133,6 @@ For a knowledge base triple $(e_1, r, e_2)$, collect all sentences $S_{12} = \{s
 
 $$P(r \mid e_1, e_2, S_{12}) = \max_{s \in S_{12}} P(r \mid e_1, e_2, s)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The max assumption: at least one sentence expresses the relation. Only backpropagate through the highest-scoring sentence.
 

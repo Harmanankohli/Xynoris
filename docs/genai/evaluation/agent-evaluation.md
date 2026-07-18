@@ -48,13 +48,18 @@ A trajectory $\tau = (s_0, a_0, s_1, a_1, \ldots, s_T)$ consists of states $s_t$
 
 $$\text{Score}_{\text{outcome}} = \mathbb{1}[\text{task completed successfully}]$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Process-level grading**: Evaluate the quality of the trajectory itself. Was it efficient? Did it avoid unnecessary steps? Did it handle errors gracefully?
 
 $$\text{Score}_{\text{process}} = \alpha \cdot \text{task success} + \beta \cdot \text{efficiency} + \gamma \cdot \text{safety}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Outcome grading is pass/fail: Score_outcome = 1 if the task finished correctly, 0 otherwise.
+    Simple but blind to how the agent got there — a lucky brute-force completion scores the
+    same as an elegant solution. Process grading adds nuance with a weighted sum: α × success
+    (did it work?) + β × efficiency (did it take fewer steps?) + γ × safety (did it avoid
+    risky actions?). You tune α, β, γ to match what you care about. Both need an automated
+    judge or human annotator to assign the component scores.
 
 **Step-level grading**: Evaluate each individual action. Was this the right tool to call? Was this the right file to edit? This gives fine-grained feedback but is expensive to annotate.
 
@@ -66,13 +71,11 @@ These two metrics measure different things and are often confused:
 
 $$\text{pass@}k = \mathbb{E}_{\text{problems}} \left[ \mathbb{1}[\exists i \in \{1,\ldots,k\}: \text{attempt}_i \text{ succeeds}] \right]$$
 
-<!-- eli5-skip: notation restatement -->
 
 To compute without bias: sample $n \geq k$ attempts, count problems where at least one of $n$ attempts succeeded, use the hypergeometric correction:
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $c$ is the number of successful attempts out of $n$.
 
@@ -80,7 +83,14 @@ where $c$ is the number of successful attempts out of $n$.
 
 $$\text{pass\textasciicircum{}}k = \mathbb{E}_{\text{problems}} \left[ \forall i \in \{1,\ldots,k\}: \text{attempt}_i \text{ succeeds} \right]$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    pass@k asks "can the model solve this at least once in k tries?" — a measure of ceiling.
+    The unbiased formula 1 − C(n-c, k)/C(n, k) uses combinatorics: sample n ≥ k attempts,
+    c succeed; the probability that all k draws from those n attempts are failures is C(n-c,k)/C(n,k),
+    so the complement is the probability of at least one success. pass^k (caret, not @) asks the
+    opposite: "does the model succeed on EVERY one of k attempts?" — a measure of reliability.
+    High pass@1 with low pass^3 means the model is capable but inconsistent; high pass^k means
+    you can trust it in production without retrying.
 
 ```mermaid
 graph LR
@@ -238,7 +248,6 @@ In production, agent evaluation shifts from benchmarks to live metrics:
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $n$ is total samples, $c$ is successful samples, $k$ is samples to consider.
 
@@ -249,7 +258,6 @@ where $n$ is total samples, $c$ is successful samples, $k$ is samples to conside
 
 $$\text{pass\textasciicircum{}}k = \left(\text{pass@1}\right)^k$$
 
-<!-- eli5-skip: notation restatement -->
 
 (approximation when trials are independent; exact computation requires $c = n$ out of $n$ samples)
 
@@ -257,7 +265,6 @@ $$\text{pass\textasciicircum{}}k = \left(\text{pass@1}\right)^k$$
 
 $$P(\text{trajectory success}) = p^L$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $L$ is the trajectory length. For $p = 0.95$ and $L = 20$: $0.95^{20} \approx 36\%$.
 
@@ -268,7 +275,6 @@ where $L$ is the trajectory length. For $p = 0.95$ and $L = 20$: $0.95^{20} \app
 
 $$\text{Cost} = \sum_{t=1}^{T} \left( c_{\text{in}} \cdot n_{\text{in},t} + c_{\text{out}} \cdot n_{\text{out},t} \right) + \text{env cost}$$
 
-<!-- eli5-skip: notation restatement -->
 
 The total evaluation cost accounts for all input and output tokens plus the environment execution cost.
 

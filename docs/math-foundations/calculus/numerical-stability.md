@@ -51,8 +51,6 @@ Softmax normalizes logits into probabilities:
 
 $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^n e^{z_j}}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 For large logits ($z_i > 700$ for float32), $e^{z_i}$ overflows to infinity regardless of the other values. For very negative logits ($z_i < -700$), the exponential underflows to zero, and the gradient vanishes.
 
 Read this as: every exponentiated logit is divided by the sum of all exponentiated logits. If any one exponent overflows, the entire fraction becomes 0/∞ or ∞/∞.
@@ -74,8 +72,6 @@ The log-sum-exp (LSE) function computes $\log(\sum e^{z_i})$ stably:
 
 $$\text{LSE}(z_1, \dots, z_n) = a + \log\left(\sum_{i=1}^n e^{z_i - a}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $a = \max(z_1, \dots, z_n)$.
 
 Because $z_i - a \leq 0$ for all $i$, every exponent $e^{z_i - a} \leq 1$, so no overflow occurs. The maximum term contributes $e^{a - a} = 1$, so its contribution is exactly $a + \log(1) = a$ — the LSE is always at least the maximum.
@@ -83,8 +79,6 @@ Because $z_i - a \leq 0$ for all $i$, every exponent $e^{z_i - a} \leq 1$, so no
 The numerically safe softmax becomes:
 
 $$\text{softmax}(z_i) = e^{z_i - a - \log\left(\sum_{j=1}^n e^{z_j - a}\right)}$$
-
-<!-- eli5-skip: explained in prose above -->
 
 **Mini-example:** Logits $z = [1000, 995, 1002]$. $a = 1002$. Shifted logits: $[-2, -7, 0]$. Sum of exponents: $e^{-2} + e^{-7} + e^{0} \approx 0.135 + 0.0009 + 1 \approx 1.136$. LSE = $1002 + \log(1.136) = 1002 + 0.127 = 1002.127$. Safe softmax: $[e^{-2} / 1.136, e^{-7} / 1.136, e^{0} / 1.136] = [0.119, 0.0008, 0.880]$.
 
@@ -97,13 +91,22 @@ The cross-entropy loss involves $\log(p)$ where $p$ is a softmax probability. If
 
 $$\log(\text{softmax}(z_i)) = z_i - \text{LSE}(z_1, \dots, z_n)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 This is the `log_softmax` function in PyTorch/TensorFlow/JAX. Cross-entropy is then:
 
 $$-\log(p_{\text{true}}) = -z_{\text{true}} + \text{LSE}(z_1, \dots, z_n)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of "first turn logits into probabilities then take the log," these two
+    equations skip that dangerous middle step entirely. The log-softmax line says: the
+    log of the probability for class i is just that class's raw score minus the
+    log-sum-exp of all scores. No tiny probability ever gets made — you compute its
+    log directly. The cross-entropy line goes one step further: the loss for predicting
+    the wrong class is the correct class's score subtracted from the log-sum-exp of
+    everything. Think of it like a quiz where your penalty is "how much less confident
+    you were in the right answer than in all answers combined." Subtracting a large
+    log-sum-exp from a small correct-class score gives a big loss; when the correct
+    class dominates, the loss shrinks toward zero. The magic is that no number ever
+    underflows to zero or overflows to infinity — only moderate raw scores appear.
 
 No exponentials ever appear in the computation graph.
 
@@ -115,13 +118,22 @@ When adding many log-probabilities (common in HMMs, beam search, CTC loss):
 
 $$\log(\sum_i e^{\log p_i})$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Shifting by the max log-probability $m = \max(\log p_i)$:
 
 $$\log(\sum_i e^{\log p_i}) = m + \log(\sum_i e^{\log p_i - m})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're tracking the probability of a long speech by multiplying together the
+    chance of each word. After fifty words the product is astronomically tiny — a number
+    like 0.0000...0001 with hundreds of zeros. Computers just round that to zero and
+    you've lost all your information. The fix is to work with log-probabilities instead:
+    instead of multiplying 0.01 × 0.03 × 0.05 you add -4.6 + -3.5 + -3.0. Now you have
+    a manageable negative number. But sometimes you need to add probabilities back in
+    normal space — like "what's the total probability of all paths through a speech
+    model?" You need log of a sum of probs, not a sum of logs. That's the first equation.
+    The second equation applies the same max-subtraction trick: find the largest
+    log-probability, subtract it from all of them, exponentiate the small differences
+    (safe numbers), sum, take log, then add the max back. No underflow, exact same answer.
 
 This prevents any individual $e^{\log p_i}$ from underflowing to zero.
 
@@ -153,15 +165,11 @@ This matters for:
 
 $$\text{LSE}(\mathbf{z}) = a + \log\left(\sum_{i=1}^n e^{z_i - a}\right), \quad a = \max_i z_i$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Subtracting the maximum shifts all values to $\leq 0$, preventing exponential overflow.
 
 2. **Numerically Safe Softmax** — never materializes an infinite value:
 
 $$\text{softmax}(z_i) = \exp\left(z_i - \text{LSE}(\mathbf{z})\right)$$
-
-<!-- eli5-skip: explained in prose above -->
 
    Combine with log to get `log_softmax`, which avoids all exponentials.
 
@@ -169,7 +177,17 @@ $$\text{softmax}(z_i) = \exp\left(z_i - \text{LSE}(\mathbf{z})\right)$$
 
 $$\log\text{softmax}(z_i) = z_i - \text{LSE}(\mathbf{z})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a sports leaderboard where you want to know how much better (or worse) each
+    player is than the field. The LSE equation is the "field score" — an overall benchmark
+    made by combining everyone's score in a particular way. The stable softmax says: take
+    your score, subtract that field benchmark (in log-space), then convert back. The
+    log-softmax skips that last convert-back step entirely — it leaves you in log-space,
+    which is exactly what cross-entropy loss wants. Three equations, one idea: measure
+    everyone relative to the strongest score so the numbers stay manageable, then report
+    in whichever unit (probabilities or log-probabilities) the next step needs. In
+    practice this means frameworks compute all three internally in one pass — you never
+    call them separately.
 
    No exponentiation in the forward pass — the only exponential is in the log-sum-exp's $\sum e^{z_i - a}$, and those exponents are $\leq 0$.
 
@@ -177,15 +195,26 @@ $$\log\text{softmax}(z_i) = z_i - \text{LSE}(\mathbf{z})$$
 
 $$L = -z_{\text{true}} + \text{LSE}(\mathbf{z})$$
 
-<!-- eli5-skip: explained in prose above -->
-
    Never compute softmax then log — always use `cross_entropy(logits, labels)` which does `log_softmax` internally.
 
 5. **Softplus (stable)** — safe $\log(1 + e^x)$ for any $x$:
 
 $$\text{softplus}(x) = \max(x, 0) + \log(1 + e^{-|x|})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The cross-entropy loss is the simplest possible expression once you cut through the
+    formulas: your penalty equals the log-sum-exp benchmark minus the raw score you gave
+    the correct answer. If you scored the right answer very high relative to everything
+    else, the benchmark and the right-answer score are nearly equal, so the loss is near
+    zero. If you were confused and spread your confidence evenly, the benchmark is large
+    relative to any one score, and the loss is large. The softplus formula handles a
+    related problem: log(1 + e^x) is just the natural shape of many activation functions,
+    but for large x the exponential blows up. The fix is to split into two cases
+    depending on whether x is positive or negative — always passing a negative number to
+    the exponential, which makes it small and safe. Think of it like a skateboard ramp:
+    flat on top for large x (the max(x,0) part takes over), curved gently at the bottom
+    for small x (the log part takes over). The split formula nails both ends without
+    any value ever exceeding the representable range.
 
    For $x > 0$, $\max(x, 0) = x$ and $e^{-\|x\|} = e^{-x}$, so $x + \log(1 + e^{-x})$. For $x \leq 0$, the first term is 0 and $e^{-\|x\|} = e^{x}$.
 

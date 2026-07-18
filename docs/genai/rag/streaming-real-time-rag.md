@@ -59,7 +59,6 @@ Standard RAG is like a library that updates its catalog once a week. If a new bo
 
 $$\text{score}(d) = \text{relevance}(d, q) \cdot e^{-\lambda \cdot \text{age}(d)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Documents with recent age get a high weight, while older ones are suppressed.
 
@@ -120,8 +119,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{score}(d) = \text{relevance}(d, q) \cdot e^{-\lambda \cdot \text{age}(d)}$$
 
-<!-- eli5-skip: notation restatement -->
-
 The relevance score (cosine similarity or cross-encoder score) decays exponentially with document age. The decay parameter $\lambda$ controls how aggressively recency is weighted.
 
 | Symbol | Meaning |
@@ -136,7 +133,15 @@ The relevance score (cosine similarity or cross-encoder score) decays exponentia
 
 $$P(\text{stale}) = 1 - e^{-\mu \cdot \text{TTL}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The retrieval score multiplies semantic relevance by a freshness weight: e^{-λ·age} starts at
+    1 when a document is brand new and decays toward 0 as it gets older. λ is a dial — set it high
+    and old documents get crushed even if very relevant; set it low and recency barely matters.
+    The staleness probability works the same math in reverse: μ is how often documents in this
+    corpus typically change. After TTL seconds, the probability the cached version is outdated is
+    1 - e^{-μ·TTL}. For a news site (high μ), even a short TTL gives high P(stale); for a legal
+    document corpus (low μ), a long TTL is safe. Together, the two formulas let you tune how
+    aggressively to re-fetch vs. serve cached results.
 
 where $\mu$ is the rate of document change. For stable content ($\mu \approx 0$), TTL can be long. For high-churn content (news, social media), short TTL is safer.
 

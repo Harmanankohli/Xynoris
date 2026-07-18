@@ -74,7 +74,13 @@ This creates an adversarial arms race: the generator tries to find questions the
 
 $$R_{\text{gen}}(q) = \mathbb{1}[\text{model}(q) \neq \text{answer}(q)] - \lambda \cdot \text{similarity}(q, \mathcal{D}_{\text{seen}})$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The generator reward R_gen(q) incentivizes writing questions that fool the model AND haven't
+    been asked before. The first term 𝟙[model(q)≠answer(q)] is 1 if the model answers wrong —
+    so the generator gets a bonus for creating hard questions. The second term -λ×similarity(q, D_seen)
+    subtracts a penalty proportional to how similar the new question is to previously seen ones.
+    The result: the generator is pushed toward novel, hard questions — exactly what's needed to
+    keep a benchmark fresh and resistant to memorization.
 
 Where $\lambda$ penalizes questions similar to previously seen ones, forcing the generator to explore new failure modes.
 
@@ -157,15 +163,20 @@ Dynamic benchmarks produce noisier scores because the question set changes. Repo
 
 $$\text{CI}_{95\%} = \bar{x} \pm 1.96 \cdot \frac{s}{\sqrt{n}}$$
 
-<!-- eli5-skip: notation restatement -->
-
 Where $s$ is the standard deviation across questions and $n$ is the number of questions.
 
 For small $n$ (some dynamic benchmarks have 50-100 questions per round), use the $t$-distribution instead:
 
 $$\text{CI}_{95\%} = \bar{x} \pm t_{n-1, 0.975} \cdot \frac{s}{\sqrt{n}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Both formulas say: "the true score is probably within ± a margin of our observed mean." The
+    margin is the standard error (s/√n) scaled by a critical value. For large n, 1.96 is the
+    z-score for 95% of a normal distribution — about 2. Dividing s by √n shrinks the margin as
+    you collect more questions: four times as many questions halves the margin. For small n
+    (50–100 questions is common in dynamic benchmarks), the normal approximation is too optimistic,
+    so you use the t-distribution with n-1 degrees of freedom instead — t_{n-1, 0.975} is slightly
+    larger than 1.96, giving a wider, more honest interval.
 
 ### Held-Out Data
 
@@ -217,7 +228,12 @@ Track the variance of scores across rounds:
 
 $$\text{stability} = 1 - \frac{\sigma_{\text{round}}}{\mu_{\text{round}}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Stability = 1 - (round-to-round standard deviation / round-to-round mean). σ_round measures
+    how much the score bounces between evaluation rounds; μ_round is the average score. Their
+    ratio is the coefficient of variation — a noisy benchmark with σ/μ = 0.3 gives stability 0.7,
+    while a rock-steady one with σ/μ = 0.02 gives stability 0.98. When stability is close to 1,
+    score differences between models are real. When it's close to 0, noise swamps the signal.
 
 A stability close to 1 means the benchmark is measuring a stable capability. A stability close to 0 means noise dominates.
 
@@ -227,7 +243,6 @@ A stability close to 1 means the benchmark is measuring a stable capability. A s
 
 $$s_t = \frac{1}{N_t} \sum_{i=1}^{N_t} \mathbb{1}[\text{model}(q_{t,i}) = a_{t,i}]$$
 
-<!-- eli5-skip: notation restatement -->
 
 Where $t$ indexes the evaluation round and $N_t$ is the number of questions in round $t$.
 
@@ -235,7 +250,6 @@ Where $t$ indexes the evaluation round and $N_t$ is the number of questions in r
 
 $$s_t^{\text{adj}} = s_t \cdot \frac{s_{\text{anchor}, 0}}{s_{\text{anchor}, t}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 Where $s_{\text{anchor}, 0}$ is the score on the static anchor in the first round and $s_{\text{anchor}, t}$ is the score on the static anchor in round $t$. If the anchor score drops, the dynamic set is harder, and the adjustment boosts the score proportionally.
 
@@ -243,7 +257,6 @@ Where $s_{\text{anchor}, 0}$ is the score on the static anchor in the first roun
 
 $$q_{t+1} = \arg\max_{q \in \mathcal{Q}} \left[ P(\text{model}(q) \neq a(q)) - \alpha \cdot \text{sim}(q, q_{\text{prev}}) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The generator selects questions that maximize the probability of the model being wrong while being dissimilar to previous questions.
 

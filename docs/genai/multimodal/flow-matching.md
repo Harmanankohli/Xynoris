@@ -36,7 +36,6 @@ The conceptual bridge: both diffusion and flow matching learn a **probability pa
 
 $$dx = f(x, t) dt + g(t) dw$$
 
-<!-- eli5-skip: notation restatement -->
 
 The forward process adds noise; the reverse process removes it. The model learns the score function $\nabla_x \log p_t(x)$.
 
@@ -44,7 +43,6 @@ The forward process adds noise; the reverse process removes it. The model learns
 
 $$\frac{dx}{dt} = v_t(x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The model learns the velocity field $v_t(x)$ that generates the probability path. There's no stochasticity — the transformation is deterministic.
 
@@ -59,13 +57,11 @@ In diffusion, the loss is:
 
 $$\mathcal{L}_{\text{diff}} = \mathbb{E}_{t, x_0, \epsilon} \left[ \| \epsilon - \epsilon_\theta(x_t, t) \|^2 \right]$$
 
-<!-- eli5-skip: notation restatement -->
 
 In flow matching, the loss is:
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, x_0, x_1} \left[ \| v_\theta(x_t, t) - (x_1 - x_0) \|^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $x_t = (1 - t) x_0 + t x_1$ is a linear interpolation between noise $x_0$ and data $x_1$, and the target velocity is simply $x_1 - x_0$ — the direction from noise to data.
 
@@ -92,25 +88,28 @@ The model predicts the instantaneous velocity $v_\theta(x_t, t)$ at each point a
 
 $$x_t = (1 - t) x_0 + t x_1$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    At time t=0 you start at the noise sample x₀; at t=1 you arrive at the real image x₁.
+    The formula says: at any time in between, your position xₜ is a weighted average — (1-t)
+    of the way you came from noise and t of the way you're pulled toward the image. At t=0.5
+    you're exactly halfway between noise and data. Because this is a straight line in pixel
+    space, the direction you need to move never changes — it's always (x₁ - x₀), a constant
+    vector. That's why rectified flow is called "rectified" — the path is straight, not curved.
 
 The ground-truth velocity is:
 
 $$\frac{dx_t}{dt} = x_1 - x_0 \quad \text{(constant along the straight line)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 The model is trained with:
 
 $$\mathcal{L} = \mathbb{E}_{t \sim \mathcal{U}[0,1], x_0 \sim p_0, x_1 \sim p_1} \left[ \| v_\theta(x_t, t) - (x_1 - x_0) \|^2 \right]$$
 
-<!-- eli5-skip: notation restatement -->
 
 At inference, we start from $x_0 \sim \mathcal{N}(0, I)$ and integrate:
 
 $$x_1 = x_0 + \int_0^1 v_\theta(x_t, t) dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 With rectified (straight) paths, this integral can be approximated with just 1-4 Euler steps.
 
@@ -158,7 +157,13 @@ SiT extends DiT by replacing the fixed diffusion SDE with a more flexible **inte
 
 $$x_t = (1 - t) x_0 + t x_1 + \sigma(t) \cdot \epsilon$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    SiT adds a small amount of random noise ε on top of the straight-line path. The noise
+    amount σ(t) is tunable — near t=0 and t=1 it can be close to zero, and in the middle
+    it can be larger. This makes the path slightly wiggly instead of perfectly straight, which
+    can help the model learn a smoother velocity field. Training then optimizes σ(t) to find
+    the noise schedule that minimizes the final FID score, giving SiT an edge over vanilla
+    DiT even with the same architecture and parameter count.
 
 The noise schedule $\sigma(t)$ is a learned or tunable parameter. SiT achieves better FID than DiT with the same architecture by optimizing the noise schedule.
 
@@ -214,7 +219,15 @@ Classifier-free guidance (CFG) works the same way as in diffusion:
 
 $$\hat{v}_\theta(x_t, t, c) = v_\theta(x_t, t, \emptyset) + w \cdot (v_\theta(x_t, t, c) - v_\theta(x_t, t, \emptyset))$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Run the model twice: once with the text prompt c and once with an empty prompt ∅.
+    The conditional velocity v_θ(…, c) points toward images that match the prompt;
+    the unconditional velocity v_θ(…, ∅) points toward generic plausible images.
+    The guided velocity v̂ starts from the unconditional direction and adds w times the gap
+    between conditional and unconditional — pushing harder toward the prompt. A higher w
+    means stronger prompt adherence but also more risk of over-saturation or artifacts.
+    Flow matching needs lower w (2–4) than diffusion (7–12) because its velocity fields
+    are already more stable and consistent.
 
 The guidance scale $w$ controls prompt adherence. Flow matching models typically use lower guidance scales (2-4) than diffusion models (7-12) because the velocity fields are better conditioned.
 
@@ -236,43 +249,58 @@ The common thread: any domain where you can define a continuous transformation f
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t \sim \mathcal{U}[0,1], x_0 \sim p_0, x_1 \sim p_1} \left[ \| v_\theta(x_t, t) - (x_1 - x_0) \|^2 \right]$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Interpolated state**:
 
 $$x_t = (1 - t) x_0 + t x_1$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Ground-truth velocity**:
 
 $$\frac{dx_t}{dt} = x_1 - x_0$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The flow matching loss L_FM is a mean-squared error: at each random time t and for each
+    random noise-image pair, the model predicts a velocity vector v_θ, and the loss penalizes
+    how far that prediction is from the true straight-line velocity (x₁-x₀). xₜ = (1-t)x₀ + tx₁
+    is just the point on the straight line between noise and image at time t. dxₜ/dt = x₁-x₀
+    is the constant velocity along that line — unlike diffusion it never changes direction.
+    Training on millions of pairs teaches the model to predict this constant velocity for any
+    (xₜ, t) it encounters, so at inference it can follow the learned directions from noise to image.
 
 **Inference via ODE integration**:
 
 $$x_1 = x_0 + \int_0^1 v_\theta(x_t, t) dt$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Euler step (single-step approximation)**:
 
 $$x_1 \approx x_0 + v_\theta(x_0, 0)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The ODE integral x₁ = x₀ + ∫₀¹ v_θ dt says: start at noise x₀, then continuously
+    follow the model's predicted velocity from t=0 to t=1, and you'll arrive at a realistic
+    image x₁. In practice you can't integrate continuously, so you discretize into steps.
+    The single Euler step x₁ ≈ x₀ + v_θ(x₀, 0) is the extreme case: just take one big
+    stride in the direction the model predicts at t=0. For diffusion this gives terrible
+    results, but for rectified flow — where paths are nearly straight — one step lands
+    surprisingly close to a good image.
 
 **Classifier-free guidance for flow matching**:
 
 $$\hat{v}_\theta(x_t, t, c) = v_\theta(x_t, t, \emptyset) + w \cdot (v_\theta(x_t, t, c) - v_\theta(x_t, t, \emptyset))$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Rectified flow reflow objective** (after one training round):
 
 $$\mathcal{L}_{\text{reflow}} = \mathbb{E}_{(x_0, \hat{x}_1) \sim \text{sampled pairs}} \left[ \| v_\theta(x_t, t) - (\hat{x}_1 - x_0) \|^2 \right]$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    CFG for flow matching works identically to diffusion CFG: run the model twice — once with
+    the text prompt c and once without (∅) — then extrapolate: unconditional + w×(conditional
+    gap). Large w pushes the velocity harder toward the prompt. The reflow objective L_reflow
+    is like the original L_FM but uses paired samples (x₀, x̂₁) that were generated by the
+    previous model's trajectories rather than random noise-image pairs. Because the model
+    already learned to go roughly from x₀ to x̂₁, the new paths are straighter, which
+    makes future inference even fewer steps.
 
 where $\hat{x}_1$ is generated by the previous model.
 

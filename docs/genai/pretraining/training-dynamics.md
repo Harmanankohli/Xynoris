@@ -98,7 +98,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\eta_t = \eta_{\text{min}} + \frac{1}{2}(\eta_{\text{max}} - \eta_{\text{min}})\left(1 + \cos\left(\frac{t - T_w}{T - T_w}\pi\right)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\eta_{\text{max}}$ is peak LR, $\eta_{\text{min}}$ is minimum LR (typically $\eta_{\text{max}}/10$), $T_w$ is warmup steps, and $T$ is total steps.
 
@@ -121,7 +120,6 @@ Gradient clipping prevents individual large gradients from destabilizing trainin
 
 $$\hat{g} = g \cdot \frac{\text{max norm}}{\max(\|g\|, \text{max norm})}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\|g\|$ is the global gradient norm (across all parameters and all GPUs). If $\|g\| \leq \text{max norm}$, gradients are unchanged. Otherwise, they're scaled down proportionally.
 
@@ -169,7 +167,6 @@ Attention logits $q^T k / \sqrt{d_k}$ can grow large, causing softmax to saturat
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{\text{norm}(Q) \cdot \text{norm}(K)^T}{\sqrt{d_k}}\right)V$$
 
-<!-- eli5-skip: notation restatement -->
 
 where norm is typically RMSNorm or L2 normalization. This keeps attention logits in a stable range regardless of the magnitude of $Q$ and $K$.
 
@@ -181,7 +178,6 @@ An auxiliary loss that penalizes large logit magnitudes:
 
 $$\mathcal{L}_z = \alpha \cdot \log^2\left(\sum_i \exp(z_i)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $z_i$ are the output logits and $\alpha$ is a small coefficient (typically $10^{-4}$). This encourages the model to keep logits small, preventing the softmax from saturating and the cross-entropy loss from becoming numerically unstable.
 
@@ -198,7 +194,6 @@ Scaling laws describe how model performance (loss) improves with compute, parame
 
 $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), and $\alpha_N \approx 0.076$, $\alpha_D \approx 0.095$, $\alpha_C \approx 0.050$.
 
@@ -211,7 +206,6 @@ where $N$ is parameters, $D$ is dataset size (tokens), $C$ is compute (FLOPs), a
 
 $$N_{\text{opt}} \propto C^{0.5}, \quad D_{\text{opt}} \propto C^{0.5}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Chinchilla's conclusion:** Parameters and data should scale *equally*. The optimal model for a given compute budget has 20× fewer parameters than Kaplan suggested but is trained on 20× more data.
 
@@ -257,7 +251,6 @@ Some capabilities appear only at sufficient scale — they're absent in smaller 
 
 $$\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\left(1 + \cos\left(\frac{\pi t}{T}\right)\right)$$
 
-<!-- eli5-skip: notation restatement -->
 
 The cosine schedule starts with a high learning rate, decays smoothly, and provides a natural annealing effect during training.
 
@@ -265,19 +258,25 @@ The cosine schedule starts with a high learning rate, decays smoothly, and provi
 
 $$\hat{g} = \begin{cases} g & \text{if } \|g\| \leq \lambda \\ \frac{\lambda}{\|g\|} g & \text{if } \|g\| > \lambda \end{cases}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Chinchilla scaling law (IsoFLOP approach):**
 
 $$L(N, D) = \frac{A}{N^\alpha} + \frac{B}{D^\beta} + E$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $A, B, E, \alpha, \beta$ are fitted constants. $E \approx 1.69$ is the irreducible loss (entropy of natural text). The optimal allocation for compute budget $C = 6ND$:
 
 $$N_{\text{opt}} = G \cdot \left(\frac{C}{6}\right)^a, \quad D_{\text{opt}} = G^{-1} \cdot \left(\frac{C}{6}\right)^b$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The cosine schedule η_t = η_min + ½(η_max−η_min)(1+cos(πt/T)) starts high and sweeps down
+    smoothly to η_min over T total steps, following the shape of a cosine curve from 0 to π.
+    High learning rate early lets the model make large, exploratory updates; low rate late lets
+    it fine-tune precisely. Gradient clipping ĝ = g if ‖g‖≤λ else (λ/‖g‖)·g rescales any
+    gradient that exceeds length λ — preventing rare explosive gradients from blowing up weights.
+    The Chinchilla law L(N,D) = A/N^α + B/D^β + E separates loss into capacity gap + data gap
+    + floor. N_opt and D_opt both scale as C^0.5 — meaning each doubling of compute should be
+    split equally between more parameters and more tokens.
 
 with $a \approx 0.5$, $b \approx 0.5$, and $G \approx 0.94$.
 
@@ -285,7 +284,13 @@ with $a \approx 0.5$, $b \approx 0.5$, and $G \approx 0.94$.
 
 $$\mathcal{L}_z = \alpha \cdot \left(\log \sum_i e^{z_i}\right)^2$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Z-loss penalizes the log-sum-exp of the raw logits: log Σ eᶻⁱ is the log-normalizer of
+    the softmax. If the logits drift very large, this log-normalizer grows, which makes the
+    softmax numerically unstable (overflow in exp). Squaring it and scaling by α turns it into
+    a soft push toward keeping logits small. It's an auxiliary regularizer added to the main
+    cross-entropy loss — α is tiny (like 1e-4) so it barely affects accuracy but prevents the
+    "runaway logit" instability pattern seen in large-scale training.
 
 This auxiliary loss keeps the logits well-behaved for stable training.
 

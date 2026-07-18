@@ -26,7 +26,6 @@ At each step, SGD updates parameters by moving in the negative gradient directio
 
 $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine you are blindfolded on a hillside trying to reach the valley. You can feel the slope under your feet, so you take one step downhill. That is vanilla SGD: measure the slope, step downhill by a small amount (the learning rate controls how big the step is), repeat. The problem is that in a narrow valley, the slope sideways is steep, so you bounce left–right instead of walking straight toward the bottom. Every step is completely fresh — no memory of where you just came from.
@@ -39,7 +38,6 @@ Momentum addresses oscillation by maintaining an exponentially decaying moving a
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Now picture the same blindfolded hike, but you are rolling a heavy ball instead of just stepping. The ball has **velocity** — it remembers which way it was going. At each moment it mixes 90% of its current speed with 10% of the new slope reading. Directions where the slope consistently points the same way let the velocity build up (the ball accelerates). Directions where the slope flips left then right cancel out in the velocity (the ball does not zigzag). The result is faster travel along the valley floor and smoother movement across the walls.
@@ -48,7 +46,6 @@ The velocity then updates the parameters by moving in the accumulated direction:
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The actual step uses the accumulated velocity — not the raw slope reading. Because the velocity is a smoothed average of many past readings, the step is steadier. In a narrow valley, the side-to-side slope readings cancel each other out in the velocity (the ball stops zigzagging), while the forward slope keeps building up (the ball accelerates toward the bottom).
@@ -63,7 +60,6 @@ Standard momentum computes the gradient at the current position, then applies th
 
 $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     NAG makes the ball smarter. Instead of checking the slope at the current position, it first mentally rolls forward one step using the current velocity — "where would I land if I kept going?" — and checks the slope **there**. If that lookahead position is past the valley floor and starting to go back uphill, the slope signal says "slow down" before the ball overshoots. This one change (measure slope ahead, not here) is the whole difference, and it is enough to give a provably faster convergence.
@@ -72,7 +68,6 @@ The lookahead gradient then updates the parameters, providing a corrective term 
 
 $$\theta_{t+1} = \theta_t - \eta v_t$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The weight update looks the same as standard momentum, but the velocity now includes the lookahead correction. The result is a more informed step: instead of only knowing "I am here and the slope is this," NAG also knows "I am about to be there and the slope ahead is that." In practice, NAG reaches the bottom faster and with less overshooting than plain momentum — particularly useful in the final stages of training when the model is close to its best.
@@ -85,7 +80,6 @@ In practice, we don't use the full dataset gradient (expensive) or a single samp
 
 $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **B** is the batch size — the number of examples in one mini-batch. **ℓ(θ; x_i, y_i)** is the loss for one example **(x_i, y_i)**. The gradient **∇_θℓ(θ; x_i, y_i)** measures how to adjust **θ** to reduce the loss on that single example. Averaging over **B** examples gives a noisy but cheap estimate of the true gradient over the whole dataset. Small **B** → noisy estimate (more randomness, more exploration); large **B** → accurate estimate (less randomness, more efficient use of hardware). The approximation symbol (≈) is because we're estimating the full-data gradient with a sample.
@@ -100,7 +94,6 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **θ_t** are the model parameters at step **t**. **η** is the learning rate — how big a step to take. **∇_θ J(θ_t)** is the gradient of the loss with respect to the parameters — the direction of steepest increase. Subtracting the gradient moves the parameters downhill (toward lower loss). Each step is independent; there is no memory of previous gradients.
@@ -113,7 +106,6 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **v_t** is the velocity — a running weighted sum of gradients. **β** (typically 0.9) decays the old velocity; **∇_θ J(θ_t)** adds the new gradient. The old velocity **βv_{t-1}** contributes 0.9× each step, so a consistent gradient direction accumulates into a large velocity while noise from opposing gradients cancels out.
@@ -122,7 +114,6 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\theta_{t+1} = \theta_t - \eta v_t$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **θ_{t+1} = θ_t − η v_t** uses the accumulated velocity **v_t** (not the raw gradient) to update parameters. If the gradient has consistently pointed the same direction for 10 steps, **v_t** is roughly 10× that gradient, so the step is proportionally larger — momentum speeds up convergence in consistent directions. **η** controls the overall scale of the step.
@@ -134,7 +125,6 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$v_t = \beta v_{t-1} + \nabla_\theta J(\theta_t - \eta \beta v_{t-1})$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Nesterov's trick: before computing the gradient, take a peek one momentum-step ahead. **θ_t − η β v_{t-1}** is the "lookahead" position — where you'd end up if you just continued the current momentum. The gradient **∇J(·)** is evaluated there rather than at **θ_t**. This means the gradient "sees" where it's going, correcting early if momentum would overshoot. The same parameter update formula **θ_{t+1} = θ_t − η v_t** applies, but now **v_t** is built from a more accurate (lookahead) gradient.
@@ -143,13 +133,11 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\theta_{t+1} = \theta_t - \eta v_t$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     **Mini-batch gradient:**
 
     $$\nabla_\theta J(\theta) \approx \frac{1}{B} \sum_{i=1}^{B} \nabla_\theta \ell(\theta; x_i, y_i)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Instead of summing gradients over the entire dataset, you average over a small batch of **B** examples. **ℓ(θ; xᵢ, yᵢ)** is the loss on a single example **(xᵢ, yᵢ)**. **∇_θ ℓ** is that example's gradient contribution. Averaging over **B** examples gives an estimate of the full-dataset gradient — noisy but much cheaper. The **1/B** normalization keeps the gradient scale independent of batch size (so you don't have to rescale the learning rate every time you change **B**).
@@ -288,21 +276,17 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$w_1 := 3.0 - 0.1 \times 3.0 = 2.7$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$w_2 := 1.0 - 0.1 \times 10.0 = 0.0$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     At next step from (2.7, 0.0): $\nabla J = [2.7, 0]$
 
     $$w_1 := 2.7 - 0.27 = 2.43$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$w_2 := 0.0 - 0.0 = 0.0$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     After **50** iterations with $\alpha = 0.1$:
     
@@ -326,13 +310,11 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\mathbf{w}_1 = (3.0, 1.0) - 0.1 \cdot [3, 10] = (2.7, 0.0)$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Iteration 2: $\mathbf{v}_2 = 0.9 \cdot [3, 10] + [2.7, 0] = [5.4, 9.0]$
 
     $$\mathbf{w}_2 = (2.7, 0.0) - 0.1 \cdot [5.4, 9.0] = (2.16, -0.90)$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Momentum accumulates velocity in $w_1$ direction while damping $w_2$ oscillations.
     Convergence in **15 iterations** (vs 50 for vanilla SGD).
@@ -349,7 +331,6 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\hat{m}_1 = \frac{[3, 10]}{1 - 0.9} = [3, 10], \quad \hat{v}_1 = \frac{[9, 100]}{1 - 0.999} = [9000, 100000]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Update: $\mathbf{w}_1 = (3, 1) - 0.01 \cdot \frac{[3, 10]}{\sqrt{[9000, 100000]} + 10^{-8}} \approx (2.997, 0.997)$
     
@@ -386,21 +367,17 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$w_1 := 3.0 - 0.1 \times 3.0 = 2.7$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$w_2 := 1.0 - 0.1 \times 10.0 = 0.0$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     At next step from (2.7, 0.0): $\nabla J = [2.7, 0]$
 
     $$w_1 := 2.7 - 0.27 = 2.43$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$w_2 := 0.0 - 0.0 = 0.0$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     After **50** iterations with $\alpha = 0.1$:
     
@@ -424,13 +401,11 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\mathbf{w}_1 = (3.0, 1.0) - 0.1 \cdot [3, 10] = (2.7, 0.0)$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Iteration 2: $\mathbf{v}_2 = 0.9 \cdot [3, 10] + [2.7, 0] = [5.4, 9.0]$
 
     $$\mathbf{w}_2 = (2.7, 0.0) - 0.1 \cdot [5.4, 9.0] = (2.16, -0.90)$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Momentum accumulates velocity in $w_1$ direction while damping $w_2$ oscillations.
     Convergence in **15 iterations** (vs 50 for vanilla SGD).
@@ -447,7 +422,6 @@ The noise in this estimate acts as implicit regularization but also means the le
 
     $$\hat{m}_1 = \frac{[3, 10]}{1 - 0.9} = [3, 10], \quad \hat{v}_1 = \frac{[9, 100]}{1 - 0.999} = [9000, 100000]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Update: $\mathbf{w}_1 = (3, 1) - 0.01 \cdot \frac{[3, 10]}{\sqrt{[9000, 100000]} + 10^{-8}} \approx (2.997, 0.997)$
     

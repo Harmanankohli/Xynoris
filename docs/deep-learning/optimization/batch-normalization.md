@@ -34,7 +34,6 @@ Given a mini-batch of activations $\{x_1, \ldots, x_B\}$ along the batch dimensi
 
 $$\mu_B = \frac{1}{B}\sum_{i=1}^{B} x_i, \quad \sigma_B^2 = \frac{1}{B}\sum_{i=1}^{B} (x_i - \mu_B)^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Imagine 32 students all solved the same problem and their scores range wildly from 0.001 to 500. Before feeding those scores into the next layer, BatchNorm first asks: **what is the average score?** and **how spread out are the scores?** These two numbers — the average and the spread — describe where the scores are centered and how wide the range is. They are computed fresh for every batch of 32 examples and used in the very next step to rescale everything.
@@ -43,7 +42,6 @@ Using these statistics, the layer normalizes each activation:
 
 $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Now BatchNorm takes those wildly varying scores and brings them to a standard range. It subtracts the average (so the center moves to zero), then divides by the spread (so the range becomes roughly −1 to +1). The tiny number added before dividing is just a safety net to avoid dividing by zero when all values happen to be identical. The result: every value is now on the same predictable scale, regardless of how extreme the raw values were.
@@ -52,7 +50,6 @@ Then it applies a learnable scale and shift to restore representational power:
 
 $$y_i = \gamma \hat{x}_i + \beta$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Forcing every layer's output to the same narrow range (−1 to +1) might actually hurt learning — what if a layer genuinely needs larger or shifted values to express what it has learned? So BatchNorm adds two learned knobs (one for scale, one for shift) that the network can freely adjust during training. If the best solution needs scores centered at 3 instead of 0, the network will learn to shift them back. This step gives BatchNorm the freedom to normalize without permanently constraining the network's expressiveness.
@@ -62,7 +59,6 @@ Uses running averages computed during training:
 
 $$y_i = \gamma \cdot \frac{x_i - \mu_{\text{running}}}{\sqrt{\sigma_{\text{running}}^2 + \epsilon}} + \beta$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     At inference (when you are actually using the model to predict), you might send in one example at a time — there is no batch to compute the average and spread from. So during training, BatchNorm keeps a running log (a slowly updated average) of what the average and spread looked like across thousands of batches. At inference time it uses those stored values instead of computing fresh ones. This is why in PyTorch you must call `model.eval()` before predicting — it switches BatchNorm to use the stored averages rather than the current batch.
@@ -80,7 +76,6 @@ Normalizes across the feature dimension for each individual sample:
 
 $$\mu_i = \frac{1}{D}\sum_{d=1}^{D} x_{i,d}, \quad \sigma_i^2 = \frac{1}{D}\sum_{d=1}^{D} (x_{i,d} - \mu_i)^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **D** is the feature dimension (e.g., 768 for a transformer hidden state). **x_{i,d}** is the value of feature **d** for sample **i**. **μ_i** is the mean across all **D** features for that one sample, and **σ_i²** is the variance. Unlike BatchNorm, which computes statistics across the batch dimension, LayerNorm computes statistics across the feature dimension — so each sample gets its own independent normalization regardless of what other samples are doing.
@@ -89,7 +84,6 @@ It then normalizes each feature using that sample's mean and variance:
 
 $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x_{i,d}** is the d-th feature of sample **i**. Subtracting **μ_i** (this sample's own mean) and dividing by **√(σ_i² + ε)** standardizes it. Because **μ_i** and **σ_i²** come from the same sample, the normalization is identical at training and inference time — no running averages, no train/eval mode. This is why LayerNorm is preferred for transformers: variable-length sequences and attention masks make batch statistics unreliable.
@@ -107,7 +101,6 @@ Divides channels into $G$ groups and normalizes within each group:
 
 $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad c \in \text{group } g$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **c** is the channel index and **g** is which group channel **c** belongs to. **μ_g** and **σ_g²** are the mean and variance computed over all channels in group **g** (and all spatial positions) for one sample. The formula is the same as LayerNorm's — just computed over a subset of channels instead of all of them. **G** groups split the channels into **G** equal buckets; normalization within each bucket gives a compromise between BatchNorm's cross-batch statistics and LayerNorm's full-feature statistics.
@@ -125,7 +118,6 @@ Simplifies LayerNorm by removing the mean-centering step, using only the root-me
 
 $$\text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^{D} x_d^2}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x_d** is the d-th element of the feature vector **x**. **x_d²** squares each element (making all values positive). Summing over all **D** features and dividing by **D** gives the mean of squares. Taking the square root gives the root-mean-square — a measure of the overall magnitude of the vector, ignoring sign. There's no mean subtraction: RMSNorm only cares about scale, not center.
@@ -134,7 +126,6 @@ It then scales each feature by the learnable parameter gamma without mean-center
 
 $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x_d / RMS(x)** scales the d-th feature by the vector's overall magnitude — this keeps the direction of the feature vector the same but normalizes its length to 1. **γ_d** (gamma) is a learnable per-feature scale that lets the network restore the desired magnitude after normalization. There's no **β** (shift) because mean-centering is skipped — the assumption is that modern networks with residual connections and proper initialization stay approximately zero-mean on their own.
@@ -153,7 +144,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **x_i** is one element of the activation for sample **i**. **μ_B** and **σ_B²** are the mean and variance of that feature computed across the current mini-batch. Subtracting **μ_B** and dividing by **√(σ_B² + ε)** normalizes to zero mean, unit variance. **ε** prevents division by zero. Then **γ** (scale) and **β** (shift) are learned parameters that let the network undo the normalization if needed — so the layer can express "actually, a mean of 2 is better here."
@@ -162,7 +152,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$\hat{x}_{i,d} = \frac{x_{i,d} - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}, \quad y_{i,d} = \gamma_d \hat{x}_{i,d} + \beta_d$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Unlike BatchNorm, LayerNorm normalizes across features **d** within a single sample **i**, not across the batch. **μ_i** and **σ_i²** are computed from all **D** features of sample **i** alone — so the statistics depend only on the current sample. **x_{i,d}** is feature **d** of sample **i**; after normalization, **ŷ_{i,d} = γ_d x̂_{i,d} + β_d** applies per-feature learned scale and shift. This works for variable-length sequences (Transformers) where batch statistics would be ill-defined.
@@ -171,7 +160,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$\hat{x}_{i,c} = \frac{x_{i,c} - \mu_g}{\sqrt{\sigma_g^2 + \epsilon}}, \quad y_{i,c} = \gamma_c \hat{x}_{i,c} + \beta_c$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         GroupNorm divides the **C** channels into **G** groups and normalizes within each group independently. **x_{i,c}** is channel **c** of sample **i**. **μ_g** and **σ_g²** are the mean and variance over all channels in group **g** for sample **i** — computed per-sample (like LayerNorm) but only over a subset of channels (like InstanceNorm). This lets normalization work well with small batch sizes (where BatchNorm's batch statistics are noisy), making it popular in object detection and segmentation.
@@ -180,7 +168,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$\hat{x}_d = \frac{x_d}{\text{RMS}(x)} \cdot \gamma_d, \quad \text{RMS}(x) = \sqrt{\frac{1}{D}\sum_{d=1}^D x_d^2}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **RMS(x) = √(1/D Σ x_d²)** is the root-mean-square of all **D** feature values — a measure of their overall scale. Dividing each feature **x_d** by **RMS(x)** normalizes the activation to unit RMS without subtracting the mean (no centering). **γ_d** is a per-feature learned scale (no **β** bias term). RMSNorm is simpler than LayerNorm (fewer operations, no mean subtraction) and has become preferred in modern LLMs (LLaMA, Gemma) because it matches LayerNorm's performance at lower cost.
@@ -360,7 +347,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$Z = \begin{bmatrix} 1.2 & -0.5 & 3.1 \\ -0.8 & 2.3 & 1.5 \\ 0.4 & -1.1 & -0.7 \\ 2.1 & 0.8 & -2.3 \end{bmatrix}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Each row = one sample, each column = one feature/channel.
 
@@ -370,11 +356,9 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu = \frac{1}{4} \sum_{i=1}^{4} z_i = [0.725, 0.375, 0.400]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\sigma^2 = \frac{1}{4} \sum_{i=1}^{4} (z_i - \mu)^2 = [1.022, 1.522, 3.850]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Feature 3 has highest variance (3.85), feature 2 has highest mean (0.375 but large spread).
 
@@ -382,7 +366,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\hat{z}_i = \frac{z_i - \mu}{\sqrt{\sigma^2 + \epsilon}}, \quad \epsilon = 10^{-5}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     For sample 1, feature 1: $\hat{z}_{11} = \frac{1.2 - 0.725}{\sqrt{1.022 + 10^{-5}}} = 0.470$
     
@@ -390,7 +373,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$\hat{Z} = \begin{bmatrix} 0.470 & -0.709 & 1.377 \\ -1.508 & 1.560 & 0.561 \\ -0.322 & -1.194 & -0.561 \\ 1.360 & 0.344 & -1.377 \end{bmatrix}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Each feature now has $\mu \approx 0$, $\sigma^2 \approx 1$.
 
@@ -400,13 +382,11 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$y_i = \gamma \odot \hat{z}_i + \beta$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Sample 1 output: $[1.5 \times 0.470 + 0.2, 0.8 \times (-0.709) - 0.1, 2.0 \times 1.377 + 0.5]$
 
     $$= [0.905, -0.667, 3.254]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     The network can learn to undo normalization ($\gamma = \sigma$, $\beta = \mu$ for identity mapping).
 
@@ -416,7 +396,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu_{\text{run}} \leftarrow 0.9 \times \mu_{\text{run}} + 0.1 \times \mu_{\text{batch}}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     After 100 batches: $\mu_{\text{run}} = [0.68, 0.41, 0.52]$, $\sigma^2_{\text{run}} = [1.12, 1.38, 3.21]$
     
@@ -424,11 +403,9 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$y = \gamma \odot \frac{z - \mu_{\text{run}}}{\sqrt{\sigma^2_{\text{run}} + \epsilon}} + \beta$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$= [1.5 \cdot (-0.170) + 0.2, 0.8 \cdot 0.672 - 0.1, 2.0 \cdot (-0.737) + 0.5] = [-0.055, 0.438, -0.974]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Without running averages, a single sample would use its own mean (itself) → zero output → broken prediction.
 
@@ -443,7 +420,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$Z = \begin{bmatrix} 1.2 & -0.5 & 3.1 \\ -0.8 & 2.3 & 1.5 \\ 0.4 & -1.1 & -0.7 \\ 2.1 & 0.8 & -2.3 \end{bmatrix}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Each row = one sample, each column = one feature/channel.
 
@@ -453,11 +429,9 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu = \frac{1}{4} \sum_{i=1}^{4} z_i = [0.725, 0.375, 0.400]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\sigma^2 = \frac{1}{4} \sum_{i=1}^{4} (z_i - \mu)^2 = [1.022, 1.522, 3.850]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Feature 3 has highest variance (3.85), feature 2 has highest mean (0.375 but large spread).
 
@@ -465,7 +439,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\hat{z}_i = \frac{z_i - \mu}{\sqrt{\sigma^2 + \epsilon}}, \quad \epsilon = 10^{-5}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     For sample 1, feature 1: $\hat{z}_{11} = \frac{1.2 - 0.725}{\sqrt{1.022 + 10^{-5}}} = 0.470$
     
@@ -473,7 +446,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$\hat{Z} = \begin{bmatrix} 0.470 & -0.709 & 1.377 \\ -1.508 & 1.560 & 0.561 \\ -0.322 & -1.194 & -0.561 \\ 1.360 & 0.344 & -1.377 \end{bmatrix}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Each feature now has $\mu \approx 0$, $\sigma^2 \approx 1$.
 
@@ -483,13 +455,11 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$y_i = \gamma \odot \hat{z}_i + \beta$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Sample 1 output: $[1.5 \times 0.470 + 0.2, 0.8 \times (-0.709) - 0.1, 2.0 \times 1.377 + 0.5]$
 
     $$= [0.905, -0.667, 3.254]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     The network can learn to undo normalization ($\gamma = \sigma$, $\beta = \mu$ for identity mapping).
 
@@ -499,7 +469,6 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
     
     $$\mu_{\text{run}} \leftarrow 0.9 \times \mu_{\text{run}} + 0.1 \times \mu_{\text{batch}}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     After 100 batches: $\mu_{\text{run}} = [0.68, 0.41, 0.52]$, $\sigma^2_{\text{run}} = [1.12, 1.38, 3.21]$
     
@@ -507,11 +476,9 @@ Used in: LLaMA, Gemma, Mistral, and most modern LLMs.
 
     $$y = \gamma \odot \frac{z - \mu_{\text{run}}}{\sqrt{\sigma^2_{\text{run}} + \epsilon}} + \beta$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$= [1.5 \cdot (-0.170) + 0.2, 0.8 \cdot 0.672 - 0.1, 2.0 \cdot (-0.737) + 0.5] = [-0.055, 0.438, -0.974]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Without running averages, a single sample would use its own mean (itself) → zero output → broken prediction.
 

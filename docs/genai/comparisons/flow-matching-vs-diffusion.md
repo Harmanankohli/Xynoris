@@ -52,7 +52,13 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
 
     $$\mathcal{L}_{\text{diff}} = \mathbb{E}_{t, x_0, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\sqrt{\bar{\alpha}_t} x_0 + \sqrt{1 - \bar{\alpha}_t} \epsilon, t) \|^2 \right]$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The diffusion loss asks: given a noisy image x_t = √ᾱ_t·x₀ + √(1-ᾱ_t)·ε, can you predict
+        the noise ε we added? The model ε_θ takes the noisy image and timestep t, outputs a guess,
+        and we minimize squared error between guess and true noise. Recovering the noise is equivalent
+        to recovering the clean image, because x₀ = (x_t - √(1-ᾱ_t)·ε_pred)/√ᾱ_t. The noise
+        schedule ᾱ_t determines how much real image vs. noise is present at each step, and the model
+        must denoise across all timesteps during training.
 
     **Use when:**
     - Need backward compatibility with existing SD ecosystem
@@ -79,7 +85,14 @@ The difference isn't just speed — it's philosophy. Diffusion embraces noise as
 
     $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, x_0, x_1} \left[ \| (x_1 - x_0) - v_\theta((1 - t) x_0 + t x_1, t) \|^2 \right]$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Flow matching asks the model to predict the velocity v = x₁ - x₀ (the direction from noise
+        to data) at any point along the straight path x_t = (1-t)x₀ + t·x₁. The loss is just
+        squared error between the predicted and actual velocity. During sampling you start at noise
+        x₀, run v_θ to get the velocity, take a step, and repeat — like following a constant-speed
+        arrow. Because the target is always (x₁-x₀), the velocity is constant along each straight
+        path — no time-varying noise schedule, lower variance targets, and faster convergence than
+        predicting the noise ε in diffusion.
 
     **Use when:**
     - Starting a new project — flow matching is the new default

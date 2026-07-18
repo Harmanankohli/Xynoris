@@ -93,7 +93,6 @@ Traditional fairness metrics from classification need adaptation for generative 
 
 $$\text{CF}(x) = |P(y | x, \text{group}=A) - P(y | x, \text{group}=B)|$$
 
-<!-- eli5-skip: explained in prose above -->
 
 For LLMs: prompt the model with the same scenario but swap gender/race/age and measure output divergence.
 
@@ -104,7 +103,6 @@ For LLMs: prompt the model with the same scenario but swap gender/race/age and m
 
 $$P(\hat{Y} = 1 | A = 0) = P(\hat{Y} = 1 | A = 1)$$
 
-<!-- eli5-skip: notation restatement -->
 
 For LLMs applied to classification tasks (sentiment, toxicity), check if positive/negative rates differ across demographic mentions.
 
@@ -112,7 +110,6 @@ For LLMs applied to classification tasks (sentiment, toxicity), check if positiv
 
 $$P(\hat{Y} = 1 | Y = y, A = a) = P(\hat{Y} = 1 | Y = y, A = b) \quad \forall y, a, b$$
 
-<!-- eli5-skip: notation restatement -->
 
 ```python
 def counterfactual_fairness(model, templates, attribute_pairs):
@@ -159,7 +156,13 @@ Augmented: "The businesswoman called her husband."
 
 $$r_{\text{fair}}(x, y) = r_{\text{helpful}}(x, y) - \lambda \cdot \text{bias score}(y)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A fairness-aware reward r_fair subtracts a bias penalty from the helpfulness reward. Without
+    it, RLHF might optimize for responses that are helpful on average but systematically biased
+    against certain groups. The term -λ·bias_score(y) penalizes the model whenever a response
+    triggers a bias detector — λ controls how much fairness to trade against helpfulness. High λ:
+    very fair, potentially less useful. Low λ: more useful, bias leaks through. The bias score
+    itself is measured by a classifier trained on labeled examples of stereotyping or disparate treatment.
 
 **Debiasing fine-tuning:** Fine-tune on curated, balanced datasets that explicitly counteract stereotypes.
 

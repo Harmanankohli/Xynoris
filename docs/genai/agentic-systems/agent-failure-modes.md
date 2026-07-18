@@ -156,7 +156,6 @@ The probability of a successful agent run given independent failure modes:
 
 $$P(\text{success}) = P_{\text{plan}} \cdot P_{\text{tool}} \cdot P_{\text{state}} \cdot P_{\text{safety}} \cdot P_{\text{eval}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: agent success requires every subsystem to work. A single weak link dominates the failure rate.
 
@@ -179,7 +178,6 @@ For an agent running continuously, the expected time between failures:
 
 $$\text{MTBF} = \frac{T}{N_{\text{fail}}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $T$ is total runtime and $N_{\text{fail}}$ is the number of failures in that period.
 

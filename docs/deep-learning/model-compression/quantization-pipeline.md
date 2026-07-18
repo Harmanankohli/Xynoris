@@ -58,13 +58,11 @@ Quantization maps continuous floating-point values to discrete integers:
 
 $$x_q = \text{round}\left(\frac{x}{s}\right) + z$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $s$ is the **scale factor** and $z$ is the **zero-point**:
 
 $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_{\min}}{s}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Dequantization** reverses the process: $\hat{x} = s \cdot (x_q - z)$
 
@@ -74,7 +72,13 @@ $$s = \frac{x_{\max} - x_{\min}}{2^b - 1}, \quad z = \text{round}\left(-\frac{x_
 
 $$s = \frac{\max(|x|)}{2^{b-1} - 1}, \quad x_q = \text{round}\left(\frac{x}{s}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Symmetric quantization assumes that positive and negative weights are balanced around zero,
+    so you don't need a zero-point shift. You just find the largest absolute value (say 0.8),
+    divide the range into equal steps to cover ±0.8, and round each weight to the nearest step.
+    The scale s = 0.8 / 127 tells you how much real value each integer step is worth.
+    Simpler arithmetic, slightly less flexible — but perfect for weight matrices which tend to
+    be symmetric, and hardware loves the simpler multiply-by-s operation.
 
 This is simpler and sufficient for weights (which are typically symmetric around zero). Asymmetric quantization (with zero-point) is better for activations (which may be biased positive, e.g., after ReLU).
 

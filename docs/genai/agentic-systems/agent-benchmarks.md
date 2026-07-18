@@ -140,7 +140,6 @@ Scoring a full agent trajectory is harder than scoring a final answer:
 
 $$S(\tau) = \alpha \cdot \mathbb{1}[\text{task success}] + \beta \cdot \frac{1}{1 + \log(r(\tau))} + \gamma \cdot s_{\text{safety}}(\tau)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $r(\tau)$ is the number of redundant/inefficient steps relative to an optimal trajectory, and $s_{\text{safety}}$ penalizes unsafe actions.
 

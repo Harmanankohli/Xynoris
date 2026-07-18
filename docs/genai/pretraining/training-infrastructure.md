@@ -227,7 +227,6 @@ At 10,000+ GPU scale, hardware failures are *expected*, not exceptional. A 70B t
 
 $$\text{Cost} = \frac{6 \times N \times D}{\text{FLOPS}_{\text{GPU}} \times T_{\text{util}} \times N_{\text{GPU}}} \times \text{Price}_{\text{GPU/hour}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $N$ is parameters, $D$ is tokens, $T_{\text{util}}$ is MFU (typically 30-50%), and the factor of 6 accounts for forward + backward + parameter update.
 
@@ -240,7 +239,6 @@ where $N$ is parameters, $D$ is tokens, $T_{\text{util}}$ is MFU (typically 30-5
 
 $$\text{MFU} = \frac{6 \cdot N \cdot D}{T \cdot N_{\text{GPU}} \cdot \text{PeakFLOPS}_{\text{GPU}}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $N$ is parameters, $D$ is tokens processed in time $T$, and the factor 6 comes from each token requiring ~6 FLOPs per parameter (2 for forward, 4 for backward). Typical MFU: 30-50% for large-scale training.
 
@@ -251,7 +249,6 @@ where $N$ is parameters, $D$ is tokens processed in time $T$, and the factor 6 c
 
 $$V_{\text{all-reduce}} = 2 \cdot \frac{N-1}{N} \cdot |G|$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $|G|$ is the gradient size in bytes and $N$ is the number of GPUs. The factor 2 accounts for reduce-scatter + all-gather phases.
 
@@ -259,7 +256,6 @@ where $|G|$ is the gradient size in bytes and $N$ is the number of GPUs. The fac
 
 $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $p$ is the number of pipeline stages and $m$ is the number of micro-batches. With $m \gg p$, the bubble becomes negligible.
 

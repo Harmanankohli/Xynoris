@@ -77,7 +77,6 @@ Cost: K models to maintain. Training cost per deletion: $1/K$ of full retraining
 
 $$C_{\text{SISA}} = \frac{C_{\text{full}}}{K} + K \cdot M_{\text{model}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 For K = 100, a deletion costs 1% of full retraining but requires 100× model storage.
 
@@ -97,7 +96,6 @@ For K = 100, a deletion costs 1% of full retraining but requires 100× model sto
 
 $$\theta' = \theta + \eta \nabla_\theta \mathcal{L}(D_f; \theta)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Gradient ascent forgets by doing the opposite of learning. Imagine you taught a child that 2+2=5 by mistake. To unlearn it, you don't just say "forget about 2+2" — you actively challenge that knowledge by asking harder and harder questions about it until the child becomes confused and uncertain. Gradient ascent works the same way: it tweaks the model's parameters to make it worse at predicting the data you want to forget. Eventually the model's guesses on that data look like random chance — indistinguishable from data it never saw.
@@ -116,7 +114,6 @@ where $\eta$ is the unlearning learning rate (positive for ascent) and $D_f$ is 
 
 $$\mathcal{I}(z_i) = -H_{\theta}^{-1} \nabla_\theta \mathcal{L}(z_i; \theta)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $H_{\theta}$ is the Hessian of the training loss. The approximate unlearned parameters are $\theta' = \theta - \mathcal{I}(z_i)$. This is exact to first order — linear approximation of the retraining result. In practice, the Hessian inversion is prohibitive for models with billions of parameters, so approximations use the empirical Fisher information matrix and conjugate gradient solvers.
 
@@ -140,7 +137,6 @@ The audit protocol:
 
 $$ \text{MI advantage} = \text{Acc}_{\text{attack}}(\theta_{\text{orig}}) - \text{Acc}_{\text{attack}}(\theta_{\text{unlearned}}) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Membership inference advantage is like a police lineup. You show the attacker two suspects: one who saw the crime (the original model) and one who didn't (the unlearned model). If the attacker can easily tell which is which, the advantage is high — the unlearned model still remembers. If the attacker is just guessing (50/50), the advantage is zero — the forgetting worked. The gap between how well the attacker can identify the original model and how well they can identify the unlearned one is exactly this MI advantage.

@@ -223,8 +223,6 @@ last_reviewed: 2026-07
 
     $$L(\theta) = p(\mathcal{D} \mid \theta) = \prod_{i=1}^n p(x_i \mid \theta)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     The likelihood function captures how probable the observed data is for each parameter value.
 
     | Symbol | Meaning |
@@ -239,13 +237,20 @@ last_reviewed: 2026-07
 
     $$\ell(\theta) = \log L(\theta) = \sum_{i=1}^n \log p(x_i \mid \theta)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     MLE finds the parameter that maximizes the log-likelihood — the value that makes the data most probable:
 
     $$\hat{\theta}_{\text{MLE}} = \arg\max_\theta \, \ell(\theta) = \arg\max_\theta \sum_{i=1}^n \log p(x_i \mid \theta)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine you're a chef trying to figure out the secret recipe that produced a dish you
+        tasted. You have a list of possible recipes, and for each one you calculate the
+        probability it would produce exactly the flavors you experienced. The likelihood L(θ)
+        is that probability score — high score means this recipe could plausibly have made
+        what you tasted. Since multiplying many tiny probabilities together causes numerical
+        underflow, we take the log and add instead of multiply — same winner, easier math.
+        MLE simply picks the recipe with the highest log-score: the one that makes your
+        observed tasting experience most probable. No prior assumptions about which recipe
+        was likely — just "which parameter best explains what I actually saw?"
 
     For a Gaussian distribution, the MLE has a simple closed-form solution.
 
@@ -255,13 +260,9 @@ last_reviewed: 2026-07
 
     $$\ell(\mu, \sigma^2) = -\frac{n}{2}\log(2\pi) - \frac{n}{2}\log\sigma^2 - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     Setting the derivative w.r.t. $\mu$ to zero gives the sample mean — intuitively, the center of the data that minimizes total squared distance:
 
     $$\frac{1}{\sigma^2}\sum_{i=1}^n (x_i - \mu) = 0 \implies \boxed{\hat{\mu}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     For $\mu = 5$, $\sigma = 2$, and $n = 100$ data points, $\hat{\mu}_{\text{MLE}}$ will be close to 5 with standard error $\sigma/\sqrt{n} = 0.2$.
 
@@ -269,7 +270,16 @@ last_reviewed: 2026-07
 
     $$-\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4}\sum_{i=1}^n (x_i - \mu)^2 = 0 \implies \boxed{\hat{\sigma}^2_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n (x_i - \bar{x})^2}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture darts thrown at a board. The Gaussian log-likelihood is a score that goes up
+        when darts land close to the center (μ) and down when they land far away. To find
+        the best center, pick the point that minimizes the total distance — that's just the
+        average of where all the darts landed (sample mean). To find the best spread, measure
+        the average squared distance of each dart from that center. The MLE variance divides
+        by n (not n−1), which slightly underestimates the true spread because you measured
+        distance from the estimated center — and the center was chosen to be as close as
+        possible to your darts, so distances look artificially small. That's why textbooks
+        use n−1 (Bessel's correction) to get an unbiased estimate of spread.
 
     This is the **biased** estimator (divides by $n$, not $n-1$). For $n=10$, it systematically underestimates the true variance by about 10%.
 
@@ -279,13 +289,18 @@ last_reviewed: 2026-07
 
     $$\ell(p) = \sum_{i=1}^n [x_i \log p + (1-x_i) \log(1-p)]$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     Differentiating and solving gives the sample proportion:
 
     $$\sum_{i=1}^n \frac{x_i}{p} - \frac{n - \sum x_i}{1-p} = 0 \implies \boxed{\hat{p}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Each flip is either heads (1) or tails (0). The log-likelihood adds up the
+        log-probability of each observed outcome — log(p) for each head, log(1−p) for each
+        tail. To find the p that makes the total score highest, ask: at what p do the
+        "pushes toward higher p" (from the heads) exactly balance the "pushes toward lower
+        p" (from the tails)? The answer is simply the fraction of heads. If you saw 73 heads
+        in 100 flips, no other guess for p scores higher than 0.73 — that's where the
+        log-likelihood peaks.
 
     If 73 out of 100 users click, $\hat{p}_{\text{MLE}} = 0.73$.
 
@@ -295,13 +310,18 @@ last_reviewed: 2026-07
 
     $$\ell(\lambda) = \sum_{i=1}^n [x_i \log\lambda - \lambda - \log(x_i!)]$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     Solving $\frac{d\ell}{d\lambda} = 0$:
 
     $$\frac{\sum x_i}{\lambda} - n = 0 \implies \boxed{\hat{\lambda}_{\text{MLE}} = \frac{1}{n}\sum_{i=1}^n x_i = \bar{x}}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The Poisson distribution asks: "how many events happen per time slot?" The log-
+        likelihood rewards guesses that are consistent with what you observed — x_i log λ
+        goes up when λ matches high counts, −λ penalizes guessing too high when counts were
+        low. At the peak, the expected count per slot (λ) equals the actual average count
+        per slot. Identical conclusion to the coin flip: the MLE rate is just the sample
+        mean. Whether you're counting bus arrivals or website clicks, your best unbiased
+        guess for the rate is simply the observed average.
 
     The MLE for all three distributions (Gaussian, Bernoulli, Poisson) is the sample mean — different distributions share this property when the mean is the parameter of interest. If the average page view count is 3.5 per day, the MLE rate is $\hat{\lambda} = 3.5$.
 
@@ -311,13 +331,20 @@ last_reviewed: 2026-07
 
     $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D}) = \arg\max_\theta \left[\log p(\mathcal{D} \mid \theta) + \log p(\theta)\right]$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     ($\arg\max$ means "the value that makes the expression biggest.") To see why this is a sum of two logs, apply Bayes' theorem: the log posterior equals log likelihood + log prior − a constant. Since the constant doesn't depend on $\theta$, you can ignore it when maximizing:
 
     $$\underbrace{\log p(\theta \mid \mathcal{D})}_{\text{log posterior}} = \underbrace{\log p(\mathcal{D} \mid \theta)}_{\text{log likelihood}} + \underbrace{\log p(\theta)}_{\text{log prior}} - \underbrace{\log p(\mathcal{D})}_{\text{constant: ignore when optimizing}}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of MAP as a detective who has two sources of evidence: what the crime scene
+        shows (the data, captured by the likelihood) and their background suspicion built
+        from years of casework (the prior). MLE only looks at the crime scene. MAP adds: "and
+        how plausible was this suspect before I saw the scene?" The decomposition says the
+        log posterior is just the sum of those two scores minus a fixed number (the log
+        evidence) that's the same for every suspect — so it doesn't change who ranks highest.
+        The evidence term is like the total pool of cases: it normalizes everything but you
+        can ignore it when picking the best suspect. The winner is whoever scores highest on
+        (fits the data) + (was plausible beforehand).
 
     So MAP = maximize (how well the data is explained) + (how plausible the parameter was in the first place). The evidence term $\log p(\mathcal{D})$ is a fixed number that doesn't change which $\theta$ wins.
 
@@ -329,19 +356,24 @@ last_reviewed: 2026-07
 
     $$p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = \prod_{i=1}^n \mathcal{N}(y_i \mid \mathbf{x}_i^\top\mathbf{w}, \sigma^2)$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     Taking the log of this product (which turns multiplication into addition) gives the squared-error loss — the constants drop when maximizing:
 
     $$\log p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}) = -\frac{n}{2}\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Now add a Gaussian prior on $\mathbf{w}$ — a bell curve centered at zero that says "weights should be small unless the data strongly argues otherwise":
 
     $$p(\mathbf{w}) = \mathcal{N}(\mathbf{w} \mid \mathbf{0}, \tau^2 \mathbf{I})$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of fitting a line to noisy height-vs-weight data. The likelihood says "pick
+        weights w that make the predictions close to the actual values" — which is just
+        minimizing squared errors. Taking the log turns the Gaussian product into a sum of
+        squared errors. The Gaussian prior says "I expect weights to be small unless the
+        data strongly argues otherwise" — it's a bell curve centered at zero. Small τ²
+        means the prior is tight: it pulls weights hard toward zero. Large τ² means the
+        prior is loose: it barely resists large weights. Put these together: the MAP fit
+        has to be good at predicting (low error) while keeping weights small (close to prior
+        center). This is exactly the tug-of-war that defines ridge regression.
 
     | Symbol | Meaning |
     |---|---|
@@ -352,19 +384,25 @@ last_reviewed: 2026-07
 
     $$\log p(\mathbf{w}) = -\frac{1}{2\tau^2}\|\mathbf{w}\|^2 + \text{constant}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     The MAP objective adds log-likelihood and log-prior. Dropping all constants (they don't affect which $\mathbf{w}$ wins), maximizing the MAP is the same as minimizing a regularized squared error:
 
     $$\hat{\mathbf{w}}_{\text{MAP}} = \arg\min_\mathbf{w} \left[\|\mathbf{y} - \mathbf{X}\mathbf{w}\|^2 + \frac{\sigma^2}{\tau^2}\|\mathbf{w}\|^2\right]$$
-
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
 
     Setting $\lambda = \sigma^2 / \tau^2$ gives exactly the ridge regression objective, with the closed-form solution:
 
     $$\boxed{\hat{\mathbf{w}}_{\text{MAP}} = (\mathbf{X}^\top\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^\top\mathbf{y}}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The log-prior is a penalty: the bigger the weights, the lower the prior score. When
+        you add log-likelihood and log-prior and flip signs (maximizing the sum becomes
+        minimizing the negative), the penalty term becomes λ times the sum of squared
+        weights. So the MAP optimization is: minimize prediction errors + λ × (weight size).
+        The ratio λ = σ²/τ² tells you how noisy the data is versus how strongly you believe
+        weights should be small — noisy data (large σ²) means you lean more on the prior
+        shrinkage. The closed-form solution adds λI to the X'X matrix before inverting.
+        That λI "inflates" the diagonal, which prevents the matrix from being singular even
+        when you have more features than data points — ridge regression is also a numerical
+        fix for underdetermined systems.
 
     This is ridge regression. The regularization strength $\lambda = \sigma^2 / \tau^2$ is the ratio of noise variance to prior variance — stronger belief that weights are small (smaller $\tau^2$) gives larger $\lambda$ and heavier regularization. If $\sigma^2 = 1$ and $\tau^2 = 0.1$, then $\lambda = 10$.
 
@@ -378,21 +416,27 @@ last_reviewed: 2026-07
 
     $$\text{Bias}(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     An estimator is **unbiased** if $\text{Bias}(\hat{\theta}) = 0$.
 
     **Variance** — how much the estimator bounces around from sample to sample:
 
     $$\text{Var}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \mathbb{E}[\hat{\theta}])^2]$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     **Mean Squared Error** (bias-variance decomposition) combines both into one measure of total error:
 
     $$\text{MSE}(\hat{\theta}) = \mathbb{E}[(\hat{\theta} - \theta)^2] = \text{Bias}(\hat{\theta})^2 + \text{Var}(\hat{\theta})$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture a shooting range. Bias is whether your shots land left or right of the
+        bullseye on average — a systematic pull in one direction. Variance is how spread out
+        your shots are — even if centered on the bullseye, they might scatter widely. MSE
+        combines both: it's the average squared distance from the true target, which accounts
+        for both being off-center (bias) and being scattered (variance). A great sniper has
+        low bias (shots cluster near center) and low variance (shots cluster near each other).
+        You can sometimes trade one for the other: a slightly biased estimator that's much
+        less scattered can have lower total MSE than an unbiased but wild one. The MLE for
+        variance is slightly biased (divides by n instead of n−1) but that tiny bias often
+        beats using n−1 when you only care about total MSE.
 
     | Estimator | Bias | Variance |
     |---|---|---|
@@ -413,15 +457,23 @@ last_reviewed: 2026-07
 
     $$\mathcal{I}(\theta) = \mathbb{E}\left[\left(\frac{\partial \log p(x \mid \theta)}{\partial \theta}\right)^2\right] = -\mathbb{E}\left[\frac{\partial^2 \log p(x \mid \theta)}{\partial \theta^2}\right]$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     For $n$ independent, identically distributed (i.i.d.) observations, total Fisher information just multiplies: $n\mathcal{I}(\theta)$. Doubling the sample size doubles what you learn.
 
     **Cramér-Rao Lower Bound** (CRLB): No matter how clever your estimator, there is a hard floor on how precisely you can estimate $\theta$. For any unbiased estimator $\hat{\theta}$:
 
     $$\text{Var}(\hat{\theta}) \geq \frac{1}{n\mathcal{I}(\theta)}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Fisher information is how sharply the log-likelihood peaks at the true θ. Imagine
+        focusing a camera: if the lens snaps into focus very sharply at one spot, you have
+        high Fisher information — the data pinpoints θ precisely. If the focus is gradual
+        and blurry across many settings, you have low Fisher information — many θ values
+        look about equally likely given the data. The Cramér-Rao bound says: the sharper
+        the focus (higher Fisher information), the more precisely you can estimate, and the
+        bound scales with n because more photos (data points) always sharpen the focus. No
+        algorithm can be more precise than 1/(n·I(θ)) — that's the universe's hard cap on
+        estimation precision for that data distribution. Estimators that hit the cap exactly
+        (like the sample mean for a Gaussian) are called efficient: they waste no information.
 
     An estimator that hits this floor exactly is called **efficient** — it extracts the maximum possible information from the data.
 

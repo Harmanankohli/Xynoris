@@ -27,7 +27,6 @@ We want to maximize the expected return under policy $\pi_\theta$:
 
 $$J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\left[\sum_{t=0}^{T} \gamma^t R_t\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\tau = (s_0, a_0, r_0, s_1, a_1, r_1, \ldots)$ is a trajectory.
 
@@ -35,7 +34,6 @@ The **policy gradient theorem** gives us:
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\left[\sum_{t=0}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \, G_t\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $G_t = \sum_{k=t}^{T} \gamma^{k-t} R_k$ is the return from time $t$.
 
@@ -47,7 +45,6 @@ The derivation relies on a calculus identity:
 
 $$\nabla_\theta \pi_\theta(a \mid s) = \pi_\theta(a \mid s) \nabla_\theta \log \pi_\theta(a \mid s)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This is just the chain rule: $\nabla \log f = \frac{\nabla f}{f}$, rearranged.
 
@@ -57,19 +54,16 @@ Starting from $\nabla_\theta J(\theta) = \nabla_\theta \mathbb{E}_{\pi_\theta}[G
 
 $$\nabla_\theta J(\theta) = \nabla_\theta \sum_\tau P(\tau \mid \theta) G(\tau) = \sum_\tau \nabla_\theta P(\tau \mid \theta) G(\tau)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Applying the log-derivative trick converts the gradient of the probability into a form estimable from samples:
 
 $$= \sum_\tau P(\tau \mid \theta) \nabla_\theta \log P(\tau \mid \theta) G(\tau) = \mathbb{E}_{\tau \sim \pi_\theta}[\nabla_\theta \log P(\tau \mid \theta) G(\tau)]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Since $P(\tau \mid \theta) = \prod_t P(s_{t+1} \mid s_t, a_t) \pi_\theta(a_t \mid s_t)$, the transition probabilities don't depend on $\theta$, so:
 
 $$\nabla_\theta \log P(\tau \mid \theta) = \sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A trajectory **τ** is just a story of states, actions, and rewards, and its likelihood factors cleanly. Its probability **P(τ|θ)** is the product of the policy's action chances and the environment's transition chances. Taking the log turns that product into a sum: **log P(τ|θ) = Σ log π_θ(aₜ|sₜ) + Σ log P(sₜ₊₁|sₜ, aₜ)**. The environment transitions **P(s'|s,a)** don't depend on **θ** — the maze doesn't care about the robot's brain — so when you differentiate only the policy terms survive: **∇_θ log P(τ|θ) = Σ ∇_θ log π_θ(aₜ|sₜ)**. That's the whole reason the policy gradient needs only your own action probabilities, never the world's dynamics.
@@ -108,7 +102,6 @@ REINFORCE works but converges slowly because of high variance. The return $G_t$ 
 
 $$\nabla_\theta J(\theta) = \mathbb{E}\left[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t) \, (G_t - b(s_t))\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Why no bias?** The extra term $\mathbb{E}[\nabla_\theta \log \pi_\theta(a_t \mid s_t) \, b(s_t)] = 0$ because $\sum_a \nabla_\theta \pi_\theta(a \mid s_t) \, b(s_t) = b(s_t) \nabla_\theta \sum_a \pi_\theta(a \mid s_t) = b(s_t) \nabla_\theta 1 = 0$.
 
@@ -116,7 +109,6 @@ The best baseline is $b(s_t) = V^{\pi}(s_t)$ — the state value function. This 
 
 $$A^{\pi}(s_t, a_t) = G_t - V^{\pi}(s_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The advantage measures "how much better was this action than average for this state?" Low variance because $V^{\pi}(s_t)$ is a good predictor of the expected return.
 
@@ -152,7 +144,6 @@ GAE balances bias and variance by combining multi-step advantage estimates:
 
 $$\hat{A}_t^{\text{GAE}(\gamma, \lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ and $\lambda \in [0, 1]$.
 
@@ -170,7 +161,6 @@ PPO is the most widely used policy gradient algorithm. It solves the core instab
 
 $$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\left(r_t(\theta) \hat{A}_t, \; \text{clip}(r_t(\theta), 1 - \epsilon, 1 + \epsilon) \hat{A}_t\right)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where:
 - $r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}$ is the probability ratio
@@ -199,7 +189,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$L^{\text{KL}}(\theta) = \mathbb{E}_t\left[r_t(\theta) \hat{A}_t - \beta \, D_{\text{KL}}(\pi_{\theta_{\text{old}}} \| \pi_\theta)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 PPO uses clipping instead because it's simpler and doesn't require tuning $\beta$.
 

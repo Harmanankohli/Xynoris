@@ -103,7 +103,6 @@ Both tower outputs are L2-normalized before dot product:
 
 $$\text{sim}(u, v) = \frac{u}{\|u\|_2} \cdot \frac{v}{\|v\|_2} = \cos(\theta_{u,v})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This constrains all embeddings to the unit hypersphere, making dot product equivalent to cosine similarity. Benefits:
 - Bounded score range $[-1, 1]$ stabilizes training.
@@ -121,7 +120,6 @@ The standard training objective treats retrieval as a multi-class classification
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(u, v^+) / \tau)}{\exp(\text{sim}(u, v^+) / \tau) + \sum_{j=1}^{K} \exp(\text{sim}(u, v_j^-) / \tau)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $v^+$ is the positive item, $v_j^-$ are negatives, and $\tau$ is a temperature parameter.
 
@@ -234,7 +232,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\mathcal{L} = \frac{1}{2\sigma_1^2} \mathcal{L}_{click} + \frac{1}{2\sigma_2^2} \mathcal{L}_{purchase} + \frac{1}{2\sigma_3^2} \mathcal{L}_{watch} + \log \sigma_1 + \log \sigma_2 + \log \sigma_3$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The learnable $\sigma_i$ parameters automatically balance the task losses.
 

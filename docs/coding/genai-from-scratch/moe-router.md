@@ -52,13 +52,11 @@ For each token $x$, compute a gate score via softmax over experts:
 
 $$g(x) = \text{softmax}(W_g x) \in \mathbb{R}^N$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Select the top-$k$ experts and renormalize their gates:
 
 $$\text{output} = \sum_{i \in \text{top-k}} \hat{g}_i(x) \cdot E_i(x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Each expert computes its own output; the final result is a gated weighted sum of the top-k expert outputs.
 
@@ -71,7 +69,6 @@ Encourages uniform expert utilization. For $N$ experts and $B$ tokens:
 
 $$\mathcal{L}_{\text{balance}} = N \cdot \sum_{i=1}^N f_i \cdot P_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $f_i$ is the fraction of tokens assigned to expert $i$ and $P_i$ is the mean gate probability for expert $i$.
 
@@ -84,7 +81,6 @@ Limits how many tokens each expert can process. With capacity factor $C$:
 
 $$\text{max tokens per expert} = \lceil C \cdot \frac{B \cdot k}{N} \rceil$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Tokens that exceed capacity are "dropped" — passed through a residual connection instead.
 

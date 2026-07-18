@@ -29,13 +29,20 @@ Mask R-CNN optimizes three losses jointly:
 
 $$\mathcal{L} = \mathcal{L}_{\text{RPN}} + \mathcal{L}_{\text{cls}} + \mathcal{L}_{\text{box}} + \mathcal{L}_{\text{mask}}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $\mathcal{L}_{\text{mask}}$ is the average binary cross-entropy loss over pixels in each region proposal for the correct class:
 
 $$\mathcal{L}_{\text{mask}} = -\frac{1}{N_{\text{pos}}} \sum_{i} \sum_{j} \left[ y_{ij} \log \hat{y}_{ij} + (1 - y_{ij}) \log(1 - \hat{y}_{ij}) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Mask R-CNN plays four games at once: (1) the RPN spots candidate bounding boxes; (2) the
+    classifier says what object is in each box; (3) the box head tightens the box around the
+    object; (4) the mask head draws a pixel-outline of the object inside its box. The total loss
+    is the sum of scores from all four games — the model must simultaneously get good at
+    proposing, classifying, localizing, and outlining. The mask loss zeroes in on the outlining:
+    for each candidate box that contains a real object, it compares the predicted per-pixel
+    foreground/background probability against the true mask, pixel by pixel, using binary
+    cross-entropy. Only the mask head for the ground-truth class receives gradient — so the
+    network learns a separate mask per class without them interfering with each other.
 
 Read this as: for each positive region proposal (one containing an object), compute pixel-wise binary cross-entropy between the predicted mask and the ground truth mask. The loss is averaged over all positive proposals. Only the $k$-th mask head — corresponding to the ground-truth class — receives gradient. Other mask heads produce no gradient, forcing specialization.
 

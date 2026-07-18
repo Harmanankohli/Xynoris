@@ -34,7 +34,14 @@ The alternative: **features** are directions in activation space, not individual
 
 $$f = \mathbf{w}^\top \mathbf{h}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A feature f = w^T h is just a dot product: take the activation vector h (one number per neuron),
+    pick a direction w in that space, and the dot product tells you how strongly the feature is
+    present. Think of h as a point in a room, and w as a flashlight beam direction — f is the
+    length of the shadow cast in that direction. A single neuron only asks "is neuron #42 active?"
+    (one coordinate). A feature direction asks "is the activation cloud pointing northeast?" —
+    a much richer question. This lets one neuron participate in many features, and one feature
+    span many neurons, explaining polysemanticity.
 
 where $\mathbf{h}$ is the activation vector and $\mathbf{w}$ is the feature direction. Features can be more interpretable than neurons because the network encodes them as meaningful directions even when individual neurons are polysemantic.
 
@@ -85,13 +92,19 @@ Sparse autoencoders (SAEs) decompose model activations into interpretable featur
 
 $$\text{SAE}: \mathbf{h} \rightarrow \text{Decoder}(\text{Encoder}(\mathbf{h})) \approx \mathbf{h}$$
 
-<!-- eli5-skip: notation restatement -->
-
 The encoder maps to a much higher-dimensional space (overcomplete), but with a sparsity penalty:
 
 $$\mathcal{L} = \|\mathbf{h} - W_d(W_e\mathbf{h} + b_e)\|^2 + \lambda \|W_e\mathbf{h} + b_e\|_1$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A sparse autoencoder tries to reconstruct the activation h from a small set of "feature lights"
+    that are mostly off. The encoder W_e maps h to a much larger space (overcomplete), producing a
+    latent code z = W_e·h + b_e. The decoder W_d maps z back to approximately h. The first loss
+    term ‖h - W_d·z‖² penalizes reconstruction error — we want to faithfully recover h. The
+    second term λ·‖z‖₁ is the L1 sparsity penalty — it pushes most entries of z toward zero,
+    so only a few features "light up" per input. Each lit-up dimension becomes an interpretable
+    feature: researchers can look at what inputs activate that dimension and label it (e.g.,
+    "code with bugs" or "legal language").
 
 Each dimension of the SAE's latent space corresponds to a potential feature direction. By examining what activates each SAE dimension, researchers can identify interpretable features like "code containing bugs," "legal language," "mentions of specific topics," etc.
 
@@ -109,7 +122,15 @@ A **circuit** is a subgraph of the model's computation that implements a specifi
 
 $$\text{Effect}(l, p) = \text{Score}(\text{patch}(l, p)) - \text{Score}(\text{corrupted})$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Activation patching answers: "which neurons/positions caused this behavior?" Run the model
+    on a clean input where the behavior works, and a corrupted input where it breaks. Then
+    transplant one activation (at layer l, token position p) from the clean run into the corrupted
+    run — if the behavior comes back, that activation was causally responsible. Effect(l,p) quantifies
+    it: the score on the patched run minus the score on the fully corrupted run. A big positive
+    Effect means that location matters; near zero means it's irrelevant. Sweeping over all (l,p)
+    pairs produces a heatmap of "where the information lives" — the circuits researchers use to
+    explain model behavior.
 
 where $\text{patch}(l, p)$ means replacing layer $l$, position $p$ activations from the clean run.
 
@@ -162,7 +183,6 @@ A feature direction in the residual stream can be detected by projecting activat
 
 $$f = \mathbf{w}^\top \mathbf{h}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Features correspond to interpretable concepts that activate along specific directions.
 
@@ -175,7 +195,6 @@ Sparse autoencoders learn a sparse decomposition of the residual stream into int
 
 $$\mathcal{L} = \|\mathbf{h} - W_d \cdot \text{ReLU}(W_e\mathbf{h} + b_e)\|^2 + \lambda \|\text{ReLU}(W_e\mathbf{h} + b_e)\|_1$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The reconstruction and sparsity terms balance fidelity against interpretability.
 
@@ -188,7 +207,6 @@ Activation patching measures a component's causal contribution by replacing its 
 
 $$\text{Effect}(l, p) = \text{Score}(\text{corrupted with patch at } l, p) - \text{Score}(\text{fully corrupted})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Patching reveals which layers and positions are causally responsible for the model's outputs.
 
@@ -201,7 +219,6 @@ The final logit can be decomposed into additive contributions from each attentio
 
 $$\text{logit}_{\text{final}} = \mathbf{W}_{\text{out}} \cdot \left(\sum_{l} \sum_{h} \text{head}_{l,h}(\mathbf{x})\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Decomposing the final logit into contributions from each attention head and MLP layer reveals which components are responsible for each prediction.
 

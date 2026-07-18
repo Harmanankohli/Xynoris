@@ -158,7 +158,6 @@ New items have no engagement signals but may have rich metadata:
 
 $$\hat{r}_{new} = \frac{\sum_{j \in \text{KNN}} \text{sim}(new, j) \cdot r_j}{\sum_{j \in \text{KNN}} \text{sim}(new, j)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This weighted average borrows engagement signals from the most similar known items.
 

@@ -40,8 +40,6 @@ $N$ is typically 5–20; $K$ is 1–5. A 5-way 1-shot episode means 5 classes, 1
 
 $$p_c = \frac{1}{|S_c|} \sum_{(x_i, y_i) \in S_c} f_\phi(x_i)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Read this as: the prototype for class $c$ is the average embedding of all support examples belonging to that class. Each class's cluster center in embedding space.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -51,7 +49,15 @@ Classify a query point $x_q$ by softmax over distances to prototypes:
 
 $$p(y = c \mid x_q) = \frac{\exp(-d(f_\phi(x_q), p_c))}{\sum_{c'} \exp(-d(f_\phi(x_q), p_{c'}))}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    After computing the class prototypes (average positions in embedding space), classifying
+    a new query image is nearest-neighbor lookup with probability scores. Measure the distance
+    from the query to each class centroid. The softmax converts distances to probabilities:
+    closer class centroids get higher probability, farther ones get lower. The negative sign
+    on the distance flips "closer = smaller number" into "closer = bigger exponent = higher
+    probability." If the query is twice as far from class B as class A, class A wins by a
+    lot. This is differentiable, so the embedding function f_φ gets gradient signals during
+    training that push same-class embeddings closer together and different-class ones apart.
 
 Distance $d$ is typically squared Euclidean. The model learns the embedding such that query points are close to their correct prototype and far from others.
 
@@ -65,15 +71,21 @@ Distance $d$ is typically squared Euclidean. The model learns the embedding such
 
 $$\theta_i' = \theta - \alpha \nabla_\theta \mathcal{L}_{\mathcal{T}_i}(f_\theta)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Read this as: start from the shared initialization $\theta$, take one gradient step toward solving task $\mathcal{T}_i$, and call the resulting parameters $\theta_i'$. The learning rate $\alpha$ is typically small.
 
 **Outer loop** (meta-optimization): update the initialization to minimize the loss *after* adaptation:
 
 $$\theta \leftarrow \theta - \beta \nabla_\theta \sum_{\mathcal{T}_i} \mathcal{L}_{\mathcal{T}_i}(f_{\theta_i'})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    MAML's trick is learning a starting point so good that a single step in any direction
+    lands you on solid ground. The inner loop says: "for each new task, take one step from
+    the shared weights θ using that task's gradient." The outer loop says: "after all tasks
+    have done their inner step, check how well the adapted weights performed on fresh examples
+    from each task — and update θ to make that after-one-step performance better." The
+    gradient flows through the inner step (a gradient through a gradient), so θ is nudged
+    toward a position where one step in any task direction quickly reaches good performance.
+    It's like training to be a fast learner, not just a good performer on today's tasks.
 
 Read this as: after adapting to each task, compute the loss on fresh query examples from that task using the adapted parameters. Then backpropagate through the entire inner-loop gradient step to update the initialization. This is a gradient through a gradient — a second-order derivative.
 

@@ -28,15 +28,21 @@ NeRF represents a scene as a continuous function $F_\theta$ mapping a 5D coordin
 
 $$F_\theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $\mathbf{x} = (x, y, z)$ is the 3D position and $\mathbf{d} = (\theta, \phi)$ is the viewing direction.
 
 For a ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$, the expected color is computed via volumetric rendering:
 
 $$C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \cdot \sigma(\mathbf{r}(t)) \cdot \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    NeRF is a neural network that remembers a 3D scene. Give it any 3D point (x,y,z) and
+    any viewing direction, and it tells you the color and "fogginess" (density σ) at that
+    spot. To render an image, you shoot one ray per pixel into the scene. Along each ray,
+    you sample many points, ask the network "what color and density here?", then blend them.
+    The transmittance T(t) is how much light has made it through without being absorbed so
+    far — dense objects block the view of things behind them. The integral sums up all the
+    colored light contributions along the ray, weighted by density and transmittance. The
+    whole network is trained purely from 2D photos taken from many angles — no 3D supervision.
 
 where $T(t) = \exp\left(-\int_{t_n}^{t} \sigma(\mathbf{r}(s)) \, ds\right)$ is the accumulated transmittance along the ray.
 
@@ -61,15 +67,21 @@ Read this as: march along the ray from the near plane $t_n$ to the far plane $t_
 
 $$G(\mathbf{x}) = e^{-\frac{1}{2}(\mathbf{x} - \mu)^T \Sigma^{-1} (\mathbf{x} - \mu)}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Each Gaussian also has an opacity $\alpha$ and spherical harmonic coefficients for view-dependent color.
 
 The covariance matrix is decomposed for optimization as:
 
 $$\Sigma = R S S^T R^T$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of a neural network at every point, 3D Gaussian Splatting represents the scene as
+    millions of tiny 3D blobs (Gaussians). Each blob has a center position μ, a shape given by
+    Σ (a covariance matrix that defines whether the blob is a flat disc, a long thin tube, or
+    a sphere), an opacity α, and a color that can vary with viewing direction. The covariance
+    is split into rotation R (which direction the blob is oriented) and scale S (how wide in
+    each direction) — this ensures it stays a valid covariance matrix during gradient descent.
+    Rendering is just projecting these blobs to 2D and alpha-blending them from front to back
+    — no ray marching, so it's 100-1000x faster than NeRF at inference.
 
 where $R$ is a rotation matrix (parameterized as a quaternion) and $S$ is a diagonal scaling matrix.
 
@@ -100,7 +112,15 @@ Key innovations:
 
 $$C = \sum_{i=1}^{N} \mathbf{c}_i \alpha_i T_i, \quad T_i = \prod_{j=1}^{i-1} (1 - \alpha_j)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Rendering the color of a pixel from 3D Gaussians works like stacking transparent slides
+    on a projector. Sort the blobs from front to back. The first blob contributes its color
+    multiplied by its opacity α_1 — if it's nearly opaque, it covers most of the pixel. T_i
+    is "how much light has passed through all previous blobs without being stopped" — it's the
+    product of (1−α_j) for all blobs closer to the camera. So blob i contributes c_i · α_i ·
+    (fraction of light still available). Sum these contributions: dense opaque blobs dominate;
+    semi-transparent ones layer through. This is the same alpha-compositing formula used in
+    Photoshop, applied in 3D.
 
 ### NeRF vs. Gaussian Splatting
 

@@ -27,11 +27,9 @@ The output height and width depend on input dimensions $H, W$, kernel size $k$, 
 
 $$H' = \left\lfloor \frac{H + 2p - k}{s} \right\rfloor + 1$$
 
-<!-- eli5-skip: explained in prose above -->
 
 $$W' = \left\lfloor \frac{W + 2p - k}{s} \right\rfloor + 1$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: start with the input, add padding on both sides, subtract the kernel's footprint (it takes up $k$ positions), divide by stride (how many positions you skip), add 1 for the starting position.
 
@@ -53,7 +51,6 @@ Dilated convolutions introduce a dilation rate $d$, which creates gaps between k
 
 $$(I * _d K)[x, y] = \sum_{i=-a}^{a} \sum_{j=-b}^{b} K[i, j] \cdot I[x + d \cdot i, y + d \cdot j]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $a = \lfloor k_h / 2 \rfloor$, $b = \lfloor k_w / 2 \rfloor$.
 
@@ -63,7 +60,6 @@ The effective kernel size becomes:
 
 $$k_{\text{eff}} = d \cdot (k - 1) + 1$$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -83,13 +79,11 @@ A standard convolution mixes spatial and channel information simultaneously. Dep
 
 $$\text{Depthwise}(X)_{c, i, j} = \sum_{m, n} K_c[m, n] \cdot X[c, i + m, j + n]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Step 2 — Pointwise:** Mix channels with a 1×1 convolution:
 
 $$\text{Pointwise}(X)_{c', i, j} = \sum_{c} P_{c', c} \cdot X[c, i, j]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: first, each channel is filtered independently (depthwise). Then, a 1×1 convolution projects across channels (pointwise).
 

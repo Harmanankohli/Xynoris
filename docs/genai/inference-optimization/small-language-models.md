@@ -57,7 +57,6 @@ The cost gap between small and large models comes from three compounding factors
 
 $$\frac{\text{Cost}_{\text{70B}}}{\text{Cost}_{\text{7B}}} \approx \frac{P_{70} \cdot f_{70}(B)}{P_7 \cdot f_7(B)} \approx 10\text{–}30\times$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The cost ratio depends on batch size $B$, hardware tier, and utilization. At low batch sizes (latency-sensitive serving), the ratio approaches 30×. At high batch sizes (throughput-optimized), it's closer to 10×. The function $f(B)$ captures how each model's throughput scales with batching — larger models see diminishing returns at lower batch sizes because they saturate GPU compute sooner.
 
@@ -121,13 +120,19 @@ A worked numeric example for a 3B parameter model at 4-bit on a phone with 8 GB 
 
 $$\text{Weight memory} = P \times \frac{B}{8} \text{ bytes}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Weights alone: $3 \times 10^9 \times 0.5 = 1.5$ GB. Add ~10% overhead for embedding tables and norm parameters: ~1.65 GB.
 
 $$\text{KV cache} = 2 \times L \times H \times N_{\text{kv}} \times D_h \times \frac{B}{8} \times S$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Weight memory = P params × B bits per param ÷ 8 bits per byte. At 4-bit (B=4), a 3B-param
+    model takes 3×10⁹ × 0.5 = 1.5 GB — small enough for a phone. The KV cache adds memory for
+    storing past tokens: 2 (K and V) × L layers × N_kv KV heads × D_h head dim × (B/8) bytes
+    × S sequence length, multiplied by batch size. For a typical SLM, that's ~67 MB per request
+    × 4 requests ≈ 268 MB. Total memory is weights + KV cache + ~500 MB runtime overhead.
+    On a modern phone with 8 GB RAM, there's comfortable headroom for a 3B model at 4-bit.
+
+
 
 For a typical 3B model (32 layers, 32 heads, 4 KV heads, head dim 128, 4-bit, 4096 context):
 

@@ -53,13 +53,11 @@ For a Bradley-Terry preference model, the optimal reward is:
 
 $$r^*(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 DPO plugs this into the preference likelihood and optimizes the policy directly:
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}\left[\log \sigma\left(\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $y_w$ is the preferred (chosen) response and $y_l$ is the rejected response.
 
@@ -72,7 +70,6 @@ GRPO samples $G$ responses per prompt, scores each with a reward, and computes a
 
 $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, ..., r_G\})}{\text{std}(\{r_1, ..., r_G\})}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Then applies a clipped policy gradient (like PPO but with group-normalized advantages).
 
@@ -529,7 +526,8 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
 
     $$\beta \left(\log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)$$
 
-    <!-- eli5-skip: notation restatement of DPO log-ratio; covered by ELI5 in earlier section -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        This margin measures "how much more does the trained policy prefer the winner over the loser, compared to the reference model?" Each log(π_θ/π_ref) is the implicit reward shift: positive means the policy moved this response up relative to the baseline, negative means it moved it down. Subtracting the loser's shift from the winner's shift gives the margin. β scales the whole thing — larger β keeps the trained model closer to the reference. When this margin is large and positive, the binary cross-entropy loss is near zero (model already prefers the right response). When the margin is negative (model prefers the loser), the loss is high, and gradients push the winner's log-ratio up and the loser's down.
 
     This is positive when the policy prefers the chosen response more than the reference does (relative to rejected). `logsigmoid` is numerically stable — it avoids computing `log(sigmoid(x))` which underflows for large negative x.
 
@@ -585,7 +583,8 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
 
     $$\hat{A}_i = \frac{r_i - \mu_G}{\sigma_G}$$
 
-    <!-- eli5-skip: notation restatement of GRPO advantage; covered by ELI5 in earlier section -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        GRPO generates G responses to the same prompt and scores them all. Then it normalizes: subtract the group mean and divide by the group standard deviation. This turns raw reward numbers (which vary in scale across prompts) into zero-mean, unit-variance advantages. A response that scored 0.9 when the group averaged 0.5 gets a positive advantage — "better than average for this prompt." One below average gets a negative advantage. Normalization prevents prompts with naturally high or low reward scales from dominating gradient updates — every prompt contributes equally — and eliminates the need for a learned critic or value function baseline.
 
     This makes advantages zero-mean and unit-variance within each group, which stabilizes training without a learned baseline.
 
@@ -617,7 +616,8 @@ Then applies a clipped policy gradient (like PPO but with group-normalized advan
 
     $$L = \min\left(\rho \hat{A}, \text{clip}(\rho, 1-\epsilon, 1+\epsilon) \hat{A}\right)$$
 
-    <!-- eli5-skip: notation restatement of PPO clipped surrogate; explained in following prose -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The clipped objective stops the policy from changing too much in one update. ρ = π_θ/π_old is how much more (or less) likely the current policy is to generate this token compared to the old policy. If ρ strays too far from 1, the policy changed a lot and the gradient estimate is unreliable. clip(ρ, 1−ε, 1+ε) caps ρ in the range 0.8 to 1.2 (with ε=0.2). Taking the min of the raw and clipped objectives means: when the clip would reduce the gradient, use the smaller clipped value. This conservative update prevents the policy from collapsing or becoming overconfident after a single lucky batch of high-reward responses.
 
     where $\rho = \pi_\theta / \pi_{\text{old}}$ is the importance sampling ratio. The clip prevents the policy from changing too much in one update.
 

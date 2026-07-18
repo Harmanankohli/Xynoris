@@ -57,7 +57,6 @@ The pipeline:
 
 $$P(\mathbf{y} | \mathbf{x}) = \frac{1}{Z(\mathbf{x})} \exp\left(\sum_{t=1}^{T} \sum_k \lambda_k f_k(y_{t-1}, y_t, \mathbf{x}, t)\right)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $f_k$: feature functions (e.g., "current word is capitalized AND label is B-PER")
 - $\lambda_k$: learned weights
@@ -80,7 +79,6 @@ The emission score for token $t$ with label $y_t$:
 
 $$E_{t, y_t} = W \cdot h_t + b_{y_t}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is that before checking whether tags flow sensibly, the network first guesses each word's label on its own. Picture a security guard scanning a line of people and calling out what each looks like — "person," "location," "organization." That call-out is the **emission score** **E_{t, y_t}**. It comes from taking the word's description vector **h_t** (what the neural network learned about that word) and multiplying it by a weight matrix **W**, then adding a label-specific bias **b_{y_t}**. A high emission score means the network believes this word genuinely matches that label. The CRF layer won't trust these calls blindly, though — it also checks whether the resulting sequence of calls makes sense together.
@@ -89,7 +87,6 @@ The CRF score for the entire sequence:
 
 $$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} \left( E_{t, y_t} + A_{y_{t-1}, y_t} \right)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $A_{y_{t-1}, y_t}$ is the transition score from label $y_{t-1}$ to $y_t$ (learned matrix).
 
@@ -97,7 +94,6 @@ where $A_{y_{t-1}, y_t}$ is the transition score from label $y_{t-1}$ to $y_t$ (
 
 $$\mathcal{L} = -\log P(\mathbf{y} | \mathbf{x}) = -\text{score}(\mathbf{x}, \mathbf{y}) + \log \sum_{\mathbf{y}'} \exp(\text{score}(\mathbf{x}, \mathbf{y}'))$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that a good label sequence earns points both for each individual tag and for the hand-offs between tags. Picture a relay race where each runner scores on how well they run (**emission score** **E_{t, y_t}**) and on how smoothly they pass the baton (**transition score** **A_{y_{t-1}, y_t}**); the total **score** adds both across the team. Training's **loss** **L** then pushes the correct chain to outscore every wrong chain — "the real team should beat every possible lineup." The second term in the loss is a normalizer that tallies up all the alternative lineups so the probabilities stay balanced.
@@ -114,7 +110,6 @@ Fine-tune a pre-trained model (BERT, RoBERTa) with a token classification head:
 
 $$P(y_t | \mathbf{x}) = \text{softmax}(W \cdot h_t^{\text{BERT}} + b)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is to let a model that understands the whole sentence do the tagging, then convert its opinion into a probability per label. Think of BERT as a reading-comprehension expert: it reads the entire sentence and produces a rich description of each word, that's **h_t^{BERT}**. To pick a label, you multiply that description by a weight matrix **W**, add a bias **b**, and run **softmax** to turn the raw scores into probabilities summing to 1. So when "Apple" appears in "Apple released a phone" and gets a high ORG probability, the model is saying "I'm confident this is an organization." The power comes from BERT's sense of context — the same word in another sentence can land on a totally different label.
@@ -132,7 +127,6 @@ This score combines how well each token matches its predicted label (emissions) 
 
 $$\text{score}(\mathbf{x}, \mathbf{y}) = \sum_{t=1}^{T} E_{t, y_t} + \sum_{t=1}^{T} A_{y_{t-1}, y_t}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to score a whole label sequence by summing two independent signals at every position. **E_{t, y_t}** is the emission score at time step **t**: it measures how well the BiLSTM's hidden state for token **t** matches label **y_t** — high when the neural network is confident token **t** is a person name, for example. **A_{y_{t-1}, y_t}** is the transition score: a learned number in a **|labels| × |labels|** matrix that captures how likely it is to go from label **y_{t-1}** to label **y_t** — **A[B-PER][I-PER]** is high (valid continuation) while **A[B-LOC][I-PER]** is low (illegal jump). Summing both over all **T** positions gives the total **score(x, y)** for the sequence. The CRF training then pushes the true label sequence to have the highest score of all possible label sequences — teaching the model both how to read individual words and how to chain labels legally.
@@ -147,7 +141,6 @@ This is the log-probability of the true label sequence, computed as the score of
 
 $$\log P(\mathbf{y} | \mathbf{x}) = \text{score}(\mathbf{x}, \mathbf{y}) - \log \sum_{\mathbf{y}'} \exp(\text{score}(\mathbf{x}, \mathbf{y}'))$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Maximizing this objective during training pushes up the score of correct label sequences while suppressing all alternative sequences.
 
@@ -157,7 +150,12 @@ Viterbi decoding finds the single highest-scoring label sequence, using dynamic 
 
 $$\mathbf{y}^* = \arg\max_{\mathbf{y}} \text{score}(\mathbf{x}, \mathbf{y})$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    At inference you want the single label sequence y that scores highest. But there are L^T possible
+    sequences (L labels, T positions) — exponentially many. Viterbi solves this with dynamic
+    programming: at each position, keep only the best path to each label so far, discarding all
+    worse paths. This reduces the search from exponential to O(T·L²) — manageable even for long
+    sentences. The result is the globally optimal label sequence, not just local greedy choices.
 
 Solved with dynamic programming in $O(T \cdot L^2)$ where $T$ is sequence length and $L$ is the number of labels — the algorithm efficiently prunes low-probability paths while constructing the optimal sequence.
 
@@ -167,19 +165,22 @@ Precision measures what fraction of predicted entities are correct, while recall
 
 $$\text{Precision} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{predicted entities}|}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 Recall measures the fraction of gold entities that the model found.
 
 $$\text{Recall} = \frac{|\text{predicted entities} \cap \text{gold entities}|}{|\text{gold entities}|}$$
-
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The F1 score is the harmonic mean of precision and recall.
 
 $$F_1 = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Precision asks: of all entities the model predicted, what fraction were actually correct? If the
+    model predicted 10 entities and 8 were right, precision = 0.8. Recall asks: of all the correct
+    entities that existed, what fraction did the model find? If there were 12 gold entities and the
+    model found 8, recall = 8/12 ≈ 0.67. F1 is their harmonic mean — harmonic so that a model
+    which predicts everything gets penalized for low precision, and a model that predicts nothing
+    gets penalized for zero recall. For NER, "correct" requires an exact match on both span
+    boundaries AND entity type — "Barack Obama" tagged as PER must match exactly, not partially.
 
 An entity is correct only if both the span boundaries and the entity type match exactly — token-level accuracy is misleading because it gives partial credit for partially correct spans.
 

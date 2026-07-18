@@ -175,7 +175,6 @@ Domains like design, writing, or physical tasks lack most of these properties, w
 
 $$P(	ext{success by step } k) = 1 - (1 - p)^k$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $p$ is the per-iteration success probability (depends on test feedback quality).
 
@@ -186,7 +185,6 @@ where $p$ is the per-iteration success probability (depends on test feedback qua
 
 $$	ext{Cost} = \sum_{i=1}^{N} (c_{	ext{input}} \cdot n_{	ext{input},i} + c_{	ext{output}} \cdot n_{	ext{output},i})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $N$ is the number of LLM calls, and $n_{	ext{input}}, n_{	ext{output}}$ are token counts per call.
 
@@ -194,7 +192,6 @@ where $N$ is the number of LLM calls, and $n_{	ext{input}}, n_{	ext{output}}$ ar
 
 $$	ext{Utilization} = rac{	ext{relevant tokens in context}}{	ext{total tokens in context}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Higher utilization → better decisions per token → fewer iterations needed.
 

@@ -50,7 +50,6 @@ For a batch of $B$ positive pairs $(q_i, d_i)$, compute the similarity matrix $S
 
 $$\mathcal{L} = -\frac{1}{B}\sum_{i=1}^{B} \log \frac{\exp(S_{ii})}{\sum_{j=1}^{B} \exp(S_{ij})}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     InfoNCE trains embeddings so each query sits closest to its own positive document. Picture a classroom where every student (**query** **q_i**) must find their matching backpack (**document** **d_i**) among a row of **B** backpacks; you score each student against every backpack to get the similarity matrix **S_ij**, divided by **τ**. The loss **L** is just a cross-entropy quiz: each student guesses which backpack is theirs, and wrong guesses are punished. The correct pair always sits on the diagonal of **S**. Because all students take the quiz together, every other backpack becomes a free **negative** example — a batch of **B** pairs yields **B²** comparisons for the price of one forward pass.
@@ -566,7 +565,8 @@ The temperature $\tau$ controls how sharp the similarity distribution is:
 
     $$p_j = \frac{\exp(S_{ij}/\tau)}{\sum_k \exp(S_{ik}/\tau)}$$
 
-    <!-- eli5-skip: notation restatement of temperature-softmax equation; covered by ELI5 in earlier section -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Temperature τ divides the similarity scores before softmax. Small τ (like 0.05) amplifies the gaps between scores — the highest-similarity negative dominates the loss while easy negatives barely contribute, forcing the model to learn fine-grained distinctions. Large τ (like 0.5) flattens the distribution — all negatives contribute roughly equally, making training more stable but less discriminative. Most contrastive models (CLIP, SimCSE) use τ around 0.07–0.1, a sweet spot where hard negatives drive learning without making gradients explode. The temperature parameter is often learned or carefully tuned because small changes to it shift the entire training dynamics.
 
     - Small $\tau$: softmax is peaky, loss focuses on the hardest negatives (those with highest similarity)
     - Large $\tau$: softmax is smooth, all negatives contribute more equally

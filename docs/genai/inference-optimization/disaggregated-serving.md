@@ -89,7 +89,14 @@ The KV cache for a single request can be large. For a 70B model with 80 layers, 
 
 $$\text{KV cache size} = 2 \times 80 \times 64 \times 128 \times 4096 \times 2 \text{ bytes (FP16)} \approx 10.7 \text{ GB}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The KV cache stores a key and value vector for every token at every layer and every attention
+    head. The formula multiplies: 2 (key + value) × 80 layers × 64 heads × 128 head dimension
+    × 4096 context length × 2 bytes per FP16 number. Each factor is a different dimension of the
+    cache cube. The result, ~10.7 GB, is what must be transferred from the prefill GPU to the
+    decode GPU after processing each prompt. That's why network bandwidth between nodes is the
+    bottleneck in disaggregated serving — you're shipping a small hard drive's worth of data
+    per request, per prefill.
 
 Strategies to reduce transfer cost:
 
@@ -192,7 +199,6 @@ This is a key cost advantage: you don't need the same GPU type for both phases. 
 
 $$\text{FLOPS}_{\text{prefill}} \approx 2 \times n \times d_{\text{model}}^2 \times L \times 3$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, and the factor of 3 accounts for QKV projections, attention, and FFN.
 
@@ -203,7 +209,6 @@ where $d_{\text{model}}$ is the hidden dimension, $L$ is the number of layers, a
 
 $$\text{Bytes}_{\text{decode}} = 2 \times \text{params} \times \text{bytes per param}$$
 
-<!-- eli5-skip: notation restatement -->
 
 Every parameter must be read from HBM for each decoded token (no reuse across tokens in the batch dimension — each token's computation reads the full weight matrix).
 
@@ -211,7 +216,6 @@ Every parameter must be read from HBM for each decoded token (no reuse across to
 
 $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text{head}} \times n_{\text{tokens}} \times \text{bytes}}{\text{bandwidth}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The point is that shipping the KV cache between machines takes time proportional to its raw size divided by link speed. Think of moving a library between buildings: the KV cache is the books and the interconnect is the truck. Total cargo is proportional to the number of layers × number of attention heads × head width × number of tokens × bytes per element. Divide that by the truck's speed (bandwidth) and you get the transfer time. A fat pipe (RDMA at 400 Gbps) moves the library far faster than a slow van (TCP at 10 Gbps).
@@ -220,7 +224,6 @@ $$t_{\text{transfer}} = \frac{2 \times L \times n_{\text{heads}} \times d_{\text
 
 $$\text{ITL}_{\text{colocated}} = \text{ITL}_{\text{base}} + \frac{\text{FLOPS}_{\text{prefill}}}{\text{GPU FLOPS}} \times \text{prefill duration}$$
 
-<!-- eli5-skip: notation restatement -->
 
 The second term is the stall time imposed on in-flight decode requests by a concurrent prefill.
 
@@ -228,7 +231,6 @@ The second term is the stall time imposed on in-flight decode requests by a conc
 
 $$\frac{N_{\text{prefill}}}{N_{\text{decode}}} \approx \frac{\text{avg prefill time}}{\text{avg decode time}} \times \frac{\text{prefill throughput}}{\text{decode throughput}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 This balances prefill and decode capacity so neither fleet becomes a bottleneck.
 

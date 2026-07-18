@@ -51,7 +51,6 @@ Evaluating a RAG system is like judging a chef who works with an assistant who p
 
 $$\text{Faithfulness} = \frac{\text{\# supported claims}}{\text{\# total claims}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Faithfulness checks whether every claim in the answer is actually backed by the retrieved notes. Picture a student writing an open-book essay: for each sentence they write, you ask 'is this really in the notes?' If 8 of 10 sentences trace back to the source, the **faithfulness** score is 0.8. The other 2 sentences are made up — that is **hallucination**. An NLI model acts as a strict teacher, checking each claim against the documents one by one, so unsupported statements get caught before they reach the user.

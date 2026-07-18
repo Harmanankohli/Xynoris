@@ -86,7 +86,6 @@ Generate $N$ candidate answers and use a **reward model** (or verifier) to score
 
 $$\hat{y} = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R(x, y_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $R(x, y)$ is the reward function, $x$ is the question, and $y_i$ are the sampled answers.
 
@@ -134,7 +133,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{UCT}(s) = \bar{V}(s) + c \sqrt{\frac{\ln N(\text{parent}(s))}{N(s)}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\bar{V}(s)$ is the average value (verifier score) of node $s$, $N(s)$ is its visit count, and $c$ is an exploration constant.
 

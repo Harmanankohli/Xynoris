@@ -33,7 +33,6 @@ CUPED adjusts the outcome variable using pre-experiment data to reduce variance.
 
 $$\hat{Y}_{\text{CUPED}} = Y - \theta (X - \mathbb{E}[X])$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $X$ is a pre-experiment covariate (e.g., the user's metric from the week before the experiment) and $\theta = \text{Cov}(Y, X) / \text{Var}(X)$.
 
@@ -68,7 +67,6 @@ Instead of computing one overall treatment effect, compute it within strata (sub
 
 $$\hat{\tau}_{\text{strat}} = \sum_s w_s \cdot (\bar{Y}_{s,\text{treat}} - \bar{Y}_{s,\text{control}})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $w_s = n_s / N$ is the stratum weight.
 
@@ -102,7 +100,8 @@ Instead of randomizing at the user level, randomize at the **cluster** level (e.
 
 $$\hat{\tau} = \frac{1}{K} \sum_{c=1}^{K} (\bar{Y}_{c,\text{treat}} - \bar{Y}_{c,\text{control}})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cluster randomization moves the coin flip from individuals to entire groups — a city, a school, a device cohort — so everyone in the same cluster gets the same treatment. The formula is the simplest possible: average the treatment effect across all K clusters. Within each cluster c, compute the difference in average outcomes between the treated group and the control group (Ȳ_{c,treat} - Ȳ_{c,control}), then average those per-cluster gaps over K clusters. The key idea is that by putting everyone in San Francisco into the same treatment arm, you eliminate cross-contamination: a treated user can't "leak" the treatment to a control user because they're in different cities. The price: instead of thousands of independent data points (users), you now have K independent data points (clusters). Fewer independent units means more variance and less statistical power — so cluster randomization only works well when you have many clusters.
 
 where $K$ is the number of clusters.
 
@@ -149,7 +148,6 @@ When you can't randomize (e.g., a city-level policy change), construct a **synth
 
 $$\hat{Y}_{\text{counterfactual}} = \sum_{j \in \text{control}} w_j Y_j$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where weights $w_j$ are chosen to minimize the pre-intervention difference between the treated unit and the synthetic control.
 
@@ -174,7 +172,6 @@ Sequential testing methods provide p-values that are valid at *every* peek, not 
 
 $$P\left(\tau \in \hat{\tau}_t \pm z_{\alpha/2} \sqrt{\frac{2\sigma^2 \log(1/\alpha)}{N_t}} \cdot \frac{1}{\sqrt{t}} \quad \forall t\right) \geq 1 - \alpha$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Sequential probability ratio test (SPRT)**: Compare the likelihood of the data under $H_1$ vs $H_0$. Stop when the likelihood ratio crosses a threshold.
 
@@ -182,7 +179,6 @@ $$P\left(\tau \in \hat{\tau}_t \pm z_{\alpha/2} \sqrt{\frac{2\sigma^2 \log(1/\al
 
 $$\Lambda_t = \int \frac{P(\text{data} \mid \tau)}{P(\text{data} \mid \tau = 0)} d\pi(\tau)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 When $\Lambda_t > 1/\alpha$, stop and reject $H_0$. This controls the type I error rate regardless of when you peek.
 

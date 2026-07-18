@@ -110,7 +110,6 @@ These are fundamentally different computation phases:
 
 $$\text{Arithmetic intensity}_{\text{decode}} = \frac{2BS \cdot d}{B \cdot S \cdot d \cdot 2 \text{ bytes}} \approx \frac{1}{\text{bytes}} \ll \text{GPU peak ratio}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core problem is that decoding one token forces the GPU to reload everything from memory for a tiny bit of math. Picture a chef who must open the entire pantry (GPU high-bandwidth memory) to grab one ingredient, chop it once, then put it all back — and repeat for the next ingredient. That is decode: every generated token re-reads the full KV cache and weights from memory but does only a small matrix-vector multiply. The ratio of useful chopping (floating-point operations) to pantry trips (bytes loaded) is about 1–2, far under the GPU's sweet spot near 150. So decode is memory-bound: the GPU waits on the pantry door, not its knives.
@@ -193,7 +192,6 @@ Orca introduced iteration-level scheduling and proved its impact:
 
 $$\text{Throughput} = \frac{\sum_{i=1}^{B} \text{tokens}_i}{\text{time per iteration}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 With continuous batching, $B$ (batch size) is dynamic and fills available GPU memory.
 
@@ -201,7 +199,6 @@ With continuous batching, $B$ (batch size) is dynamic and fills available GPU me
 
 $$\eta_{\text{static}} = \frac{\text{avg sequence length}}{\text{max sequence length in batch}} \leq 1$$
 
-<!-- eli5-skip: notation restatement -->
 
 With high variance in sequence lengths, $\eta$ can be as low as 0.2-0.3.
 
@@ -209,7 +206,6 @@ With high variance in sequence lengths, $\eta$ can be as low as 0.2-0.3.
 
 $$\text{TTFT} = \frac{P \cdot 2 \cdot \text{params}}{C_{\text{GPU}}} + \text{queueing delay}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $P$ is prompt length in tokens. Chunked prefill reduces the first term by processing $P$ in chunks.
 
@@ -220,7 +216,6 @@ where $P$ is prompt length in tokens. Chunked prefill reduces the first term by 
 
 $$\text{Decode tokens/sec} = \frac{\text{HBM bandwidth}}{\text{bytes loaded per token per layer} \times \text{num layers}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 For a 70B model on A100-80GB:
 - Bytes per token per layer ≈ $2 \times d \times \text{bytes} \approx 16$ KB

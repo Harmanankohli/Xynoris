@@ -29,7 +29,6 @@ Generate $N$ complete solutions from the policy, score each with the PRM, pick t
 
 $$y^* = \arg\max_{y_i \in \{y_1, \ldots, y_N\}} R_{\text{PRM}}(y_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $R_{\text{PRM}}$ is the aggregate score (product, min, or last-step score).
 
@@ -58,7 +57,6 @@ Monte Carlo Tree Search treats the solution space as a tree where each node is a
 
 $$\text{UCT}(n) = Q(n) + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
 
@@ -71,7 +69,6 @@ where $Q(n)$ is the PRM score at node $n$, $N(n)$ is the visit count.
 
 $$Q_{\text{new}}(n) = \max\left(Q_{\text{old}}(n), R_{\text{PRM}}(\text{child})\right)$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Advantage**: Balances exploration vs. exploitation. The tree is built adaptively — more compute goes to promising regions.
 
@@ -120,7 +117,6 @@ Instead of scoring each step independently, a **conditional PRM** learns: *given
 
 $$P(\text{correct} \mid t_1, \ldots, t_i) = \prod_{j=1}^i P(\text{step } j \text{ correct} \mid \text{past steps})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 But conditional PRMs are trained differently: the label for step $i$ is the *eventual outcome* of the full solution, not a human judgment of step $i$'s correctness. This makes training cheaper (outcome-level labels), but the model must learn to credit individual steps implicitly.
 
@@ -181,13 +177,11 @@ The difficulty classifier can be a lightweight model (e.g., a logistic regressio
 
 $$B_{t+1} = \text{top-}k\left(\bigcup_{s \in B_t} \bigcup_{j=1}^m \text{PRM-score}(s \oplus \text{step}_j)\right)$$
 
-<!-- eli5-skip: notation restatement -->
 
 **MCTS UCT with PRM value**:
 
 $$\text{UCT}(n) = \frac{W(n)}{N(n)} + c \cdot \sqrt{\frac{\ln N(\text{parent}(n))}{N(n)}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visit count.
 
@@ -195,7 +189,6 @@ where $W(n)$ is the cumulative PRM score sum at node $n$, and $N(n)$ is the visi
 
 $$\mathcal{L}_{\text{cond}} = -\mathbb{E}_{(s, y)} \left[ y \log V_\theta(s) + (1 - y) \log(1 - V_\theta(s)) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $s$ is a partial solution (state), $y \in \{0, 1\}$ is the eventual outcome, and $V_\theta(s)$ is the predicted value.
 

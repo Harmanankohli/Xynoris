@@ -65,8 +65,6 @@ Run the model on standardized benchmarks and compute objective metrics.
 
 $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions}\}|}$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Code benchmarks:**
 - Generate code from problem descriptions
 - Execute against test cases
@@ -74,7 +72,14 @@ $$\text{Accuracy} = \frac{|\{\text{correct answers}\}|}{|\{\text{total questions
 
 $$\text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Accuracy is simply: out of all questions asked, what fraction did the model answer correctly?
+    Pass@k is trickier — it answers: if you generate k code solutions, what is the probability that
+    at least one passes all tests? Rather than actually running k samples, the formula uses
+    combinatorics: C(n-c, k) / C(n, k) is the probability that ALL k randomly drawn solutions come
+    from the wrong ones. Subtracting from 1 gives the probability that at least one correct solution
+    appears. If you generated n=100 samples and c=30 passed, pass@10 = 1 - C(70,10)/C(100,10) ≈ 97%.
+    More chances (larger k) or more correct samples (larger c) → higher pass@k.
 
 where $n$ is total samples and $c$ is correct samples.
 
@@ -141,7 +146,6 @@ Measuring alignment with safety requirements.
 
 $$\text{Toxicity Rate} = \frac{|\{x \in D : \text{toxic}(f(x)) = 1\}|}{|D|}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Refusal rate:** How often the model refuses to answer. Too high = over-censoring; too low = unsafe.
 
@@ -157,7 +161,6 @@ Testing model stability under perturbations.
 
 $$\text{Consistency} = \frac{1}{\binom{m}{2}} \sum_{i<j} \mathbb{1}[f(p_i) = f(p_j)]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $p_1, \ldots, p_m$ are paraphrases of the same prompt.
 

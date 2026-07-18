@@ -55,11 +55,7 @@ NeRF represents a scene as a continuous 5D function:
 
 $$ F_\Theta: (\mathbf{x}, \mathbf{d}) \to (\mathbf{c}, \sigma) $$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$ \mathbf{x} = (x, y, z) \text{ (a 3D point)}, \quad \mathbf{d} = (\theta, \phi) \text{ (viewing direction on the unit sphere)} $$
-
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -73,17 +69,23 @@ NeRF uses positional encoding of both $\mathbf{x}$ and $\mathbf{d}$ to represent
 
 $$ \gamma(p) = \left( \sin(2^0 \pi p), \cos(2^0 \pi p), \ldots, \sin(2^{L-1} \pi p), \cos(2^{L-1} \pi p) \right) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    NeRF represents a scene as a function F_Θ that takes a 3D position (x, y, z) and a viewing
+    direction (θ, φ — which way you're looking) and outputs a color (r, g, b) and density σ (how
+    opaque the space is at that point). It's like asking: "if I stand here and look that way, what
+    color do I see, and how much does the material block my view?" The positional encoding γ(p)
+    helps the MLP capture fine detail: instead of feeding raw coordinates, it maps each number p to
+    a sequence of sines and cosines at different frequencies (2^0, 2^1, ..., 2^{L-1}). Low
+    frequencies capture coarse structure; high frequencies capture texture and sharp edges. Without
+    it, the MLP would output blurry scenes because MLPs prefer smooth, low-frequency functions.
 
 To render a pixel, cast a ray $\mathbf{r}(t) = \mathbf{o} + t\mathbf{d}$ and compute the expected color via volume rendering:
 
 $$ C(\mathbf{r}) = \int_{t_n}^{t_f} T(t) \, \sigma(\mathbf{r}(t)) \, \mathbf{c}(\mathbf{r}(t), \mathbf{d}) \, dt $$
 
-<!-- eli5-skip: explained in prose above -->
 
 $$ T(t) = \exp\left(-\int_{t_n}^{t} \sigma(\mathbf{r}(s)) \, ds\right) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -106,7 +108,6 @@ DreamFusion introduced SDS to generate 3D from text without any 3D training data
 
 $$ \nabla_\phi \mathcal{L}_{\text{SDS}}(\phi, \mathbf{x} = g(\phi)) = \mathbb{E}_{t, \boldsymbol{\epsilon}} \left[ w(t) \left( \hat{\boldsymbol{\epsilon}}_\theta(\mathbf{z}_t; \mathbf{y}, t) - \boldsymbol{\epsilon} \right) \frac{\partial \mathbf{x}}{\partial \phi} \right] $$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -135,7 +136,15 @@ Instead of optimizing a 3D representation with a 2D critic, generate consistent 
 
 $$ \hat{\mathbf{x}}_t = \text{DM}(\mathbf{x}_t, t, c_{\text{input}}, \text{R}, \text{T}) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Multi-view diffusion conditioning extends standard diffusion conditioning with camera geometry.
+    DM(x_t, t, c_input, R, T) takes the noisy target-view image x_t, the timestep t, the CLIP
+    embedding of the input image c_input (what the object looks like from the reference view), plus
+    the relative rotation R and translation T (how the camera moved between the reference and target
+    view). The model learns to imagine "if the object looks like this from the front, what does it
+    look like from 45° to the right?" — a form of 3D reasoning from pure 2D training data. The
+    rotation and translation are often encoded as Plücker coordinates or as angle-elevation pairs,
+    giving the model a geometric language for camera position.
 
 where $c_{\text{input}}$ is the CLIP embedding of the input image, and $\text{R}, \text{T}$ encode the relative camera rotation and translation.
 

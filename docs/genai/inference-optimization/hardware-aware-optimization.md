@@ -38,7 +38,6 @@ System RAM (CPU):       Effectively unlimited, ~50 GB/s
 
 $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes moved}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 When intensity is low (decode: ~1-2 FLOP/byte), you're on the memory-bound slope. When high (prefill: >100 FLOP/byte), you approach the compute-bound plateau.
 
@@ -310,7 +309,14 @@ At batch_size=1 (decode), arithmetic intensity is ~1-2 FLOP/byte — memory boun
 
 $$\text{Arithmetic Intensity}(B) \approx \frac{2 \times d \times B}{d \times \text{bytes per param}} = \frac{2B}{\text{bytes per param}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Arithmetic intensity is FLOPs done per byte loaded from memory. For a matrix-vector multiply
+    (single token, batch 1), you load each weight once and do 2 FLOPs per weight — so intensity
+    ≈ 2/2 = 1 FLOP/byte in FP16. If you process B tokens in a batch, each weight is reused B
+    times while only being loaded once: intensity ≈ 2B/2 = B FLOP/byte. When B exceeds the GPU's
+    FLOP/byte ratio (~590 for H100), the workload crosses from memory-bound to compute-bound.
+    Below that crossover, adding compute doesn't help — you're waiting on memory bandwidth.
+    Above it, adding memory bandwidth doesn't help — you're waiting on compute.
 
 For FP16 (2 bytes/param): $\text{Intensity} \approx B$
 

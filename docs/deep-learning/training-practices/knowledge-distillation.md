@@ -31,7 +31,6 @@ The student is trained with a combined loss:
 
 $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot D_{\text{KL}}\left(\sigma(z_t/T) \| \sigma(z_s/T)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The student has two teachers: the hard labels and the teacher model. **ℒ_CE(y, ŷ_s)** is normal cross-entropy between the true label **y** and the student's predictions **ŷ_s** — "match the ground truth." **D_KL(σ(z_t/T) ‖ σ(z_s/T))** is the KL divergence between the teacher's softened probabilities and the student's softened probabilities — "match the teacher's thinking." **α** (alpha) balances how much each matters (e.g., α = 0.1 means 10% from labels, 90% from teacher). **T²** compensates for the fact that temperature **T** shrinks the gradients of the softmax — multiplying by **T²** restores the original gradient scale.
@@ -67,7 +66,6 @@ The softmax with temperature:
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_i** is the raw logit (score) for class **i**. **T** (temperature) is a divisor applied before the softmax. When **T = 1**, this is standard softmax — the highest-scoring class dominates. When **T > 1**, all logits are scaled down before exponentiation, which compresses the differences between classes — the winner is still on top but by a smaller margin. At **T = 5**, a model that was 95% confident about one class might spread to 45%/30%/25% — revealing that the second and third classes are actually quite plausible. This "softened" distribution is the dark knowledge the student learns from.
@@ -85,7 +83,6 @@ Instead of matching only the final logits, match intermediate representations:
 
 $$\mathcal{L}_{\text{feat}} = \sum_l \|f_l^{\text{student}}(x) - g_l(f_l^{\text{teacher}}(x))\|^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **f_l^teacher(x)** is the teacher's hidden representation at layer **l** (a vector of activations). **f_l^student(x)** is the student's corresponding hidden representation. Since teacher and student may have different hidden sizes, **g_l** is a learned linear projection that maps the teacher's features into the student's dimension space. **‖ · ‖²** is the squared L2 distance — how far apart the two representations are. Summing over layers **l** forces the student to mimic the teacher not just at the output, but at every intermediate level.
@@ -100,7 +97,6 @@ Transfer the teacher's attention patterns:
 
 $$\mathcal{L}_{\text{attn}} = \sum_l \|A_l^{\text{student}} - A_l^{\text{teacher}}\|^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **A_l^teacher** is the teacher's attention matrix at layer **l** — an n×n matrix where each entry says how much token **i** attends to token **j**. **A_l^student** is the student's attention matrix for the same layer. **‖A_l^student − A_l^teacher‖²** measures how differently the student "pays attention" compared to the teacher. Summing over layers **l** means the student must learn not just what to predict, but also which parts of the input to look at — learning the teacher's reasoning process, not just its answers.
@@ -168,7 +164,6 @@ The standard KD loss combines the hard label cross-entropy with a soft target KL
 
 $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}}(y, \hat{y}_s) + (1 - \alpha) \cdot T^2 \cdot D_{\text{KL}}\left(\sigma(z_t/T) \| \sigma(z_s/T)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Two loss terms blended by **α**. The first — **α · ℒ_CE(y, ŷ_s)** — is standard cross-entropy between the true label **y** and the student's hard prediction **ŷ_s** (α ≈ 0.1). The second — **(1−α) · T² · D_KL(σ(z_t/T) ∥ σ(z_s/T))** — compares the teacher's softened distribution (logits **z_t** divided by temperature **T**, then softmax'd) to the student's softened version (logits **z_s/T** then softmax'd). The **T²** factor re-scales gradients to the correct magnitude — softening by T shrinks gradient magnitudes by T², and multiplying by T² compensates. Higher **T** softens both distributions, revealing which non-correct classes the teacher sees as similar.
@@ -181,7 +176,6 @@ The temperature-scaled softmax flattens or sharpens the probability distribution
 
 $$p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_i** is the raw logit for class **i** (any real number). **T** is temperature: dividing **z_i** by **T** scales the logits before the softmax. At **T = 1**, this is ordinary softmax. At **T > 1** (higher temperature), the logits shrink closer together, so **exp(z_i/T)** values become more equal — the distribution flattens, giving more probability to wrong classes. At **T < 1**, differences are amplified and the distribution sharpens to a near one-hot. In distillation you want high **T** so the student can see the teacher's second-place and third-place beliefs, not just the winner.
@@ -194,7 +188,6 @@ The KL divergence measures how much information is lost when using the student d
 
 $$D_{\text{KL}}(p_t \| p_s) = \sum_i p_t^{(i)} \log \frac{p_t^{(i)}}{p_s^{(i)}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **p_t^(i)** is the teacher's probability for class **i** (soft, temperature-scaled). **p_s^(i)** is the student's probability for class **i**. The ratio **p_t^(i) / p_s^(i)** compares them: if the student disagrees with the teacher on class **i**, this ratio is far from 1. Taking **log** of a ratio far from 1 gives a large penalty; **log(1) = 0** means perfect agreement. Multiplying by **p_t^(i)** weights each class's contribution by how much the teacher actually cares about it — rare teacher classes barely affect the loss. Summing over all classes gives the total "disagreement" cost.
@@ -207,7 +200,6 @@ Feature distillation matches intermediate representations between student and te
 
 $$\mathcal{L}_{\text{feat}} = \sum_l \|g_l(f_l^{\text{student}}(x)) - f_l^{\text{teacher}}(x)\|^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The sum is over matched layer pairs **l** (e.g., layer 2 of student ↔ layer 4 of teacher). **f_l^student(x)** is the student's activation at layer **l** for input **x**. **f_l^teacher(x)** is the teacher's activation at the corresponding layer. **g_l(·)** is a small adaptation network (a linear projection) that maps the student's feature size to the teacher's — since a smaller student typically has narrower activations. The squared norm **‖...‖²** penalizes any mismatch between the adapted student features and the teacher features, forcing the student to build similar internal representations.
@@ -220,7 +212,6 @@ In on-policy sequence-level KD, the student learns from the teacher's sampled ou
 
 $$\mathcal{L}_{\text{seq}} = -\sum_{t=1}^{T} \log p_{\text{student}}(y_t^{\text{teacher}} | y_{<t}^{\text{teacher}}, x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **y^teacher = (y₁^teacher, ..., y_T^teacher)** is a complete sequence sampled from the teacher at inference time. **y_{<t}^teacher** is the teacher-generated prefix up to position **t−1**. The student is then asked to predict **y_t^teacher** (the teacher's next token) given that teacher-generated context and the original input **x**. **−log p_student(y_t^teacher | ...)** is the standard cross-entropy for that one token; summing over all **T** positions gives the full sequence loss. This trains the student to imitate the teacher's full sentences, not just single-token predictions — the "on-policy" part means using the teacher's own generated prefix, not the ground truth.
@@ -385,7 +376,6 @@ for epoch in range(5):
 
     $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$
     
@@ -444,7 +434,6 @@ for epoch in range(5):
 
     $$p_t^{(i)} = \frac{\exp(z_t^{(i)} / T)}{\sum_j \exp(z_t^{(j)} / T)}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Golden retriever: $\frac{\exp(8.2/4)}{\sum} = 0.52$, Lab: $\frac{\exp(5.3/4)}{\sum} = 0.21$, Poodle: $\frac{\exp(4.1/4)}{\sum} = 0.11$
     

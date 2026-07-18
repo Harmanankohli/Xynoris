@@ -47,7 +47,14 @@ The core of modern speaker recognition is a deep neural network that maps variab
 
 $$\mathbf{e} = f_\theta(\mathbf{X}) \in \mathbb{R}^D$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every person's voice has a unique fingerprint — not just accent and pitch, but subtle
+    patterns in how formants are shaped, how transitions between sounds are made. A speaker
+    encoder reads your audio frame by frame, then collapses all those frames into a single
+    D-dimensional vector e — the "voiceprint." Training pushes vectors from the same speaker
+    close together and vectors from different speakers far apart. At inference, you enroll by
+    computing your voiceprint and comparing to a stored reference: if the cosine similarity
+    is above a threshold, it's you.
 
 In plain terms: take a sequence of acoustic features $\mathbf{X}$ (typically MFCCs or Mel filterbanks), pass them through a neural network, aggregate over time (via mean pooling or attention), and produce a $D$-dimensional vector $\mathbf{e}$ that captures speaker identity.
 
@@ -80,13 +87,19 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\mu = \frac{1}{T} \sum_{t=1}^{T} \mathbf{h}_t, \quad \sigma^2 = \frac{1}{T} \sum_{t=1}^{T} (\mathbf{h}_t - \mu)^2$$
 
-<!-- eli5-skip: explained in prose above -->
-
 The speaker embedding is then the concatenation of mean and variance — a single vector twice the width of one frame representation ($2H$ dimensions total):
 
 $$\mathbf{e} = [\mu; \sigma^2] \in \mathbb{R}^{2H}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Statistics pooling asks: "given all the frame-level features from this utterance, what
+    single vector summarizes the speaker?" Just taking the mean captures the average vocal
+    tract shape but misses how variable or consistent the speaker is. The standard deviation
+    captures that variability: a speaker who always speaks the same way has low σ; an expressive
+    speaker has high σ. By concatenating [mean; variance], you get a vector that captures both
+    the central tendency AND the characteristic variability of the voice. This simple pooling
+    is what made x-vectors so effective — it's richer than average pooling but trivially
+    computed in a single pass over the sequence.
 
 This 2x expansion captures both the "average" and "variation" of the speaker's voice.
 
@@ -102,7 +115,15 @@ Training speaker embeddings requires separating speakers in embedding space. Sof
 
 $$\mathcal{L}_{\text{AM}} = -\log \frac{e^{s \cdot (\cos \theta_y - m)}}{e^{s \cdot (\cos \theta_y - m)} + \sum_{j \neq y} e^{s \cdot \cos \theta_j}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Standard softmax says: be closer to your correct speaker's centroid than to any other.
+    AM-Softmax adds an extra challenge: be margin m closer (in cosine similarity) than the
+    threshold. It's like grading on a stricter curve — you not only need to be closest to
+    the right speaker, you need to be m units more similar than the minimum passing bar.
+    The scale factor s amplifies the differences, making the softmax sharper. This forces
+    the learned embeddings to cluster much more tightly per speaker with wider gaps between
+    speakers, resulting in better discrimination at inference time — especially for short
+    utterances where the margin matters most.
 
 Read this as: standard softmax pushes the embedding toward the correct speaker's centroid. AM-Softmax additionally requires the embedding to be at least margin $m$ closer (in cosine) to the correct centroid than any other centroid. This creates more separated, discriminative embeddings.
 
@@ -122,7 +143,15 @@ PLDA models speaker and channel variability explicitly:
 
 $$P(\mathbf{e}_1, \mathbf{e}_2 \mid H_{\text{same}}) = \mathcal{N}\left(\begin{bmatrix} \mathbf{e}_1 \\ \mathbf{e}_2 \end{bmatrix}; \begin{bmatrix} \mu \\ \mu \end{bmatrix}, \begin{bmatrix} \mathbf{\Sigma}_t & \mathbf{\Sigma}_s \\ \mathbf{\Sigma}_s & \mathbf{\Sigma}_t \end{bmatrix}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    PLDA is a probabilistic model for verifying if two voice samples come from the same
+    speaker. Each embedding = speaker identity + recording channel noise. PLDA separates
+    these two sources of variation. For two embeddings e_1 and e_2 from the same speaker,
+    they share the same speaker factor — modeled by the covariance Σ_s (the off-diagonal
+    block). For different speakers, the covariance is Σ_t (within-trial noise only).
+    Verification computes a log-likelihood ratio: how much more probable are these two
+    embeddings under "same speaker" than "different speakers"? PLDA is a classical approach
+    that works especially well when labeled enrollment data is limited.
 
 In plain terms: if two embeddings come from the same speaker, they should share the same speaker factor (strong covariance). If from different speakers, the covariance is weaker. The PLDA likelihood ratio scores the evidence for "same speaker" vs. "different speaker."
 

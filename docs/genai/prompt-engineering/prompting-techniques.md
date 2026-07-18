@@ -63,15 +63,20 @@ Few-shot prompting implements **in-context learning** (ICL): given a prompt with
 
 $$P(y_{k+1} \mid x_1, y_1, \ldots, x_k, y_k, x_{k+1})$$
 
-<!-- eli5-skip: notation restatement -->
-
 This is conditioning on the entire context — no gradient updates occur. The model effectively performs implicit Bayesian inference over task hypotheses consistent with the demonstrations.
 
 For zero-shot, this simplifies to:
 
 $$P(y \mid \text{instruction}, x)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Few-shot ICL computes P(y_{k+1} | x₁,y₁,…,xₖ,yₖ,x_{k+1}) — the probability of the answer
+    given the k examples plus the new question. The model reads the examples, infers the pattern
+    (what kind of task this is, what format answers take), and uses that to predict y_{k+1}. No
+    weights change — it all happens through attention over the context. Zero-shot simplifies to
+    P(y | instruction, x): no examples, just a description of the task plus the input. The model
+    relies entirely on what it learned during training to interpret "instruction" and produce y.
+    More examples (few-shot) narrow the model's interpretation; zero-shot leaves more ambiguity.
 
 The "instruction" here is the natural language task description that replaces explicit examples.
 

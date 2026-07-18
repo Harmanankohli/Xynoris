@@ -28,7 +28,14 @@ BM25 is a term-frequency-based scoring function. It ranks documents by how often
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \text{IDF}(t) \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    BM25 scores "how relevant is this document to the query?" For each query word, compute two
+    things: IDF (rare words across the corpus score higher), and a frequency score that saturates —
+    the denominator grows with f(t,d) so the 50th occurrence of a word adds almost nothing over
+    the 10th. The length normalization term (1-b+b×|d|/avgdl) divides down long documents that
+    match just by being big. k₁ (typically 1.2) controls saturation speed; b (0.75) controls
+    length normalization strength. Sum across all query words and you get a score that rewards
+    precise, repeated, rare matching words in reasonably short documents.
 
 where:
 - $f(t, d)$ = term frequency of $t$ in document $d$
@@ -54,7 +61,6 @@ Combine sparse and dense results. Two common fusion methods:
 
 $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $R$ is the set of retrieval methods (e.g., BM25 + dense), $\text{rank}_r(d)$ is the rank of document $d$ in method $r$, and $k = 60$ (standard constant).
 
@@ -65,7 +71,6 @@ where $R$ is the set of retrieval methods (e.g., BM25 + dense), $\text{rank}_r(d
 
 $$\text{score}(d) = \alpha \cdot \text{dense score}(d) + (1 - \alpha) \cdot \text{BM25 score}(d)$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $\alpha \in [0, 1]$ controls the weight (typically 0.5-0.7 for dense).
 
@@ -81,25 +86,30 @@ Instead of separate retrieval + fusion, train a model that produces both sparse 
 
 $$\text{BM25}(q, d) = \sum_{t \in q} \log \frac{N - n(t) + 0.5}{n(t) + 0.5} \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Reciprocal Rank Fusion**: Combines rankings from multiple retrieval systems by summing inverse ranks — documents appearing in the top of several lists score highest:
 
 $$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **ColBERT late interaction** (MaxSim): For each query token, find the single most similar document token and sum those max scores — each query token "finds" its best match in the document:
 
 $$\text{score}(Q, D) = \sum_{i=1}^{|Q|} \max_{j=1}^{|D|} \mathbf{q}_i \cdot \mathbf{d}_j$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Dense retrieval score** (cosine similarity): Measures alignment between query and document embedding vectors — ranges from -1 (opposite directions) to 1 (identical direction):
 
 $$\text{score}(q, d) = \frac{\mathbf{e}_q \cdot \mathbf{e}_d}{||\mathbf{e}_q|| \cdot ||\mathbf{e}_d||}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The full BM25 in Key Equations makes IDF explicit: log((N-n(t)+0.5)/(n(t)+0.5)) is high
+    when word t appears in few documents (n(t) small) — rare words are informative. RRF sums
+    1/(k+rank(d)) across all retrieval systems: a document at rank 1 in two different rankers
+    scores much higher than a document at rank 10 in only one. k=60 prevents the first-place
+    bonus from being too extreme. ColBERT MaxSim Σᵢ maxⱼ qᵢ·dⱼ gives each query token credit
+    for its best-matching document token — even if only two query words match well, the score is
+    high. Cosine similarity for dense retrieval e_q·e_d/(‖e_q‖·‖e_d‖) compares meaning rather
+    than exact words, so "car" and "automobile" match even without shared vocabulary.
 
 Dense retrieval matches queries to documents via cosine similarity in embedding space.
 

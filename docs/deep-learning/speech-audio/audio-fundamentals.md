@@ -38,7 +38,6 @@ The **Nyquist Theorem** says you need at least twice the sample rate as the high
 
 $$f_s \geq 2f_{\text{max}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: to capture a 20kHz sound (the upper limit of human hearing), you need at least 40kHz sampling. That's why CD audio uses 44.1kHz — a safety margin above Nyquist.
 
@@ -58,7 +57,6 @@ The Fourier Transform converts a time-domain signal into its frequency-domain re
 
 $$\hat{f}(\xi) = \int_{-\infty}^{\infty} f(t) e^{-2\pi i t \xi} \, dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 What this means in practice: take your signal, multiply it by sine and cosine waves at every frequency, and sum. If a frequency is present in the signal, the product is large; if not, it cancels out.
 
@@ -72,7 +70,6 @@ For digital audio, we use the **Discrete Fourier Transform (DFT)**:
 
 $$X[k] = \sum_{n=0}^{N-1} x[n] \, e^{-2\pi i k n / N}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The **Fast Fourier Transform (FFT)** computes this in $O(N \log N)$ instead of $O(N^2)$. An FFT on 1024 samples takes ~10,000 operations instead of ~1,000,000.
 
@@ -87,7 +84,6 @@ Speech changes constantly. A single FFT of the whole recording tells you the ave
 
 $$X(m, k) = \sum_{n=0}^{N-1} x[n + mH] \, w[n] \, e^{-2\pi i k n / N}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Operationally, this says: take a window of $N$ samples, apply a window function $w[n]$ (tapering edges to avoid artifacts), compute the FFT, shift the window by $H$ samples (the hop length), repeat.
 
@@ -110,7 +106,14 @@ From the complex STFT output, we discard phase (for most speech models) and keep
 
 $$P(m, k) = |X(m, k)|^2$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The STFT gives you a complex number at each (time frame, frequency bin) — it has a
+    magnitude and a phase. Phase tells you where the wave is in its cycle, which mostly
+    doesn't matter for understanding speech or music content. Magnitude squared gives power:
+    how much energy is at that frequency at that moment. The power spectrogram is the resulting
+    2D grid — rows are frequency buckets, columns are time frames, and each cell's brightness
+    is the energy. It looks like a heatmap. Speech looks like horizontal stripes (vocal
+    harmonics); music looks like bright flashes at note frequencies.
 
 Each value represents the energy at frequency $k$ during frame $m$. This is a 2D image: time on the x-axis, frequency on the y-axis, color representing energy. But linear frequency over-represents high frequencies that humans can't distinguish.
 
@@ -120,7 +123,6 @@ Human pitch perception is **logarithmic** — we can tell 100Hz from 200Hz easil
 
 $$\text{Mel}(f) = 2595 \cdot \log_{10}\left(1 + \frac{f}{700}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: take the linear frequency, scale it so that equal distances on the Mel axis correspond to equal perceptual differences. The breakpoint near 700Hz separates approximately-linear from logarithmic behavior.
 
@@ -128,7 +130,6 @@ We apply triangular filters spaced evenly on the Mel scale, then sum the power s
 
 $$X_{\text{mel}}(m, i) = \sum_{k=0}^{N/2} P(m, k) \cdot H_i(k)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $H_i(k)$ is the triangular Mel filter for band $i$.
 
@@ -149,7 +150,13 @@ The final step: take the logarithm to compress the dynamic range (loud sounds vs
 
 $$X_{\log\text{-mel}}(m, i) = \log(X_{\text{mel}}(m, i) + \epsilon)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Sound volume spans a huge range — a whisper might be 0.001 in energy, a shout might be
+    1000. If you feed raw energy values to a neural network, the loud parts dominate and the
+    quiet parts become invisible. Taking the log squishes this range: log(0.001) ≈ −7,
+    log(1000) ≈ 7 — now everything is in a comfortable range. The ε = 10⁻⁹ is just a tiny
+    constant to avoid log(0) — the log of zero is negative infinity, which would break things.
+    This is the final step before feeding audio to most speech models.
 
 with $\epsilon = 10^{-9}$ to avoid $\log(0)$.
 

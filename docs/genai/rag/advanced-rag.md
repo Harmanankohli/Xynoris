@@ -89,42 +89,59 @@ Build a knowledge graph from documents, then retrieve entities and relationships
 
 $$\hat{d} = g(q) \quad \text{(hypothetical document)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 The hypothetical document is embedded using the same encoder as the corpus.
 
 $$\mathbf{e} = f(\hat{d}) \quad \text{(embed the hypothetical)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 The embedded hypothetical is then matched against the corpus via similarity search.
 
 $$\text{top-}k = \arg\max_{d \in \mathcal{D}} \text{sim}(\mathbf{e}, f(d))$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    HyDE (Hypothetical Document Embeddings) flips the retrieval problem: instead of embedding
+    the user's short question q and searching for matching documents, first ask an LLM to write
+    a hypothetical answer d̂ = g(q) — a full paragraph that looks like a real answer. Then embed
+    that paragraph e = f(d̂) with the same encoder used on the real corpus. Now the search is
+    "find real documents that look like this hypothetical answer," which is a much closer match
+    to how the embedding space was trained. The final step top-k = argmax sim(e, f(d)) just
+    picks the k corpus documents whose embeddings are nearest to e.
 
 **RAPTOR tree**: At level $\ell$, cluster summaries $S^{(\ell)}$ into groups $C_1^{(\ell)}, \ldots, C_m^{(\ell)}$, then:
 
 $$S_j^{(\ell+1)} = \text{LLM}(\text{summarize}(C_j^{(\ell)}))$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Multi-hop retrieval** — at hop $t$:
 
 $$q_t = \text{LLM}(\text{generate next query}(q, d_1, \ldots, d_{t-1}))$$
 
-<!-- eli5-skip: notation restatement -->
 
 The generated query is used to retrieve the next relevant document.
 
 $$d_t = \text{Retrieve}(q_t, \mathcal{D})$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    RAPTOR builds a tree of summaries: cluster all chunk summaries at level ℓ into groups,
+    then ask an LLM to write one new summary S^(ℓ+1) for each cluster. Repeat upward — each
+    level is a coarser summary of the level below. At query time you can search at any level:
+    high levels for broad questions, low levels for specific details. Multi-hop retrieval
+    handles questions that need several documents: generate the first query q₁, retrieve d₁,
+    then ask the LLM to generate a new query q₂ conditioned on what was learned so far, retrieve
+    d₂, and repeat until enough evidence is gathered. The subscript t is just the hop number.
+
 **Graph RAG relevance** — entity relevance score:
 
 $$\text{rel}(e, q) = \text{sim}(\mathbf{e}_{\text{entity}}, \mathbf{e}_{\text{query}}) + \lambda \cdot \text{degree}(e)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Graph RAG builds a knowledge graph of entities and relationships extracted from the corpus.
+    To answer a query, score each entity by two things: how semantically similar its embedding
+    is to the query (sim term), and how many connections it has in the graph (degree(e)).
+    Hub entities — those mentioned many times and connected to many others — get a bonus
+    weighted by λ, because they're more likely to be central to the answer. Retrieve the
+    highest-scoring entities and their neighborhoods, then pass those subgraphs to the LLM.
 
 where $\lambda$ weights graph centrality (hub entities score higher).
 

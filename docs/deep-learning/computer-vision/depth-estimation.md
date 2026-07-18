@@ -28,7 +28,14 @@ Given a calibrated stereo pair (baseline $B$, focal length $f$):
 
 $$Z = \frac{f \cdot B}{d}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Hold up two fingers about 10 cm apart (the baseline B), close one eye then the other, and
+    watch a nearby object jump sideways relative to the background. That jump in pixels is the
+    disparity d. The wider your fingers (bigger B) or the sharper the lens (bigger focal length
+    f), the more that object jumps. A far-away mountain barely jumps at all (small d → large Z);
+    your finger right in front of your nose jumps hugely (large d → small Z). The formula
+    Z = f·B/d captures exactly that: depth is proportional to how far apart your eyes are and
+    how zoomed-in you are, and inversely proportional to how much the object shifts.
 
 where $d = x_{\text{left}} - x_{\text{right}}$ is the disparity (shift in pixels between the two views).
 
@@ -52,7 +59,15 @@ Monocular depth cannot recover absolute scale (a photo of a toy car looks like a
 
 $$\mathcal{L}(D, \hat{D}) = \frac{1}{n} \sum_{i} (d_i - \hat{d}_i)^2 - \frac{\lambda}{n^2} \left(\sum_{i} (d_i - \hat{d}_i)\right)^2$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A monocular camera can't tell if it's seeing a 1-meter toy car close up or a 4-meter real
+    car far away — they look the same. So the model learns the shape of the scene (this thing
+    is closer than that thing) but not the absolute distances. The scale-invariant loss forgives
+    this by subtracting the mean error: the first term penalizes per-pixel depth errors normally,
+    and the second term subtracts the average error squared — this cancels out any global scale
+    mismatch. If the model predicts everything at half the true scale, the mean error is
+    constant everywhere and the second term cancels it out, leaving only shape errors. This lets
+    the model be trained on datasets where absolute scale varies or is missing.
 
 where $d_i = \log D_i$ and $\hat{d}_i = \log \hat{D}_i$ are the log depths.
 

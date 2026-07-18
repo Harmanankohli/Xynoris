@@ -51,7 +51,6 @@ The joint probability of the corpus is:
 
 $$ P(W, Z, \Theta, \Phi | \alpha, \beta) = \prod_{d=1}^{D} P(\theta_d | \alpha) \prod_{k=1}^{K} P(\phi_k | \beta) \prod_{i=1}^{N_d} P(z_{d,i} | \theta_d) P(w_{d,i} | \phi_{z_{d,i}}) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to assume that every document was written by first deciding what topics to talk about, then picking words from those topics. **θ_d** is the topic mix for document **d** — e.g., 70% about politics, 30% about sports. **α** controls how spread out or concentrated this mix tends to be (high α means documents mix many topics). For each word position **i**, the writer picks a topic **z_{d,i}** based on that mix, then picks a word **w_{d,i}** from the word distribution **φ_{z_{d,i}}** for that topic. **β** controls how spread out words are within a topic (high β means topics use many words). The product means the probability of seeing the whole corpus is the combined probability of all these choices.
@@ -64,13 +63,11 @@ NMF factorizes the $D \times V$ term-document matrix $X$ (typically TF-IDF) into
 
 $$ X \approx W \times H $$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $W$ is $D \times K$ (document-topic weights) and $H$ is $K \times V$ (topic-word weights). The objective is:
 
 $$ \min_{W, H \geq 0} \| X - WH \|_F^2 $$
 
-<!-- eli5-skip: explained in prose above -->
 
 Non-negativity constraint enforces interpretability — topics are additive combinations of words, not subtractive.
 
@@ -84,7 +81,6 @@ Neural topic models (e.g., ProdLDA) use a variational autoencoder framework:
 
 $$ \mathcal{L} = \mathbb{E}_{q(\theta | x)}[\log p(x | \theta)] - D_{\text{KL}}(q(\theta | x) \| p(\theta)) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to train a model that reads a document, guesses its topic mix, then tries to reconstruct the original document from that guess — like looking at a messy room, writing down what categories of stuff you see (clothes, books, toys), then checking if those categories explain everything in the room. If the guess is good, the reconstruction matches the original. The **KL divergence** (a measure of how different two probability distributions are) punishes the model if the guessed topic distribution **q(θ|x)** strays too far from the natural prior **p(θ)** — which says that documents tend to focus on just a few topics.
@@ -95,7 +91,6 @@ $$ \mathcal{L} = \mathbb{E}_{q(\theta | x)}[\log p(x | \theta)] - D_{\text{KL}}(
 
 $$ \text{Perplexity}(D_{\text{test}}) = \exp\left(-\frac{1}{N} \sum_{d \in D_{\text{test}}} \log p(\mathbf{w}_d | \Theta, \Phi)\right) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 Lower perplexity indicates better generalization.
 
@@ -103,7 +98,6 @@ Lower perplexity indicates better generalization.
 
 $$ \text{Coherence}(t) = \frac{2}{k(k-1)} \sum_{i < j} \text{PMI}(w_i, w_j) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 where PMI is pointwise mutual information between topic words computed from an external corpus. A high PMI for a pair means those words often co-occur — so high coherence means the topic makes intuitive sense.
 

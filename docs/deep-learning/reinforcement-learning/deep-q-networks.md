@@ -52,7 +52,6 @@ Store transitions $(s, a, r, s')$ in a fixed-size buffer $\mathcal{D}$ (typicall
 
 $$\text{Loss}(\theta) = \mathbb{E}_{(s, a, r, s') \sim \mathcal{D}} \left[\left(r + \gamma \max_{a'} Q(s', a'; \theta^{-}) - Q(s, a; \theta)\right)^2\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -79,7 +78,6 @@ The target network breaks this loop by fixing the target for $C$ steps:
 
 $$L(\theta) = \mathbb{E}\left[\left(\underbrace{r + \gamma \max_{a'} Q(s', a'; \theta^{-})}_{\text{fixed target}} - Q(s, a; \theta)\right)^2\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The target network is like having a practice target in archery that stays still while you adjust your aim. If the target moved every time you released an arrow, you'd never learn where to aim. The target network is the frozen practice target — it sits still for a while so you can get your bearings. Every so often you move it to where you're now aiming (copy the weights), and practice again. Over time, both your aim and the target improve together.
@@ -112,7 +110,6 @@ Standard DQN suffers from **overestimation bias**: the $\max$ operator uses the 
 
 $$y_t = r_t + \gamma Q(s_{t+1}, \arg\max_{a} Q(s_{t+1}, a; \theta); \theta^{-})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The current network $\theta$ selects the best action; the target network $\theta^{-}$ evaluates it. This simple change reduces overestimation and often improves performance.
 
@@ -132,7 +129,6 @@ The Dueling architecture splits the Q-network into two streams that are recombin
 
 $$Q(s, a; \theta, \alpha, \beta) = V(s; \theta, \beta) + \left(A(s, a; \theta, \alpha) - \frac{1}{|\mathcal{A}|} \sum_{a'} A(s, a'; \theta, \alpha)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -154,15 +150,20 @@ Not all transitions are equally useful. Some have high TD error (the network was
 
 $$P(i) = \frac{p_i^\alpha}{\sum_k p_k^\alpha}, \quad p_i = |\delta_i| + \epsilon$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $\delta_i$ is the TD error for transition $i$, $\alpha$ controls how much prioritization to use ($\alpha=0$ is uniform), and $\epsilon$ ensures non-zero probability for all transitions.
 
 Since prioritization introduces bias toward high-error transitions, importance sampling weights correct for this:
 
 $$w_i = \left(\frac{1}{N} \cdot \frac{1}{P(i)}\right)^\beta$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Normal experience replay picks memories randomly — like studying flashcards in random order.
+    Prioritized replay says: study the cards you got wrong most recently (high TD error = big
+    surprise) more often. P(i) is the probability of picking memory i — memories with bigger
+    errors get sampled more. But this creates a bias: you'll overfit to hard examples. The
+    importance sampling weight w_i corrects for this by down-weighting the frequently-sampled
+    memories when computing the loss. β starts small (0.4 — don't fully correct yet, training
+    is noisy) and grows to 1.0 as training stabilizes (fully correct the bias).
 
 where $\beta$ is annealed from 0.4 to 1.0 during training.
 

@@ -48,7 +48,15 @@ Each task has its own parameters, but a regularizer (e.g., $\ell_2$ distance, tr
 
 $$y_k = g_k(x) \cdot E(x)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a hospital where several specialists (experts) can each read an X-ray and give their
+    opinion. MMoE has multiple expert networks that all see the same input x. Each task (say,
+    classifying tumor type vs. estimating patient age) has its own receptionist gating network
+    g_k that decides how much weight to give each specialist's opinion. The final prediction for
+    task k is a blend of all the experts weighted by that task's gate. Task A might rely heavily
+    on Experts 1 and 3; Task B on Experts 2 and 4. This lets related tasks share useful
+    knowledge through common experts while letting each task route to the experts that help it
+    most — much better than forcing all tasks through one shared bottleneck.
 
 where $E(x)$ is the vector of expert outputs and $g_k(x)$ is the softmax gating vector for task $k$.
 

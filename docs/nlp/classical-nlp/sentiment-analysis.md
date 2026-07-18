@@ -44,7 +44,6 @@ The compound score normalizes the sum of word intensities to [-1, 1]:
 
 $$ \text{compound} = \frac{\sum \text{valence}(w_i)}{\sqrt{\sum \text{valence}(w_i)^2 + \alpha}} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to add up all the happy and sad word scores, then squeeze the total into a number between -1 and 1 so different texts are comparable. **valence(w_i)** is the sentiment strength of word **i** (e.g., "horrible" = -1.9, "okay" = 0.4). Adding them up directly would make long reviews always score higher than short ones. The denominator **√(Σ valence² + α)** normalizes by the total intensity, so a 100-word review and a 10-word review end up in the same range. The **α** is a small constant (typically 15) that prevents division by zero and dampens very short texts.
@@ -57,7 +56,6 @@ Convert text to TF-IDF features (unigrams and bigrams) and train a classifier:
 
 $$ P(y = c | \mathbf{x}) = \frac{\exp(\mathbf{w}_c \cdot \mathbf{x})}{\sum_{c'} \exp(\mathbf{w}_{c'} \cdot \mathbf{x})} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to give each sentiment class (positive, negative, neutral) a score based on the words in the text, then pick the highest-scoring class. **w_c** is a vector of learned weights for class **c** — each word in the vocabulary has a weight indicating how much it supports or opposes that class. Multiplying **w_c · x** adds up the weights of all words in the current text for class **c**. The softmax turns these raw scores into probabilities that sum to 1 across all classes. Whichever class gets the highest probability wins.
@@ -68,11 +66,9 @@ Fine-tune a pre-trained transformer like BERT by adding a classification head on
 
 $$\mathbf{d} = h_{\text{[CLS]}}^{(L)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 $$P(y | \mathbf{x}) = \text{softmax}(W \cdot \mathbf{d} + b)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ### Aspect-Based Sentiment Analysis (ABSA)
 
@@ -86,7 +82,6 @@ Minimize cross-entropy between predicted sentiment probabilities and true labels
 
 $$\mathcal{L} = -\sum_{c=1}^{C} y_c \log P(y=c | \mathbf{x})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to punish the model more when it's confidently wrong and less when it's confidently right. **y_c** is 1 for the true class and 0 for all others — this is the one-hot encoding that says "the correct answer is class 2." **log P(y=c | x)** is the log-probability the model assigns to class **c**. If the model predicts 0.99 for the correct class, log(0.99) ≈ -0.01 → small loss. If it predicts 0.01 for the correct class, log(0.01) = -4.6 → large loss. The negative sign flips log-probabilities (which are always ≤ 0) to positive losses.
@@ -97,7 +92,6 @@ When one sentiment class dominates (e.g., 80% positive reviews), accuracy is mis
 
 $$F_1^{\text{macro}} = \frac{1}{C} \sum_{c=1}^{C} \frac{2 \cdot \text{TP}_c}{2 \cdot \text{TP}_c + \text{FP}_c + \text{FN}_c}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ## Code Implementation
 

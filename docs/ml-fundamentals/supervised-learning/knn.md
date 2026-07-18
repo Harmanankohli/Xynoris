@@ -47,7 +47,6 @@ KNN requires three things: $k$ (number of neighbors), a distance metric, and a d
 
 $$\hat{y}(\mathbf{x}) = \text{mode}\{y_i : \mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{N}_k(\mathbf{x})$ is the set of $k$ nearest neighbors of $\mathbf{x}$.
 
@@ -55,7 +54,6 @@ where $\mathcal{N}_k(\mathbf{x})$ is the set of $k$ nearest neighbors of $\mathb
 
 $$\hat{y}(\mathbf{x}) = \frac{1}{k} \sum_{\mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})} y_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|
@@ -96,7 +94,12 @@ Instead of majority vote, give closer neighbors more influence:
 
 $$\hat{y}(\mathbf{x}) = \text{mode}\{w_i \cdot y_i : \mathbf{x}_i \in \mathcal{N}_k(\mathbf{x})\}, \quad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)^2}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    In regular KNN every neighbor gets one equal vote regardless of distance. Weighted KNN gives
+    closer neighbors a louder voice: weight w_i = 1/d² means a neighbor twice as far away only
+    gets ¼ the vote. So if two close friends say "class A" and three distant strangers say "class B,"
+    the friends still win. Squaring the distance amplifies the importance of proximity — the very
+    nearest neighbor dominates unless others are almost equally close.
 
 or with inverse distance weighting. This smooths the decision boundary and often improves accuracy for small $k$.
 
@@ -122,25 +125,39 @@ For large datasets, use approximate nearest neighbor (ANN) methods: HNSW, FAISS,
 
 $$d(\mathbf{x}, \mathbf{y}) = \sqrt{\sum_{i=1}^d (x_i - y_i)^2}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 2. **Minkowski Distance** — general $L_p$ distance:
 
 $$d(\mathbf{x}, \mathbf{y}) = \left(\sum_{i=1}^d |x_i - y_i|^p\right)^{1/p}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Euclidean distance is the straight ruler you'd use in the real world: square the gap in each
+    dimension, add them up, take the square root. Minkowski distance is a whole family: set p=2
+    and you get Euclidean; set p=1 and you get Manhattan distance (sum of absolute gaps, like
+    blocks in a city grid). Larger p puts more weight on whichever single dimension differs most.
+    All distances need features on the same scale first — otherwise a feature measured in thousands
+    drowns out one measured in ones.
 
 3. **Weighted KNN Prediction** — closer neighbors contribute more:
 
 $$\hat{y}(\mathbf{x}) = \frac{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i \cdot y_i}{\sum_{i \in \mathcal{N}_k(\mathbf{x})} w_i}, \quad w_i = \frac{1}{d(\mathbf{x}, \mathbf{x}_i)^2 + \epsilon}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is a weighted average of neighbor labels y_i: neighbors closer to the query point x get
+    higher weight w_i (inverse of squared distance). The +ε in the denominator stops division by
+    zero when the query point perfectly matches a training point. For regression you sum up
+    (weight × value) and divide by total weight — like computing a mean where nearby points count
+    more than distant ones.
 
 4. **Bias-Variance Decomposition of KNN** — expected error for $k$-NN:
 
 $$\text{Err}(\mathbf{x}) = \sigma^2 + \left(f(\mathbf{x}) - \frac{1}{k}\sum_{i \in \mathcal{N}_k} f(\mathbf{x}_i)\right)^2 + \frac{\sigma^2}{k}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    KNN's error has three pieces: irreducible noise σ² (the world is messy, can't avoid it);
+    bias² (how far the average of k neighbors is from the true answer — big k means averaging
+    over a wider area, smoothing out local detail); and variance σ²/k (noise in the labels of
+    the k neighbors, which shrinks as you average more). Large k: low variance, high bias. Small
+    k: low bias, high variance. The sweet spot balances them.
 
    Bias increases with $k$ (smoother estimate), variance decreases with $k$ (more averaging).
 

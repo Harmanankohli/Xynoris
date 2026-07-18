@@ -159,19 +159,23 @@ This makes current agents impractical for high-volume automation. They're useful
 
 $$\text{Grounding Acc} = \frac{\text{correctly identified elements}}{\text{total elements referenced}}$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Task success rate**:
 
 $$\text{SR} = \frac{\text{tasks completed successfully}}{\text{total tasks attempted}}$$
-
-<!-- eli5-skip: notation restatement -->
 
 **Step-level accuracy**:
 
 $$\text{Step Acc} = \frac{\text{correct actions}}{\text{total actions taken}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Three metrics measure computer-use agents at different granularities. Grounding accuracy asks:
+    when the agent says "click the Save button," did it identify the right pixel region? It's the
+    fraction of UI element references that land on the correct element. Task success rate is the
+    end-to-end verdict: did the full task (fill form, book ticket, etc.) complete correctly? Step
+    accuracy is in between: what fraction of individual actions were correct? The crucial insight
+    is that errors compound — a 90% step accuracy over 10 steps gives only 0.9^10 ≈ 35% task
+    success. That gap between step and task accuracy is why even high-grounding agents struggle on
+    long multi-step tasks.
 
 A task with 10 steps and 90% step accuracy has only $0.9^{10} \approx 35\%$ task success rate — error compounding is the core challenge.
 

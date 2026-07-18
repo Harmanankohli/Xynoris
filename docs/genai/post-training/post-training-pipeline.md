@@ -192,7 +192,6 @@ The model's weights are updated to minimize loss on the new (post-training) data
 
 $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{post-training}} + \lambda \sum_i F_i (\theta_i - \theta_i^{\text{pre}})^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $F_i$ is the Fisher information (importance) of weight $i$.
 

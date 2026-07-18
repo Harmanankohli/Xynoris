@@ -93,7 +93,6 @@ This prevents the optimistic bias that occurs when you use the same data for hyp
 
 $$\text{CV}_{(k)} = \frac{1}{k} \sum_{i=1}^{k} L(\hat{f}_{-i}, D_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **CV(k)** is the average loss across **k** rounds. In round **i**, the model **f̂_{−i}** is trained on every fold except fold **i**, then evaluated on held-out fold **D_i** using loss **L**. Summing over all **k** rounds and dividing gives an estimate that uses every data point for both training and testing — just never at the same time. The result is a much more reliable estimate than a single train/test split, especially for small datasets.
@@ -108,7 +107,6 @@ Where:
 
 $$\text{Var}(\text{CV}_{(k)}) \approx \frac{1}{k} \sigma^2 + \frac{k-1}{k} \rho \sigma^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The variance of the CV estimate has two components. **σ²/k** is the lucky part — averaging **k** independent scores would reduce variance by a factor of **k**. But the training sets for each fold overlap heavily, so their losses are correlated. **ρ** is that correlation: when **k** is large, almost all training data is shared across folds, so **ρ → 1** and averaging barely helps. When **k** is small, training sets differ more (**ρ** lower) but each fold trains on less data — raising bias. The **k = 5 or 10** sweet spot balances both terms.

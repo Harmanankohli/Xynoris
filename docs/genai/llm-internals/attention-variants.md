@@ -28,19 +28,16 @@ For input $X$ — a matrix of $N$ token embeddings, each of size $d$:
 
 $$Q_i = XW_i^Q, \quad K_i = XW_i^K, \quad V_i = XW_i^V$$
 
-<!-- eli5-skip: notation restatement -->
 
 Each head computes scaled dot-product attention independently.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K_i^T}{\sqrt{d_k}}\right) V_i$$
 
-<!-- eli5-skip: notation restatement -->
 
 The outputs of all heads are concatenated and projected back to the model dimension.
 
 $$\text{MHA}(X) = \text{Concat}(\text{head}_1, \ldots, \text{head}_h) W^O$$
 
-<!-- eli5-skip: explained in prose above -->
 Each of the $h$ heads has independent $Q, K, V$ projections. For $d = 4096$ and $h = 32$, each head has $d_k = 128$.
 
 ???+ eli5 "🧸 Explain Like I'm 5"
@@ -52,13 +49,11 @@ All query heads share the same key and value:
 
 $$Q_i = XW_i^Q, \quad K = XW^K, \quad V = XW^V$$
 
-<!-- eli5-skip: notation restatement -->
 
 The shared key-value projection means all query heads attend to the same representation.
 
 $$\text{head}_i = \text{softmax}\left(\frac{Q_i K^T}{\sqrt{d_k}}\right) V$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     MQA is the cheaper cousin: all study circles share a single set of advertisements and messages (one key vector and one value vector for the whole layer). Each circle still writes its own questions, so they can each hunt for different relationships — but when they look up answers, they all consult the same shared textbook. The memory payoff is huge: instead of storing a separate key-value cache per attention head, you only store one. With 32 heads, that's a 32× reduction in cache size. Quality barely drops because the diversity in attention mostly comes from asking different questions, not from having different answer sources.
@@ -75,7 +70,6 @@ The middle ground: divide $h$ query heads into $g$ groups, each group sharing on
 
 $$Q_i = XW_i^Q, \quad K_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^K, \quad V_{\lfloor i \cdot g/h \rfloor} = XW_{\lfloor i \cdot g/h \rfloor}^V$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     GQA is the compromise between MHA (every circle has its own textbook — expensive) and MQA (one textbook for everyone — cheap but limited). You split the query heads into groups; heads in the same group share one key-value pair, but different groups get their own. It's like a classroom split into clusters of four desks — desks in the same cluster share reference materials, but different clusters have their own. LLaMA 2 70B uses 64 query heads but only 8 key-value heads, so four query heads share each key-value — an 8× memory saving while preserving 8 different viewpoints. That's why GQA is now the default in almost every major model.
@@ -105,13 +99,11 @@ Standard attention materializes the full $N \times N$ attention matrix in HBM (h
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 
-<!-- eli5-skip: notation restatement -->
 
 The denominator sum is updated with the appropriate exponential scaling factors.
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Softmax needs to divide each score by the sum of all scores — but you can't compute that sum until you've seen every score. Normally you'd store all scores in slow GPU memory (HBM) first, then read them back for the division — an expensive round-trip. The online trick avoids this by processing small tiles and maintaining just two running notes: the highest score seen so far, and a running total that gets re-anchored whenever a new high score appears. When a new tile arrives you update both notes on the spot, then immediately compute a partial result and discard the tile. At the end you have the exact same softmax output — but you never stored the massive score table in slow memory. Flash Attention uses this trick to process attention in fast on-chip memory (SRAM), cutting slow-memory trips by 10–20×.
@@ -147,7 +139,6 @@ Each token attends only to a fixed window of $w$ neighboring tokens:
 
 $$\text{Attention}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i]}^T}{\sqrt{d_k}}\right) V_{[i-w:i]}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instead of letting every token look at every other token (which costs quadratic memory and time), sliding window restricts each token to only its nearest neighbors — a fixed window on each side. The attention math is identical, just applied to a smaller local crowd. The clever part is that distant information still gets through, just indirectly: at layer 1 a token hears its window of neighbors; at layer 2 those neighbors have already absorbed their own neighbors, so information has propagated further. With 32 layers and a 4,096-token window, a token effectively has access to over 130,000 positions worth of context — all without the quadratic cost of full attention.
@@ -162,19 +153,16 @@ Information propagates across layers: layer $l$ can access tokens within $l \tim
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
 
-<!-- eli5-skip: notation restatement of the per-head attention formula above -->
 
 **KV-cache memory** (for one layer):
 
 $$\text{KV-cache} = 2 \times n_{\text{kv heads}} \times N \times d_{\text{head}} \times \text{bytes}$$
 
-<!-- eli5-skip: notation restatement -->
 
 For GQA with 8 KV heads, head dimension 128, sequence length 4096, FP16:
 
 $$2 \times 8 \times 4096 \times 128 \times 2 \text{ bytes} = 16 \text{ MB per layer}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of it as counting file folders in a cabinet. For each token you've processed, you need two folders per key-value group (one for keys, one for values), and each folder holds a vector of a fixed size. Multiply: number of key-value groups × tokens processed × vector size × bytes per number × 2. GQA's whole win is shrinking "number of key-value groups" from 64 to 8 — an 8× reduction in folder count. A worked example: 8 KV groups × 4,096 tokens × 128 numbers per vector × 2 bytes = 16 MB for one layer. Across 32 layers that's 512 MB per conversation — that's why GQA matters so much for serving many users at once.
@@ -185,7 +173,6 @@ For a 32-layer model: **512 MB total KV-cache per sequence**.
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{Flash: } O\left(\frac{N^2 d^2}{M}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Standard attention writes the entire score table (one score per pair of tokens) to slow GPU memory (HBM), then reads it back for the value-weighted sum. At 4,096 tokens that's 16 million scores shuffling through a slow pipe. Flash Attention never stores that table. It works in small tiles that fit in fast on-chip memory (SRAM, about 20 MB on an A100). The key insight: a bigger on-chip cache means fewer slow round-trips. The total number of multiplications is unchanged — Flash doesn't skip any math — it's faster purely because the data never needs to travel to slow memory. Newer chips like the H100 gain even more because their larger on-chip cache allows bigger tiles and fewer trips.

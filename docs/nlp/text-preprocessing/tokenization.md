@@ -99,7 +99,6 @@ The fraction of text covered by the vocabulary of size $V$:
 
 $$\text{coverage}(V) = \frac{\sum_{t \in \text{vocab}(V)} \text{count}(t)}{\sum_{t \in \text{all tokens}} \text{count}(t)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Coverage follows a Zipfian distribution — a small vocabulary covers most text, but diminishing returns set in quickly.
 
@@ -115,7 +114,6 @@ For a vocabulary of size $V$, the average token length $\bar{l}$ satisfies:
 
 $$\bar{l} \approx \frac{\text{total characters}}{\text{total tokens}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Larger $V$ → shorter sequences (more word-level), smaller $V$ → longer sequences (more character-level). The optimal $V$ balances sequence length against vocabulary memory.
 
@@ -129,7 +127,6 @@ BPE selects the most frequent adjacent token pair at each step, greedily growing
 
 $$\text{merge}^* = \arg\max_{(a,b) \in \text{pairs}} \text{freq}(a, b)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The frequency-based criterion is simple but effective — the most common pairs tend to be linguistically meaningful subword units.
 

@@ -77,7 +77,6 @@ The design has three innovations that together create the style-based paradigm:
 
 $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mathbf{y}_{b,i} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -119,7 +118,6 @@ StyleGAN1 had "droplet artifacts" — blob-shaped textures caused by AdaIN norma
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 Instead of modifying feature maps post-convolution, this modifies the convolution weights themselves per style, normalizing the effective standard deviation of the output. This eliminates droplets and improves FID.
 
@@ -133,7 +131,6 @@ StyleGAN2's pixel-based operation meant shifting the latent code could shift onl
 
 $$ \text{AdaIN}(\mathbf{x}_i, \mathbf{y}) = \mathbf{y}_{s,i} \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mathbf{y}_{b,i} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 Operationally, each channel $i$ is normalized to remove its own mean and variance (making all channels comparable), then scaled and shifted by style parameters $y_s$ and $y_b$ from $w$.
 
@@ -151,7 +148,6 @@ Read this as: the feature maps are first stripped of their statistical identity,
 
 $$ w'_{ijk} = \frac{s_i \cdot w_{ijk}}{\sqrt{\sum_{i,k} (s_i \cdot w_{ijk})^2 + \epsilon}} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 This normalizes each convolution weight $w_{ijk}$ by the L2 norm of all weights connected to a single output pixel, weighted by the style scale $s_i$. The denominator ensures that changing $s_i$ doesn't change the overall signal magnitude — only the relative contribution of each input channel.
 

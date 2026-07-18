@@ -73,7 +73,16 @@ The total cold start time breaks down as:
 
 $$T_{\text{cold}} = T_{\text{download}} + T_{\text{load}} + T_{\text{compile}} + T_{\text{warmup}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cold start time is the wait before a newly-launched container can serve its first token.
+    It breaks into four sequential phases: download (copy model weights from storage to the
+    machine — like downloading a huge file), load (copy from disk to GPU memory — the weights
+    travel from NVMe to HBM), compile (JIT-compile CUDA kernels — the GPU figures out the
+    fastest code path for these specific shapes), and warmup (run a dummy inference to trigger
+    any remaining lazy initialization). Each phase must finish before the next starts, so total
+    cold start is a sum. Reducing cold start means attacking each term independently: caching
+    weights locally eliminates download, model preloading eliminates load, TensorRT eliminates
+    compile, and synthetic requests handle warmup.
 
 | Component | Typical time | Mitigation |
 |-----------|-------------|------------|

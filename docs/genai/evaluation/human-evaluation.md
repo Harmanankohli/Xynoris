@@ -70,7 +70,13 @@ Annotators rate individual responses on a numerical scale.
 
 $$\bar{s} = \frac{1}{N} \sum_{i=1}^{N} \frac{1}{|A_i|} \sum_{j \in A_i} s_{ij}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is a two-level average. First, for each sample i, average the scores all annotators gave it
+    — that gives one consensus score per sample. Then average those consensus scores across all N
+    samples. The two-level structure handles unequal annotator counts: if sample 5 happened to have
+    3 annotators and sample 6 had 5, each sample still counts equally in the final average. If you
+    flattened everything into one big average you'd inadvertently give more weight to over-annotated
+    samples.
 
 where $N$ is the number of samples and $A_i$ is the set of annotators for sample $i$.
 
@@ -87,7 +93,6 @@ Instead of absolute ratings, annotators choose which of two responses is better.
 
 $$P(i \text{ beats } j) = \frac{e^{\beta_i}}{e^{\beta_i} + e^{\beta_j}} = \sigma(\beta_i - \beta_j)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Fit $\beta$ via maximum likelihood on the observed comparison data.
 
@@ -98,7 +103,6 @@ Fit $\beta$ via maximum likelihood on the observed comparison data.
 
 $$R_A' = R_A + K(S_A - E_A)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $S_A$ is the actual score (1 for win, 0.5 for tie, 0 for loss) and $E_A = \frac{1}{1 + 10^{(R_B - R_A)/400}}$ is the expected score.
 
@@ -146,7 +150,13 @@ Beyond quality scores, human evaluators can categorize specific error types.
 
 $$\text{Error Rate}_k = \frac{|\{\text{responses with error type } k\}|}{|\{\text{total responses}\}|}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Error Rate for type k is just: what fraction of all model responses contained this specific
+    error? Count how many responses had a factual error (or hallucination, or instruction violation,
+    etc.), divide by total responses. You get one number per error category. If 120 out of 500
+    responses had a hallucination, hallucination error rate = 120/500 = 24%. Breaking errors into
+    types is more actionable than a single quality score — it tells the team exactly where to focus
+    improvement efforts.
 
 This is more actionable than a single quality score — it tells you what to fix.
 
@@ -158,7 +168,6 @@ Measuring how much annotators agree is essential for trusting the results.
 
 $$\kappa = \frac{P_o - P_e}{1 - P_e}$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $P_o$ is observed agreement and $P_e$ is expected agreement by chance.
 

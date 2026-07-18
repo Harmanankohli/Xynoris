@@ -45,7 +45,14 @@ Policy evaluation computes $V^{\pi}$ for a given policy $\pi$. You iteratively a
 
 $$V^{\pi}_{k+1}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}_k(s')\right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Policy evaluation asks: "how good is it to be in each state, if I always follow my current
+    policy?" The answer starts as a rough guess (V_0 = 0 everywhere). Each iteration looks at
+    each state s and replaces its value with a better estimate: average over what action my
+    policy would take, average over where I'd end up (the world is noisy), and use the
+    immediate reward plus the discounted value of where I land. Repeat until the values stop
+    changing. It's like repeatedly asking "given my current estimate of the future, is each
+    state's value correct?" until the estimates are self-consistent.
 
 This is a Bellman backup — replace the current estimate of state $s$ with the expected value computed from its successors. The subscript $k$ tracks iteration, not time. Under standard conditions ($\gamma < 1$ or episodic tasks), this converges to $V^{\pi}$.
 
@@ -68,7 +75,14 @@ Once you have $V^{\pi}$, you can improve the policy by acting greedily with resp
 
 $$\pi'(s) = \arg\max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}(s')\right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Once you know how good each state is under the current policy, you can improve: at each
+    state, ask "what action leads to the best combination of immediate reward + future value?"
+    and switch to that action. This is a greedy step — just pick the single best option using
+    the current value estimates. Policy improvement guarantees you can't make things worse
+    (you can only pick something at least as good as before). Alternating between evaluation
+    (computing values) and improvement (acting greedily) gives you policy iteration, which
+    is proven to converge to the optimal policy.
 
 The **policy improvement theorem** guarantees that the new policy $\pi'$ is at least as good as $\pi$: $V^{\pi'}(s) \ge V^{\pi}(s)$ for all $s$.
 
@@ -102,7 +116,14 @@ Value iteration combines evaluation and improvement into a single operation by a
 
 $$V_{k+1}(s) = \max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V_k(s')\right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Value iteration skips the separate evaluation step and uses the max directly: for each
+    state, try every possible action and see which gives the best immediate reward plus future
+    value, then set that as the new value estimate. It's like combining "what would happen if
+    I did each action?" and "which is best?" into one sweep. Because γ < 1, each iteration
+    contracts the estimation errors by factor γ — the errors shrink geometrically. Starting
+    from V_0 = 0 everywhere, after enough sweeps the values converge to V* (the true optimal
+    values), and the optimal policy is just to act greedily w.r.t. V*.
 
 This is a contraction mapping — it converges to $V^*$ regardless of the starting $V_0$. Once converged, extract the optimal policy greedily.
 
@@ -131,8 +152,6 @@ The **Bellman operator** $T$ defined as $(TV)(s) = \max_a \sum_{s'} P(s' \mid s,
 
 $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^{\pi}(s')\right]$$
 
-<!-- eli5-skip: explained in prose above -->
-
    This expresses $V^{\pi}(s)$ as the expected immediate reward plus discounted expected future value when following $\pi$. It's a linear system in $V^{\pi}$ — solving it (or iterating) gives the value of the current policy.
 
    **Mini-example:** Gridworld 3x3, random policy, $\gamma=0.9$. Terminal state at (2,2) with R=+10. For state (0,0), the Bellman expectation gives $V(0,0) = \frac{1}{4} [V(0,1) + V(1,0) + V(0,0_{\text{wall}}) + V(0,0_{\text{wall}})]$ (with appropriate boundary handling). After convergence, states near the goal have higher values.
@@ -141,7 +160,14 @@ $$V^{\pi}(s) = \sum_{a} \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \left[R(s, a, s'
 
 $$V^*(s) = \max_a \sum_{s'} P(s' \mid s, a) \left[R(s, a, s') + \gamma V^*(s')\right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The Bellman equations say: the value of a state depends on the values of future states.
+    The expectation version (policy evaluation) averages over actions according to the policy;
+    the max version (optimality) picks the best action. Together they show why DP works: if
+    you know the values of all successor states, you can compute the value of the current
+    state exactly. The self-referential structure (V depends on V) seems circular but resolves
+    because γ < 1 means the influence of future states shrinks geometrically — the system
+    is a contraction, guaranteed to have one fixed point.
 
    The $\max$ operator replaces the expectation over $\pi$, making the equation nonlinear. This is the core of value iteration and the basis for the contraction mapping proof.
 

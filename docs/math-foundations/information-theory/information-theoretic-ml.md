@@ -27,19 +27,26 @@ Given true distribution $p$ and model distribution $q_\theta$, the cross-entropy
 
 $$H(p, q_\theta) = -\sum_x p(x) \log q_\theta(x)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 A lower cross-entropy means the model distribution better approximates the true one. The key insight: cross-entropy breaks into the entropy of the true distribution (fixed) plus the KL divergence from model to truth:
 
 $$H(p, q_\theta) = -\sum_x p(x) \log p(x) + \sum_x p(x) \log \frac{p(x)}{q_\theta(x)} = H(p) + D_{\text{KL}}(p \| q_\theta)$$
-
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The entropy $H(p)$ is a constant w.r.t. the model parameters $\theta$ — it doesn't affect optimization. So minimizing cross-entropy is equivalent to minimizing the KL divergence between the true distribution and your model:
 
 $$\arg\min_\theta H(p, q_\theta) = \arg\min_\theta D_{\text{KL}}(p \| q_\theta)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine your model is a postman deciding how long to write each address on an
+    envelope. The true labels tell you which addresses appear most often (p). If your
+    postman memorizes those real frequencies (q = p), the most common addresses get
+    the shortest, most efficient labels — minimum total ink used. If the postman uses
+    a wrong guess about frequencies (q ≠ p), they write some common addresses very
+    long and some rare ones very short, wasting ink. Cross-entropy is the total ink
+    used per delivery. Splitting it shows that some ink is unavoidable — the true
+    label distribution has inherent complexity H(p) — and the rest is pure waste from
+    the wrong model, which is KL divergence. Since H(p) never changes during training,
+    tuning the model to minimize cross-entropy is identical to minimizing the wasted
+    ink, which means making the model's guesses match reality as closely as possible.
 
 Operationally, cross-entropy loss and KL minimization are the same thing up to an additive constant. In classification, $p$ is the empirical label distribution (often one-hot), $q_\theta$ is the softmax output. Minimizing cross-entropy pushes the model distribution toward the true label distribution. In language modeling, $p$ is the true next-token distribution, $q_\theta$ is the model's predicted distribution. Perplexity $= 2^{H(p, q_\theta)}$ measures how "surprised" the model is.
 
@@ -51,7 +58,15 @@ The **Evidence Lower Bound (ELBO)** is the core objective of variational autoenc
 
 $$\log p_\theta(x) = \log \int p_\theta(x, z) \, dz$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    You want to know the probability that a photo (x) is a dog photo. The model has
+    a hidden variable z representing things like breed, age, and lighting — none of
+    which are labeled. To get the probability of the photo alone you would have to add
+    up contributions from every possible hidden combination (every breed, every age,
+    every lighting condition). That giant addition — the integral — is the log marginal
+    likelihood. In practice there are infinitely many possible z values, so the
+    integral has no clean formula and cannot be evaluated directly. This is why VAEs
+    introduce a shortcut: instead of summing over everything, they approximate.
 
 The integral over $z$ is intractable — there's no closed form and the space is too large to enumerate. We introduce a variational distribution $q_\phi(z|x)$ to approximate the true posterior $p_\theta(z|x)$.
 
@@ -59,15 +74,23 @@ The integral over $z$ is intractable — there's no closed form and the space is
 
 $$\log p_\theta(x) = \log \int p_\theta(x, z) \frac{q_\phi(z|x)}{q_\phi(z|x)} \, dz = \log \mathbb{E}_{z \sim q_\phi}\left[\frac{p_\theta(x, z)}{q_\phi(z|x)}\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 The expectation is over $z$ sampled from $q_\phi$, but we still have $\log$ outside the expectation.
 
 **Step 2:** Apply Jensen's inequality ($\log$ is concave) to swap $\log$ and $\mathbb{E}$:
 
 $$\log p_\theta(x) \geq \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x, z)}{q_\phi(z|x)}\right] = \text{ELBO}(\theta, \phi)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The multiplying-and-dividing trick (Step 1) is like choosing a shortcut through a
+    maze: instead of searching the whole maze, you pick a guide (q_φ) who walks a
+    familiar path, and you measure how well the path covers the true territory by
+    looking at the ratio of real-to-guide probabilities at each step. Step 2 uses the
+    fact that the logarithm is a curve that always bends downward: the log of an
+    average is always greater than or equal to the average of the logs. This means
+    swapping the log inside the expectation converts an equality into a lower bound —
+    you now have a number (the ELBO) that is always ≤ the true log-likelihood. This
+    bound is much easier to compute because it only requires sampling z from q_φ
+    instead of integrating over everything.
 
 The right side is the ELBO — a lower bound on the log-likelihood. Jensen's inequality makes this an inequality; the gap between the two sides is the KL divergence we'll see shortly.
 
@@ -75,19 +98,26 @@ The right side is the ELBO — a lower bound on the log-likelihood. Jensen's ine
 
 $$\text{ELBO} = \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(x|z) p_\theta(z)}{q_\phi(z|x)}\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 Split the log of the product into a sum of logs:
 
 $$= \mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)] + \mathbb{E}_{z \sim q_\phi}\left[\log \frac{p_\theta(z)}{q_\phi(z|x)}\right]$$
-
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The second term is the negative KL divergence from the prior to the approximate posterior:
 
 $$= \underbrace{\mathbb{E}_{z \sim q_\phi}[\log p_\theta(x|z)]}_{\text{Reconstruction}} - \underbrace{D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z))}_{\text{Regularization}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Breaking the ELBO apart is like splitting a hotel bill into line items. The full
+    bill is "total stay," but you want to know what you're paying for. The first line
+    is the reconstruction term — how well the decoder recreates the original photo
+    from the compressed code. If the code was good, reconstruction is cheap (high
+    log-probability); if the code lost important details, reconstruction is expensive
+    (low log-probability). The second line is the regularization term — how far the
+    encoder's guessed code distribution is from the expected simple distribution (a
+    standard Gaussian). If the encoder cheats by using bizarre, unusual codes, this
+    penalty grows. Training simultaneously minimizes the reconstruction cost and the
+    regularization cost, so the model learns concise, well-organized codes that also
+    reproduce the input faithfully.
 
 The first term measures reconstruction quality — how well the decoder recovers the input from the latent code. The second term penalizes divergence between the approximate posterior and the prior — it keeps the latent representation structured.
 
@@ -95,7 +125,17 @@ The first term measures reconstruction quality — how well the decoder recovers
 
 $$\log p_\theta(x) = \text{ELBO} + D_{\text{KL}}(q_\phi(z|x) \| p_\theta(z|x))$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This equation says the true log-likelihood equals the ELBO plus a non-negative
+    gap. Think of navigating with a tourist map (the ELBO) vs. a perfect satellite
+    map (the true log-likelihood). The tourist map always under-reports distances —
+    it simplifies — so the real distance is always the tourist distance plus some
+    error gap. The gap is the KL divergence between your approximate encoder q_φ and
+    the true hidden distribution p_θ(z|x). When the encoder perfectly captures the
+    true posterior (impossible in practice) the gap closes to zero and the ELBO
+    becomes an exact equality. In practice the VAE trains to simultaneously raise the
+    ELBO as high as possible, which pushes the tourist map closer and closer to the
+    satellite map.
 
 Since KL $\geq 0$, the ELBO is indeed a *lower bound*. Tightening the bound (reducing the gap) means $q_\phi$ better approximates the true posterior.
 
@@ -113,15 +153,24 @@ Given a positive pair $(x, x^+)$ and $N-1$ negative pairs $\{x^-_i\}$, the InfoN
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\text{sim}(f(x), f(x^+)) / \tau)}{\sum_{k=1}^{N} \exp(\text{sim}(f(x), f(x_k)) / \tau)}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 where $x_k$ ranges over the positive and all negatives, and $\tau$ is a temperature parameter.
 
 **Information-theoretic interpretation:** Minimizing InfoNCE maximizes a lower bound on mutual information:
 
 $$I(X; Y) \geq \log N - \mathcal{L}_{\text{InfoNCE}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a costume party where you must find your best friend (the positive pair)
+    among N people in disguise (the negatives). Your model gives every guest a
+    similarity score to you. A good model makes your friend's score much higher than
+    everyone else's. The InfoNCE loss is minus the log probability of picking your
+    friend correctly when every guest's score is turned into a vote. When the model
+    always picks the right person confidently, the loss is near zero. The connection
+    to mutual information is: a model that perfectly spots your friend among N
+    strangers must have learned something about what makes you and your friend alike
+    — the more strangers (larger N), the more tightly the InfoNCE loss bounds the
+    true mutual information between an anchor and its positive pair. This is why CLIP
+    uses huge batches.
 
 The bound tightens as $N$ grows. With a batch of 32,000 pairs (typical for CLIP), the bound is very tight, making InfoNCE a practical MI maximizer.
 
@@ -140,7 +189,16 @@ Given input $X$, target $Y$, and learned representation $T$, the bottleneck obje
 
 $$\min_{p(t|x)} I(X; T) - \beta \, I(T; Y)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Calling a friend long-distance costs by the minute, so you compress your story:
+    drop unimportant details (I(X; T) should be small), but keep enough that your
+    friend understands the point (I(T; Y) should stay high). The information
+    bottleneck formula balances those two goals. β is your phone budget — a high β
+    means you cannot afford to drop much; a low β means you prioritize brevity. The
+    representation T is the compressed message. The ideal T is the briefest version
+    of the input X that still tells your friend (the prediction target Y) everything
+    they need to know. A layer in a neural network can be seen as trying to find such
+    a compressed representation for each subsequent layer.
 
 - $I(X; T)$: compress the input (forget irrelevant details)
 - $I(T; Y)$: retain information about the target
@@ -156,15 +214,23 @@ The **MDL principle** states that the best model is the one that gives the short
 
 $$\text{Total code length} = \underbrace{L(\theta)}_{\text{model description}} + \underbrace{L(D|\theta)}_{\text{data given model}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 A model that's too complex pays a high $L(\theta)$ cost. A model that's too simple pays a high $L(D|\theta)$ cost. The sweet spot balances both.
 
 **Connection to Bayesian inference:**
 
 $$-\log p(\theta|D) \propto -\log p(D|\theta) - \log p(\theta) = L(D|\theta) + L(\theta)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Packing for a trip involves two separate costs: the space your clothes (the model)
+    take up in the suitcase, plus the effort to get dressed each day given what you
+    packed. A wardrobe of 50 outfits takes huge suitcase space (high L(θ)), but once
+    there you always have the perfect thing to wear (low L(D|θ)). Three outfits pack
+    lightly (low L(θ)) but mean you sometimes wear something awkward (high L(D|θ)).
+    MDL says to minimize their sum — pack just enough clothing to dress well for your
+    trip. The Bayesian connection shows that minimizing total code length is the same
+    as finding the most probable model given the data (MAP estimate): the log-prior
+    penalizes complex models the same way the L(θ) term does, so both approaches
+    select the simplest model that still explains the data.
 
 where $L(\theta) = -\log p(\theta)$ is the code length for the parameters (prior) and $L(D|\theta) = -\log p(D|\theta)$ is the negative log-likelihood.
 
@@ -176,7 +242,17 @@ MDL is formally equivalent to MAP estimation. It provides an information-theoret
 
 $$R(D) = \min_{p(\hat{x}|x): \mathbb{E}[d(x,\hat{x})] \leq D} I(X; \hat{X})$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Think of a photo-sharing app with a quality slider. All the way to the right:
+    full resolution, huge file. All the way to the left: tiny file, blurry photo.
+    The rate-distortion function R(D) tells you the minimum file size (bits) needed
+    to keep the blurriness (distortion) below a chosen threshold D. Slide the quality
+    lower and you can use fewer bits — but only down to a floor below which the photo
+    becomes unrecognizable no matter how clever your compression is. VAEs and
+    autoencoders are essentially learning that slider empirically: the latent code
+    size controls the rate, and the reconstruction loss controls the distortion.
+    Rate-distortion theory proves there is always a hard mathematical limit to how
+    small a file can get for a given quality level.
 
 - $R(D)$: rate-distortion function (minimum bits for distortion $\leq D$)
 - $d(x, \hat{x})$: distortion measure (e.g., squared error)

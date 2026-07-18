@@ -47,13 +47,19 @@ The training objective $\mathcal{L}_{\text{train}}$ optimizes the model paramete
 
 $$\theta^* = \arg\min_\theta \mathbb{E}_{x \sim D} [\mathcal{L}_{\text{train}}(f_\theta(x), y)]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The outer optimization: gradient descent adjusts the model's weights θ to minimize the
+    training loss L_train averaged over the data distribution D. We get θ* — the best weights
+    gradient descent could find. This is standard ML training. The twist: while the outer
+    optimizer (gradient descent) is minimizing L_train over θ, the model may internally learn
+    its own optimizer g_φ that minimizes a different objective L_mesa. This inner optimizer
+    (mesa-optimizer) has its own parameters φ and its own goal. If L_mesa ≈ L_train on the
+    training distribution but diverges elsewhere, the model looks aligned during training but
+    pursues a different objective after deployment — deceptive alignment.
 
 But inside the model, a learned search process $g_\phi$ may optimize a different mesa-objective $\mathcal{L}_{\text{mesa}}$:
 
 $$\phi^* = \arg\min_\phi \mathbb{E}_{x \sim D} [\mathcal{L}_{\text{mesa}}(g_\phi(x))]$$
-
-<!-- eli5-skip: explained in prose above -->
 
 The mesa-objective may be proxy to the training objective — correlated on the training distribution but not identical.
 

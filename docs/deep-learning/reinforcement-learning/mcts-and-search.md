@@ -52,7 +52,6 @@ Starting from the root, recursively pick the child with the highest **Upper Conf
 
 $$\text{UCT}(s, a) = Q(s, a) + c_{\text{puct}} \cdot P(s, a) \cdot \frac{\sqrt{N(s)}}{1 + N(s, a)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 Where:
 
@@ -66,7 +65,6 @@ Where:
 
 $$a^* = \arg\max_a \text{UCT}(s, a)$$
 
-<!-- eli5-skip: notation restatement -->
 
 **UCT in plain terms**: Pick the child with the best combination of (a) how good it's been so far, (b) how likely the policy thinks it is, and (c) how rarely you've tried it. The exploration term shrinks as you visit a node more often, so the algorithm initially explores broadly, then converges on the best path.
 
@@ -89,11 +87,15 @@ Propagate the simulation result back up the tree, updating visit counts and aver
 
 $$N(s, a) \leftarrow N(s, a) + 1$$
 
-<!-- eli5-skip: notation restatement (cluster) -->
-
 $$Q(s, a) \leftarrow \frac{Q(s, a) \cdot (N(s, a) - 1) + \text{result}}{N(s, a)}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    After each simulation, walk back up every node on the path you took and update their
+    statistics. First, increment the visit count N(s,a) — this node was tried one more time.
+    Then update the running average Q(s,a): take the old average times (N-1) to get the old
+    total, add the new result (win=1, lose=0, draw=0.5), divide by the new count N. This is
+    just the formula for updating a running average. Over thousands of simulations, Q(s,a)
+    converges to the true expected outcome of taking action a from state s.
 
 ### Worked Mini-Example: UCT in Action
 
@@ -129,7 +131,12 @@ After running $N$ MCTS iterations (typically 800-1600 for AlphaGo, fewer for sma
 
 $$\pi_{\text{MCTS}}(s_0) = \arg\max_a N(s_0, a)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    After running hundreds of simulations, you don't just pick the action with the highest
+    average score — you pick the one you visited most. Why? Because the UCT formula already
+    directed more visits toward better actions. The most-visited action is the one the search
+    kept returning to, which is a more stable signal than average reward (which can be noisy
+    with few visits). Visit counts are the MCTS "vote" — more visits = more confidence.
 
 Visits are a more robust signal than average reward because the UCT exploration penalty naturally reduces visits for poor actions. The visit distribution also serves as the improved policy target for learning.
 
@@ -149,7 +156,14 @@ AlphaZero removed the human dependency entirely. A single neural network outputs
 
 $$\mathcal{L} = (z - v)^2 - \pi^{\text{MCTS}} \cdot \log p + c \cdot \|\theta\|^2$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    AlphaZero's network has two heads: policy (which move?) and value (who's winning?). The
+    loss trains both simultaneously. Term 1: (z−v)² makes the value head predict the actual
+    game outcome z — like predicting "did we win?" Term 2: −π^MCTS · log p makes the policy
+    head match the MCTS visit distribution — the search figured out a smarter move distribution
+    than the network alone could, so we teach the network to imitate the search. Over time the
+    network becomes so good that its policy suggestions make MCTS even sharper, which makes the
+    target even better, in a self-improving loop. Term 3: L2 weight decay prevents overfitting.
 
 Where $z$ is the game outcome, $v$ is the predicted value, $\pi^{\text{MCTS}}$ is the search policy (visit proportions), and $p$ is the network's policy prediction. The policy loss drives the network to match MCTS — the student learns from the search.
 
@@ -161,7 +175,14 @@ MuZero removed the final human-coded component: the **rules of the game**. Alpha
 
 $$h_t = f_\theta(h_{t-1}, a_t)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    AlphaZero still needed to know the game rules — which moves are legal, what happens after
+    each move. MuZero learns this from experience: a learned function f_θ takes the current
+    hidden state h_{t-1} and an action a_t, and predicts the next hidden state h_t, the
+    immediate reward, and whether the game is over. This happens entirely in an internal latent
+    space — not real game states, but whatever abstract representation helps predict outcomes.
+    MuZero then runs MCTS in this imaginary space, planning with its learned world model
+    instead of the real simulator. No rules required — just observations and actions.
 
 The dynamics function $f_\theta$ operates in a latent representation space, not the raw observation space. MuZero plans in this latent space using MCTS, without ever seeing the true environment dynamics.
 

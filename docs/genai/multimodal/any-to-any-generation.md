@@ -75,7 +75,6 @@ Text generation is the simplest case and serves as the foundation for all other 
 
 $$P(t_1, \ldots, t_n \mid \text{input}) = \prod_{i=1}^{n} P(t_i \mid t_{<i}, \text{input})$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Why it works for text**: Language is inherently discrete and sequential. The next-token prediction objective aligns naturally with how text is structured.
 
@@ -91,11 +90,9 @@ Images are encoded via a VQ-VAE into a grid of discrete tokens (e.g., 16×16 tok
 
 $$x_{\text{image}} = \text{VQVAE}_{\text{encode}}(\text{pixels}) \in \{0, \ldots, V-1\}^{H \times W}$$
 
-<!-- eli5-skip: notation restatement -->
 
 $$P(x_{\text{image}} \mid \text{input}) = \prod_{i=1}^{H \times W} P(x_i \mid x_{<i}, \text{input})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 - **Pros**: Unifies text and image generation under the same objective. Simple architecture — no need for a separate model or training procedure.
 - **Cons**: VQ-VAE compression loses detail. Images look "tokenized" — fine textures, sharp edges, and small details are degraded.
@@ -109,7 +106,6 @@ The LLM's hidden states condition a diffusion model that iteratively denoises Ga
 
 $$x_0 = \text{Diffusion}_{\text{decode}}(x_T, \text{cond}) \quad \text{where } x_T \sim \mathcal{N}(0, I)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 - **Pros**: Much higher quality images. Diffusion can generate photorealistic details that VQ-VAE struggles with.
 - **Cons**: Requires a separate (often large) decoder network. Multiple denoising steps (25-50) means slower generation. The LLM's hidden states must be aligned to the diffusion model's conditioning — a non-trivial training challenge.
@@ -125,7 +121,6 @@ Audio generation in any-to-any models uses neural audio codecs (EnCodec, SoundSt
 
 $$x_{\text{audio}} = \text{Codec}_{\text{encode}}(\text{waveform}) \in \{0, \ldots, V-1\}^{L \times K}$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $L$ is the number of frames and $K$ is the number of residual quantization levels (typically 4-32 parallel streams).
 
@@ -160,7 +155,14 @@ A video diffusion model extends image diffusion with temporal attention layers. 
 
 $$x^{(t)} = \text{VideoDiffusion}_{\text{decode}}(x^{(t)}_T, x^{(<t)}, \text{cond})$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Video diffusion decodes frame t from three ingredients: x^(t)_T is pure noise (the starting
+    point for that frame's denoising process), x^(<t) is the set of frames that came before
+    (for temporal consistency — so objects don't jump between frames), and cond is the semantic
+    conditioning from the LLM's hidden states (so the content matches the description). The
+    diffusion decoder runs its usual noise-to-image denoising, but now conditioned on past
+    frames so the video stays coherent over time. Each frame still takes ~50 denoising steps,
+    making video generation much slower than image generation.
 
 **Key challenges**:
 - **Context length**: A 5-second video at 24fps = 120 frames. If each frame is 16×16 patches = 256 patches, that's 30,720 tokens — more than most context windows.

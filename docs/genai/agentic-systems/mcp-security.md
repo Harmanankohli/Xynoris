@@ -206,7 +206,13 @@ The three trust boundaries have different security properties:
 
 $$R = P_{compromise} \times (C_{data} + C_{action})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Tool risk R combines three factors: how likely the tool could be hijacked (P_compromise),
+    how sensitive the data it touches is (C_data), and how destructive its actions are (C_action).
+    Multiply probability by combined impact: a tool with 20% compromise chance that can delete
+    user records (C_data=8, C_action=9) gets R = 0.2×17 = 3.4 — needs explicit approval.
+    A read-only search tool (5% chance, C_data=1, C_action=0) gets R = 0.05×1 = 0.05 — safe
+    to auto-approve. The formula gives a single number to threshold approval decisions.
 
 Read this as: the risk of approving a tool is the probability of compromise multiplied by the sum of data sensitivity and action destructiveness. High-risk tools (delete, write, execute) with high data sensitivity need explicit user approval; low-risk tools (read, search) can auto-approve.
 
@@ -223,7 +229,6 @@ Read this as: the risk of approving a tool is the probability of compromise mult
 
 $$T_{wait} = B \times 2^{attempts} + J(0, \sigma)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: the wait time before retrying is the base delay multiplied by exponential backoff, plus jitter. Prevents thundering herd problems when a compromised server retries rapidly.
 

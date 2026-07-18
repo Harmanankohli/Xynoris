@@ -40,13 +40,13 @@ A 2D convolution slides a filter (kernel) over the input, computing element-wise
 
 $$(f * g)(i, j) = sum_{m=0}^{H_f-1} sum_{n=0}^{W_f-1} f(m, n) * g(i + m, j + n)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 With multiple input/output channels:
 
 $$O[c_o, i, j] = sum_{c_i} sum_{m} sum_{n} W[c_o, c_i, m, n] * X[c_i, i + m, j + n] + b[c_o]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The multi-channel formula applies the same sliding window idea but across all color channels at once. Each output filter c_o has one slice W[c_o, c_i, m, n] per input channel c_i — so a 3-channel (RGB) input gives each filter 3 slices. At each position (i, j), you compute the dot product of all three filter slices against all three input channel patches, then sum them up and add a bias. Different output filters detect different patterns (edges, corners, color contrasts). With 64 output filters on a 3-channel input, you get 64 feature maps — each revealing something different about the image, all computed simultaneously.
 
 ### The im2col Trick
 

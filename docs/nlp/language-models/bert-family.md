@@ -64,7 +64,6 @@ Randomly mask 15% of input tokens. Of those masked tokens: 80% replaced with `[M
 
 $$P(x_i \mid \mathbf{x}_{\backslash i}) = \text{softmax}(\mathbf{h}_i W_{\text{vocab}} + b)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{h}_i$ is the encoder output at position $i$ and $\mathbf{x}_{\backslash i}$ denotes all tokens except position $i$.
 
@@ -104,7 +103,6 @@ Instead of predicting masked tokens, ELECTRA trains a small *generator* to fill 
 
 $$\mathcal{L}_{\text{disc}} = -\sum_{i=1}^{n} \left[ y_i \log D(\mathbf{x}, i) + (1-y_i) \log(1 - D(\mathbf{x}, i)) \right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $y_i = 1$ if token $i$ is original and $y_i = 0$ if replaced.
 
@@ -117,7 +115,6 @@ DeBERTa separates content and position into two vectors and computes attention u
 
 $$A_{ij} = \underbrace{\mathbf{H}_i \mathbf{H}_j^T}_{\text{content-to-content}} + \underbrace{\mathbf{H}_i \mathbf{P}_{i|j}^T}_{\text{content-to-position}} + \underbrace{\mathbf{P}_{j|i} \mathbf{H}_j^T}_{\text{position-to-content}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathbf{P}_{i|j}$ is the relative position embedding from position $i$ to $j$. This prevents the model from conflating "where a word is" with "what a word means," which is critical for tasks where position carries semantic weight (e.g., negation scope).
 
@@ -140,7 +137,6 @@ where $\mathbf{P}_{i|j}$ is the relative position embedding from position $i$ to
 
 $$A_{ij} = \mathbf{H}_i \mathbf{H}_j^T + \mathbf{H}_i \mathbf{P}_{i|j}^T + \mathbf{P}_{j|i} \mathbf{H}_j^T$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The content-to-content, content-to-position, and position-to-content terms let the model independently reason about word identity and word position, which matters for tasks like negation scope detection.
 
 ## Code Implementation

@@ -183,15 +183,11 @@ def psi(expected, actual, buckets=10):
 
 $$\text{PSI} = \sum_{i=1}^B (p_i - q_i) \cdot \log\left(\frac{p_i}{q_i}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
-
    where $p_i$ is the proportion in bucket $i$ for the expected distribution and $q_i$ for the actual. Higher PSI = more drift.
 
 2. **Training-Serving Skew Detection** — compare feature statistics between train and serve:
 
 $$| \mu_{\text{train}} - \mu_{\text{serve}} | > 3 \cdot \sqrt{\frac{\sigma^2_{\text{train}}}{n_{\text{train}}} + \frac{\sigma^2_{\text{serve}}}{n_{\text{serve}}}}$$
-
-<!-- eli5-skip: explained in prose above -->
 
    Flag features where the serving distribution mean is more than 3 standard errors from the training mean.
 
@@ -199,7 +195,15 @@ $$| \mu_{\text{train}} - \mu_{\text{serve}} | > 3 \cdot \sqrt{\frac{\sigma^2_{\t
 
 $$\text{Feature Impact}(f) = \frac{1}{N} \sum_{i=1}^N |\hat{y}(x_i) - \hat{y}(x_{-f,i})|$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    PSI compares two histograms bucket by bucket: for each bin, (p_i - q_i) × log(p_i/q_i) is large
+    when the proportions differ a lot, and PSI sums these up. Think of it as measuring how surprised
+    you'd be if you thought the distribution was p but saw q instead. Training-serving skew asks a
+    simpler question: is the average feature value in production more than 3 standard errors away from
+    what training saw? If yes, the feature has drifted and predictions may be unreliable. Feature
+    Impact measures how much each feature matters by comparing predictions with vs. without the
+    feature (replaced by a baseline) — averaged over N live examples. High-impact features that drift
+    are the riskiest combination and the first place to investigate.
 
    where $x_{-f,i}$ replaces feature $f$ with a baseline value. Features with high impact that experience drift are your biggest risks.
 

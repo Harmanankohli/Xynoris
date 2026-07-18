@@ -126,7 +126,6 @@ Keep the last $n$ turns of raw conversation. Simple to implement, consumes conte
 
 $$C_t = \{(u_{t-n}, a_{t-n}), \ldots, (u_{t-1}, a_{t-1})\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where $u_i$ is user utterance at turn $i$, $a_i$ is assistant response. Pass $C_t$ into the query rewriter and generation prompt.
 

@@ -27,8 +27,6 @@ Given a test set $W = w_1, w_2, \ldots, w_N$ and a language model that assigns p
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 This is the exponentiation of the average cross-entropy loss over the test set.
 
 ### Relationship to Cross-Entropy
@@ -37,7 +35,14 @@ Cross-entropy $H$ measures the average number of bits needed to encode the test 
 
 $$H(W) = -\frac{1}{N}\sum_{i=1}^{N}\log_2 P(w_i \mid w_{<i})$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    At each position the model guesses the next word. P(w_i | w_{<i}) is how much probability the
+    model put on the word that actually came. A perfect model that always guesses right puts
+    probability 1 on every word → log(1) = 0 → average loss = 0 → exp(0) = 1 perplexity. A
+    confused model spreads probability across many words → small P → negative log is large →
+    high perplexity. Cross-entropy H is the same thing but in bits (log base 2 instead of ln),
+    so PP = 2^H. A perplexity of 100 means the model is roughly as confused as if it had to
+    choose uniformly among 100 equally likely words at each step.
 
 Perplexity is simply $\text{PP} = 2^{H}$ (when using log base 2) or equivalently $\exp(H)$ (when using natural log). They contain the same information — perplexity is just more interpretable.
 
@@ -72,7 +77,6 @@ Perplexity exponentiates the average negative log-likelihood per token, converti
 
 $$PP(W) = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to measure average surprise per word, then express it as a "branching factor." For each position **i**, **P(wᵢ | w_{<i})** is the model's probability for the actual next word given everything before it **w_{<i}**. Taking **−log** flips that to a surprise score: a confident prediction near probability 1 scores near 0, while a shocked wrong prediction near probability 0 scores very high. Averaging those **−log P** values over all **N** words gives the cross-entropy, and wrapping in **exp(·)** converts to perplexity — **PP(W) = 10** means the model was, on average, as uncertain as choosing uniformly among 10 options at each step.
@@ -85,7 +89,6 @@ This form makes the relationship to cross-entropy explicit: perplexity is just e
 
 $$PP = \exp(\text{NLL} / N)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that perplexity is your training loss on an exponential scale. **NLL/N** is the average cross-entropy loss per token — the same number a training loop prints as "loss." Wrapping it in **exp(·)** converts from nats to a branching-factor count: loss 0 → **PP** = 1 (perfect model), loss 2.3 → **PP** ≈ 10 (confused among 10 options). Because the exponent is linear in NLL, each additional nat of loss multiplies perplexity by **e ≈ 2.7**.
@@ -98,7 +101,6 @@ When using base-2 logarithms, perplexity relates directly to bits — the expone
 
 $$PP = 2^{H}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to connect cross-entropy to perplexity with a single exponentiation. **H** is cross-entropy measured in bits (using log₂) — the average number of bits needed to encode each word under the model. Perplexity is then **2^H**: if the model needs 4 bits per word (**H = 4**), perplexity is **2^4 = 16** equally likely options. Whether you compute H in nats or bits, **exp(H_nats)** and **2^{H_bits}** always give the same perplexity number — just different units for the same information.
@@ -111,7 +113,6 @@ This formulation computes perplexity for a model that predicts each token indepe
 
 $$PP = \exp\left(-\sum_{w} q(w) \log P(w)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to measure how badly the model's word probabilities **P(w)** mismatch the actual word frequencies **q(w)**. The sum **−Σ q(w) log P(w)** is a weighted average surprise: each word **w** contributes proportionally to how often it actually appears (**q(w)**), and the surprise is **−log P(w)** — how low the model's probability is for it. Exponentiation turns that average into perplexity. If the model perfectly matches reality (**P = q** everywhere), this equals the corpus entropy; any mismatch pushes it higher.

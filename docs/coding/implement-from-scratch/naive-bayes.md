@@ -30,25 +30,23 @@ Bayes' theorem gives us the posterior probability of class $C_k$ given features 
 
 $$P(C_k \mid x_1, \ldots, x_n) = \frac{P(C_k) \cdot P(x_1, \ldots, x_n \mid C_k)}{P(x_1, \ldots, x_n)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The **naive** assumption: features are conditionally independent given the class:
 
 $$P(x_1, \ldots, x_n \mid C_k) = \prod_{i=1}^n P(x_i \mid C_k)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This reduces the joint conditional probability to a product of marginal conditional probabilities. For classification:
 
 $$y = \arg\max_k P(C_k) \prod_i P(x_i \mid C_k)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 We typically work in log-space to avoid underflow:
 
 $$y = \arg\max_k \left[ \log P(C_k) + \sum_i \log P(x_i \mid C_k) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The argmax rule picks the class whose prior-times-likelihood product is biggest. The problem: multiplying hundreds of small probabilities causes floating-point underflow — the product collapses to zero before the argmax can decide anything. Log-space fixes this because log of a product is a sum, so log P(C_k) + Σ log P(x_i|C_k) stays numerically stable no matter how many features there are. The argmax answer is unchanged because log is monotone: the largest product and the largest sum point to the same winner. This also shows why the naive independence assumption is a computational win — instead of estimating the full joint P(x_1,...,x_n|C_k) which has exponentially many parameters, you estimate one P(x_i|C_k) per feature per class, a linear number of parameters you can estimate from counts alone.
 
 ### Gaussian vs Multinomial
 
@@ -534,7 +532,8 @@ Where $\alpha$ is Laplace smoothing (additive smoothing) to handle unseen featur
 
     $$P(x_1, x_2 \mid C_k) = P(x_1 \mid C_k) \cdot P(x_2 \mid C_k)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Conditional independence is the trick that makes Naive Bayes tractable. Without it, you'd need a separate probability for every possible combination of feature values — for d binary features, that's 2^d entries per class, impossible to estimate. With the naive assumption P(x_1, x_2|C) = P(x_1|C) · P(x_2|C), you only need d individual estimates per class. Yes, real features are correlated (spammy words cluster together), but classification only needs to rank classes correctly — it doesn't need perfectly calibrated probabilities — so biased estimates that preserve the ranking still pick the right winner.
 
     This is almost always false in real data (words in a document are not independent). But it reduces the parameter estimation problem from exponential ($2^d - 1$ parameters for binary features) to linear ($d$ parameters per class), making Naive Bayes extremely fast and data-efficient.
 
@@ -557,7 +556,6 @@ Where $\alpha$ is Laplace smoothing (additive smoothing) to handle unseen featur
 
     $$P(x_i \mid C_k) = \frac{N_{ik} + \alpha}{N_k + \alpha \cdot n_{\text{features}}}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     Where:
     - $N_{ik}$ = count of feature $i$ in documents of class $k$
@@ -572,13 +570,13 @@ Where $\alpha$ is Laplace smoothing (additive smoothing) to handle unseen featur
 
     $$\log P(C_k \mid x) \propto \log P(C_k) + \sum_i \log P(x_i \mid C_k)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     For multinomial NB, the feature term is weighted by counts:
 
     $$\log P(C_k \mid x) \propto \log P(C_k) + \sum_i x_i \cdot \log P(x_i \mid C_k)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The multinomial formula (N_ik + α) / (N_k + α·n) is a smoothed word frequency: how often word i appeared in class k documents, with a small bonus α so zero never happens. In log-space, each word's log-probability is weighted by its count x_i — a word appearing 5 times contributes 5× more than a word appearing once. The whole thing becomes a dot product between the count vector and the log-probability matrix, which is fast and vectorizable. Without smoothing, any word absent from a class sets that class's log-probability to −∞, and that class can never win regardless of every other evidence — one missing word kills the whole prediction.
 
     This is a dot product between the count vector and the log-probability vector — easily vectorized.
 

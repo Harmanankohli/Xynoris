@@ -82,7 +82,6 @@ Shards individual weight matrices across GPUs. For a linear layer $Y = XW$, spli
 
 $$W = [W_1 | W_2], \quad Y = X[W_1 | W_2] = [XW_1 | XW_2]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is to split one weight matrix into vertical slices that different GPUs compute at once. Picture two students each holding half of a long multiplication worksheet — student 1 does columns 1–6, student 2 does columns 7–12. Both get the same input, finish their half independently, then tape the answers together into the full result. That is tensor parallelism: slice a big matrix, compute in parallel, recombine.
@@ -125,7 +124,6 @@ Assigns consecutive layers to different GPUs. GPU 0 gets layers 0-7, GPU 1 gets 
 
 $$\text{Pipeline efficiency} = \frac{m}{m + p - 1}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $m$ is the number of micro-batches and $p$ is the number of pipeline stages. With $m=32$ and $p=4$: efficiency = $32/(32+3) = 91\%$.
 
@@ -180,13 +178,11 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{Volume}_{\text{AllReduce}} = 2 \cdot \frac{N-1}{N} \cdot |\text{params}| \cdot \text{bytes per param}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **ZeRO-3 memory per GPU (N GPUs):**
 
 $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}{N} + M_{\text{activation}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is that no single GPU needs the whole set of training state — each holds a slice and borrows the rest on demand. Imagine a class project where every student used to print the full textbook. With ZeRO-3, each student prints only their equal share of the parameters, gradients, and optimizer state and borrows the rest from neighbours when needed. The only thing fully kept on every desk is the activation workspace — the notebook where each student does their own scratch work.
@@ -195,13 +191,11 @@ $$M_{\text{ZeRO-3}} = \frac{M_{\text{param}} + M_{\text{grad}} + M_{\text{opt}}}
 
 $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Tensor parallelism AllReduce per layer:** Communication per layer scales with batch size $B$, sequence length $S$, and hidden dimension $D$ — one AllReduce in each direction:
 
 $$\text{Comm}_{\text{TP}} = 2 \cdot \frac{N-1}{N} \cdot 2BSD$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $B$ = batch size, $S$ = sequence length, $D$ = hidden dimension, factor 2 for bidirectional.
 
@@ -209,7 +203,14 @@ where $B$ = batch size, $S$ = sequence length, $D$ = hidden dimension, factor 2 
 
 $$\text{MFU} = \frac{\text{Actual tokens/sec} \cdot 6 \cdot \text{params}}{\text{Peak FLOPS} \cdot \text{num GPUs}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    MFU (Model FLOP Utilization) answers: "what fraction of the GPU's raw compute power are we
+    actually using?" The numerator is actual throughput: tokens per second times 6×params, which
+    is the theoretical minimum FLOPs to process one token through the model. The denominator is
+    what the hardware can do at peak. MFU = 1.0 would mean perfect efficiency — impossible in
+    practice due to communication overhead, memory transfers, and scheduling gaps. Good systems
+    reach MFU ≈ 0.4–0.6 (40–60%). MFU is the standard way to compare training efficiency across
+    different cluster sizes, parallelism strategies, and batch sizes.
 
 MFU measures the effective utilization of hardware across parallelized training or inference.
 

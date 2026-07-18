@@ -51,7 +51,6 @@ Given a pre-trained diffusion model $\boldsymbol{\epsilon}_\theta$, ControlNet c
 
 $$ \mathbf{y}_c = \mathcal{Z}(\mathbf{F}(\mathbf{x} + \mathcal{Z}(\mathbf{c}))) + \mathbf{x} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |--------|---------|
@@ -68,7 +67,6 @@ Read this as: the conditioning input $\mathbf{c}$ passes through a zero convolut
 
 $$ \mathcal{L} = \mathbb{E}_{\mathbf{z}_0, t, \mathbf{c}_t, \mathbf{c}_f, \boldsymbol{\epsilon}} \left[ \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{z}_t, t, \mathbf{c}_t, \mathbf{c}_f) \|^2 \right] $$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{c}_t$ is the text conditioning and $\mathbf{c}_f$ is the ControlNet spatial conditioning (edge map, depth, etc.). The loss is the standard diffusion noise-prediction MSE, but the model now receives both text and spatial conditioning.
 
@@ -78,13 +76,19 @@ A zero convolution is a $1\times 1$ convolution with weights $\mathcal{W} = \mat
 
 $$ \mathcal{Z}(\mathbf{x}) = \mathbf{0} \cdot \mathbf{x} + \mathbf{0} = \mathbf{0} $$
 
-<!-- eli5-skip: explained in prose above -->
-
 This means the ControlNet output is zero at the start of training. The gradient through $\mathcal{Z}$ is:
 
 $$ \frac{\partial \mathcal{L}}{\partial \mathcal{W}} = \frac{\partial \mathcal{L}}{\partial \mathbf{y}} \cdot \mathbf{x}^T $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Zero convolution is a clever training trick. At initialization, all weights and biases are
+    literally zero, so Z(x) = 0 no matter what x is. This means ControlNet adds nothing to the
+    base diffusion model at the start — the model behaves exactly as if ControlNet isn't there.
+    The gradient ∂L/∂W = ∂L/∂y · x^T shows that the weight update depends on x, the base model's
+    features (not noise), so learning starts from a meaningful signal. Over training, the weights
+    slowly grow from zero, letting the conditioning ramp up gently without corrupting the base
+    model's already-good features. It's like slowly dialing up the volume on a new instrument
+    rather than blasting it at full volume from the first note.
 
 Since $\mathcal{W} = \mathbf{0}$, $\mathbf{x}$ is the base model's feature — not noise — so the gradient provides a meaningful learning signal immediately. The zero convolution learns to ramp up its output gradually as training progresses, preventing the random conditioning signal from corrupting the base model's feature statistics.
 
@@ -109,11 +113,16 @@ LoRA (Low-Rank Adaptation) freezes the base model weights $W_0$ (a $d \times k$ 
 
 $$ W = W_0 + \Delta W = W_0 + BA $$
 
-<!-- eli5-skip: explained in prose above -->
-
 Here $B$ is $d \times r$ and $A$ is $r \times k$, with rank $r \ll \min(d, k)$ — much smaller than either dimension.
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    LoRA avoids modifying the base model directly. Instead of changing the big weight matrix W_0
+    (d×k = perhaps 1024×1024 = 1M parameters), it learns a tiny correction ΔW = BA, where B is
+    d×r and A is r×k with r as small as 4. For r=4, that's 1024×4 + 4×1024 = 8,192 parameters
+    — 99% fewer than full fine-tuning. The key insight is that the meaningful changes to a
+    pre-trained model's weights during fine-tuning tend to lie in a low-dimensional subspace, so
+    you can capture most of the adaptation with a rank-4 or rank-16 update. At inference, merge
+    the update in: W = W_0 + α·BA, where α scales how strongly the LoRA influences the output.
 
 | Symbol | Meaning |
 |--------|---------|

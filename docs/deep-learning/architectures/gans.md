@@ -31,7 +31,6 @@ The GAN objective is a minimax game: the discriminator wants to maximize classif
 
 $$\min_G \max_D \; V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     An art forger competing against an art expert. **Generator G**: Takes random noise (z) and paints fake Picassos. **Discriminator D**: Examines paintings and scores "Is this real?" from 0 to 1. D's goal: Give real paintings high scores (maximize log D(x)) and catch fakes (maximize log(1−D(G(z)))). G's goal: Make fakes so good that D(G(z))→1 (fools the expert). They train in turns: D gets better at spotting fakes, forcing G to improve. Endgame: G creates perfect fakes. D can only guess randomly (50% accuracy). At equilibrium, fake distribution = real distribution.
@@ -105,7 +104,6 @@ The Wasserstein GAN (WGAN) replaces the JS-divergence implicit in the original l
 
 $$\min_G \max_{D \in \mathcal{D}} \; \mathbb{E}_{x \sim p_{\text{data}}}[D(x)] - \mathbb{E}_{z \sim p(z)}[D(G(z))]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     WGAN swaps the old yes/no scores for a simpler gap measurement. The critic **D** (no longer capped at 1) assigns a real-valued score to each sample — high for real images **x ~ p_data**, low for fakes **G(z)**. The generator **G** minimizes the gap (real score minus fake score), while the critic **D** maximizes it. The constraint **D ∈ 𝒟** forces the critic to be 1-Lipschitz, meaning it can't change its score too abruptly — this gives the generator a smooth, informative gradient even when real and fake distributions don't overlap at all, which was the root cause of vanishing gradients in the original GAN.
@@ -114,7 +112,6 @@ where $\mathcal{D}$ is the set of 1-Lipschitz functions. The gradient penalty (W
 
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The gradient penalty is a leash that keeps the critic from cheating. **x̂** is a random point on the straight line between a real image and a fake — think of it as "somewhere in between." The penalty squares the difference between the critic's gradient magnitude **‖∇D(x̂)‖₂** and 1, then averages over many such interpolations. A gradient of exactly 1 means the critic is as steep as it's allowed to be: locally Lipschitz. The weight **λ** (typically 10) controls how hard the leash pulls — too loose and the critic blows up, too tight and it can't learn.
@@ -161,7 +158,6 @@ The minimax objective pits the generator against the discriminator.
 
 $$V(D, G) = \mathbb{E}_{x \sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z \sim p(z)}[\log(1 - D(G(z)))]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **V(D, G)** is the score the discriminator **D** earns. **log D(x)** adds a big reward when **D** correctly gives a high probability to real images **x** from the data. **log(1 − D(G(z)))** adds reward when **D** catches a fake — **G(z)** is the generator turning noise **z** into an image, and **D(G(z))** close to 0 means the fake was spotted. The discriminator tries to maximize **V**; the generator tries to minimize it by making **D(G(z))** close to 1. At equilibrium both terms equal log(½), and the discriminator can do no better than guessing.
@@ -174,7 +170,6 @@ The generator loss uses the discriminator's confidence on generated samples.
 
 $$\mathcal{L}_G = -\mathbb{E}_{z \sim p(z)}[\log D(G(z))]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The generator's report card asks how often the detective was fooled. The loss **−E[log D(G(z))]** is large when the detective is taken in — **D(G(z))** near 1 — and small when the fakes are obvious. Flipping the sign rewards deception instead of punishing it. This version sidesteps the original's vanishing-gradient trap: early on, when the detective is strong, the original **log(1 − D(G(z)))** collapses toward zero, but this version keeps a strong, useful learning signal flowing to the generator.
@@ -186,7 +181,6 @@ The Wasserstein distance measures the cost of transforming one distribution into
 
 $$W(p_{\text{data}}, p_g) = \sup_{\|f\|_L \leq 1} \left\{ \mathbb{E}_{x \sim p_{\text{data}}}[f(x)] - \mathbb{E}_{x \sim p_g}[f(x)] \right\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The Wasserstein distance measures the effort to reshape one pile into another. Imagine two piles of sand — one is the real data **p_data**, the other the generated data **p_g**. The distance **W** is the minimum effort to morph one pile into the other. A function **f** whose slope never exceeds 1 (1-Lipschitz) acts like a ruler scoring each pile; the gap **E[f(x)] − E[f(x)]** between those scores is how far apart the piles look through that ruler. The best ruler — the one maximizing the gap — gives the true **W**, and unlike other divergences this stays smooth and informative even when the piles barely overlap.
@@ -198,7 +192,6 @@ The gradient penalty enforces the Lipschitz constraint by penalizing deviations 
 
 $$\mathcal{L}_{\text{GP}} = \lambda \; \mathbb{E}_{\hat{x}}\left[\left(\|\nabla_{\hat{x}} D(\hat{x})\|_2 - 1\right)^2\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The critic's slope should stay gentle everywhere — no steeper than a 45-degree hill. The gradient penalty **λ E[(‖∇D(x̂)‖₂ − 1)²]** measures how much the slope at interpolated points **x̂** (blends of real and fake) drifts from exactly 1. Too steep gets penalized; too flat gets penalized too. The knob **λ** sets how hard the push is. This smoothly enforces the 1-Lipschitz rule, replacing the crude weight-clipping of the original WGAN with a clean, differentiable regularizer.
@@ -210,7 +203,6 @@ FID compares the statistics of real and generated image distributions in feature
 
 $$\text{FID} = \|\mu_r - \mu_g\|^2 + \text{Tr}\left(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     FID judges fakes by comparing both their average look and their variety. To judge a forger, compare the average look of real versus fake photos — that's **‖μ_r − μ_g‖²**, the gap between their mean Inception features. But averages alone mislead; you also want the spread, captured by the covariance matrices **Σ_r** and **Σ_g**. The trace term **Tr(Σ_r + Σ_g − 2(Σ_r Σ_g)^½)** measures how different those spreads are. A low FID means the fakes match the real data in average style *and* in diversity — both central tendency and spread line up.

@@ -90,7 +90,6 @@ Self-Attentive Sequential Recommendation — applies Transformer self-attention 
 
 $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d}}\right) V$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Self-attention weighs every earlier item in your session when guessing what's next. Picture browsing a store and picking up items in order: running shoes, then shorts, then a GPS watch. SASRec looks back at your whole basket to decide which item matters most for the next pick. Each item asks a question ("what in my history is relevant to me?") and every other item offers an answer ("here's what I'm about"). The model computes how well each question matches each answer, converts those match scores into weights, and uses those weights to pull in information from the most relevant past items. The watch prediction pulls strongly from the shoes and shorts earlier in your session. Unlike an RNN that forgets items from early in your session, this approach can reach back to anything, no matter how far back.

@@ -29,7 +29,6 @@ The roofline model plots FLOP/s against arithmetic intensity (FLOP/byte):
 
 $$\text{Arithmetic Intensity} = \frac{\text{FLOPs}}{\text{Bytes transferred}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Training**: Large matmuls ($d_{model} \times N \times d_{ff}$) have high arithmetic intensity — each byte is re-used many times. You're on the "compute roof" (FLOPS-limited).
 

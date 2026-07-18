@@ -30,7 +30,14 @@ Hallucinations arise from the fundamental training objective. Language models ar
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(x_t | x_{<t}; \theta)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The training loss says: for every token in the training text, score how surprised the model was
+    to see it given everything before it. log P(x_t | x_{<t}) is large (close to 0) when the model
+    predicted x_t confidently, and very negative when it was surprised. Summing and negating turns
+    this into a loss to minimize — the model learns to be less surprised by training data. But the
+    objective only rewards predicting what text looks like, not whether facts are true. A confident
+    hallucination and a confident fact look identical to the loss function. That's why fluency and
+    factual accuracy are separate axes — only the first is directly optimized.
 
 This objective rewards fluency and statistical patterns, not factual accuracy. The model learns that certain token sequences are common in training data — it has no mechanism to distinguish "true" from "plausible." At inference time, sampling from this distribution naturally produces both facts and fabrications that follow the same linguistic patterns.
 
@@ -81,7 +88,14 @@ Each claim is then independently verifiable.
 
 $$P(\text{entailment} | e, c), \quad P(\text{contradiction} | e, c), \quad P(\text{neutral} | e, c)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    An NLI model reads a pair (evidence e, claim c) and outputs three probabilities that sum to 1:
+    entailment (the evidence supports the claim), contradiction (the evidence contradicts it), or
+    neutral (the evidence says nothing about the claim). For hallucination detection, feed in a
+    retrieved document as evidence and one atomic claim from the model's response as the claim.
+    If P(contradiction) is above a threshold τ, flag the claim as hallucinated. If neither
+    entailment nor contradiction is high (neutral dominates), there's no evidence either way — the
+    claim can't be verified against this document.
 
 A claim is flagged as hallucinated if $P(\text{contradiction}) > \tau$ or if no entailment is found with high confidence.
 
@@ -101,7 +115,6 @@ The intuition: if the model "knows" a fact, it will consistently reproduce it. I
 
 $$\text{consistency}(s_i) = \frac{1}{k} \sum_{j=1}^{k} \mathbb{1}[\text{supports}(r_j, s_i)]$$
 
-<!-- eli5-skip: notation restatement -->
 
 Sentences where $\text{consistency}(s_i) < \tau$ are flagged.
 
@@ -113,7 +126,6 @@ Measures the model's own confidence in its outputs.
 
 $$H_t = -\sum_{v \in V} P(v | x_{<t}) \log P(v | x_{<t})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 High entropy indicates the model is uncertain, which correlates with hallucination risk.
 
@@ -124,7 +136,6 @@ High entropy indicates the model is uncertain, which correlates with hallucinati
 
 $$H_{\text{semantic}} = -\sum_{c \in C} P(c) \log P(c)$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $C$ is the set of semantic clusters and $P(c) = \sum_{r \in c} P(r)$ aggregates probabilities of all responses in cluster $c$.
 

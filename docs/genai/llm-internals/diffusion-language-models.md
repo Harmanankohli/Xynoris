@@ -53,7 +53,6 @@ The forward (corruption) process replaces tokens with a special `[MASK]` token. 
 
 $$q(x_{t,i} \mid x_{0,i}) = \begin{cases} \delta_{[\text{MASK}]} & \text{with prob } t \\ \delta_{x_{0,i}} & \text{with prob } 1-t \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The masking probability increases linearly with $t$. At $t=0$ nothing is masked; at $t=1$ everything is masked.
 
@@ -77,7 +76,6 @@ The model $p_\theta$ takes a corrupted sequence $\mathbf{x}_t$ and timestep $t$,
 
 $$\mathcal{L}_{\text{mask}}(\theta) = \mathbb{E}_{t, \mathbf{x}_0} \left[ \frac{1}{|\mathcal{M}_t|} \sum_{i \in \mathcal{M}_t} -\log p_\theta(x_{0,i} \mid \mathbf{x}_t, t) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathcal{M}_t = \{ i \mid x_{t,i} = [\text{MASK}] \}$ is the set of masked positions at timestep $t$.
 

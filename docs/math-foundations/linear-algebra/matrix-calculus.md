@@ -84,7 +84,14 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     $$\nabla_\mathbf{x} f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \vdots \\ \frac{\partial f}{\partial x_n} \end{bmatrix}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A board of department heads votes on which direction the company should move to grow
+        revenue fastest. Each department submits one number: "if the company moves one step
+        in our department's direction, revenue changes by this much." The gradient is just
+        that ballot: one score per department (per input), all stacked in a column. The
+        department with the biggest positive score is the direction that grows revenue fastest.
+        To shrink the loss (mistakes), the optimizer reads the ballot and marches the opposite
+        way — away from the department screaming "more of this makes things worse!"
 
     Each entry answers: "if I nudge input $x_i$ by a tiny amount, how much does $f$ change?" The gradient arrow points in the direction of steepest increase. For gradient descent on a loss $L$, we step in the opposite direction: $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla_\mathbf{w} L$.
 
@@ -94,7 +101,15 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     $$\mathbf{J} = \frac{\partial \mathbf{f}}{\partial \mathbf{x}} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine a network of weather stations where nudging the temperature in one city
+        changes the wind in several other cities. The Jacobian is the lookup table for this
+        whole network: each row asks "what happens to this city's wind?" and each column
+        represents "what if you nudge that city's temperature?" Cell (i, j) answers "nudge
+        input j a little — how much does output i shift?" With one input and one output it
+        shrinks to a single number (the familiar derivative). With many inputs and many
+        outputs it blossoms into this full grid. In a neural network, each layer has its own
+        Jacobian grid describing how every output neuron responds to every input neuron.
 
     Entry $J_{ij}$ answers: "if I nudge input $j$, how much does output $i$ change?" In neural networks, each layer has a Jacobian describing how its outputs respond to its inputs. Backpropagation chains these Jacobians together — multiplying them in reverse order — to compute how the final loss depends on every weight.
 
@@ -104,7 +119,16 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     $$\mathbf{H} = \nabla^2_\mathbf{x} f = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1^2} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n^2} \end{bmatrix}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A roller coaster designer cares not just about the ride's height at each point, but
+        also how sharply the track curves at each point — curving tightly one way is thrilling
+        but curving gently another is smooth. The Hessian is the curvature report for every
+        pair of directions simultaneously: the diagonal cells say how sharply the landscape
+        bends on its own along each direction, and the off-diagonal cells say how turning in
+        one direction twists the slope in another. A row of all-positive curvatures means
+        you are at the bottom of a bowl — every direction curves up from here, a safe local
+        minimum. Mixed curvatures mean you are at a saddle: some ways out are downhill, others
+        uphill, and gradient descent usually slips past these without getting stuck.
 
     The Hessian is always symmetric — $H_{ij} = H_{ji}$ (by Clairaut's theorem: mixed partial derivatives are equal when they're continuous). Its eigenvalues tell you the shape of the loss surface at a critical point:
 
@@ -134,25 +158,39 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     $$L(\boldsymbol{\beta}) = \|\mathbf{X}\boldsymbol{\beta} - \mathbf{y}\|^2 = (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})^\top (\mathbf{X}\boldsymbol{\beta} - \mathbf{y})$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     Expanding:
 
     $$L = \boldsymbol{\beta}^\top \mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{y}^\top \mathbf{X} \boldsymbol{\beta} + \mathbf{y}^\top \mathbf{y}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A tailor makes a suit and checks how well it fits by measuring the gap at every
+        seam. The loss is the total squared gap — squaring means a 2 cm gap at the shoulder
+        hurts four times as much as a 1 cm gap at the sleeve. The first formula writes this
+        as a single squared length in matrix language. The second formula foils it out like
+        expanding (a − b)² = a² − 2ab + b² but with tables instead of plain numbers: the
+        first chunk is the suit's "predicted shape" term, the middle is the how-well-it-fits
+        cross term, and the last is a fixed constant (the real shape squared) that doesn't
+        change with the weights. Minimizing the loss means finding the weight recipe that
+        shrinks those middle and first chunks as much as possible.
 
     Taking the gradient and setting it to zero:
 
     $$\frac{\partial L}{\partial \boldsymbol{\beta}} = 2\mathbf{X}^\top \mathbf{X} \boldsymbol{\beta} - 2\mathbf{X}^\top \mathbf{y} = \mathbf{0}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
-
     Solving:
 
     $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \mathbf{y}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The best seam allowances are the ones where the tailor's adjustments perfectly
+        balance out — nudging any measurement in either direction would make the fit worse.
+        The first equation says "at the balance point, the pull toward fitting the data
+        exactly equals the pull pushing the solution toward zero" — both sides cancel,
+        leaving nothing. That balance condition is a set of equations you can solve directly.
+        The second equation is the solution: rearrange the balance condition algebraically
+        and you get a single formula for the perfect weight recipe. No need to iterate or
+        guess — one matrix calculation hands you the exact answer, as long as no two
+        features are perfect copies of each other.
 
     This is the **normal equation**. It exists when $\mathbf{X}^\top \mathbf{X}$ is invertible (full column rank). For a concrete example: with 50 samples of 3 features, solving the normal equation gives the same $\hat{\boldsymbol{\beta}}$ as gradient descent after 500 iterations in the code below.
 
@@ -162,7 +200,16 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     $$\frac{\partial f}{\partial \mathbf{W}_\ell} = \frac{\partial f}{\partial \mathbf{h}_L} \cdot \frac{\partial \mathbf{h}_L}{\partial \mathbf{h}_{L-1}} \cdots \frac{\partial \mathbf{h}_{\ell+1}}{\partial \mathbf{h}_\ell} \cdot \frac{\partial \mathbf{h}_\ell}{\partial \mathbf{W}_\ell}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        A game of telephone passes a message through many people: each person hears what the
+        person after them said and translates it slightly. To know how the final message
+        changed because of what the third person said, you trace the chain: how much the
+        third person's words affect the fourth, times how much the fourth affects the fifth,
+        and so on until the last person. The formula does exactly this for a neural network:
+        each fraction is one person's "translation table" (how much their output shifts for
+        a given shift in their input). Multiply all those tables right-to-left and you learn
+        how every weight in layer three affects the final loss, without re-running the whole
+        network for each weight separately.
 
     Each factor in this product is a Jacobian matrix. Computing all of these products from right to left (output to input) is backpropagation. The total cost is proportional to one forward pass — this is why training millions-of-parameter networks is feasible.
 
@@ -172,7 +219,15 @@ In regular calculus, you measure how a single number changes when you nudge anot
 
     $$\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{z}}{\partial \mathbf{y}} \cdot \frac{\partial \mathbf{y}}{\partial \mathbf{x}}$$
 
-    <!-- eli5-skip: notation restatement; concept explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Changing dollars to yen without a direct exchange rate: first look up dollars to
+        euros, then euros to yen, and multiply. The formula is the same idea but for tables
+        of rates instead of single numbers. The right table answers "how much does y shift
+        when x shifts?" and the left table answers "how much does z shift when y shifts?"
+        Multiplying the two tables gives you a single combined rate: "how much does z shift
+        when x shifts?" — without needing a direct x-to-z exchange rate at all. Every
+        backpropagation step through a neural network layer is one such multiplication of
+        two Jacobian tables.
 
     In plain English: "how does $\mathbf{z}$ respond to $\mathbf{x}$?" equals "how does $\mathbf{z}$ respond to $\mathbf{y}$" times "how does $\mathbf{y}$ respond to $\mathbf{x}$." This is the matrix version of the single-variable chain rule $\frac{dz}{dx} = \frac{dz}{dy} \cdot \frac{dy}{dx}$.
 

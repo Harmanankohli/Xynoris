@@ -179,15 +179,11 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\min_{r} \sum_{i} P(r(q_i) = m) \cdot \text{cost}(m) \quad \text{s.t.} \quad \mathbb{E}[\text{quality}(r(q), q)] \geq \tau$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $r(q)$ is the routing function, $m$ is a model, and $\tau$ is the minimum quality threshold.
 
 **Classifier accuracy impact** — if the router has accuracy $a$ on the "needs-expensive-model" class:
 
 $$\text{Cost savings} = (1 - a) \cdot C_{\text{cheap}} + a \cdot C_{\text{expensive}} - C_{\text{always-expensive}}$$
-
-<!-- eli5-skip: notation restatement -->
 
 With 80% simple queries, 90% router accuracy, and a 10x cost ratio: savings ≈ 68%.
 
@@ -195,7 +191,16 @@ With 80% simple queries, 90% router accuracy, and a 10x cost ratio: savings ≈ 
 
 $$t_{\text{router}} + t_{\text{cheap}} \leq t_{\text{expensive}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The three equations capture the economics of model routing. The optimization problem says: choose
+    a router r that minimizes total cost (the weighted sum of each model's cost, where the weight is
+    how often the router sends queries to that model), subject to average quality staying above
+    threshold τ. The classifier accuracy formula shows the cost benefit: if 80% of queries are simple
+    and a 90%-accurate router sends them to the cheap model, you avoid paying expensive-model costs
+    on 72% of queries. The latency budget constraint is simple but critical: the router itself must be
+    fast. If routing a query takes as long as running the expensive model, you've saved money but added
+    latency — defeating the purpose. A good router (a small classifier or embedding lookup) adds
+    under 10ms and enables a 5-10x cost reduction on typical workloads.
 
 Otherwise routing adds latency without benefit.
 

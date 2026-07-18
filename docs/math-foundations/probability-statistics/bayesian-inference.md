@@ -166,15 +166,24 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\underbrace{p(\theta \mid \mathcal{D})}_{\text{posterior}} = \frac{\overbrace{p(\mathcal{D} \mid \theta)}^{\text{likelihood}} \cdot \overbrace{p(\theta)}^{\text{prior}}}{\underbrace{p(\mathcal{D})}_{\text{marginal likelihood}}}$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     The posterior is your updated belief — it captures everything you know about the parameters after seeing the data.
 
     The **marginal likelihood** (also called the evidence) is a normalizing constant that makes the posterior sum to 1. It asks: "averaging over all possible parameter values, how probable is the observed data?" As an integral, it sums the likelihood across every possible $\theta$, weighted by how plausible each $\theta$ is under the prior:
 
     $$p(\mathcal{D}) = \int p(\mathcal{D} \mid \theta) \, p(\theta) \, d\theta$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The top formula is the update rule written as a fraction: the posterior is just
+        the likelihood times the prior, divided by a normalizing constant. Think of it
+        like updating a shopping list. Your prior is your initial best guess about what
+        you need. The data (what's already in the fridge) changes how likely each item
+        seems. Multiply prior guess by "how consistent is the fridge with this guess,"
+        divide by the sum of all such products, and you have a normalized updated
+        shopping list — the posterior. The bottom formula shows why that divisor is
+        hard: you must sum the likelihood-times-prior over every possible value of θ,
+        and in real ML problems θ might be millions of neural network weights. You can't
+        enumerate all possibilities, so instead you approximate by sampling (MCMC) or
+        by fitting a simpler distribution (variational inference).
 
     This integral is the central computational challenge of Bayesian inference. When there are many parameters, each adding its own dimension to the integration, the integral becomes practically impossible to compute exactly — which is why we need approximations like MCMC and variational inference.
 
@@ -193,8 +202,6 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$p(\mathcal{D} \mid p) = \binom{n}{k} p^k (1-p)^{n-k}$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     This gives the probability of seeing exactly $k$ heads in $n$ coin flips if the true probability of heads is $p$.
 
     Prior: $p \sim \text{Beta}(\alpha, \beta)$
@@ -203,21 +210,28 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$p(p \mid \mathcal{D}) \propto p^k(1-p)^{n-k} \cdot p^{\alpha-1}(1-p)^{\beta-1} = p^{\alpha+k-1}(1-p)^{\beta+n-k-1}$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     This is the unnormalized posterior. The normalizing constant is the Beta function, and the normalized result is elegantly simple:
 
     $$\boxed{p \mid \mathcal{D} \sim \text{Beta}(\alpha + k, \, \beta + n - k)}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine you're keeping two jars of marbles: a red jar (heads) and a blue jar (tails).
+        Before any coin flips, you put α marbles in the red jar and β in the blue jar — that's
+        your prior, your starting guess. After n coin flips, you just drop k more red marbles
+        in and (n−k) more blue ones in. That's the entire update. The Beta distribution is just
+        a way to describe "how likely is each success probability, given the counts in my jars?"
+        More red marbles = you believe the coin is more biased toward heads. More total marbles
+        = you're more confident overall (the distribution gets narrower). If you started with
+        equal jars (α=β=2) and saw 3 heads in 5 flips, your jars become (5, 4) — still fairly
+        balanced, but nudged slightly toward heads. As the number of flips grows huge, the data
+        jars swamp the starting marbles and your belief locks in on the true bias. This is why
+        Bayesian updating with conjugate priors feels mechanical: the math reduces to counting.
 
     Operationally, you just add successes to $\alpha$ and failures to $\beta$. Suppose your prior is Beta(2, 2) (weakly believing the coin is fair). After 3 heads in 5 flips, the posterior is Beta(5, 4). The posterior mean is 5/9 ≈ 0.56, between the prior mean of 0.5 and the MLE of 0.6.
 
     The posterior mean is a weighted average of prior mean and MLE:
 
     $$\mathbb{E}[p \mid \mathcal{D}] = \frac{\alpha + k}{\alpha + \beta + n} = \underbrace{\frac{\alpha + \beta}{\alpha + \beta + n}}_{\text{prior weight}} \cdot \underbrace{\frac{\alpha}{\alpha + \beta}}_{\text{prior mean}} + \underbrace{\frac{n}{\alpha + \beta + n}}_{\text{data weight}} \cdot \underbrace{\frac{k}{n}}_{\text{MLE}}$$
-
-    <!-- eli5-skip: explained in prose above -->
 
     The weight on the prior depends on $(\alpha + \beta)$ — your prior strength — relative to the sample size $n$. More data means less prior influence.
 
@@ -231,15 +245,23 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\mu \mid \mathcal{D} \sim \mathcal{N}(\mu_n, \tau_n^2)$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     The posterior mean $\mu_n$ and variance $\tau_n^2$ combine prior information with the observed data.
 
     These update formulas tell you exactly how:
 
     $$\frac{1}{\tau_n^2} = \frac{1}{\tau_0^2} + \frac{n}{\sigma^2}, \qquad \mu_n = \tau_n^2 \left(\frac{\mu_0}{\tau_0^2} + \frac{n\bar{x}}{\sigma^2}\right)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Think of precision (1/variance) as "votes of confidence." Your prior belief has some
+        votes — say 1/τ₀² = 0.25 votes. Each new data point casts n/σ² additional votes.
+        Posterior precision is just the total vote count: prior votes plus data votes. More
+        data = more votes = tighter, more confident belief. The posterior mean is a weighted
+        average of the prior mean and the sample mean, where the weights are the number of
+        votes each side brings. If your prior is weak (few votes) and data is strong (many
+        points), the posterior mean lands close to the sample mean. If data is noisy (large
+        σ²), each point casts fewer votes and the prior still matters. This "precision adds
+        up" rule is why Normal-Normal conjugacy is so handy: you never need to do any
+        integration, just accumulate votes as data arrives.
 
     | Symbol | Meaning |
     |---|---|
@@ -264,7 +286,17 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\boxed{\boldsymbol{\pi} \mid \mathcal{D} \sim \text{Dirichlet}(\boldsymbol{\alpha} + \mathbf{n})}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The Dirichlet is just the marble-jar trick with K jars instead of 2. Say you have
+        three flavors of candy: strawberry, lemon, and mint. You start with α₁, α₂, α₃
+        imaginary candies pre-loaded in each jar to represent your prior guess. Every time
+        you actually see a strawberry candy come out, drop one real marble into jar 1. Same
+        for lemon (jar 2) and mint (jar 3). At the end, each jar's count is αᵢ + nᵢ. The
+        resulting Dirichlet distribution describes your belief about the true proportions of
+        each flavor. If the jars are nearly equal, you believe the mix is balanced. If jar 1
+        is twice the size of the others, you believe strawberry is twice as common. This is
+        the backbone of topic models (LDA treats words like flavors) and language model
+        smoothing (add a few phantom counts so rare words aren't assigned zero probability).
 
     Operationally, you just add each category's observed count to its corresponding prior parameter. This is the foundation of Bayesian models for categorical data, topic models (LDA), and language model smoothing.
 
@@ -276,15 +308,23 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\hat{\theta}_{\text{MAP}} = \arg\max_\theta \, p(\theta \mid \mathcal{D})$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     MAP gives you a point estimate. It discards the shape of the posterior — you lose all uncertainty information.
 
     Full Bayesian inference keeps the entire posterior and averages over it when making predictions:
 
     $$p(x_{\text{new}} \mid \mathcal{D}) = \int p(x_{\text{new}} \mid \theta) \, p(\theta \mid \mathcal{D}) \, d\theta$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        MAP is like asking "what's the single most likely weather setting?" and then using
+        that one setting to forecast. Full Bayesian is like asking every possible weather
+        machine to give a forecast, then blending all their predictions — where machines
+        that fit past data better get more say in the blend. For a new event x_new, you
+        imagine every possible θ (every possible "world setting"), ask how likely x_new would
+        be in that world, and then weight by how plausible that world is given the data. The
+        integral is that infinite weighted average. In practice, MCMC or variational inference
+        approximates it. The payoff: your prediction automatically accounts for the fact that
+        you're not certain which θ is right — so you get calibrated uncertainty, not just
+        overconfident point estimates.
 
     Read this as: weigh each possible parameter value by its posterior probability, then average the predictions. Parameters with high posterior probability contribute more.
 
@@ -309,8 +349,6 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\alpha = \min\left(1, \frac{p(\mathcal{D} \mid \theta^*) p(\theta^*)}{p(\mathcal{D} \mid \theta^{(t)}) p(\theta^{(t)})} \cdot \frac{q(\theta^{(t)} \mid \theta^*)}{q(\theta^* \mid \theta^{(t)})}\right)$$
 
-       <!-- eli5-skip: explained in prose above -->
-
        The ratio compares posterior (likelihood × prior) of the proposal and current point. The $q$ term corrects for any asymmetry in the proposal distribution.
        - Accept: $\theta^{(t+1)} = \theta^*$ with probability $\alpha$; otherwise $\theta^{(t+1)} = \theta^{(t)}$. If the proposed point is more plausible, the chain always moves there. If less plausible, it sometimes still moves — this random exploration is what gives the chain its ability to explore the full posterior.
 
@@ -321,8 +359,6 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
     Gibbs sampling is a special case of MH that updates one parameter at a time. At each step, it picks parameter $j$ and draws a new value from its **conditional distribution** — the distribution of $\theta_j$ given the current values of every other parameter and the data:
 
     $$\theta_j^{(t+1)} \sim p(\theta_j \mid \theta_1^{(t+1)}, \ldots, \theta_{j-1}^{(t+1)}, \theta_{j+1}^{(t)}, \ldots, \theta_d^{(t)}, \mathcal{D})$$
-
-    <!-- eli5-skip: explained in prose above -->
 
     In plain English: fix everything else, update just $\theta_j$ from its exact conditional, then move to the next parameter. Since every sample comes from the exact conditional (not a proposal), every sample is accepted — no tuning needed.
 
@@ -336,13 +372,9 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\phi^* = \arg\min_\phi \, \text{KL}(q(\theta; \phi) \| p(\theta \mid \mathcal{D}))$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     $\text{KL}(q \| p)$ (KL divergence) measures how different $q$ is from $p$: zero when they match, positive otherwise. Minimizing it drives $q$ toward the true posterior. The catch: you can't compute this KL directly because it requires evaluating the intractable posterior. The workaround is to maximize a surrogate — the **Evidence Lower Bound** (ELBO), which is easier to compute and is equivalent to minimizing the KL plus a constant:
 
     $$\text{ELBO}(\phi) = \mathbb{E}_{q(\theta;\phi)}[\log p(\mathcal{D} \mid \theta)] - \text{KL}(q(\theta;\phi) \| p(\theta))$$
-
-    <!-- eli5-skip: explained in prose above -->
 
     The ELBO has two parts: the expected log-likelihood (how well the model fits the data, averaged over $q$) minus the KL from prior to variational posterior (a regularizer that keeps $q$ close to the prior).
 
@@ -350,7 +382,18 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
 
     $$\log p(\mathcal{D}) = \text{ELBO}(\phi) + \text{KL}(q \| p(\theta \mid \mathcal{D}))$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Imagine the evidence log p(D) is a fixed mountain peak — it doesn't move regardless
+        of what you do. The ELBO is a base camp you set up on the mountain. The KL gap is
+        the altitude difference between your camp and the peak: it's always non-negative
+        (you can't camp above the summit). Maximizing the ELBO means raising your camp as
+        high as possible — which automatically closes the KL gap and brings your approximate
+        distribution q closer to the true posterior. The two-term ELBO formula shows the
+        trade-off: the first term (expected log-likelihood) pulls q toward regions where the
+        model fits the data well; the second term (KL from prior) pulls q back toward the
+        prior so it doesn't overfit. VAEs directly maximize this same ELBO with neural
+        networks as the encoder (q) and decoder (p), making variational inference scalable
+        to images, text, and high-dimensional data.
 
     Since $\text{KL} \geq 0$, we have $\log p(\mathcal{D}) \geq \text{ELBO}(\phi)$. Maximizing ELBO tightens the bound and pushes $q$ toward the true posterior.
 
@@ -361,8 +404,6 @@ Standard ML finds a single "best" parameter value and uses it for all prediction
     The Variational Autoencoder (VAE) applies variational inference to latent variable models. The key twist: the variational distribution is conditioned on the input through an encoder network. With latent variables $\mathbf{z}$, data $\mathbf{x}$, and an encoder $q(\mathbf{z} \mid \mathbf{x}; \phi)$:
 
     $$\text{ELBO}(\phi, \theta) = \mathbb{E}_{q(\mathbf{z}\mid\mathbf{x};\phi)}[\log p(\mathbf{x} \mid \mathbf{z}; \theta)] - \text{KL}(q(\mathbf{z}\mid\mathbf{x};\phi) \| p(\mathbf{z}))$$
-
-    <!-- eli5-skip: explained in prose above -->
 
     - **First term**: Reconstruction accuracy (decoder quality)
     - **Second term**: Regularization (encoder stays close to prior)
@@ -800,8 +841,6 @@ if __name__ == "__main__":
 
     $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
 
-    <!-- eli5-skip: explained in prose above -->
-    
     Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
     Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.
 
@@ -853,8 +892,6 @@ if __name__ == "__main__":
 
     $$\tau_n^2 = \left(\frac{1}{4} + \frac{3}{4}\right)^{-1} = 1.0, \quad \mu_n = 1.0 \times \left(\frac{20}{4} + \frac{3 \times 21.07}{4}\right) = 20.80$$
 
-    <!-- eli5-skip: explained in prose above -->
-    
     Posterior: $\mu \mid x \sim \mathcal{N}(20.80, 1.0)$ — 95% CI = $[18.84, 22.76]$.
     Compare: MLE = 21.07 (ignores prior), prior = 20.00 (ignores data). Posterior = precision-weighted compromise.
 

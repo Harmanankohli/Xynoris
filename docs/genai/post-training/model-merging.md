@@ -55,8 +55,6 @@ The simplest approach: average the weights of multiple models.
 
 $$\theta_{\text{merged}} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Uniform soup**: Equal weights for all models. Simple but ignores quality differences.
 
 **Greedy soup**: Add models one at a time, keep the addition only if it improves on a validation set. Quality-aware but requires evaluation.
@@ -65,7 +63,16 @@ $$\theta_{\text{merged}} = \frac{1}{N} \sum_{i=1}^{N} \theta_i$$
 
 $$\theta_{\text{merged}} = \sum_{i=1}^{N} \alpha_i \theta_i, \quad \alpha_i \geq 0, \quad \sum_i \alpha_i = 1$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Weight averaging is exactly what it sounds like: take N fine-tuned models, add up all their
+    weight tensors element-by-element, then divide by N. The result is a single model whose
+    weights are the average of all parents. This works surprisingly well because fine-tuned models
+    that started from the same base tend to live in the same loss basin — averaging stays in that
+    basin and often lands at a flatter, more generalizable point. The learned soup generalizes
+    this: instead of equal weights 1/N, learn coefficients α_i (with α_i ≥ 0 and Σα_i = 1)
+    that minimize validation loss — giving more weight to better models.
+
+
 
 The learned coefficients determine each model's contribution to the final merged weights.
 
@@ -75,7 +82,6 @@ Each fine-tuned model is represented as a **task vector** — the difference fro
 
 $$\tau_i = \theta_i - \theta_0$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
 
@@ -86,7 +92,6 @@ where $\theta_0$ is the base model and $\theta_i$ is the fine-tuned model.
 
 $$\theta_{\text{merged}} = \theta_0 + \alpha \sum_{i=1}^{N} \tau_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
 
@@ -97,7 +102,6 @@ where $\alpha$ is a scaling coefficient (typically 0.3–1.0).
 
 $$\theta_{\text{debiased}} = \theta_0 - \alpha \cdot \tau_{\text{bias}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 This can remove unwanted behaviors (e.g., bias, toxicity) without retraining.
 
@@ -107,7 +111,6 @@ Instead of linear interpolation in Euclidean space, interpolate on the **unit hy
 
 $$\theta_{\text{merged}} = \frac{\sin((1-\alpha)\omega)}{\sin \omega} \theta_1 + \frac{\sin(\alpha \omega)}{\sin \omega} \theta_2$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $\omega = \arccos\left(\frac{\theta_1 \cdot \theta_2}{\|\theta_1\| \|\theta_2\|}\right)$ is the angle between the weight vectors.
 
@@ -123,7 +126,6 @@ where $\omega = \arccos\left(\frac{\theta_1 \cdot \theta_2}{\|\theta_1\| \|\thet
 
 $$\tau_{\text{TIES}} = \text{Resolve}(\text{Elect}(\text{Trim}(\tau_1, \ldots, \tau_N)))$$
 
-<!-- eli5-skip: notation restatement -->
 
 **When to use**: When merging 3+ models with potential conflicts. TIES removes the noise and resolves conflicts before merging.
 
@@ -137,7 +139,6 @@ $$\tau_{\text{TIES}} = \text{Resolve}(\text{Elect}(\text{Trim}(\tau_1, \ldots, \
 
 $$\tau_{\text{DARE}} = \text{Rescale}(\text{Drop}(\tau, p))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Key insight**: Most parameter changes are redundant — the same capability can be achieved with many different weight configurations. Dropping random parameters barely hurts individual model quality but dramatically reduces interference during merging.
 
@@ -171,7 +172,13 @@ LoRA adapters are small, task-specific weight deltas. You can merge multiple LoR
 
 $$\theta_{\text{merged}} = \theta_0 + \sum_{i=1}^{N} \alpha_i \cdot \text{LoRA}_i$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each LoRA adapter is a small weight delta (ΔW = BA where B and A are low-rank matrices)
+    trained for a specific task. LoRA merging adds the deltas back into the base model: θ_merged =
+    θ₀ + Σ α_i·LoRA_i. Each α_i controls how much of that task's adapter to include. Set
+    α_code=1.0, α_math=0.5 to get a model that's fully specialized for code and half-specialized
+    for math. The result is a single set of weights with no extra inference overhead — the adapter
+    is baked in. You can recompute the original adapters later by subtracting θ₀ if needed.
 
 This is particularly useful for:
 - **Multi-task serving**: One base model + multiple LoRA adapters, merged on-demand per request.

@@ -86,15 +86,23 @@ A computational graph is a flowchart of operations: each box is a calculation (a
     \dot{v}_i = \frac{\partial v_i}{\partial x} \quad \text{(tangent = "how does $v_i$ respond when I nudge $x$?")}
     $$
 
-    <!-- eli5-skip: explained in prose above -->
-
     At each node $v_i = f(v_j, v_k)$, the chain rule combines the tangents of its parents:
 
     $$
     \dot{v}_i = \frac{\partial f}{\partial v_j} \dot{v}_j + \frac{\partial f}{\partial v_k} \dot{v}_k
     $$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Picture heat slowly conducting through a metal rod made of linked segments. You warm
+        one end (nudge the input) and ask: how hot does each segment get? The first formula
+        says each segment's "warmth" is just how fast it heats up when the input changes —
+        that's the tangent, a little thermometer reading carried alongside the temperature
+        itself. The second formula says: when two hot segments flow into a junction, you add
+        up both contributions, scaled by how efficiently the junction transfers each one. You
+        start at the cold end, warm it, and watch the heat ripple forward — by the time you
+        reach the other end, you know how sensitive the output is to that one original nudge.
+        The catch: you only tracked one input at a time, so learning the sensitivity for every
+        input requires a separate ripple for each one.
 
     In words: "how does $v_i$ change when $x$ changes?" = (how much $v_j$ responds to $v_i$'s parent rule) × (how much $v_j$ responds to $x$) + same for $v_k$.
 
@@ -110,15 +118,23 @@ A computational graph is a flowchart of operations: each box is a calculation (a
     \bar{v}_i = \frac{\partial L}{\partial v_i} \quad \text{(adjoint = "how does the total loss respond when $v_i$ changes?")}
     $$
 
-    <!-- eli5-skip: explained in prose above -->
-
     The backward pass starts at the loss with $\bar{L} = 1$ (the loss is perfectly sensitive to itself) and works backward in topological order. At each node $v_j$ that feeds into $v_i$, accumulate the adjoint:
 
     $$
     \bar{v}_j \mathrel{+}= \frac{\partial v_i}{\partial v_j} \cdot \bar{v}_i
     $$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        You baked a cake that turned out too salty, and you want to know who is to blame.
+        Start with the cake itself: it gets full blame (score of 1). Now trace backward through
+        every step you took. The first formula gives each step a "blame score" — how much
+        tweaking that one step would fix the saltiness. The second formula passes blame upstream:
+        multiply how much a step affected its child's output by how much the child is already
+        blamed, and add that to the parent's running total. If one step (say, "add seasoning")
+        fed into two later steps, you collect blame from both downstream paths and add them
+        together. Walk all the way back to the raw ingredients, and every ingredient ends up
+        with a precise blame score — without ever re-baking the cake. That is exactly what one
+        backward pass does for every parameter in a neural network simultaneously.
 
     In words: "how does $L$ change when $v_j$ changes?" += (how much $v_i$ changes when $v_j$ changes) × (how much $L$ changes when $v_i$ changes). The $+=$  is needed because $v_j$ might feed multiple downstream nodes, so you sum all the paths.
 
@@ -163,15 +179,11 @@ A computational graph is a flowchart of operations: each box is a calculation (a
     L = (xw + b)^2 \implies \frac{\partial L}{\partial x} = 2(xw+b) \cdot w = 2(7)(3) = 42 \;\checkmark
     $$
 
-    <!-- eli5-skip: explained in prose above -->
-
     The gradient with respect to $w$ uses the same structure, but the chain rule travels through $x$ instead of $w$:
 
     $$
     \frac{\partial L}{\partial w} = 2(xw+b) \cdot x = 2(7)(2) = 28 \;\checkmark
     $$
-
-    <!-- eli5-skip: explained in prose above -->
 
     And for the bias, the derivative of the add node passes the gradient through unchanged:
 
@@ -179,7 +191,15 @@ A computational graph is a flowchart of operations: each box is a calculation (a
     \frac{\partial L}{\partial b} = 2(xw+b) = 14 \;\checkmark
     $$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        These three are just receipt checks — the backward-pass table already found the answers
+        (42, 28, 14), and here we are double-checking with a calculator by a different route.
+        Each check asks: "if I nudge just this one ingredient a tiny bit, how much does the
+        total change?" For the first ingredient, the answer is 42 (it has the biggest lever
+        — changing it changes the output a lot). For the second, 28. For the third, 14 (it
+        has the smallest lever — the output barely moves when you tweak it). The checkmarks
+        at the end just mean both routes — the backward walk and the direct formula — landed
+        on the same number. When two methods of checking agree, you can trust the answer.
 
     All three gradients match the analytical derivatives. This same pattern — forward values, local derivatives, backward accumulation — scales to networks with millions of parameters.
 

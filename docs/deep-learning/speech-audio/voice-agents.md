@@ -42,7 +42,14 @@ VAD determines whether someone is speaking. It's the cheapest component (50ms bu
 
 $$E(t) = \sum_{n=t}^{t+N} x[n]^2, \quad \text{VAD}(t) = \begin{cases} \text{speech}, & E(t) > \theta \\ \text{silence}, & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Audio is a stream of numbers that wiggle up and down — big wiggles mean loud sound, tiny
+    wiggles mean silence. Energy-based VAD sums up the squared wiggles in a short window of N
+    samples. Squaring makes the number always positive and amplifies big wiggles over small ones.
+    If the total is above a threshold θ, declare "someone is speaking." Below θ, declare
+    "silence." It's the simplest possible approach — works fine in a quiet room, breaks down
+    when a fan or TV is running because background noise also has energy. Neural VAD (like
+    Silero) learns to distinguish speech energy patterns from noise patterns.
 
 Read this as: sum the squared samples in a window. If the energy is above a threshold, label it as speech.
 
@@ -87,9 +94,17 @@ Each component streams partial results:
 
 ### Latency Budget
 
-$$L_{\text{total}} = L_{\text{VAD}} + L_{\text{ASR}} + L_{\text{LLM}} + L_{\text{TTS}}$$
+$$L_{\text{total}} = L_{\text{VAD}} + L_{\text{TTS}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A voice agent is a pipeline with four stages, each introducing delay. VAD must decide you've
+    stopped speaking before ASR can transcribe. ASR must finish before the LLM can respond. The
+    LLM must generate at least a few tokens before TTS can start speaking. The total latency is
+    the sum of these waits. In practice you stream: ASR pushes partial text to the LLM as it
+    transcribes; the LLM pushes first tokens to TTS as they generate; TTS starts playing the
+    first audio chunk before it finishes synthesizing. This cuts perceived latency from 2-3
+    seconds (batch pipeline) to under 500ms (streaming), because users hear the first word much
+    sooner even if the full answer isn't ready.
 
 Earliest usable response: LLM first-token + TTS first-chunk. Target: <500ms total perceived latency.
 
@@ -110,7 +125,15 @@ Native speech-to-speech models process audio tokens directly:
 
 $$P(y_{\text{audio}} \mid x_{\text{audio}}) = \prod_{t=1}^{T} P(\text{token}_t \mid \text{token}_{<t}, x_{\text{audio}})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Traditional voice assistants convert speech → text → LLM → text → speech (4 steps, lots
+    of latency, losing emotion at every conversion). Native speech-to-speech models skip the
+    text entirely: they tokenize your audio using a neural codec (like EnCodec, which compresses
+    audio into discrete tokens the way BPE compresses text), then autoregressively predict the
+    next audio token given all previous tokens plus your input audio. The probability product
+    just says "generate each audio token one at a time, conditioning on context." The payoff:
+    the model hears and preserves your laughing tone, your urgency, your hesitation — and
+    responds with matching emotional audio, without losing those signals in a text bottleneck.
 
 In plain terms: the model receives audio tokens (from a neural codec like EnCodec), and generates audio tokens autoregressively. No intermediate text step. This preserves emotion, tone, and speaking rate — the model can laugh, whisper, or speed up.
 

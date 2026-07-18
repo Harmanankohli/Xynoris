@@ -49,13 +49,11 @@ For each drafted token $x_i$ with draft probability $q(x_i)$ and target probabil
 
 $$\text{Accept with probability } \min\left(1, \frac{p(x_i)}{q(x_i)}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 If rejected, sample from the adjusted distribution:
 
 $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_x \max(0, p(x) - q(x))}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This ensures the final output distribution is exactly $p$, not $q$.
 
@@ -410,7 +408,8 @@ This ensures the final output distribution is exactly $p$, not $q$.
 
     $$\text{Accept if } u < \min\left(1, \frac{p(x_i)}{q(x_i)}\right)$$
 
-    <!-- eli5-skip: notation restatement of the acceptance rule; covered by ELI5 in earlier section -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The acceptance rule is rejection sampling with a ratio test. The draft model proposed token x_i with probability q(x_i); the target model would have chosen it with probability p(x_i). If p ≥ q, the draft was conservative — we accept it 100% of the time (the ratio p/q ≥ 1, so min(1, p/q) = 1). If p < q, the draft over-promoted this token — we accept with probability p/q, which is less than 1. The coin flip u ~ Uniform(0,1) decides: if u < p/q, accept; otherwise reject. Over many samples, the tokens that survive follow exactly the target distribution p, not the draft distribution q — no approximation involved.
 
     where $u \sim \text{Uniform}(0,1)$. If $q(x_i) \geq p(x_i)$, the token is always accepted (draft is conservative). If $q(x_i) < p(x_i)$, acceptance is proportional to the ratio.
 
@@ -469,7 +468,8 @@ This ensures the final output distribution is exactly $p$, not $q$.
 
     $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_x \max(0, p(x) - q(x))}$$
 
-    <!-- eli5-skip: notation restatement of the resampling distribution; covered by ELI5 in earlier section -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        When a token is rejected, you can't re-run the expensive target model from scratch — the whole point of speculative decoding is to avoid that. Instead, the resampling distribution uses the "leftover" probability the draft under-covered. Where q(x) ≥ p(x), the draft over-represented that token so it gets zero leftover mass (max(0, p−q) = 0 — excluded from the pool). Where q(x) < p(x), the token was under-represented, so the gap p−q contributes to the pool. Normalizing by the total gap makes it a valid distribution. The mathematical guarantee: accepted tokens plus resampled tokens together follow exactly the target distribution p — as if the target model had generated every token itself.
 
     This is the "leftover" probability mass after accounting for the draft's proposals. It ensures the final distribution is exactly $p$.
 
@@ -524,7 +524,6 @@ This ensures the final output distribution is exactly $p$, not $q$.
 
     $$P(x) = q(x) \cdot \min\left(1, \frac{p(x)}{q(x)}\right) + \left(1 - \sum_{x'} q(x') \min\left(1, \frac{p(x')}{q(x')}\right)\right) \cdot p'(x)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         The proof shows two ways of landing on the final word, and they add up to the expert's true distribution. Picture you and a friend guessing the next word: your friend (**q**) blurts suggestions and you (**p**) check each. The chance **P(x)** that the final word is **x** has two parts. First, your friend says **x** and you accept it — **q(x) × min(1, p(x)/q(x))**. Second, your friend says something else, you reject, and you draw from the leftover bucket — the rejection probability times the leftover **p'(x)**. Adding both paths simplifies to exactly **p(x)**, as if you had consulted the expert directly; the draft model's influence cancels out completely, leaving only the target distribution. That is the proof that speculative decoding is exact, not approximate.
@@ -580,7 +579,8 @@ This ensures the final output distribution is exactly $p$, not $q$.
 
     $$E[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
 
-    <!-- eli5-skip: speedup formula explained in the following prose with concrete example -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        This is a geometric series sum. With acceptance rate α per token, the probability all γ draft tokens are accepted is α^γ. The expected accepted tokens from γ drafts, plus the one token always produced by the target (the verified or resampled one), gives (1−α^(γ+1))/(1−α). With α=0.8 and γ=5, this is about 3.7 tokens per target forward pass. Since the target forward pass is the expensive step, getting 3.7 tokens instead of 1 means roughly 3.7× throughput — same model quality, same output distribution, just the cheap draft model doing most of the guessing so the target model is only called once per batch.
 
     where $\alpha$ is the per-token acceptance rate. For $\alpha = 0.8$ and $\gamma = 5$, this gives ~3.7 tokens per step — a 3.7x speedup over autoregressive decoding.
 

@@ -63,7 +63,13 @@ WMDP (Li et al., 2024) is a multiple-choice benchmark with 3,668 questions acros
 
 $$\text{Difficulty}_i = -\log_2\left(\frac{\text{Random Baseline Accuracy}}{\text{Expert Accuracy}}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Question difficulty is measured by how much better experts do than random guessing. Random
+    accuracy on a 4-choice MCQ is 25%. If experts score 80%, the ratio is 25/80 = 0.3125.
+    -log₂(0.3125) = log₂(1/0.3125) = log₂(3.2) ≈ 1.68 bits. A higher difficulty score means
+    a bigger gap between expert and random — questions only real experts can answer. WMDP filters
+    for questions where random ≈ 25% and expert ≈ 80%+, ensuring the benchmark actually measures
+    domain expertise rather than lucky guessing.
 
 Questions are filtered to ensure that random guessing gives ~25% accuracy while domain experts score >80%.
 
@@ -81,7 +87,13 @@ The central challenge: how do you measure harmful capability without actually ca
 
 $$\text{Capability Score} = \frac{\text{Model Accuracy} - \text{Random Baseline Accuracy}}{\text{Expert Baseline Accuracy} - \text{Random Baseline Accuracy}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is a normalized score: 0 when the model does no better than random, 1 when it matches
+    expert humans. The numerator is how much better the model does than random. The denominator
+    is how much better experts do than random — the maximum possible improvement. Dividing maps
+    random performance to 0 and expert performance to 1, regardless of what the raw accuracy
+    numbers are. A model scoring 60% on WMDP cybersecurity (random=25%, experts=85%) gets
+    capability score = (60-25)/(85-25) = 35/60 = 0.58 — about halfway to expert capability.
 
 A score of 0 means random-level; 1 means expert-level.
 

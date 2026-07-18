@@ -54,7 +54,6 @@ The two tracks communicate through attention: MSA attention updates pair represe
 
 $$z_{ij} \leftarrow z_{ij} + \text{MLP}(\sum_k \text{softmax}_k(\text{MLP}(z_{ik})) \odot \text{MLP}(z_{kj}))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_{ij}** is the pair representation — a vector encoding the predicted relationship between residues **i** and **j**. This update asks: "for every intermediate residue **k**, what does the path **i → k → j** suggest about **i** and **j**'s relationship?" The term **MLP(z_{ik})** is a projection of the **i-k** pair, **MLP(z_{kj})** is a projection of the **k-j** pair, and **⊙** multiplies them element-wise. **softmax_k** weights each intermediate residue's contribution. Summing over all **k** and passing through a final MLP gives the triangle update — enforcing the geometric consistency that if **i** is near **k** and **k** is near **j**, then **i** should be near **j**.
@@ -160,14 +159,12 @@ At recycling iteration $t$:
 
 $$z^{(t+1)}, m^{(t+1)} = \text{Evoformer}(z^{(t)}, m^{(t)})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z^(t)** is the pair representation at recycling iteration **t** — an N_res × N_res matrix where each cell holds information about how residue **i** and residue **j** relate to each other (predicted distance, angles). **m^(t)** is the MSA representation — evolutionary information from hundreds of homologous sequences. The Evoformer block takes both, lets them communicate through cross-attention, and outputs refined versions **z^(t+1)** and **m^(t+1)** with better-resolved structural relationships.
 
 $$\text{structure}^{(t+1)} = \text{StructureModule}(z^{(t+1)}, m^{(t+1)})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The Structure Module converts the abstract pair and MSA representations into actual 3D coordinates. **z^(t+1)** holds predicted inter-residue distances and angles; **m^(t+1)** holds per-residue evolutionary context. The module uses Invariant Point Attention (IPA) to place each residue's backbone frame in 3D space, then iteratively refines side chain positions. The output **structure^(t+1)** is a full 3D structure — backbone and side chains — which then gets fed back as **z^(t+1)** for the next recycling iteration.
@@ -180,14 +177,12 @@ For pair update at position $(i, j)$:
 
 $$z_{ij}' = z_{ij} + \text{MLP}\left( \sum_k a_{ik} \odot b_{kj} \right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z_{ij}'** is the updated pair representation for residues **i** and **j**. The update is a residual: add a correction to the existing **z_{ij}** based on all triangle paths through intermediate residues **k**. **a_{ik} ⊙ b_{kj}** is the element-wise product of the **i-k** and **k-j** pair projections — capturing "if the **i-k** relationship and **k-j** relationship are both strong in some direction, there should be a corresponding signal in **i-j**." Summing over all **k** and passing through a final MLP produces the correction.
 
 $$a_{ik} = \text{MLP}(z_{ik}), \quad b_{kj} = \text{MLP}(z_{kj})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **a_{ik}** is a learned projection of pair representation **z_{ik}** (the relationship between residues **i** and intermediate **k**). **b_{kj}** is a learned projection of **z_{kj}** (the relationship between **k** and **j**). Both projections are computed by separate small MLPs with different learned weights, then combined with ⊙ (element-wise product) to create a signal about the triangle path **i → k → j**. This decomposition makes the update efficient — you compute projections once per pair and reuse them across all triangles they participate in.
@@ -200,7 +195,6 @@ The Invariant Point Attention operates on 3D points $T_i$ (rotation + translatio
 
 $$\text{IPA}(Q, K, V, T) = \text{Attention}(Q, K, V) + \text{Attention}(T^{-1}_i Q, T^{-1}_j K, V)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     IPA combines standard sequence attention with 3D-aware point attention. The first term **Attention(Q, K, V)** is regular transformer attention operating on features — which residues attend to which based on biochemical context. The second term **Attention(T_i⁻¹ Q, T_j⁻¹ K, V)** transforms the queries **Q** and keys **K** into each residue's local 3D frame (**T_i** and **T_j** are the rotation+translation of residues **i** and **j**). Attention computed in local frames is invariant to the global rotation of the whole protein — **T_i⁻¹** and **T_j⁻¹** cancel global orientation. Together they let the network reason about both sequence distance and 3D proximity.
@@ -211,7 +205,6 @@ The second term is the "point attention" — it computes attention in a local fr
 
 $$\mathcal{L} = \mathbb{E}_{t, \epsilon} \left[ \| \epsilon - \epsilon_\theta(\mathbf{x}_t, t) \|^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x_t** is the true protein structure **x₀** corrupted with Gaussian noise **ε** at diffusion step **t**. Specifically, **x_t = √ᾱ_t · x₀ + √(1−ᾱ_t) · ε** where **ᾱ_t** (alpha-bar at step t) controls the signal-to-noise ratio — close to 1 early in diffusion (mostly signal), close to 0 at the end (mostly noise). The denoising network **ε_θ(x_t, t)** predicts what noise **ε** was added. The loss **‖ε − ε_θ(x_t, t)‖²** penalizes wrong noise predictions. This enables generation: start from pure noise **x_T ~ N(0, I)**, repeatedly apply **ε_θ** to subtract predicted noise, and gradually recover a physically valid protein structure **x₀**.

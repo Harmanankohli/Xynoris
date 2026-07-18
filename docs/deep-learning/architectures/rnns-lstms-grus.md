@@ -32,7 +32,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$h_t = \tanh(W_{hh} h_{t-1} + W_{xh} x_t + b_h)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         An RNN reads a sequence one step at a time, carrying a running summary. At each word **xₜ**, it combines that word with its previous summary **h_{t-1}** — the hidden state — using two weight matrices: **W_{hh}** mixes the old summary, **W_{xh}** mixes the new word. The **tanh** squashes the result into the −1 to 1 range to keep things stable. The new summary **hₜ** now carries information from every word seen so far, though early words get harder to recall as the sentence grows.
@@ -40,7 +39,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$y_t = W_{hy} h_t + b_y$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Translating your running notes into an answer. You've read 5 words, h₅ is your summary (512-D vector). To predict word 6, project h₅ into vocabulary space: y₅ = W_hy × h₅ + b_y. If vocabulary = 10,000 words, y₅ is a 10,000-D vector of raw scores. Apply softmax → probabilities summing to 1. Example: [0.4 for "the", 0.25 for "a", 0.15 for "an", ...]. Pick the highest. Same W_hy and b_y used at every step — shared across all positions.
@@ -55,7 +53,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$f_t = \sigma(W_f [h_{t-1}, x_t] + b_f)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **[h_{t-1}, x_t]** is the concatenation of the previous hidden state and the current input. **W_f** and **b_f** are learned parameters. The sigmoid **σ** squashes the result to (0, 1). **f_t** is a vector of values between 0 and 1 — one per memory dimension. A value near 0 means "erase this memory slot"; near 1 means "keep it." This gate decides what from the past is no longer relevant.
@@ -64,7 +61,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$i_t = \sigma(W_i [h_{t-1}, x_t] + b_i)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Same inputs as the forget gate, different weights **W_i**, **b_i**. **i_t** is also a (0,1) vector — one value per memory slot — deciding how much of the new candidate information to write. Near 0: ignore this slot in the new candidate; near 1: write it fully. The input gate controls the write, the forget gate controls the erase.
@@ -73,7 +69,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$\tilde{C}_t = \tanh(W_C [h_{t-1}, x_t] + b_C)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **C̃_t** is what new information the network wants to potentially write. Same inputs again, different weights **W_C** and **b_C**, but uses **tanh** (range −1 to +1) instead of sigmoid — because this is actual content, not a gate. Values close to +1 mean "I strongly want to add this information"; close to −1 mean "I strongly want to subtract it." The input gate **i_t** decides which of these proposed values actually get written.
@@ -82,7 +77,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         This is the heart of the LSTM. **C_{t-1}** is last step's memory. **f_t ⊙ C_{t-1}** scales each memory dimension by the forget gate — partially or fully erasing it. **i_t ⊙ C̃_t** scales the new candidate by the input gate — writing some or all of it. Adding the two gives **C_t**: the updated memory. The additive structure is what solves vanishing gradients — gradients can flow backward through **C_t** without passing through sigmoid saturation, as long as **f_t** is near 1.
@@ -91,7 +85,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$o_t = \sigma(W_o [h_{t-1}, x_t] + b_o)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         A curtain controlling what memory to show publicly. Memory C_t holds everything (512 dimensions), but maybe you don't want to expose all of it. Output gate o_t = σ(W_o × [h_{t-1}, x_t] + b_o). Example: o_t = [0.9, 0.2, 0.95, ...]. Then h_t = o_t ⊙ tanh(C_t). If C_t[0]=0.78 and o_t[0]=0.9, then h_t[0] = 0.9 × tanh(0.78) ≈ 0.9 × 0.65 = 0.58. Dimension 0 is mostly exposed. If o_t[1]=0.2, dimension 1 is mostly private. This lets the LSTM keep "working memory" internal while only exposing relevant parts.
@@ -100,7 +93,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$h_t = o_t \odot \tanh(C_t)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         An LSTM is a conveyor belt of memory controlled by three gates. The cell state **Cₜ** is that belt. The forget gate **fₜ** is a dial between 0 and 1 deciding what to toss: **fₜ ⊙ C_{t-1}** scales the old memory. The input gate **iₜ** decides what new information **C̃ₜ** to place on the belt. The update **Cₜ = fₜ ⊙ C_{t-1} + iₜ ⊙ C̃ₜ** is the actual motion — old memory times forget, plus new memory times input. Finally the output gate **oₜ** reads from the belt to produce **hₜ = oₜ ⊙ tanh(Cₜ)**. The additive update is why gradients flow cleanly across hundreds of steps.
@@ -114,7 +106,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$r_t = \sigma(W_r [h_{t-1}, x_t] + b_r)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         The GRU streamlines the LSTM into two dials. The reset gate **rₜ** decides how much of the old summary **h_{t-1}** to keep when forming the new candidate: multiply the old state by **rₜ** before mixing with the new word **xₜ**. If **rₜ** is near 0, the candidate ignores the past; if near 1, it remembers everything. The candidate **h̃ₜ** is then a fresh take on what the new word plus relevant history might mean.
@@ -124,7 +115,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$z_t = \sigma(W_z [h_{t-1}, x_t] + b_z)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **z_t** is the update gate — a (0,1) vector that acts as an interpolation weight. **W_z** and **b_z** are learned parameters applied to the concatenated inputs. Near 0 means "keep the old hidden state"; near 1 means "replace with the new candidate." Unlike the LSTM which has separate forget and input gates, **z_t** handles both with one gate: **(1 − z_t)** fraction of the old, and **z_t** fraction of the new.
@@ -135,7 +125,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$\tilde{h}_t = \tanh(W_h [r_t \odot h_{t-1}, x_t] + b_h)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **r_t ⊙ h_{t-1}** is the reset-gated old state — the previous hidden state with some dimensions zeroed out by the reset gate **r_t**. **x_t** is the current input. Concatenating them and applying **W_h** and **tanh** gives the candidate **h̃_t**: what the new hidden state would be if we replaced the old one entirely. The reset gate **r_t** decides how much of the past to mix into this candidate. If **r_t ≈ 0**, the candidate ignores history and starts fresh from **x_t**.
@@ -144,7 +133,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Blending old notes with new proposal using the update gate slider. Dimension 0: h_{t-1}[0]=0.5, h̃_t[0]=0.9, z_t[0]=0.2. Compute: h_t[0] = (1−0.2) × 0.5 + 0.2 × 0.9 = 0.8 × 0.5 + 0.18 = 0.4 + 0.18 = 0.58. Keep 80% old, blend 20% new. Dimension 1: z_t[1]=0.8 → keep 20% old, blend 80% new. When z_t≈0, h_t≈h_{t-1} (skip connection, old passes through). When z_t≈1, h_t≈h̃_t (full replacement). Most dimensions land in between, creating smooth updates.
@@ -168,7 +156,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$\overrightarrow{h_t} = \text{RNN}_{\text{forward}}(x_t, \overrightarrow{h_{t-1}})$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **→h_t** is the forward hidden state at position **t** — a summary of all tokens from the start of the sequence up to **x_t**. **→h_{t-1}** is the previous step's forward summary. The forward RNN reads left-to-right, building up context as it goes. After the full forward pass, **→h_t** knows about tokens 1 through t but nothing about t+1 through n.
@@ -177,7 +164,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$\overleftarrow{h_t} = \text{RNN}_{\text{backward}}(x_t, \overleftarrow{h_{t+1}})$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **←h_t** is the backward hidden state at position **t** — built by reading the sequence right-to-left. **←h_{t+1}** is the "previous" step in the backward direction (the next word in the forward direction). After the full backward pass, **←h_t** knows about tokens t through n but nothing about 1 through t−1. Combined with the forward state **→h_t**, the concatenation **[→h_t; ←h_t]** gives full context — everything before and after position **t**.
@@ -186,7 +172,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$h_t = [\overrightarrow{h_t} ; \overleftarrow{h_t}]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Bidirectional RNNs read both directions at once. Imagine reading a sentence left-to-right and right-to-left simultaneously. The forward pass **→hₜ** builds a summary of everything before position **t**; the backward pass **←hₜ** builds a summary of everything after it. Concatenating them — **hₜ = [→hₜ ; ←hₜ]** — gives the network both past and future context at every word. That is why bidirectional RNNs excel at tasks like named entity recognition, where you need what comes before and after to decide if a word is a name.
@@ -200,7 +185,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$\frac{\partial h_t}{\partial h_{t-1}} = \text{diag}(1 - h_t^2) \cdot W_{hh}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         During backprop the gradient must travel backward through every time step. The formula **∂hₜ/∂h_{t-1} = diag(1 − hₜ²) · W_{hh}** tells you how much the hidden state at step **t** changes when you nudge the previous step. The **diag(1 − hₜ²)** factor comes from the **tanh** derivative — it is at most 1 and usually much smaller. Multiply by **W_{hh}** and you get the step-to-step gradient. The problem is that these step-to-step gradients get multiplied together across time.
@@ -208,7 +192,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$\frac{\partial h_t}{\partial h_{t-k}} = \prod_{j=t-k+1}^{t} \text{diag}(1 - h_j^2) \cdot W_{hh}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Multiplying many small factors is what breaks long-range learning. Look at the full product across **k** steps: each factor is at most 1 (from the **tanh** derivative) and scaled by **W_{hh}**. If the spectral radius of **W_{hh}** is below 1, multiplying many small numbers makes the product shrink to nearly zero — the vanishing gradient. If it is above 1, the product grows without bound — exploding gradients. Either way, learning long-range dependencies becomes impossible with a vanilla RNN.
@@ -408,25 +391,20 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{xh} = \begin{bmatrix} 0.5 & -0.2 \\ -0.3 & 0.4 \\ 0.1 & 0.6 \end{bmatrix}, \quad W_{hh} = \begin{bmatrix} 0.2 & -0.1 & 0.3 \\ 0.4 & 0.1 & -0.2 \\ -0.3 & 0.5 & 0.2 \end{bmatrix}, \quad \mathbf{b}_h = [0.1, -0.1, 0.0]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: Timestep 1 computation"
     
     $$W_{xh}\mathbf{x}_1 = [0.5\times0.5 + (-0.2)\times(-0.2), (-0.3)\times0.5 + 0.4\times(-0.2), 0.1\times0.5 + 0.6\times(-0.2)] = [0.29, -0.23, -0.07]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$W_{hh}\mathbf{h}_0 = [0, 0, 0]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\mathbf{z}_1 = [0.29, -0.23, -0.07] + [0,0,0] + [0.1, -0.1, 0.0] = [0.39, -0.33, -0.07]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\mathbf{h}_1 = \tanh([0.39, -0.33, -0.07]) = [0.371, -0.319, -0.070]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Output: $\mathbf{y}_1 = \text{softmax}(W_{hy}\mathbf{h}_1 + \mathbf{b}_y)$
 
@@ -436,15 +414,12 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{hh}\mathbf{h}_1 = [0.2\times0.371 + (-0.1)\times(-0.319) + 0.3\times(-0.070), ...] = [0.083, 0.172, -0.239]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$W_{xh}\mathbf{x}_2 = [0.5\times0.3 + (-0.2)\times0.8, -0.3\times0.3 + 0.4\times0.8, 0.1\times0.3 + 0.6\times0.8] = [-0.01, 0.23, 0.51]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\mathbf{h}_2 = \tanh([0.083-0.01+0.1, 0.172+0.23-0.1, -0.239+0.51+0.0]) = [0.172, 0.291, 0.265]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Timestep 3: $\mathbf{h}_3 = [-0.161, 0.256, 0.569]$ (computed similarly).
 
@@ -455,7 +430,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
     
     $$\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} = \text{diag}(1 - \tanh^2(\mathbf{z}_t)) \cdot W_{hh}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Spectral radius of $W_{hh}$: $\rho(W_{hh}) = 0.72 < 1$ → gradient norm shrinks by $0.72^{9} \approx 0.05$× over 9 steps.
     
@@ -486,25 +460,20 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{xh} = \begin{bmatrix} 0.5 & -0.2 \\ -0.3 & 0.4 \\ 0.1 & 0.6 \end{bmatrix}, \quad W_{hh} = \begin{bmatrix} 0.2 & -0.1 & 0.3 \\ 0.4 & 0.1 & -0.2 \\ -0.3 & 0.5 & 0.2 \end{bmatrix}, \quad \mathbf{b}_h = [0.1, -0.1, 0.0]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
 ??? example "Step 2: Timestep 1 computation"
     
     $$W_{xh}\mathbf{x}_1 = [0.5\times0.5 + (-0.2)\times(-0.2), (-0.3)\times0.5 + 0.4\times(-0.2), 0.1\times0.5 + 0.6\times(-0.2)] = [0.29, -0.23, -0.07]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$W_{hh}\mathbf{h}_0 = [0, 0, 0]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\mathbf{z}_1 = [0.29, -0.23, -0.07] + [0,0,0] + [0.1, -0.1, 0.0] = [0.39, -0.33, -0.07]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\mathbf{h}_1 = \tanh([0.39, -0.33, -0.07]) = [0.371, -0.319, -0.070]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Output: $\mathbf{y}_1 = \text{softmax}(W_{hy}\mathbf{h}_1 + \mathbf{b}_y)$
 
@@ -514,15 +483,12 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
 
     $$W_{hh}\mathbf{h}_1 = [0.2\times0.371 + (-0.1)\times(-0.319) + 0.3\times(-0.070), ...] = [0.083, 0.172, -0.239]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$W_{xh}\mathbf{x}_2 = [0.5\times0.3 + (-0.2)\times0.8, -0.3\times0.3 + 0.4\times0.8, 0.1\times0.3 + 0.6\times0.8] = [-0.01, 0.23, 0.51]$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\mathbf{h}_2 = \tanh([0.083-0.01+0.1, 0.172+0.23-0.1, -0.239+0.51+0.0]) = [0.172, 0.291, 0.265]$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Timestep 3: $\mathbf{h}_3 = [-0.161, 0.256, 0.569]$ (computed similarly).
 
@@ -533,7 +499,6 @@ The problem with vanilla RNNs is like a game of telephone: information from earl
     
     $$\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} = \text{diag}(1 - \tanh^2(\mathbf{z}_t)) \cdot W_{hh}$$
 
-    <!-- eli5-skip: explained in prose above -->
     
     Spectral radius of $W_{hh}$: $\rho(W_{hh}) = 0.72 < 1$ → gradient norm shrinks by $0.72^{9} \approx 0.05$× over 9 steps.
     

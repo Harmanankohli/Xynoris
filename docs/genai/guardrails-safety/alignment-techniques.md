@@ -47,7 +47,14 @@ The first step: train the model on high-quality (prompt, response) pairs written
 
 $$\mathcal{L}_{\text{SFT}} = -\mathbb{E}_{(x,y) \sim D_{\text{demo}}} \left[ \sum_{t=1}^{|y|} \log P_\theta(y_t | x, y_{<t}) \right]$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    SFT loss is the standard language-model cross-entropy, except it's only applied to the response
+    tokens y, not the prompt x. For each token y_t in the human-written answer, we ask: "what
+    probability did the model assign to the correct token?" We take the log, which is negative
+    (log of a number between 0 and 1), and negate it to get a positive loss. Summing over all
+    tokens and averaging over examples gives the total loss. Minimizing it means the model learns
+    to predict exactly the tokens in expert demonstrations — teaching it the format, tone, and
+    content of high-quality responses.
 
 This teaches the model to produce responses that look like expert demonstrations. It learns format, tone, and basic instruction-following, but it doesn't learn what makes one response better than another.
 
@@ -68,7 +75,13 @@ Before RLHF, we need a reward model that scores how good a response is according
 
 $$\mathcal{L}_{\text{RM}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma(r_\theta(x, y_w) - r_\theta(x, y_l)) \right]$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The reward model sees two responses to the same prompt: one humans liked (y_w, the winner)
+    and one they disliked (y_l, the loser). It outputs a scalar score r_θ for each. The loss is
+    -log σ(r_winner - r_loser): we want the winner's score to be higher, so their difference
+    should be positive. σ maps the difference to a probability in (0,1); -log of that probability
+    is small when the model correctly ranks the pair, and large when it ranks them backward.
+    Training pushes the reward model to consistently score preferred responses above dispreferred ones.
 
 The variables $y_w$ and $y_l$ are the preferred (winning) and dispreferred (losing) responses. The reward model $r_\theta$ is typically initialized from the SFT model with the language modeling head replaced by a scalar output head. This loss pushes the reward model to assign higher scores to preferred responses and lower scores to dispreferred ones.
 
@@ -79,8 +92,6 @@ Use the reward model as a reward signal to fine-tune the policy (the language mo
 **Objective (PPO):**
 
 $$\mathcal{L}_{\text{RLHF}} = \mathbb{E}_{x \sim D, y \sim \pi_\theta(\cdot|x)} \left[ r_\phi(x, y) - \beta \cdot D_{\text{KL}}(\pi_\theta(\cdot|x) \| \pi_{\text{ref}}(\cdot|x)) \right]$$
-
-<!-- eli5-skip: notation restatement -->
 
 This objective rewards high-scoring responses while penalizing divergence from the original model.
 
@@ -96,7 +107,15 @@ This objective rewards high-scoring responses while penalizing divergence from t
 
 $$\mathcal{L}^{\text{PPO}} = \mathbb{E} \left[ \min\left( \frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)} A, \; \text{clip}\left(\frac{\pi_\theta(a|s)}{\pi_{\theta_{\text{old}}}(a|s)}, 1-\epsilon, 1+\epsilon\right) A \right) \right]$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The RLHF objective has two parts: r_φ(x,y) is the reward — the more the reward model likes
+    the response, the bigger the reward. The KL term -β·KL(π_θ‖π_ref) subtracts a penalty if the
+    new policy drifts too far from the reference (the SFT model). Without it, the model would
+    find weird tricks that fool the reward model without actually being good — called reward hacking.
+    PPO then controls how big each gradient step is: the ratio π_θ/π_old measures how much the
+    policy changed for a particular action. The clip(·, 1-ε, 1+ε) function caps that ratio
+    so no single update swings the policy too far. The min between the unclipped and clipped
+    versions means the update is small whenever it would be risky — a safety harness on each training step.
 
 The clipping prevents the policy from making destructive large updates.
 
@@ -108,19 +127,16 @@ DPO (Rafailov et al., 2023) eliminates the reward model entirely. It derives a c
 
 $$\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left(\frac{1}{\beta} r(x, y)\right)$$
 
-<!-- eli5-skip: notation restatement -->
 
 Rearranging to express the reward in terms of the policy:
 
 $$r(x, y) = \beta \log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)} + \beta \log Z(x)$$
 
-<!-- eli5-skip: notation restatement -->
 
 Substituting into the Bradley-Terry preference model, the partition function $Z(x)$ cancels:
 
 $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x, y_w, y_l)} \left[ \log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     DPO's big idea is to skip the reward model entirely and let human preferences train the policy directly. Picture a chef who learned from a recipe book — that's the reference policy pi_ref. A critic shows two dishes: one customers loved (y_w, the winner) and one they hated (y_l, the loser). DPO pushes the chef to cook the liked dish more often than the book does, and the disliked dish less often. The two log-ratio terms measure how far the chef's cooking drifts from the book for each dish, and beta controls how tightly they must stay close. The sigmoid keeps the loss small when the chef already prefers the right dish. No separate reward model needed — the preferences teach the policy straight from the comparisons.

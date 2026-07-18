@@ -45,7 +45,14 @@ Test-time training updates the parameters before the final prediction:
 
 $$y = f_{\theta'}(x), \quad \theta' = \theta - \eta \nabla \mathcal{L}_\text{self}(\hat{x}; \theta)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Standard inference uses frozen weights θ: input x in, answer y out, no learning. TTT takes
+    one (or a few) gradient step(s) before answering: θ' = θ - η·∇L_self(x; θ). L_self is a
+    self-supervised loss on the test input itself — for example, mask some tokens and reconstruct
+    them, or predict the next token. The gradient updates θ toward weights that better fit this
+    specific input, producing θ'. Then the actual answer is generated with θ'. Think of it as:
+    the model quickly re-reads and "studies" the test input before answering, rather than relying
+    solely on what it learned during training.
 
 where $\mathcal{L}_\text{self}$ is a self-supervised loss computed on the test input itself. The model generates a learning signal from the input without requiring labels.
 
@@ -154,7 +161,15 @@ Given an inner linear model $W$, the update rule $W \leftarrow W - \eta \nabla \
 
 $$y = \frac{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T v_t}{\sum_{t=1}^n \phi(q_t) \phi(k_t)^T}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Linear attention replaces the O(n²) softmax with a feature map trick: instead of computing
+    all n×n attention scores, it uses φ(q)·φ(k)^T, where φ is a function that maps vectors to
+    a feature space where the dot product approximates the original softmax. The key insight is
+    that (φ(q)^T·Σφ(k)v) can be computed incrementally — you accumulate a running matrix
+    Σφ(k)v as tokens arrive, so each new token only needs one small matrix multiply, not attention
+    over all past tokens. This gives O(n) time and O(d²) memory instead of O(n²). TTT-Linear
+    produces mathematically identical outputs to linear attention with a specific feature map φ,
+    revealing that the two are the same algorithm viewed differently.
 
 where $\phi$ is the feature map of linear attention. This means TTT layers aren't just *like* linear attention — they *are* linear attention with a specific feature map, seen through the lens of gradient descent.
 
@@ -179,7 +194,6 @@ The trade-off is clear: attention is better at *verbatim recall* (finding the ex
 
 $$\theta_{t+1} = \theta_t - \eta \nabla_{\theta_t} \mathcal{L}_\text{self}(x_t; \theta_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is that the model updates a small state as it reads, absorbing the sequence. You are a student taking notes during a lecture. Each new slide appears; you check how well your current notes explain it (the self-supervised loss). The gradient tells you which direction to adjust, and a small step size (the learning rate) nudges your notes slightly. After all slides, your notes hold the lecture's content, so later questions are answered from the notes without re-reading every slide — that is the efficiency win.
@@ -199,7 +213,6 @@ The model processes input $x_t$, computes a self-supervised loss, and takes a gr
 
 $$W_{t+1} = W_t - \eta \nabla_{W_t} \|x_t - W_t x_t\|^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The inner model is a single linear transformation that learns to reconstruct each input token. It takes a token in, projects it through its weight matrix, and tries to reconstruct the original — the reconstruction error measures how far off it is. The gradient says how to tweak the weights so the next reconstruction is closer, and each small update folds one more token's pattern into the weights. After the whole sequence, the weight matrix is a compressed, constant-size summary of all tokens — unlike a KV cache that grows with length, the weight matrix stays fixed in size.
@@ -210,7 +223,6 @@ For the linear variant, the loss is simply the reconstruction error of the input
 
 $$\text{LinearAttn}(Q, K, V) \approx \phi(Q)(\phi(K)^T V)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The surprising twist is that TTT-Linear is linear attention wearing a learning costume. Linear attention folds transformed keys and values into a running summary matrix, then reads from it with queries. TTT-Linear's inner weight matrix accumulates the same key-value information, but via gradient descent rather than direct matrix math. As the learning rate approaches zero (continuous updates), the two give identical outputs. The difference is framing: linear attention sees matrix multiplication, TTT sees learning from data. So TTT layers are not merely inspired by attention — they are a gradient-descent-flavored version of it.

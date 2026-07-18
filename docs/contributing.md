@@ -87,7 +87,8 @@ $$
 \hat{\theta} = (X^TX)^{-1}X^Ty
 $$
 
-<!-- eli5-skip: authoring example -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The hat on θ̂ means "our best guess at the slope." X is a table of inputs (features), y is a column of real answers, and the formula finds the exact line through the data that minimizes the total squared gap between the line's predictions and the true values. X^T X captures how features relate to each other; inverting it and multiplying by X^T y finds the bottom of the error valley in one shot — no iterative guessing needed. Think of it as a GPS route calculation: given all the roads (features) and destinations (y), it instantly returns the optimal route.
 
 This is the ordinary least squares solution for linear regression.
 

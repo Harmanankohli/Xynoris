@@ -36,7 +36,6 @@ Users don't treat all positions equally. The first result in a search page gets 
 
 $$\hat{R}_{\text{unbiased}} = \frac{1}{N} \sum_{i=1}^{N} \frac{r_i}{p(\text{position}_i)}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $p(\text{position}_i)$ is the probability of showing item $i$ at its position under the logging policy.
 
@@ -44,7 +43,6 @@ In practice, you model the position bias $P(\text{click} \mid \text{item}, \text
 
 $$P(\text{click} \mid \text{item}, \text{pos}) = P(\text{examine} \mid \text{pos}) \cdot P(\text{click} \mid \text{item})$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A top placement earns clicks regardless of quality, so clicks are tangled up with position. Think of the first item on a search page: it gets clicked mostly because everyone looks there first — not because it's best. That is position bias. The formula **P(click | item, pos) = P(examine | pos) · P(click | item)** splits each click into two parts: did the user even glance at that slot (**P(examine | pos)**), and given they saw it, was it relevant (**P(click | item)**)? Separating the two lets you compare items fairly instead of rewarding ones that merely sat at the top. Without this correction, your ranking model learns to exploit position rather than true quality, locking the feedback loop in place.
@@ -78,7 +76,6 @@ In production, you can't explore freely — every impression has opportunity cos
 
 $$\text{exploration rate}_i \propto \frac{1}{\sqrt{N_i + 1}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $N_i$ is the number of impressions for item $i$.
 
@@ -93,7 +90,6 @@ Before deploying a new exploration policy, you want to estimate its performance 
 
 $$\hat{V}_{\text{DM}} = \frac{1}{N} \sum_{i=1}^{N} \hat{r}(x_i, \pi_{\text{new}}(x_i))$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Pros: Low variance. Cons: High bias if the reward model is wrong.
 
@@ -101,7 +97,6 @@ Pros: Low variance. Cons: High bias if the reward model is wrong.
 
 $$\hat{V}_{\text{IPS}} = \frac{1}{N} \sum_{i=1}^{N} \frac{\pi_{\text{new}}(a_i \mid x_i)}{\pi_{\text{old}}(a_i \mid x_i)} r_i$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Pros: Unbiased (if support condition holds). Cons: High variance when policies differ a lot.
 
@@ -109,7 +104,6 @@ Pros: Unbiased (if support condition holds). Cons: High variance when policies d
 
 $$\hat{V}_{\text{SNIPS}} = \frac{\sum_{i=1}^{N} w_i r_i}{\sum_{i=1}^{N} w_i} \quad \text{where } w_i = \frac{\pi_{\text{new}}(a_i \mid x_i)}{\pi_{\text{old}}(a_i \mid x_i)}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Biased but much lower variance than vanilla IPS. Often the practical choice.
 
@@ -117,7 +111,6 @@ Biased but much lower variance than vanilla IPS. Often the practical choice.
 
 $$\hat{V}_{\text{DR}} = \frac{1}{N} \sum_{i=1}^{N} \left[\hat{r}(x_i, \pi_{\text{new}}(x_i)) + \frac{\pi_{\text{new}}(a_i \mid x_i)}{\pi_{\text{old}}(a_i \mid x_i)} (r_i - \hat{r}(x_i, a_i))\right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Pros: Consistent if *either* the reward model *or* the propensity model is correct (hence "doubly robust"). This is the standard in production.
 

@@ -77,7 +77,12 @@ Used in BERT, DistilBERT, and other Google models. Similar to BPE but uses a dif
 
 $$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \times \text{freq}(b)}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    WordPiece scores a potential merge (a, b) by how much more often ab appears together than you'd
+    expect if a and b were independent. If freq(a)=1000 and freq(b)=1000 and freq(ab)=999, then ab
+    is almost always together → high score, merge them. If freq(ab)=5, they co-occur rarely despite
+    both being common → low score. This is mutual information: pairs that appear together far more
+    than by chance are good candidates to merge into a single token.
 
 This is essentially mutual information — it prefers merging pairs that co-occur more than expected by chance. Compare with BPE, which would simply pick the pair with the highest $\text{freq}(ab)$.
 
@@ -106,8 +111,6 @@ Takes the opposite approach from BPE/WordPiece: start with a large vocabulary an
 
 $$P(x_i) = \frac{\text{count}(x_i)}{\sum_j \text{count}(x_j)}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 3. For each subword, compute how much the total log-likelihood would decrease if it were removed
 4. Remove the bottom 10–20% of subwords with the smallest impact
 5. Repeat until the vocabulary reaches the target size
@@ -116,7 +119,13 @@ $$P(x_i) = \frac{\text{count}(x_i)}{\sum_j \text{count}(x_j)}$$
 
 $$\text{seg}^*(w) = \arg\max_{s \in \mathcal{S}(w)} \sum_{x_i \in s} \log P(x_i)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Unigram models each subword with a simple frequency-based probability P(x_i) = count(x_i)/total.
+    To segment a word, you try all possible ways to split it and pick the split that maximizes the
+    sum of log-probabilities of the pieces (Viterbi finds this efficiently). The pruning step removes
+    subwords that hurt the total corpus log-likelihood the least — i.e., subwords that can be
+    adequately covered by other pieces. Unlike BPE (which grows the vocabulary by merging), Unigram
+    starts large and prunes down, which gives it a probabilistic framework for segmentation.
 
 **Key advantage:** Unigram produces multiple possible segmentations with associated probabilities, enabling subword regularization (randomly sampling different segmentations during training to improve robustness).
 
@@ -144,7 +153,6 @@ BPE selects the adjacent token pair that appears most frequently in the corpus, 
 
 $$\text{merge}^* = \arg\max_{(a,b)} \text{count}(a \cdot b)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to find the two adjacent tokens **(a, b)** that appear next to each other most often in the corpus, then glue them into one new token **ab**. **count(a · b)** is simply a tally: scan the whole corpus and count every time you see token **a** immediately followed by token **b**. **argmax** picks the pair with the highest count. After merging, every occurrence of "a b" becomes "ab", and you scan again for the next best pair. Repeat until the vocabulary reaches the target size. It's greedy — always take the most frequent pair — and that greedy heuristic turns out to learn useful subwords.
@@ -157,7 +165,6 @@ WordPiece scores each token pair by how much they co-occur relative to their ind
 
 $$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \cdot \text{freq}(b)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to prefer pairs that are more common together than you'd expect from their individual frequencies. **freq(ab)** counts how often tokens **a** and **b** appear adjacent. **freq(a) · freq(b)** is what that count would be if they were completely independent — purely by chance. Dividing gives a ratio: if **a** and **b** appear together 10× more than chance, the score is 10. BPE just takes the pair with the highest raw **count(a · b)**, so a very common but unsurprising pair like "e" + "s" can win. WordPiece's score filters out those boring common pairs and rewards only the combinations that are genuinely informative given how often each piece appears alone.
@@ -170,7 +177,6 @@ This objective sums the log-probability of each subword across all possible segm
 
 $$\mathcal{L} = \sum_{s \in \mathcal{S}} \log P(s) = \sum_{s \in \mathcal{S}} \sum_{x_i \in s} \log P(x_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to train subword probabilities so that the most natural segmentations of each word score highest. **S** is the set of all possible ways to chop a word into pieces; each segmentation **s** is one such way. For a segmentation **s**, **log P(s) = Σ log P(xᵢ)** sums the log-probabilities of its individual pieces **xᵢ** — because the model assumes pieces are independent (unigram). Summing over all **s** means we consider every segmentation, weighted by its probability. Training maximizes **L** via EM: the E-step computes how likely each segmentation is; the M-step updates **P(xᵢ)** to fit. Pieces that appear in likely segmentations of many words earn high probability; useless pieces drop out and get pruned.
@@ -183,7 +189,6 @@ Each subword's probability is proportional to its frequency in the corpus, norma
 
 $$P(x_i) = \frac{\text{count}(x_i)}{\sum_{j=1}^{V} \text{count}(x_j)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that each subword's probability is just its frequency share across all subword occurrences. **count(xᵢ)** tallies how many times piece **xᵢ** appears in the segmented corpus. The denominator **Σⱼ count(xⱼ)** sums counts for all **V** vocabulary pieces — total pieces used. Dividing gives **P(xᵢ)**: the fraction of all token slots occupied by piece **xᵢ**. Common pieces like "ing" get high **P**; rare pieces get low **P**. During pruning, pieces with the lowest **P** are removed from the vocabulary since removing them changes the total corpus likelihood the least — they are the least informative pieces.
@@ -196,7 +201,6 @@ The compression ratio measures how many characters each token represents on aver
 
 $$\text{compression ratio} = \frac{\text{total characters}}{\text{total tokens}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to measure how many characters each token carries on average. **total characters** counts every character in the raw text; **total tokens** counts how many subword pieces the tokenizer splits that text into. If the ratio is 4.5, each token represents 4.5 characters on average. A small vocabulary forces many splits — character-level would give ratio 1.0 — while a huge vocabulary bundles long common words into single tokens, pushing the ratio up. The tradeoff: higher compression ratio means shorter sequences (faster attention) but a larger embedding matrix (more parameters). Typical BPE vocabularies target a ratio around 4–5 for English.

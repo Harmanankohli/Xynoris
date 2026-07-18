@@ -39,7 +39,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$ T^* = \arg\max_T P(W | T) P(T) = \arg\max_T \prod_{i=1}^{n} P(w_i | t_i) P(t_i | t_{i-1}) $$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to find the tag sequence that best explains the observed words by combining how likely each tag is to produce each word with how likely tags are to follow each other. **P(w_i | t_i)** is the emission probability — how often word **w_i** appears with tag **t_i** (e.g., "apple" with NN is common, "apple" with VB is rare). **P(t_i | t_{i-1})** is the transition probability — how often tag **t_i** follows **t_{i-1}** (e.g., ADJ → NOUN is common, DET → VERB is rare). The Viterbi algorithm efficiently finds the single best tag sequence without enumerating all possibilities.
@@ -48,7 +47,6 @@ $$ T^* = \arg\max_T P(W | T) P(T) = \arg\max_T \prod_{i=1}^{n} P(w_i | t_i) P(t_
 
 $$ P(T | W) = \frac{\exp(\sum_{i} s_i(t_i) + \sum_{i} T(t_{i-1}, t_i))}{\sum_{T'} \exp(\sum_{i} s_i(t'_i) + \sum_{i} T(t'_{i-1}, t'_i))} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $s_i(t_i)$ is the BiLSTM score for tag $t_i$ at position $i$, and $T(t_{i-1}, t_i)$ is the transition score from tag $t_{i-1}$ to $t_i$.
 
@@ -66,7 +64,14 @@ A classifier (traditionally SVM, now neural) predicts the next action given feat
 
 $$ y^* = \arg\max_{y \in \mathcal{Y}(x)} \sum_{(i,j) \in y} \text{score}(x_i, x_j) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Graph-based parsing scores every possible head→dependent arc (i,j) independently, then finds
+    the valid dependency tree y that maximizes the total arc score. "Valid" means it must be a
+    spanning tree (every word has exactly one head, no cycles). This is solved with the
+    Chu-Liu/Edmonds MST algorithm. CKY (for constituency parsing) works similarly but bottom-up:
+    score(A, i, k) asks "what's the best way to parse span [i,k] as phrase type A?" by trying
+    every split point j and every grammar rule A→BC. Dynamic programming avoids re-computing
+    sub-spans, making it O(n³) for sentence length n.
 
 where $\mathcal{Y}(x)$ is the set of valid dependency trees for sentence $x$.
 
@@ -76,8 +81,6 @@ where $\mathcal{Y}(x)$ is the set of valid dependency trees for sentence $x$.
 
 $$ \text{score}(A, i, k) = \max_{B, C, j} \text{score}(B, i, j) + \text{score}(C, j+1, k) + \text{rule}(A \rightarrow B C) $$
 
-<!-- eli5-skip: explained in prose above -->
-
 **Neural constituency parsing:** Use a chart-based parser with a neural scoring function, or a sequence-to-sequence model that linearizes the tree as a bracketed string.
 
 ## Key Equations
@@ -86,15 +89,20 @@ $$ \text{score}(A, i, k) = \max_{B, C, j} \text{score}(B, i, j) + \text{score}(C
 
 $$ v_t(j) = \max_{i} v_{t-1}(i) \cdot P(t_j | t_i) \cdot P(w_t | t_j) $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Viterbi fills a table: v_t(j) is "the best probability of reaching tag j at position t."
+    You compute it by looking at all previous tags i, multiplying the best path to i by the
+    transition probability P(t_j|t_i) and the word emission probability P(w_t|t_j). The CRF
+    loss trains the model by pushing the true tag sequence to have higher score than all alternatives.
+    The score = sum of per-token scores s_i(t_i) plus transition scores T(t_{i-1},t_i); the
+    log Z(W) term (log partition function) normalizes by all possible sequences so the training
+    gradient compares the right sequence against the full distribution.
 
 The Viterbi algorithm finds the most probable tag sequence in $O(n K^2)$ time for $n$ words and $K$ tags.
 
 ### CRF Loss for POS Tagging
 
 $$ \mathcal{L} = -\log P(T | W) = -\left( \sum_{i} s_i(t_i) + \sum_{i} T(t_{i-1}, t_i) - \log Z(W) \right) $$
-
-<!-- eli5-skip: explained in prose above -->
 
 where $Z(W)$ is the partition function (sum over all possible tag sequences).
 
@@ -104,7 +112,12 @@ The standard evaluation metric for dependency parsing:
 
 $$ \text{LAS} = \frac{\text{\# tokens with correct head and label}}{\text{\# tokens (excluding punctuation)}} $$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    LAS grades a parsed sentence by counting how many words got both the right head and the right
+    relation label. If "ate" should be the head of "pizza" with label "obj", that's only correct if
+    the parser says exactly that — wrong head OR wrong label both count as wrong. UAS is the lenient
+    version: it only checks the head, ignoring the label. LAS ≤ UAS always. For a sentence with 10
+    content words, LAS = 0.9 means 9 got both right.
 
 Unlabeled Attachment Score (UAS) ignores the relation label, just checking whether the head is correct.
 

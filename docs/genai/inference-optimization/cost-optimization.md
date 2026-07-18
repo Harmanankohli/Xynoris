@@ -47,7 +47,13 @@ The big insight: most production traffic follows a power law. 80% of queries are
 
 $$\text{Cost} = \frac{P_{\text{in}} \times N_{\text{input}} + P_{\text{out}} \times N_{\text{output}}}{10^6}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    API cost is simply price per million tokens × how many tokens you used. Divide by 10⁶
+    because prices are quoted "per million." Output tokens typically cost 3–5× more than input
+    tokens because generating each token requires a full model forward pass, while reading input
+    can be batched more efficiently. The formula splits into two parts: reading the prompt
+    (P_in × N_input) and generating the reply (P_out × N_output). To reduce costs, shrink
+    prompts (fewer input tokens) or cache repeated prompt prefixes, and constrain output length.
 
 The total cost scales linearly with the number of input and output tokens.
 
@@ -170,7 +176,14 @@ Train a small "student" model to mimic a large "teacher" model:
 
 $$\mathcal{L} = \alpha \cdot \text{KL}(p_T \| p_S) + (1 - \alpha) \cdot \text{CE}(y, p_S)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Distillation trains a small student model to mimic a large teacher model. The loss has two
+    terms: KL(p_T‖p_S) measures how different the student's full probability distribution is
+    from the teacher's — the student learns soft targets ("I'm 60% sure about cat, 30% about
+    dog") rather than hard labels ("cat"). CE(y, p_S) is the ordinary cross-entropy against
+    the ground-truth label y. α controls the blend: α=1 means pure teacher imitation, α=0
+    means pure label training, α≈0.5 works well in practice. Soft targets contain richer
+    information than hard labels because they encode the teacher's uncertainty.
 
 where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
 
@@ -199,7 +212,6 @@ where $p_T$ is teacher distribution, $p_S$ is student, $y$ is ground truth.
 
 $$\text{Break-even requests} = \frac{\text{Fine-tune cost}}{\text{Prompt savings per request} \times \text{token price}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), break-even is $100 / ($0.0025) = 40,000 requests. After that, fine-tuning is cheaper per request.
 
@@ -209,13 +221,19 @@ If fine-tuning costs $100, and each request saves 1000 input tokens ($2.50/1M), 
 
 $$\text{Cost}_{\text{self}} = \text{GPU cost/hour} \times \text{hours} + \text{engineering cost} + \text{ops overhead}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **API cost model:**
 
 $$\text{Cost}_{\text{API}} = \text{Price/input token} \times N_{\text{in}} + \text{Price/output token} \times N_{\text{out}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Self-hosting cost = GPU-hours × GPU price + engineering salaries + ops overhead. It's
+    largely fixed regardless of how much you use the GPU. API cost = tokens × per-token price —
+    purely variable, zero when idle. Self-hosting wins at high, predictable volumes because the
+    per-token cost drops as you fill the GPU. API wins at low or spiky volumes because you pay
+    nothing when idle. The break-even formula for fine-tuning is analogous: fine-tune cost ÷
+    (savings per request × token price) = how many requests you need before the investment pays
+    off. If you expect fewer requests than the break-even number, keep using the base model.
 
 **Break-even analysis:**
 
@@ -274,7 +292,6 @@ break_even_analysis(
 
 $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{out}}}{10^6}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The basic idea is that you are billed separately for the words you send in and the words you get back. Think of an LLM API like a phone bill: one rate per million input tokens and a higher rate per million output tokens. Output usually costs 3–4× more than input, so a reply twice as long roughly doubles the price. The formula just multiplies each rate by its token count and adds them. Send 500 input tokens at $2.50 per million and get 300 output at $10 per million and the call costs about $0.004 — under half a cent.
@@ -283,7 +300,6 @@ $$C = \frac{P_{\text{in}} \cdot N_{\text{in}} + P_{\text{out}} \cdot N_{\text{ou
 
 $$\mathcal{L} = \alpha T^2 \cdot \text{KL}\left(\text{softmax}\left(\frac{z_T}{T}\right) \| \text{softmax}\left(\frac{z_S}{T}\right)\right) + (1 - \alpha) \cdot \text{CE}(y, z_S)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Temperature $T$ softens the distributions, exposing more information from the teacher.
 
@@ -294,13 +310,11 @@ Temperature $T$ softens the distributions, exposing more information from the te
 
 $$N_{\text{break-even}} = \frac{C_{\text{training}}}{C_{\text{prompt}} - C_{\text{fine-tuned}}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Effective cost with routing:**
 
 $$C_{\text{routed}} = \sum_{i} p_i \cdot C_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-request cost.
 
@@ -311,7 +325,6 @@ where $p_i$ is the fraction of queries routed to model $i$ and $C_i$ is its per-
 
 $$C_{\text{cached}} = (1 - h) \cdot C_{\text{full}} + h \cdot C_{\text{cache hit}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $h$ is the cache hit rate and $C_{\text{cache hit}} \approx 0.1 \cdot C_{\text{full}}$ for typical API discounts.
 

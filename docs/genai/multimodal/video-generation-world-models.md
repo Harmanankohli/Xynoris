@@ -74,19 +74,16 @@ Instead of learning to reverse a discrete noise process, learn a **continuous ve
 
 $$\mathbf{x}_t = (1 - t)\,\mathbf{x}_0 + t\,\mathbf{x}_1$$
 
-<!-- eli5-skip: notation restatement -->
 
 The model learns to predict the velocity that moves from the noise distribution toward the data distribution.
 
 $$\mathbf{v}_\theta(\mathbf{x}_t, t) \approx \mathbf{x}_1 - \mathbf{x}_0$$
 
-<!-- eli5-skip: notation restatement -->
 
 The training objective is simply:
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t, \mathbf{x}_0, \mathbf{x}_1} \left[ \| \mathbf{v}_\theta(\mathbf{x}_t, t) - (\mathbf{x}_1 - \mathbf{x}_0) \|^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Flow matching teaches a model a single fixed direction from noise to a real video. Picture a handful of TV static and a finished stack of movie frames: the model draws an invisible straight line between them and learns the direction of travel — 'move from the noise toward the video frame as fast as possible.' Because that line is straight, a few big leaps reach the goal instead of hundreds of tiny steps. This is exactly why flow matching samples video far faster than DDPM-style noise prediction.
@@ -168,19 +165,24 @@ The "world model" framing implies the model learns an implicit physics engine �
 
 $$\mathcal{L}_{\text{FM}} = \mathbb{E}_{t \sim \mathcal{U}[0,1],\, \mathbf{x}_0 \sim \mathcal{N},\, \mathbf{x}_1 \sim p_{\text{data}}} \left[ \| \mathbf{v}_\theta((1-t)\mathbf{x}_0 + t\mathbf{x}_1, t) - (\mathbf{x}_1 - \mathbf{x}_0) \|^2 \right]$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Flow matching inference (Euler ODE)**:
 
 $$\mathbf{x}_{t+\Delta t} = \mathbf{x}_t + \Delta t \cdot \mathbf{v}_\theta(\mathbf{x}_t, t)$$
-
-<!-- eli5-skip: notation restatement -->
 
 **FVD (Fréchet Video Distance)**:
 
 $$\text{FVD} = \| \boldsymbol{\mu}_r - \boldsymbol{\mu}_g \|^2 + \text{Tr}\left(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g - 2(\boldsymbol{\Sigma}_r \boldsymbol{\Sigma}_g)^{1/2}\right)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Flow matching trains a network v_θ to predict the velocity pointing from noise x_0 to data x_1.
+    At time t, the training sample is (1-t)x_0 + t·x_1 — a straight-line blend between noise and
+    real video, ranging from pure noise at t=0 to real video at t=1. The target velocity is simply
+    (x_1 - x_0): the direction from noise to data. The MSE loss pushes the network to learn this
+    vector field. At inference, the Euler ODE integrates the learned field in small steps Δt:
+    x_{t+Δt} = x_t + Δt·v_θ(x_t, t), starting from pure noise and stepping toward the video.
+    FVD evaluates generation quality the same way FID evaluates images — comparing feature
+    distributions of real vs. generated videos — but using video features (from I3D or similar)
+    that capture motion and temporal coherence, not just individual frame quality.
 
 Same as FID but computed on video feature embeddings (typically from a video classifier or I3D network).
 

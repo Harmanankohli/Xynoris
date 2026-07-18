@@ -29,15 +29,21 @@ PAFs encode both the location and orientation of body part connections. For a li
 
 $$\mathbf{L}_{k}^*(\mathbf{p}) = \begin{cases} \mathbf{v} & \text{if } \mathbf{p} \text{ on limb } k \\ 0 & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $\mathbf{v} = \frac{\mathbf{x}_{j_2} - \mathbf{x}_{j_1}}{\|\mathbf{x}_{j_2} - \mathbf{x}_{j_1}\|_2}$ is the unit vector from part $j_1$ to $j_2$ (the limb direction).
 
 A pixel $\mathbf{p}$ is on limb $k$ if:
 
 $$0 \leq \mathbf{v} \cdot (\mathbf{p} - \mathbf{x}_{j_1}) \leq l_k \quad \text{and} \quad |\mathbf{v}_\perp \cdot (\mathbf{p} - \mathbf{x}_{j_1})| \leq \sigma_k$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A Part Affinity Field is a vector field painted on the image showing limb direction. For
+    every pixel on a limb (say, the forearm), the PAF stores a tiny arrow pointing from elbow
+    to wrist. Pixels not on any limb get a zero arrow. The on-limb condition defines the
+    rectangular "tube": the first check confirms you're between the two joints along the limb
+    direction (not before the elbow or past the wrist), and the second check confirms you're
+    not too far sideways. At inference, you vote: pixels where the predicted PAF arrow aligns
+    well with the elbow-wrist direction support connecting those joints, helping the algorithm
+    figure out which elbow belongs to which wrist in a crowd of overlapping people.
 
 where $l_k = \|\mathbf{x}_{j_2} - \mathbf{x}_{j_1}\|$ is the limb length and $\sigma_k$ is the limb width (in pixels).
 
@@ -62,13 +68,19 @@ Each body part type $j$ gets a ground-truth heatmap $S_j^*$, a 2D Gaussian cente
 
 $$S_j^*(\mathbf{p}) = \exp\left(-\frac{\|\mathbf{p} - \mathbf{x}_j\|_2^2}{\sigma^2}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 The network predicts both heatmaps $S_j$ (where are the joints?) and PAFs $\mathbf{L}_k$ (how are they connected?). Loss is L2 between predictions and ground truth:
 
 $$\mathcal{L} = \sum_{j} \|S_j - S_j^*\|_2^2 + \sum_{k} \|\mathbf{L}_k - \mathbf{L}_k^*\|_2^2$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The heatmap S_j* is a blurry blob centered on joint j — a Gaussian hill whose peak is at
+    the exact joint location and whose sides fall off with distance. Each pixel's height tells
+    you how likely it is to be joint j. The total loss adds two penalty scores: how wrong were
+    the heatmaps (joint locations) plus how wrong were the PAF arrows (limb directions)?
+    During training the network learns both simultaneously. At test time: find heatmap peaks
+    → candidate joint locations; integrate PAF arrows between candidate pairs → score which
+    pairs form valid limbs; use the Hungarian algorithm to assemble limbs into complete people.
+    The two-headed design (heatmaps + PAFs) is what lets OpenPose handle crowds efficiently.
 
 ## How It Works
 

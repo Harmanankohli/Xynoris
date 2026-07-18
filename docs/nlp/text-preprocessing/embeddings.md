@@ -41,13 +41,9 @@ For a center word $w_c$ at position $t$, the context window $[-m, m]$ contains w
 
 $$\mathcal{L} = \sum_{t=1}^{T} \sum_{\substack{-m \leq j \leq m \\ j \neq 0}} \log P(w_{t+j} | w_t)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 where the conditional probability uses softmax:
 
 $$P(w_O | w_I) = \frac{\exp(v'_{w_O} \cdot v_{w_I})}{\sum_{w=1}^{V} \exp(v'_w \cdot v_{w_I})}$$
-
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 - $v_w$: embedding of word $w$ (input embedding)
 - $v'_w$: context embedding of word $w$ (output embedding)
@@ -57,13 +53,18 @@ $$P(w_O | w_I) = \frac{\exp(v'_{w_O} \cdot v_{w_I})}{\sum_{w=1}^{V} \exp(v'_w \c
 
 $$P(w_t | w_{t-m}, \dots, w_{t+m}) = \text{softmax}\left(\frac{1}{2m} \sum_{j \neq 0} v_{w_{t+j}} \cdot v'_{w_t}\right)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 **Negative Sampling:** Computing the full softmax over $V$ is expensive. Negative sampling approximates it by sampling $k$ negative (non-context) words:
 
 $$\mathcal{L} = \log \sigma(v'_{w_O} \cdot v_{w_I}) + \sum_{i=1}^{k} \mathbb{E}_{w_i \sim P_n(w)} \left[ \log \sigma(-v'_{w_i} \cdot v_{w_I}) \right]$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Skip-gram says: given a center word (v_{w_I}), predict which words appear nearby (v'_{w_O}). The
+    loss L sums log-probabilities over all center-context pairs in the corpus. The softmax turns dot
+    products between embeddings into probabilities — but the denominator sums over all V vocabulary
+    words, which is expensive. Negative Sampling replaces the full softmax: instead of competing
+    against all V words, just make the real context word more likely than k randomly sampled "noise"
+    words. σ(positive) should be high, σ(-negative) should also be high (meaning the negative pair
+    score is low). CBOW does the reverse: average context embeddings to predict the center word.
 
 where $\sigma$ is the sigmoid function and $P_n(w) \propto f(w)^{3/4}$ (noise distribution raised to the 3/4 power, empirically effective).
 
@@ -77,13 +78,17 @@ Global Vectors for Word Representation. Instead of predicting context windows, G
 
 $$\mathcal{L} = \sum_{i,j=1}^{V} f(X_{ij}) \left( w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij} \right)^2$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 where $f(x)$ is a weighting function that dampens very frequent co-occurrences:
 
 $$f(x) = \begin{cases} (x / x_{\max})^\alpha & \text{if } x < x_{\max} \\ 1 & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    GloVe says: the dot product of two word vectors w_i and w_j (plus biases) should predict the
+    log of how often they co-occur (log X_{ij}). It's like a matrix factorization: find embeddings
+    such that w_i · w_j ≈ log co-occurrence. The squared error (predicted - actual)² is the loss.
+    The weighting f(X_{ij}) is crucial: very frequent pairs (like "the"-"a") would dominate the
+    loss if unweighted, so f caps the weight at 1 for common pairs (X ≥ x_max) and gives less
+    weight to rare pairs. This balances learning from informative medium-frequency co-occurrences.
 
 Typically $\alpha = 0.75$ and $x_{\max} = 100$.
 
@@ -99,7 +104,6 @@ The embedding of a word is:
 
 $$v_w = \sum_{g \in \mathcal{G}(w)} z_g$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where $\mathcal{G}(w)$ is the set of character n-grams of word $w$, and $z_g$ is the embedding of n-gram $g$.
 
@@ -113,7 +117,6 @@ This loss maximizes the probability of observed word-context pairs while minimiz
 
 $$\mathcal{L} = \sum_{(w,c) \in \mathcal{D}} \left[ \log \sigma(v'_c \cdot v_w) + \sum_{i=1}^{k} \mathbb{E}_{n_i \sim P_n} \log \sigma(-v'_{n_i} \cdot v_w) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to train vectors by rewarding nearby-word pairs and punishing random-word pairs. For each real **(w, c)** pair from the corpus, **v_w** is the target word's vector and **v'_c** is the context word's vector. Their dot product **v'_c · v_w** measures how aligned they are; **σ(·)** converts that to a probability and **log σ** is the reward for being large (close words should score high). For each of the **k** negative samples **nᵢ** drawn from the noise distribution, **−v'_{nᵢ} · v_w** flips the sign so random words are penalized for being close. Maximizing this loss pulls true co-occurring words together and pushes random words apart, carving semantic geometry into the vectors.
@@ -129,7 +132,6 @@ This objective fits word vectors to reproduce the log co-occurrence counts betwe
 
 $$J = \sum_{i,j=1}^{V} f(X_{ij})(w_i^T \tilde{w}_j + b_i + \tilde{b}_j - \log X_{ij})^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to fit word vectors so their dot product predicts how often two words appear together. **X_{ij}** is the raw co-occurrence count between words **i** and **j** across the whole corpus. The model tries to make **wᵢᵀ w̃ⱼ + bᵢ + b̃ⱼ** equal **log X_{ij}**: two vectors with a large dot product should have appeared together a lot. The squared error **(·)²** penalizes the gap. **f(X_{ij})** is a weighting function that caps the influence of extremely common pairs like "the–of" — without it, those pairs would dominate training and drown out informative rare pairs. The biases **bᵢ** and **b̃ⱼ** absorb each word's baseline popularity so the dot products focus purely on their specific relationship.
@@ -145,7 +147,6 @@ Cosine similarity measures the angle between two embedding vectors, ignoring the
 
 $$\text{sim}(w_i, w_j) = \frac{w_i \cdot w_j}{\|w_i\| \|w_j\|}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to measure the angle between two word vectors, ignoring how long each vector is. **wᵢ · wⱼ** is the dot product — large when the vectors point in the same direction. Dividing by **‖wᵢ‖ · ‖wⱼ‖** removes the effect of each vector's length (a word seen 10,000 times shouldn't automatically score higher than one seen 100 times). The result is purely about direction: **sim = 1** means identical direction (very similar words), **sim = 0** means perpendicular (unrelated), **sim = −1** means opposite direction (antonyms can land here). This is why you can rank nearest neighbors by cosine similarity without worrying about vector norms.
@@ -158,7 +159,6 @@ This equation shows that embedding spaces encode relationships as directional of
 
 $$w_{\text{king}} - w_{\text{man}} + w_{\text{woman}} \approx w_{\text{queen}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that relationships become arrows in embedding space that you can add and subtract. **w_king − w_man** computes the vector that points from "man" to "king" — this arrow captures the "royalty" direction that remains after removing the "male" component. Adding **w_woman** shifts from "female" along the same royalty arrow, landing near **w_queen**. This works because the embedding space learned to encode gender as a consistent direction and royalty as another consistent direction, independently. It's not magic — it's geometry: subtract what you don't want, add what you do.

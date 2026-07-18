@@ -230,7 +230,13 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$T_{eff} = \frac{N_{replicas} \times T_{per\_server}}{1 + L_{gateway}/L_{server}}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Effective throughput = (number of servers × throughput per server) divided by a slowdown
+    factor from the gateway. L_gateway/L_server is the fraction of total request time the gateway
+    adds. If the gateway adds 5ms to a 100ms request, that's +5%, so throughput is 300/1.05 ≈
+    286 req/s instead of 300. A fast gateway with slow servers barely dents throughput. A slow
+    gateway in front of fast servers dominates total latency and significantly reduces throughput.
+    This formula helps decide whether to add a gateway and how much to invest in gateway performance.
 
 Read this as: effective throughput scales linearly with server replicas, discounted by the fraction of total latency spent in the gateway. If the gateway adds 5ms and the server takes 100ms, the discount is ~5%. If the server takes 5ms, the discount is ~50%.
 
@@ -247,7 +253,6 @@ Read this as: effective throughput scales linearly with server replicas, discoun
 
 $$R_{cache} = \frac{L_{idempotent}}{L_{total}} \times P_{repeat}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: cache hit ratio is the fraction of idempotent (repeatable) operations multiplied by the probability those operations repeat. Read-only tools benefit most; write tools should never be cached.
 

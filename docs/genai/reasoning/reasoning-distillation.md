@@ -73,7 +73,6 @@ Fine-tune the student model on the filtered traces:
 
 $$\mathcal{L}_{\text{SFT}} = -\sum_{(x, y) \in \mathcal{D}} \sum_{t=1}^{|y|} \log \pi_\theta(y_t \mid x, y_{<t})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $y$ includes the full chain-of-thought reasoning, not just the final answer.
 
@@ -139,7 +138,6 @@ In classic knowledge distillation (Hinton et al., 2015), the student learns from
 
 $$\mathcal{L}_{\text{KD}} = \alpha \, \mathcal{L}_{\text{CE}}(y, \hat{y}_{\text{student}}) + (1 - \alpha) \, T^2 \, D_{\text{KL}}(p_{\text{teacher}}^{(T)} \| p_{\text{student}}^{(T)})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $T$ is a temperature that softens the distributions.
 

@@ -113,7 +113,6 @@ Domain adaptation techniques explicitly address the distribution mismatch betwee
 
 $$P_{\text{source}}(X) \neq P_{\text{target}}(X), \quad P(Y|X) \text{ is shared}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **P_source(X)** is the distribution of inputs in the source domain (e.g., photos of cats). **P_target(X)** is the distribution in the target domain (e.g., paintings of cats). These differ — the statistics of photos vs. paintings are very different. But **P(Y|X)** — the mapping from any input to the correct label — is the same in both: "that's a cat" applies to both photos and paintings of cats. The model learned the right function, just on the wrong input distribution.
@@ -126,7 +125,6 @@ The input distribution differs but the mapping from input to label is the same. 
 
 $$w(x) = \frac{P_{\text{target}}(x)}{P_{\text{source}}(x)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **P_target(x)** is how likely example **x** is in the target domain; **P_source(x)** is how likely it is in the source domain. The ratio **w(x)** up-weights source examples that look like target examples, and down-weights ones that don't. Training with **ℒ = (1/n) ∑ w(x_i) ℓ(f(x_i), y_i)** means the model treats the source data as if it were sampled from the target distribution — correcting the shift.
@@ -137,7 +135,6 @@ $$w(x) = \frac{P_{\text{target}}(x)}{P_{\text{source}}(x)}$$
 
 $$\min_{\theta} \| \text{Cov}(f_\theta(X_{\text{source}})) - \text{Cov}(f_\theta(X_{\text{target}})) \|_F^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **f_θ(X_source)** and **f_θ(X_target)** are the feature representations of source and target data under encoder **θ**. **Cov(·)** computes the covariance matrix — how features correlate with each other. **‖·‖_F²** is the squared Frobenius norm — the total squared distance between the two covariance matrices. Minimizing this trains **θ** to produce features that have the same second-order statistics in both domains, making the distributions look similar to any downstream classifier.
@@ -148,7 +145,6 @@ $$\min_{\theta} \| \text{Cov}(f_\theta(X_{\text{source}})) - \text{Cov}(f_\theta
 
 $$P_{\text{source}}(Y) \neq P_{\text{target}}(Y), \quad P(X|Y) \text{ is shared}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **P_source(Y)** is the class frequency distribution during training (e.g., 50% cats, 50% dogs). **P_target(Y)** is the class frequency at deployment (e.g., 90% cats). The label distribution shifts. But **P(X|Y)** — what cats look like, what dogs look like — stays the same. The model learned the correct visual pattern for each class; it just wasn't calibrated for the different base rates at deployment.
@@ -163,7 +159,6 @@ Class proportions change but class-conditional distributions stay the same. Trai
 
 $$\hat{P}_{\text{target}}(Y) = C^{-1} \cdot \hat{P}_{\text{target}}(\hat{Y})$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **Ŷ** is the model's predicted class (what it outputs). **Y** is the true class. **C** is the confusion matrix from the source domain: **C_{ij} = P_source(Ŷ=i | Y=j)** — "if the true class is j, how often does the model predict i?" **Ĉ_target(Ŷ)** is the distribution of model predictions on unlabeled target data (easy to measure). Multiplying by **C⁻¹** inverts the confusion to estimate **P_target(Y)** — the true target class frequencies. This then lets you reweight the training loss to correct for the label shift.
@@ -199,7 +194,6 @@ The full objective:
 
 $$\mathcal{L} = \frac{1}{n} \sum_{i=1}^n \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_{i=1}^n \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     You want features that reveal the task but hide which domain they came from. The extractor **G_f** turns every input into features; the label head **G_y** judges if they predict the right answer, while the domain head **G_d** tries to guess the source. A **gradient reversal layer** between **G_f** and **G_d** flips incoming gradients by **−λ**, and that minus sign is the whole trick. It forces **G_f** to maximize the domain loss (fool **G_d**) while minimizing the label loss, so it learns features carrying task signal but erasing the domain fingerprint. The **λ** knob sets how hard it fights to blend in — too small and domains stay distinct, too large and it throws away useful task features.
@@ -252,7 +246,6 @@ Each stage can use a different point on the continuum. Pre-training is pure tran
 
 $$f_{\text{target}}(x) = g_\phi(h_{\theta^*}(x))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **h_{θ*}(x)** is the pre-trained backbone — it takes input **x** and produces a rich feature vector. **θ*** (theta-star) is frozen: these weights don't change during target-task training. **g_φ** is a new classification head (e.g., a linear layer) with learned parameters **φ**. The full prediction **f_target(x) = g_φ(h_{θ*}(x))** chains the frozen features with the new head. Only **φ** receives gradient updates — the backbone just provides features.
@@ -263,7 +256,6 @@ where $\theta^*$ is frozen, $\phi$ is learned.
 
 $$\theta, \phi = \arg\min_{\theta, \phi} \mathcal{L}_{\text{target}}(g_\phi(h_\theta(x)), y)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Here both **θ** (backbone) and **φ** (head) are learned jointly. The notation **arg min_{θ,φ}** means "find the values of θ and φ that minimize the target task loss." **ℒ_target(g_φ(h_θ(x)), y)** is the loss on the target dataset, measuring how wrong the predictions are. Unlike feature extraction, gradients flow all the way back through **h_θ**, allowing the backbone to adapt to the new task — at the risk of forgetting general features.
@@ -272,7 +264,6 @@ $$\theta, \phi = \arg\min_{\theta, \phi} \mathcal{L}_{\text{target}}(g_\phi(h_\t
 
 $$\Delta_{\text{transfer}} = \text{Acc}_{\text{transfer}} - \text{Acc}_{\text{scratch}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **Acc_transfer** is the accuracy you achieve by fine-tuning a pre-trained model. **Acc_scratch** is the accuracy when training from random initialization on the same target data. **Δ_transfer** is the difference: positive means transfer helped, zero means it didn't matter, negative means transfer actively hurt — the pre-trained features misled the model. Negative transfer typically happens when source and target are very different domains.
@@ -283,7 +274,6 @@ $\Delta_{\text{transfer}} < 0$ → negative transfer.
 
 $$\min_{G_f, G_y} \max_{G_d} \frac{1}{n} \sum_i \mathcal{L}_y(G_y(G_f(x_i)), y_i) - \frac{\lambda}{n} \sum_i \mathcal{L}_d(G_d(G_f(x_i)), d_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     DANN trains three networks simultaneously in a minimax game. **G_f** is the shared feature extractor; **G_y** is the task classifier; **G_d** is the domain discriminator. The first term **ℒ_y(G_y(G_f(x_i)), y_i)** is the standard classification loss — **G_f** and **G_y** minimize it to classify correctly. The second term **λ · ℒ_d(G_d(G_f(x_i)), d_i)** measures how well **G_d** can tell source (**d_i = 0**) from target (**d_i = 1**) domains from the features. The **max** over **G_d** and **min** over **G_f** means: **G_f** is trained to *fool* the domain discriminator (subtract this loss), while **G_d** tries to distinguish domains. At equilibrium, **G_f** produces domain-invariant features.
@@ -292,7 +282,6 @@ $$\min_{G_f, G_y} \max_{G_d} \frac{1}{n} \sum_i \mathcal{L}_y(G_y(G_f(x_i)), y_i
 
 $$\theta^* = \arg\min_\theta \sum_i \frac{P_{\text{target}}(x_i)}{P_{\text{source}}(x_i)} \ell(f_\theta(x_i), y_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     When training data (source) and test data (target) have different input distributions **P_source(x)** vs **P_target(x)**, the standard ERM objective is biased. Reweighting each training example by **P_target(x_i) / P_source(x_i)** (the importance weight) corrects this bias: examples that are rare in the source but common in the target get upweighted, and source-heavy examples get downweighted. **ℓ(f_θ(x_i), y_i)** is the per-example loss. The optimal **θ*** minimizes this reweighted sum, achieving the same solution as if you had trained on target-distribution data.
@@ -301,7 +290,6 @@ $$\theta^* = \arg\min_\theta \sum_i \frac{P_{\text{target}}(x_i)}{P_{\text{sourc
 
 $$F_i = \mathbb{E}_{x \sim \mathcal{D}_{\text{source}}} \left[ \left( \frac{\partial \log p(y|x, \theta)}{\partial \theta_i} \right)^2 \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Some parameters are load-bearing and others are free to move. When you adapt to a new task, each weight **θ_i** is like a wall, and **Fisher information** **F_i** tells you which are load-bearing. It asks: if I nudge **θ_i** slightly, how much does the prediction swing? A big swing means high **F_i**, so that parameter is critical and you must protect it during transfer. The expectation **E** over the source data **D_source** means this importance is measured on the data the model was originally trained on — exactly the idea behind EWC.

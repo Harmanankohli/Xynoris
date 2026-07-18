@@ -68,7 +68,6 @@ Progressive rollout automates the canary phases. The deployment pipeline monitor
 
 $$P_{t+1} = \begin{cases} P_t + \Delta & \text{if } \forall m \in M: |m_{\text{candidate}} - m_{\text{stable}}| < \text{threshold}_m \\ 0 & \text{if } \exists m \in M: m_{\text{candidate}} < \text{SLO}_m \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|

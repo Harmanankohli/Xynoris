@@ -47,15 +47,12 @@ Standard softmax requires the full vector to compute the denominator. FlashAtten
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 
-<!-- eli5-skip: notation restatement -->
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 $$P_{\text{new}} = \text{diag}(l_{\text{old}} / l_{\text{new}})^{-1} P_{\text{old}} + \text{diag}(l_{\text{tile}} / l_{\text{new}})^{-1} P_{\text{tile}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $m$ is the running max and $l$ is the running sum of exponentials. This guarantees numerical stability and exact (up to floating-point) results.
 
@@ -66,7 +63,6 @@ where $m$ is the running max and $l$ is the running sum of exponentials. This gu
 
 $$\text{Standard: } O(N^2 + Nd) \quad \text{FA-1: } O\left(\frac{N^2 d^2}{M}\right)$$
 
-<!-- eli5-skip: notation restatement -->
 
 For $d = 128$, $M = 20\text{ MB}$, $N = 4096$:
 - Standard: ~67M HBM accesses for attention matrix
@@ -131,7 +127,6 @@ Each token attends to a fixed window of $w$ neighbors:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w]}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is to cap how far each word looks back, trading a little context for a huge speedup. Imagine reading a very long sentence but only ever glancing at the five words to your left and five to your right, skipping everything else. That is sliding window attention: each query attends only to keys inside a nearby window, not the whole sequence. The cost drops from quadratic to linear in sequence length. With 32 layers and a window of 4096 tokens, information still reaches 131K tokens because it hops one window per layer — like a message passed down a long chain of people.
@@ -147,7 +142,6 @@ Attend to every $k$-th token within a window:
 
 $$\text{Attn}(q_i) = \text{softmax}\left(\frac{q_i K_{[i-w:i+w:\,k]}^T}{\sqrt{d_k}}\right) V_{[i-w:i+w:\,k]}$$
 
-<!-- eli5-skip: notation restatement -->
 
 - Captures long-range structure without $O(N^2)$ cost.
 - Often combined with local attention for fine-grained + long-range coverage.
@@ -287,21 +281,26 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}})$$
 
-<!-- eli5-skip: notation restatement -->
 
 $$l_{\text{new}} = l_{\text{old}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + l_{\text{tile}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
 
-<!-- eli5-skip: notation restatement -->
 
 $$o_{\text{new}} = o_{\text{old}} \cdot \frac{l_{\text{old}}}{l_{\text{new}}} \cdot e^{m_{\text{old}} - m_{\text{new}}} + o_{\text{tile}} \cdot \frac{l_{\text{tile}}}{l_{\text{new}}} \cdot e^{m_{\text{tile}} - m_{\text{new}}}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Online softmax processes the sequence in tiles so the full N×N score matrix never has to
+    leave fast SRAM. After seeing each tile, update three running statistics: m_new = the new
+    running maximum (if the tile has a larger max, shift the old running sum). l_new = the
+    rescaled running denominator — the old sum is multiplied by e^(m_old−m_new) to adjust for
+    the new max, then the tile's sum is added similarly. o_new = the rescaled partial output —
+    blend the old accumulated output (reweighted for the new max) with the current tile's
+    contribution. When all tiles are done, o_new is exactly equal to the correct full-sequence
+    softmax output, computed entirely without materializing the N×N matrix in HBM.
 
 **HBM access reduction**: FlashAttention's tiling reduces HBM reads/writes from $O(N^2)$ (standard) to a fraction proportional to $N^2 d / M$ — the SRAM size $M$ acts as a divisor, so larger on-chip cache means fewer round-trips to slow memory:
 
 $$\text{HBM accesses} = O\left(N + \frac{N^2 d}{M}\right)$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $M$ is the SRAM size.
 
@@ -309,7 +308,14 @@ where $M$ is the SRAM size.
 
 $$B_r \times B_c \leq \frac{M}{2d + 1}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    HBM accesses = O(N + N²d/M): standard attention reads/writes the N×N score matrix twice
+    (O(N²)) for each of d attention dimensions, but FlashAttention tiles it so each tile fits
+    in SRAM of size M — you only visit each pair once. The N²d/M term shows that bigger SRAM
+    M means fewer HBM round-trips. The block size constraint Br×Bc ≤ M/(2d+1) is the tile-fits-
+    in-SRAM requirement: the Q block (Br×d) + K block (Bc×d) + scores (Br×Bc) must all fit at
+    once, so Br×Bc ≤ (M - Br·d - Bc·d) — roughly M/(2d+1) for equal Br,Bc. Violate it and
+    tiles don't fit in SRAM, forcing expensive HBM reads.
 
 Block dimensions must satisfy $(B_r \cdot d) + (B_c \cdot d) + (B_r \cdot B_c) \leq M$ (Qi, Kj, and scores must all fit in SRAM simultaneously).
 
@@ -317,7 +323,15 @@ Block dimensions must satisfy $(B_r \cdot d) + (B_c \cdot d) + (B_r \cdot B_c) \
 
 $$\text{Comm per step} = 2 \cdot \frac{N}{P} \cdot d \cdot \text{bytes}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Ring Attention splits a very long sequence across P GPUs: each GPU holds N/P tokens'
+    worth of Q, K, and V. In each rotation step, every GPU sends its local KV slice to the
+    next GPU in the ring while computing attention between its Q block and the K/V block it
+    currently holds. The communication per step = 2 × (N/P) × d × bytes: the "2" is K and V,
+    N/P is the local slice size, d is the head dimension, and bytes is the element size.
+    With P GPUs you do P rotation steps total, so the total communication is 2×N×d×bytes —
+    the same as if you passed the full KV once. This lets attention over million-token sequences
+    run across a GPU cluster without any single GPU needing to hold the full N×N matrix.
 
 Each GPU sends/receives its local KV block per rotation step.
 

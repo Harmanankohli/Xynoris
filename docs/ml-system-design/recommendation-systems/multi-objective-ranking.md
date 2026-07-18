@@ -184,7 +184,6 @@ The simplest approach: combine task scores into a single ranking score.
 
 $$\text{score} = \alpha_1 \cdot P(\text{click}) + \alpha_2 \cdot P(\text{like}) + \alpha_3 \cdot P(\text{share}) + \alpha_4 \cdot E[\text{watch time}] + \alpha_5 \cdot P(\text{purchase})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Choosing weights**: This is the hardest part. Methods include:
 

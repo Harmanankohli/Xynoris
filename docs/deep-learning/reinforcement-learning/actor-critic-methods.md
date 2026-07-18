@@ -42,13 +42,11 @@ The policy gradient theorem gives us the gradient of the expected return with re
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta} \left[ \nabla_\theta \log \pi_\theta(a \mid s) \, Q^{\pi_\theta}(s, a) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 The REINFORCE algorithm approximates this by using the full Monte Carlo return $G_t$ as an unbiased estimate of $Q^{\pi_\theta}(s, a)$:
 
 $$\nabla_\theta J(\theta) \approx \frac{1}{N} \sum_{i=1}^N \sum_{t} \nabla_\theta \log \pi_\theta(a_{i,t} \mid s_{i,t}) \, G_{i,t}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 This is unbiased but high-variance — $G_t$ depends on the entire trajectory, accumulating all randomness along the way. Actor-critic methods replace $G_t$ with a bootstrapped estimate from the critic, trading off bias for lower variance.
 
@@ -70,19 +68,16 @@ The **advantage function** measures how much better an action is than the averag
 
 $$A^{\pi}(s, a) = Q^{\pi}(s, a) - V^{\pi}(s)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Using the advantage in the policy gradient reduces variance without introducing bias (the baseline doesn't change the expected gradient):
 
 $$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta} \left[ \nabla_\theta \log \pi_\theta(a \mid s) \, A^{\pi_\theta}(s, a) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 In practice, you estimate the advantage using the TD error:
 
 $$\hat{A}_t = \delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 For longer horizons, Generalized Advantage Estimation (GAE) provides a smoother, lower-variance estimate by exponentially weighting multiple TD errors.
 
@@ -140,7 +135,6 @@ The total loss with entropy regularization:
 
 $$L(\theta, w) = \mathbb{E}\left[ -\log \pi_\theta(a \mid s) \hat{A}_t + \frac{1}{2} \left(V_w(s) - V_{\text{target}}\right)^2 - \beta H(\pi_\theta(\cdot \mid s)) \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 | Symbol | Meaning |
 |---|---|

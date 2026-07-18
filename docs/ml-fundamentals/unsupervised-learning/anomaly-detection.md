@@ -52,7 +52,6 @@ For each point $p$:
 
 $$\text{lrd}_k(p) = \frac{1}{\frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \text{reach-dist}_k(p, o)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **lrd_k(p)** is point **p**'s "local density" — the inverse of the average reach-distance to its **k** nearest neighbors **N_k(p)**. **reach-dist_k(p, o) = max(k-distance(o), d(p, o))** is the effective gap between **p** and neighbor **o**: it floors the distance at **o**'s own k-distance, which smooths out density fluctuations in very tight clusters. A high **lrd_k(p)** means **p** is packed in densely with close neighbors; a low **lrd_k(p)** means **p** is isolated with faraway neighbors — a red flag.
@@ -63,7 +62,6 @@ $$\text{lrd}_k(p) = \frac{1}{\frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \text{reach-
 
 $$\text{LOF}_k(p) = \frac{1}{|N_k(p)|} \sum_{o \in N_k(p)} \frac{\text{lrd}_k(o)}{\text{lrd}_k(p)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **LOF_k(p)** divides each neighbor **o**'s density **lrd_k(o)** by **p**'s own density **lrd_k(p)**, then averages over all **k** neighbors. If the ratio is near 1, **p** lives in a region about as dense as its surroundings — it fits in. If the ratio is much greater than 1, **p** is in a sparse area while its neighbors are tightly packed — **p** is a loner that wandered away from the crowd, flagged as anomalous.
@@ -78,7 +76,6 @@ An LOF near 1 means the point's density matches its neighbors (normal). An LOF m
 
 $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
   ???+ eli5 "🧸 Explain Like I'm 5"
       Euclidean distance treats all features equally, but **Σ⁻¹** (the inverse covariance matrix) rescales and rotates the space so correlated, high-variance features don't dominate. The result **D_M(x)** measures how far point **x** is from the mean **μ** in "standard-deviation units" corrected for correlations. A point 3σ away in one direction might be common if that direction has high variance; **Σ⁻¹** adjusts for that. Under Gaussian assumptions, **D_M²** follows a chi-squared distribution, giving a principled threshold for flagging anomalies.
@@ -106,7 +103,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **E[h(x)]** is the average number of random splits needed to isolate point **x** across all trees. **c(n)** is the expected path length for a random point in a dataset of size **n** — it's the normalization that makes the score comparable across datasets. The formula **2^{−E[h(x)]/c(n)}** maps this ratio to [0, 1]: when **E[h(x)]** is much smaller than **c(n)**, the exponent is a large negative number, so **s → 1** (anomaly). When **E[h(x)] ≈ c(n)**, **s ≈ 0.5** (normal). The key intuition: anomalies stick out, so random cuts isolate them immediately.
@@ -124,7 +120,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$\text{LOF}_k(p) = \frac{\text{mean lrd of } k \text{ neighbors of } p}{\text{lrd of } p}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Think of **lrd(p)** as how crowded **p**'s neighborhood is. The numerator is the average crowdedness of **p**'s **k** neighbors. Dividing neighbors' average density by **p**'s own density gives **LOF_k(p)**: if **p** is in a sparse area while its neighbors are all packed tightly together, the ratio is large (anomaly). If **p** is as dense as its neighbors, the ratio is near 1 (normal). LOF effectively asks: "Is this point as dense as the company it keeps?"
@@ -139,7 +134,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$D_M(x) = \sqrt{(x - \mu)^T \Sigma^{-1} (x - \mu)}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **D_M(x)** is Euclidean distance made smarter. Raw Euclidean distance counts every dimension equally, so a feature with high variance (e.g., salary in thousands) drowns out a low-variance feature (e.g., number of logins). **Σ⁻¹** undoes those scale and correlation differences, rotating and stretching the space so each direction contributes proportionally to how surprising it is. The result is a single distance number in "surprise units." Under Gaussian data, **D_M(x)² ~ χ²_d** (chi-squared with **d** degrees of freedom), giving a clean statistical threshold for flagging outliers.
@@ -155,7 +149,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
     $$z_i = \frac{x_i - \mu}{\sigma}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         **zᵢ** simply asks "how many standard deviations **σ** is this value **xᵢ** away from the average **μ**?" If **zᵢ = 0** the point is exactly average. If **zᵢ = 3**, the point sits three standard deviations above the mean — in a Gaussian, only 0.15% of points fall that high (flagged as anomalous). The threshold **|zᵢ| > 3** is the "three-sigma rule." The formula is a one-liner and works great for a single, roughly Gaussian feature — but fails for multi-feature data with correlated dimensions (use Mahalanobis instead).

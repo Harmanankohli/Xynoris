@@ -72,7 +72,12 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \times 100$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    MMLU score is plain accuracy, scaled to a percentage: count correct answers, divide by total
+    questions, multiply by 100. A 4-choice MCQ has a 25% random baseline — so a model scoring 50%
+    is doing real work (halfway between random and perfect). Human expert performance on professional
+    subjects hovers near 90%. When you see "GPT-4o scores 88% on MMLU," that means it answered 88
+    out of 100 typical questions correctly across 57 subjects from law to chemistry to elementary math.
 
 **Scoring methods:**
 - **Direct prompting**: "The answer is A/B/C/D" — measure which letter has highest log-probability
@@ -97,7 +102,6 @@ $$\text{MMLU Score} = \frac{\text{correct answers}}{\text{total questions}} \tim
 
 $$\text{pass@}k = \mathbb{E}_{\text{problems}} \left[ 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $n$ is total generated samples per problem and $c$ is correct samples.
 
@@ -337,7 +341,13 @@ When you see a model card, ignore the saturated benchmarks. Focus on the active 
 
 $$\text{few-shot prompt} = \text{examples}_1 \oplus \text{examples}_2 \oplus \ldots \oplus \text{examples}_k \oplus \text{test question}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The ⊕ symbol just means "concatenate" — string the pieces together. A few-shot prompt is
+    literally k worked examples (question + answer) copied in front of the real test question,
+    all in one block of text. The model reads the pattern from the examples and applies it to the
+    new question. Standard is 5-shot: paste 5 question-answer pairs from the training set before
+    the test question, same format each time. The model never sees test answers during evaluation —
+    only the k examples from the training split.
 
 Standard is 5-shot for most benchmarks, following GPT-3's evaluation protocol.
 

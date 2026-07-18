@@ -31,8 +31,6 @@ For each n-gram in the candidate, clip its count to the maximum count in any sin
 
 $$P_n = \frac{\sum_{\text{n-gram} \in \text{candidate}} \min(\text{count}_{\text{cand}}(\text{n-gram}), \max_{r \in \text{refs}} \text{count}_r(\text{n-gram}))}{\sum_{\text{n-gram} \in \text{candidate}} \text{count}_{\text{cand}}(\text{n-gram})}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 The clipping prevents gaming by repeating common words.
 
 **Step 2: Brevity penalty (BP)**
@@ -41,15 +39,20 @@ Without a length penalty, the system could output a single high-precision word a
 
 $$BP = \begin{cases} 1 & \text{if } c > r \\ \exp(1 - r/c) & \text{if } c \le r \end{cases}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 where $c$ is candidate length and $r$ is the effective reference length (closest reference length for single-reference, sum of minimum-per-sentence for multi-reference).
 
 **Step 3: Combined score**
 
 $$\text{BLEU} = BP \cdot \exp\left(\sum_{n=1}^{N} w_n \log P_n\right)$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    BLEU checks how many n-grams from your translation appear in the human reference. P_n is
+    precision for n-grams of length n: clipped count (capped at the reference count to prevent
+    repeat-word tricks) over total count in candidate. BP handles short-answer cheating: if your
+    translation is shorter than the reference, BP = exp(1 - r/c) < 1 penalizes it. The final
+    score takes the geometric mean of P_1 through P_4 (unigrams to 4-grams) so both word choice
+    (P_1) and phrase fluency (P_4) must be good. BLEU-4 ranges 0–1; values above 0.4 are generally
+    considered good for MT.
 
 Standard BLEU-4 uses $N=4$ and uniform weights $w_n = 1/4$, giving the geometric mean of $P_1$ through $P_4$.
 
@@ -61,19 +64,22 @@ ROUGE (Lin, 2004) was designed for summarization. Several variants exist:
 
 $$\text{ROUGE-N} = \frac{\sum_{\text{n-gram} \in \text{ref}} \min(\text{count}_{\text{ref}}(\text{n-gram}), \text{count}_{\text{cand}}(\text{n-gram}))}{\sum_{\text{n-gram} \in \text{ref}} \text{count}_{\text{ref}}(\text{n-gram})}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
-
 **ROUGE-L**: Based on longest common subsequence (LCS). Let $LCS(X,Y)$ be the length of the LCS between reference $X$ (length $m$) and candidate $Y$ (length $n$):
 
 $$R_{lcs} = \frac{LCS(X,Y)}{m}, \quad P_{lcs} = \frac{LCS(X,Y)}{n}$$
-
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 The F-measure combines recall and precision with a weighting parameter.
 
 $$F_{lcs} = \frac{(1+\beta^2) R_{lcs} P_{lcs}}{R_{lcs} + \beta^2 P_{lcs}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    ROUGE measures recall — of all n-grams in the reference, what fraction appeared in the candidate?
+    This is opposite to BLEU's precision. ROUGE-N counts n-gram matches in the reference's denominator,
+    so generating a longer summary can only help recall (unlike BLEU where longer hurts precision).
+    ROUGE-L uses the longest common subsequence (LCS): words don't need to be adjacent, just in order.
+    R_lcs = LCS/m (recall: what fraction of reference words are in the sequence?) and P_lcs = LCS/n
+    (precision: what fraction of candidate words are in the sequence?). The F_lcs formula combines
+    them with weight β² — standard β=1 gives equal weight to precision and recall (harmonic mean).
 
 With $\beta = 1$ (standard), this is harmonic mean of recall and precision.
 
@@ -104,7 +110,6 @@ BLEU combines the geometric mean of n-gram precisions with a brevity penalty, pr
 
 $$\text{BLEU} = BP \cdot \exp\left(\frac{1}{4}\sum_{n=1}^{4}\log P_n\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to check how much of what the model wrote also appears in the reference, at multiple phrase lengths. Each **Pₙ** is the n-gram precision: what fraction of the model's n-word phrases matched the reference. The sum **1/4 Σ log Pₙ** takes a geometric mean across lengths 1–4, and **exp(·)** converts back to a 0-to-1 score. The **BP** factor is a length penalty that kicks in when the candidate is too short, preventing the model from gaming the score by outputting only a single perfectly matched word.
@@ -117,7 +122,6 @@ The brevity penalty prevents the system from cheating by outputting only a few h
 
 $$BP = \min\left(1, \exp\left(1 - \frac{r}{c}\right)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to stop the model from cheating by generating very short but high-precision outputs. When candidate length **c** exceeds reference length **r**, **BP = 1** — no penalty for being verbose. When **c** is shorter than **r**, **BP = exp(1 − r/c)**. At half the reference length (**c = r/2**), the exponent becomes **1 − 2 = −1**, giving **BP ≈ 0.37**, which cuts the BLEU score by nearly two-thirds. The further **c** falls below **r**, the harsher the penalty.
@@ -130,7 +134,6 @@ ROUGE-N measures what fraction of reference n-grams appear in the generated text
 
 $$\text{ROUGE-N} = \frac{\sum_{g \in \text{ref}} \text{count}_{\text{match}}(g)}{\sum_{g \in \text{ref}} \text{count}_{\text{ref}}(g)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to count how many of the reference's n-grams the model managed to cover. The numerator tallies each reference n-gram **g** up to however many times it also appears in the candidate (**count_match(g)**); the denominator is the total reference n-gram count (**count_ref(g)**). A score of 0.7 means the model covered 70% of the reference n-grams. Because it measures what fraction of the reference the model captured (recall), ROUGE-N suits summarization — a good summary should include the key content from the source.
@@ -143,7 +146,6 @@ ROUGE-L uses the longest common subsequence to capture sentence-level structure,
 
 $$F_{lcs} = \frac{2 \cdot R_{lcs} \cdot P_{lcs}}{R_{lcs} + P_{lcs}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is to reward matching words in the right order, even when they are not contiguous. **R_lcs = LCS(X,Y)/m** is recall: of the **m** reference words, how many appear in order somewhere in the candidate? **P_lcs = LCS(X,Y)/n** is precision: of the **n** candidate words, how many form a valid sub-sequence of the reference? **F_lcs** harmonically combines both — a high score means the model produced well-ordered content that substantially overlaps the reference without being too long or too short.

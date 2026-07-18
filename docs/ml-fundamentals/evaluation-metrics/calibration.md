@@ -61,7 +61,6 @@ ECE condenses the reliability diagram into a single number by computing the weig
 
 $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Group all predictions into **M** confidence buckets. In each bucket **Bₘ**, check: did predictions average **conf(Bₘ)** = 70% actually come true **acc(Bₘ)** = 70% of the time? The gap **|acc(Bₘ) − conf(Bₘ)|** measures miscalibration in that bucket. ECE weights each gap by **|Bₘ|/n** — the fraction of samples in that bucket — so a gap in a heavily-used confidence range hurts more than a gap in a rarely-used one. Perfect calibration means ECE = 0.
@@ -72,7 +71,6 @@ ECE has weaknesses: it depends on the binning strategy (number of bins, equal-wi
 
 $$\text{MCE} = \max_{m} |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Where ECE averages the **|acc(Bₘ) − conf(Bₘ)|** gaps across bins, MCE reports only the single worst one. If one confidence bucket is severely miscalibrated (e.g., the model claims 95% confidence but is right only 50% of the time in that range), MCE catches it — even if ECE looks fine because that bucket is small.
@@ -83,7 +81,6 @@ The Brier score is the mean squared error between predicted probabilities and ac
 
 $$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     For each prediction, **p̂ᵢ** is what the model said (e.g., 0.9) and **yᵢ** is what actually happened (0 or 1). The penalty **(p̂ᵢ − yᵢ)²** squares the gap — if you said 0.9 but the event didn't happen, you pay (0.9)² = 0.81. If you hedged at 0.5 on everything, you always pay (0.5)² = 0.25. Averaging over **n** predictions gives BS: lower is better, 0 is perfect, and 0.25 is the uninformative baseline of always predicting the base rate.
@@ -92,7 +89,6 @@ where $\hat{p}_i$ is the predicted probability and $y_i \in \{0, 1\}$ is the act
 
 $$\text{BS} = \text{Reliability} - \text{Resolution} + \text{Uncertainty}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The decomposition explains *why* a model has its Brier Score. **Reliability** is the calibration gap: how far predicted probabilities drift from observed rates — zero for a perfect calibrator. **Resolution** is how much the model's predicted probabilities differ from the overall base rate — subtracted because more spread is good (it means the model discriminates). **Uncertainty** is the irreducible noise in the outcome itself, **ȳ(1 − ȳ)**, set by the task and unavoidable. A good model minimizes Reliability and maximizes Resolution while accepting Uncertainty.
@@ -127,7 +123,6 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 
     $$\text{BS} = \frac{1}{n} \sum_{i=1}^{n} (\hat{p}_i - y_i)^2$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         For each prediction **p̂ᵢ ∈ [0, 1]**, the model's confidence, and the actual outcome **yᵢ ∈ {0, 1}**, the squared gap **(p̂ᵢ − yᵢ)²** is the penalty. If you said 0.9 confidence but the event didn't happen (**yᵢ = 0**), you're penalized (0.9)² = 0.81 — a steep price for overconfidence. If you said 0.5, the penalty is only 0.25. The Brier Score averages these penalties over all **n** examples: lower is better, 0 is perfect, and predicting 0.5 always gives a score of 0.25 (the random-guess baseline).
@@ -138,7 +133,6 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 
     $$\text{BS} = \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \text{conf}(B_m))^2}_{\text{Reliability (calibration)}} - \underbrace{\frac{1}{n}\sum_{m=1}^{M} |B_m|(\text{acc}(B_m) - \bar{y})^2}_{\text{Resolution (refinement)}} + \underbrace{\bar{y}(1 - \bar{y})}_{\text{Uncertainty}}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         The Brier Score decomposes into three named pieces. **Reliability** — **(acc(Bₘ) − conf(Bₘ))²** per bin — measures calibration: how far the actual accuracy **acc(Bₘ)** in each confidence bucket **Bₘ** departs from the predicted confidence **conf(Bₘ)**. High reliability → high Brier Score, which is bad. **Resolution** — **(acc(Bₘ) − ȳ)²** per bin — measures how much the model's predictions vary from the base rate **ȳ**: a model that always predicts **ȳ** has zero resolution. Resolution is *subtracted* because more variability is good — it means the model discriminates. **Uncertainty** — **ȳ(1 − ȳ)** — is irreducible, set by the task's base rate. You can't do better than this term alone.
@@ -151,7 +145,6 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 
     $$\text{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n} \cdot |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Group predictions into **M** confidence buckets (bins). In each bin **Bₘ**, compare the average confidence **conf(Bₘ)** against the actual fraction of positives **acc(Bₘ)**. ECE weights each bin's gap by how many samples fall in it — **|Bₘ|/n** — so a huge gap in a sparsely populated bin barely affects the score, while a modest gap in a common confidence range matters a lot. A perfectly calibrated model has **acc(Bₘ) = conf(Bₘ)** in every bin, giving ECE = 0.
@@ -162,7 +155,6 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 
     $$\text{MCE} = \max_{m \in \{1, \ldots, M\}} |\text{acc}(B_m) - \text{conf}(B_m)|$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         MCE looks at all **M** bins and reports only the single worst **|acc(Bₘ) − conf(Bₘ)|** gap. While ECE averages calibration error across all bins (weighted by size), MCE asks: "What's the worst confidence region where we're badly wrong?" It matters most in safety-critical settings — if you tell a doctor the model is 95% confident and it's actually right only 60% of the time in that range, that single bin can cause serious harm even if ECE looks fine overall.
@@ -173,7 +165,6 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 
     $$\hat{p}_i = \sigma\left(\frac{z_i}{T}\right)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         The raw logit **zᵢ** is the model's unscaled confidence — before sigmoid. Temperature scaling simply divides it by **T** before applying **σ**: dividing by **T > 1** shrinks the logit, making **p̂ᵢ** softer and closer to 0.5 (less confident). Dividing by **T < 1** amplifies it, making predictions more extreme. Only **T** is learned on a held-out calibration set — the ranking of predictions stays exactly the same, so AUC-ROC doesn't change, only the probability magnitudes.
@@ -184,7 +175,6 @@ When a model is poorly calibrated, you can apply post-hoc calibration:
 
     $$\hat{p}_i = \sigma(a \cdot z_i + b)$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     ???+ eli5 "🧸 Explain Like I'm 5"
         Platt scaling is a mini logistic regression fitted on top of the logit **zᵢ**. The learned weight **a** rescales the logit (like temperature) and the bias **b** shifts it (adjusting the base rate). Both **a** and **b** are learned from a held-out calibration set. This gives Platt scaling more flexibility than temperature scaling (two parameters instead of one), which helps when the model is both miscalibrated and biased toward one class.

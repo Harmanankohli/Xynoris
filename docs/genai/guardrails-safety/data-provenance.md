@@ -190,7 +190,14 @@ Evaluation data mixed into training data inflates benchmark scores:
 
 $$\text{True Performance} = \text{Measured Performance} - \text{Contamination Bias}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Data contamination inflates benchmark scores because the model has already seen the test answers.
+    If GPT-4 was trained on web data that included StackOverflow answers to HumanEval problems, it
+    can "remember" those answers rather than actually solving the problems — giving artificially high
+    scores. True performance is what the model would score on genuinely unseen data. The contamination
+    bias is the gap: how much of the benchmark score came from memorization rather than generalization.
+    Without provenance tracking, you can't know if your eval data appeared in training, making any
+    reported benchmark meaningless as a measure of true capability.
 
 Without provenance tracking, you can't certify that your evaluation data is clean.
 

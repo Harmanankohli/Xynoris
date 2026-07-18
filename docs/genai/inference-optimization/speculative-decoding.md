@@ -85,13 +85,9 @@ sequenceDiagram
 
 $$P(\text{accept } x) = \min\left(1, \frac{p(x)}{q(x)}\right)$$
 
-<!-- eli5-skip: notation restatement -->
-
 The joint probability that the draft proposes $x$ AND we accept it is:
 
 $$q(x) \cdot \min\left(1, \frac{p(x)}{q(x)}\right) = \min(q(x), p(x))$$
-
-<!-- eli5-skip: notation restatement -->
 
 This is exactly $p(x)$ truncated at $q(x)$. The "leftover" probability mass $p(x) - \min(q(x), p(x))$ is captured by the resampling step on rejection. Together, these two components reconstruct $p(x)$ exactly.
 
@@ -99,7 +95,15 @@ Formally, the probability of outputting token $x$ is:
 
 $$P(\text{output } x) = \min(q(x), p(x)) + \left(1 - \sum_{x'} \min(q(x'), p(x'))\right) \cdot \frac{p(x) - \min(q(x), p(x))}{1 - \sum_{x'} \min(q(x'), p(x'))} = p(x)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The acceptance rule is rejection sampling in disguise. When the draft model q is more confident
+    about token x than the target model p (q(x) > p(x)), we can only accept x with probability
+    p(x)/q(x) — otherwise the output distribution would be skewed toward the draft model's biases.
+    When p(x) ≥ q(x), always accept. The joint probability of "draft proposes x AND we accept" =
+    min(q(x), p(x)). The "leftover" mass — where p exceeds what accept+propose covers — is captured
+    by resampling on rejection. The final probability of outputting x: min(q,p) from accepted drafts
+    + leftovers from rejections = p(x) exactly. The target model's distribution is preserved with
+    zero quality loss, while the draft model provides a free speedup.
 
 This holds position-by-position (with conditioning on previously accepted tokens), so the full joint distribution over the accepted sequence matches the target model exactly.
 
@@ -132,7 +136,6 @@ The effective speedup of speculative decoding depends on the acceptance rate $\a
 
 $$\text{Speedup} \approx \frac{k \cdot \alpha + 1}{1 + c \cdot k}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The key idea is that a cheap model drafts several tokens, and one expensive check either accepts them all or corrects the first mistake. Picture a relay where the draft runner sprints ahead several steps carrying the baton, and the expensive anchor runner verifies each hand-off. If the drafts are good (high acceptance rate), most hand-offs pass and you win big; if they stumble (low acceptance rate), the anchor spends more time fixing than running. The small cost of running the draft runner — negligible next to the anchor's, but not zero — is why the speedup isn't unlimited.
@@ -173,7 +176,6 @@ In practice, serving frameworks like vLLM implement speculative decoding at the 
 
 $$P(\text{accept } x_i) = \min\left(1, \frac{p(x_i \mid x_{<i})}{q(x_i \mid x_{<i})}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A junior typist (**draft model**) rushes through a sentence and hands it to a senior editor (**target model**). The editor compares each word to what they would have written. If the junior's word is the same, it stays. If it is different, the editor **rejects** it and writes their own. The acceptance probability says: the more the junior's guess matches the editor's, the more words you keep — and the fewer times the editor has to type from scratch.
@@ -182,13 +184,11 @@ $$P(\text{accept } x_i) = \min\left(1, \frac{p(x_i \mid x_{<i})}{q(x_i \mid x_{<
 
 $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x'} \max(0, p(x') - q(x'))}$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Expected accepted tokens per round**: If each draft token is accepted independently with probability $\alpha$, the expected number of tokens accepted before the first rejection follows a geometric series:
 
 $$\mathbb{E}[\text{accepted}] = \frac{1 - \alpha^{k+1}}{1 - \alpha}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Flip a biased coin that lands heads with some probability (the acceptance rate). How many heads do you expect before the first tail in a fixed number of flips? That is exactly what this formula answers. A higher acceptance rate means more accepted tokens before a rejection, so each speculative round produces more output — the sweet spot of speculative decoding.

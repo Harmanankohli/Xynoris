@@ -117,7 +117,6 @@ The value of a reflection $r$ for future task $t$ depends on its semantic simila
 
 $$U(r, t) = \text{sim}(\text{emb}(r), \text{emb}(t)) \cdot \text{success rate}(r)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Read this as: a reflection is useful if it's semantically related to the current task AND came from a successful correction. Storing reflections from failed corrections adds noise.
 
@@ -139,7 +138,6 @@ The probability of success after $n$ Reflexion attempts:
 
 $$P(\text{success} \mid n) = 1 - \prod_{i=1}^{n} (1 - p_i)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $p_i$ is the success probability of attempt $i$, which increases as better reflections are retrieved.
 

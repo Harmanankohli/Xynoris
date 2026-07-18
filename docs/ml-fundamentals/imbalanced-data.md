@@ -49,7 +49,12 @@ Standard accuracy is misleading:
 
 $$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Accuracy counts every correct answer the same — catching a rare fraud and correctly ignoring a
+    normal transaction both score +1. When 99 out of 100 transactions are normal, a model that
+    always says "normal" gets 99% accuracy without learning anything useful. The numerator TP + TN
+    is dominated by the huge TN count (all the normal transactions it "correctly" ignored). This is
+    why accuracy is a dangerous metric when one class is much rarer than the other.
 
 For a fraud dataset with 1% fraud rate, always predicting "not fraud" gives 99% accuracy — but 0% detection rate.
 
@@ -78,7 +83,6 @@ SMOTE (Synthetic Minority Over-sampling Technique) creates synthetic minority ex
 
 $$x_{\text{new}} = x_i + \lambda \cdot (x_{nn} - x_i), \quad \lambda \sim U[0, 1]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 4. Repeat until the desired class balance is reached.
 
@@ -114,15 +118,19 @@ Instead of modifying the data, modify the loss function to penalize minority mis
 
 $$L = \sum_{i=1}^n w_{y_i} \cdot L(y_i, \hat{y}_i)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 where $w_{\text{minority}} = n / (n_{\text{classes}} \cdot n_{\text{minority}})$, or inversely proportional to class frequency. In scikit-learn: `class_weight='balanced'`.
 
 For deep learning, **Focal Loss** extends this idea by down-weighting easy examples:
 
 $$L_{\text{focal}} = -(1 - p_t)^\gamma \log(p_t)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Class weights multiply the normal loss by w_y for each class: if fraud examples are 50× rarer,
+    give them weight 50 so missing one costs 50× as much. Focal Loss does something smarter: it
+    multiplies by (1 - p_t)^γ, where p_t is how confident the model already is. If the model
+    already knows this example is fraud (p_t = 0.9), (1-0.9)^2 = 0.01 — barely any signal needed.
+    If it's confused (p_t = 0.1), (1-0.1)^2 = 0.81 — full attention. This automatically focuses
+    training on the hard, uncertain examples rather than the easy majority ones.
 
 where $p_t$ is the model's estimated probability for the true class, and $\gamma$ controls the focusing strength. As $p_t \to 1$ (easy example), $(1-p_t)^\gamma \to 0$, down-weighting the loss contribution. This lets the model focus on hard, rare examples.
 
@@ -145,15 +153,11 @@ By default, classifiers threshold at 0.5 for binary decisions. For imbalanced da
 
 $$L_{\text{focal}} = -\sum_{i} (1 - p_{t,i})^\gamma \log(p_{t,i})$$
 
-<!-- eli5-skip: explained in prose above -->
-
    For $\gamma = 0$, this is standard cross-entropy. For $\gamma > 0$, well-classified examples ($p_t \to 1$) are down-weighted.
 
 2. **Balanced Class Weights** — set weights inversely proportional to class frequency:
 
 $$w_c = \frac{n}{n_{\text{classes}} \cdot n_c}$$
-
-<!-- eli5-skip: explained in prose above -->
 
    Each sample is weighted so that the total weight per class is equal. Prevents the majority class from dominating the gradient.
 
@@ -161,7 +165,14 @@ $$w_c = \frac{n}{n_{\text{classes}} \cdot n_c}$$
 
 $$\text{Precision} = \frac{TP}{TP + FP}, \quad \text{Recall} = \frac{TP}{TP + FN}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    These three equations form the toolkit for imbalanced learning. Focal Loss multiplies the normal
+    loss by (1-p_t)^γ — near-zero for easy examples, near-one for hard ones, so training
+    automatically focuses on the rare minority. Class weight w_c = n/(k·n_c) divides total examples
+    by class count times class size — minority classes get large weights, majority gets small ones,
+    so total gradient impact is balanced. Precision = TP/(TP+FP) is "how often am I right when I
+    say positive?"; Recall = TP/(TP+FN) is "how many positives did I catch?" Raising the
+    classification threshold improves precision but reduces recall; lowering it does the opposite.
 
    Increasing recall (catching more positives) typically decreases precision (more false positives). The "best" operating point depends on the relative cost of FP vs. FN.
 

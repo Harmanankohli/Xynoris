@@ -48,7 +48,15 @@ A Markov chain is a sequence of random variables $X_0, X_1, X_2, \dots$ satisfyi
 
 $$P(X_{t+1} = s' \mid X_t = s, X_{t-1}, \dots, X_0) = P(X_{t+1} = s' \mid X_t = s)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a person with a very specific kind of memory loss: they remember exactly
+    where they are right now but have completely forgotten how they got there. Every
+    time they decide where to go next, only the current location matters — last week's
+    route is irrelevant. The formula says the same thing: the probability of landing
+    in state s' at time t+1 is the same whether you condition on just today's state
+    X_t or on every state all the way back to the beginning X_0. The left side (all
+    history) and the right side (just today) give the same answer. This forgetting
+    property is what makes Markov chains mathematically tractable.
 
 The future is independent of the past given the present. The chain is defined by:
 - State space $\mathcal{S}$ (discrete or continuous)
@@ -77,7 +85,16 @@ The stationary distribution satisfies the **detailed balance** condition (for re
 
 $$\pi_s P_{ss'} = \pi_{s'} P_{s's}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a river ecosystem where water flows between two lakes. Detailed balance
+    says the flow from Lake A to Lake B must exactly equal the flow from Lake B back
+    to Lake A — what drains in one direction must be replaced in the other. In a
+    Markov chain: the long-run fraction of time spent in state s (π_s) times the
+    chance of jumping to s' equals the fraction in s' times the chance of jumping
+    back to s. When this holds in both directions simultaneously, the chain is in
+    perfect equilibrium. MCMC samplers like Metropolis-Hastings are engineered to
+    satisfy detailed balance with respect to a target distribution — that way, running
+    the chain long enough produces samples from exactly the distribution you want.
 
 This is the principle behind MCMC — design a chain whose stationary distribution is your target.
 
@@ -87,7 +104,17 @@ A random walk in $\mathbb{R}^d$:
 
 $$X_{t+1} = X_t + \epsilon_t, \quad \epsilon_t \sim \mathcal{N}(0, \Sigma)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A person leaves their house and takes random steps left or right, each step drawn
+    from a bell-shaped distribution with zero average (ε_t ~ N(0, Σ)). The next
+    position is the current position plus a random nudge. Because steps average to
+    zero, they don't drift anywhere in expectation. But each step adds a bit of
+    unpredictability, so the uncertainty about their position grows over time —
+    specifically, the spread of possible positions grows as the square root of the
+    number of steps taken. In 1D and 2D the person eventually wanders back to the
+    starting point no matter what; in 3D and higher dimensions they may drift away
+    forever. This simple process underlies diffusion models in generative AI, where
+    noise is added step by step and then reversed.
 
 or on a graph: from node $i$, move to a random neighbor with equal probability.
 
@@ -113,13 +140,21 @@ The agent's behavior is a **policy** $\pi(a \mid s)$. The goal: maximize expecte
 
 $$G_t = \sum_{k=0}^\infty \gamma^k R_{t+k+1}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 The **value function** $V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s]$ satisfies the Bellman equation:
 
 $$V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} P(s', r \mid s, a) [r + \gamma V^\pi(s')]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine a savings account where every dollar you earn today is worth a little less
+    than a dollar earned yesterday (γ is the discount rate). G_t is the total value
+    of all future earnings starting from moment t — near earnings count nearly full,
+    distant earnings are discounted heavily. The Bellman equation says something even
+    cleverer: the total expected value of being in state s equals the immediate reward
+    you expect right now, plus γ times the expected value of wherever you end up next.
+    This is a self-referential definition — the value of where you are now is defined
+    in terms of where you could be next. Solving it for all states simultaneously is
+    the core task of reinforcement learning, and every algorithm (Q-learning, actor-
+    critic, TD-learning) is a different way to approximate that solution.
 
 This is the core equation of RL — every value-based RL algorithm (Q-learning, DQN, etc.) is an approximate way to solve this.
 
@@ -129,7 +164,18 @@ The RL environment is a Markov chain conditioned on actions:
 
 $$P(s_{t+1} \mid s_t, a_t, s_{t-1}, a_{t-1}, \dots) = P(s_{t+1} \mid s_t, a_t)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine you're playing a video game and the only thing your robot helper can see is
+    a single frozen screenshot — one frame, no motion. From that one frame, it can't tell
+    if you're running fast or standing still, so it will make terrible decisions. Now
+    imagine instead giving it the last four frames stacked together: suddenly it can see
+    direction and speed. Those four frames together form a proper Markov state — they
+    contain everything needed to predict what happens next. The formula says exactly this:
+    once you know the current state s_t AND the action you just took a_t, you don't need
+    any older states or older actions to know where you'll land next. The right choice of
+    what counts as "current state" is therefore crucial — pack in too little and the
+    Markov property breaks; pack in too much and the problem becomes needlessly huge.
+    Getting this design right is one of the first engineering decisions in any RL project.
 
 The Markov property in RL means the state must capture everything relevant about the past — this is the **Markov state** assumption. If the state only includes the current frame of a video game (not past frames), it's not Markovian because velocity information is lost. This is why RL often stacks frames.
 
@@ -139,7 +185,18 @@ A Gaussian process is a distribution over functions where any finite set of func
 
 $$f(x) \sim \mathcal{GP}(m(x), k(x, x'))$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Most predictions give you one answer — "tomorrow's temperature is 22°C." A Gaussian
+    process gives you a whole family of plausible answers shaped like smooth curves. Think
+    of a weather app that shows not just one forecast line but a shaded band: narrow where
+    it's confident, wide where it's unsure. The mean function m(x) is the centre line —
+    your best guess at every point. The kernel k(x, x') measures how similar two nearby
+    points are expected to be — a large kernel value means "if the temperature at noon is
+    high, the temperature at 1pm is probably high too." Smoothness, wigglyness, and how
+    far apart two points can be before they stop influencing each other are all encoded
+    in the kernel's shape. When you observe a few actual measurements, the band squeezes
+    tight around those points and stays wide elsewhere — that's Bayesian updating happening
+    over an entire function at once, not just over a single number.
 
 Defined by a mean function $m(x)$ and a covariance kernel $k(x, x')$ (e.g., RBF kernel: $k(x, x') = \sigma^2 \exp(-\|x - x'\|^2 / 2\ell^2)$).
 
@@ -161,15 +218,25 @@ Used in modeling queueing systems, web traffic, and neural spike trains.
 
 $$P(X_{t+1} \mid X_t, X_{t-1}, \dots, X_0) = P(X_{t+1} \mid X_t)$$
 
-<!-- eli5-skip: explained in prose above -->
-
    This is the defining assumption that makes Markov chains tractable — the complete history is irrelevant beyond the current state.
 
 2. **Stationary Distribution** — the long-run equilibrium of a Markov chain:
 
 $$\pi = \pi \mathbf{P}, \quad \sum_{s \in \mathcal{S}} \pi_s = 1, \quad \pi_s \geq 0$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Picture a busy office building with six floors and an elevator whose riders choose
+    floors somewhat randomly. On a slow Tuesday, you notice the elevator is empty on floor
+    one almost never, always full on floor three. That pattern — how often each floor gets
+    visited in the long run — is the stationary distribution. Equation 1 says the same
+    thing in math: the next visit counts for each floor equal the current visit counts
+    (π times P = π). Nothing changes floor to floor because the system has settled. The
+    extra conditions — all probabilities sum to one, none are negative — just make sure
+    the distribution is a legal probability. In practice this means: run a Markov chain
+    long enough and where you find it is essentially a random draw from π, regardless of
+    where you started. This property is what makes Markov chain Monte Carlo (MCMC)
+    sampling work — you design a chain whose stationary distribution is the thing you
+    want to sample from.
 
    The stationary distribution is the left eigenvector of $\mathbf{P}$ corresponding to eigenvalue 1. For irreducible aperiodic chains, it's unique and reached from any start.
 
@@ -177,15 +244,25 @@ $$\pi = \pi \mathbf{P}, \quad \sum_{s \in \mathcal{S}} \pi_s = 1, \quad \pi_s \g
 
 $$V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} P(s', r \mid s, a) [r + \gamma V^\pi(s')]$$
 
-<!-- eli5-skip: explained in prose above -->
-
    The value of a state equals the expected immediate reward plus the discounted expected value of the next state, averaged over the policy and environment dynamics.
 
 4. **Random Walk Variance** — the spread of a random walk grows with time:
 
 $$\text{Var}[X_t] = t \cdot \sigma^2 \quad \text{(for i.i.d. steps with variance $\sigma^2$)}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Go back to that Bellman equation from key equation 3. Each state has a score, and
+    that score is defined by what comes next, which has its own score, and so on — like a
+    chain of linked dominoes where each one's height is determined by the next one's
+    height plus a bonus. Solving it means finding a self-consistent set of scores for
+    every single state at the same time. Now for the random walk: imagine dropping ink
+    into a glass of still water. The ink blob starts as a tiny dot and slowly spreads
+    outward. After t seconds the blob's area is proportional to t — not to t squared.
+    That's what Var equals t times σ² is saying: the spread grows linearly in time, so
+    the radius (standard deviation) grows as the square root of t. A walk of 100 steps
+    spreads only 10 times as far as a single step, not 100 times. This square-root
+    slowdown is the hallmark of diffusion, and it appears again in diffusion models for
+    image generation — noise is added and removed along this same spreading curve.
 
    The standard deviation grows as $\sqrt{t}$, not $t$. This is the diffusion scaling — a random walk goes nowhere in expectation but spreads out over time.
 

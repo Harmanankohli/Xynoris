@@ -105,7 +105,6 @@ def detect_memorization(model, prefix: str, threshold: float = 0.8):
 
 $$P(\text{in training} | x) \approx \frac{P(x | \theta_{\text{trained}})}{P(x | \theta_{\text{untrained}})}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 If the trained model assigns significantly higher probability to a document than an untrained model, it was likely in the training set.
 

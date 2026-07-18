@@ -67,7 +67,6 @@ For each feature:
 
 $$\text{PI}(j) = \text{Score}(X) - \text{Score}(X_{\pi_j})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **Score(X)** is the model's accuracy on the original data. **Score(X_πⱼ)** is its accuracy after randomly shuffling column **j**, breaking **j**'s connection to the target. **PI(j)** is the drop — a large drop means the model was genuinely relying on feature **j**; a near-zero drop means **j** was redundant or useless.
@@ -84,7 +83,6 @@ SHAP uses Shapley values from cooperative game theory to fairly distribute the "
 
 $$\phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!(|F|-|S|-1)!}{|F|!} \left[v(S \cup \{j\}) - v(S)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **v(S ∪ {j}) − v(S)** is how much feature **j** adds when it joins coalition **S**. The weight **|S|!(|F|−|S|−1)!/|F|!** accounts for the fraction of all orderings in which **S** appears before **j**. Summing over all coalitions **S ⊆ F\{j}** gives **ϕⱼ**: feature **j**'s average marginal contribution across every possible arrival order.
@@ -115,7 +113,6 @@ LIME explains a single prediction by fitting a simple model locally:
 
 $$\xi(x) = \argmin_{g \in G} \; L(f, g, \pi_x) + \Omega(g)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **g** is a simple interpretable model (e.g., a linear model). **L(f, g, πₓ)** measures how well **g** approximates the black-box **f** near point **x**, where proximity kernel **πₓ** weights nearby perturbations more heavily. **Ω(g)** penalizes complexity (fewer features = simpler explanation). **ξ(x)** finds the **g** that best balances local fidelity and simplicity.
@@ -131,7 +128,6 @@ where $\pi_x$ is a proximity kernel centered at $x$, and $\Omega(g)$ penalizes m
 
 $$\hat{f}_S(x_S) = \frac{1}{n}\sum_{i=1}^{n} f(x_S, x_{C}^{(i)})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Fix feature **x_S** at a value of interest. For each training row **i**, keep all other features **x_C^(i)** at their observed values and query the model **f(x_S, x_C^(i))**. Averaging over all **n** rows gives **f̂_S(x_S)** — the expected prediction at that value of **x_S**, with all correlations to other features averaged out. Sweeping **x_S** across its range produces the partial dependence curve.
@@ -155,7 +151,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$x^* = \argmin_{x'} d(x, x') \quad \text{s.t.} \quad f(x') \neq f(x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x** is the current input (e.g., a loan applicant who was rejected). **x'** is a modified version. **d(x, x')** measures how different **x'** is from **x** (e.g., how many features changed, or by how much). The constraint **f(x') ≠ f(x)** requires that the new input gets a different prediction (e.g., approved). **x*** is the closest point that flips the decision — the minimal change the applicant needs to make.
@@ -193,7 +188,6 @@ The Shapley value fairly distributes the prediction among all features:
 
 $$\phi_j = \sum_{S \subseteq F \setminus \{j\}} \frac{|S|!(|F|-|S|-1)!}{|F|!} \left[v(S \cup \{j\}) - v(S)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The core idea is to split a group's success fairly among its members. Picture a team project whose grade is **v(S)** for any subset **S** of students who work together. When feature **j** joins an existing team **S**, it lifts the grade from **v(S)** to **v(S ∪ {j})** — that bump is **j**'s marginal contribution. The Shapley value **ϕⱼ** averages that bump over every possible team order, weighting each equally **|S|!(|F|−|S|−1)!/|F|!**. Because every ordering gets a voice, no member can claim the accounting is unfair.
@@ -206,7 +200,6 @@ SHAP values sum to the prediction minus the expected value:
 
 $$f(x) = \mathbb{E}[f(X)] + \sum_{j=1}^{d} \phi_j(x)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that a prediction is a baseline plus a stack of adjustments. A weather forecast starts from the average temperature **E[f(X)]**, then each factor — humidity **ϕ₁**, wind **ϕ₂**, pressure **ϕ₃** — nudges it up or down. SHAP additivity guarantees the final prediction **f(x)** is exactly that baseline plus every factor's nudge. Nothing is hidden and nothing is counted twice, so you can attribute each shift to the feature that caused it.
@@ -219,7 +212,6 @@ Shuffling a feature's values reveals its importance:
 
 $$\text{PI}(j) = \mathbb{E}\left[\text{Score}(X) - \text{Score}(X_{\pi_j})\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The goal is to see which feature the model actually relies on. Permutation importance shuffles one column **j**, scrambling its link to the outcome, and watches how far the model's score **Score(X)** drops. A big drop means the model was leaning on that feature; a tiny drop means it barely mattered. The expected drop **E[Score(X) − Score(X_πⱼ)]** averages over many shuffles so a single lucky run can't fool you.
@@ -232,7 +224,6 @@ The partial dependence function marginalizes over all other features:
 
 $$\hat{f}_S(x_S) = \frac{1}{n}\sum_{i=1}^{n} f(x_S, x_C^{(i)})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The aim is to isolate how one feature alone pushes the prediction. You want to know how age affects loan approval, so partial dependence freezes age at a value **x_S** and plugs that into every row while keeping all other columns **x_C** from the original data. Averaging the predictions **f_S(x_S)** across those rows reveals age's marginal effect, smoothed over all the variation in income, debt, and the rest. It answers 'holding everything else typical, what does this one feature do?'
@@ -245,7 +236,6 @@ LIME finds the simplest model that approximates $f$ near the prediction point:
 
 $$\xi(x) = \argmin_{g \in G} \sum_{z \in Z} \pi_x(z)(f(z) - g(z'))^2 + \Omega(g)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The idea is to approximate a black box locally with something you can read. LIME pokes the model at many nearby points **z**, collecting predictions **f(z)**. It then fits a tiny, human-readable model **g** that matches those predictions, weighting each point by how close it sits to the original, **πₓ(z)**. A penalty **Ω(g)** keeps the explanation simple, so the result **ξ(x)** is the easiest cheat-sheet that still faithfully mirrors the big model's behavior around that one prediction.
@@ -351,7 +341,6 @@ Standard SHAP values capture the main effect of each feature. SHAP interaction v
 
 $$\phi_{ij} = \sum_{S \subseteq F \setminus \{i,j\}} \frac{|S|!(|F|-|S|-2)!}{2 \cdot (|F|-1)!} \left[v(S \cup \{i,j\}) - v(S \cup \{i\}) - v(S \cup \{j\}) + v(S)\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The plain idea is that two features can team up in ways neither does alone. Two spices are mild on their own but explosive together — that synergy is an interaction. The interaction value **ϕᵢⱼ** measures how much the prediction changes when **i** and **j** join a team **S**, beyond what each adds separately, **v(S∪{i}) − v(S)** plus **v(S∪{j}) − v(S)**. A positive **ϕᵢⱼ** means the pair amplifies each other; a negative one means they overlap and partly cancel. This captures effects that single-feature SHAP completely misses.

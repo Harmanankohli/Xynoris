@@ -47,7 +47,6 @@ The techniques in this page handle these real-world complications.
 
 $$\text{UCB}_k = \hat{\mu}_k + c \sqrt{\frac{\ln t}{n_k}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\hat{\mu}_k$ is the empirical mean reward, $n_k$ is the number of pulls, $t$ is the total number of pulls, and $c$ is an exploration constant. Arms with fewer pulls get higher uncertainty bonuses.
 

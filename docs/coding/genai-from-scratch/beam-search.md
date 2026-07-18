@@ -59,7 +59,8 @@ Without normalization, shorter sequences always score higher (log-probabilities 
 
 $$\text{score}(y) = \frac{\log P(y)}{|y|^\alpha}$$
 
-<!-- eli5-skip: notation restatement of length-normalized score; concept explained in preceding paragraph -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Log probability sums up negative numbers — each word adds another negative log. A 3-word sentence accumulates 3 negatives; a 10-word sentence accumulates 10. Without correction, the 3-word sentence always scores higher even if the 10-word sentence is far better. Dividing by |y|^α balances the playing field: with α=0 there's no correction and short wins unfairly; with α=1 you compare average log-probability per token; α=0.6 is a common sweet spot that gently rewards completeness without going all the way to strict per-token averaging.
 
 where $\alpha \in [0, 1]$ controls how much to penalize length. $\alpha = 0$ is no normalization; $\alpha = 1$ is pure per-token average.
 
@@ -73,19 +74,16 @@ To prevent repetitive output, we can ban n-grams that have already appeared in t
 
 $$\text{score}(y_{1:t}) = \sum_{i=1}^{t} \log P(y_i | y_{1:i-1})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Length-normalized score:**
 
 $$\text{score}_{\text{norm}}(y_{1:t}) = \frac{1}{|y|^\alpha} \sum_{i=1}^{t} \log P(y_i | y_{1:i-1})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Complexity:**
 
 $$O(B \times V \times T)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $B$ = beam width, $V$ = vocab size, $T$ = max sequence length.
 

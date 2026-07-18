@@ -55,7 +55,6 @@ Embedded methods perform feature selection *during* model training. They combine
 
 $$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2 \sum_{i=1}^{n}(y_i - \bar{y})^2}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **r** measures whether feature **xᵢ** and target **yᵢ** move together in a straight line. The numerator multiplies each point's deviation from its mean — **(xᵢ − x̄)(yᵢ − ȳ)** — summing to a large positive number when high **x** pairs with high **y**, and large negative when they move opposite. The denominator normalizes by the total spread, pinning **r** between −1 and 1. **r = 1** means a perfect upward line, **r = 0** means no linear relationship (though a nonlinear one could still exist).
@@ -69,7 +68,6 @@ $$r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x
 
 $$I(X; Y) = \sum_{x \in X} \sum_{y \in Y} p(x, y) \log \frac{p(x, y)}{p(x) \, p(y)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **I(X; Y)** measures how much knowing **X** reduces uncertainty about **Y** (and vice versa). The ratio **p(x, y) / (p(x) · p(y))** compares the actual joint probability of seeing values **(x, y)** together against what we'd expect if **X** and **Y** were fully independent. A ratio above 1 means the pair co-occurs more than chance; the log converts this to "bits of information gained." Summing over all **(x, y)** pairs gives total information shared. **I(X;Y) = 0** means knowing **X** tells you absolutely nothing about **Y**; higher means stronger (possibly nonlinear) dependency.
@@ -82,7 +80,6 @@ $$I(X; Y) = \sum_{x \in X} \sum_{y \in Y} p(x, y) \log \frac{p(x, y)}{p(x) \, p(
 
 $$L_{\text{lasso}} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{p} |\beta_j|$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Lasso adds **λ Σ|βⱼ|** — the sum of absolute coefficient magnitudes — to the usual squared error loss. Training minimizes both terms simultaneously, so each coefficient **βⱼ** competes: it can only survive if it reduces the prediction error enough to justify its own size penalty. The L1 geometry creates corners at zero, which means some **βⱼ** are pushed to exactly 0 (feature dropped), unlike L2 which only shrinks them toward zero. **λ** controls how harsh the cutoff is — larger **λ** eliminates more features.
@@ -95,7 +92,6 @@ $$L_{\text{lasso}} = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2 + \lambda \sum_{j=1}^{p} 
 
 $$\Delta G = G_{\text{parent}} - \frac{n_{\text{left}}}{n} G_{\text{left}} - \frac{n_{\text{right}}}{n} G_{\text{right}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **ΔG** is how much a single tree split "purifies" the data. **G_parent** is the impurity before the split — how mixed the classes are. After splitting, the left child has impurity **G_left** and the right has **G_right**, weighted by their fractions **n_left/n** and **n_right/n**. Subtracting the weighted children from the parent gives the reduction in impurity from this split. Across all trees in a forest, feature importances are the total **ΔG** each feature contributes — features that make consistently pure splits rank highest.

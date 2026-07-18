@@ -46,7 +46,16 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\mathcal{L}_{\text{NAS}} = \mathcal{L}_{\text{CE}} + \lambda \cdot \text{Latency}(\text{arch}, \text{target hw})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Imagine designing a toy race car that must win a race (high accuracy) but also fit through
+    a small tunnel (low latency on your chip). The NAS loss adds a speed penalty on top of the
+    usual "did it classify correctly?" score. λ is how much you care about the tunnel
+    constraint — set it high and the search favors tiny fast networks even if accuracy drops a
+    little; set it low and the search chases accuracy and hopes the result fits. The latency
+    isn't estimated from FLOPs — it's measured on the actual target chip, because different
+    hardware has wildly different bottlenecks (memory bandwidth vs. compute units). NAS
+    automates the human design choices by treating architecture selection as an optimization
+    problem with this blended objective.
 
 The latency is measured (or predicted by a lookup table) on the actual target hardware, not estimated from FLOPs.
 

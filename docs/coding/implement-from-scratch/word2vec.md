@@ -40,11 +40,10 @@ The full Skip-gram objective (with softmax) is:
 
 $$\max_{\theta} \sum_{w \in \text{corpus}} \sum_{c \in \text{context}(w)} \log P(c \mid w)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$P(c \mid w) = \frac{\exp(e_c \cdot e_w)}{\sum_{v \in V} \exp(e_v \cdot e_w)}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The training goal says: for each word in the text, the model should assign high probability to the words that actually appeared nearby. P(c|w) turns that idea into a formula — it measures how well the center word embedding e_w and the context word embedding e_c point in the same direction (dot product), then converts all vocabulary dot products into a probability distribution via softmax. The problem: the denominator sums exp(e_v · e_w) for every word v in the vocabulary. For a 100,000-word vocabulary, that's 100,000 multiplications and exponentials for every single training pair — far too slow for billions of word pairs.
 
 This requires summing over the entire vocabulary for each training example — $O(|V|)$ per update.
 
@@ -54,17 +53,14 @@ Negative sampling replaces the softmax denominator with a binary classification 
 
 $$P(D=1 \mid w, c) = \sigma(e_c \cdot e_w)$$
 
-<!-- eli5-skip: explained in prose above -->
-
 $$P(D=0 \mid w, c_{\text{noise}}) = \sigma(-e_{c_{\text{noise}}} \cdot e_w)$$
-
-<!-- eli5-skip: explained in prose above -->
 
 The loss for a single (center, context) pair becomes:
 
 $$\mathcal{L} = - \log \sigma(e_c \cdot e_w) - \sum_{i=1}^k \mathbb{E}_{c_i \sim P_{\text{noise}}} \log \sigma(-e_{c_i} \cdot e_w)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Instead of asking "which of 100,000 words is the context?" — a 100,000-way problem — negative sampling asks: "Is this pair real or fake?" — a binary yes/no question. P(D=1) = σ(e_c · e_w) means: if the center and context embeddings point in the same direction, the pair is probably real. P(D=0) = σ(−e_noise · e_w) means the opposite for noise pairs. The loss pushes real pairs' dot products up (so σ → 1) and k noise pairs' dot products down (so σ(−z) → 1). Instead of the 100,000-word denominator, each update touches only k ≈ 5 to 20 noise comparisons — orders of magnitude faster while learning the same embedding relationships.
 
 This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
 
@@ -624,7 +620,8 @@ This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
 
     $$P(w) \propto \text{count}(w)^{0.75}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The noise distribution picks which words act as negatives. Raw frequency would massively oversample common words like "the" and "a" — they'd dominate every batch and teach the model almost nothing. Raising frequency to the 0.75 power (between 0 and 1) compresses the gap: frequent words are still sampled more often, but rare words get more turns than under the raw unigram distribution. Think of it as flattening a steep popularity cliff into a gentler slope. The 0.75 exponent was found empirically in the original Word2Vec paper to produce the best-quality embeddings.
 
     This power smooths the distribution, making rare words more likely to be sampled as negatives than they would be under the raw unigram distribution.
 
@@ -659,7 +656,8 @@ This reduces each update to $O(k+1)$ dot products where $k$ is typically 5–20.
 
     $$P(\text{discard}) = 1 - \sqrt{t / f(w)}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Words like "the," "a," and "of" appear millions of times but co-occur with every word equally — they carry almost no signal about meaning. Subsampling randomly discards them during training. When f(w) is huge (very frequent word), 1 − sqrt(t/f) is close to 1 — the word is almost always dropped. When f(w) barely exceeds threshold t, P(discard) ≈ 0 — the word is kept. This has two effects: training is faster because fewer tokens are processed, and rare, meaningful words improve because they no longer compete with meaningless high-frequency words for gradient updates each step.
 
     where $t$ is a threshold (typically $10^{-5}$) and $f(w)$ is the word's frequency. This speeds up training by focusing on less frequent, more informative words.
 

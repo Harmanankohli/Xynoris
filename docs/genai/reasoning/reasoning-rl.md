@@ -89,7 +89,6 @@ GRPO eliminates the value network entirely. For each prompt $x$, sample $G$ comp
 
 $$\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, \ldots, r_G\})}{\text{std}(\{r_1, \ldots, r_G\})}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 That's it. The group mean is the baseline. No value network needed.
 
@@ -102,7 +101,6 @@ The GRPO loss combines clipped policy gradient with KL regularization against th
 
 $$\mathcal{L}_{\text{GRPO}}(\theta) = -\frac{1}{G} \sum_{i=1}^{G} \left[ \min\left( \frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)} \hat{A}_i, \ \text{clip}\left(\frac{\pi_\theta(y_i|x)}{\pi_{\text{old}}(y_i|x)}, 1-\epsilon, 1+\epsilon\right) \hat{A}_i \right) - \beta \, D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) \right]$$
 
-<!-- eli5-skip: notation restatement -->
 
 where:
 - $\pi_\theta$ is the current policy, $\pi_{\text{old}}$ is the policy that generated the samples
@@ -122,7 +120,6 @@ In practice, the loss is computed per-token:
 
 $$\mathcal{L}_{\text{GRPO}}(\theta) = -\frac{1}{G} \sum_{i=1}^{G} \frac{1}{|y_i|} \sum_{t=1}^{|y_i|} \left[ \min\left( \rho_t \hat{A}_i, \ \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon) \hat{A}_i \right) - \beta \, \text{KL}_t \right]$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $\rho_t = \frac{\pi_\theta(y_{i,t}|x, y_{i,<t})}{\pi_{\text{old}}(y_{i,t}|x, y_{i,<t})}$ is the per-token probability ratio.
 
@@ -191,7 +188,6 @@ The simplest and most effective for math/code:
 
 $$r(x, y) = \begin{cases} 1 & \text{if answer}(y) = \text{gold}(x) \\ 0 & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The binary verifiable reward is brutally simple: get the final answer exactly right and score 1; everything else scores 0. No partial credit, no style points, no subjective judgment. If the model writes "42" and the answer is "42" — reward. If the model writes "43" or even "42.0" — no reward. This is harsh but unchallengeable: the verifier can't be tricked by clever-sounding reasoning. The catch is that nine perfect reasoning steps followed by one wrong conclusion still scores zero — which is why this only works cleanly for tasks with objectively verifiable answers like math and code.
@@ -205,8 +201,6 @@ Train a reward model on human preferences or correctness labels:
 
 $$r_\phi(x, y) = \sigma(f_\phi(x, y))$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $f_\phi$ is a Transformer that takes the question and full response and outputs a scalar logit.
 
 **Pros**: Works for open-ended domains (writing, analysis). Can provide soft rewards.
@@ -218,7 +212,15 @@ Use a strong LLM to evaluate responses against a rubric:
 
 $$r(x, y) = \text{LLM judge}(x, y, \text{rubric})$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The learned reward model r_φ(x,y) = σ(f_φ(x,y)) passes a transformer's scalar output through
+    a sigmoid — squashing the raw logit into a 0–1 probability. The transformer f_φ reads the full
+    (question, response) pair and outputs one number that summarizes preference. LLM-as-judge
+    r(x,y) = LLM_judge(x, y, rubric) skips training a reward model entirely — you just ask a
+    strong LLM to score the response against a rubric. The trade-off: trained reward models are
+    cheaper to run at scale (one forward pass of a small model) but require preference labels to
+    train and are subject to reward hacking. LLM-as-judge is more flexible (no training data) but
+    costs a full LLM inference per evaluation and can have its own biases.
 
 The judge LLM scores responses against a predefined rubric. This gives you a reward signal for any domain without training a custom reward model.
 
@@ -231,15 +233,11 @@ Reward each reasoning step, not just the final answer:
 
 $$r(x, y) = \sum_{t=1}^{T} r_t(x, y_{\leq t})$$
 
-<!-- eli5-skip: notation restatement -->
-
 where $r_t$ is the step-level reward. Requires step-level annotations (expensive) or Monte Carlo estimation.
 
 **Monte Carlo step-level annotation**: For each step $t$, roll out $K$ completions from step $t$ to the end. The step reward is the fraction of rollouts that reach the correct final answer:
 
 $$r_t = \frac{1}{K} \sum_{k=1}^{K} \mathbb{1}[\text{answer}(y_{\leq t} \oplus y_t^{(k)}) = \text{gold}(x)]$$
-
-<!-- eli5-skip: notation restatement -->
 
 The step reward is the proportion of rollouts reaching the correct answer from that partial trajectory.
 

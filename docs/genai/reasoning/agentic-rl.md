@@ -70,13 +70,11 @@ The belief state is the entire context — system prompt, conversation history, 
 
 $$b_t = (x, a_1, o_1, a_2, o_2, \ldots, a_{t-1}, o_{t-1})$$
 
-<!-- eli5-skip: notation restatement of belief state -->
 
 The policy acts on this belief:
 
 $$a_t \sim \pi_\theta(\cdot \mid b_t)$$
 
-<!-- eli5-skip: notation restatement of policy acting on belief -->
 
 ### Reward Design Over Trajectories
 
@@ -88,7 +86,6 @@ $$R_{\text{outcome}}(\tau) = \begin{cases}
 1 & \text{task completed successfully} \\
 0 & \text{otherwise}
 \end{cases}$$
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     An outcome reward is like grading a cooking show by tasting the final dish. Did the chef serve a delicious meal? Yes = 1 point, No = 0 points. You never give points for chopping onions neatly or flipping pancakes gracefully — only the final plate matters. This is brutally simple but useless when the chef needs feedback on *which* step went wrong. Outcome rewards work well for short tasks (2-3 steps) but for long trajectories the agent gets no signal until the end.
@@ -97,7 +94,6 @@ $$R_{\text{outcome}}(\tau) = \begin{cases}
 
 $$R_{\text{process}}(\tau) = \sum_{t=1}^{T} r_t(a_t, o_t)$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $r_t$ evaluates whether the agent made productive progress at step $t$: called the right tool, used the result correctly, stayed on task.
 
@@ -186,7 +182,14 @@ In agentic RL, you have a choice:
 
 $$\hat{A}_{\text{turn}, t} = \frac{r_t - \text{mean}(\{r_t^{(g)}\}_{g=1}^{G})}{\text{std}(\{r_t^{(g)}\}_{g=1}^{G})}$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    This is Z-score normalization applied to turn-level rewards. r_t is the reward for turn t.
+    You sample G rollouts from the same state, get G different rewards for that turn, take their
+    mean and standard deviation, then normalize r_t relative to those G samples. The result Â_turn,t
+    tells you whether this particular turn did better or worse than the average turn at this point
+    across all rollouts. Positive Â = this action was better than average (reinforce it). Negative
+    Â = worse than average (suppress it). Normalizing across rollouts removes the absolute scale
+    of rewards, making training stable regardless of how you define r_t.
 
 **Token-level advantage**: All tokens across all turns share a single trajectory-level advantage (based on final outcome). Simpler but noisier — tokens from early turns get credit for late-turn successes.
 

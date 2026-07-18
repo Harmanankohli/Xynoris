@@ -42,8 +42,6 @@ A seq2seq model with location-sensitive attention predicts Mel frames from text:
 
 $$P(\text{Mel} \mid \text{text}) = \prod_{t=1}^{T} P(m_t \mid m_{<t}, \text{text})$$
 
-<!-- eli5-skip: explained in prose above -->
-
 Read this as: predict each Mel frame $m_t$ conditioned on all previous Mel frames and the text. The attention mechanism learns a soft alignment between text positions and audio timesteps.
 
 **Stage 2 — WaveNet Vocoder:**
@@ -51,7 +49,14 @@ A dilated convolutional autoregressive model predicts raw audio samples:
 
 $$P(x \mid \text{Mel}) = \prod_{n=1}^{N} P(x_n \mid x_{<n}, \text{Mel})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Tacotron 2 speaks in two passes. First, it reads the text and draws a picture of the sound
+    — the Mel spectrogram (a heat-map showing which frequencies are loud at each moment). This
+    is like a musician reading sheet music and writing out all the notes. Then a second model
+    called WaveNet takes that picture and turns it into actual sound waves — one tiny sample
+    at a time, 24,000 per second. Each sample depends on all previous samples (the waveform
+    so far) and the Mel "picture." It's slow because of that one-at-a-time generation, but
+    incredibly realistic. HiFi-GAN replaced WaveNet for speed.
 
 Each audio sample is predicted conditioned on all previous samples and the Mel spectrogram. Dilated convolutions provide a large receptive field without excessive parameters.
 
@@ -75,8 +80,6 @@ The VAE objective combines reconstruction loss and KL divergence:
 
 $$\mathcal{L}_{\text{VAE}} = \underbrace{-\mathbb{E}_{q(z|x_{\text{mel}})}[\log p(x_{\text{mel}} \mid z)]}_{\text{reconstruction}} + \underbrace{\beta \cdot D_{\text{KL}}(q(z \mid x_{\text{mel}}) \parallel p(z \mid \text{text}))}_{\text{KL regularization}}$$
 
-<!-- eli5-skip: explained in prose above -->
-
 In plain terms: encode the Mel to a latent distribution, try to reconstruct the Mel from the latent (reconstruction loss), and penalize latents that diverge from what the text encoder predicts (KL loss). The $\beta$ term balances reconstruction quality vs. latent space structure.
 
 | Symbol | Meaning |
@@ -89,7 +92,15 @@ The adversarial loss comes from HiFi-GAN's discriminator:
 
 $$\mathcal{L}_{\text{adv}} = \mathbb{E}[\log D(x_{\text{real}})] + \mathbb{E}[\log(1 - D(\hat{x}))]$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    VITS trains with two types of pressure at once. The VAE loss says: "compress the audio into
+    a small code, and make sure you can get the audio back" (reconstruction), AND "make that
+    code look like what the text would predict" (KL term). This forces the text side and the
+    audio side to meet in the middle, so at generation time, you only need the text to sample
+    the latent code. The adversarial loss adds a third critic: a discriminator that listens to
+    real and generated audio and says "fake!" — training the generator to produce waveforms
+    realistic enough to fool it. Together these losses give VITS natural-sounding, fast,
+    single-model TTS.
 
 The generator tries to fool the discriminator, producing more realistic waveforms.
 
@@ -99,7 +110,13 @@ The generator tries to fool the discriminator, producing more realistic waveform
 
 $$P(x \mid c) = \prod_{n=1}^{N} P(x_n \mid x_{<n}, c)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A vocoder turns a Mel spectrogram — a blurry picture of the sound's frequency content —
+    into actual audio waveform samples. WaveNet does this one tiny sample at a time: given
+    the Mel picture (c) and everything generated so far (x_{<n}), it predicts what the next
+    audio sample should be. At 24,000 samples per second, that's very slow. HiFi-GAN replaces
+    this with transposed convolutions that generate the whole waveform in one shot — thousands
+    of times faster, with quality that matches or beats WaveNet.
 
 Conditioned on a Mel spectrogram $c$, each sample $x_n$ is a categorical distribution over 256 quantized values (mu-law companded).
 
@@ -115,7 +132,13 @@ Monotonic alignment is critical for TTS. The **Duration Predictor** estimates ho
 
 $$d_i = \text{DurationPredictor}(h_i^{\text{text}})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Different phonemes take different amounts of time to say: "A" might last 5 frames while
+    "ssss" lasts 15. The duration predictor takes the text encoder's hidden state for each
+    token and predicts d_i — how many audio frames that token should span. During generation,
+    you repeat each token's hidden state d_i times, then pass the expanded sequence to the
+    decoder. This replaces soft attention alignment with an explicit, deterministic duration
+    plan: faster, more monotonic, and no attention collapse failures.
 
 where $d_i$ is the number of frames for text token $i$. During inference, expand each token's hidden state to $d_i$ frames, then upsample.
 

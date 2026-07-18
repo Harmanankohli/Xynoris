@@ -69,7 +69,6 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\text{FP16}: \text{1 sign bit, 5 exponent bits, 10 mantissa bits}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Every floating point number has three parts: a sign (positive/negative), an exponent (how big), and a mantissa (the significant digits). FP16 uses 16 bits total: 1 for sign, 5 for exponent (controls the range of values), and 10 for mantissa (controls precision — significant digits). More exponent bits = wider range; more mantissa bits = more precision. FP16 trades range for precision vs. FP32: it can't represent very large or very small numbers, but it uses half the memory.
@@ -84,7 +83,6 @@ $$\text{FP16}: \text{1 sign bit, 5 exponent bits, 10 mantissa bits}$$
 
 $$\text{BF16}: \text{1 sign bit, 8 exponent bits, 7 mantissa bits}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        BF16 also uses 16 bits but with a different split: 8 exponent bits (same as FP32) and only 7 mantissa bits. This gives BF16 the same numerical range as FP32 — it can handle very large and very small numbers — but with lower precision (fewer significant digits). For deep learning, range matters more than precision: gradients that overflow to ±inf cause NaN, but gradients that are slightly imprecise are fine. This is why modern hardware (TPUs, A100+) favors BF16 over FP16.
@@ -97,7 +95,6 @@ $$\text{BF16}: \text{1 sign bit, 8 exponent bits, 7 mantissa bits}$$
 
 $$L_{\text{scaled}} = S \cdot L$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **L** is the normal loss. **S** is the loss scale factor (e.g., 2¹⁵ = 32768). Multiplying: **L_scaled = S · L** amplifies the loss, which amplifies the gradients proportionally. The goal: small gradients that would underflow to 0 in FP16 become large enough to be representable after scaling.
@@ -106,7 +103,6 @@ $$L_{\text{scaled}} = S \cdot L$$
 
 $$\nabla_\theta L_{\text{scaled}} = S \cdot \nabla_\theta L$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Because scaling the loss by **S** multiplies every gradient by **S** (chain rule), the backprop gradients **∇_θL_scaled** are also **S** times the real gradients **∇_θL**. They're now in the representable range of FP16.
@@ -115,7 +111,6 @@ $$\nabla_\theta L_{\text{scaled}} = S \cdot \nabla_\theta L$$
 
 $$\theta \leftarrow \theta - \eta \cdot \frac{\nabla_\theta L_{\text{scaled}}}{S}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Before the optimizer step, divide by **S** to undo the scaling. **η** is the learning rate. The update **η · ∇_θL_scaled / S = η · ∇_θL** is exactly the real gradient update. The sequence is: scale loss → compute gradients in FP16 → check for overflow → if clean, divide by **S** and update in FP32 master weights. If overflow (NaN/Inf), skip the update and halve **S**.
@@ -128,7 +123,6 @@ $$\theta \leftarrow \theta - \eta \cdot \frac{\nabla_\theta L_{\text{scaled}}}{S
 
 $$\text{Memory}_{\text{FP16}} \approx \frac{1}{2} \times \text{Memory}_{\text{FP32}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        FP16 uses 2 bytes per number vs. FP32's 4 bytes — half the storage. Storing activations and gradients in FP16 cuts their memory footprint in half. However, the "master weights" (used by the optimizer) stay in FP32, so parameters themselves don't save memory. The net result is ~1.5–2× total memory reduction, enough to roughly double the batch size or fit a significantly larger model in the same GPU memory.

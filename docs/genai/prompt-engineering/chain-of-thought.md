@@ -45,8 +45,6 @@ Imagine asking someone a complex math problem. If you say "just give me the answ
 
     $$a^* = \arg\max_a \sum_{i=1}^n \mathbb{1}[a_i = a]$$
 
-    <!-- eli5-skip: explained in prose above -->
-
     - **Strengths:** Simple, effective, no tree search needed
     - **Trade-offs:** $O(n)$ cost, requires strict answer format for voting
 
@@ -56,15 +54,11 @@ Imagine asking someone a complex math problem. If you say "just give me the answ
 
 $$P(a \mid q) = \sum_r P(a \mid q, r) \cdot P(r \mid q)$$
 
-<!-- eli5-skip: notation restatement -->
-
 In practice, we sample one or a few chains $r$ rather than marginalizing over all possible chains.
 
 **Self-consistency** approximates this marginalization empirically:
 
 $$P(a \mid q) \approx \frac{1}{n} \sum_{i=1}^n \mathbb{1}[a_i = a]$$
-
-<!-- eli5-skip: notation restatement -->
 
 where each $a_i$ comes from an independently sampled chain $r_i$.
 
@@ -72,7 +66,17 @@ where each $a_i$ comes from an independently sampled chain $r_i$.
 
 $$V(s) = \mathbb{E}[\text{reward} \mid \text{state} = s]$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Chain-of-thought breaks the answer probability into two parts: the probability of each reasoning
+    chain r given the question, times the probability of the answer given that chain. This says: the
+    right answer is the one that follows from many plausible reasoning paths. Since summing over all
+    possible reasoning chains is expensive, self-consistency samples n independent chains and votes.
+    If you generate 5 reasoning paths and 4 conclude "answer=42," the majority answer wins. ToT adds
+    tree search: instead of committing to one path, the model explores branches and assigns each
+    partial state a value V(s) — an estimated probability of reaching a correct answer from that
+    state. High-value branches get more exploration; dead ends get pruned. The three approaches form
+    a spectrum: CoT (one path), self-consistency (n parallel paths, vote), ToT (tree search with
+    pruning).
 
 The search policy selects the next state to explore based on $V(s)$.
 

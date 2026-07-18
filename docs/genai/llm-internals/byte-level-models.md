@@ -554,7 +554,6 @@ if __name__ == "__main__":
 
 $$H(b_t | b_{t-1}) = -\sum_{b \in \mathcal{B}} P(b | b_{t-1}) \log_2 P(b | b_{t-1})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Entropy measures how surprising the next byte is given the current one. If you just read "H" and the next byte is almost always "E" (as in "HELLO"), the surprise is small — low entropy. If the next byte could be anything, the surprise is large — high entropy. The formula for conditional byte entropy is the average surprise across all possible next bytes, weighted by how likely each one is. BLT uses this as a segmentation signal: low-entropy bytes (predictable continuations) get merged into the same patch; high-entropy bytes (surprising transitions like word boundaries) trigger a new patch boundary. Entropy-based patching adapts to content instead of using fixed-size chunks.
@@ -563,7 +562,6 @@ $$H(b_t | b_{t-1}) = -\sum_{b \in \mathcal{B}} P(b | b_{t-1}) \log_2 P(b | b_{t-
 
 $$E_{\text{patch}} = \sum_{i = t}^{t + k} H(b_i | b_{i-1}) \geq \tau$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Keep a running total of byte-level surprise. Each byte adds its entropy (how surprising it was) to the running tally — like dropping marbles into a jar. When the jar fills past a threshold, seal that group of bytes as one patch and start a new jar. Predictable bytes ("ell" in "hello") add tiny marbles, so many can accumulate before the jar fills and the patch grows large. Surprising bytes (like the space between words, or rare characters) add big marbles and quickly fill the jar, creating a short patch. This makes patch sizes dynamic: short at boundaries, longer inside common sequences.
@@ -572,7 +570,6 @@ $$E_{\text{patch}} = \sum_{i = t}^{t + k} H(b_i | b_{i-1}) \geq \tau$$
 
 $$z_p = \text{Transformer}_{\text{small}}\left(\frac{1}{|p|} \sum_{i \in p} (E_{b_i} + P_i)\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Each byte gets two pieces of information embedded: what byte it is (its identity embedding) and where it sits within the patch (its position embedding). Add them together and average across all bytes in the patch. That average is a rough summary, but it loses structure. A tiny transformer then processes that averaged vector and produces a richer single vector for the whole patch. The result is one compact summary vector per patch — like a one-sentence summary of a paragraph — that the main model processes instead of individual bytes. The small transformer is cheap but adds enough "thinking" to make the summary meaningfully better than a raw average.
@@ -581,7 +578,6 @@ $$z_p = \text{Transformer}_{\text{small}}\left(\frac{1}{|p|} \sum_{i \in p} (E_{
 
 $$h_t = \text{Transformer}(z_1, z_2, \ldots, z_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The big model processes one patch summary at a time, autoregressively — exactly like a standard language model but with patches instead of tokens. It looks at all past patch summaries, attends to the relevant ones, and produces a hidden state encoding the full history up to this patch. That hidden state is then handed off to the byte decoder to reconstruct the actual bytes inside the current patch. The big model does the heavy "understanding" work; the decoder does the lightweight "filling in the details" work.
@@ -590,7 +586,6 @@ $$h_t = \text{Transformer}(z_1, z_2, \ldots, z_t)$$
 
 $$P(b_{t,i} | h_t) = \text{softmax}(W_o \cdot \text{FFN}(h_t))_i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Given the patch's summary vector (which encodes everything seen so far), decode each byte inside the patch one at a time. Pass the summary through a feed-forward layer, then multiply by an output matrix to get scores for all 256 possible bytes. Softmax converts those to probabilities and you pick the most likely one. Repeat for each byte slot within the patch. It's like filling in blanks one at a time, guided by the full-context summary: the summary tells you "we're in the middle of the word 'quickly'" and the decoder fills in each letter in order.
@@ -599,7 +594,6 @@ $$P(b_{t,i} | h_t) = \text{softmax}(W_o \cdot \text{FFN}(h_t))_i$$
 
 $$P(b_{t+1}, \ldots, b_{t+k} | h_t) = \prod_{i=1}^k \text{softmax}(W_i h_t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instead of decoding one byte at a time, predict the next k bytes simultaneously from the same hidden state. Each byte slot has its own learned output head — a separate weight matrix that specializes in "what's the byte at position 1 of the next patch?" vs. "what's the byte at position 2?" Each head produces a probability over all 256 bytes independently. Multiply across all k slots to get the joint probability. The gain: k fewer autoregressive steps per group, making generation roughly k× faster while still capturing local byte patterns.
@@ -608,7 +602,6 @@ $$P(b_{t+1}, \ldots, b_{t+k} | h_t) = \prod_{i=1}^k \text{softmax}(W_i h_t)$$
 
 $$\text{Attention}(Q, K, V) = \phi(Q)(\phi(K)^T V), \quad \phi(x) = \text{elu}(x) + 1$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Standard attention compares every query against every key — N² comparisons. Linear attention avoids this by building a compact running summary of all the keys and values first. Apply a feature map (a function that keeps all values positive) to both keys and queries, then compute the key-value summary matrix once. Each query then just multiplies against that fixed-size summary — no N×N table needed. Cost drops from N² to N because you only ever maintain one small summary, not a full pairwise score table. Like asking a librarian who's memorized a card catalog instead of handing you every book to compare yourself.
@@ -617,7 +610,6 @@ $$\text{Attention}(Q, K, V) = \phi(Q)(\phi(K)^T V), \quad \phi(x) = \text{elu}(x
 
 $$L_{\text{bytes}} \approx 3\text{-}5 \times L_{\text{tokens}} \implies \text{Compute} \approx 9\text{-}25 \times \text{more}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A typical English word takes about 1.3 tokens but 4–5 bytes. So a 1,000-token document becomes 3,000–5,000 bytes. Attention cost scales with the square of the sequence length: triple the length and you get 9× the compute; quintuple it and you get 25×. That's why naive byte-level models are so expensive — you'd pay 9–25× more compute per document compared to tokens, just because the sequence is longer. Patching, linear attention, and multibyte prediction all exist to bring that cost back down to a manageable multiple of token-level computation.

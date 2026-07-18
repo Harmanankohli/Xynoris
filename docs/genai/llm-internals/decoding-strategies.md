@@ -34,7 +34,6 @@ LLMs generate one token at a time. At each step $t$:
 
 $$P(x_t | x_{<t}) = \text{softmax}(z_t / T)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $z_t$ are the raw logits and $T$ is the temperature. The next token is selected from this distribution.
 
@@ -47,7 +46,6 @@ Always pick the token with highest probability:
 
 $$x_t = \arg\max_v P(v | x_{<t})$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Greedy decoding is the simplest strategy: always pick whichever next word the model scores highest. No randomness, no exploration — just the most likely option every single time. It's fast and gives the same output every run, but it's also predictable to a fault: the model keeps looping back to the same "safe" continuations and generates repetitive text. Like a student who always gives the most obvious textbook answer — probably correct, but rarely creative.
@@ -58,13 +56,11 @@ Maintain $B$ candidate sequences (beams). At each step, expand each beam by all 
 
 $$\text{score}(x_{1:t}) = \sum_{i=1}^{t} \log P(x_i | x_{<i})$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Length normalization** (prevents bias toward short sequences):
 
 $$\text{score}_{\text{normalized}} = \frac{\sum_{i=1}^{t} \log P(x_i | x_{<i})}{t^\alpha}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instead of committing to one path, beam search keeps several promising sentences going in parallel — like exploring multiple routes through a maze simultaneously. At each step every path spawns all possible next words and you keep only the top few by their running score (the sum of log-probabilities of all words chosen so far). There's a catch: multiplying many small probabilities makes longer sequences look worse just because they're longer. Length normalization fixes this by dividing the total score by a power of the length — otherwise the model would always prefer short, safe answers over longer, richer ones.
@@ -79,7 +75,6 @@ Reshapes the logit distribution:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
 
-<!-- eli5-skip: notation restatement -->
 
 - $T = 1.0$: Original distribution (no change).
 - $T \to 0$: Approaches greedy (one-hot on the max logit).
@@ -92,7 +87,6 @@ Keep only the $k$ most probable tokens, renormalize:
 
 $$P'(v) = \begin{cases} \frac{P(v)}{\sum_{v' \in \text{top-}k} P(v')} & \text{if } v \in \text{top-}k \\ 0 & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Top-k keeps only the most likely candidates and zeroes out everyone else. If k is 50, the 50 most probable next words survive; the other 49,950 get zero probability. The remaining probabilities are rescaled to still sum to 100%, and then you sample from those survivors. The problem: the cut is a fixed number regardless of how the model actually feels. When the model is 95% sure about one word, you're still dragging along 49 near-zero stragglers. When it's uncertain, 50 might not be enough to capture all the reasonable options. It's blunt but simple.
@@ -105,7 +99,6 @@ Keep the smallest set of tokens whose cumulative probability exceeds $p$:
 
 $$V_p = \arg\min_{V' \subseteq V} |V'| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Advantage over top-k**: Adapts to the distribution. When the model is confident, the nucleus is small (maybe 1-2 tokens). When uncertain, it's larger. Common $p = 0.9$ or $p = 0.95$.
 
@@ -115,7 +108,6 @@ Filter tokens by a threshold relative to the top token's probability:
 
 $$V_{\text{min-p}} = \{v : P(v) \geq p_{\text{min}} \times P(v_{\text{top}})\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Min-p sets the cutoff based on how confident the top choice already is. Find the word with the highest probability, multiply it by a small fraction (say 0.1), and that becomes the floor — any word below that floor is cut. If the front-runner has 50% probability and the fraction is 0.1, the cutoff is 5%. If the model is uncertain and the best guess is only 10%, the cutoff drops to 1%, keeping many more options open. Confident model = aggressive pruning; uncertain model = wider sampling. More adaptive than top-k (which always keeps the same count) without the cumulative-sum bookkeeping of top-p.
@@ -132,19 +124,16 @@ Modify logits before sampling to discourage repetition:
 
 $$z'_v = z_v - \alpha \cdot \text{count}(v)$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Presence penalty**: Subtract a fixed amount if the token has appeared at all:
 
 $$z'_v = z_v - \beta \cdot \mathbb{1}[\text{count}(v) > 0]$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Repetition penalty** (another variant):
 
 $$z'_v = \begin{cases} z_v / \theta & \text{if } v \in \text{generated and } z_v > 0 \\ z_v \times \theta & \text{if } v \in \text{generated and } z_v < 0 \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Three different ways to discourage the model from repeating itself. **Frequency penalty** is a progressive tax — each additional time a word appears, its score drops by a fixed amount per occurrence, so the 5th use costs 5× more than the 1st. **Presence penalty** is a flat entry fee — once a word appears at all, its score drops by a fixed amount regardless of how many times it's been used. **Repetition penalty** works differently: it shrinks the score of any word that's already appeared (positive scores get divided down, negative scores get pushed lower). All three reduce repetition, just with different shapes of discouragement.
@@ -166,7 +155,6 @@ Use a small, fast **draft model** to propose $\gamma$ tokens, then verify them w
 
 $$\text{speedup} = \frac{\gamma \cdot \alpha + 1}{\gamma / \gamma_{\text{draft}} + 1}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The speedup formula divides expected tokens gained by time spent. In the numerator: how many draft guesses are accepted on average (draft count × acceptance rate), plus one guaranteed token from the big model's final verification. In the denominator: the time the fast draft model takes for all those guesses (small, since it's much cheaper) plus the one full pass from the big model. At 80% acceptance rate and 4 draft tokens, you get roughly 3.4 accepted tokens at the cost of a bit more than one big-model call — about a 2.7× speedup in practice.
@@ -189,7 +177,6 @@ Force the output to conform to a grammar or JSON schema:
 
 $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Temperature is a sharpness knob on the probability distribution. Divide every score by the temperature before applying softmax. A temperature below 1 amplifies differences — the leader dominates even more — giving focused, deterministic output. A temperature above 1 compresses differences — trailing candidates get a bigger slice of the pie — giving more varied, creative output. Temperature 1.0 leaves the distribution unchanged. Softmax just converts these adjusted scores into percentages that sum to 100%, so you can sample from them. The whole spectrum from "always pick the obvious word" to "try something surprising" lives in this one knob.
@@ -198,7 +185,6 @@ $$P(x_t = v) = \frac{\exp(z_v / T)}{\sum_{v'} \exp(z_{v'} / T)}$$
 
 $$V_p = \arg\min_{V'} \left| V' \right| \quad \text{s.t.} \quad \sum_{v \in V'} P(v) \geq p, \quad V' = \{v : P(v) \geq P(v_{k})\}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Top-p adapts to how confident the model is. Sort all candidate words by probability from highest to lowest. Keep adding them to a shortlist until their combined probability crosses the threshold (say 90%). Sample only from that shortlist. When the model is confident about one word, that word alone might already cover 95% of the probability — so only it makes the cut. When the model is uncertain, many words each carry small probabilities and you need more to reach 90%, so the shortlist grows. The shortlist automatically contracts and expands to match the model's certainty.
@@ -207,7 +193,6 @@ $$V_p = \arg\min_{V'} \left| V' \right| \quad \text{s.t.} \quad \sum_{v \in V'} 
 
 $$P(\text{accept token } x) = \min\left(1, \frac{P_{\text{target}}(x)}{P_{\text{draft}}(x)}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     A fast assistant drafts words; a careful expert reviews them. The expert accepts a draft word only if they would have used it themselves. When the expert's probability for that word is at least as high as the draft's, accept immediately. When the expert would have been less likely to use it, accept with probability equal to the ratio. Otherwise reject and let the expert write their own word. The clever part: this rule guarantees the final text has exactly the same statistical distribution as if the expert had written everything themselves — the assistant only adds speed, never changes the outcome.
@@ -216,7 +201,6 @@ $$P(\text{accept token } x) = \min\left(1, \frac{P_{\text{target}}(x)}{P_{\text{
 
 $$\mathbb{E}[\text{tokens}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Think of flipping a coin that lands heads (accepted) with some probability per token. You draft several tokens in a row and flip for each; the moment you get tails (rejection), the round ends. The expected number of accepted tokens before the first tail is what this formula computes — a geometric series. With an 80% acceptance rate and 4 draft tokens, you average 3.4 accepted tokens per round. Higher acceptance rate or more draft tokens both push this number higher, which is why tuning the draft length matters for maximizing speedup.

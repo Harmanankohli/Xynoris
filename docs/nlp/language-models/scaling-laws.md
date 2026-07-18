@@ -40,19 +40,24 @@ OpenAI's Kaplan et al. studied how neural language model performance (measured b
 
 $$L(N) = \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad \alpha_N \approx 0.076$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **2. Data Scaling ($D$):**
 
 $$L(D) = \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad \alpha_D \approx 0.095$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 **3. Compute Scaling ($C$):**
 
 $$L(C) = \left(\frac{C_c}{C}\right)^{\alpha_C}, \quad \alpha_C \approx 0.050$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Each of these three formulas says the same thing in a different currency. L(N) = (N_c/N)^0.076
+    means: double the number of parameters and loss drops by factor 2^0.076 ≈ 1.054 — a reliable
+    but small gain. L(D) = (D_c/D)^0.095 means: double the training data and loss drops a bit
+    more per doubling than parameters (exponent 0.095 > 0.076). L(C) = (C_c/C)^0.050 means:
+    double the total compute and loss drops the least per doubling (0.050 is the smallest exponent).
+    All three are "power laws" — on a log-log plot they become straight lines with slopes -0.076,
+    -0.095, and -0.050. The slopes show data is the cheapest lever, compute the most expensive.
 
 These are power laws — straight lines on log-log plots. The key finding: performance improves smoothly and predictably across 7 orders of magnitude in compute, with no sign of saturation.
 
@@ -80,7 +85,6 @@ DeepMind's Chinchilla paper revisited Kaplan's analysis with a crucial methodolo
 
 $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 Parameters and data should scale **equally**. For every 10x increase in compute, you should increase both model size and data by ~3.16x ($\sqrt{10}$).
 
@@ -109,7 +113,6 @@ Combining all three factors into a single equation:
 
 $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
 
 where:
 - $E$: irreducible loss (entropy of natural language, ~1.69 nats for English)
@@ -127,7 +130,15 @@ Given a fixed compute budget $C \propto N \cdot D$ (FLOPs scale roughly as $6ND$
 
 $$N_{\text{opt}} = G \cdot \left(\frac{C}{6}\right)^{a}, \quad D_{\text{opt}} = G^{-1} \cdot \left(\frac{C}{6}\right)^{b}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The unified law L(N,D) = E + A/N^α + B/D^β splits loss into three buckets: E is the floor
+    (irreducible noise in natural language — even a perfect model can't go below ~1.69 nats for
+    English); A/N^α is how much loss remains because the model isn't big enough to memorize all
+    patterns; B/D^β is how much loss remains because the model hasn't seen enough data. To minimize
+    the sum with a fixed compute budget C ≈ 6ND (6 multiply-adds per weight per token, forward
+    and backward), the math says N_opt and D_opt should both scale as C^0.5 — meaning you get
+    the most bang by spending half your compute budget on a bigger model and half on more tokens.
+    G is just a proportionality constant; the rule of thumb is roughly 20 tokens per parameter.
 
 where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The optimal tokens-per-parameter ratio is approximately **20:1** — a 1B parameter model should train on ~20B tokens.
 
@@ -146,7 +157,6 @@ where $a \approx 0.50$, $b \approx 0.50$, and $G$ is a scaling constant. The opt
 
 $$L(X) = \left(\frac{X_c}{X}\right)^{\alpha_X}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
    The exponent $\alpha_X$ determines how quickly improvements diminish — a smaller exponent means faster diminishing returns as resources scale.
    - $X \in \{N, D, C\}$ — parameters, data, or compute
    - $X_c$: characteristic constant
@@ -157,7 +167,16 @@ $$L(X) = \left(\frac{X_c}{X}\right)^{\alpha_X}$$
 
 $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The single-variable law L(X) = (X_c/X)^α shows how loss drops when you grow just one lever
+    (parameters, data, or compute) — a straight line when you plot log loss vs. log resource.
+    The two-variable law adds those separate drops together with a floor: E is the minimum
+    possible loss (think of it as the unpredictability of real language — even knowing every
+    word that came before, you can't always guess the next one). A/N^α is the "capacity gap" —
+    how much loss is left because the model is too small. B/D^β is the "data gap" — how much
+    loss is left because the model hasn't seen enough text. When one gap is much bigger than the
+    other, that's the cheaper lever to pull next.
+
    The irreducible term $E$ sets a floor no model can beat, while the $N$ and $D$ terms tell you whether adding parameters or adding data would help more.
    - $E \approx 1.69$ nats (irreducible loss)
    - $\alpha \approx 0.34$, $\beta \approx 0.28$ (Chinchilla estimates)
@@ -167,7 +186,6 @@ $$L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}$$
 
 $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
    For every 10x increase in compute, both model size and training data should increase by roughly 3.16x, maintaining a 20:1 tokens-to-parameter ratio.
    - Optimal tokens-per-parameter: ~20
 
@@ -176,7 +194,15 @@ $$N_{\text{opt}} \propto C^{0.50}, \quad D_{\text{opt}} \propto C^{0.50}$$
 
 $$C \approx 6ND$$
 
-<!-- eli5-skip: notation restatement; concept explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The compute-optimal formulas N_opt ∝ C^0.5 and D_opt ∝ C^0.5 say: as you grow your compute
+    budget, grow both model size and dataset size equally fast. The FLOPs formula C ≈ 6ND
+    explains where the budget goes: each of the N model parameters touches each of the D training
+    tokens roughly 6 times — 3 multiply-adds in the forward pass and 3 more in the backward pass.
+    So total compute is 6 × (number of weights) × (number of tokens). Rearranging, the optimal
+    split is D = 20N (about 20 tokens per parameter), so a 7 billion parameter model should see
+    roughly 140 billion tokens to be compute-optimal according to Chinchilla.
+
    The factor of 6 accounts for the three matrix multiplications in the forward pass and three in the backward pass per parameter per token.
    - $N$: non-embedding parameters
    - $D$: training tokens

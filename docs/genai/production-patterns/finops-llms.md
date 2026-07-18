@@ -45,7 +45,14 @@ The fundamental equation for LLM unit economics:
 
 $$C_{\text{query}} = C_{\text{input}} + C_{\text{output}} = (n_{\text{input}} \times p_{\text{input}}) + (n_{\text{output}} \times p_{\text{output}})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Every LLM API call has a two-line bill: one for the words you sent in (input tokens × price
+    per input token) and one for the words the model wrote back (output tokens × price per output
+    token). Output costs 3–5× more than input because generating each token requires a full forward
+    pass, while reading input uses the faster prefill phase. Multiply each count by the per-token
+    rate and add them up. A 500-token prompt and 200-token response at GPT-4o rates costs
+    (500 × $2.50/1M) + (200 × $10/1M) = $0.00325 per call. At a million calls per day, that's
+    $3,250/day — knowing the formula is how you catch surprises before they hit the bill.
 
 | Symbol | Meaning |
 |---|---|
@@ -61,13 +68,11 @@ For self-hosted models:
 
 $$C_{\text{query}} = \frac{\text{GPU cost per hour} \times \text{GPU hours per query}}{\text{num GPUs}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where:
 
 $$\text{GPU hours per query} = \frac{n_{\text{input}} + n_{\text{output}}}{\text{throughput tok per sec per GPU} \times 3600}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Mini-example:** Self-hosted Llama-70B on 2×H100 ($8/hr total), 2000 tok/s total throughput. A 1000-token query takes 0.5 seconds. Cost = $8/hr × (0.5 / 3600) = $0.0011 per query.
 
@@ -94,7 +99,13 @@ $$\text{GPU hours per query} = \frac{n_{\text{input}} + n_{\text{output}}}{\text
 
 $$\text{Cost}_{\text{user}} = \sum_{\text{requests by user}} (n_{\text{input}} \times p_{\text{input}} + n_{\text{output}} \times p_{\text{output}})$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Per-user cost is just the sum of individual query costs over all that user's requests. For
+    each request, multiply input tokens by the input rate and output tokens by the output rate,
+    then add those together. Sum across all requests the user made this month. Tagging each API
+    call with a user_id (or team_id, feature_id) makes this summation possible. Without tagging,
+    you can see total cost but not who is responsible for it — you can't optimize what you can't
+    attribute.
 
 **Chargeback model** — Each team or product pays for the LLM resources they consume. This creates incentive to optimize. Without chargeback, teams treat LLM calls as free and costs spiral.
 

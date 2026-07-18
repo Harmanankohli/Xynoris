@@ -53,7 +53,14 @@ Unstructured pruning sets individual weights to zero based on a saliency criteri
 
 $$\text{mask}_{ij} = \begin{cases} 1 & \text{if } |W_{ij}| > \theta \\ 0 & \text{otherwise} \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    A neural network has millions of dials (weights). Magnitude pruning is like going through
+    a cluttered drawer and throwing out everything smaller than a certain size. Each weight gets
+    checked: if its absolute value is bigger than the threshold θ, the mask is 1 (keep it); if
+    not, the mask is 0 (zero it out and never update it again). You pick θ to hit your sparsity
+    target — say you want 80% of weights gone, so you find the value where 80% of weights fall
+    below it. The surprising finding: you can prune 80-90% of weights from large networks with
+    barely any accuracy drop, because most weights are very close to zero and contribute little.
 
 where $\theta$ is the threshold chosen to achieve the target sparsity ratio.
 

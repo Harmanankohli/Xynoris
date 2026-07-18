@@ -40,23 +40,21 @@ We implement a Support Vector Machine (SVM) using the Sequential Minimal Optimiz
 
 $$\min_{w, b} \frac{1}{2} ||w||^2 \quad \text{s.t.} \quad y_i (w \cdot x_i + b) \geq 1, \forall i$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Primal (soft-margin with slack):**
 
 $$\min_{w, b, \xi} \frac{1}{2} ||w||^2 + C \sum_i \xi_i \quad \text{s.t.} \quad y_i (w \cdot x_i + b) \geq 1 - \xi_i, \xi_i \geq 0$$
 
-<!-- eli5-skip: explained in prose above -->
 
 **Dual (soft-margin):**
 
 $$\max_{\alpha} \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j y_i y_j x_i \cdot x_j$$
 
-<!-- eli5-skip: explained in prose above -->
 
 $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The soft-margin primal, dual objective, and dual constraints all tell the same story from different angles. The soft-margin primal says: find the widest gap (small ‖w‖²) while penalizing margin violations (C Σ ξ_i) — C controls how strict you are. The dual flips this into an equivalent problem over Lagrange multipliers α_i: maximize the sum of α_i minus a term counting how much they conflict. The constraint Σ α_i y_i = 0 keeps the boundary balanced between classes. Why bother with the dual? Because data only appears as dot products — the kernel trick replaces any x_i · x_j with K(x_i, x_j), letting you work in high-dimensional or even infinite feature spaces without ever computing those coordinates explicitly.
 
 === "Full Implementation"
 
@@ -596,7 +594,8 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
 
     $$L_d = \sum_i \alpha_i - \frac{1}{2} \sum_i \sum_j \alpha_i \alpha_j y_i y_j K(x_i, x_j)$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The dual objective Ld = Σ α_i − ½ Σ_i Σ_j α_i α_j y_i y_j K(x_i, x_j) rewards assigning high importance to relevant training points while penalizing pairs that pull in the same direction. Points far from the boundary end up with α_i = 0 — they don't influence the solution at all. Only the nearest points (support vectors) get α_i > 0. Maximizing Ld is equivalent to finding the widest margin in the primal, but now you only need pairwise dot products K(x_i, x_j), which the kernel trick can replace with any similarity function to project into arbitrarily complex feature spaces.
 
     Under the constraints $0 \leq \alpha_i \leq C$ and $\sum \alpha_i y_i = 0$.
 
@@ -606,15 +605,14 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
 
     $$\alpha_i = 0 \implies y_i f(x_i) \geq 1 \quad \text{(correctly classified, not support vector)}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$0 < \alpha_i < C \implies y_i f(x_i) = 1 \quad \text{(on margin boundary)}$$
 
-    <!-- eli5-skip: explained in prose above -->
 
     $$\alpha_i = C \implies y_i f(x_i) \leq 1 \quad \text{(margin violation or error)}$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        The three KKT cases are the three types of training points. If a point is comfortably beyond the margin (y_i f(x_i) ≥ 1), its α_i = 0 — it's not a support vector and has no say in the boundary. If a point sits right on the margin, 0 < α_i < C — it's a genuine support vector casting a weighted vote. If a point has crossed into or past the margin (a violation), α_i = C — it's capped because it's already been penalized maximally by the soft-margin slack. SMO checks these conditions at each step and only updates pairs that violate them; once all points satisfy their correct case, training is done.
 
     The SMO algorithm selects pairs that violate KKT and updates them.
 
@@ -638,7 +636,8 @@ $$\text{s.t.} \quad 0 \leq \alpha_i \leq C, \sum_i \alpha_i y_i = 0$$
 
     $$f(x) = \sum_i \alpha_i y_i K(x_i, x) + b$$
 
-    <!-- eli5-skip: explained in prose above -->
+    ???+ eli5 "🧸 Explain Like I'm 5"
+        Prediction is a weighted vote from support vectors. Each support vector x_i casts a vote α_i · y_i · K(x_i, x) for new point x — positive if the support vector is class +1, negative for class −1. Points with α_i = 0 (not support vectors) contribute nothing. Summing all votes plus the bias b gives f(x); the sign gives the predicted class. This is why SVM inference is fast when there are few support vectors and why extremely large C (which forces every margin violator to become a support vector) makes prediction slow.
 
     Only support vectors ($\alpha_i > 0$) contribute. The prediction is $\text{sign}(f(x))$.
 

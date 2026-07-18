@@ -75,13 +75,9 @@ Prompt security can be framed as an adversarial game between attacker and defend
 
 $$\text{output} = f(s, u, d)$$
 
-<!-- eli5-skip: notation restatement -->
-
 The attacker's goal is to find adversarial inputs $(u^*, d^*)$ such that:
 
 $$f(s, u^*, d^*) \neq f(s, u_{\text{benign}}, d_{\text{benign}})$$
-
-<!-- eli5-skip: notation restatement -->
 
 while $u^*$ (or $d^*$) appears benign to a human reviewer. This is analogous to adversarial examples in computer vision, but in the natural language space where perturbations must be semantically coherent.
 
@@ -89,7 +85,15 @@ For jailbreaking, the attacker searches over prompt formulations $\mathcal{P}$:
 
 $$p^* = \arg\max_{p \in \mathcal{P}} P(\text{harmful output} \mid p)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    The three equations model prompt security as a game. f(s, u, d) says the model's output is a
+    function of the system prompt s, user input u, and any external data d retrieved (RAG, tool
+    results). An attacker crafts u* or d* that changes the output away from what a benign user
+    would get — without looking suspicious to a human reviewer. Jailbreaking is the special case
+    where the attacker searches for the prompt p* that maximizes P(harmful output | p). The search
+    space P is all prompt phrasings that aren't already blocked by safety filters. This framing
+    shows why prompt injection is hard to fully defend: the model can't distinguish between a
+    legitimate instruction embedded in retrieved data and an adversarially planted one.
 
 where $\mathcal{P}$ is constrained to avoid patterns covered by safety training.
 

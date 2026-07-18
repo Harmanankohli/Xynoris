@@ -85,7 +85,6 @@ The standard decontamination technique: check if any $n$-gram from the benchmark
 
 $$ \text{contamination rate} = \frac{|\{q \in Q: \exists \text{ training doc } d \text{ s.t. overlap}_n(q, d) > \tau\}|}{|Q|} $$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where $\tau$ is a threshold (typically 70-80\% of $n$-grams match) and $n$ is usually 8-13.
 
@@ -117,7 +116,6 @@ Determine whether a specific example was in the model's training data using the 
 
 $$\text{member}(x) = \mathbb{1}\left[\mathcal{L}(x; \theta) < \tau_{\text{loss}}\right]$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where $\mathcal{L}$ is the model's loss on example $x$ and $\tau_{\text{loss}}$ is a threshold calibrated on known non-members.
 
@@ -144,7 +142,6 @@ The adjustment formula:
 
 $$\text{score}_{\text{clean}} = \text{score}_{\text{observed}} - \alpha \cdot \text{contamination estimate}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 Where $\alpha$ is calibrated using models with known contamination levels.
 

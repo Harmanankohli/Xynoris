@@ -29,7 +29,6 @@ Transforms each feature to have zero mean and unit variance:
 
 $$z = \frac{x - \mu}{\sigma}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 - Assumes roughly Gaussian distribution, but works reasonably well otherwise.
 - Preserves outliers (they stay extreme, just rescaled).
@@ -41,7 +40,6 @@ Scales features to a fixed range, typically $[0, 1]$:
 
 $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 - Sensitive to outliers (a single extreme value compresses the rest).
 - Useful when you need bounded inputs (e.g., neural networks with sigmoid activations, image pixel values).
@@ -52,7 +50,6 @@ Uses median and interquartile range instead of mean and standard deviation:
 
 $$x_{\text{scaled}} = \frac{x - \text{median}}{Q_3 - Q_1}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 - Resistant to outliers. When your data has extreme values, this prevents them from distorting the scale.
 
@@ -69,7 +66,6 @@ A parametric power transform that finds the best $\lambda$ to make the data as G
 
 $$x^{(\lambda)} = \begin{cases} \frac{x^\lambda - 1}{\lambda} & \lambda \neq 0 \\ \ln(x) & \lambda = 0 \end{cases}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 - Only works for strictly positive data. Use Yeo-Johnson for data that includes negatives or zeros.
 
@@ -100,7 +96,6 @@ Creates new features by combining existing ones:
 
 $$z = \frac{x - \mu}{\sigma}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **z** answers "how many standard deviations **σ** is this value **x** away from the average **μ**?" Subtracting **μ** centers the feature at zero; dividing by **σ** makes a spread of 1 unit equal one standard deviation. After this, a salary of 60k and a height of 170cm both become comparable dimensionless numbers. Models like SVM and logistic regression don't know that "60,000" salary is a small deviation while "5" in another feature is huge — **z** fixes that.
@@ -113,7 +108,6 @@ $$z = \frac{x - \mu}{\sigma}$$
 
 $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **x_scaled** maps **x** linearly so the smallest training value **x_min** becomes 0 and the largest **x_max** becomes 1. Everything else lands proportionally in between. This guarantees a fixed [0, 1] output range, which matters for neural network activation functions and image pixel values. The weakness: a single extreme outlier shrinks **x_max − x_min**, compressing all other points into a tiny slice near 0.
@@ -124,7 +118,6 @@ $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
 
 $$x_{\text{scaled}} = \frac{x - Q_2}{Q_3 - Q_1}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Instead of mean and standard deviation, this formula centers on the median **Q₂** (the 50th percentile) and scales by the interquartile range **Q₃ − Q₁** (the spread of the middle 50% of values). Because medians and quartiles ignore the extreme tails, one billionaire or one typo in a dataset can't distort the scale for everyone else. Use this when your feature has genuine outliers you don't want to discard but also don't want to let dominate.
@@ -135,7 +128,6 @@ $$x_{\text{scaled}} = \frac{x - Q_2}{Q_3 - Q_1}$$
 
 $$x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda}, \quad x > 0, \; \lambda \in \mathbb{R}$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        Box-Cox tries a whole family of power transformations parameterized by **λ** and picks the one that makes the distribution most Gaussian. When **λ = 1**, the formula simplifies to **x − 1** (no change in shape). When **λ → 0**, the formula converges to **log(x)** (a log transform). Intermediate values like **λ = 0.5** give a square-root transform. Because **λ** is chosen to maximize the normality of the result, you don't need to guess whether log or sqrt is better — the data picks **λ** for you.
@@ -146,7 +138,6 @@ $$x^{(\lambda)} = \frac{x^\lambda - 1}{\lambda}, \quad x > 0, \; \lambda \in \ma
 
 $$x' = \log(x + 1)$$
 
-<!-- eli5-skip: explained in prose above -->
 
    ???+ eli5 "🧸 Explain Like I'm 5"
        **x' = log(x + 1)** compresses the right tail of a skewed distribution. The **+1** is a practical fix: without it, **log(0)** is undefined, which breaks whenever any value is zero. After the transform, the gap between 1 and 10 is the same as between 10 and 100 — both are one unit on the log scale. This makes the feature distribution more bell-shaped, which benefits linear models that assume normally distributed inputs.

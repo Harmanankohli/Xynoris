@@ -68,7 +68,14 @@ OpenAI's framework tracks four risk categories with a scoring system:
 
 $$\text{Risk Score}_c = f(\text{Capability}_c, \text{Deployment Context}_c, \text{Safeguard Robustness}_c)$$
 
-<!-- eli5-skip: explained in prose above -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    For each risk category c (cybersecurity, CBRN, persuasion, autonomy), OpenAI scores risk as
+    a function of three factors: how capable the model is in that category, what deployment
+    contexts it will face (open API vs. restricted), and how robust the safeguards are.
+    Strong capability in a dangerous context with weak safeguards → high risk score → restrict
+    deployment. The formula f is not a fixed equation but a structured human judgment that
+    combines these three dimensions into a 1–4 score. The key insight: risk is not just about
+    capability — a very capable model in a well-controlled context can still be low risk.
 
 Each category is scored on a 1–4 scale:
 
@@ -95,7 +102,15 @@ $$\text{Deployment Decision} = \begin{cases}
 \text{Require Mitigation} & \text{if evidence insufficient} \\
 \text{Block} & \text{if Capability Risk exceeds mitigations}
 \end{cases}$$
-<!-- eli5-skip: explained in prose above -->
+
+???+ eli5 "🧸 Explain Like I'm 5"
+    DeepMind's decision rule is a three-way branch. If the safeguards you have actually reduce
+    risk below the capability's danger level → approve deployment. If you haven't gathered enough
+    evidence to be confident in that comparison → require more mitigations before proceeding.
+    If the capability's risk is just too high, even with all current mitigations → block deployment.
+    It's a structured safety gate: the burden of proof is on showing that mitigations outweigh
+    risks, not on showing that risks are zero. "Evidence insufficient" is treated as a reason
+    to require more work, not to let it through.
 
 **Key features:**
 - Strong emphasis on **structural foresight** — anticipating what capabilities the model might develop next

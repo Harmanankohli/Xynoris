@@ -129,13 +129,11 @@ linkStyle default stroke:#888,stroke-width:1.5px;
 
 $$\mathcal{L} = -\sum_{t=1}^{T} \log P(y_t \mid \mathbf{x}_{1:t})$$
 
-<!-- eli5-skip: notation restatement -->
 
 **Temporal attention** for aggregating frame-level features:
 
 $$\text{Attn}(\mathbf{Q}_t, \mathbf{K}_{1:T}, \mathbf{V}_{1:T}) = \text{Softmax}\left(\frac{\mathbf{Q}_t \mathbf{K}_{1:T}^T}{\sqrt{d}}\right) \mathbf{V}_{1:T}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{Q}_t$ is the query from frame $t$ attending to all frames' keys and values.
 
@@ -146,7 +144,6 @@ where $\mathbf{Q}_t$ is the query from frame $t$ attending to all frames' keys a
 
 $$\mathcal{L} = \frac{1}{|\mathcal{M}|} \sum_{i \in \mathcal{M}} \| \hat{\mathbf{x}}_i - \mathbf{x}_i \|_2^2$$
 
-<!-- eli5-skip: notation restatement -->
 
 where $\mathcal{M}$ is the set of masked spacetime patches (90%+ of total).
 

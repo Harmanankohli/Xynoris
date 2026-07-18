@@ -34,7 +34,6 @@ A normalizing flow transforms a simple base distribution $p_Z(z)$ (usually $\mat
 
 $$x = f(z), \quad z \sim p_Z(z)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z** is a sample from the simple base distribution **p_Z(z)** (a Gaussian). **f** is the composed sequence of invertible transformations **f₁ ∘ f₂ ∘ … ∘ f_K**. Running **z** through **f** produces **x** in the complex target space. Because every **f_k** is invertible, you can always reverse the process: given **x**, recover **z = f⁻¹(x)** and look up its probability in the known Gaussian.
@@ -43,7 +42,6 @@ Since each $f_k$ is invertible, we can compute the density of $x$ using the chan
 
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det \frac{\partial f^{-1}(x)}{\partial x}\right|$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **p_X(x)** is what we want — the density of the data point **x**. **f⁻¹(x)** maps back to the Gaussian space, and **p_Z(f⁻¹(x))** looks up how likely that point was in the base distribution. The Jacobian factor **|det ∂f⁻¹/∂x|** corrects for how much the transformation stretched or compressed space at **x**: if the map expanded volume by factor 3, density must shrink by 3 so probability sums to 1.
@@ -52,7 +50,6 @@ Or equivalently, working forwards:
 
 $$p_X(x) = p_Z(z) \cdot \left|\det \frac{\partial f(z)}{\partial z}\right|^{-1}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The same density formula, written forward instead of backward. **p_Z(z)** is the base density at the starting point **z**. **|det ∂f/∂z|** is the forward Jacobian — how much **f** stretches space leaving **z**. Dividing by it (the exponent **−1**) gives the density at **x = f(z)**: a big forward stretch means fewer points land near **x**, so its density is lower.
@@ -67,7 +64,6 @@ For a single invertible transformation $f$ that maps $D$-dimensional vectors to 
 
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det J_{f^{-1}}(x)\right|$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Jacobian matrix and determinant. f⁻¹: ℝ⁵¹² → ℝ⁵¹² (inverse flow). J_{f⁻¹}(x) = 512×512 matrix. Entry J_ij = ∂(f⁻¹)_i/∂x_j (how output dimension i changes when input dimension j changes). Example: J_{23,45} = 0.03 means output dim 23 increases by 0.03 when input dim 45 increases by 1. Determinant: single number summarizing how volume changes. |det J| = 2.5 → volumes multiply by 2.5 after f⁻¹. Challenge: computing det for 512×512 matrix = O(512³) ≈ 134M ops (expensive!). Solution: design f so J is triangular → det = product of diagonal → O(512) ops.
@@ -88,14 +84,12 @@ Uses **affine coupling layers**. Split the input into two halves: $x = [x_a, x_b
 
 $$y_a = x_a$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Identity on first half. Input x ∈ ℝ⁵¹² split: x_a = x₁...x₂₅₆, x_b = x₂₅₇...x₅₁₂. Coupling layer: y_a = x_a (pass through unchanged). Why? x_a will parameterize how x_b transforms. If both halves changed, creating circular dependency (x_a depends on x_b depends on x_a...). Clean separation: x_a → untouched → used by networks s(x_a) and t(x_a) → transform x_b. Next layer: swap roles (mask flips, x_b passes through, x_a transforms).
 
 $$y_b = x_b \odot \exp(s(x_a)) + t(x_a)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The second half **x_b** gets a per-element scale-and-shift. **s(x_a)** is the scale network (takes **x_a**, outputs a vector the same size as **x_b**); **exp(s(x_a))** turns those log-scales into positive multipliers. **t(x_a)** is the translate network. The element-wise product **⊙** applies the scale, then adds the shift. Inversion is trivial: **x_b = (y_b − t(x_a)) ⊙ exp(−s(x_a))** — just subtract and divide.
@@ -104,7 +98,6 @@ where $s$ (scale) and $t$ (translate) are arbitrary neural networks. The Jacobia
 
 $$J = \begin{bmatrix} I & 0 \\ \frac{\partial y_b}{\partial x_a} & \text{diag}(\exp(s(x_a))) \end{bmatrix}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The Jacobian **J** is a 2×2 block matrix of partial derivatives. The top-left block **I** reflects that **y_a = x_a** — every a-output depends only on its own a-input, contributing an identity. The top-right **0** means the a-outputs don't depend on **x_b** at all. The bottom-right **diag(exp(s(x_a)))** captures that each **y_{b,i}** scales linearly with **x_{b,i}** by factor **exp(s(x_a)_i)**. Because the top-right block is zero, the matrix is lower-triangular, and its determinant is just the product of diagonal entries — **∏ exp(s(x_a)_i)** — no expensive D³ computation needed.
@@ -128,7 +121,6 @@ Uses autoregressive transformations where each dimension depends on previous one
 
 $$y_i = (x_i - \mu_i(x_{1:i-1})) \cdot \exp(-\alpha_i(x_{1:i-1}))$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **yᵢ** is the normalized (standardized) version of dimension **xᵢ**. **μᵢ(x_{1:i-1})** is the conditional mean predicted by the network from all previous dimensions — the expected value of **xᵢ** given what came before. **αᵢ(x_{1:i-1})** is the conditional log-scale (log standard deviation). Subtracting the mean and multiplying by **exp(−αᵢ)** (inverse scale) converts **xᵢ** into its standardized residual — "how many standard deviations above expectation was this dimension?" The Jacobian diagonal entry for dimension **i** is **exp(−αᵢ)**, so the log-det is just **−Σ αᵢ**.
@@ -172,7 +164,6 @@ Neural ODEs define the hidden state $h(t)$ as the solution to an initial value p
 
 $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_0) = x$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Continuous-depth network via ODE. Input x ∈ ℝ⁵¹², set h(0) = x. Network f_θ: ℝ⁵¹² × ℝ → ℝ⁵¹² (takes state + time, outputs velocity). At t=0: h(0)=[1.2, -0.5, ...], f_θ(h(0), 0)=[0.3, 0.1, ...] (velocity). At t=0.1: h(0.1) ≈ h(0) + 0.1 × f_θ(h(0),0) = [1.23, -0.49, ...]. Continue integrating to t=1. Output h(1) replaces traditional "final layer output". Depth is continuous (can evaluate at any t ∈ [0,1]), not discrete layers. Adaptive: ODE solver takes more steps in regions where f_θ changes rapidly.
@@ -181,7 +172,6 @@ where $f_\theta$ is a neural network parameterizing the derivative. Instead of s
 
 $$h(t_1) = h(t_0) + \int_{t_0}^{t_1} f_\theta(h(t), t) \, dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The integral **∫_{t₀}^{t₁} f_θ(h(t), t) dt** accumulates all the tiny velocity nudges along the trajectory from time **t₀** to **t₁**, giving the final hidden state **h(t₁)**. This is the "output" of the neural ODE — whatever the state is after the ODE solver finishes. The hidden state at any intermediate time **t** is not stored explicitly; it must be recomputed by re-running the solver (or recovered via the adjoint method for backpropagation).
@@ -196,7 +186,6 @@ An ODE solver approximates the integral by taking discrete steps. For example, E
 
 $$h(t + \Delta t) = h(t) + \Delta t \cdot f_\theta(h(t), t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Euler's method discretizes the continuous ODE into tiny steps. **Δt** is the step size — how far you walk before rechecking direction. **f_θ(h(t), t)** is the velocity at the current state and time. The update **h(t + Δt) = h(t) + Δt · f_θ** moves the state one step in the current direction. Smaller **Δt** gives more accurate results but requires more steps (more network evaluations). Adaptive solvers choose **Δt** automatically, shrinking it where the velocity field curves sharply and growing it in smooth regions.
@@ -213,7 +202,6 @@ The adjoint method solves this. Define the **adjoint** $a(t) = \partial L / \par
 
 $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **a(t) = ∂L/∂h(t)** is the adjoint — how sensitive the loss is to the hidden state at time **t**. Its rate of change **da(t)/dt** depends on **a(t)** itself and the Jacobian **∂f_θ/∂h(t)** (how sensitive the velocity is to the state). The negative sign means sensitivity flows backward: high sensitivity at time **t₁** (end) propagates to earlier times. This ODE is integrated backward in time — from **t₁** to **t₀** — while simultaneously recomputing **h(t)** by running the forward ODE in reverse.
@@ -222,7 +210,6 @@ The gradients for $\theta$ are:
 
 $$\frac{dL}{d\theta} = -\int_{t_1}^{t_0} a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial \theta} dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     The gradient **dL/dθ** accumulates the adjoint's influence on **θ** throughout the entire trajectory. At each time **t**, **∂f_θ/∂θ** tells you how sensitive the velocity is to the parameters — think of it as "if I tweak **θ** right now, how does the velocity change?" Multiplying by the adjoint **a(t)** weights that sensitivity by how much it would affect the final loss. Integrating backward from **t₁** to **t₀** sums all these contributions. The negative sign comes from integrating backward (swapping the limits). No intermediate states need to be stored — they're recomputed on the fly.
@@ -260,7 +247,6 @@ Let $z(t)$ be a point evolving according to:
 
 $$\frac{dz(t)}{dt} = v_\theta(z(t), t)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **z(t)** is a particle of probability mass at time **t**. **dz(t)/dt** is its velocity — how fast and in which direction it moves. **v_θ(z(t), t)** is the velocity field: a neural network with parameters **θ** that looks at where the particle is right now (**z(t)**) and what time it is (**t**), and outputs a velocity vector. All particles start at **t = 0** sampled from the simple base distribution **p₀** (a Gaussian) and flow along this velocity field until **t = 1**, where they form the target distribution **p₁**.
@@ -275,7 +261,6 @@ The key equation in CNFs extends the discrete change-of-variables to continuous 
 
 $$\frac{\partial \log p(z(t))}{\partial t} = -\text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **log p(z(t))** is the log-density of the probability mass at position **z(t)** at time **t**. Its time derivative tells you how fast the density is changing at that particle's location. **∂v_θ/∂z(t)** is the Jacobian of the velocity field — a D×D matrix of how the velocity changes as you move through space. **Tr(·)** takes just the diagonal sum — the divergence of the velocity field. Positive divergence means the field is spreading particles out (density falls); negative means converging (density rises). The negative sign flips it: converging field → rising log-density.
@@ -286,7 +271,6 @@ Integrating from $t = 0$ to $t = 1$:
 
 $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right) dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     This is the integrated version of the instantaneous formula. **log p₀(z(0))** is the log-density at the starting position — easy to evaluate since **p₀** is a Gaussian. **log p₁(z(1))** is the log-density at the endpoint — what we want. The integral **∫₀¹ Tr(∂v_θ/∂z) dt** accumulates all the divergence along the particle's path. Subtract it from the starting log-density to get the final one. The key property: this is **exact** — no ELBO approximation — which is what makes flows valuable for density estimation. The cost is computing the trace integral, which is O(D²) naively but O(D) with Hutchinson's estimator.
@@ -303,7 +287,6 @@ CNFs are the theoretical foundation of flow matching. Flow matching bypasses the
 
 $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det \frac{\partial f^{-1}(x)}{\partial x}\right|$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **p_X(x)** is the density at data point **x**. Invert the flow to get **f⁻¹(x)** (back in Gaussian space), evaluate the simple Gaussian density **p_Z(f⁻¹(x))**, then multiply by the Jacobian factor **|det ∂f⁻¹/∂x|** to correct for how the flow warped volume. Triangular-Jacobian architectures make this determinant a cheap product rather than an O(D³) computation.
@@ -312,7 +295,6 @@ $$p_X(x) = p_Z(f^{-1}(x)) \cdot \left|\det \frac{\partial f^{-1}(x)}{\partial x}
 
 $$y_a = x_a, \quad y_b = x_b \odot \exp(s(x_a)) + t(x_a)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **x_a** passes through untouched so the networks **s** and **t** can use it freely. **x_b** is scaled element-wise by **exp(s(x_a))** (always positive) and shifted by **t(x_a)**. Both **s** and **t** can be any neural network — they never need to be inverted themselves. Inversion: **x_b = (y_b − t(x_a)) ⊙ exp(−s(x_a))**. Log-det = **Σᵢ s(x_a)ᵢ**, a simple sum.
@@ -323,7 +305,6 @@ Jacobian determinant: $\prod_i \exp(s(x_a))_i = \exp\left(\sum_i s(x_a)_i\right)
 
 $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_1) = h(t_0) + \int_{t_0}^{t_1} f_\theta(h(t), t) dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **h(t)** is the hidden state at continuous depth **t**. **f_θ(h(t), t)** is the velocity network — it takes the current state and time, and outputs how fast to move. Integrating from **t₀** to **t₁** accumulates all velocities into the final state **h(t₁)**. An ODE solver approximates this integral adaptively, taking smaller steps where the velocity field changes rapidly.
@@ -332,7 +313,6 @@ $$\frac{dh(t)}{dt} = f_\theta(h(t), t), \quad h(t_1) = h(t_0) + \int_{t_0}^{t_1}
 
 $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}, \quad a(t) = \frac{\partial L}{\partial h(t)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     **a(t) = ∂L/∂h(t)** is the adjoint — loss sensitivity to the hidden state at time **t**. Its ODE says: sensitivity flows backward through the Jacobian **∂f_θ/∂h(t)** of the velocity network. Integrating this backward from **t₁** to **t₀** gives sensitivities at all times, which are used to compute **dL/dθ** — all at O(1) memory because intermediate states are recomputed, not stored.
@@ -341,7 +321,6 @@ $$\frac{da(t)}{dt} = -a(t)^\top \frac{\partial f_\theta(h(t), t)}{\partial h(t)}
 
 $$\frac{\partial \log p(z(t))}{\partial t} = -\text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Instantaneous density change. Particle at z(t)=[1,2], density p=0.08. Velocity v_θ([1,2],t)=[0.5,-0.3]. Jacobian J=∂v/∂z=[[0.2, 0.1], [-0.05, -0.15]]. Divergence: Tr(J)=0.2+(-0.15)=0.05 (spreading). Rate: ∂log p/∂t = -0.05 → density decreasing at 5%/time. After Δt=0.01: log p drops by 0.0005. Converging field (Tr<0) → ∂log p/∂t positive → density rising. This is Liouville/continuity equation — probability conservation.
@@ -350,7 +329,6 @@ $$\frac{\partial \log p(z(t))}{\partial t} = -\text{Tr}\left(\frac{\partial v_\t
 
 $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\theta(z(t), t)}{\partial z(t)}\right) dt$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Start with the known Gaussian log-density **log p₀(z(0))** at the source point. Subtract the accumulated divergence along the particle's trajectory (the integral from 0 to 1). The result is **log p₁(z(1))** — the exact log-density at the endpoint. This is exact (no approximation), which is the key advantage of flows over VAEs (ELBO) and GANs (no likelihood at all). The cost is evaluating the trace integral, handled with Hutchinson's trick below.
@@ -359,7 +337,6 @@ $$\log p_1(z(1)) = \log p_0(z(0)) - \int_0^1 \text{Tr}\left(\frac{\partial v_\th
 
 $$\text{Tr}(A) \approx \frac{1}{M} \sum_{i=1}^M \epsilon_i^\top A \epsilon_i, \quad \epsilon_i \sim \mathcal{N}(0, I)$$
 
-<!-- eli5-skip: explained in prose above -->
 
 ???+ eli5 "🧸 Explain Like I'm 5"
     Here's the cheat sheet tying the whole family together. The change-of-variables formula **p_X(x) = p_Z(f⁻¹(x)) · |det ∂f⁻¹/∂x|** gives exact densities. Affine coupling layers **y_b = x_b ⊙ exp(s(x_a)) + t(x_a)** make the Jacobian triangular so the determinant is cheap. Neural ODEs **dh/dt = f_θ(h(t), t)** swap discrete layers for a continuous velocity field. The adjoint **da/dt = −aᵀ · ∂f_θ/∂h** enables constant-memory backprop. And the CNF density update **∂ log p/∂t = −Tr(∂v_θ/∂z)** tracks how probability mass flows through the field. Together they deliver exact likelihoods, memory-efficient training, and flexible generative models.

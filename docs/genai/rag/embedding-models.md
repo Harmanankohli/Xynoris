@@ -38,7 +38,6 @@ Embedding models are trained with **contrastive learning**: pull semantically si
 
 $$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau)}{\exp(\text{sim}(\mathbf{q}, \mathbf{d}^+) / \tau) + \sum_{j=1}^{N} \exp(\text{sim}(\mathbf{q}, \mathbf{d}_j^-) / \tau)}$$
 
-<!-- eli5-skip: explained in prose above -->
 
 where $\mathbf{d}^+$ is a positive (relevant) document, $\mathbf{d}_j^-$ are negatives, and $\tau$ is a temperature parameter.
 
@@ -76,25 +75,28 @@ Higher dimensions capture more semantic nuance but cost more to store and search
 
 $$\text{cos sim}(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{||\mathbf{a}|| \cdot ||\mathbf{b}||}$$
 
-<!-- eli5-skip: notation restatement -->
-
 For L2-normalized vectors, this simplifies to dot product:
 
 $$\text{cos sim}(\mathbf{a}, \mathbf{b}) = \mathbf{a} \cdot \mathbf{b}$$
-
-<!-- eli5-skip: notation restatement -->
 
 **InfoNCE loss** (contrastive training objective): The loss pushes the positive document $\mathbf{d}^+$ closer to query $\mathbf{q}$ than all $N$ in-batch negatives, with temperature $\tau$ controlling the sharpness:
 
 $$\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathbf{q} \cdot \mathbf{d}^+ / \tau)}{\sum_{i=0}^{N} \exp(\mathbf{q} \cdot \mathbf{d}_i / \tau)}$$
 
-<!-- eli5-skip: notation restatement -->
-
 **Asymmetric embedding** (query vs. passage encoding): Queries and passages use different encoder prefixes so the model learns distinct representations for short, ambiguous questions vs. longer, precise documents:
 
 $$\mathbf{q} = f_{\text{query}}(\text{"query: "} + x), \quad \mathbf{d} = f_{\text{passage}}(\text{"passage: "} + y)$$
 
-<!-- eli5-skip: notation restatement -->
+???+ eli5 "🧸 Explain Like I'm 5"
+    Cosine similarity measures the angle between two embedding vectors — 1 means the same direction
+    (most similar), 0 means perpendicular (unrelated). Dividing by both vector lengths normalizes for
+    magnitude, so only direction matters. When embeddings are pre-normalized to unit length, this
+    simplifies to just a dot product a·b. InfoNCE trains the embedding model: for a (query, correct
+    document) pair, the loss pushes their dot product to be higher than all dot products with wrong
+    documents sampled from the same batch. Temperature τ controls sharpness — low τ makes the model
+    focus hard on the top candidate, high τ allows softer training signal. Asymmetric encoding adds a
+    "query:" or "passage:" prefix before encoding: the model learns that short ambiguous questions and
+    long precise passages should be represented differently for best retrieval.
 
 This allows the model to learn different representations for queries (short, often ambiguous) and documents (long, typically more precise).
 
